@@ -2269,7 +2269,7 @@ FCheckResult* ULevel::MultiPointCheck(FMemStack& Mem, const FVector& Location, c
                 return Result;
         }
     }
-    for (INT iZone = 0; iZone < 64; iZone++)
+    for (INT iZone = 0; iZone < Model->NumZones; iZone++)
     {
         AZoneInfo* Zone = static_cast<AZoneInfo*>(GetZoneActor(iZone));
         if (!Zone || !Zone->bTerrainZone)
@@ -2314,7 +2314,10 @@ FCheckResult* ULevel::MultiLineCheck(FMemStack& Mem, const FVector& End, const F
 {
     FPortZone PortZone(PZ_LineCheck, SourceActor ? SourceActor->GetClass()->GetFName().GetIndex() : 0, 0);
     PortCountLineCheck(SourceActor, !Size.IsZero());
-    FCheckResult Hits[64];
+    // port: each record is set up when it is used; the xbox sets up all 64 for every trace
+    alignas(FCheckResult) BYTE HitStorage[64 * sizeof(FCheckResult)];
+    FCheckResult* const Hits = reinterpret_cast<FCheckResult*>(HitStorage);
+    new(&Hits[0]) FCheckResult;
     INT NumHits = 0;
     FVector TraceEnd = End;
     FLOAT Dilation = 1.f;
@@ -2332,14 +2335,14 @@ FCheckResult* ULevel::MultiLineCheck(FMemStack& Mem, const FVector& End, const F
     {
         if (TraceFlags & 4)
         {
-            for (INT iZone = 0; iZone < 64; iZone++)
+            for (INT iZone = 0; iZone < Model->NumZones; iZone++)
             {
                 AZoneInfo* Zone = static_cast<AZoneInfo*>(GetZoneActor(iZone));
                 if (!Zone || !Zone->bTerrainZone)
                     continue;
                 for (INT i = 0; i < Zone->Terrains.Num(); i++)
                 {
-                    FCheckResult& Hit = Hits[NumHits];
+                    FCheckResult& Hit = *new(&Hits[NumHits]) FCheckResult;
                     if (Zone->Terrains[i]->LineCheck(Hit, TraceEnd, Start, Size, TraceFlags, 0) || Model->PointRegion(GetLevelInfo(), Hit.Location).Zone != Zone)
                         continue;
                     ATerrainInfo* Terrain = Zone->Terrains[i];
@@ -2381,7 +2384,7 @@ FCheckResult* ULevel::MultiLineCheck(FMemStack& Mem, const FVector& End, const F
             for (FCheckResult* Hit = ActorHits; Hit && NumHits < 64; Hit = Hit->GetNext())
             {
                 Hit->Time *= Dilation;
-                Hits[NumHits++] = *Hit;
+                new(&Hits[NumHits++]) FCheckResult(*Hit);
             }
         }
     }

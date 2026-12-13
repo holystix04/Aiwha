@@ -704,7 +704,8 @@ namespace
         Data->NormalCount = 0;
         Data->VertexCount = 0;
 
-        for (INT iZone = 0; iZone < 64; iZone++)
+        // port: the xbox walks all 64 slots; the ones past the level's zones only give the level info again
+        for (INT iZone = 0; iZone < Level->Model->NumZones; iZone++)
         {
             AZoneInfo* Zone = static_cast<AZoneInfo*>(Level->GetZoneActor(iZone));
             if (!Zone || !Zone->bTerrainZone)
@@ -2065,6 +2066,24 @@ void KTickLevelKarma(ULevel* Level, FLOAT DeltaSeconds)
                         Constraints / static_cast<FLOAT>(Frames), GPortKarmaSolved[0] / static_cast<FLOAT>(Steps30), GPortKarmaSolved[1] / static_cast<FLOAT>(Steps30),
                         GPortKarmaSolved[2] / static_cast<FLOAT>(Steps30), GPortKarmaSolved[3] / static_cast<FLOAT>(Steps30), GPortKarmaBiggestRows,
                         GPortKarmaBiggestBodies, *GPortKarmaBiggestActor);
+                    // the bodies still awake, with where they are and how fast they move (a body falling or resting on nothing never sleeps)
+                    FString Awake;
+                    INT Listed = 0;
+                    for (MeDictNode* Node = MeDictFirst(&Level->KarmaWorld->EnabledBodies); Node && Listed < 8; Node = MeDictNext(&Level->KarmaWorld->EnabledBodies, Node))
+                    {
+                        MdtBody* Body = static_cast<MdtBody*>(Node->Data);
+                        AActor* Owner = Body->Model ? KBodyGetActor(Body) : nullptr;
+                        if (!Owner || Owner->Physics != 13)
+                            continue;
+                        FLOAT V[3];
+                        MdtBodyGetLinearVelocity(Body, V);
+                        Awake += FString::Printf(TEXT(" [%s (%s) at %.0f %.0f %.0f velocity %.0f %.0f %.0f touching level %d alive %.1f]"), Owner->GetName(), Owner->GetClass()->GetName(),
+                            Owner->Location.X, Owner->Location.Y, Owner->Location.Z, V[0] * K_ME2UScale, V[1] * K_ME2UScale, V[2] * K_ME2UScale,
+                            Cast<UKarmaParams>(Owner->KParams) ? static_cast<INT>(Cast<UKarmaParams>(Owner->KParams)->bContactingLevel) : -1, Body->AliveTime);
+                        Listed++;
+                    }
+                    if (Listed)
+                        GLog->Logf(TEXT("karma awake:%s"), *Awake);
                 }
                 GPortKarmaSolved[0] = GPortKarmaSolved[1] = GPortKarmaSolved[2] = GPortKarmaSolved[3] = 0;
                 GPortKarmaBiggestRows = GPortKarmaBiggestBodies = 0;
@@ -3987,10 +4006,28 @@ void AActor::preContactUpdate()
     // the xbox looks up the body and does nothing with it
 }
 
+// port: the xbox tests the kill height in every physics mode but karma's, so a body that slips through the floor falls
+// (and is collided and solved) for the rest of the level. the same test as physFalling.
+static UBOOL KFellOutOfWorld(AActor* Actor)
+{
+    const AZoneInfo* Zone = Actor->Region.Zone;
+    if (!Zone || Actor->bStatic || Actor->bNoDelete)
+        return 0;
+    const FLOAT KillZ = Zone->bSoftKillZ ? Zone->KillZ - 2500.f : Zone->KillZ;
+    if (!(KillZ > Actor->Location.Z))
+        return 0;
+    GLog->Logf(TEXT("karma: %s (%s) fell out of the world at %.0f %.0f %.0f"), Actor->GetName(), Actor->GetClass()->GetName(),
+        Actor->Location.X, Actor->Location.Y, Actor->Location.Z);
+    Actor->eventFellOutOfWorld(Zone->KillZType);
+    return 1;
+}
+
 // 0x000871bc. the simulation moves the body; this applies a state the script hands over in KUpdateState, easing the
 // body towards a close position. the velocity stays only while the body is awake and karma runs.
 void AActor::physKarma(FLOAT DeltaTime)
 {
+    if (KFellOutOfWorld(this))
+        return;
     if (!XLevel->KarmaWorld)
     {
         GLog->Logf(TEXT("(Karma:) AActor::physKarma: No Karma MdtWorld found."));

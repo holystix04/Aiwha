@@ -4128,6 +4128,14 @@ namespace
             const FLOAT UnitSquared = Direction | Direction;
             if (UnitSquared != 0.f)
                 Direction = Direction * (1.f / appSqrt(UnitSquared));
+            // port: the averaged light is stale once every light is out of reach, and a light below the pawn throws its
+            // shadow onto walls and ceilings. the shadow light stays at least 30 degrees above the ground.
+            const FLOAT Flat = appSqrt(Direction.X * Direction.X + Direction.Y * Direction.Y);
+            if (Direction.Z < 0.5f)
+            {
+                const FLOAT Keep = Flat > 0.f ? 0.8660254f / Flat : 0.f;
+                Direction = Flat > 0.f ? FVector(Direction.X * Keep, Direction.Y * Keep, 0.5f) : FVector(0.f, 0.f, 1.f);
+            }
             Shadow->LightDistance = Distance;
             Shadow->LightDirection = Direction;
             Shadow->ShadowIntensity = Data->Unknown0EC[6];
@@ -8302,8 +8310,10 @@ void AProjector::UpdateAttachment()
     if (bDynamicAttach)
     {
         CalcMatrix();
-        if (RenderInfo)
-            RenderInfo->Init(this, 0.0);
+        // port: attaching was refused while projectors are off; the xbox lists the null all the same
+        if (!RenderInfo)
+            return;
+        RenderInfo->Init(this, 0.0);
         XLevel->Unknown1108.AddUniqueItem(RenderInfo);
         return;
     }

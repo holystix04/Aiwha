@@ -1770,6 +1770,63 @@ void ACTBot::UpdateGestures(FLOAT DeltaSeconds)
     }
 }
 
+UBOOL InPlayersSquad(const APawn* Member);
+
+// port: the player's squad answers melee. on the xbox a mate may not notice who hits him, and a marker job turns his
+// combat off until it is done (UnderwayCallback), so he stood there until he went down. a hit now makes him decide again
+// at once, and a second within 8 s cancels his job as the player can. reviving and bacta are left alone.
+static void AnswerMelee(ACTBot* Bot)
+{
+    struct FHits { FLOAT Last, First; INT Count; };
+    static TMap<ACTBot*, FHits> Hits;
+    APawn* P = Bot->Pawn;
+    const FLOAT Now = Bot->Level->TimeSeconds;
+    if (!P->LastHitBy || Now - P->LastHitLocalTime > 0.5f || P->LastHitLocalTime > Now || !InPlayersSquad(P))
+        return;
+    FHits* Found = Hits.Find(Bot);
+    if (!Found)
+    {
+        const FHits New = { -1.f, -1.f, 0 };
+        Found = &Hits.Set(Bot, New);
+    }
+    // the same hit is seen over several updates
+    if (Found->Last == P->LastHitLocalTime)
+        return;
+    Found->Last = P->LastHitLocalTime;
+    APawn* Attacker = P->LastHitBy;
+    if (Attacker->bDeleteMe || !Attacker->IsValidEnemy() || P->GetRelationTowards(Attacker) != 0
+        || (Attacker->Location - P->Location).SizeSquared() > 300.f * 300.f)
+        return;
+    Bot->TimeOfLastBattleStimulus = Now;
+
+    ASquadMarker* Marker = P->SquadMarker;
+    if (Marker && Marker->bMarkerActive)
+    {
+        // a level change starts the clock over
+        if (Found->Count == 0 || Now - Found->First > 8.f || Found->First > Now)
+        {
+            Found->First = Now;
+            Found->Count = 0;
+        }
+        if (++Found->Count < 2)
+            return;
+        Found->Count = 0;
+        if (Marker->IsA(AMarkerReviveOther::StaticClass()) || Marker->IsA(AMarkerGetBactaNative::StaticClass()))
+            return;
+        const UBOOL bCancelled = Marker->eventCurrentMarkerAction() == 2 && Marker->CancelMarker(nullptr);
+        GLog->Logf(TEXT("squad melee: %s hit by %s (%.0f away) at %s, job %s"), P->GetName(), Attacker->GetName(),
+            (Attacker->Location - P->Location).Size(), Marker->GetClass()->GetName(), bCancelled ? TEXT("dropped") : TEXT("kept, it can't be cancelled"));
+        if (!bCancelled)
+            return;
+        P->bDisallowPainAnims = 0;
+        Bot->EnableBotCombat(1);
+    }
+    else if (Bot->Enemy)
+        return;
+    Bot->SuggestedEnemy = Attacker;
+    Bot->NextDecisionTime = -1.f;
+}
+
 // 0x0020fb6b
 void ACTBot::Update(FLOAT DeltaSeconds)
 {
@@ -1793,6 +1850,7 @@ void ACTBot::Update(FLOAT DeltaSeconds)
             UpdateGestures(DeltaSeconds);
         return;
     }
+    AnswerMelee(this);
     NextDecisionTime -= DeltaSeconds;
     if (ReflexGoals->Head)
     {

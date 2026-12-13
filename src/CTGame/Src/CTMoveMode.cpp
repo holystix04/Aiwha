@@ -871,13 +871,21 @@ UBOOL ACTBot::CanSeeOrRemember(AActor* Other)
     return bSees;
 }
 
+UBOOL InPlayersSquad(const APawn* Member)
+{
+    const APawn* Leader = Member->Squad ? Member->Squad->SquadLeader : nullptr;
+    return Leader && Leader != Member && Leader->Controller && Leader->Controller->IsA(APlayerController::StaticClass());
+}
+
 UBOOL ACTBot::CanPerceive(APawn* Other)
 {
     if (Level->Game->bBlindEnemies && !Pawn->GetRelationTowards(1))
         return 0;
     if (!Other->Visibility)
         return 0;
-    if (Other == Pawn->LastHitBy && Level->TimeSeconds - Pawn->LastHitLocalTime < 0.1f)
+    // port: the xbox notices who hit it for 0.1 s, but decides only about once a second, so most hits went unnoticed and
+    // an enemy out of view kept hitting. the player's squad remembers for 3 s.
+    if (Other == Pawn->LastHitBy && Level->TimeSeconds - Pawn->LastHitLocalTime < (InPlayersSquad(Pawn) ? 3.f : 0.1f))
         return 1;
     const FLOAT DX = Other->Location.X - Pawn->Location.X;
     const FLOAT DY = Other->Location.Y - Pawn->Location.Y;

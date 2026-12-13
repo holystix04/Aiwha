@@ -11,10 +11,8 @@
 #include <cstring>
 #include <string>
 #include <unordered_map>
-#include <unordered_set>
 #include <vector>
 #include <vitaGL.h>
-#include <psp2/io/dirent.h>
 #include <psp2/io/fcntl.h>
 #include <psp2/io/stat.h>
 #include <psp2/kernel/clib.h>
@@ -26,6 +24,7 @@
 #include "PortGfx.h"
 #include "VitaGfxImpl.h"
 #include "HardwareShaderGlsl.h"
+#include "ShaderPack.h"
 #include "VitaLog.h"
 #include "PortProfile.h"
 
@@ -945,22 +944,89 @@ void StoredSpan(int At, int Size, int& OutAt, int& OutSize)
     OutSize = static_cast<int>((At + Size) * S + 0.5f) - OutAt;
 }
 
-GLuint Compile(GLenum Type, const std::string& Source)
+// where vitaGL leaves what it compiles; those files have no checksum, so they move to the shader pack at once and none
+// from before is ever read
+const char* const ShaderCachePath = "ux0:data/shader_cache/DLTA00001";
+
+std::string CompiledPath(bool bFragment, uint64_t Hash)
 {
-    const GLuint Shader = glCreateShader(Type);
-    const GLchar* Text = Source.c_str();
-    glShaderSource(Shader, 1, &Text, nullptr);
-    glCompileShader(Shader);
-    GLint Ok = 0;
-    glGetShaderiv(Shader, GL_COMPILE_STATUS, &Ok);
-    if (!Ok)
-    {
-        char Log[1024] = "";
-        glGetShaderInfoLog(Shader, sizeof(Log), nullptr, Log);
-        VitaLog("ERROR: VitaGfx: shader compile failed: %s", Log);
-    }
-    return Shader;
+    char Path[160];
+    snprintf(Path, sizeof(Path), "%s/v2/%s/%02X/%llX.gxp", ShaderCachePath, bFragment ? "f" : "v", static_cast<unsigned>(Hash >> 56), Hash);
+    return Path;
 }
+
+// a program's two shaders. vitaGL translates and compiles a pair together when the program links, so both come from the
+// shader pack or both are compiled.
+struct FShaderPair
+{
+    GLuint   Vertex = 0, Fragment = 0;
+    uint64_t Hash[2] = {};
+    bool     bKept = false;
+
+    FShaderPair(const std::string& VertexSource, const std::string& FragmentSource)
+    {
+        Vertex = glCreateShader(GL_VERTEX_SHADER);
+        Fragment = glCreateShader(GL_FRAGMENT_SHADER);
+        const std::string* Sources[2] = {&VertexSource, &FragmentSource};
+        const GLuint Shaders[2] = {Vertex, Fragment};
+        std::string Programs[2];
+        bKept = true;
+        for (int i = 0; i < 2; i++)
+        {
+            Hash[i] = shaderpack::Hash(Sources[i]->data(), Sources[i]->size());
+            bKept = bKept && shaderpack::Find(i == 1, Hash[i], Programs[i]) && DropBindings(Programs[i]);
+        }
+        for (int i = 0; i < 2; i++)
+        {
+            if (bKept)
+            {
+                glShaderBinary(1, &Shaders[i], 0, Programs[i].data(), static_cast<GLsizei>(Programs[i].size()));
+                continue;
+            }
+            sceIoRemove(CompiledPath(i == 1, Hash[i]).c_str());
+            const GLchar* Text = Sources[i]->c_str();
+            glShaderSource(Shaders[i], 1, &Text, nullptr);
+            glCompileShader(Shaders[i]);
+        }
+    }
+
+    // after the link, which is when vitaGL compiled them and wrote its files
+    void Keep() const
+    {
+        for (int i = 0; i < 2 && !bKept; i++)
+        {
+            const std::string Path = CompiledPath(i == 1, Hash[i]);
+            const SceUID File = sceIoOpen(Path.c_str(), SCE_O_RDONLY, 0);
+            if (File < 0)
+                continue;
+            std::string Data(static_cast<size_t>(std::max<SceOff>(sceIoLseek(File, 0, SCE_SEEK_END), 0)), '\0');
+            sceIoLseek(File, 0, SCE_SEEK_SET);
+            const bool bRead = sceIoRead(File, &Data[0], Data.size()) == static_cast<int>(Data.size());
+            sceIoClose(File);
+            std::string Check = Data;
+            if (bRead && DropBindings(Check))
+                shaderpack::Store(i == 1, Hash[i], Data.data(), static_cast<uint32_t>(Data.size()));
+            sceIoRemove(Path.c_str());
+        }
+    }
+
+private:
+    // vitaGL's file is the matrix uniforms' count and indices, the pair's bindings, then the program; glShaderBinary
+    // takes it without the bindings, which only matter while compiling. false if no program is where it should be.
+    static bool DropBindings(std::string& Data)
+    {
+        constexpr size_t BindingsSize = 12 * 64 + 12;
+        uint32_t Matrices = 0;
+        if (Data.size() < 4)
+            return false;
+        memcpy(&Matrices, Data.data(), 4);
+        const size_t Head = 4 + static_cast<size_t>(Matrices) * 4;
+        if (Matrices > 256 || Data.size() < Head + BindingsSize + 64 || memcmp(Data.data() + Head + BindingsSize, "GXP", 4) != 0)
+            return false;
+        Data.erase(Head, BindingsSize);
+        return true;
+    }
+};
 
 // the bits of a draw's state that change which program it needs
 uint64_t FragmentKey(const DrawState& S)
@@ -1302,12 +1368,11 @@ FProgram& ProgramFor(const DrawState& S, const FVertexFeatures& F)
         (All.compare(Line, 10, "#define V_") == 0 ? VaryingHead : FragmentHead) += All.substr(Line, End - Line);
         Line = End;
     }
-    const GLuint Vertex = Compile(GL_VERTEX_SHADER, VertexDefines(F) + VaryingHead + GVaryings + GVertexSource);
-    const GLuint Fragment = Compile(GL_FRAGMENT_SHADER, FragmentHead + VaryingHead + GVaryings + GFragmentSource);
+    const FShaderPair Shaders(VertexDefines(F) + VaryingHead + GVaryings + GVertexSource, FragmentHead + VaryingHead + GVaryings + GFragmentSource);
     FProgram P;
     P.Id = glCreateProgram();
-    glAttachShader(P.Id, Vertex);
-    glAttachShader(P.Id, Fragment);
+    glAttachShader(P.Id, Shaders.Vertex);
+    glAttachShader(P.Id, Shaders.Fragment);
     static const char* const Attributes[AttribCount] = {"a_pos", "a_normal", "a_diffuse", "a_specular", "a_uv", "a_uv2", "a_proj"};
     // vitaGL's bindings assume the declared inputs take the first locations in order
     GLuint Next = 0;
@@ -1318,6 +1383,7 @@ FProgram& ProgramFor(const DrawState& S, const FVertexFeatures& F)
             glBindAttribLocation(P.Id, Next++, Attributes[i]);
     }
     glLinkProgram(P.Id);
+    Shaders.Keep();
     // only a build on demand holds up a frame
     if (!GPrebuilding)
         VitaLogCompile(sceKernelGetProcessTimeWide() - Start);
@@ -1718,104 +1784,13 @@ bool GInSelfTest = false; // the self test's draws are left out of the draw log
 
 namespace {
 
-const char* const ShaderCachePath = "ux0:data/shader_cache/DLTA00001";
-
-int ReadCount(const char* Path)
-{
-    int Count = -1;
-    if (FILE* F = fopen(Path, "rb"))
-    {
-        if (fscanf(F, "%d", &Count) != 1)
-            Count = -1;
-        fclose(F);
-    }
-    return Count;
-}
-
-// copies the shaders compiled in vita3k from the vpk into vitaGL's cache on the card, once per set; files already on
-// the card are kept, since a file's name is the hash of its source
-void InstallShaderCache()
-{
-    const int Count = ReadCount("app0:shader_cache/count.txt");
-    const std::string Stamp = std::string(ShaderCachePath) + "/installed.txt";
-    if (Count <= 0 || ReadCount(Stamp.c_str()) == Count)
-        return;
-    const unsigned long long Start = sceKernelGetProcessTimeWide();
-    int Copied = 0;
-    std::vector<char> Buffer(64 * 1024);
-    sceIoMkdir("ux0:data/shader_cache", 0777);
-    sceIoMkdir(ShaderCachePath, 0777);
-    // vitaGL keeps its files under a folder named for its cache format, v2 (SHADER_CACHE_MAGIC)
-    sceIoMkdir((std::string(ShaderCachePath) + "/v2").c_str(), 0777);
-    for (const char* Stage : {"v2/v", "v2/f"})
-    {
-        const std::string From = std::string("app0:shader_cache/") + Stage, To = std::string(ShaderCachePath) + "/" + Stage;
-        sceIoMkdir(To.c_str(), 0777);
-        const SceUID Dirs = sceIoDopen(From.c_str());
-        if (Dirs < 0)
-            continue;
-        SceIoDirent Sub;
-        while (sceIoDread(Dirs, &Sub) > 0)
-        {
-            if (!SCE_S_ISDIR(Sub.d_stat.st_mode) || Sub.d_name[0] == '.')
-                continue;
-            const std::string FromDir = From + "/" + Sub.d_name, ToDir = To + "/" + Sub.d_name;
-            sceIoMkdir(ToDir.c_str(), 0777);
-            const SceUID Files = sceIoDopen(FromDir.c_str());
-            if (Files < 0)
-                continue;
-            // the files already there, from one listing rather than a stat per file (15 s for 1231 on hardware)
-            std::unordered_set<std::string> Present;
-            const SceUID Have = sceIoDopen(ToDir.c_str());
-            if (Have >= 0)
-            {
-                SceIoDirent Entry;
-                while (sceIoDread(Have, &Entry) > 0)
-                    Present.insert(Entry.d_name);
-                sceIoDclose(Have);
-            }
-            SceIoDirent File;
-            while (sceIoDread(Files, &File) > 0)
-            {
-                if (SCE_S_ISDIR(File.d_stat.st_mode))
-                    continue;
-                const std::string Target = ToDir + "/" + File.d_name;
-                if (Present.count(File.d_name))
-                    continue;
-                const SceUID In = sceIoOpen((FromDir + "/" + File.d_name).c_str(), SCE_O_RDONLY, 0);
-                if (In < 0)
-                    continue;
-                const SceUID Out = sceIoOpen(Target.c_str(), SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0666);
-                if (Out >= 0)
-                {
-                    int Read;
-                    while ((Read = sceIoRead(In, Buffer.data(), Buffer.size())) > 0)
-                        sceIoWrite(Out, Buffer.data(), Read);
-                    sceIoClose(Out);
-                    Copied++;
-                }
-                sceIoClose(In);
-            }
-            sceIoDclose(Files);
-        }
-        sceIoDclose(Dirs);
-    }
-    if (FILE* F = fopen(Stamp.c_str(), "wb"))
-    {
-        fprintf(F, "%d", Count);
-        fclose(F);
-    }
-    VitaLog("VitaGfx: shader cache installed, %d of %d files copied in %llu ms", Copied, Count,
-        (sceKernelGetProcessTimeWide() - Start) / 1000);
-}
-
 }
 
 void port::gfx::vgl::Open(int width, int height)
 {
     if (GOpen)
         return;
-    InstallShaderCache();
+    shaderpack::Open();
     SceIoStat TraceStat;
     // ux0:data/deltasquad/noprebuild turns building ahead off
     if (sceIoGetstat("ux0:data/deltasquad/noprebuild", &TraceStat) < 0)
@@ -1830,6 +1805,7 @@ void port::gfx::vgl::Open(int width, int height)
     // scene per frame for each. measured in GEO_01A: up to 6 window scenes and 7 on one target; 8 is gxm's limit.
     vglSetupRenderTargetScenesNum(8, 8);
     // compiled shaders are kept on the card; named here because vitaGL's title id read is not terminated on vita3k
+    sceIoMkdir("ux0:data/shader_cache", 0777);
     vglSetShaderCachePath(ShaderCachePath);
     VitaLog("VitaGfx: starting vitaGL");
     // the result only says whether vitaGL had to lower the resolution to the display's maximum. vitaGL takes all user
@@ -1913,7 +1889,7 @@ void port::gfx::vgl::UpdateDynamicScale(unsigned long long WaitedUs)
     const float Current = GWantedScale.load();
     float Next = Current;
     if (AverageMs > 3.0 && Current > MinScale)
-        Next = std::max(MinScale, Current - ScaleStep);
+        Next = std::max(MinScale, Current - (AverageMs > 8.0 ? 2.f : 1.f) * ScaleStep); // far behind: two steps at once
     else if (Now - CalmSince > 10000000 && Current < MaxScale && Now - LastChange > 10000000)
         Next = std::min(MaxScale, Current + ScaleStep);
     if (Next == Current)
@@ -2002,27 +1978,20 @@ void port::gfx::vgl::PrepareFrame()
         }
         GPurgePeak = 0;
     }
-    // a larger scale needs larger target textures (cdram first) and gxm render target memory (user ram); with
-    // little of either left the scale stays (checked here, on vitaGL's thread)
-    // any change makes new target storage before the old is freed, and vitaGL's ram pool running dry crashed test 8
-    const size_t MappedFree = vglMemFree(VGL_MEM_RAM);
-    if (Wanted != GAppliedScale && MappedFree < 4u * 1024 * 1024)
-    {
-        static unsigned long long NextNote = 0;
-        if (FrameStart > NextNote)
-        {
-            NextNote = FrameStart + 30000000ull;
-            VitaLog("VitaGfx: dynamic scale stays %.4f, vitaGL ram free %u KB", GAppliedScale, static_cast<unsigned>(MappedFree / 1024));
-        }
-        GWantedScale = Wanted = GAppliedScale;
-    }
-    if (Wanted > GAppliedScale)
+    // any change makes new target storage (cdram) and gxm render target memory (user ram) before the old is freed; with
+    // little of either left the scale stays. vitaGL's ram pool is not used for either.
+    if (Wanted != GAppliedScale)
     {
         sceKernelGetFreeMemorySize(&FreeInfo);
-        if (vglMemFree(VGL_MEM_VRAM) < 12u * 1024 * 1024 || FreeInfo.size_user < 4u * 1024 * 1024)
+        if (vglMemFree(VGL_MEM_VRAM) < 16u * 1024 * 1024 || FreeInfo.size_user < 4u * 1024 * 1024)
         {
-            VitaLog("VitaGfx: dynamic scale stays %.4f, cdram free %u KB, user ram free %u KB", GAppliedScale,
-                static_cast<unsigned>(vglMemFree(VGL_MEM_VRAM) / 1024), static_cast<unsigned>(FreeInfo.size_user / 1024));
+            static unsigned long long NextNote = 0;
+            if (FrameStart > NextNote)
+            {
+                NextNote = FrameStart + 30000000ull;
+                VitaLog("VitaGfx: dynamic scale stays %.4f, cdram free %u KB, user ram free %u KB", GAppliedScale,
+                    static_cast<unsigned>(vglMemFree(VGL_MEM_VRAM) / 1024), static_cast<unsigned>(FreeInfo.size_user / 1024));
+            }
             GWantedScale = Wanted = GAppliedScale;
         }
     }
@@ -2032,9 +2001,9 @@ void port::gfx::vgl::PrepareFrame()
         GAppliedScale = Wanted;
         for (FTarget* T : GScreenTargets)
             MakeTargetStorage(T, T->Width, T->Height);
-        VitaLog("VitaGfx: dynamic scale %.4f -> %.4f (%dx%d), %d screen targets restored, vitaGL ram free %u KB", Old, Wanted,
+        VitaLog("VitaGfx: dynamic scale %.4f -> %.4f (%dx%d), %d screen targets restored, cdram free %u KB", Old, Wanted,
             static_cast<int>(ScreenWidth * Wanted + 0.5f), static_cast<int>(ScreenHeight * Wanted + 0.5f), static_cast<int>(GScreenTargets.size()),
-            static_cast<unsigned>(vglMemFree(VGL_MEM_RAM) / 1024));
+            static_cast<unsigned>(vglMemFree(VGL_MEM_VRAM) / 1024));
     }
 }
 
@@ -2195,12 +2164,11 @@ FHwProgram* BuildHwProgram(const char* vertexText, const char* pixelText, const 
         VitaLog("VitaGfx: hardware shader not translated, drawn with the stand-in");
         return nullptr;
     }
-    const GLuint Vertex = Compile(GL_VERTEX_SHADER, VertexSource);
-    const GLuint Fragment = Compile(GL_FRAGMENT_SHADER, FragmentSource);
-    if (!Compiled(Vertex) || !Compiled(Fragment))
+    const FShaderPair Shaders(VertexSource, FragmentSource);
+    if (!Compiled(Shaders.Vertex) || !Compiled(Shaders.Fragment))
     {
-        glDeleteShader(Vertex);
-        glDeleteShader(Fragment);
+        glDeleteShader(Shaders.Vertex);
+        glDeleteShader(Shaders.Fragment);
         return nullptr;
     }
     FHwProgram* P = new FHwProgram;
@@ -2216,14 +2184,15 @@ FHwProgram* BuildHwProgram(const char* vertexText, const char* pixelText, const 
             P->ConstCount = std::max(P->ConstCount, Index + 1);
     }
     P->Id = glCreateProgram();
-    glAttachShader(P->Id, Vertex);
-    glAttachShader(P->Id, Fragment);
+    glAttachShader(P->Id, Shaders.Vertex);
+    glAttachShader(P->Id, Shaders.Fragment);
     for (GLuint i = 0; i < 16; i++)
     {
         if (Inputs & (1u << i))
             glBindAttribLocation(P->Id, i, ("a_i" + std::to_string(i)).c_str());
     }
     glLinkProgram(P->Id);
+    Shaders.Keep();
     VitaLogCompile(sceKernelGetProcessTimeWide() - Start);
     VitaLog("VitaGfx: hardware shader program ready in %llu ms", (sceKernelGetProcessTimeWide() - Start) / 1000);
     GLint Ok = 0;

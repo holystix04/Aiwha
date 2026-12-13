@@ -45,16 +45,15 @@ if(VITA)
         message(WARNING "${PORT_PACKAGE} is missing: build the mac tree first, which compiles the port's scripts")
     endif()
     set(LIVEAREA ${CMAKE_SOURCE_DIR}/src/Port/Vita/LiveArea)
-    # compiled shaders made in vita3k (scratch genall.sh), copied to the card's shader cache on first boot
+    # compiled shaders made in vita3k, as one file: the vita's installer takes about a quarter second for every file
     set(SHADER_CACHE ${CMAKE_SOURCE_DIR}/game/PortSystem/ShaderCache)
-    file(GLOB_RECURSE SHADER_FILES CONFIGURE_DEPENDS RELATIVE ${SHADER_CACHE} ${SHADER_CACHE}/*.gxp)
-    set(SHADER_VPK)
-    foreach(Name ${SHADER_FILES})
-        list(APPEND SHADER_VPK FILE ${SHADER_CACHE}/${Name} shader_cache/${Name})
-    endforeach()
-    list(LENGTH SHADER_FILES SHADER_COUNT)
-    file(WRITE ${VPK_FILES}/shader_count.txt "${SHADER_COUNT}")
-    list(APPEND SHADER_VPK FILE ${VPK_FILES}/shader_count.txt shader_cache/count.txt)
+    file(GLOB_RECURSE SHADER_FILES CONFIGURE_DEPENDS ${SHADER_CACHE}/*.gxp)
+    add_custom_command(
+        OUTPUT ${VPK_FILES}/shaders.pak
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/shader_pack.py pack ${SHADER_CACHE} ${VPK_FILES}/shaders.pak
+        DEPENDS ${CMAKE_SOURCE_DIR}/tools/shader_pack.py ${SHADER_FILES}
+        COMMENT "Packing the compiled shaders")
+    set(SHADER_VPK FILE ${VPK_FILES}/shaders.pak shader_cache/shaders.pak)
     # program keys built ahead of their first draw (VitaGfx.cpp)
     list(APPEND SHADER_VPK FILE ${CMAKE_SOURCE_DIR}/src/Port/Vita/ProgramKeys.txt shader_cache/keys.txt)
     vita_create_vpk(deltasquad.vpk DLTA00001 eboot.bin VERSION 01.00 NAME "Delta Squad"
