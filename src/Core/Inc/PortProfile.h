@@ -130,12 +130,19 @@ enum EPortProfileThread { PT_Game, PT_Render, PT_Worker, PT_Count };
 // names the calling thread's stack; call before its first zone
 void PortProfileThread(EPortProfileThread Thread);
 
+// the profiler and the engine's 30 second counters. off unless ux0:data/deltasquad/profile exists (the DELTASQUAD_PROFILE
+// variable on a desktop); set before the game thread starts and never changed.
+extern bool GPortProfileOn;
+
+void PortZoneEnterOn(EPortZone Zone, int TagA, int TagB);
+void PortZoneLeaveOn();
+
 // enter and leave a zone; zones nest
-void PortZoneEnter(EPortZone Zone);
+inline void PortZoneEnter(EPortZone Zone) { if (GPortProfileOn) PortZoneEnterOn(Zone, 0, 0); }
 // a zone with two name indices saying whose it is (a class and a function, say); the game thread's samples are
 // also counted by the innermost tagged zone of each kind
-void PortZoneEnterTagged(EPortZone Zone, int TagA, int TagB);
-void PortZoneLeave();
+inline void PortZoneEnterTagged(EPortZone Zone, int TagA, int TagB) { if (GPortProfileOn) PortZoneEnterOn(Zone, TagA, TagB); }
+inline void PortZoneLeave() { if (GPortProfileOn) PortZoneLeaveOn(); }
 // the last few seconds as log lines, when there is a new report; the caller logs them from the game thread
 bool PortProfileReport(char* Out, int OutSize);
 // every 30 s, the game thread's time by tag for each tagged zone kind, names looked up with Namer; false between reports

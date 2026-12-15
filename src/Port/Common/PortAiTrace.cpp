@@ -363,7 +363,8 @@ void RunAiTrace(UViewport* Viewport)
     ALevelInfo* Info = Viewport->Actor->Level;
     if (!Info)
         return;
-    WatchIdleMates(Info);
+    if (GPortProfileOn)
+        WatchIdleMates(Info);
     static const char* Text = getenv("DELTASQUAD_AI_TRACE");
     if (!Text)
         return;

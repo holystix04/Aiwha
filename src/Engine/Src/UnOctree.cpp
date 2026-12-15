@@ -643,7 +643,7 @@ void FCollisionOctree::RemoveActor(AActor* Actor)
 FCheckResult* FCollisionOctree::ActorLineCheck(FMemStack& Mem, const FVector& End, const FVector& Start, const FVector& Extent, DWORD TraceFlags, DWORD ExtraNodeFlags, AActor* SourceActor)
 {
     // port: every 30 s, what a line check walks
-    if ((++GPortOctreeChecks & 1023) == 0)
+    if (GPortProfileOn && (++GPortOctreeChecks & 1023) == 0)
     {
         static DOUBLE Next = 0.0;
         const DOUBLE Now = appSeconds();

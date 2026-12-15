@@ -2567,6 +2567,20 @@ INT McdConvexMeshTriangleListIntersect(McdModelPair* Pair, McdIntersectResult* R
     Result->Normal[0] = 0.f;
     Result->Normal[1] = 0.f;
     Result->Normal[2] = 0.f;
+    // port: the hull's box, grown by the farthest a contact is taken from; a triangle outside it has none, and the
+    // full test costs far more than this one
+    const FLOAT Grow = sqrtf(Mesh->Fatness * Mesh->Fatness + (Padding > 0.f ? Padding : 0.f)) + Mesh->Fatness + 0.001f;
+    FLOAT Low[3] = { FLT_MAX, FLT_MAX, FLT_MAX };
+    FLOAT High[3] = { -FLT_MAX, -FLT_MAX, -FLT_MAX };
+    for (INT v = 0; v < Mesh->Hull.NumVertices; v++)
+    {
+        const FLOAT* P = Mesh->Hull.Vertices[v].Position;
+        for (INT i = 0; i < 3; i++)
+        {
+            Low[i] = P[i] < Low[i] ? P[i] : Low[i];
+            High[i] = P[i] > High[i] ? P[i] : High[i];
+        }
+    }
     for (INT t = 0; t < Count; t++)
     {
         const McdUserTriangle& In = List->Triangles[t];
@@ -2605,6 +2619,12 @@ INT McdConvexMeshTriangleListIntersect(McdModelPair* Pair, McdIntersectResult* R
             V2[i] += Offset[i];
             V1[i] += Offset[i];
         }
+        UBOOL bOutside = 0;
+        for (INT i = 0; i < 3 && !bOutside; i++)
+            bOutside = (V0[i] > High[i] + Grow && V1[i] > High[i] + Grow && V2[i] > High[i] + Grow)
+                || (V0[i] < Low[i] - Grow && V1[i] < Low[i] - Grow && V2[i] < Low[i] - Grow);
+        if (bOutside)
+            continue;
         McdConvexHullTriangleIntersect(&Tri, &Mesh->Hull, Mesh->Fatness, TM1, Padding, Result);
     }
     const FLOAT LengthSq = Result->Normal[0] * Result->Normal[0] + Result->Normal[1] * Result->Normal[1]

@@ -222,7 +222,7 @@ struct FFrame : public FOutputDevice
     {
         const INT B = *Code++;
         // port: engine and game natives are timed by name; a native's tag is minus its index
-        if (B >= 0x70 && GPortNativeNames[B])
+        if (GPortProfileOn && B >= 0x70 && GPortNativeNames[B])
         {
             PortZoneEnterTagged(PZ_ScriptNative, -B, 0);
             (Context->*GNatives[B])(*this, Result);

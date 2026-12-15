@@ -1170,7 +1170,8 @@ UBOOL ULevel::MoveActor(AActor* Actor, const FVector& Delta, const FRotator& New
     UBOOL IgnorePawns, UBOOL bIgnoreBases, UBOOL bNoFail, DWORD ExtraNodeFlags)
 {
     FPortZone PortZone(PZ_MoveActor);
-    PortCountMove(Actor);
+    if (GPortProfileOn)
+        PortCountMove(Actor);
     if (Actor->bStatic || !Actor->bMovable)
         return 0;
 
@@ -2313,7 +2314,8 @@ FCheckResult* ULevel::MultiLineCheck(FMemStack& Mem, const FVector& End, const F
     ALevelInfo* LevelInfo, DWORD TraceFlags, AActor* SourceActor)
 {
     FPortZone PortZone(PZ_LineCheck, SourceActor ? SourceActor->GetClass()->GetFName().GetIndex() : 0, 0);
-    PortCountLineCheck(SourceActor, !Size.IsZero());
+    if (GPortProfileOn)
+        PortCountLineCheck(SourceActor, !Size.IsZero());
     // port: each record is set up when it is used; the xbox sets up all 64 for every trace
     alignas(FCheckResult) BYTE HitStorage[64 * sizeof(FCheckResult)];
     FCheckResult* const Hits = reinterpret_cast<FCheckResult*>(HitStorage);

@@ -3,6 +3,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <mutex>
 #include <string>
@@ -265,7 +266,13 @@ void PortProfileThread(EPortProfileThread Thread)
 
 void (*GPortProfileThreadHook)() = nullptr;
 
-void PortZoneEnterTagged(EPortZone Zone, int TagA, int TagB)
+#if defined(__vita__)
+bool GPortProfileOn = false;
+#else
+bool GPortProfileOn = getenv("DELTASQUAD_PROFILE") != nullptr;
+#endif
+
+void PortZoneEnterOn(EPortZone Zone, int TagA, int TagB)
 {
     if (!GStarted.load(std::memory_order_relaxed) && !GStarted.exchange(true))
         std::thread(Sampler).detach();
@@ -280,12 +287,7 @@ void PortZoneEnterTagged(EPortZone Zone, int TagA, int TagB)
     Stack.Depth.store(Depth + 1, std::memory_order_relaxed);
 }
 
-void PortZoneEnter(EPortZone Zone)
-{
-    PortZoneEnterTagged(Zone, 0, 0);
-}
-
-void PortZoneLeave()
+void PortZoneLeaveOn()
 {
     FStack& Stack = Mine();
     const int Depth = Stack.Depth.load(std::memory_order_relaxed);

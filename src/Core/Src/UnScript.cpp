@@ -71,8 +71,18 @@ namespace
         }
     }
 
+    // port: most functions have nothing to destroy, which is found out once instead of on every call
     void DestroyLocals(UFunction* Function, BYTE* Locals, INT FromOffset)
     {
+        if (Function->LocalsToDestroy == 1)
+            return;
+        if (!Function->LocalsToDestroy)
+        {
+            Function->LocalsToDestroy = 1;
+            for (UProperty* P = Function->PropertyLink; P; P = static_cast<UProperty*>(P->Next))
+                if (P->PropertyFlags & CPF_NeedCtorLink)
+                    Function->LocalsToDestroy = 2;
+        }
         DestroyStructValues(Function, Locals, FromOffset);
     }
 
@@ -413,7 +423,8 @@ void UObject::ProcessEvent(UFunction* Function, void* Parms, void* Result)
         return;
     if ((Function->FunctionFlags & FUNC_Native) && ProcessRemoteFunction(Function, Parms, nullptr))
         return;
-    PortCountEvent(Function);
+    if (GPortProfileOn)
+        PortCountEvent(Function);
 
     const UBOOL Trace = GIsUTracing && !(Function->FunctionFlags & FUNC_Operator);
     if (Trace)

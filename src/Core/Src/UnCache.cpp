@@ -250,7 +250,7 @@ BYTE* FMemCache::Get(QWORD Id, FCacheItem*& Item, INT Alignment)
 {
     // the engine's GCache is the only cache
     GPortCacheGets++;
-    if ((GPortCacheGets & 255) == 0)
+    if (GPortProfileOn && (GPortCacheGets & 255) == 0)
     {
         INT Items = 0;
         for (FCacheItem* It = FirstItem; It && It != LastItem; It = It->LinearNext)

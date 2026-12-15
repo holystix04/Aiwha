@@ -3146,7 +3146,8 @@ namespace
                             }
                         }
                         RI->EnableLighting(bDynamic, 1, 1, nullptr, bLightingOnly, Sphere, 0);
-                        PortLogStaticLightSwitch(Actor, Lighting, Sphere, bDynamic, Instance != nullptr);
+                        if (GPortProfileOn)
+                            PortLogStaticLightSwitch(Actor, Lighting, Sphere, bDynamic, Instance != nullptr);
                     }
                     else
                     {
@@ -4136,10 +4137,24 @@ namespace
                 const FLOAT Keep = Flat > 0.f ? 0.8660254f / Flat : 0.f;
                 Direction = Flat > 0.f ? FVector(Direction.X * Keep, Direction.Y * Keep, 0.5f) : FVector(0.f, 0.f, 1.f);
             }
+            // port: lights entering and leaving range, or a muzzle flash, swing the averaged light in one frame. the
+            // shadow follows it over about a quarter of a second.
+            FLOAT Intensity = Data->Unknown0EC[6];
+            if (Shadow->LightDistance > 0.f)
+            {
+                const FLOAT Follow = 1.f - static_cast<FLOAT>(exp(-Max(GUnknown462114, 0.f) / 0.25f));
+                const FVector Eased = Shadow->LightDirection + (Direction - Shadow->LightDirection) * Follow;
+                const FLOAT EasedSize = appSqrt(Eased | Eased);
+                if (EasedSize > 0.01f)
+                    Direction = Eased * (1.f / EasedSize);
+                Distance = Shadow->LightDistance + (Max(Distance, 300.f) - Shadow->LightDistance) * Follow;
+                Intensity = Shadow->ShadowIntensity + (Intensity - Shadow->ShadowIntensity) * Follow;
+            }
             Shadow->LightDistance = Distance;
             Shadow->LightDirection = Direction;
-            Shadow->ShadowIntensity = Data->Unknown0EC[6];
-            PortLogShadowLight(Pawn, Direction, Distance, Data->Unknown0EC[6], Lighting, Data->BoundingSphere);
+            Shadow->ShadowIntensity = Intensity;
+            if (GPortProfileOn)
+                PortLogShadowLight(Pawn, Direction, Distance, Data->Unknown0EC[6], Lighting, Data->BoundingSphere);
         }
 
         if (Actor->DrawType == 11 && Actor->AntiPortal && (Viewport->Actor->ShowFlags & 0x800000))
@@ -4223,6 +4238,17 @@ namespace
                     bSkipStaticLights = 1;
                 else if (Mover && !Mover->bDynamicLightMover)
                     bSkipStaticLights = 1;
+            }
+
+            // port: a still actor skips its static lights because its light cache remembers them. when that item was
+            // thrown out of the memory cache the lights are picked again, or the actor is drawn one frame without them.
+            if (!Data->Unknown114)
+            {
+                FMemCache::FCacheItem* Item = nullptr;
+                if (GCache.Get(static_cast<QWORD>(Actor->GetIndex()) * 0x100 + 0x30, Item))
+                    Item->Unlock();
+                else
+                    Data->Unknown114 = -1;
             }
 
             GLightTag++;
@@ -6284,7 +6310,8 @@ namespace
 void RenderLevel(FLevelSceneNode* SceneNode, FRenderInterface* RI)
 {
     FPortZone PAll(PZ_Level);
-    PortCountLevelRender(SceneNode);
+    if (GPortProfileOn)
+        PortCountLevelRender(SceneNode);
     // a scene drawn during the tick (a shadow or target view) must not read particles the worker is updating
     PortJoinParticles();
     ULevel* Level = SceneNode->Level;

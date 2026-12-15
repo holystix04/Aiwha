@@ -900,7 +900,8 @@ UBOOL AEmitter::Tick(FLOAT DeltaTime, ELevelTick TickType)
                     PortJob->Updates[PortJob->NumUpdates++] = Emitter;
                 else
                     Emitter->UpdateParticles(DeltaTime);
-                PortCountParticles(this, Min(Emitter->ActiveParticles, Emitter->MaxActiveParticles));
+                if (GPortProfileOn)
+                    PortCountParticles(this, Min(Emitter->ActiveParticles, Emitter->MaxActiveParticles));
             }
             Emitter->Inactive = 1;
             bAllFinished = 0;

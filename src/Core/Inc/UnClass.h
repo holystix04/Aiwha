@@ -165,6 +165,8 @@ public:
     _WORD  ReturnValueOffset;
     // the native, or ProcessInternal for script functions
     Native Func;
+    // port: whether any parameter or local needs destroying after a call. 0 not known yet, 1 none, 2 some.
+    BYTE   LocalsToDestroy = 0;
 };
 
 // an enumeration: a list of names its values index

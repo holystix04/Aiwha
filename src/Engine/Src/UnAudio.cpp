@@ -2008,7 +2008,8 @@ void UAudioSubsystem::Update(FSceneNode* SceneNode)
     for (INT i = 0; i < Min(GetSourceCount(), NumSources); i++)
     {
         FAbstractSource* Source = Sources[i];
-        if (!Source->bInUse || !(Cutoff < Source->Priority) || (Source->IsPlaying() && !Source->IsQueued()))
+        // port: only queued sources start. a voice the mixer finished since the list was made would play again.
+        if (!Source->bInUse || !(Cutoff < Source->Priority) || !Source->IsQueued())
             continue;
         const INT QueuedId = Source->Id;
         USound* QueuedSound = Source->Sound;

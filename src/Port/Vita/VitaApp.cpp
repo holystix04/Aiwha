@@ -262,7 +262,11 @@ int port::RunApp(int (*game)(int, char**), int argc, char** argv)
     VitaLog("clocks: cpu %d, bus %d, gpu %d, xbar %d MHz", scePowerGetArmClockFrequency(), scePowerGetBusClockFrequency(),
         scePowerGetGpuClockFrequency(), scePowerGetGpuXbarClockFrequency());
 
-    // the profiler's sampler wakes every millisecond; it must not share the game thread's core
+    // the profiler costs the game thread time, so it only runs when asked for
+    SceIoStat ProfileStat;
+    GPortProfileOn = sceIoGetstat("ux0:data/deltasquad/profile", &ProfileStat) >= 0;
+    VitaLog("profiler %s", GPortProfileOn ? "on" : "off (an empty file ux0:data/deltasquad/profile turns it on)");
+    // the sampler wakes every millisecond; it must not share the game thread's core
     GPortProfileThreadHook = [] { VitaPinWorker("profiler"); };
     VitaRegisterThread("main");
     pthread_attr_t Attr;

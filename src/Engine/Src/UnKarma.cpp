@@ -851,8 +851,39 @@ namespace
             Data = &KGData->TriList;
             KBuildTriList(Level, Sphere, Data);
         }
-        List->Triangles = Data->Triangles;
-        return Data->TriangleCount;
+        // port: a ragdoll's list covers the whole ragdoll, and the shared one takes whole terrain squares and polygons;
+        // the xbox tested the part against all of it. only the triangles that can reach the part are handed out, in the
+        // same order, through the caller's own array. a convex hull takes contacts up to the root of the padding away.
+        const FVector Center(Position[0], Position[1], Position[2]);
+        const FLOAT Padding = McdModelGetPadding(Model1) + McdModelGetPadding(Model2);
+        const FLOAT Reach = Radius + Max(Padding, appSqrt(Padding)) + 0.01f;
+        const FLOAT ReachSquared = Reach * Reach;
+        INT Count = 0;
+        for (INT i = 0; i < Data->TriangleCount && Count < MaxTriangles; i++)
+        {
+            const McdUserTriangle& Tri = Data->Triangles[i];
+            const FLOAT* V0 = Tri.Vertices[0];
+            const FLOAT* V1 = Tri.Vertices[1];
+            const FLOAT* V2 = Tri.Vertices[2];
+            const FLOAT* N = Tri.Normal;
+            const FLOAT Plane = (Center.X - V0[0]) * N[0] + (Center.Y - V0[1]) * N[1] + (Center.Z - V0[2]) * N[2];
+            if (Plane > Reach || Plane < -Reach)
+                continue;
+            // the squared distance from the centre to the triangle's box
+            FLOAT Outside = 0.f;
+            for (INT k = 0; k < 3; k++)
+            {
+                const FLOAT Low = Min(V0[k], Min(V1[k], V2[k])) - Position[k];
+                const FLOAT High = Position[k] - Max(V0[k], Max(V1[k], V2[k]));
+                const FLOAT Gap = Max(Low, High);
+                if (Gap > 0.f)
+                    Outside += Gap * Gap;
+            }
+            if (Outside > ReachSquared)
+                continue;
+            Triangles[Count++] = Tri;
+        }
+        return Count;
     }
 
     // 0x00086311. sets up each new contact from the actors' karma params and sends KImpact to actors probing it.
@@ -2052,7 +2083,7 @@ void KTickLevelKarma(ULevel* Level, FLOAT DeltaSeconds)
             Bodies += Level->KarmaWorld->EnabledBodyCount;
             Constraints += Level->KarmaWorld->EnabledConstraintCount;
         }
-        if ((Frames & 63) == 0)
+        if (GPortProfileOn && (Frames & 63) == 0)
         {
             const DOUBLE Now = appSeconds();
             if (Now >= Next)
