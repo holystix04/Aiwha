@@ -14,6 +14,7 @@
 #include <psp2/kernel/clib.h>
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/threadmgr.h>
+#include "PortProfile.h"
 #include "VitaLog.h"
 
 namespace {
@@ -156,6 +157,7 @@ void VitaLogFrame(unsigned long long BeforeUs, unsigned long long SceneUs, unsig
     {
         const unsigned long long Frame = Now - GLastFrame;
         GFrameUs += Frame;
+        PortProfileFrame(Frame / 1000.0);
         const unsigned Built = GFrameCompiles.exchange(0);
         if (Frame > 100000)
         {

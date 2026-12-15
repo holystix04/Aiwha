@@ -76,6 +76,11 @@ std::mutex GReportLock;
 std::string GReport;
 bool GReportNew = false;
 
+// the frames that ended, and the length of the last one over the limit in tenths of a millisecond, 0 for none
+std::atomic<unsigned> GFrameSerial{0};
+std::atomic<int> GSpikeTenths{0};
+std::string GSpikes;
+
 struct FCounts
 {
     unsigned Inclusive[PZ_Count] = {}, Self[PZ_Count] = {};
@@ -215,6 +220,8 @@ void Sampler()
     if (GPortProfileThreadHook)
         GPortProfileThreadHook();
     FCounts Counts[PT_Count];
+    FCounts Frame;
+    unsigned Serial = GFrameSerial.load();
     auto Since = std::chrono::steady_clock::now();
     auto TagSince = Since;
     for (;;)
@@ -223,6 +230,21 @@ void Sampler()
         for (int t = 0; t < PT_Count; t++)
             Sample(GStacks[t], Counts[t]);
         SampleTags(GStacks[PT_Game]);
+        const unsigned NewSerial = GFrameSerial.load();
+        if (NewSerial != Serial)
+        {
+            Serial = NewSerial;
+            const int Tenths = GSpikeTenths.exchange(0);
+            if (Tenths && Frame.Used)
+            {
+                const std::string Text = Line("Spike", Tenths / 10000.0, Frame);
+                std::lock_guard<std::mutex> Guard(GReportLock);
+                if (GSpikes.size() < 6000)
+                    GSpikes += Text + "\n";
+            }
+            Frame = FCounts();
+        }
+        Sample(GStacks[PT_Game], Frame);
         const auto Now = std::chrono::steady_clock::now();
         if (std::chrono::duration<double>(Now - TagSince).count() >= 30.0)
         {
@@ -357,6 +379,27 @@ bool PortProfileTagReport(char* Out, int OutSize, const char* (*Namer)(int))
         }
     }
     return Length > 0;
+}
+
+void PortProfileFrame(double Ms)
+{
+    if (!GPortProfileOn)
+        return;
+    if (Ms > 60.0)
+        GSpikeTenths.store(static_cast<int>(Ms * 10.0));
+    GFrameSerial.fetch_add(1);
+}
+
+bool PortProfileSpikeReport(char* Out, int OutSize)
+{
+    if (!GPortProfileOn)
+        return false;
+    std::lock_guard<std::mutex> Guard(GReportLock);
+    if (GSpikes.empty())
+        return false;
+    snprintf(Out, OutSize, "%s", GSpikes.c_str());
+    GSpikes.clear();
+    return true;
 }
 
 bool PortProfileReport(char* Out, int OutSize)

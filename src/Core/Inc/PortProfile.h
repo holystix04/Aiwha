@@ -147,6 +147,9 @@ inline void PortZoneLeave() { if (GPortProfileOn) PortZoneLeaveOn(); }
 bool PortProfileReport(char* Out, int OutSize);
 // every 30 s, the game thread's time by tag for each tagged zone kind, names looked up with Namer; false between reports
 bool PortProfileTagReport(char* Out, int OutSize, const char* (*Namer)(int));
+// called once a frame with its length: a frame over 60 ms gets a line of its own in the next report
+void PortProfileFrame(double Ms);
+bool PortProfileSpikeReport(char* Out, int OutSize);
 // run by the sampler thread when it starts, so the port can pin it and name it
 extern void (*GPortProfileThreadHook)();
 

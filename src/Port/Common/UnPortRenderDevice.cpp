@@ -1668,6 +1668,12 @@ void FPortRenderInterface::Reset()
         for (char* Line = strtok(Report, "\n"); Line; Line = strtok(nullptr, "\n"))
             GLog->Logf(TEXT("%s"), Line);
     }
+    // one line for each frame over 60 ms since the last time
+    if (PortProfileSpikeReport(Report, sizeof(Report)))
+    {
+        for (char* Line = strtok(Report, "\n"); Line; Line = strtok(nullptr, "\n"))
+            GLog->Logf(TEXT("%s"), Line);
+    }
     // every 30 s, who the game thread's time in the tagged zones went to
     static char TagReport[16384];
     if (PortProfileTagReport(TagReport, sizeof(TagReport), [](int Index) -> const char* {
