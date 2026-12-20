@@ -1929,3 +1929,310 @@ ipdrv.dll,1070d370,inline,"compiler-generated copy constructor of GameSpyMgr, fr
 SWRepublicCommando.exe,10901d70,inline,"compiler-generated default constructor of GameSpyMgr, from gamespymgr.dll's header; nothing calls it"
 SWRepublicCommando.exe,10901d80,inline,"GameSpyMgr's constructor, from gamespymgr.dll's header; nothing in the exe calls it. our stand-in in IpDrv has it"
 SWRepublicCommando.exe,10901e30,inline,"compiler-generated copy constructor of GameSpyMgr, from gamespymgr.dll's header"
+engine.dll,10498140,same,"checked by hand: the same chain of exec handlers, AIMHELP and LISTANIMS as ours"
+engine.dll,104fbdf0,changed,"draws an attachment into its caster's shadow when it has bActorShadows, or is null; the xbox's 00070cb0 draws none"
+engine.dll,104fbb80,same,"checked by hand: the viewport's lod scene node, or itself, as ours (xbox 000c8e5f)"
+engine.dll,10480ec0,same,"checked by hand: sets the 193 last cue times to -10000, as ours; the xbox inlines it"
+engine.dll,104fa3a0,inline,"checked by hand: a stub that returns 0, shared by several functions; misnamed by the source match"
+engine.dll,104fabe0,inline,"checked by hand: a constructor that only sets the vtable; misnamed by the source match"
+engine.dll,104c7630,same,"checked by hand: the destructor flushes the target through the engine's render device, as the xbox's 00156506; ours went through the first viewport and is fixed"
+engine.dll,104a3600,same,"checked by hand: the inline constructor in our header; the xbox inlines it"
+engine.dll,1054f360,new,"checked by hand: an exported overload with no arguments that converts every mip of a DXT3 or DXT5 texture in place; only d3ddrv and the editor import it, and our per-mip ConvertDXT is the xbox's other function"
+engine.dll,104cc180,inline,"checked by hand: operator<< for a TArray, a two-instruction wrapper around its Serialize that the xbox inlines; misnamed by the source match"
+engine.dll,10512850,inline,"checked by hand: operator<< for a TArray of FStaticLODModel, a wrapper around its Serialize that the xbox inlines; misnamed by the source match"
+engine.dll,105149c0,inline,"checked by hand: operator<< for a TArray, a wrapper around its Serialize that the xbox inlines; misnamed by the source match"
+engine.dll,10526090,inline,"checked by hand: operator<< for a TArray, a wrapper around its Serialize that the xbox inlines; misnamed by the source match"
+engine.dll,1053f630,inline,"checked by hand: operator<< for a TArray, a wrapper around its Serialize that the xbox inlines; misnamed by the source match"
+engine.dll,10540ba0,inline,"checked by hand: operator<< for a TArray, a wrapper around its Serialize that the xbox inlines; misnamed by the source match"
+engine.dll,10542ef0,inline,"checked by hand: operator<< for a TArray, a wrapper around its Serialize that the xbox inlines; misnamed by the source match"
+engine.dll,1055e1a0,inline,"checked by hand: operator<< for a TArray of FMeshAnimSeq, a wrapper around its Serialize that the xbox inlines; misnamed by the source match"
+engine.dll,10531970,inline,"checked by hand: a struct's default constructor that constructs an FRotator; misnamed by the source match"
+engine.dll,10565590,inline,"checked by hand: FOutBunch's default constructor, an FBitWriter of 0 bits; the xbox inlines it"
+engine.dll,10567df0,same,"checked by hand: keeps the notify and returns 1, as ours"
+engine.dll,104aa7f0,same,"checked by hand: the sky zone view from the zone actor (or the level info) location and rotation and the parent view origin, as ours"
+engine.dll,104a64a0,changed,"one field of view for both axes and near and far planes from NEAR_CLIPPING_PLANE and FAR_CLIPPING_PLANE; the xbox scaled each axis to a 640x480 full-screen viewport behind a client flag nothing sets"
+engine.dll,104edfb0,same,"checked by hand: the same interpolation, glide curve, anti-portal draw types and velocity; the -0.5 is the rounding in FRotator scaling, which the pc calls in core"
+engine.dll,105617f0,changed,"a locked target's outline ends at full red, where the xbox's ends at 0.7; the rest of the fade is the xbox's GetActorShader"
+engine.dll,104fc8a0,changed,"the four blur taps sit one source texel away in texture coordinates and the texture sizes are not written into the vertex constants; the xbox used 0.6 texels in its linear render targets' units"
+engine.dll,10567fa0,changed,"UNetPendingLevel::Tick ticks the driver and stops; the xbox then made a new driver and connected again, up to five times, after RETRY_CONNECTION"
+engine.dll,10571df0,changed,"no RETRY_CONNECTION after 15 seconds pending; otherwise the xbox's tick, and the connection is 4 bytes smaller for the missing flag"
+engine.dll,105738b0,changed,"has no RETRY_CONNECTION; the other commands, MAPFILE checked earlier, are the xbox's"
+engine.dll,1056d530,same,"checked by hand: makes the driver from the ini, connects, and sends GETMAPFILE or HELLO, as ours"
+engine.dll,1056d4b0,same,"checked by hand: UPendingLevel's constructor, as ours"
+engine.dll,1056c1f0,same,"checked by hand: finds Role and RemoteRole, makes the master map and reads profilestats, as ours"
+engine.dll,105679b0,same,"checked by hand: the same config properties and rate defaults as ours"
+engine.dll,10565d90,same,"checked by hand: the channel's open or closing state, as ours"
+engine.dll,10565fe0,same,"checked by hand: as ours"
+engine.dll,105661a0,same,"checked by hand: the actor, its roles and the channel state, as ours"
+engine.dll,10566350,same,"checked by hand: only calls UChannel::Init, which our class inherits"
+engine.dll,105663d0,same,"checked by hand: the file name, direction and progress, as ours"
+engine.dll,105668f0,same,"checked by hand: the same bunch header bits, as ours"
+engine.dll,10566df0,same,"checked by hand: as ours"
+engine.dll,10567430,same,"checked by hand: as ours"
+engine.dll,10568b60,same,"checked by hand: as ours"
+engine.dll,10568c20,same,"checked by hand: as ours"
+engine.dll,10568d30,same,"checked by hand: as ours"
+engine.dll,10569020,same,"checked by hand: as ours"
+engine.dll,10569860,same,"checked by hand: the same commands as ours"
+engine.dll,10569970,same,"checked by hand: as ours; the cast checks are inlined on the xbox"
+engine.dll,1056a770,same,"checked by hand: the same commands as ours"
+engine.dll,1056b910,same,"checked by hand: as ours"
+engine.dll,1056c0f0,same,"checked by hand: as ours"
+engine.dll,1056c950,same,"checked by hand: as ours"
+engine.dll,1056ca60,same,"checked by hand: as ours"
+engine.dll,1056cb90,same,"checked by hand: as ours"
+engine.dll,1056d030,same,"checked by hand: UDemoPlayPendingLevel::NotifyReceivedText, the same commands as ours"
+engine.dll,1056d9f0,same,"checked by hand: as ours"
+engine.dll,1056ec00,same,"checked by hand: as ours"
+engine.dll,1056fa40,same,"checked by hand: the same checks as ours; the pc's messages for bad packets go to GNull"
+engine.dll,10571380,same,"checked by hand: UNetPendingLevel::NotifyReceivedFile, as ours"
+engine.dll,10572420,same,"checked by hand: as ours; the pc's message for a short read goes to GNull"
+engine.dll,10573370,same,"checked by hand: as ours"
+engine.dll,10573520,same,"checked by hand: as ours; the xbox inlines the StartClientDemoRec event wrapper"
+engine.dll,105743f0,same,"checked by hand: as ours"
+engine.dll,104f7540,changed,"stops the sound already in the slot before playing, and the queue is four long when the audio device has more than 16 channels and two otherwise; the xbox kept five and stopped the oldest after playing"
+engine.dll,104e3f60,same,"checked by hand: the same two line checks, from the feet and from the eyes, as ours"
+engine.dll,104e8880,same,"checked by hand: starts, advances and ends the scene as ours; the pc wraps it in stat counters"
+engine.dll,104e8660,same,"checked by hand: the same clamp, sub actions, rotation and move as ours; the preview actors are editor only"
+engine.dll,104e7200,same,"checked by hand: samples each action's path as ours; the scene start time is set in the editor only"
+engine.dll,104e5240,same,"checked by hand: copies the orientation and starts the rotation interpolator as ours"
+engine.dll,104e52f0,same,"checked by hand: the same stat text as ours"
+engine.dll,104e53c0,same,"checked by hand: the same stat text as ours"
+engine.dll,104e55a0,same,"checked by hand: the same stat text as ours"
+engine.dll,104e56d0,same,"checked by hand: the same stat text as ours"
+engine.dll,104e5910,same,"checked by hand: the same stat text as ours"
+engine.dll,104e5aa0,same,"checked by hand: the same stat text as ours"
+engine.dll,104e5cb0,same,"checked by hand: the same stat text as ours"
+engine.dll,104e4920,same,"checked by hand: the same status text as ours"
+engine.dll,104eaf60,same,"checked by hand: the same transforms as ours; the pc inlines the coordinate math"
+engine.dll,104fb410,same,"checked by hand: the same four checks as ours; the pc calls ULinker::QuickMD5 and UStruct::FunctionMD5 where the xbox reads the stored digests inline"
+engine.dll,10574bb0,same,checked by hand: as the xbox's; the strings differ in callees one build inlines
+engine.dll,10574da0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105759e0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10575ae0,same,checked by hand: as the xbox's; the strings differ in callees one build inlines
+engine.dll,105760d0,same,checked by hand: as the xbox's; the strings differ in callees one build inlines
+engine.dll,105767b0,same,checked by hand: as the xbox's; the strings differ in callees one build inlines
+engine.dll,10576e10,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105779e0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10577ad0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105783f0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1057aaa0,same,checked by hand: the debug drawing as the xbox's; the colours are made differently
+engine.dll,1057b370,same,checked by hand: as the xbox's; the strings differ in callees one build inlines
+engine.dll,1057b5e0,same,checked by hand: the debug drawing as the xbox's; the colours are made differently
+engine.dll,1057b820,same,checked by hand: the debug drawing as the xbox's; the colours are made differently
+engine.dll,1057bad0,same,checked by hand: the debug drawing as the xbox's; the colours are made differently
+engine.dll,1057bc00,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1057bd60,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1057bfe0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1057cd30,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,1057eed0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,1057fd90,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10582740,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10582b40,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10582d20,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10585980,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10585a10,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10585f50,changed,"after logging a convex hull it could not make, warns in a message box outside the editor when System.ini's [Karma] DisplayKarmaMemLeakWarning is set (False as shipped); not ported, we have no message box"
+engine.dll,10587160,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105872d0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105873e0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10587d30,same,"checked by hand: the start of KWorldStep, whose body Ghidra lists apart at 10587db0; the two together make the xbox's calls and log its message"
+engine.dll,105885e0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10588660,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10589060,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10589110,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1058a580,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1058a780,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1058a8d0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1058b290,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1058b5c0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1058b8f0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1058bba0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,1058c010,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1058ee30,same,checked by hand: as ours; the pc copies the folder name with an inlined strcat
+engine.dll,1058f0f0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1058f8d0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1058ffa0,same,checked by hand: the editor skips karma; otherwise as ours
+engine.dll,105902c0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10591370,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10591d60,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10592bf0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105934f0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10593850,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105946e0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10594cb0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10595190,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10595900,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10596cc0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10596e80,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105976d0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105978d0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10598420,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105991b0,same,checked by hand: as the xbox's; the strings differ in callees one build inlines
+engine.dll,1059a220,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105a13e0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105a1510,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105a1570,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105ad9c0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105b0320,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105b0d10,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105b1690,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105b5730,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105c93d0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105c93f0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105c9410,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105c9470,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105c9cf0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105cda10,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105ce760,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105ceb00,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105d5400,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105d64a0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105d8ed0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105da050,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105da060,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105da190,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105da2e0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105dfe70,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105dffa0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105e0750,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105e1270,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105e13d0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105e3350,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105e34b0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105e4480,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105eba30,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105ee030,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105f0890,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105f1030,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105f1ec0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105f49f0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105f58b0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105f5da0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
+engine.dll,105f8b50,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105f9880,same,checked by hand: the debug drawing as the xbox's; the colours are made differently
+engine.dll,105fc0c0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105fec10,same,checked by hand: as the xbox's; the strings differ in callees one build inlines
+engine.dll,105ff730,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10600f30,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,106014f0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10602a10,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10603bc0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10604660,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,106051d0,same,checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers
+engine.dll,106052b0,same,checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers
+engine.dll,106055c0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10605640,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,106056c0,same,checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers
+engine.dll,10605910,same,checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers
+engine.dll,10605a70,same,checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers
+engine.dll,10605e90,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10606000,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,106061d0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10606440,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,106066a0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,106068b0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10606980,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,10606e10,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,10607330,same,checked by hand: as the xbox's; the strings differ in callees one build inlines
+engine.dll,106090c0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,1060ae50,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,1060af00,same,checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers
+engine.dll,1060af90,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,106225b0,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,1064da90,same,"checked by hand: UNetConnection's class registration; the pc's class is 4 bytes smaller without the xbox's retry flag, and it asks StaticConfigName for the config name"
+engine.dll,1064dbd0,same,checked by hand: a net class registration; the pc asks StaticConfigName for the config name
+engine.dll,1064e030,same,checked by hand: UNetPendingLevel's class registration; the pc's class is 8 bytes smaller without the xbox's retry fields
+engine.dll,10502d20,same,"checked by hand: plays the sound as ours; the pc adds a log line in the editor"
+engine.dll,10502df0,same,"checked by hand: the pc skips scripted notifies in the editor and logs it; in the game it is ours"
+engine.dll,10502e30,same,"checked by hand: the pc calls the native event wrapper where the xbox looks the function up by name; adds a log line in the editor"
+engine.dll,10502f30,same,"checked by hand: turns the pawn's flashlight on or off as ours; the pc calls the native event wrappers and adds a log line in the editor"
+engine.dll,10503010,same,"checked by hand: as ours; the pc adds a log line in the editor"
+engine.dll,10503110,same,"checked by hand: only a player's weapon loads its attachment, as ours; the pc adds a log line in the editor"
+engine.dll,10503200,same,"checked by hand: only a player's weapon holsters its attachment, as ours; the pc adds a log line in the editor"
+engine.dll,105032f0,same,"checked by hand: a weapon's turret fires, as ours; the pc adds a log line in the editor"
+engine.dll,105053c0,same,"checked by hand: spawns the effect as ours; the pc adds a log line in the editor"
+engine.dll,105057d0,same,"checked by hand: spawns the projectile as ours; the pc adds a log line in the editor"
+engine.dll,10505b00,same,"checked by hand: a pawn's or a weapon's melee attack, as ours; the pc calls the native event wrappers and adds a log line in the editor"
+engine.dll,10505be0,same,"checked by hand: the same impulse, velocity, priority, armour and god mode steps, then TakeDamage or GoRagDoll, as ours; the pc inlines the normals with sse"
+engine.dll,10506140,same,"checked by hand: a weapon's or a bot's grenade release, as ours; the pc adds a log line in the editor"
+engine.dll,105081a0,same,"checked by hand: the pc skips script notifies in the editor and logs it; in the game it is ours"
+engine.dll,105124a0,same,"checked by hand: the pc skips matinee sub-action notifies in the editor and logs it; in the game it is ours"
+engine.dll,10553e00,same,"checked by hand: the same walk, 1.1 push-out, hull planes and six faces 0.1 out as ours (FPointCheckInfo::BoxCheck); the pc inlines the plane moves with sse, and -1 flips mirrored planes"
+engine.dll,10556aa0,same,"checked by hand: the swept-box version of 10553e00, the same walk as ours (FLineCheckInfo::BoxLineCheck); the floats are the inlined plane moves"
+engine.dll,1055d1e0,same,"checked by hand: the same relative, partial and absolute handling as ours, including the player options carried on an absolute trip inside the game"
+engine.dll,1055c710,same,"checked by hand: internal and no host, as ours"
+engine.dll,1055c7b0,same,"checked by hand: protocol, host, port, map, options and portal written as ours"
+engine.dll,1055ce40,same,"checked by hand: the default parts with the file as the map, as ours"
+engine.dll,1055cf20,same,"checked by hand: protocol, host, map, portal, options, port and valid in our order"
+engine.dll,10570540,same,"checked by hand: blocks of 0x40000 bytes sorted with appQsort, as ours"
+engine.dll,105707e0,same,"checked by hand: the same 257 counts and 0x40001 buffers as ours"
+engine.dll,10570a40,same,"checked by hand: reads the table and walks the tree per byte, as ours"
+engine.dll,10570f20,same,"checked by hand: each codec in turn through buffer archives, as ours; the -2.0 is the TArray flag mask 0xc0000000 read as a float"
+engine.dll,10572bf0,same,"checked by hand: a node with no children, as ours"
+engine.dll,10572c70,same,"checked by hand: as ours"
+engine.dll,1054b310,same,"checked by hand: a realtime change bumps the revision and clears the flag, as ours"
+engine.dll,1054b390,same,"checked by hand: the cubemap's and each face's realtime changes bump the revision, as ours"
+engine.dll,1054b4c0,same,"checked by hand: frees the render interface, then UTexture::Destroy, as ours"
+engine.dll,1054b5e0,same,"checked by hand: UTexture::Destroy, then frees the render target, as ours"
+engine.dll,1054b6a0,same,"checked by hand: frees the render interface, then UEnvLightmap::Destroy, as ours"
+engine.dll,1054ba50,same,"checked by hand: counts the render resource for archives that ask, as ours"
+engine.dll,1054ddf0,same,"checked by hand: the first face's width, or 4; the pc builds a FStaticTexture on the face where ours asks the face's render interface"
+engine.dll,1054de60,same,"checked by hand: as 1054ddf0, for the height"
+engine.dll,1054ded0,same,"checked by hand: as 1054ddf0, for the mip count"
+engine.dll,1054df40,same,"checked by hand: as 1054ddf0, for the first mip"
+engine.dll,1054dfa0,same,"checked by hand: as 1054ddf0, for the format"
+engine.dll,1054e010,same,"checked by hand: as 1054ddf0, for the u clamp"
+engine.dll,1054e070,same,"checked by hand: as 1054ddf0, for the v clamp"
+engine.dll,104fde20,changed,"frees only the karma properties outside the exit purge; the xbox (00042fa6) first frees each section's compiled push buffer. not ported: the port's renderer still draws skeletal sections from push buffers"
+engine.dll,10512860,changed,"no push buffers are compiled for the sections, and the client's lod drop is skipped in the editor; the xbox (00051a68) compiles one per section. not ported: the port's renderer still draws from them"
+engine.dll,105216d0,changed,"frees the karma data and properties but no section push buffers, which the xbox (000954f8) frees. not ported: the port's renderer still draws from them"
+engine.dll,105260a0,changed,"the same legacy triangle, material and version steps as ours, but no push buffer is compiled per section as on the xbox (000987d9). not ported: the port's renderer still draws from them"
+engine.dll,1053d4e0,same,"checked by hand: drops each projector's render info reference and frees the entry, as ours"
+engine.dll,10514a90,same,"checked by hand: cylinder collision unless the owner is a karma ragdoll, as ours"
+engine.dll,10507ed0,same,"checked by hand: clearing removes every director but the scaling ones, as ours"
+engine.dll,104c0de0,same,"checked by hand: UObject::Serialize then the revision dword, as the xbox's 0003ef5d (paired with UVertexStreamBase::Serialize, which calls it); our source has no URenderResource::Serialize"
+engine.dll,105199c0,same,"checked by hand: our ConvertLegacyData; the pc adds logs behind a debug flag that is off"
+engine.dll,10518580,same,"checked by hand: the pc adds a log line behind a debug flag that is off"
+engine.dll,10563740,same,"checked by hand: the same profile commands and DEVICE=, NAME=, GAMEPADINDEX= and CURRENT= options as our FProfileManager::Exec"
+engine.dll,1051ff90,same,"checked by hand: a new line with 256 empty history entries, as ours"
+engine.dll,105200f0,same,"checked by hand: the auto scaled form of 1051ff90, as ours"
+engine.dll,105201c0,same,"checked by hand: empties the lines and the line map, as ours"
+engine.dll,10520270,same,"checked by hand: adds the value to the line, making an auto scaled one if asked, as ours"
+engine.dll,105203d0,same,"checked by hand: the same GRAPH and BARGRAPH commands and options as ours"
+engine.dll,10520960,same,"checked by hand: the same line graph, key and bar graph drawing as ours, with Engine.Bar1 and Engine.Bar2"
+engine.dll,104de570,same,"checked by hand: closes the file and clears the paused, event and next type fields, as ours (UInput::FInputReplay::Stop)"
+engine.dll,104de5e0,same,"checked by hand: the same checks, file name, header id and version and map as our FInputReplay::Start"
+engine.dll,104deaa0,same,"checked by hand: writes or reads one event as our FInputReplay::ReadEvent"
+engine.dll,1047c050,changed,"updates the path node's editor icon; the xbox's is empty. editor only, not ported: we have no editor"
+engine.dll,1047c7c0,same,"checked by hand: adds the entry and sifts it up, as ours"
+engine.dll,1047c950,same,"checked by hand: sets the level's bHasPathNodes, then ANavigationPoint::AddMyMarker, as ours"
+engine.dll,1047c9e0,same,"checked by hand: the same traces and distances as ours (500 down and sideways, 300 ahead, 400 headroom, 70 lean, 105 corner, 160 height); the pc loads the 500 into an integer register"
+engine.dll,104a17d0,same,"checked by hand: our UReachSpec::IsPathClear, the same two side traces"
+engine.dll,104a1b30,same,"checked by hand: the same loop of side traces and 20 unit radius cuts as ours, with ReduceRadius inlined"
+engine.dll,1053f640,same,"checked by hand: the same origin check, legacy height map, bitmaps and dominant layer per quad as ours; the pc skips the dominant layers in the editor"
+engine.dll,10533450,same,"checked by hand: the same sum of the four quads' face normals, flipped when inverted, as ours; the pc's stream normal is three floats where ours is packed"
+engine.dll,1053c250,same,"checked by hand: the same ambient and per light shadowed sampling as ours; the pc's stream normal is three floats where ours is packed"
+engine.dll,10523cb0,same,"checked by hand: our UpdateStaticMeshInstanceLighting, the same facing and shadow traces (4 and 262144 out) and tangent light; the pc's normal is three floats where ours is packed"
+engine.dll,10527330,same,"checked by hand: the same version steps as ours (85, 92, 74, 112, 133, 148, 149, 150, 155, the licensee tangent stream, 81, 100, 120, 145); the pc also reads vertex colours in the editor"
+engine.dll,10514080,same,"checked by hand: the same version steps as ours; both builds read the karma properties from version 133, where ours read them from 134 (fixed)"
+engine.dll,10550400,changed,"every mip is left lazy unless GUglyHackFlags has 8, whatever the client and the first used mip; the xbox (0005f7d1) loads the used mips at once when a client exists. not ported: our UGameEngine::Draw resets every loader after each frame, as the xbox's does, which would drop mips that were never loaded"
+engine.dll,10527a00,same,"checked by hand: the same version steps as ours (112, 110, 147)"
+engine.dll,10507de0,same,"checked by hand: the same transient arrays and vertex buffer counting as ours"
+engine.dll,1055ed90,same,"checked by hand: the transient fields as ours, with the parent's Serialize called twice, as ours"
+engine.dll,10561000,same,"checked by hand: the same streams and arrays as ours, and the four transient lod buffers"
+engine.dll,1054c530,same,"checked by hand: decodes the four bit alpha and colour blocks as ours; the xbox passes arguments in registers"
+engine.dll,1054da70,same,"checked by hand: logs and keeps a compressed texture, or decodes it to 8888, as ours"
+engine.dll,1054dac0,same,"checked by hand: opaque blocks become DXT1 unless asked not to, otherwise decoded, as ours"
+engine.dll,104e61b0,same,"checked by hand: the same path, look-at and point to point orientations, reversals and interpolation as ours; the pc first applies orientation sub-actions in the editor"
+engine.dll,10504f00,same,"checked by hand: moves each attachment to its bone when it is critical or the owner was rendered in the last half second, as ours"
+engine.dll,10501420,same,"checked by hand: the same tween easing (2x squared either side of a half) as ours; the extra floats are the inlined inverse square root"
+engine.dll,104e7380,same,"checked by hand: editor only, prepares the matinee tool's current scene path again, as the xbox; ours has no editor and keeps UObject's"
+engine.dll,104e7410,same,"checked by hand: as 104e7380"
+engine.dll,104e74a0,same,"checked by hand: as 104e7380, after AActor::PostEditChange"
+engine.dll,104e7520,same,"checked by hand: as 104e7380, after AActor::PostEditMove"
+engine.dll,1055a660,same,"checked by hand: empties the trail data and info, as ours"
+engine.dll,104a6130,same,"checked by hand: the same show flag, draw type, corona, volume, owner and detail checks as ours; the pc adds editor-only checks"
+engine.dll,104a6400,changed,"leaves projectors out of wireframe views through UViewport::IsWire (pc 103dea20), where the xbox's IsWire is a stub that returns 0; ours called the projector's IsPendingKill there (fixed)"
+engine.dll,105253d0,same,"checked by hand: the same properties, in our order"
+engine.dll,10531a10,same,"checked by hand: the same terrain to world coordinates and inverse as ours"

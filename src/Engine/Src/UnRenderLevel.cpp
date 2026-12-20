@@ -7535,7 +7535,8 @@ UHardwareShader* UVisionModeSniper::GetActorShader(UViewport* Viewport, AActor* 
     const UBOOL bLocked = PC->TargetType == 7;
     const FLOAT FromR = bLocked ? 1.f : 0.3f;
     const FLOAT FromG = bLocked ? 0.3f : 1.f;
-    const FLOAT ToR = bLocked ? 0.7f : 0.13f;
+    // pc (engine 0x105617f0, GetSkelMeshShader): a locked target ends at full red; the xbox's ends at 0.7
+    const FLOAT ToR = bLocked ? 1.f : 0.13f;
     const FLOAT ToG = bLocked ? 0.13f : 0.5f;
     FPlane Color(ToR, ToG, 0.05f, 0.f);
     if (TargetTime < 0.4f)

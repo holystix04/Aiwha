@@ -25,6 +25,3 @@
     // 0x000588da
     void NotifyReceivedFile(UNetConnection* Connection, INT PackageIndex, const TCHAR* Error, UBOOL Skipped) override;
 
-    // set when the server asks the client to connect again
-    INT RetryPending = 0;     // 0x9c
-    INT RetriesLeft = 5;      // 0xa0

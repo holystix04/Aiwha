@@ -55,7 +55,7 @@ The PC ledger compares every function of the PC release with the Xbox executable
 | Binary | Same | Review | Changed | New | Unused | Inline | Replaced | Library |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `core.dll` | 1,073 | 279 | 4 | 647 | 704 | 481 | 0 | 1,710 |
-| `engine.dll` | 4,691 | 749 | 9 | 2,208 | 3,694 | 1,986 | 0 | 9,625 |
+| `engine.dll` | 4,971 | 453 | 25 | 2,206 | 3,685 | 1,997 | 0 | 9,625 |
 | `ctgame.dll` | 1,115 | 2 | 1 | 132 | 54 | 949 | 0 | 545 |
 | `ctmarkers.dll` | 80 | 3 | 0 | 11 | 0 | 106 | 0 | 207 |
 | `gameplay.dll` | 38 | 0 | 3 | 10 | 0 | 84 | 0 | 211 |
@@ -67,9 +67,9 @@ The PC ledger compares every function of the PC release with the Xbox executable
 | `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,741 | 614 |
 | `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 140 | 182 |
 | `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 255 | 99 |
-| **Total** | **7,509** | **1,035** | **75** | **3,172** | **4,585** | **4,066** | **3,358** | **16,782** |
+| **Total** | **7,789** | **739** | **91** | **3,170** | **4,576** | **4,077** | **3,358** | **16,782** |
 
-By size, the game binaries' code is same 42.9%, inline 11.3%, review 21.5%, changed 0.7%, new 10.9%, unused 12.7%. 7,683 of the Xbox executable's 12,356 game functions (70.7% of its bytes) have a PC counterpart.
+By size, the game binaries' code is same 47.5%, inline 11.4%, review 16.2%, changed 1.3%, new 10.9%, unused 12.7%. 7,684 of the Xbox executable's 12,356 game functions (70.7% of its bytes) have a PC counterpart.
 <!-- /pc-ledger -->
 
 `same` is an automatic judgement and can be wrong. `review` rows are waiting for a person to look at them. Most are differences in how the two builds were compiled, not in what the code does.

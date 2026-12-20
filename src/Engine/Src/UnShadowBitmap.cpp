@@ -147,7 +147,9 @@ public:
         FSceneNode* Lod = reinterpret_cast<FSceneNode*>(Viewport->Unknown184);
         return Lod ? Lod : this;
     }
-    UBOOL FilterAttachment(AActor* AttachedActor) override { return 0; }
+    // pc (engine 0x104fbdf0): an attachment that casts actor shadows is drawn into the caster's shadow; the xbox
+    // (0x00070cb0) leaves every attachment out.
+    UBOOL FilterAttachment(AActor* AttachedActor) override { return !AttachedActor || AttachedActor->bActorShadows; }
 };
 
 // 0x0011bdde. fills a target with one colour, drawn so depth is left alone.
@@ -252,24 +254,20 @@ void UShadowBitmapMaterial::BlurShadow(UViewport* Viewport, FRenderInterface* RI
     {
         for (INT i = 0; i < 4; i++)
             HSMip->Textures[i] = Proxy;
-        // four taps around the texel.
-        HSMip->VSConstants[4].Value.X = -0.6f;
-        HSMip->VSConstants[4].Value.Y = -0.6f;
-        HSMip->VSConstants[5].Value.X = 0.6f;
-        HSMip->VSConstants[5].Value.Y = -0.6f;
-        HSMip->VSConstants[6].Value.X = 0.6f;
-        HSMip->VSConstants[6].Value.Y = 0.6f;
-        HSMip->VSConstants[7].Value.X = -0.6f;
-        HSMip->VSConstants[7].Value.Y = 0.6f;
+        // pc (engine 0x104fc8a0): four taps one source texel away, in texture coordinates, and the texture sizes
+        // are not written into the vertex constants. the xbox's taps were 0.6 texels away, in the texel units of its
+        // linear render targets, with each texture's size in its vertex constant.
+        const FLOAT TexelU = 1.f / (FLOAT)Source->Width;
+        const FLOAT TexelV = 1.f / (FLOAT)Source->Height;
+        HSMip->VSConstants[4].Value.X = -TexelU;
+        HSMip->VSConstants[4].Value.Y = -TexelV;
+        HSMip->VSConstants[5].Value.X = TexelU;
+        HSMip->VSConstants[5].Value.Y = -TexelV;
+        HSMip->VSConstants[6].Value.X = TexelU;
+        HSMip->VSConstants[6].Value.Y = TexelV;
+        HSMip->VSConstants[7].Value.X = -TexelU;
+        HSMip->VSConstants[7].Value.Y = TexelV;
         HSMip->PSConstants[0].Value.W = 0.5f;
-        for (INT i = 0; i < 8; i++)
-        {
-            if (HSMip->Textures[i])
-            {
-                HSMip->VSConstants[i].Value.X = (FLOAT)HSMip->Textures[i]->USize;
-                HSMip->VSConstants[i].Value.Y = (FLOAT)HSMip->Textures[i]->VSize;
-            }
-        }
         FCanvasUtil Canvas((FLOAT)Target->Width, (FLOAT)Target->Height, RI);
         Canvas.DrawTile(X1, Y1, X2, Y2, 0.f, 0.f, (FLOAT)SourceWidth, (FLOAT)SourceHeight, 0.f, HSMip, FColor(0xff, 0xff, 0xff, 0));
     }

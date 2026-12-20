@@ -2904,7 +2904,7 @@ address,size,status,xbox,how,name
 103388f0,80,new,,,virtual UVertexStreamBase::~UVertexStreamBase(void)
 10338940,42,unused,,nothing reaches it,"UVertexStreamBase::UVertexStreamBase(int, unsigned long, unsigned long)"
 10338970,18,unused,,nothing reaches it,UVertexStreamBase::SetPolyFlags(unsigned long)
-10338990,64,new,,,virtual UVertexStreamBase::Serialize(class FArchive &)
+10338990,64,same,0003f021,alike,virtual UVertexStreamBase::Serialize(class FArchive &)
 103389d0,58,inline,,compiler-generated,UVertexStreamBase::UVertexStreamBase(class UVertexStreamBase const &)
 10338a10,46,inline,,compiler-generated,UVertexStreamBase::operator=(class UVertexStreamBase const &)
 10338a40,34,unused,,nothing reaches it,FUN_10338a40
@@ -11412,7 +11412,7 @@ address,size,status,xbox,how,name
 1047bfd0,71,review,000f6237,name: calls 2/1,virtual APathNode::PostEditChange(void)
 1047c017,20,library,,,Catch@1047c017
 1047c02b,30,library,,,Catch@1047c02b
-1047c050,62,review,00052bf0,vtable: calls 1/0,virtual APathNode::PostEditLoad(void)
+1047c050,62,changed,00052bf0,"vtable: calls 1/0; reviewed: updates the path node's editor icon; the xbox's is empty. editor only, not ported: we have no editor",virtual APathNode::PostEditLoad(void)
 1047c08e,20,library,,,Catch@1047c08e
 1047c0a2,30,library,,,Catch@1047c0a2
 1047c0d0,39,unused,,nothing reaches it,FUN_1047c0d0
@@ -11421,14 +11421,14 @@ address,size,status,xbox,how,name
 1047c510,632,same,000f475d,name,virtual AMover::AddMyMarker(class AActor *)
 1047c788,20,library,,,Catch@1047c788
 1047c79c,30,library,,,Catch@1047c79c
-1047c7c0,86,review,000f4380,calls: calls 2/2; vcalls -0x8 -0x4,FPathHeap::Push
+1047c7c0,86,same,000f4380,"calls: calls 2/2; vcalls -0x8 -0x4; reviewed: checked by hand: adds the entry and sifts it up, as ours",FPathHeap::Push
 1047c820,249,same,000f4c54,name,virtual ANavigationPoint::AddMyMarker(class AActor *)
 1047c919,20,library,,,Catch@1047c919
 1047c92d,29,library,,,Catch@1047c92d
-1047c950,89,review,000f4d19,name: arguments,virtual APathNode::AddMyMarker(class AActor *)
+1047c950,89,same,000f4d19,"name: arguments; reviewed: checked by hand: sets the level's bHasPathNodes, then ANavigationPoint::AddMyMarker, as ours",virtual APathNode::AddMyMarker(class AActor *)
 1047c9a9,20,library,,,Catch@1047c9a9
 1047c9bd,29,library,,,Catch@1047c9bd
-1047c9e0,5819,review,000f4d2b,name: code 0.47,virtual ACoverPoint::AddMyMarker(class AActor *)
+1047c9e0,5819,same,000f4d2b,"name: code 0.47; reviewed: checked by hand: the same traces and distances as ours (500 down and sideways, 300 ahead, 400 headroom, 70 lean, 105 corner, 160 height); the pc loads the 500 into an integer register",virtual ACoverPoint::AddMyMarker(class AActor *)
 1047e09b,29,library,,,Catch@1047e09b
 1047e0b8,30,library,,,Catch@1047e0b8
 1047e0e0,361,unused,,nothing reaches it,ALevelInfo::RegenerateBlockedMatrix(void)
@@ -11483,7 +11483,7 @@ address,size,status,xbox,how,name
 10480e30,78,same,001054ce,vtable,virtual APawn::GenerateStimulus(enum EStimulusType)
 10480e7e,20,library,,,Catch@10480e7e
 10480e92,30,library,,,Catch@10480e92
-10480ec0,20,review,,"in our source, but no Xbox function matched",static UPawnAudioTable::Reset(void)
+10480ec0,20,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: sets the 193 last cue times to -10000, as ours; the xbox inlines it",static UPawnAudioTable::Reset(void)
 10480ee0,48,unused,,nothing reaches it,"APawn::HasCueBeenPlayedRecently(unsigned char, float)"
 10480f10,19,same,000eba6f,name,APawn::StopTalking(void)
 10480f30,465,same,000f0364,name,"APawn::execGetConfigValue(struct FFrame &, void *)"
@@ -11759,7 +11759,7 @@ address,size,status,xbox,how,name
 10498080,133,same,000a90ae,calls,virtual UPlayer::Destroy(void)
 10498105,20,library,,,Catch@10498105
 10498119,29,library,,,Catch@10498119
-10498140,881,review,000a912f,name: code 0.40,"virtual UPlayer::Exec(char const *, class FOutputDevice &)"
+10498140,881,same,000a912f,"name: code 0.40; reviewed: checked by hand: the same chain of exec handlers, AIMHELP and LISTANIMS as ours","virtual UPlayer::Exec(char const *, class FOutputDevice &)"
 104984b1,20,library,,,Catch@104984b1
 104984c5,30,library,,,Catch@104984c5
 104984f0,61,same,000a90fd,calls,UPlayer::UPlayer(void)
@@ -11883,8 +11883,8 @@ address,size,status,xbox,how,name
 104a1570,75,same,0019d573,name,AScout::InitForPathing(void)
 104a15c0,106,same,0019d5be,name,UReachSpec::CanPawnTravelLink(class APawn const *) const
 104a1630,403,unused,,nothing reaches it,UReachSpec::PathColor(void)
-104a17d0,862,review,0019d64a,calls: code 0.27,UReachSpec::RadiiOK(void)
-104a1b30,1170,review,0019d947,name: code 0.40,UReachSpec::AdjustRadii(void)
+104a17d0,862,same,0019d64a,"calls: code 0.27; reviewed: checked by hand: our UReachSpec::IsPathClear, the same two side traces",UReachSpec::RadiiOK(void)
+104a1b30,1170,same,0019d947,"name: code 0.40; reviewed: checked by hand: the same loop of side traces and 20 unit radius cuts as ours, with ReduceRadius inlined",UReachSpec::AdjustRadii(void)
 104a1fd0,96,same,0019dd01,name,UReachSpec::MarkObstructed(void)
 104a2030,63,same,0019dd51,name,UReachSpec::GetReturnLink(void) const
 104a2070,490,same,0019dd8e,name,UReachSpec::PlaceScout(class AScout *)
@@ -11921,7 +11921,7 @@ address,size,status,xbox,how,name
 104a32d8,20,library,,,Catch@104a32d8
 104a32ec,29,library,,,Catch@104a32ec
 104a3310,741,unused,,nothing reaches it,FRebuildTools::Init(void)
-104a3600,33,review,,"in our source, but no Xbox function matched","FSceneNode::FSceneNode(class UViewport *, class FRenderTarget *)"
+104a3600,33,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: the inline constructor in our header; the xbox inlines it","FSceneNode::FSceneNode(class UViewport *, class FRenderTarget *)"
 104a3630,530,same,001371f7,calls,FSceneNode::FSceneNode(class FSceneNode *)
 104a3850,7,inline,,in our headers,virtual FSceneNode::~FSceneNode(void)
 104a3860,304,same,001373d5,name,FSceneNode::Project(class FVector const &)
@@ -11945,9 +11945,9 @@ address,size,status,xbox,how,name
 104a6022,20,library,,,Catch@104a6022
 104a6036,30,library,,,Catch@104a6036
 104a6070,179,same,0013771a,name,"FLevelSceneNode::FLevelSceneNode(class UViewport *, class FRenderTarget *)"
-104a6130,716,review,0013a460,name: strings +0 -1; vcalls +0x1cc +0x1c8,virtual FLevelSceneNode::FilterActor(class AActor *)
-104a6400,146,review,00138b02,name: strings +0 -1; code 0.38,virtual FLevelSceneNode::FilterProjector(class AProjector *)
-104a64a0,9502,review,0013a64a,name: floats -1.90735e-06 -65536.0 -10.0 +2 more,virtual FCameraSceneNode::UpdateMatrices(void)
+104a6130,716,same,0013a460,"name: strings +0 -1; vcalls +0x1cc +0x1c8; reviewed: checked by hand: the same show flag, draw type, corona, volume, owner and detail checks as ours; the pc adds editor-only checks",virtual FLevelSceneNode::FilterActor(class AActor *)
+104a6400,146,changed,00138b02,"name: strings +0 -1; code 0.38; reviewed: leaves projectors out of wireframe views through UViewport::IsWire (pc 103dea20), where the xbox's IsWire is a stub that returns 0; ours called the projector's IsPendingKill there (fixed)",virtual FLevelSceneNode::FilterProjector(class AProjector *)
+104a64a0,9502,changed,0013a64a,name: floats -1.90735e-06 -65536.0 -10.0 +2 more; reviewed: one field of view for both axes and near and far planes from NEAR_CLIPPING_PLANE and FAR_CLIPPING_PLANE; the xbox scaled each axis to a 640x480 full-screen viewport behind a client flag nothing sets,virtual FCameraSceneNode::UpdateMatrices(void)
 104a8a20,91,same,001390fb,calls,FSpriteVertexStream::FSpriteVertexStream
 104a8a80,6,new,,,FUN_104a8a80
 104a8a90,6,new,,,FUN_104a8a90
@@ -11968,7 +11968,7 @@ address,size,status,xbox,how,name
 104aa732,30,library,,,Catch@104aa732
 104aa760,54,same,0013d059,name,"FPlayerSceneNode::FPlayerSceneNode(class UViewport *, class FRenderTarget *, class AActor *, class FVector const &, class FRotator const &, float)"
 104aa7a0,77,same,0013d089,name,"FActorSceneNode::FActorSceneNode(class UViewport *, class FRenderTarget *, class AActor *, class AActor *, class FVector const &, class FRotator const &, float, int)"
-104aa7f0,1818,review,,"in our source, but no Xbox function matched","FSkySceneNode::FSkySceneNode(class FLevelSceneNode *, int)"
+104aa7f0,1818,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: the sky zone view from the zone actor (or the level info) location and rotation and the parent view origin, as ours","FSkySceneNode::FSkySceneNode(class FLevelSceneNode *, int)"
 104aaf10,13871,review,0013d0ec,alike: floats --1.0; calls 17/10; vcalls -0x8 -0x4,FCoronaRender::RenderCoronas
 104ae52c,29,library,,,Catch@104ae52c
 104ae549,30,library,,,Catch@104ae549
@@ -12183,7 +12183,7 @@ address,size,status,xbox,how,name
 104c0cbc,30,library,,,Catch@104c0cbc
 104c0cf0,128,same,0003eef4,name,FRenderResource::Serialize(class FArchive &)
 104c0d70,4,same,0003ee82,calls,FUN_104c0d70
-104c0de0,84,review,0003f021,calls: code 0.50,virtual URenderResource::Serialize(class FArchive &)
+104c0de0,84,same,0003ef5d,"by hand; reviewed: checked by hand: UObject::Serialize then the revision dword, as the xbox's 0003ef5d (paired with UVertexStreamBase::Serialize, which calls it); our source has no URenderResource::Serialize",virtual URenderResource::Serialize(class FArchive &)
 104c0e34,20,library,,,Catch@104c0e34
 104c0e48,29,library,,,Catch@104c0e48
 104c0e70,107,new,,,FUN_104c0e70
@@ -12266,7 +12266,7 @@ address,size,status,xbox,how,name
 104c7570,13,new,,,virtual FRaw32BitIndexBuffer::GetSize(void)
 104c7580,42,new,,,virtual FRaw32BitIndexBuffer::GetContents(void *)
 104c75b0,128,same,00156493,calls,FAuxRenderTarget::FAuxRenderTarget
-104c7630,132,review,,"in our source, but no Xbox function matched",FAuxRenderTarget::~FAuxRenderTarget
+104c7630,132,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: the destructor flushes the target through the engine's render device, as the xbox's 00156506; ours went through the first viewport and is fixed",FAuxRenderTarget::~FAuxRenderTarget
 104c76b4,20,library,,,Catch@104c76b4
 104c76c8,30,library,,,Catch@104c76c8
 104c7750,75,same,00156658,name,"FCanvasUtil::SetupCanvas(class FBaseTexture *, class FRenderInterface *)"
@@ -12318,7 +12318,7 @@ address,size,status,xbox,how,name
 104cc080,104,same,0015b527,alike,FFrustumQuery::Draw(class FVector const *const)
 104cc0e8,20,library,,,Catch@104cc0e8
 104cc0fc,30,library,,,Catch@104cc0fc
-104cc180,15,unused,,nothing reaches it,FUN_104cc180
+104cc180,15,inline,,"nothing reaches it; reviewed: checked by hand: operator<< for a TArray, a two-instruction wrapper around its Serialize that the xbox inlines; misnamed by the source match",FUN_104cc180
 104cc190,233,same,00156f68,name,"FLineBatcher::DrawLine(class FVector const &, class FVector const &, class FColor)"
 104cc279,20,library,,,Catch@104cc279
 104cc28d,30,library,,,Catch@104cc28d
@@ -12434,12 +12434,12 @@ address,size,status,xbox,how,name
 104de4e0,103,new,,,FReplay::~FReplay(void)
 104de550,16,unused,,nothing reaches it,FUN_104de550
 104de560,9,new,,,FUN_104de560
-104de570,36,review,0019a2a8,calls: arguments; vcalls -0x4 -0x3c; code 0.56,FReplay::Stop(void)
+104de570,36,same,0019a2a8,"calls: arguments; vcalls -0x4 -0x3c; code 0.56; reviewed: checked by hand: closes the file and clears the paused, event and next type fields, as ours (UInput::FInputReplay::Stop)",FReplay::Stop(void)
 104de5a0,30,unused,,nothing reaches it,FUN_104de5a0
 104de5c0,30,unused,,nothing reaches it,FUN_104de5c0
-104de5e0,733,review,0019a54a,string: calls 10/12,"FReplay::OpenFile(char const *, bool, char const *, class FOutputDevice &)"
+104de5e0,733,same,0019a54a,"string: calls 10/12; reviewed: checked by hand: the same checks, file name, header id and version and map as our FInputReplay::Start","FReplay::OpenFile(char const *, bool, char const *, class FOutputDevice &)"
 104de8c0,473,same,0019a3e5,calls,FReplay::SerializeFrameTick(float &)
-104deaa0,284,review,0011d747,calls: arguments,"FReplay::SerializeFrameInput(struct FReplay::FInputEvent &, bool)"
+104deaa0,284,same,0011d747,calls: arguments; reviewed: checked by hand: writes or reads one event as our FInputReplay::ReadEvent,"FReplay::SerializeFrameInput(struct FReplay::FInputEvent &, bool)"
 104dec40,72,same,0014d3f5,name,virtual URibbonEmitter::PostLoad(void)
 104dec88,20,library,,,Catch@104dec88
 104dec9c,30,library,,,Catch@104dec9c
@@ -12490,7 +12490,7 @@ address,size,status,xbox,how,name
 104e3e50,219,same,001431fc,name,APawn::ValidAnchor(void)
 104e3f18,20,library,,,Catch@104e3f18
 104e3f2c,29,library,,,Catch@104e3f2c
-104e3f60,414,review,00142f45,name: code 0.50,FSortedPathList::findStartAnchor(class APawn *)
+104e3f60,414,same,00142f45,"name: code 0.50; reviewed: checked by hand: the same two line checks, from the feet and from the eyes, as ours",FSortedPathList::findStartAnchor(class APawn *)
 104e40e9,20,library,,,Catch@104e40e9
 104e40fd,29,library,,,Catch@104e40fd
 104e4130,365,same,001430c2,name,"FSortedPathList::findBestEnd(class APawn *, class FVector const &)"
@@ -12506,7 +12506,7 @@ address,size,status,xbox,how,name
 104e4865,20,library,,,Catch@104e4865
 104e4879,30,library,,,Catch@104e4879
 104e48d0,69,same,000fb01e,name,"virtual UMatSubAction::Update(float, class ASceneManager *)"
-104e4920,151,review,000fbc96,name: calls 5/1; code 0.50,UMatSubAction::GetStatusDesc(void)
+104e4920,151,same,000fbc96,name: calls 5/1; code 0.50; reviewed: checked by hand: the same status text as ours,UMatSubAction::GetStatusDesc(void)
 104e49c0,20,same,000fb055,name,virtual UMatSubAction::IsRunning(void)
 104e49e0,171,same,000fb430,name,"virtual USubActionCameraShake::Update(float, class ASceneManager *)"
 104e4a90,36,same,00034bae,vtable,virtual USubActionCameraShake::GetStatString(void)
@@ -12524,19 +12524,19 @@ address,size,status,xbox,how,name
 104e5080,310,same,000fb1e9,name,"ASceneManager::GetLocation(class TArray<class FVector> *, float)"
 104e51b6,20,library,,,Catch@104e51b6
 104e51ca,30,library,,,Catch@104e51ca
-104e5240,166,review,000fb302,name: code 0.56,ASceneManager::ChangeOrientation(struct FOrientation)
-104e52f0,193,review,000fbd5b,name: calls 3/3,virtual UMatSubAction::GetStatString(void)
-104e53c0,192,review,000fc398,name: calls 4/4,virtual USubActionTrigger::GetStatString(void)
+104e5240,166,same,000fb302,name: code 0.56; reviewed: checked by hand: copies the orientation and starts the rotation interpolator as ours,ASceneManager::ChangeOrientation(struct FOrientation)
+104e52f0,193,same,000fbd5b,name: calls 3/3; reviewed: checked by hand: the same stat text as ours,virtual UMatSubAction::GetStatString(void)
+104e53c0,192,same,000fc398,name: calls 4/4; reviewed: checked by hand: the same stat text as ours,virtual USubActionTrigger::GetStatString(void)
 104e5480,274,same,000fb344,name,"virtual USubActionFOV::Update(float, class ASceneManager *)"
-104e55a0,187,review,000fc40e,name: calls 4/4,virtual USubActionFOV::GetStatString(void)
+104e55a0,187,same,000fc40e,name: calls 4/4; reviewed: checked by hand: the same stat text as ours,virtual USubActionFOV::GetStatString(void)
 104e5660,112,same,000fb4a1,name,"virtual USubActionOrientation::Update(float, class ASceneManager *)"
-104e56d0,342,review,000fc482,name: floats -2.0; calls 4/6; code 0.58,virtual USubActionOrientation::GetStatString(void)
+104e56d0,342,same,000fc482,name: floats -2.0; calls 4/6; code 0.58; reviewed: checked by hand: the same stat text as ours,virtual USubActionOrientation::GetStatString(void)
 104e5830,213,same,000fb4ee,name,"virtual USubActionGameSpeed::Update(float, class ASceneManager *)"
-104e5910,187,review,000fc40e,vtable: calls 4/4,virtual USubActionGameSpeed::GetStatString(void)
+104e5910,187,same,000fc40e,vtable: calls 4/4; reviewed: checked by hand: the same stat text as ours,virtual USubActionGameSpeed::GetStatString(void)
 104e59d0,201,same,000fb59d,name,"virtual USubActionSceneSpeed::Update(float, class ASceneManager *)"
-104e5aa0,187,review,000fc40e,vtable: calls 4/4,virtual USubActionSceneSpeed::GetStatString(void)
+104e5aa0,187,same,000fc40e,vtable: calls 4/4; reviewed: checked by hand: the same stat text as ours,virtual USubActionSceneSpeed::GetStatString(void)
 104e5b60,322,same,000fb640,name,"virtual USubActionFade::Update(float, class ASceneManager *)"
-104e5cb0,202,review,000fc578,name: calls 4/4,virtual USubActionFade::GetStatString(void)
+104e5cb0,202,same,000fc578,name: calls 4/4; reviewed: checked by hand: the same stat text as ours,virtual USubActionFade::GetStatString(void)
 104e5da0,51,new,,,FUN_104e5da0
 104e5de0,118,new,,,FUN_104e5de0
 104e5eb0,107,unused,,nothing reaches it,FUN_104e5eb0
@@ -12546,7 +12546,7 @@ address,size,status,xbox,how,name
 104e6100,120,same,000fb7d6,name,virtual ASceneManager::CheckForErrors(void)
 104e6167,20,library,,,Catch@104e6167
 104e617b,30,library,,,Catch@104e617b
-104e61b0,1649,review,000fb81f,name: floats +0.25; code 0.53,"ASceneManager::GetRotation(class TArray<class FVector> *, float, class FVector const &, class FRotator const &, class UMatAction *, int)"
+104e61b0,1649,same,000fb81f,"name: floats +0.25; code 0.53; reviewed: checked by hand: the same path, look-at and point to point orientations, reversals and interpolation as ours; the pc first applies orientation sub-actions in the editor","ASceneManager::GetRotation(class TArray<class FVector> *, float, class FVector const &, class FRotator const &, class UMatAction *, int)"
 104e6821,20,library,,,Catch@104e6821
 104e6835,30,library,,,Catch@104e6835
 104e6860,115,same,000fbcdf,name,"virtual USubActionTrigger::Update(float, class ASceneManager *)"
@@ -12564,20 +12564,20 @@ address,size,status,xbox,how,name
 104e6fd0,497,same,000fbe8c,alike,ASceneManager::SetSceneStartTime(void)
 104e71b0,20,library,,,Catch@104e71b0
 104e71c4,29,library,,,Catch@104e71c4
-104e7200,241,review,000fc032,name: calls 7/4,ASceneManager::PreparePath(void)
+104e7200,241,same,000fc032,name: calls 7/4; reviewed: checked by hand: samples each action's path as ours; the scene start time is set in the editor only,ASceneManager::PreparePath(void)
 104e7300,71,same,000fc10a,name,virtual ASceneManager::PostEditChange(void)
 104e7347,20,library,,,Catch@104e7347
 104e735b,30,library,,,Catch@104e735b
-104e7380,78,review,00070694,vtable: calls 2/2; code 0.45,virtual UMatAction::PostEditChange(void)
+104e7380,78,same,00070694,"vtable: calls 2/2; code 0.45; reviewed: checked by hand: editor only, prepares the matinee tool's current scene path again, as the xbox; ours has no editor and keeps UObject's",virtual UMatAction::PostEditChange(void)
 104e73ce,20,library,,,Catch@104e73ce
 104e73e2,30,library,,,Catch@104e73e2
-104e7410,78,review,00070694,vtable: calls 2/2; code 0.45,virtual UMatSubAction::PostEditChange(void)
+104e7410,78,same,00070694,vtable: calls 2/2; code 0.45; reviewed: checked by hand: as 104e7380,virtual UMatSubAction::PostEditChange(void)
 104e745e,20,library,,,Catch@104e745e
 104e7472,30,library,,,Catch@104e7472
-104e74a0,77,review,000fb014,vtable: calls 2/1; code 0.00,virtual AInterpolationPoint::PostEditChange(void)
+104e74a0,77,same,000fb014,"vtable: calls 2/1; code 0.00; reviewed: checked by hand: as 104e7380, after AActor::PostEditChange",virtual AInterpolationPoint::PostEditChange(void)
 104e74ed,20,library,,,Catch@104e74ed
 104e7501,30,library,,,Catch@104e7501
-104e7520,77,review,000fb019,vtable: calls 2/1; code 0.00,virtual AInterpolationPoint::PostEditMove(void)
+104e7520,77,same,000fb019,"vtable: calls 2/1; code 0.00; reviewed: checked by hand: as 104e7380, after AActor::PostEditMove",virtual AInterpolationPoint::PostEditMove(void)
 104e756d,20,library,,,Catch@104e756d
 104e7581,30,library,,,Catch@104e7581
 104e75a0,2658,new,,,ASceneManager::InitializePreviewActors(void)
@@ -12588,10 +12588,10 @@ address,size,status,xbox,how,name
 104e85e0,71,same,000fc1e7,vtable,virtual ASceneManager::PostBeginPlayEx(void)
 104e8627,20,library,,,Catch@104e8627
 104e863b,30,library,,,Catch@104e863b
-104e8660,486,review,000fc1f7,name: calls 5/2,ASceneManager::UpdateViewerFromPct(float)
+104e8660,486,same,000fc1f7,"name: calls 5/2; reviewed: checked by hand: the same clamp, sub actions, rotation and move as ours; the preview actors are editor only",ASceneManager::UpdateViewerFromPct(float)
 104e8849,20,library,,,Catch@104e8849
 104e885d,30,library,,,Catch@104e885d
-104e8880,955,review,000fc5fc,name: strings +1 -0; calls 7/6; vcalls +0x4,"virtual ASceneManager::Tick(float, enum ELevelTick)"
+104e8880,955,same,000fc5fc,"name: strings +1 -0; calls 7/6; vcalls +0x4; reviewed: checked by hand: starts, advances and ends the scene as ours; the pc wraps it in stat counters","virtual ASceneManager::Tick(float, enum ELevelTick)"
 104e8c3b,20,library,,,Catch@104e8c3b
 104e8c4f,30,library,,,Catch@104e8c4f
 104e8c70,66,inline,,inlined into UAnimNotify_BreakJoint::Notify on the Xbox,FUN_104e8c70
@@ -12670,7 +12670,7 @@ address,size,status,xbox,how,name
 104eadd0,104,same,000e0eed,name,"AActor::execDetachFromBone(struct FFrame &, void *)"
 104eae40,98,same,000e1069,name,"AActor::execSetOwner(struct FFrame &, void *)"
 104eaeb0,171,same,000e131b,name,"AActor::execSetTimer(struct FFrame &, void *)"
-104eaf60,5262,review,000e13ae,name: calls 7/0; arguments,"AWarpZoneInfo::execWarp(struct FFrame &, void *)"
+104eaf60,5262,same,000e13ae,name: calls 7/0; arguments; reviewed: checked by hand: the same transforms as ours; the pc inlines the coordinate math,"AWarpZoneInfo::execWarp(struct FFrame &, void *)"
 104ec3f0,4074,same,000e23a2,name,"AWarpZoneInfo::execUnWarp(struct FFrame &, void *)"
 104ed3e0,473,same,000e46af,name,virtual AActor::ProcessState(float)
 104ed5b9,20,library,,,Catch@104ed5b9
@@ -12691,7 +12691,7 @@ address,size,status,xbox,how,name
 104edef0,129,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: the pc times script into a cycle counter nothing shows; the xbox stub stands","AActor::execDebugUnclock(struct FFrame &, void *)"
 104edf71,20,library,,,Catch@104edf71
 104edf85,29,library,,,Catch@104edf85
-104edfb0,909,review,000df0cc,name: floats --0.5,AMover::physMovingBrush(float)
+104edfb0,909,same,000df0cc,"name: floats --0.5; reviewed: checked by hand: the same interpolation, glide curve, anti-portal draw types and velocity; the -0.5 is the rounding in FRotator scaling, which the pc calls in core",AMover::physMovingBrush(float)
 104ee340,20,library,,,Catch@104ee340
 104ee354,30,library,,,Catch@104ee354
 104ee380,252,same,000e9620,name,"AActor::execConsoleCommand(struct FFrame &, void *)"
@@ -12835,7 +12835,7 @@ address,size,status,xbox,how,name
 104f7160,415,same,000e5587,name,"AActor::execPlayAnim(struct FFrame &, void *)"
 104f7300,218,same,000e5b62,name,"AActor::execAnimIsInGroup(struct FFrame &, void *)"
 104f73e0,347,same,000e903b,name,"virtual APlayerController::CheckHearSound(class AActor *, class USound *, int)"
-104f7540,470,review,000e5c47,name: vcalls +0x14c; code 0.58,"AWeapon::execPlayOwnedSoundOnQueue(struct FFrame &, void *)"
+104f7540,470,changed,000e5c47,"name: vcalls +0x14c; code 0.58; reviewed: stops the sound already in the slot before playing, and the queue is four long when the audio device has more than 16 channels and two otherwise; the xbox kept five and stopped the oldest after playing","AWeapon::execPlayOwnedSoundOnQueue(struct FFrame &, void *)"
 104f7720,396,same,000e5db4,name,"APlayerController::execGetAllButtonMappings(struct FFrame &, void *)"
 104f78ac,20,library,,,Catch@104f78ac
 104f78c0,76,library,,,Catch@104f78c0
@@ -12894,7 +12894,7 @@ address,size,status,xbox,how,name
 104fa370,6,new,,,FUN_104fa370
 104fa380,6,new,,,FUN_104fa380
 104fa390,3,new,,,FUN_104fa390
-104fa3a0,3,review,,"in our source, but no Xbox function matched",UScriptedTexture::execDrawText
+104fa3a0,3,inline,,"in our source, but no Xbox function matched; reviewed: checked by hand: a stub that returns 0, shared by several functions; misnamed by the source match",UScriptedTexture::execDrawText
 104fa3b0,408,same,000c9453,name,"UScriptedTexture::execDrawText(struct FFrame &, void *)"
 104fa548,20,library,,,Catch@104fa548
 104fa55c,75,library,,,Catch@104fa55c
@@ -12909,7 +12909,7 @@ address,size,status,xbox,how,name
 104fab00,34,unused,,nothing reaches it,FUN_104fab00
 104fab30,96,new,,,FUN_104fab30
 104fabb0,34,new,,,FUN_104fabb0
-104fabe0,7,new,,,FUN_104fabe0
+104fabe0,7,inline,,reviewed: checked by hand: a constructor that only sets the vtable; misnamed by the source match,FUN_104fabe0
 104fabf0,643,same,000c91f7,name,"virtual UScriptedTexture::Get(double, class UViewport *)"
 104fae73,20,library,,,Catch@104fae73
 104fae87,30,library,,,Catch@104fae87
@@ -12919,7 +12919,7 @@ address,size,status,xbox,how,name
 104fb310,52,unused,,nothing reaches it,FUN_104fb310
 104fb350,124,new,,,FUN_104fb350
 104fb3f0,26,unused,,nothing reaches it,FUN_104fb3f0
-104fb410,1099,review,000fac28,name: calls 22/21,"ASecurity::execNativePerform(struct FFrame &, void *)"
+104fb410,1099,same,000fac28,name: calls 22/21; reviewed: checked by hand: the same four checks as ours; the pc calls ULinker::QuickMD5 and UStruct::FunctionMD5 where the xbox reads the stored digests inline,"ASecurity::execNativePerform(struct FFrame &, void *)"
 104fb85b,20,library,,,Catch@104fb85b
 104fb86f,75,library,,,Catch@104fb86f
 104fb8d0,7,same,0011b59a,vtable,virtual AShadowProjector::GetProjTexture(void)
@@ -12958,14 +12958,14 @@ address,size,status,xbox,how,name
 104fbb50,11,new,,,FUN_104fbb50
 104fbb60,11,new,,,FUN_104fbb60
 104fbb70,11,new,,,FUN_104fbb70
-104fbb80,16,review,,"in our source, but no Xbox function matched",virtual FShadowSceneNode::GetLodSceneNode(void)
+104fbb80,16,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: the viewport's lod scene node, or itself, as ours (xbox 000c8e5f)",virtual FShadowSceneNode::GetLodSceneNode(void)
 104fbb90,87,review,0011bdde,calls: calls 0/9; vcalls +0x14 -0x28 -0x24 -0xe0 +6 more; code 0.07,"UShadowBitmapMaterial::ClearShadowBitmap(class FRenderTarget *, class FRenderInterface *, class FColor)"
 104fbbe7,20,library,,,Catch@104fbbe7
 104fbbfb,30,library,,,Catch@104fbbfb
 104fbce0,17,unused,,nothing reaches it,FUN_104fbce0
 104fbd50,82,new,,,FUN_104fbd50
 104fbdb0,59,same,0011b789,name,"FShadowSceneNode::FShadowSceneNode(class UViewport *, class FRenderTarget *, class AActor *, class AActor *, class FVector const &, class FRotator const &, float)"
-104fbdf0,27,review,,"in our source, but no Xbox function matched",virtual FShadowSceneNode::FilterAttachment(class AActor *)
+104fbdf0,27,changed,,"in our source, but no Xbox function matched; reviewed: draws an attachment into its caster's shadow when it has bActorShadows, or is null; the xbox's 00070cb0 draws none",virtual FShadowSceneNode::FilterAttachment(class AActor *)
 104fbe10,5,new,,,virtual FShadowSceneNode::~FShadowSceneNode(void)
 104fbe20,25,inline,,compiler-generated,FShadowSceneNode::FShadowSceneNode(class FShadowSceneNode const &)
 104fbe40,19,inline,,compiler-generated,FShadowSceneNode::operator=(class FShadowSceneNode const &)
@@ -12981,7 +12981,7 @@ address,size,status,xbox,how,name
 104fc6e0,15,new,,,FUN_104fc6e0
 104fc720,62,unused,,nothing reaches it,FUN_104fc720
 104fc760,319,review,0011bcc4,alike: vcalls -0xe0 -0x8 -0x4,FShadowRenderInterface::SetMaterial
-104fc8a0,1023,review,0011bf59,alike: floats +1.0 --0.6 -0.6; calls 13/13; vcalls -0x8 -0x4,"UShadowBitmapMaterial::BlurTarget(class UViewport *, class FRenderInterface *, class FAuxRenderTarget *, class FAuxRenderTarget *)"
+104fc8a0,1023,changed,0011bf59,alike: floats +1.0 --0.6 -0.6; calls 13/13; vcalls -0x8 -0x4; reviewed: the four blur taps sit one source texel away in texture coordinates and the texture sizes are not written into the vertex constants; the xbox used 0.6 texels in its linear render targets' units,"UShadowBitmapMaterial::BlurTarget(class UViewport *, class FRenderInterface *, class FAuxRenderTarget *, class FAuxRenderTarget *)"
 104fcca0,2617,inline,,inlined into UShadowBitmapMaterial::RenderShadowBitmaps on the Xbox,UShadowBitmapMaterial::UpdateShadowTexture(class UViewport *)
 104fd6e0,94,inline,,inlined into UShadowBitmapMaterial::Get on the Xbox,FUN_104fd6e0
 104fd740,187,same,0011c89f,calls,UShadowBitmapMaterial::RenderShadowBitmaps
@@ -12995,7 +12995,7 @@ address,size,status,xbox,how,name
 104fdc60,403,same,00042d41,calls,FAnimRot::operator class FQuat(void) const
 104fde00,3,same,0005ec28,vtable,virtual UAnimation::Serialize(class FArchive &)
 104fde10,6,inline,,in our headers,virtual FSkinVertexStream::GetStride(void)
-104fde20,103,review,00042fa6,name: code 0.20,virtual USkeletalMesh::Destroy(void)
+104fde20,103,changed,00042fa6,name: code 0.20; reviewed: frees only the karma properties outside the exit purge; the xbox (00042fa6) first frees each section's compiled push buffer. not ported: the port's renderer still draws skeletal sections from push buffers,virtual USkeletalMesh::Destroy(void)
 104fde87,20,library,,,Catch@104fde87
 104fde9b,30,library,,,Catch@104fde9b
 104fdec0,73,same,00041f58,name,virtual USkeletalMeshInstance::Destroy(void)
@@ -13053,28 +13053,28 @@ address,size,status,xbox,how,name
 10500fc0,893,same,00044105,name,"FSkelAnimSeq::GetRotPos(class FQuat &, class FVector &, int, float) const"
 10501350,163,same,00044346,name,virtual USkeletalMesh::GetAnimRootTranslation(class FName)
 10501400,26,same,000443d8,vtable,virtual USkeletalMeshInstance::ActiveVertStreamSize(void)
-10501420,1936,review,000456f9,name: vcalls +0xac,USkeletalMeshInstance::ApplyAnimChannel(int)
+10501420,1936,same,000456f9,name: vcalls +0xac; reviewed: checked by hand: the same tween easing (2x squared either side of a half) as ours; the extra floats are the inlined inverse square root,USkeletalMeshInstance::ApplyAnimChannel(int)
 10501bb0,4442,review,00045d17,name: calls 14/10,USkeletalMeshInstance::ApplyDirector(struct FBoneDirectorTrack &)
-10502d20,150,review,00046c61,name: strings +1 -0; vcalls +0x0; code 0.50,"virtual UAnimNotify_Sound::Notify(class UMeshInstance *, class AActor *)"
+10502d20,150,same,00046c61,name: strings +1 -0; vcalls +0x0; code 0.50; reviewed: checked by hand: plays the sound as ours; the pc adds a log line in the editor,"virtual UAnimNotify_Sound::Notify(class UMeshInstance *, class AActor *)"
 10502db6,20,library,,,Catch@10502db6
 10502dca,29,library,,,Catch@10502dca
-10502df0,61,review,00046d03,name: strings +1 -0; vcalls +0x0; code 0.00,"virtual UAnimNotify_Scripted::Notify(class UMeshInstance *, class AActor *)"
-10502e30,197,review,00044499,name: strings +1 -0; vcalls +0x0,"virtual UAnimNotify_ThrowScav::Notify(class UMeshInstance *, class AActor *)"
+10502df0,61,same,00046d03,name: strings +1 -0; vcalls +0x0; code 0.00; reviewed: checked by hand: the pc skips scripted notifies in the editor and logs it; in the game it is ours,"virtual UAnimNotify_Scripted::Notify(class UMeshInstance *, class AActor *)"
+10502e30,197,same,00044499,name: strings +1 -0; vcalls +0x0; reviewed: checked by hand: the pc calls the native event wrapper where the xbox looks the function up by name; adds a log line in the editor,"virtual UAnimNotify_ThrowScav::Notify(class UMeshInstance *, class AActor *)"
 10502ef5,20,library,,,Catch@10502ef5
 10502f09,30,library,,,Catch@10502f09
-10502f30,161,review,000444f1,name: strings +1 -0; vcalls +0x0,"virtual UAnimNotify_ToggleFlashlight::Notify(class UMeshInstance *, class AActor *)"
+10502f30,161,same,000444f1,name: strings +1 -0; vcalls +0x0; reviewed: checked by hand: turns the pawn's flashlight on or off as ours; the pc calls the native event wrappers and adds a log line in the editor,"virtual UAnimNotify_ToggleFlashlight::Notify(class UMeshInstance *, class AActor *)"
 10502fd1,20,library,,,Catch@10502fd1
 10502fe5,30,library,,,Catch@10502fe5
-10503010,196,review,0004452d,name: strings +1 -0; vcalls +0x0; code 0.57,"virtual UAnimNotify_AnimLoopEnd::Notify(class UMeshInstance *, class AActor *)"
+10503010,196,same,0004452d,name: strings +1 -0; vcalls +0x0; code 0.57; reviewed: checked by hand: as ours; the pc adds a log line in the editor,"virtual UAnimNotify_AnimLoopEnd::Notify(class UMeshInstance *, class AActor *)"
 105030d4,20,library,,,Catch@105030d4
 105030e8,29,library,,,Catch@105030e8
-10503110,184,review,000445a0,name: strings +1 -0; vcalls +0x0,"virtual UAnimNotify_LoadAttachment::Notify(class UMeshInstance *, class AActor *)"
+10503110,184,same,000445a0,"name: strings +1 -0; vcalls +0x0; reviewed: checked by hand: only a player's weapon loads its attachment, as ours; the pc adds a log line in the editor","virtual UAnimNotify_LoadAttachment::Notify(class UMeshInstance *, class AActor *)"
 105031c8,20,library,,,Catch@105031c8
 105031dc,29,library,,,Catch@105031dc
-10503200,184,review,00044600,name: strings +1 -0; vcalls +0x0,"virtual UAnimNotify_HolsterAttachment::Notify(class UMeshInstance *, class AActor *)"
+10503200,184,same,00044600,"name: strings +1 -0; vcalls +0x0; reviewed: checked by hand: only a player's weapon holsters its attachment, as ours; the pc adds a log line in the editor","virtual UAnimNotify_HolsterAttachment::Notify(class UMeshInstance *, class AActor *)"
 105032b8,20,library,,,Catch@105032b8
 105032cc,29,library,,,Catch@105032cc
-105032f0,123,review,00044660,name: strings +1 -0; vcalls +0x0; code 0.50,"virtual UAnimNotify_TurretFire::Notify(class UMeshInstance *, class AActor *)"
+105032f0,123,same,00044660,"name: strings +1 -0; vcalls +0x0; code 0.50; reviewed: checked by hand: a weapon's turret fires, as ours; the pc adds a log line in the editor","virtual UAnimNotify_TurretFire::Notify(class UMeshInstance *, class AActor *)"
 1050336b,20,library,,,Catch@1050336b
 1050337f,30,library,,,Catch@1050337f
 105033a0,98,same,00044685,name,"virtual UAnimNotify_Footstep::Notify(class UMeshInstance *, class AActor *)"
@@ -13136,24 +13136,24 @@ address,size,status,xbox,how,name
 10504a80,18,same,00047f59,name,"USkeletalMeshInstance::MatchRefBone(class FName, class FMatrix *)"
 10504aa0,1054,same,00047fc8,name,"USkeletalMeshInstance::GetBoneCoords(class FName, enum ESpace)"
 10504ec0,58,same,00048391,name,"USkeletalMeshInstance::GetBonePosition(class FName, enum ESpace)"
-10504f00,1206,review,00048cfe,name: floats +10430.4 +3.0 +1.0; vcalls +0xb4 +0xb0,virtual USkeletalMeshInstance::UpdateAttachments(void)
-105053c0,726,review,00049173,name: strings +1 -0; vcalls +0x0,"virtual UAnimNotify_Effect::Notify(class UMeshInstance *, class AActor *)"
+10504f00,1206,same,00048cfe,"name: floats +10430.4 +3.0 +1.0; vcalls +0xb4 +0xb0; reviewed: checked by hand: moves each attachment to its bone when it is critical or the owner was rendered in the last half second, as ours",virtual USkeletalMeshInstance::UpdateAttachments(void)
+105053c0,726,same,00049173,name: strings +1 -0; vcalls +0x0; reviewed: checked by hand: spawns the effect as ours; the pc adds a log line in the editor,"virtual UAnimNotify_Effect::Notify(class UMeshInstance *, class AActor *)"
 10505696,20,library,,,Catch@10505696
 105056aa,30,library,,,Catch@105056aa
 105056d0,199,same,00046bdf,name,"virtual UAnimNotify_DestroyEffect::Notify(class UMeshInstance *, class AActor *)"
 10505784,20,library,,,Catch@10505784
 10505798,30,library,,,Catch@10505798
-105057d0,641,review,0004938c,name: strings +1 -0; vcalls +0xdc +0x0,"virtual UAnimNotify_CreateProjectile::Notify(class UMeshInstance *, class AActor *)"
+105057d0,641,same,0004938c,name: strings +1 -0; vcalls +0xdc +0x0; reviewed: checked by hand: spawns the projectile as ours; the pc adds a log line in the editor,"virtual UAnimNotify_CreateProjectile::Notify(class UMeshInstance *, class AActor *)"
 10505a54,20,library,,,Catch@10505a54
 10505a68,30,library,,,Catch@10505a68
 10505a90,101,same,00046c8a,name,"virtual UAnimNotify_SoundCue::Notify(class UMeshInstance *, class AActor *)"
-10505b00,172,review,00046d0f,name: strings +1 -1; calls 3/3; vcalls +0x0 -0x4; code 0.57,"virtual UAnimNotify_MeleeHit::Notify(class UMeshInstance *, class AActor *)"
+10505b00,172,same,00046d0f,"name: strings +1 -1; calls 3/3; vcalls +0x0 -0x4; code 0.57; reviewed: checked by hand: a pawn's or a weapon's melee attack, as ours; the pc calls the native event wrappers and adds a log line in the editor","virtual UAnimNotify_MeleeHit::Notify(class UMeshInstance *, class AActor *)"
 10505bac,20,library,,,Catch@10505bac
 10505bc0,30,library,,,Catch@10505bc0
-10505be0,1323,review,0004966e,name: strings +1 -0; vcalls +0x0,"virtual UAnimNotify_GoRagdoll::Notify(class UMeshInstance *, class AActor *)"
+10505be0,1323,same,0004966e,"name: strings +1 -0; vcalls +0x0; reviewed: checked by hand: the same impulse, velocity, priority, armour and god mode steps, then TakeDamage or GoRagDoll, as ours; the pc inlines the normals with sse","virtual UAnimNotify_GoRagdoll::Notify(class UMeshInstance *, class AActor *)"
 1050610b,23,library,,,Catch@1050610b
 10506122,29,library,,,Catch@10506122
-10506140,939,review,00049a9b,name: strings +1 -0; vcalls +0x0,"virtual UAnimNotify_ReleaseGrenade::Notify(class UMeshInstance *, class AActor *)"
+10506140,939,same,00049a9b,"name: strings +1 -0; vcalls +0x0; reviewed: checked by hand: a weapon's or a bot's grenade release, as ours; the pc adds a log line in the editor","virtual UAnimNotify_ReleaseGrenade::Notify(class UMeshInstance *, class AActor *)"
 105064ee,20,library,,,Catch@105064ee
 10506502,30,library,,,Catch@10506502
 10506530,120,unused,,nothing reaches it,FUN_10506530
@@ -13210,16 +13210,16 @@ address,size,status,xbox,how,name
 10507be0,459,unused,,nothing reaches it,USkeletalMesh::ConformSkeletonTo(class USkeletalMesh *)
 10507dab,20,library,,,Catch@10507dab
 10507dbf,30,library,,,Catch@10507dbf
-10507de0,175,review,00047ede,name: calls 6/7; code 0.33,virtual USkeletalMeshInstance::Serialize(class FArchive &)
+10507de0,175,same,00047ede,name: calls 6/7; code 0.33; reviewed: checked by hand: the same transient arrays and vertex buffer counting as ours,virtual USkeletalMeshInstance::Serialize(class FArchive &)
 10507e8f,20,library,,,Catch@10507e8f
 10507ea3,30,library,,,Catch@10507ea3
-10507ed0,94,review,00047f6b,name: code 0.00,virtual USkeletalMeshInstance::StopAnimating(bool)
+10507ed0,94,same,00047f6b,"name: code 0.00; reviewed: checked by hand: clearing removes every director but the scaling ones, as ours",virtual USkeletalMeshInstance::StopAnimating(bool)
 10507f40,295,unused,,nothing reaches it,"USkeletalMesh::SetAttachAlias(class FName, class FName, class FMatrix const &)"
 10508052,20,library,,,Catch@10508052
 10508066,30,library,,,Catch@10508066
 105080a0,149,same,00049515,name,virtual UAnimNotify_SoundCue::PostLoad(void)
 10508140,82,same,00049591,name,virtual UAnimNotify_SoundCue::PostEditChange(void)
-105081a0,305,review,000495d0,name: strings +1 -0; calls 4/4; vcalls +0x0,"virtual UAnimNotify_Script::Notify(class UMeshInstance *, class AActor *)"
+105081a0,305,same,000495d0,name: strings +1 -0; calls 4/4; vcalls +0x0; reviewed: checked by hand: the pc skips script notifies in the editor and logs it; in the game it is ours,"virtual UAnimNotify_Script::Notify(class UMeshInstance *, class AActor *)"
 105082d1,20,library,,,Catch@105082d1
 105082e5,30,library,,,Catch@105082e5
 10508370,115,unused,,nothing reaches it,FUN_10508370
@@ -13295,7 +13295,7 @@ address,size,status,xbox,how,name
 1050eaa0,14733,review,0004d6d3,name: strings +5 -0; floats +16777200.0 +3.35 +16.0 +1 more; calls 79/48; arguments; vcalls +0x5c +0x8c +0x94 -0x4 -0xc8 -0xd4 +4 more,"virtual USkeletalMeshInstance::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)"
 1051245c,29,library,,,Catch@1051245c
 10512479,30,library,,,Catch@10512479
-105124a0,466,review,0005059d,name: strings +1 -0,"virtual UAnimNotify_MatSubAction::Notify(class UMeshInstance *, class AActor *)"
+105124a0,466,same,0005059d,name: strings +1 -0; reviewed: checked by hand: the pc skips matinee sub-action notifies in the editor and logs it; in the game it is ours,"virtual UAnimNotify_MatSubAction::Notify(class UMeshInstance *, class AActor *)"
 1051267b,20,library,,,Catch@1051267b
 1051268f,30,library,,,Catch@1051268f
 105126e0,15,unused,,nothing reaches it,FUN_105126e0
@@ -13303,8 +13303,8 @@ address,size,status,xbox,how,name
 1051280b,20,library,,,Catch@1051280b
 1051281f,30,library,,,Catch@1051281f
 10512840,15,unused,,nothing reaches it,FUN_10512840
-10512850,15,unused,,nothing reaches it,FUN_10512850
-10512860,474,review,00051a68,name: calls 9/10; vcalls -0x4 -0x8; code 0.58,virtual USkeletalMesh::PostLoad(void)
+10512850,15,inline,,"nothing reaches it; reviewed: checked by hand: operator<< for a TArray of FStaticLODModel, a wrapper around its Serialize that the xbox inlines; misnamed by the source match",FUN_10512850
+10512860,474,changed,00051a68,"name: calls 9/10; vcalls -0x4 -0x8; code 0.58; reviewed: no push buffers are compiled for the sections, and the client's lod drop is skipped in the editor; the xbox (00051a68) compiles one per section. not ported: the port's renderer still draws from them",virtual USkeletalMesh::PostLoad(void)
 10512a3a,20,library,,,Catch@10512a3a
 10512a4e,30,library,,,Catch@10512a4e
 10512a70,97,new,,,USkeletalMesh::PurgeNonCoreAnims(void)
@@ -13332,14 +13332,14 @@ address,size,status,xbox,how,name
 10513ec0,396,review,00051e25,calls: vcalls -0xc,TArray::Serialize
 1051404c,20,library,,,Catch@1051404c
 10514060,30,library,,,Catch@10514060
-10514080,2256,review,000522f6,name: calls 41/42; vcalls +0xc -0x4 -0x20 -0x44 +3 more; code 0.56,virtual USkeletalMesh::Serialize(class FArchive &)
+10514080,2256,same,000522f6,"name: calls 41/42; vcalls +0xc -0x4 -0x20 -0x44 +3 more; code 0.56; reviewed: checked by hand: the same version steps as ours; both builds read the karma properties from version 133, where ours read them from 134 (fixed)",virtual USkeletalMesh::Serialize(class FArchive &)
 10514969,20,library,,,Catch@10514969
 1051497d,54,library,,,Catch@1051497d
-105149c0,15,unused,,nothing reaches it,FUN_105149c0
+105149c0,15,inline,,"nothing reaches it; reviewed: checked by hand: operator<< for a TArray, a wrapper around its Serialize that the xbox inlines; misnamed by the source match",FUN_105149c0
 105149d0,105,same,000522c4,name,virtual UMeshAnimation::Serialize(class FArchive &)
 10514a39,20,library,,,Catch@10514a39
 10514a4d,54,library,,,Catch@10514a4d
-10514a90,18,review,001680d8,name: code 0.00,virtual USkeletalMesh::UseCylinderCollision(class AActor const *)
+10514a90,18,same,001680d8,"name: code 0.00; reviewed: checked by hand: cylinder collision unless the owner is a karma ragdoll, as ours",virtual USkeletalMesh::UseCylinderCollision(class AActor const *)
 10514b70,621,same,001680e8,name,"virtual USkeletalMesh::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)"
 10514ddd,20,library,,,Catch@10514ddd
 10514df1,29,library,,,Catch@10514df1
@@ -13403,7 +13403,7 @@ address,size,status,xbox,how,name
 10518460,62,unused,,nothing reaches it,FUN_10518460
 105184a0,68,unused,,nothing reaches it,FUN_105184a0
 105184f0,88,new,,,FUN_105184f0
-10518580,2206,review,00166eb1,string: strings +1 -0; calls 24/22; vcalls +0x0 -0x8 -0x4; code 0.52,CreateSkinningStream
+10518580,2206,same,00166eb1,string: strings +1 -0; calls 24/22; vcalls +0x0 -0x8 -0x4; code 0.52; reviewed: checked by hand: the pc adds a log line behind a debug flag that is off,CreateSkinningStream
 10518e47,20,library,,,Catch@10518e47
 10518e5b,30,library,,,Catch@10518e5b
 10518e80,91,new,,,FinalizeLodModel
@@ -13416,7 +13416,7 @@ address,size,status,xbox,how,name
 10519560,1045,unused,,nothing reaches it,"USkeletalMesh::InsertLodModel(int, class USkeletalMesh *, float, int)"
 1051997f,20,library,,,Catch@1051997f
 10519993,30,library,,,Catch@10519993
-105199c0,2245,review,001675b5,string: strings +1 -0; calls 26/26,USkeletalMesh::ReconstructRawMesh(void)
+105199c0,2245,same,001675b5,string: strings +1 -0; calls 26/26; reviewed: checked by hand: our ConvertLegacyData; the pc adds logs behind a debug flag that is off,USkeletalMesh::ReconstructRawMesh(void)
 1051a2b7,20,library,,,Catch@1051a2b7
 1051a2cb,30,library,,,Catch@1051a2cb
 1051a2f0,3227,unused,,nothing reaches it,"USkeletalMesh::ExtractRigidParts(int, int, int, int)"
@@ -13505,25 +13505,25 @@ address,size,status,xbox,how,name
 1051fd10,140,new,,,FUN_1051fd10
 1051fda0,253,same,00198f0a,name,FStatGraph::FStatGraph(void)
 1051fea0,237,same,000a3c77,calls: constructor or destructor: arguments; code 0.58,FStatGraph::~FStatGraph(void)
-1051ff90,288,review,00198d20,name: calls 5/4,"FStatGraph::AddLine(class FString, class FColor, float, float)"
+1051ff90,288,same,00198d20,"name: calls 5/4; reviewed: checked by hand: a new line with 256 empty history entries, as ours","FStatGraph::AddLine(class FString, class FColor, float, float)"
 105200b0,20,library,,,Catch@105200b0
 105200c4,30,library,,,Catch@105200c4
-105200f0,143,review,00198fec,calls: calls 3/3,"FStatGraph::AddLineAutoRange(class FString, class FColor)"
+105200f0,143,same,00198fec,"calls: calls 3/3; reviewed: checked by hand: the auto scaled form of 1051ff90, as ours","FStatGraph::AddLineAutoRange(class FString, class FColor)"
 1052017f,20,library,,,Catch@1052017f
 10520193,29,library,,,Catch@10520193
-105201c0,113,review,00199041,name: calls 3/5; vcalls -0x8 -0x4; code 0.27,FStatGraph::Reset(void)
+105201c0,113,same,00199041,"name: calls 3/5; vcalls -0x8 -0x4; code 0.27; reviewed: checked by hand: empties the lines and the line map, as ours",FStatGraph::Reset(void)
 10520231,20,library,,,Catch@10520231
 10520245,30,library,,,Catch@10520245
-10520270,299,review,00199057,name: calls 6/6,"FStatGraph::AddDataPoint(class FString, float, int)"
+10520270,299,same,00199057,"name: calls 6/6; reviewed: checked by hand: adds the value to the line, making an auto scaled one if asked, as ours","FStatGraph::AddDataPoint(class FString, float, int)"
 1052039b,20,library,,,Catch@1052039b
 105203af,30,library,,,Catch@105203af
-105203d0,1370,review,00199134,name: floats -1.0; calls 29/53; vcalls -0x8 -0x4; code 0.34,"FStatGraph::Exec(char const *, class FOutputDevice &)"
+105203d0,1370,same,00199134,name: floats -1.0; calls 29/53; vcalls -0x8 -0x4; code 0.34; reviewed: checked by hand: the same GRAPH and BARGRAPH commands and options as ours,"FStatGraph::Exec(char const *, class FOutputDevice &)"
 1052092a,20,library,,,Catch@1052092a
 1052093e,29,library,,,Catch@1052093e
-10520960,3323,review,00199616,name: calls 33/33; vcalls -0x8 -0x4,"FStatGraph::Render(class UViewport *, class FRenderInterface *)"
+10520960,3323,same,00199616,"name: calls 33/33; vcalls -0x8 -0x4; reviewed: checked by hand: the same line graph, key and bar graph drawing as ours, with Engine.Bar1 and Engine.Bar2","FStatGraph::Render(class UViewport *, class FRenderInterface *)"
 10521664,23,library,,,Catch@10521664
 1052167b,30,library,,,Catch@1052167b
-105216d0,109,review,000954f8,name: code 0.40,virtual UStaticMesh::Destroy(void)
+105216d0,109,changed,000954f8,"name: code 0.40; reviewed: frees the karma data and properties but no section push buffers, which the xbox (000954f8) frees. not ported: the port's renderer still draws from them",virtual UStaticMesh::Destroy(void)
 1052173d,20,library,,,Catch@1052173d
 10521751,30,library,,,Catch@10521751
 10521770,136,same,00097474,name,"virtual UStaticMesh::Rename(char const *, class UObject *)"
@@ -13586,7 +13586,7 @@ address,size,status,xbox,how,name
 105237c0,77,new,,,FUN_105237c0
 10523810,851,same,00095ea3,calls,"operator<<(FArchive&, FStaticMeshTriangle&)"
 10523b70,318,same,00097bb9,vtable,virtual UStaticMesh::DetermineShaderUsage(class AActor *)
-10523cb0,3610,review,000960a3,alike: floats -0.000977517 -0.00195695,"UStaticMeshInstance::CalculateStaticMeshLighting(class AActor *, int)"
+10523cb0,3610,same,000960a3,"alike: floats -0.000977517 -0.00195695; reviewed: checked by hand: our UpdateStaticMeshInstanceLighting, the same facing and shadow traces (4 and 262144 out) and tangent light; the pc's normal is three floats where ours is packed","UStaticMeshInstance::CalculateStaticMeshLighting(class AActor *, int)"
 1052482d,29,library,,,Catch@1052482d
 1052484a,29,library,,,Catch@1052484a
 10524b10,104,same,00097d52,calls,FStaticMeshVertexStream::FStaticMeshVertexStream
@@ -13609,7 +13609,7 @@ address,size,status,xbox,how,name
 10525290,267,review,00098e5d,calls: calls 2/2; vcalls +0x20 +0x4 -0x60 -0xa0 -0x1c; code 0.14,TArray::Serialize
 10525388,20,library,,,Catch@10525388
 1052539c,30,library,,,Catch@1052539c
-105253d0,1197,review,00095a27,name: calls 33/42,UStaticMesh::StaticConstructor(void)
+105253d0,1197,same,00095a27,"name: calls 33/42; reviewed: checked by hand: the same properties, in our order",UStaticMesh::StaticConstructor(void)
 1052587d,20,library,,,Catch@1052587d
 10525891,30,library,,,Catch@10525891
 105258b0,35,new,,,FUN_105258b0
@@ -13630,8 +13630,8 @@ address,size,status,xbox,how,name
 1052601d,29,library,,,Catch@1052601d
 10526040,15,unused,,nothing reaches it,FUN_10526040
 10526050,54,unused,,nothing reaches it,FUN_10526050
-10526090,15,unused,,nothing reaches it,FUN_10526090
-105260a0,1532,review,000987d9,name: calls 11/11; vcalls -0x8 -0x4,virtual UStaticMesh::PostLoad(void)
+10526090,15,inline,,"nothing reaches it; reviewed: checked by hand: operator<< for a TArray, a wrapper around its Serialize that the xbox inlines; misnamed by the source match",FUN_10526090
+105260a0,1532,changed,000987d9,"name: calls 11/11; vcalls -0x8 -0x4; reviewed: the same legacy triangle, material and version steps as ours, but no push buffer is compiled per section as on the xbox (000987d9). not ported: the port's renderer still draws from them",virtual UStaticMesh::PostLoad(void)
 1052669f,20,library,,,Catch@1052669f
 105266b3,30,library,,,Catch@105266b3
 105266e0,88,new,,,FUN_105266e0
@@ -13654,10 +13654,10 @@ address,size,status,xbox,how,name
 105271f0,41,unused,,nothing reaches it,FUN_105271f0
 10527220,15,unused,,nothing reaches it,FUN_10527220
 10527230,248,same,00098f4d,name: constructor or destructor: calls 7/7; code 0.53,UStaticMesh::UStaticMesh(void)
-10527330,1665,review,00099217,name: strings +0 -1; calls 33/32; vcalls -0x4 -0xc -0x44 +3 more,virtual UStaticMesh::Serialize(class FArchive &)
+10527330,1665,same,00099217,"name: strings +0 -1; calls 33/32; vcalls -0x4 -0xc -0x44 +3 more; reviewed: checked by hand: the same version steps as ours (85, 92, 74, 112, 133, 148, 149, 150, 155, the licensee tangent stream, 81, 100, 120, 145); the pc also reads vertex colours in the editor",virtual UStaticMesh::Serialize(class FArchive &)
 105279c3,20,library,,,Catch@105279c3
 105279d7,30,library,,,Catch@105279d7
-10527a00,198,review,000991b5,name: calls 8/7; vcalls -0xc -0x4 -0x20,virtual UStaticMeshInstance::Serialize(class FArchive &)
+10527a00,198,same,000991b5,"name: calls 8/7; vcalls -0xc -0x4 -0x20; reviewed: checked by hand: the same version steps as ours (112, 110, 147)",virtual UStaticMeshInstance::Serialize(class FArchive &)
 10527ac6,20,library,,,Catch@10527ac6
 10527ada,30,library,,,Catch@10527ada
 10527b00,269,new,,,FUN_10527b00
@@ -13738,11 +13738,11 @@ address,size,status,xbox,how,name
 10531911,20,library,,,Catch@10531911
 10531925,29,library,,,Catch@10531925
 10531950,18,same,00061a84,name,"ATerrainInfo::GetGlobalVertex(int, int)"
-10531970,16,unused,,nothing reaches it,FUN_10531970
+10531970,16,inline,,nothing reaches it; reviewed: checked by hand: a struct's default constructor that constructs an FRotator; misnamed by the source match,FUN_10531970
 10531980,93,same,00061a96,name,virtual ATerrainInfo::Destroy(void)
 105319dd,20,library,,,Catch@105319dd
 105319f1,30,library,,,Catch@105319f1
-10531a10,349,review,00062350,name: code 0.52,ATerrainInfo::CalcCoords(void)
+10531a10,349,same,00062350,name: code 0.52; reviewed: checked by hand: the same terrain to world coordinates and inverse as ours,ATerrainInfo::CalcCoords(void)
 10531b70,236,new,,,"ATerrainInfo::SetLayerAlpha(float, float, int, unsigned char, class UTexture *)"
 10531c60,348,unused,,nothing reaches it,FUN_10531c60
 10531dc0,490,new,,,DrawVertex
@@ -13768,7 +13768,7 @@ address,size,status,xbox,how,name
 10533350,94,same,00062586,name,"ATerrainInfo::GetHeightmap(int, int)"
 105333b0,45,new,,,"ATerrainInfo::SetHeightmap(int, int, unsigned short)"
 105333e0,108,same,000625e2,name,"ATerrainInfo::GetVertexFromStreamData(int, int)"
-10533450,959,review,00062645,name: floats -0.000977517 -0.00195695,"ATerrainInfo::GetVertexNormal(int, int)"
+10533450,959,same,00062645,"name: floats -0.000977517 -0.00195695; reviewed: checked by hand: the same sum of the four quads' face normals, flipped when inverted, as ours; the pc's stream normal is three floats where ours is packed","ATerrainInfo::GetVertexNormal(int, int)"
 10533810,7509,review,00062985,name: calls 8/1,ATerrainInfo::CalcLayerTexCoords(void)
 10535554,29,library,,,Catch@10535554
 10535571,30,library,,,Catch@10535571
@@ -13832,7 +13832,7 @@ address,size,status,xbox,how,name
 1053bfc0,588,review,0006732f,calls: floats -1.0; calls 6/30,"UTerrainSector::PassShouldRenderTriangle(int, int, int, int, int)"
 1053c1fd,20,library,,,Catch@1053c1fd
 1053c211,30,library,,,Catch@1053c211
-1053c250,775,review,00067c32,name: floats -0.000977517 -0.00195695,UTerrainSector::StaticLight(int)
+1053c250,775,same,00067c32,name: floats -0.000977517 -0.00195695; reviewed: checked by hand: the same ambient and per light shadowed sampling as ours; the pc's stream normal is three floats where ours is packed,UTerrainSector::StaticLight(int)
 1053c560,89,same,00069628,name,"virtual UTerrainPrimitive::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)"
 1053c5b9,20,library,,,Catch@1053c5b9
 1053c5cd,29,library,,,Catch@1053c5cd
@@ -13876,7 +13876,7 @@ address,size,status,xbox,how,name
 1053d400,42,unused,,nothing reaches it,FUN_1053d400
 1053d430,41,unused,,nothing reaches it,FUN_1053d430
 1053d460,85,same,00069584,calls,operator<<_FTerrainSectorUnknown28
-1053d4e0,145,review,0006a0e1,name: code 0.50,virtual UTerrainSector::Destroy(void)
+1053d4e0,145,same,0006a0e1,"name: code 0.50; reviewed: checked by hand: drops each projector's render info reference and frees the entry, as ours",virtual UTerrainSector::Destroy(void)
 1053d560,20,library,,,Catch@1053d560
 1053d574,30,library,,,Catch@1053d574
 1053d5b0,343,same,0006a12c,alike,"ATerrainInfo::GetRenderCombinationNum(class TArray<int> &, enum ETerrainRenderMethod)"
@@ -13915,8 +13915,8 @@ address,size,status,xbox,how,name
 1053f460,397,same,00069f6f,calls,TArray::Serialize
 1053f5f4,20,library,,,Catch@1053f5f4
 1053f608,30,library,,,Catch@1053f608
-1053f630,15,unused,,nothing reaches it,FUN_1053f630
-1053f640,1681,review,0006a259,name: calls 20/20,virtual ATerrainInfo::PostLoad(void)
+1053f630,15,inline,,"nothing reaches it; reviewed: checked by hand: operator<< for a TArray, a wrapper around its Serialize that the xbox inlines; misnamed by the source match",FUN_1053f630
+1053f640,1681,same,0006a259,"name: calls 20/20; reviewed: checked by hand: the same origin check, legacy height map, bitmaps and dominant layer per quad as ours; the pc skips the dominant layers in the editor",virtual ATerrainInfo::PostLoad(void)
 1053fcc6,20,library,,,Catch@1053fcc6
 1053fcda,30,library,,,Catch@1053fcda
 1053fd10,3479,new,,,ATerrainInfo::UpdateDecorations(int)
@@ -13928,7 +13928,7 @@ address,size,status,xbox,how,name
 10540b30,15,unused,,nothing reaches it,FUN_10540b30
 10540b40,15,unused,,nothing reaches it,FUN_10540b40
 10540b50,15,unused,,nothing reaches it,FUN_10540b50
-10540ba0,15,unused,,nothing reaches it,FUN_10540ba0
+10540ba0,15,inline,,"nothing reaches it; reviewed: checked by hand: operator<< for a TArray, a wrapper around its Serialize that the xbox inlines; misnamed by the source match",FUN_10540ba0
 10540bb0,549,same,0006b6b9,name,virtual UTerrainSector::Serialize(class FArchive &)
 10540dd5,20,library,,,Catch@10540dd5
 10540de9,30,library,,,Catch@10540de9
@@ -13962,7 +13962,7 @@ address,size,status,xbox,how,name
 10542df0,194,new,,,ATerrainInfo::UpdateFromSelectedVertices(void)
 10542eb2,20,library,,,Catch@10542eb2
 10542ec6,30,library,,,Catch@10542ec6
-10542ef0,15,unused,,nothing reaches it,FUN_10542ef0
+10542ef0,15,inline,,"nothing reaches it; reviewed: checked by hand: operator<< for a TArray, a wrapper around its Serialize that the xbox inlines; misnamed by the source match",FUN_10542ef0
 10542f00,783,same,000701eb,name,virtual ATerrainInfo::Serialize(class FArchive &)
 10543217,20,library,,,Catch@10543217
 1054322b,30,library,,,Catch@1054322b
@@ -14105,32 +14105,32 @@ address,size,status,xbox,how,name
 1054b266,30,library,,,Catch@1054b266
 1054b290,1,unused,,nothing reaches it,FUN_1054b290
 1054b2a0,1,unused,,nothing reaches it,FUN_1054b2a0
-1054b310,30,review,0005c4b9,name: code 0.50,virtual FStaticTexture::GetRevision(void)
+1054b310,30,same,0005c4b9,"name: code 0.50; reviewed: checked by hand: a realtime change bumps the revision and clears the flag, as ours",virtual FStaticTexture::GetRevision(void)
 1054b330,7,same,0005c4d0,name,virtual FStaticTexture::GetWidth(void)
 1054b340,7,same,0005c4d7,name,virtual FStaticTexture::GetHeight(void)
 1054b350,8,same,0005c4de,name,virtual FStaticTexture::GetFormat(void)
 1054b360,8,same,0005c4e6,name,virtual FStaticTexture::GetUClamp(void)
 1054b370,8,same,0005c4ee,name,virtual FStaticTexture::GetVClamp(void)
 1054b380,4,same,0005c4f6,name,virtual FStaticTexture::GetUTexture(void)
-1054b390,283,review,0005c4fa,name: code 0.53,virtual FStaticCubemap::GetRevision(void)
+1054b390,283,same,0005c4fa,"name: code 0.53; reviewed: checked by hand: the cubemap's and each face's realtime changes bump the revision, as ours",virtual FStaticCubemap::GetRevision(void)
 1054b4b0,7,same,0005c64b,vtable,virtual UCubemap::GetRenderInterface(void)
-1054b4c0,92,review,0005c5a7,name: strings +0 -1; calls 1/1; vcalls -0x0 -0x78; code 0.23,virtual UCubemap::Destroy(void)
+1054b4c0,92,same,0005c5a7,"name: strings +0 -1; calls 1/1; vcalls -0x0 -0x78; code 0.23; reviewed: checked by hand: frees the render interface, then UTexture::Destroy, as ours",virtual UCubemap::Destroy(void)
 1054b51c,20,library,,,Catch@1054b51c
 1054b530,29,library,,,Catch@1054b530
 1054b550,33,new,,,FUN_1054b550
 1054b580,69,new,,,FUN_1054b580
-1054b5e0,80,review,0005c62a,name: strings +0 -1; calls 1/1; vcalls -0x0 -0x78; code 0.23,virtual UEnvLightmap::Destroy(void)
+1054b5e0,80,same,0005c62a,"name: strings +0 -1; calls 1/1; vcalls -0x0 -0x78; code 0.23; reviewed: checked by hand: UTexture::Destroy, then frees the render target, as ours",virtual UEnvLightmap::Destroy(void)
 1054b630,20,library,,,Catch@1054b630
 1054b644,29,library,,,Catch@1054b644
 1054b670,7,same,0005c644,name,virtual UEnvLightmap::GetRenderInterface(void)
 1054b680,7,same,0005c644,vtable,virtual UEnvLightmap::GetRenderTargetInterface(void)
 1054b690,7,same,0005c64b,name,virtual UDynamicCubemap::GetRenderInterface(void)
-1054b6a0,92,review,0005c652,name: calls 1/1; vcalls -0x0 -0x78,virtual UDynamicCubemap::Destroy(void)
+1054b6a0,92,same,0005c652,"name: calls 1/1; vcalls -0x0 -0x78; reviewed: checked by hand: frees the render interface, then UEnvLightmap::Destroy, as ours",virtual UDynamicCubemap::Destroy(void)
 1054b6fc,20,library,,,Catch@1054b6fc
 1054b710,29,library,,,Catch@1054b710
 1054b790,15,unused,,nothing reaches it,FUN_1054b790
 1054b840,522,same,0005c6db,name,"FGetHSV(unsigned char, unsigned char, unsigned char)"
-1054ba50,52,review,0005c8ad,name: code 0.50,virtual UBitmapMaterial::Serialize(class FArchive &)
+1054ba50,52,same,0005c8ad,"name: code 0.50; reviewed: checked by hand: counts the render resource for archives that ask, as ours",virtual UBitmapMaterial::Serialize(class FArchive &)
 1054ba90,129,same,0005c8e1,name,virtual UTexture::Update(double)
 1054bb11,20,library,,,Catch@1054bb11
 1054bb25,29,library,,,Catch@1054bb25
@@ -14147,7 +14147,7 @@ address,size,status,xbox,how,name
 1054c0b0,287,unused,,nothing reaches it,UPalette::FixPalette(void)
 1054c1d0,192,unused,,nothing reaches it,"UPalette::BestMatch(class FColor, int)"
 1054c2a0,643,same,0005ccd8,calls,DecodeDXT1
-1054c530,694,review,0005cf05,calls: arguments,DecodeDXT3
+1054c530,694,same,0005cf05,calls: arguments; reviewed: checked by hand: decodes the four bit alpha and colour blocks as ours; the xbox passes arguments in registers,DecodeDXT3
 1054c7f0,999,same,0005d146,calls,DecodeDXT5
 1054cbe0,8,same,0005d462,name,virtual FStaticTexture::GetFirstMip(void)
 1054cbf0,16,same,0005d46a,name,virtual FStaticTexture::GetNumMips(void)
@@ -14165,19 +14165,19 @@ address,size,status,xbox,how,name
 1054d9b4,20,library,,,Catch@1054d9b4
 1054d9c8,54,library,,,Catch@1054d9c8
 1054da20,65,same,0005df4c,name,UPalette::UPalette(void)
-1054da70,79,review,0005df66,calls: arguments,ConvertDXT1
-1054dac0,262,review,0005dfb4,calls: arguments,ConvertDXT3
+1054da70,79,same,0005df66,"calls: arguments; reviewed: checked by hand: logs and keeps a compressed texture, or decodes it to 8888, as ours",ConvertDXT1
+1054dac0,262,same,0005dfb4,"calls: arguments; reviewed: checked by hand: opaque blocks become DXT1 unless asked not to, otherwise decoded, as ours",ConvertDXT3
 1054dbd0,263,same,0005e096,calls,ConvertDXT5
 1054dce0,100,same,0005e180,name,FStaticTexture::FStaticTexture(class UTexture *)
 1054dd50,7,same,0005e1d8,name: constructor or destructor: vcalls -0x98; code 0.50,virtual FStaticTexture::~FStaticTexture(void)
 1054dd60,134,same,0005e20b,name,FStaticCubemap::FStaticCubemap(class UCubemap *)
-1054ddf0,99,review,0005e258,name: vcalls -0x98,virtual FStaticCubemap::GetWidth(void)
-1054de60,99,review,0005e291,name: vcalls -0x98,virtual FStaticCubemap::GetHeight(void)
-1054ded0,99,review,0005e2ca,name: vcalls -0x98,virtual FStaticCubemap::GetNumMips(void)
-1054df40,96,review,0005e303,name: vcalls -0x98,virtual FStaticCubemap::GetFirstMip(void)
-1054dfa0,99,review,0005e33b,name: vcalls -0x98,virtual FStaticCubemap::GetFormat(void)
-1054e010,96,review,0005e374,name: vcalls -0x98,virtual FStaticCubemap::GetUClamp(void)
-1054e070,96,review,0005e3ac,name: vcalls -0x98,virtual FStaticCubemap::GetVClamp(void)
+1054ddf0,99,same,0005e258,"name: vcalls -0x98; reviewed: checked by hand: the first face's width, or 4; the pc builds a FStaticTexture on the face where ours asks the face's render interface",virtual FStaticCubemap::GetWidth(void)
+1054de60,99,same,0005e291,"name: vcalls -0x98; reviewed: checked by hand: as 1054ddf0, for the height",virtual FStaticCubemap::GetHeight(void)
+1054ded0,99,same,0005e2ca,"name: vcalls -0x98; reviewed: checked by hand: as 1054ddf0, for the mip count",virtual FStaticCubemap::GetNumMips(void)
+1054df40,96,same,0005e303,"name: vcalls -0x98; reviewed: checked by hand: as 1054ddf0, for the first mip",virtual FStaticCubemap::GetFirstMip(void)
+1054dfa0,99,same,0005e33b,"name: vcalls -0x98; reviewed: checked by hand: as 1054ddf0, for the format",virtual FStaticCubemap::GetFormat(void)
+1054e010,96,same,0005e374,"name: vcalls -0x98; reviewed: checked by hand: as 1054ddf0, for the u clamp",virtual FStaticCubemap::GetUClamp(void)
+1054e070,96,same,0005e3ac,"name: vcalls -0x98; reviewed: checked by hand: as 1054ddf0, for the v clamp",virtual FStaticCubemap::GetVClamp(void)
 1054e0d0,2341,same,0005e3e4,alike,FDynamicCubemapFace::RenderDiffuse
 1054ea00,104,unused,,nothing reaches it,FUN_1054ea00
 1054ead0,111,same,0005ebdf,calls,FDynamicCubemapFace::Init
@@ -14199,7 +14199,7 @@ address,size,status,xbox,how,name
 1054f200,288,same,0005ed3a,name,"UTexture::ConvertDXT(int, int, int, unsigned char **)"
 1054f320,20,library,,,Catch@1054f320
 1054f334,30,library,,,Catch@1054f334
-1054f360,510,review,,"in our source, but no Xbox function matched",UTexture::ConvertDXT(void)
+1054f360,510,new,,"in our source, but no Xbox function matched; reviewed: checked by hand: an exported overload with no arguments that converts every mip of a DXT3 or DXT5 texture in place; only d3ddrv and the editor import it, and our per-mip ConvertDXT is the xbox's other function",UTexture::ConvertDXT(void)
 1054f54a,20,library,,,Catch@1054f54a
 1054f55e,30,library,,,Catch@1054f55e
 1054f5a0,156,same,0005ee34,name,virtual FStaticTexture::UnloadRawTextureData(int)
@@ -14233,7 +14233,7 @@ address,size,status,xbox,how,name
 1054ff4e,20,library,,,Catch@1054ff4e
 1054ff62,53,library,,,Catch@1054ff62
 1054ffa0,1105,unused,,nothing reaches it,UTexture::Decompress(enum ETextureFormat)
-10550400,291,review,0005f7d1,name: calls 6/7; code 0.33,SerializeMips
+10550400,291,changed,0005f7d1,"name: calls 6/7; code 0.33; reviewed: every mip is left lazy unless GUglyHackFlags has 8, whatever the client and the first used mip; the xbox (0005f7d1) loads the used mips at once when a client exists. not ported: our UGameEngine::Draw resets every loader after each frame, as the xbox's does, which would drop mips that were never loaded",SerializeMips
 10550510,20,library,,,Catch@10550510
 10550524,29,library,,,Catch@10550524
 10550560,490,same,0005f8d1,name,virtual UTexture::Serialize(class FArchive &)
@@ -14284,11 +14284,11 @@ address,size,status,xbox,how,name
 10553b10,699,new,,,FIntersectPlanes2
 10553dcb,20,library,,,Catch@10553dcb
 10553ddf,30,library,,,Catch@10553ddf
-10553e00,9689,review,0017bbf4,calls: floats -1e-06; calls 29/19; code 0.19,FPointCheckInfo::BoxCheck
+10553e00,9689,same,0017bbf4,"calls: floats -1e-06; calls 29/19; code 0.19; reviewed: checked by hand: the same walk, 1.1 push-out, hull planes and six faces 0.1 out as ours (FPointCheckInfo::BoxCheck); the pc inlines the plane moves with sse, and -1 flips mirrored planes",FPointCheckInfo::BoxCheck
 105563f0,1631,same,0017e441,name,"virtual UModel::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)"
 10556a56,29,library,,,Catch@10556a56
 10556a73,29,library,,,Catch@10556a73
-10556aa0,10232,review,0017e9f5,calls: floats -1e-06; calls 29/19; code 0.20,FLineCheckInfo::BoxLineCheck
+10556aa0,10232,same,0017e9f5,"calls: floats -1e-06; calls 29/19; code 0.20; reviewed: checked by hand: the swept-box version of 10553e00, the same walk as ours (FLineCheckInfo::BoxLineCheck); the floats are the inlined plane moves",FLineCheckInfo::BoxLineCheck
 105592b0,2161,same,00181389,name,"virtual UModel::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)"
 10559aba,20,library,,,Catch@10559aba
 10559ace,29,library,,,Catch@10559ace
@@ -14309,7 +14309,7 @@ address,size,status,xbox,how,name
 1055a5f0,30,library,,,Catch@1055a5f0
 1055a610,7,new,,,FUN_1055a610
 1055a620,51,unused,,nothing reaches it,FUN_1055a620
-1055a660,132,review,00154367,name: code 0.57,virtual UTrailEmitter::CleanUp(void)
+1055a660,132,same,00154367,"name: code 0.57; reviewed: checked by hand: empties the trail data and info, as ours",virtual UTrailEmitter::CleanUp(void)
 1055a6ea,20,library,,,Catch@1055a6ea
 1055a6fe,30,library,,,Catch@1055a6fe
 1055a720,338,same,00153fac,name,"virtual UTrailEmitter::UpdateParticle(float, int)"
@@ -14346,10 +14346,10 @@ address,size,status,xbox,how,name
 1055c690,71,same,000a95bc,name,FURL::IsInternal(void) const
 1055c6d7,20,library,,,Catch@1055c6d7
 1055c6eb,30,library,,,Catch@1055c6eb
-1055c710,105,review,000a95ca,name: calls 1/1,FURL::IsLocalInternal(void) const
+1055c710,105,same,000a95ca,"name: calls 1/1; reviewed: checked by hand: internal and no host, as ours",FURL::IsLocalInternal(void) const
 1055c779,20,library,,,Catch@1055c779
 1055c78d,30,library,,,Catch@1055c78d
-1055c7b0,431,review,000a9b81,name: calls 23/14,FURL::String(int) const
+1055c7b0,431,same,000a9b81,"name: calls 23/14; reviewed: checked by hand: protocol, host, port, map, options and portal written as ours",FURL::String(int) const
 1055c95f,20,library,,,Catch@1055c95f
 1055c973,30,library,,,Catch@1055c973
 1055c9a0,185,same,000a95f1,name,"FURL::SaveURLConfig(char const *, char const *, char const *) const"
@@ -14367,8 +14367,8 @@ address,size,status,xbox,how,name
 1055cd50,177,same,000a9a10,name,FURL::RemoveOption(char const *)
 1055ce01,20,library,,,Catch@1055ce01
 1055ce15,30,library,,,Catch@1055ce15
-1055ce40,215,review,000a9afb,name: calls 5/5,FURL::FURL(char const *)
-1055cf20,127,review,000a975c,calls: calls 1/5; vcalls -0x4 -0x5c -0x20; code 0.25,"operator<<(class FArchive &, class FURL &)"
+1055ce40,215,same,000a9afb,"name: calls 5/5; reviewed: checked by hand: the default parts with the file as the map, as ours",FURL::FURL(char const *)
+1055cf20,127,same,000a975c,"calls: calls 1/5; vcalls -0x4 -0x5c -0x20; code 0.25; reviewed: checked by hand: protocol, host, map, portal, options, port and valid in our order","operator<<(class FArchive &, class FURL &)"
 1055cf9f,20,library,,,Catch@1055cf9f
 1055cfb3,30,library,,,Catch@1055cfb3
 1055cfe0,257,same,000a9947,name,FURL::AddOption(char const *)
@@ -14377,7 +14377,7 @@ address,size,status,xbox,how,name
 1055d120,130,same,000a9aa4,name,"FURL::LoadURLConfig(char const *, char const *)"
 1055d18f,20,library,,,Catch@1055d18f
 1055d1a3,29,library,,,Catch@1055d1a3
-1055d1e0,2529,review,000a9cd8,name: calls 48/37,"FURL::FURL(class FURL const *, char const *, enum ETravelType)"
+1055d1e0,2529,same,000a9cd8,"name: calls 48/37; reviewed: checked by hand: the same relative, partial and absolute handling as ours, including the player options carried on an absolute trip inside the game","FURL::FURL(class FURL const *, char const *, enum ETravelType)"
 1055dbcd,20,library,,,Catch@1055dbcd
 1055dbe1,29,library,,,Catch@1055dbe1
 1055dc40,6,unused,,nothing reaches it,static UVertMeshInstance::StaticClass(void)
@@ -14399,7 +14399,7 @@ address,size,status,xbox,how,name
 1055de50,39,same,0003815f,name,virtual UVertMeshInstance::GetRenderBoundingSphere(class AActor const *)
 1055dff0,32,unused,,nothing reaches it,FUN_1055dff0
 1055e010,32,unused,,nothing reaches it,FUN_1055e010
-1055e1a0,15,unused,,nothing reaches it,FUN_1055e1a0
+1055e1a0,15,inline,,"nothing reaches it; reviewed: checked by hand: operator<< for a TArray of FMeshAnimSeq, a wrapper around its Serialize that the xbox inlines; misnamed by the source match",FUN_1055e1a0
 1055e1b0,115,same,000383f5,name,virtual UVertMesh::PostLoad(void)
 1055e212,20,library,,,Catch@1055e212
 1055e226,29,library,,,Catch@1055e226
@@ -14433,7 +14433,7 @@ address,size,status,xbox,how,name
 1055ed30,15,unused,,nothing reaches it,FUN_1055ed30
 1055ed40,15,unused,,nothing reaches it,FUN_1055ed40
 1055ed80,10,same,00039357,name,static UVertMeshInstance::InternalConstructor(void *)
-1055ed90,185,review,00039361,name: calls 4/6; code 0.20,virtual UVertMeshInstance::Serialize(class FArchive &)
+1055ed90,185,same,00039361,"name: calls 4/6; code 0.20; reviewed: checked by hand: the transient fields as ours, with the parent's Serialize called twice, as ours",virtual UVertMeshInstance::Serialize(class FArchive &)
 1055ee49,20,library,,,Catch@1055ee49
 1055ee5d,54,library,,,Catch@1055ee5d
 1055eea0,422,same,000393e3,name,"virtual UVertMeshInstance::GetMeshVerts(class AActor *, class FVector *, int, int &)"
@@ -14472,7 +14472,7 @@ address,size,status,xbox,how,name
 10560f30,34,unused,,nothing reaches it,FUN_10560f30
 10560f60,96,same,0003aab8,vtable: constructor or destructor: code 0.33,UVertMesh::~UVertMesh_deleting
 10560ff0,10,same,0003ab7a,name,static UVertMesh::InternalConstructor(void *)
-10561000,465,review,0003ab84,name: code 0.33,virtual UVertMesh::Serialize(class FArchive &)
+10561000,465,same,0003ab84,"name: code 0.33; reviewed: checked by hand: the same streams and arrays as ours, and the four transient lod buffers",virtual UVertMesh::Serialize(class FArchive &)
 105611d1,20,library,,,Catch@105611d1
 105611e5,53,library,,,Catch@105611e5
 10561220,495,inline,,compiler-generated,UVertMesh::operator=(class UVertMesh const &)
@@ -14484,7 +14484,7 @@ address,size,status,xbox,how,name
 10561650,164,same,0011d332,vtable,"virtual UVisionModeScavDrill::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)"
 10561700,5,same,0003edcf,vtable,"virtual UVisionModeNormal::GetSkelMeshShader(class UViewport *, class AActor *, float)"
 10561710,220,same,0011d3cf,vtable,"virtual UVisionModeHit::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)"
-105617f0,693,review,0011d49c,vtable: floats -0.7,"virtual UVisionModeSniper::GetSkelMeshShader(class UViewport *, class AActor *, float)"
+105617f0,693,changed,0011d49c,"vtable: floats -0.7; reviewed: a locked target's outline ends at full red, where the xbox's ends at 0.7; the rest of the fade is the xbox's GetActorShader","virtual UVisionModeSniper::GetSkelMeshShader(class UViewport *, class AActor *, float)"
 10561b00,1233,same,00136721,vtable,virtual AVolume::PostBeginPlayEx(void)
 10561fc0,20,library,,,Catch@10561fc0
 10561fd4,29,library,,,Catch@10561fd4
@@ -14515,7 +14515,7 @@ address,size,status,xbox,how,name
 10563430,237,same,001826cb,"alike: floats -2.0; calls 4/6; reviewed: checked by hand: UProfileManager::DeleteProfile deletes the profile's container through the client, as FProfileManager::Delete; the menu deletes its saves","virtual UProfileManager::DeleteProfile(int, int, int)"
 10563520,425,same,,reviewed: checked by hand: UProfileManager::AddProfileInfo does what FProfileManager::Add does,"virtual UProfileManager::AddProfileInfo(class FString const &, int)"
 105636d0,100,unused,,nothing reaches it,UProfileManager::~UProfileManager(void)
-10563740,1792,review,00182dad,string: calls 22/46; code 0.22,"virtual UProfileManager::Exec(char const *, class FOutputDevice &)"
+10563740,1792,same,00182dad,"string: calls 22/46; code 0.22; reviewed: checked by hand: the same profile commands and DEVICE=, NAME=, GAMEPADINDEX= and CURRENT= options as our FProfileManager::Exec","virtual UProfileManager::Exec(char const *, class FOutputDevice &)"
 10563e40,20,library,,,Catch@10563e40
 10563e54,30,library,,,Catch@10563e54
 10563e80,9,new,,,FUN_10563e80
@@ -14547,7 +14547,7 @@ address,size,status,xbox,how,name
 10565500,85,new,,,virtual FInBunch::operator<<(class FName &)
 10565555,20,library,,,Catch@10565555
 10565569,29,library,,,Catch@10565569
-10565590,21,inline,,in our headers,FOutBunch::FOutBunch(void)
+10565590,21,inline,,"in our headers; reviewed: checked by hand: FOutBunch's default constructor, an FBitWriter of 0 bits; the xbox inlines it",FOutBunch::FOutBunch(void)
 105655b0,152,same,00053a88,name,"FOutBunch::FOutBunch(class UChannel *, int)"
 10565648,20,library,,,Catch@10565648
 1056565c,29,library,,,Catch@1056565c
@@ -14580,7 +14580,7 @@ address,size,status,xbox,how,name
 10565d4d,7,library,,,Catch@10565d4d
 10565d54,20,library,,,Catch@10565d54
 10565d68,29,library,,,Catch@10565d68
-10565d90,166,review,00058bdd,name: calls 3/5,virtual UChannel::Describe(void)
+10565d90,166,same,00058bdd,"name: calls 3/5; reviewed: checked by hand: the channel's open or closing state, as ours",virtual UChannel::Describe(void)
 10565e36,20,library,,,Catch@10565e36
 10565e4a,30,library,,,Catch@10565e4a
 10565e70,101,same,000529c2,name,UChannel::IsNetReady(int)
@@ -14591,20 +14591,20 @@ address,size,status,xbox,how,name
 10565f60,76,new,,,"virtual UControlChannel::Init(class UNetConnection *, int, int)"
 10565fac,20,library,,,Catch@10565fac
 10565fc0,29,library,,,Catch@10565fc0
-10565fe0,177,review,00058c4b,name: floats -2.0; calls 4/6,virtual UControlChannel::Describe(void)
+10565fe0,177,same,00058c4b,name: floats -2.0; calls 4/6; reviewed: checked by hand: as ours,virtual UControlChannel::Describe(void)
 10566091,20,library,,,Catch@10566091
 105660a5,30,library,,,Catch@105660a5
 105660d0,149,same,00052a13,name,"virtual UActorChannel::Init(class UNetConnection *, int, int)"
 10566165,20,library,,,Catch@10566165
 10566179,30,library,,,Catch@10566179
-105661a0,344,review,00058cce,name: calls 9/13,virtual UActorChannel::Describe(void)
+105661a0,344,same,00058cce,"name: calls 9/13; reviewed: checked by hand: the actor, its roles and the channel state, as ours",virtual UActorChannel::Describe(void)
 105662f8,20,library,,,Catch@105662f8
 1056630c,30,library,,,Catch@1056630c
 10566330,26,same,00052acc,name,UFileChannel::UFileChannel(void)
-10566350,76,review,00052a0e,vtable: arguments,"virtual UFileChannel::Init(class UNetConnection *, int, int)"
+10566350,76,same,00052a0e,"vtable: arguments; reviewed: checked by hand: only calls UChannel::Init, which our class inherits","virtual UFileChannel::Init(class UNetConnection *, int, int)"
 1056639c,20,library,,,Catch@1056639c
 105663b0,29,library,,,Catch@105663b0
-105663d0,306,review,00058df6,name: calls 4/6,virtual UFileChannel::Describe(void)
+105663d0,306,same,00058df6,"name: calls 4/6; reviewed: checked by hand: the file name, direction and progress, as ours",virtual UFileChannel::Describe(void)
 10566502,20,library,,,Catch@10566502
 10566516,30,library,,,Catch@10566516
 10566540,1,inline,,in our headers,virtual UNetConnection::AssertValid(void)
@@ -14624,7 +14624,7 @@ address,size,status,xbox,how,name
 10566850,94,same,00052bc4,name,UNetConnection::PostSend(void)
 105668ae,20,library,,,Catch@105668ae
 105668c2,30,library,,,Catch@105668c2
-105668f0,457,review,00053be3,name: calls 5/6,"UNetConnection::SendRawBunch(class FOutBunch &, int)"
+105668f0,457,same,00053be3,"name: calls 5/6; reviewed: checked by hand: the same bunch header bits, as ours","UNetConnection::SendRawBunch(class FOutBunch &, int)"
 10566ab9,20,library,,,Catch@10566ab9
 10566acd,30,library,,,Catch@10566acd
 10566af0,110,same,000b17ef,calls,FGuid<<
@@ -14645,7 +14645,7 @@ address,size,status,xbox,how,name
 10566da6,20,library,,,Catch@10566da6
 10566dba,30,library,,,Catch@10566dba
 10566de0,8,new,,,virtual UDemoRecConnection::IsNetReady(int)
-10566df0,104,review,00055b53,name: calls 1/1,"UDemoRecDriver::InitBase(int, class FNetworkNotify *, class FURL &, class FString &)"
+10566df0,104,same,00055b53,name: calls 1/1; reviewed: checked by hand: as ours,"UDemoRecDriver::InitBase(int, class FNetworkNotify *, class FURL &, class FString &)"
 10566e58,20,library,,,Catch@10566e58
 10566e6c,29,library,,,Catch@10566e6c
 10566e90,131,same,000532ad,name,UDemoRecDriver::StaticConstructor(void)
@@ -14675,7 +14675,7 @@ address,size,status,xbox,how,name
 10567390,89,same,00053f9b,name,"virtual UDownload::ReceiveFile(class UNetConnection *, int, char const *, int)"
 105673e9,20,library,,,Catch@105673e9
 105673fd,30,library,,,Catch@105673fd
-10567430,575,review,00053fbb,name: strings +0 -1; calls 5/6,"virtual UDownload::ReceiveData(unsigned char *, int)"
+10567430,575,same,00053fbb,name: strings +0 -1; calls 5/6; reviewed: checked by hand: as ours,"virtual UDownload::ReceiveData(unsigned char *, int)"
 1056766f,20,library,,,Catch@1056766f
 10567683,29,library,,,Catch@10567683
 105676b0,74,same,00052ce1,name,virtual UDownload::DownloadError(char const *)
@@ -14695,11 +14695,11 @@ address,size,status,xbox,how,name
 10567968,30,library,,,Catch@10567968
 10567990,6,same,00052d76,name,static UNetDriver::GetNetworkState(void)
 105679a0,7,inline,,in our headers,static UNetDriver::SetNetworkState(enum kNetworkState)
-105679b0,1016,review,00053554,name: calls 28/40,UNetDriver::StaticConstructor(void)
+105679b0,1016,same,00053554,name: calls 28/40; reviewed: checked by hand: the same config properties and rate defaults as ours,UNetDriver::StaticConstructor(void)
 10567da8,20,library,,,Catch@10567da8
 10567dbc,30,library,,,Catch@10567dbc
 10567de0,1,inline,,in our headers,virtual UNetDriver::AssertValid(void)
-10567df0,15,review,,"in our source, but no Xbox function matched","virtual UNetDriver::InitConnect(class FNetworkNotify *, class FURL &, class FString &)"
+10567df0,15,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: keeps the notify and returns 1, as ours","virtual UNetDriver::InitConnect(class FNetworkNotify *, class FURL &, class FString &)"
 10567e00,15,same,00052d83,name,"virtual UNetDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)"
 10567e10,3,new,,,FUN_10567e10
 10567e20,3,new,,,FUN_10567e20
@@ -14711,7 +14711,7 @@ address,size,status,xbox,how,name
 10567f00,102,same,00052e57,name,UNetPendingLevel::NotifySendingFile
 10567f66,20,library,,,Catch@10567f66
 10567f7a,30,library,,,Catch@10567f7a
-10567fa0,172,review,00055359,name: strings +0 -6; calls 2/10; vcalls -0x9c -0x0 -0x94 +2 more; code 0.38,UNetPendingLevel::Tick
+10567fa0,172,changed,00055359,"name: strings +0 -6; calls 2/10; vcalls -0x9c -0x0 -0x94 +2 more; code 0.38; reviewed: UNetPendingLevel::Tick ticks the driver and stops; the xbox then made a new driver and connected again, up to five times, after RETRY_CONNECTION",UNetPendingLevel::Tick
 1056804c,20,library,,,Catch@1056804c
 10568060,30,library,,,Catch@10568060
 10568080,104,same,00052e81,name,UNetPendingLevel::SendJoin
@@ -14726,16 +14726,16 @@ address,size,status,xbox,how,name
 10568710,34,new,,,FUN_10568710
 10568740,339,unused,,nothing reaches it,FUN_10568740
 105688a0,701,unused,,nothing reaches it,FUN_105688a0
-10568b60,140,review,00053147,name: code 0.33,UChannel::MaxSendBytes(void)
+10568b60,140,same,00053147,name: code 0.33; reviewed: checked by hand: as ours,UChannel::MaxSendBytes(void)
 10568bec,20,library,,,Catch@10568bec
 10568c00,30,library,,,Catch@10568c00
-10568c20,210,review,000547cc,name: vcalls -0x0,virtual UChannel::Tick(void)
+10568c20,210,same,000547cc,name: vcalls -0x0; reviewed: checked by hand: as ours,virtual UChannel::Tick(void)
 10568ce1,20,library,,,Catch@10568ce1
 10568cf5,30,library,,,Catch@10568cf5
-10568d30,696,review,00059134,name: calls 6/5; code 0.55,"UChannel::SendBunch(class FOutBunch *, int)"
+10568d30,696,same,00059134,name: calls 6/5; code 0.55; reviewed: checked by hand: as ours,"UChannel::SendBunch(class FOutBunch *, int)"
 10568fe8,20,library,,,Catch@10568fe8
 10568ffc,29,library,,,Catch@10568ffc
-10569020,136,review,0005484a,name: vcalls -0x0,virtual UChannel::ReceivedNak(int)
+10569020,136,same,0005484a,name: vcalls -0x0; reviewed: checked by hand: as ours,virtual UChannel::ReceivedNak(int)
 10569095,20,library,,,Catch@10569095
 105690a9,30,library,,,Catch@105690a9
 105690e0,142,same,00053ae3,name,virtual UControlChannel::ReceivedBunch(class FInBunch &)
@@ -14753,10 +14753,10 @@ address,size,status,xbox,how,name
 105696a0,393,same,0005a096,name,virtual UFileChannel::Tick(void)
 10569815,20,library,,,Catch@10569815
 10569829,29,library,,,Catch@10569829
-10569860,210,review,000531e8,name: code 0.10,"virtual UNetConnection::Exec(char const *, class FOutputDevice &)"
+10569860,210,same,000531e8,name: code 0.10; reviewed: checked by hand: the same commands as ours,"virtual UNetConnection::Exec(char const *, class FOutputDevice &)"
 10569932,20,library,,,Catch@10569932
 10569946,30,library,,,Catch@10569946
-10569970,878,review,00055628,name: calls 19/28,UNetConnection::SendPackageMap(void)
+10569970,878,same,00055628,name: calls 19/28; reviewed: checked by hand: as ours; the cast checks are inlined on the xbox,UNetConnection::SendPackageMap(void)
 10569ccd,20,library,,,Catch@10569ccd
 10569ce1,30,library,,,Catch@10569ce1
 10569d10,118,same,0005326a,name,UNetConnection::ReceivedNak(int)
@@ -14799,7 +14799,7 @@ address,size,status,xbox,how,name
 1056a6f3,8,library,,,Catch@1056a6f3
 1056a732,20,library,,,Catch@1056a732
 1056a746,30,library,,,Catch@1056a746
-1056a770,533,review,000543eb,name: vcalls -0x0,"virtual UNetDriver::Exec(char const *, class FOutputDevice &)"
+1056a770,533,same,000543eb,name: vcalls -0x0; reviewed: checked by hand: the same commands as ours,"virtual UNetDriver::Exec(char const *, class FOutputDevice &)"
 1056a988,20,library,,,Catch@1056a988
 1056a99c,29,library,,,Catch@1056a99c
 1056a9f0,51,new,,,FUN_1056a9f0
@@ -14836,7 +14836,7 @@ address,size,status,xbox,how,name
 1056b824,20,library,,,Catch@1056b824
 1056b838,30,library,,,Catch@1056b838
 1056b8c0,78,same,000541b6,name,virtual UPackageMapLevel::CanSerializeObject(class UObject *)
-1056b910,551,review,00054203,name: strings +0 -2; calls 2/4,"virtual UPackageMapLevel::SerializeObject(class FArchive &, class UClass *, class UObject *&)"
+1056b910,551,same,00054203,name: strings +0 -2; calls 2/4; reviewed: checked by hand: as ours,"virtual UPackageMapLevel::SerializeObject(class FArchive &, class UClass *, class UObject *&)"
 1056bb37,20,library,,,Catch@1056bb37
 1056bb4b,65,library,,,Catch@1056bb4b
 1056bb90,73,unused,,nothing reaches it,FUN_1056bb90
@@ -14849,11 +14849,11 @@ address,size,status,xbox,how,name
 1056c019,20,library,,,Catch@1056c019
 1056c02d,30,library,,,Catch@1056c02d
 1056c060,141,new,,,FUN_1056c060
-1056c0f0,96,review,0005489c,name: code 0.20,virtual UActorChannel::Serialize(class FArchive &)
+1056c0f0,96,same,0005489c,name: code 0.20; reviewed: checked by hand: as ours,virtual UActorChannel::Serialize(class FArchive &)
 1056c150,99,same,00054a81,name,UDemoPlayPendingLevel::Tick
 1056c1b3,20,library,,,Catch@1056c1b3
 1056c1c7,30,library,,,Catch@1056c1c7
-1056c1f0,231,review,000561f2,name: strings +0 -5; calls 3/5,UNetDriver::UNetDriver(void)
+1056c1f0,231,same,000561f2,"name: strings +0 -5; calls 3/5; reviewed: checked by hand: finds Role and RemoteRole, makes the master map and reads profilestats, as ours",UNetDriver::UNetDriver(void)
 1056c2d7,20,library,,,Catch@1056c2d7
 1056c2eb,30,library,,,Catch@1056c2eb
 1056c310,35,new,,,FUN_1056c310
@@ -14876,18 +14876,18 @@ address,size,status,xbox,how,name
 1056c880,144,same,00054e68,name,virtual UChannel::Destroy(void)
 1056c913,20,library,,,Catch@1056c913
 1056c927,30,library,,,Catch@1056c927
-1056c950,75,review,00054ece,name: calls 2/1; vcalls -0x1c; code 0.50,virtual UControlChannel::Destroy(void)
+1056c950,75,same,00054ece,name: calls 2/1; vcalls -0x1c; code 0.50; reviewed: checked by hand: as ours,virtual UControlChannel::Destroy(void)
 1056c99b,20,library,,,Catch@1056c99b
 1056c9af,30,library,,,Catch@1056c9af
 1056c9d0,91,same,00054ee4,name,virtual UActorChannel::SetClosingFlag(void)
 1056ca2b,20,library,,,Catch@1056ca2b
 1056ca3f,30,library,,,Catch@1056ca3f
-1056ca60,216,review,00054f07,name: calls 4/3; vcalls -0x1c,virtual UActorChannel::Destroy(void)
+1056ca60,216,same,00054f07,name: calls 4/3; vcalls -0x1c; reviewed: checked by hand: as ours,virtual UActorChannel::Destroy(void)
 1056cb38,17,library,,,Catch@1056cb38
 1056cb49,8,library,,,Catch@1056cb49
 1056cb51,20,library,,,Catch@1056cb51
 1056cb65,30,library,,,Catch@1056cb65
-1056cb90,130,review,00054ffc,name: calls 2/1; vcalls -0x1c,virtual UFileChannel::Destroy(void)
+1056cb90,130,same,00054ffc,name: calls 2/1; vcalls -0x1c; reviewed: checked by hand: as ours,virtual UFileChannel::Destroy(void)
 1056cc12,20,library,,,Catch@1056cc12
 1056cc26,29,library,,,Catch@1056cc26
 1056cc50,299,same,00055045,name,virtual UNetConnection::Destroy(void)
@@ -14899,15 +14899,15 @@ address,size,status,xbox,how,name
 1056cee0,284,same,000551d0,name,UNetConnection::ReceiveFile(int)
 1056cffc,20,library,,,Catch@1056cffc
 1056d010,29,library,,,Catch@1056d010
-1056d030,664,review,00058064,name: calls 14/18; code 0.48,UDemoPlayPendingLevel::NotifyReceivedText
+1056d030,664,same,00058064,"name: calls 14/18; code 0.48; reviewed: checked by hand: UDemoPlayPendingLevel::NotifyReceivedText, the same commands as ours",UDemoPlayPendingLevel::NotifyReceivedText
 1056d2cb,20,library,,,Catch@1056d2cb
 1056d2df,30,library,,,Catch@1056d2df
 1056d300,120,same,000582d8,calls: constructor or destructor: code 0.50,UDemoRecDriver::UDemoRecDriver(void)
 1056d380,253,same,0005a8e2,name,"virtual UChannelDownload::ReceiveFile(class UNetConnection *, int, char const *, int)"
 1056d47d,20,library,,,Catch@1056d47d
 1056d491,30,library,,,Catch@1056d491
-1056d4b0,120,review,00058771,calls: code 0.43,UPendingLevel::UPendingLevel
-1056d530,328,review,000587b2,name: code 0.57,UNetPendingLevel::UNetPendingLevel
+1056d4b0,120,same,00058771,"calls: code 0.43; reviewed: checked by hand: UPendingLevel's constructor, as ours",UPendingLevel::UPendingLevel
+1056d530,328,same,000587b2,"name: code 0.57; reviewed: checked by hand: makes the driver from the ini, connects, and sends GETMAPFILE or HELLO, as ours",UNetPendingLevel::UNetPendingLevel
 1056d678,20,library,,,Catch@1056d678
 1056d68c,29,library,,,Catch@1056d68c
 1056d6b0,4,new,,,FUN_1056d6b0
@@ -14921,7 +14921,7 @@ address,size,status,xbox,how,name
 1056d920,148,same,00054f9a,name,virtual UActorChannel::ReceivedNak(int)
 1056d9b4,20,library,,,Catch@1056d9b4
 1056d9c8,30,library,,,Catch@1056d9c8
-1056d9f0,648,review,00056792,name: strings +0 -1; calls 7/6; vcalls -0x8 -0x4,UActorChannel::SetChannelActor(class AActor *)
+1056d9f0,648,same,00056792,name: strings +0 -1; calls 7/6; vcalls -0x8 -0x4; reviewed: checked by hand: as ours,UActorChannel::SetChannelActor(class AActor *)
 1056dc6b,20,library,,,Catch@1056dc6b
 1056dc7f,30,library,,,Catch@1056dc7f
 1056dcb0,3521,same,00056994,name,virtual UActorChannel::ReceivedBunch(class FInBunch &)
@@ -14943,7 +14943,7 @@ address,size,status,xbox,how,name
 1056eb80,30,library,,,Catch@1056eb80
 1056eb9e,29,library,,,Catch@1056eb9e
 1056ebbb,66,library,,,Catch@1056ebbb
-1056ec00,3328,review,0005939b,name: calls 15/12,UActorChannel::ReplicateActor(void)
+1056ec00,3328,same,0005939b,name: calls 15/12; reviewed: checked by hand: as ours,UActorChannel::ReplicateActor(void)
 1056eccb,26,library,,,Catch@1056eccb
 1056ece5,11,library,,,Catch@1056ece5
 1056f210,26,library,,,Catch@1056f210
@@ -14956,7 +14956,7 @@ address,size,status,xbox,how,name
 1056f9b0,30,library,,,Catch@1056f9b0
 1056f9ce,29,library,,,Catch@1056f9ce
 1056f9eb,69,library,,,Catch@1056f9eb
-1056fa40,1903,review,0005a22a,name: calls 22/13,UNetConnection::ReceivedPacket(struct FBitReader &)
+1056fa40,1903,same,0005a22a,name: calls 22/13; reviewed: checked by hand: the same checks as ours; the pc's messages for bad packets go to GNull,UNetConnection::ReceivedPacket(struct FBitReader &)
 1056fbfa,23,library,,,Catch@1056fbfa
 1056fc11,12,library,,,Catch@1056fc11
 1056fd08,23,library,,,Catch@1056fd08
@@ -14985,13 +14985,13 @@ address,size,status,xbox,how,name
 105704a0,3,new,,,FUN_105704a0
 105704b0,34,new,,,FUN_105704b0
 105704e0,87,new,,,FUN_105704e0
-10570540,509,review,00055b83,name: code 0.57,FCodecBWT::Encode
+10570540,509,same,00055b83,"name: code 0.57; reviewed: checked by hand: blocks of 0x40000 bytes sorted with appQsort, as ours",FCodecBWT::Encode
 1057074b,20,library,,,Catch@1057074b
 1057075f,30,library,,,Catch@1057075f
-105707e0,539,review,00055d57,name: code 0.56,FCodecBWT::Decode
+105707e0,539,same,00055d57,name: code 0.56; reviewed: checked by hand: the same 257 counts and 0x40001 buffers as ours,FCodecBWT::Decode
 105709fe,20,library,,,Catch@105709fe
 10570a12,30,library,,,Catch@10570a12
-10570a40,341,review,00055eb7,name: vcalls -0x8; code 0.56,FCodecHuffman::Decode
+10570a40,341,same,00055eb7,"name: vcalls -0x8; code 0.56; reviewed: checked by hand: reads the table and walks the tree per byte, as ours",FCodecHuffman::Decode
 10570b9b,20,library,,,Catch@10570b9b
 10570baf,30,library,,,Catch@10570baf
 10570bd0,28,new,,,FUN_10570bd0
@@ -15001,7 +15001,7 @@ address,size,status,xbox,how,name
 10570dc0,300,inline,,inlined into FCodecHuffman::Encode on the Xbox,TArray::Realloc
 10570ec0,20,library,,,Catch@10570ec0
 10570ed4,29,library,,,Catch@10570ed4
-10570f20,573,review,000560b8,name: floats +-2.0; calls 5/4,FCodecFull::Code
+10570f20,573,same,000560b8,"name: floats +-2.0; calls 5/4; reviewed: checked by hand: each codec in turn through buffer archives, as ours; the -2.0 is the TArray flag mask 0xc0000000 read as a float",FCodecFull::Code
 1057116a,20,library,,,Catch@1057116a
 1057117e,30,library,,,Catch@1057117e
 105711a0,83,same,00056179,name,FCodecFull::Encode
@@ -15013,7 +15013,7 @@ address,size,status,xbox,how,name
 105712e0,106,same,000561bd,name,FCodecFull::AddCodec
 1057134a,20,library,,,Catch@1057134a
 1057135e,30,library,,,Catch@1057135e
-10571380,298,review,000588da,name: calls 5/5,UNetPendingLevel::NotifyReceivedFile
+10571380,298,same,000588da,"name: calls 5/5; reviewed: checked by hand: UNetPendingLevel::NotifyReceivedFile, as ours",UNetPendingLevel::NotifyReceivedFile
 105714aa,20,library,,,Catch@105714aa
 105714be,30,library,,,Catch@105714be
 105714e0,51,unused,,nothing reaches it,FUN_105714e0
@@ -15027,7 +15027,7 @@ address,size,status,xbox,how,name
 10571900,1212,same,000576b3,name,virtual UNetConnection::FlushNet(void)
 10571dbc,20,library,,,Catch@10571dbc
 10571dd0,30,library,,,Catch@10571dd0
-10571df0,1451,review,00057ae7,name: strings +0 -1; floats -15.0; vcalls -0x10,virtual UNetConnection::Tick(void)
+10571df0,1451,changed,00057ae7,"name: strings +0 -1; floats -15.0; vcalls -0x10; reviewed: no RETRY_CONNECTION after 15 seconds pending; otherwise the xbox's tick, and the connection is 4 bytes smaller for the missing flag",virtual UNetConnection::Tick(void)
 10572188,20,library,,,Catch@10572188
 1057219c,11,library,,,Catch@1057219c
 105723bd,17,library,,,Catch@105723bd
@@ -15035,15 +15035,15 @@ address,size,status,xbox,how,name
 105723d6,20,library,,,Catch@105723d6
 105723ea,30,library,,,Catch@105723ea
 10572410,16,same,000582c9,name,virtual UDemoRecConnection::FlushNet(void)
-10572420,836,review,0005bbf0,name: strings +1 -0; calls 14/12,virtual UDemoRecDriver::TickDispatch(float)
+10572420,836,same,0005bbf0,name: strings +1 -0; calls 14/12; reviewed: checked by hand: as ours; the pc's message for a short read goes to GNull,virtual UDemoRecDriver::TickDispatch(float)
 10572764,20,library,,,Catch@10572764
 10572778,30,library,,,Catch@10572778
 105727a0,1029,same,00058369,name,FCodecHuffman::Encode
 10572bbb,20,library,,,Catch@10572bbb
 10572bcf,30,library,,,Catch@10572bcf
-10572bf0,16,review,00055f95,calls: arguments; code 0.50,FHuffman::FHuffman
+10572bf0,16,same,00055f95,"calls: arguments; code 0.50; reviewed: checked by hand: a node with no children, as ours",FHuffman::FHuffman
 10572c00,105,same,00058674,calls,FHuffman::WriteTable
-10572c70,112,review,000586d7,calls: code 0.33,FHuffman::PrependBit
+10572c70,112,same,000586d7,calls: code 0.33; reviewed: checked by hand: as ours,FHuffman::PrependBit
 10572ce0,29,inline,,inlined into FCodecHuffman::Encode on the Xbox,FUN_10572ce0
 10572d00,137,inline,,in our headers,TArray::Remove
 10572d89,20,library,,,Catch@10572d89
@@ -15060,30 +15060,30 @@ address,size,status,xbox,how,name
 105732c6,20,library,,,Catch@105732c6
 105732da,30,library,,,Catch@105732da
 10573300,104,same,0005b761,name,"UDemoRecConnection::UDemoRecConnection(class UNetDriver *, class FURL const &)"
-10573370,370,review,0005b79f,name: calls 9/9,"virtual UDemoRecDriver::InitConnect(class FNetworkNotify *, class FURL &, class FString &)"
+10573370,370,same,0005b79f,name: calls 9/9; reviewed: checked by hand: as ours,"virtual UDemoRecDriver::InitConnect(class FNetworkNotify *, class FURL &, class FString &)"
 105734e2,20,library,,,Catch@105734e2
 105734f6,29,library,,,Catch@105734f6
-10573520,860,review,0005b8c1,name: calls 25/19,"virtual UDemoRecDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)"
+10573520,860,same,0005b8c1,name: calls 25/19; reviewed: checked by hand: as ours; the xbox inlines the StartClientDemoRec event wrapper,"virtual UDemoRecDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)"
 1057387c,20,library,,,Catch@1057387c
 10573890,30,library,,,Catch@10573890
-105738b0,2793,review,0005a98f,name: strings +0 -2; calls 46/76; code 0.52,UNetPendingLevel::NotifyReceivedText
+105738b0,2793,changed,0005a98f,"name: strings +0 -2; calls 46/76; code 0.52; reviewed: has no RETRY_CONNECTION; the other commands, MAPFILE checked earlier, are the xbox's",UNetPendingLevel::NotifyReceivedText
 10574399,20,library,,,Catch@10574399
 105743ad,30,library,,,Catch@105743ad
-105743f0,1370,review,0005be93,name: calls 21/23,virtual UDownload::DownloadDone(void)
+105743f0,1370,same,0005be93,name: calls 21/23; reviewed: checked by hand: as ours,virtual UDownload::DownloadDone(void)
 1057494a,20,library,,,Catch@1057494a
 1057495e,30,library,,,Catch@1057495e
 105749b0,140,new,,,FUN_105749b0
 10574a60,265,same,0007d4db,calls,KBatchContextCreate
 10574b69,20,library,,,Catch@10574b69
 10574b7d,29,library,,,Catch@10574b7d
-10574bb0,158,review,0007d5aa,string: vcalls +0x0; code 0.50,KLogConstraintType
+10574bb0,158,same,0007d5aa,string: vcalls +0x0; code 0.50; reviewed: checked by hand: as the xbox's; the strings differ in callees one build inlines,KLogConstraintType
 10574c50,222,same,0007d630,name,virtual AKHinge::preKarmaStep(float)
 10574d2e,20,library,,,Catch@10574d2e
 10574d42,30,library,,,Catch@10574d42
 10574d70,3,same,00070cad,vtable,virtual AKConstraint::getKModel(void) const
 10574d80,7,same,0007d6dd,name,virtual AKConstraint::getKConstraint(void) const
 10574d90,1,same,00052bf0,vtable,virtual AKConstraint::KUpdateConstraintParams(void)
-10574da0,89,review,0007d6e4,name: vcalls +0xac,virtual AKConstraint::PostEditChange(void)
+10574da0,89,same,0007d6e4,name: vcalls +0xac; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,virtual AKConstraint::PostEditChange(void)
 10574df9,20,library,,,Catch@10574df9
 10574e0d,29,library,,,Catch@10574e0d
 10574e30,164,same,0007d6ec,name,virtual AKConstraint::CheckForErrors(void)
@@ -15105,17 +15105,17 @@ address,size,status,xbox,how,name
 10575780,125,new,,,CallPreConstraintStep
 105757ea,20,library,,,Catch@105757ea
 105757fe,30,library,,,Catch@105757fe
-105759e0,135,review,0007dd1e,calls: arguments,KModelBoxesOverlap
-10575ae0,265,review,0007dd91,calls: strings +0 -1,ActorsShouldCollide
+105759e0,135,same,0007dd1e,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,KModelBoxesOverlap
+10575ae0,265,same,0007dd91,calls: strings +0 -1; reviewed: checked by hand: as the xbox's; the strings differ in callees one build inlines,ActorsShouldCollide
 10575be9,20,library,,,Catch@10575be9
 10575bfd,30,library,,,Catch@10575bfd
 10575da0,281,unused,,nothing reaches it,FUN_10575da0
-105760d0,291,review,0007dec1,string: arguments,MstContactGroupCreate
+105760d0,291,same,0007dec1,string: arguments; reviewed: checked by hand: as the xbox's; the strings differ in callees one build inlines,MstContactGroupCreate
 105762b0,618,new,,,KBatchIntersectBucket
 1057646b,20,library,,,Catch@1057646b
 1057647f,47,library,,,Catch@1057647f
 10576770,61,same,00082a82,calls,KBatchTest
-105767b0,96,review,00082889,calls: strings +0 -2; calls 2/0; arguments; code 0.14,McdBatchTestBucket
+105767b0,96,same,00082889,calls: strings +0 -2; calls 2/0; arguments; code 0.14; reviewed: checked by hand: as the xbox's; the strings differ in callees one build inlines,McdBatchTestBucket
 105767e9,17,library,,,Catch@105767e9
 105767fa,8,library,,,Catch@105767fa
 10576802,20,library,,,Catch@10576802
@@ -15123,7 +15123,7 @@ address,size,status,xbox,how,name
 10576880,768,same,0007dfab,string,KBatchFlatten
 10576b6f,20,library,,,Catch@10576b6f
 10576b83,30,library,,,Catch@10576b83
-10576e10,277,review,00082ad2,calls: calls 3/3,KBatchIntersectEach
+10576e10,277,same,00082ad2,calls: calls 3/3; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KBatchIntersectEach
 10576f25,20,library,,,Catch@10576f25
 10576f39,30,library,,,Catch@10576f39
 10576f70,15,same,0007e27c,name,virtual AActor::getKModel(void) const
@@ -15160,11 +15160,11 @@ address,size,status,xbox,how,name
 105778e7,29,library,,,Catch@105778e7
 10577940,119,unused,,nothing reaches it,FUN_10577940
 105779c0,21,unused,,nothing reaches it,KarmaTriListDataInit(struct _KarmaTriListData *)
-105779e0,134,review,0007e6cf,name: code 0.50,KMemCreate
+105779e0,134,same,0007e6cf,name: code 0.50; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KMemCreate
 10577a66,20,library,,,Catch@10577a66
 10577a7a,30,library,,,Catch@10577a7a
 10577aa0,39,new,,,FUN_10577aa0
-10577ad0,131,review,0007e741,name: arguments; code 0.50,KMemDestroy
+10577ad0,131,same,0007e741,name: arguments; code 0.50; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,KMemDestroy
 10577b53,20,library,,,Catch@10577b53
 10577b67,29,library,,,Catch@10577b67
 10577b90,253,new,,,KMemResize
@@ -15191,7 +15191,7 @@ address,size,status,xbox,how,name
 10578310,17,unused,,nothing reaches it,"KME2UVecCopy(class FVector *, float const *const)"
 10578330,95,unused,,nothing reaches it,"KME2UMatrixCopy(class FMatrix *, float (*const)[4])"
 10578390,95,unused,,nothing reaches it,"KU2MEMatrixCopy(float (*const)[4], class FMatrix *)"
-105783f0,741,review,0007ebd9,calls: code 0.29,KExecCommand
+105783f0,741,same,0007ebd9,calls: code 0.29; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KExecCommand
 105786d5,20,library,,,Catch@105786d5
 105786e9,30,library,,,Catch@105786e9
 10578710,22,same,0007ee4d,calls,KModelGetActor
@@ -15220,32 +15220,32 @@ address,size,status,xbox,how,name
 1057a970,252,same,000801e7,name,"AKConstraint::execKGetConstraintTorque(struct FFrame &, void *)"
 1057aa6c,20,library,,,Catch@1057aa6c
 1057aa80,30,library,,,Catch@1057aa80
-1057aaa0,575,review,00186e00,calls: floats +1.0 +0.5; arguments; code 0.00,KSphereDraw
+1057aaa0,575,same,00186e00,calls: floats +1.0 +0.5; arguments; code 0.00; reviewed: checked by hand: the debug drawing as the xbox's; the colours are made differently,KSphereDraw
 1057accc,20,library,,,Catch@1057accc
 1057ace0,30,library,,,Catch@1057ace0
 1057ad20,1565,same,00080cb2,calls,KSphylDraw
 1057b32a,20,library,,,Catch@1057b32a
 1057b33e,30,library,,,Catch@1057b33e
-1057b370,568,review,000810e2,calls: strings +0 -1; floats +1.0 +0.5; calls 0/1; code 0.33,KBoxDraw
+1057b370,568,same,000810e2,calls: strings +0 -1; floats +1.0 +0.5; calls 0/1; code 0.33; reviewed: checked by hand: as the xbox's; the strings differ in callees one build inlines,KBoxDraw
 1057b595,20,library,,,Catch@1057b595
 1057b5a9,30,library,,,Catch@1057b5a9
-1057b5e0,517,review,00080e7b,calls: floats +0.5 +1.0 -0.00392157,KCylinderDraw
+1057b5e0,517,same,00080e7b,calls: floats +0.5 +1.0 -0.00392157; reviewed: checked by hand: the debug drawing as the xbox's; the colours are made differently,KCylinderDraw
 1057b7d2,20,library,,,Catch@1057b7d2
 1057b7e6,30,library,,,Catch@1057b7e6
-1057b820,55,review,000804e6,calls: floats -0.5 -1.0; arguments; code 0.06,KConvexDraw
+1057b820,55,same,000804e6,calls: floats -0.5 -1.0; arguments; code 0.06; reviewed: checked by hand: the debug drawing as the xbox's; the colours are made differently,KConvexDraw
 1057b857,573,unused,,nothing reaches it,FUN_1057b857
 1057ba7b,20,library,,,Catch@1057ba7b
 1057ba8f,29,library,,,Catch@1057ba8f
-1057bad0,244,review,00080ab6,calls: floats -0.5 -1.0; calls 1/0; code 0.56,KAggregateDraw
+1057bad0,244,same,00080ab6,calls: floats -0.5 -1.0; calls 1/0; code 0.56; reviewed: checked by hand: the debug drawing as the xbox's; the colours are made differently,KAggregateDraw
 1057bbb1,20,library,,,Catch@1057bbb1
 1057bbc5,29,library,,,Catch@1057bbc5
-1057bc00,265,review,000811a2,calls: calls 5/6,KGeometryDraw
+1057bc00,265,same,000811a2,calls: calls 5/6; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KGeometryDraw
 1057bce7,20,library,,,Catch@1057bce7
 1057bcfb,29,library,,,Catch@1057bcfb
-1057bd60,579,review,000811fb,name: code 0.47,KModelDraw
+1057bd60,579,same,000811fb,name: code 0.47; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KModelDraw
 1057bf90,20,library,,,Catch@1057bf90
 1057bfa4,30,library,,,Catch@1057bfa4
-1057bfe0,2618,review,0008140c,calls: calls 13/14,KConstraintDraw
+1057bfe0,2618,same,0008140c,calls: calls 13/14; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KConstraintDraw
 1057c1ad,20,library,,,Catch@1057c1ad
 1057c1c1,11,library,,,Catch@1057c1c1
 1057c6b4,20,library,,,Catch@1057c6b4
@@ -15259,7 +15259,7 @@ address,size,status,xbox,how,name
 1057ca9b,23,library,,,Catch@1057ca9b
 1057cab2,30,library,,,Catch@1057cab2
 1057caf0,276,same,00081dec,alike,KBodyIsAwake
-1057cd30,1407,review,0008201f,alike: arguments; code 0.50,KIntegrateTransforms
+1057cd30,1407,same,0008201f,alike: arguments; code 0.50; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,KIntegrateTransforms
 1057d2c0,755,same,00082535,alike,KPredictComTransform
 1057d5c0,213,same,000827f8,calls,GetModels
 1057d695,20,library,,,Catch@1057d695
@@ -15314,7 +15314,7 @@ address,size,status,xbox,how,name
 1057ee8e,7,library,,,Catch@1057ee8e
 1057ee95,23,library,,,Catch@1057ee95
 1057eeac,29,library,,,Catch@1057eeac
-1057eed0,252,review,000838a8,calls: arguments,KScaleRagdollLimits
+1057eed0,252,same,000838a8,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,KScaleRagdollLimits
 1057efd0,1220,inline,,inlined into KBuildTriList on the Xbox,KAddHeightmapTriangles
 1057f186,20,library,,,Catch@1057f186
 1057f19a,30,library,,,Catch@1057f19a
@@ -15330,7 +15330,7 @@ address,size,status,xbox,how,name
 1057fbd0,51,unused,,nothing reaches it,FUN_1057fbd0
 1057fc10,88,inline,,inlined into KCloseModelPair on the Xbox,FUN_1057fc10
 1057fc70,88,same,000843c1,calls,FUN_1057fc70
-1057fd90,2144,review,00086311,name: floats -3.40282e+38,KPerContactCB
+1057fd90,2144,same,00086311,name: floats -3.40282e+38; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KPerContactCB
 105805f0,20,library,,,Catch@105805f0
 10580604,30,library,,,Catch@10580604
 10580630,53,same,000845e4,alike,KarmaGlobals::KarmaGlobals
@@ -15394,11 +15394,11 @@ address,size,status,xbox,how,name
 105824a0,617,same,00085830,name: vcalls -0x0; reviewed: checked by hand,AActor::preKarmaStep_skeletal(float)
 10582709,20,library,,,Catch@10582709
 1058271d,30,library,,,Catch@1058271d
-10582740,282,review,00085a73,calls: calls 4/3,KUpdateJoined
+10582740,282,same,00085a73,calls: calls 4/3; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KUpdateJoined
 10582847,20,library,,,Catch@10582847
 1058285b,29,library,,,Catch@1058285b
-10582b40,151,review,000a7363,calls: arguments,FUN_10582b40
-10582d20,603,review,00086ac8,name: calls 5/12; vcalls -0x0,KTermGameKarma(void)
+10582b40,151,same,000a7363,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,FUN_10582b40
+10582d20,603,same,00086ac8,name: calls 5/12; vcalls -0x0; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KTermGameKarma(void)
 10582f4b,20,library,,,Catch@10582f4b
 10582f5f,9,library,,,Catch@10582f5f
 10582f68,17,library,,,Catch@10582f68
@@ -15440,10 +15440,10 @@ address,size,status,xbox,how,name
 105858e0,106,same,00088eea,calls,KGoodbyePair
 1058594a,20,library,,,Catch@1058594a
 1058595e,29,library,,,Catch@1058595e
-10585980,94,review,00088f24,calls: calls 1/2,KGoodbyeAffectedPairs
+10585980,94,same,00088f24,calls: calls 1/2; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KGoodbyeAffectedPairs
 105859cd,20,library,,,Catch@105859cd
 105859e1,30,library,,,Catch@105859e1
-10585a10,158,review,00088f50,alike: calls 3/5,KCloseActorPairs
+10585a10,158,same,00088f50,alike: calls 3/5; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KCloseActorPairs
 10585ab0,93,same,00088fdf,name,KEnablePairCollision
 10585b0d,20,library,,,Catch@10585b0d
 10585b21,29,library,,,Catch@10585b21
@@ -15456,7 +15456,7 @@ address,size,status,xbox,how,name
 10585e60,186,same,0008900a,name,"AActor::execKEnableCollision(struct FFrame &, void *)"
 10585f1a,20,library,,,Catch@10585f1a
 10585f2e,30,library,,,Catch@10585f2e
-10585f50,2451,review,00085b4a,name: strings +5 -0; calls 22/25; vcalls +0x0 +0xc8,"KAggregateGeomInstance(class FKAggregateGeom *, class FVector const &, struct McdGeomMan *, char const *)"
+10585f50,2451,changed,00085b4a,"name: strings +5 -0; calls 22/25; vcalls +0x0 +0xc8; reviewed: after logging a convex hull it could not make, warns in a message box outside the editor when System.ini's [Karma] DisplayKarmaMemLeakWarning is set (False as shipped); not ported, we have no message box","KAggregateGeomInstance(class FKAggregateGeom *, class FVector const &, struct McdGeomMan *, char const *)"
 105868e6,20,library,,,Catch@105868e6
 105868fa,30,library,,,Catch@105868fa
 10586920,232,new,,,AddVertexIfNotPresent
@@ -15478,13 +15478,13 @@ address,size,status,xbox,how,name
 10587080,160,same,000894d8,calls,KModelDestroy
 10587120,20,library,,,Catch@10587120
 10587134,29,library,,,Catch@10587134
-10587160,303,review,00089546,name: calls 9/9; code 0.55,KTermActorDynamics
+10587160,303,same,00089546,name: calls 9/9; code 0.55; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KTermActorDynamics
 1058728f,20,library,,,Catch@1058728f
 105872a3,29,library,,,Catch@105872a3
-105872d0,210,review,0008964d,name: calls 5/6,KTermActorCollision
+105872d0,210,same,0008964d,name: calls 5/6; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KTermActorCollision
 105873a2,20,library,,,Catch@105873a2
 105873b6,29,library,,,Catch@105873b6
-105873e0,1078,review,000896ce,alike: arguments,FindModelSafetime
+105873e0,1078,same,000896ce,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,FindModelSafetime
 105877fe,23,library,,,Catch@105877fe
 10587815,30,library,,,Catch@10587815
 10587850,779,same,00089aaf,string,CheckSim
@@ -15496,7 +15496,7 @@ address,size,status,xbox,how,name
 10587c50,160,new,,,AddPostConstraintStep
 10587cdd,20,library,,,Catch@10587cdd
 10587cf1,29,library,,,Catch@10587cf1
-10587d30,125,review,00089d21,calls: strings +0 -1; floats --1.0 -3.40282e+38; calls 3/21; arguments; vcalls -0x184 -0x188 -0xb8 +4 more; code 0.03,KWorldStepSafeTime
+10587d30,125,same,00089d21,"calls: strings +0 -1; floats --1.0 -3.40282e+38; calls 3/21; arguments; vcalls -0x184 -0x188 -0xb8 +4 more; code 0.03; reviewed: checked by hand: the start of KWorldStep, whose body Ghidra lists apart at 10587db0; the two together make the xbox's calls and log its message",KWorldStepSafeTime
 10587db0,1922,new,,,FUN_10587db0
 1058830d,23,library,,,Catch@1058830d
 10588324,12,library,,,Catch@10588324
@@ -15506,8 +15506,8 @@ address,size,status,xbox,how,name
 10588510,12,library,,,Catch@10588510
 105885a6,23,library,,,Catch@105885a6
 105885bd,29,library,,,Catch@105885bd
-105885e0,125,review,0008a565,calls: code 0.33,KMarkPairsStale
-10588660,158,review,0008a5da,alike: calls 2/3,KCloseStalePairs
+105885e0,125,same,0008a565,calls: code 0.33; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KMarkPairsStale
+10588660,158,same,0008a5da,alike: calls 2/3; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KCloseStalePairs
 10588710,498,same,0008a669,calls: calls 6/6; reviewed: checked by hand,AActor::KFreezeRagdoll(void)
 10588902,20,library,,,Catch@10588902
 10588916,30,library,,,Catch@10588916
@@ -15524,8 +15524,8 @@ address,size,status,xbox,how,name
 10588fc0,104,same,0008ad14,name,"AActor::execKMakeRagdollAvailable(struct FFrame &, void *)"
 10589028,20,library,,,Catch@10589028
 1058903c,29,library,,,Catch@1058903c
-10589060,165,review,0008ad41,calls: calls 8/9,KDestroyRagdollModel
-10589110,701,review,00090393,name: calls 13/12,KTermSkeletonKarma
+10589060,165,same,0008ad41,calls: calls 8/9; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KDestroyRagdollModel
+10589110,701,same,00090393,name: calls 13/12; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KTermSkeletonKarma
 10589310,20,library,,,Catch@10589310
 10589324,12,library,,,Catch@10589324
 105893f0,17,library,,,Catch@105893f0
@@ -15547,18 +15547,18 @@ address,size,status,xbox,how,name
 1058a2c0,652,new,,,ModelToHullsWorker
 1058a54c,20,library,,,Catch@1058a54c
 1058a560,30,library,,,Catch@1058a560
-1058a580,202,review,0008bb57,name: calls 3/3; vcalls +0xc -0x8 -0x4; code 0.30,"KModelToHulls(class FKAggregateGeom *, class UModel *, class FVector const &)"
+1058a580,202,same,0008bb57,name: calls 3/3; vcalls +0xc -0x8 -0x4; code 0.30; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,"KModelToHulls(class FKAggregateGeom *, class UModel *, class FVector const &)"
 1058a64a,20,library,,,Catch@1058a64a
 1058a65e,30,library,,,Catch@1058a65e
 1058a680,125,inline,,inlined into KRegisterModelPair on the Xbox,FUN_1058a680
 1058a700,125,same,0008bb9a,calls,TMap::Set_FKModelPair
-1058a780,103,review,0008bc28,alike: calls 2/2,RemoveActiveActorFromBody
+1058a780,103,same,0008bc28,alike: calls 2/2; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,RemoveActiveActorFromBody
 1058a7e7,20,library,,,Catch@1058a7e7
 1058a7fb,30,library,,,Catch@1058a7fb
 1058a820,122,same,0008bc6b,alike,AddActiveActorFromBody
 1058a89a,20,library,,,Catch@1058a89a
 1058a8ae,30,library,,,Catch@1058a8ae
-1058a8d0,1658,review,0008bcab,calls: calls 20/20; vcalls -0xc -0x8 -0x4,KCreateActorGeometry
+1058a8d0,1658,same,0008bcab,calls: calls 20/20; vcalls -0xc -0x8 -0x4; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KCreateActorGeometry
 1058af4a,20,library,,,Catch@1058af4a
 1058af5e,30,library,,,Catch@1058af5e
 1058af80,330,same,0008c235,name,KInitActorCollision
@@ -15573,7 +15573,7 @@ address,size,status,xbox,how,name
 1058b150,257,same,000907b2,name,KTermActorKarma
 1058b251,20,library,,,Catch@1058b251
 1058b265,29,library,,,Catch@1058b265
-1058b290,642,review,0009085e,name: calls 14/15,KTermLevelKarma
+1058b290,642,same,0009085e,name: calls 14/15; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KTermLevelKarma
 1058b320,20,library,,,Catch@1058b320
 1058b334,11,library,,,Catch@1058b334
 1058b462,20,library,,,Catch@1058b462
@@ -15584,13 +15584,13 @@ address,size,status,xbox,how,name
 1058b57b,9,library,,,Catch@1058b57b
 1058b584,20,library,,,Catch@1058b584
 1058b598,30,library,,,Catch@1058b598
-1058b5c0,387,review,0008c321,calls: calls 9/11,KSetActorCollision
+1058b5c0,387,same,0008c321,calls: calls 9/11; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KSetActorCollision
 1058b743,20,library,,,Catch@1058b743
 1058b757,29,library,,,Catch@1058b757
 1058b780,307,same,0008c443,calls,KHelloModelPair
 1058b8b3,20,library,,,Catch@1058b8b3
 1058b8c7,29,library,,,Catch@1058b8c7
-1058b8f0,134,review,0008c548,calls: calls 3/4; code 0.50,KEnablePairCollision
+1058b8f0,134,same,0008c548,calls: calls 3/4; code 0.50; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KEnablePairCollision
 1058b976,20,library,,,Catch@1058b976
 1058b98a,29,library,,,Catch@1058b98a
 1058b9b0,198,same,0008c5a2,name,"AActor::execKSetBlockKarma(struct FFrame &, void *)"
@@ -15599,10 +15599,10 @@ address,size,status,xbox,how,name
 1058bab0,186,same,0008c629,name,"AActor::execKDisableCollision(struct FFrame &, void *)"
 1058bb6a,20,library,,,Catch@1058bb6a
 1058bb7e,30,library,,,Catch@1058bb7e
-1058bba0,1072,review,0008c6b4,name: arguments,KAssetInstanceCreate
+1058bba0,1072,same,0008c6b4,name: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,KAssetInstanceCreate
 1058bfd0,20,library,,,Catch@1058bfd0
 1058bfe4,30,library,,,Catch@1058bfe4
-1058c010,1197,review,0008ca26,name: calls 16/16; vcalls -0x8 -0x4,KInitSkeletonKarma
+1058c010,1197,same,0008ca26,name: calls 16/16; vcalls -0x8 -0x4; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KInitSkeletonKarma
 1058c376,20,library,,,Catch@1058c376
 1058c38a,11,library,,,Catch@1058c38a
 1058c4e9,17,library,,,Catch@1058c4e9
@@ -15633,16 +15633,16 @@ address,size,status,xbox,how,name
 1058ebd0,556,same,0008ec55,name,KTriListGenerator
 1058edfc,20,library,,,Catch@1058edfc
 1058ee10,30,library,,,Catch@1058ee10
-1058ee30,646,review,000920fa,name: strings +4 -1; calls 10/13; vcalls -0xc -0x0,KCreateAssetDB
+1058ee30,646,same,000920fa,name: strings +4 -1; calls 10/13; vcalls -0xc -0x0; reviewed: checked by hand: as ours; the pc copies the folder name with an inlined strcat,KCreateAssetDB
 1058f0b9,20,library,,,Catch@1058f0b9
 1058f0cd,30,library,,,Catch@1058f0cd
-1058f0f0,1506,review,00090c0f,name: calls 13/16; vcalls -0x0,KInitActorDynamics
+1058f0f0,1506,same,00090c0f,name: calls 13/16; vcalls -0x0; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KInitActorDynamics
 1058f6d2,20,library,,,Catch@1058f6d2
 1058f6e6,30,library,,,Catch@1058f6e6
 1058f710,389,same,00091192,name,KInitActorKarma
 1058f895,20,library,,,Catch@1058f895
 1058f8a9,30,library,,,Catch@1058f8a9
-1058f8d0,1587,review,0008f45a,name: floats -0.95 -0.01,KInitLevelKarma
+1058f8d0,1587,same,0008f45a,name: floats -0.95 -0.01; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KInitLevelKarma
 1058ff03,20,library,,,Catch@1058ff03
 1058ff17,8,library,,,Catch@1058ff17
 1058ff1f,17,library,,,Catch@1058ff1f
@@ -15653,19 +15653,19 @@ address,size,status,xbox,how,name
 1058ff62,8,library,,,Catch@1058ff62
 1058ff6a,20,library,,,Catch@1058ff6a
 1058ff7e,30,library,,,Catch@1058ff7e
-1058ffa0,716,review,00092356,name: strings +2 -0; floats -0.95,KInitGameKarma
+1058ffa0,716,same,00092356,name: strings +2 -0; floats -0.95; reviewed: checked by hand: the editor skips karma; otherwise as ours,KInitGameKarma
 10590259,17,library,,,Catch@10590259
 1059026a,9,library,,,Catch@1059026a
 10590286,20,library,,,Catch@10590286
 1059029a,29,library,,,Catch@1059029a
-105902c0,4142,review,000912a5,name: calls 30/25,KInitConstraintKarma
+105902c0,4142,same,000912a5,name: calls 30/25; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KInitConstraintKarma
 105912db,23,library,,,Catch@105912db
 105912f2,8,library,,,Catch@105912f2
 105912fa,26,library,,,Catch@105912fa
 10591314,8,library,,,Catch@10591314
 1059132f,29,library,,,Catch@1059132f
 1059134c,30,library,,,Catch@1059134c
-10591370,269,review,0008f98a,calls: arguments,UpdateModelPairs
+10591370,269,same,0008f98a,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,UpdateModelPairs
 1059146d,20,library,,,Catch@1059146d
 10591481,29,library,,,Catch@10591481
 105914c0,1007,same,0008fa66,name,KUpdateContacts
@@ -15680,7 +15680,7 @@ address,size,status,xbox,how,name
 10591ab0,619,same,0008fd9d,name,"AActor::execKAddImpulse(struct FFrame &, void *)"
 10591d1e,20,library,,,Catch@10591d1e
 10591d32,30,library,,,Catch@10591d32
-10591d60,505,review,000905e9,name: vcalls -0x0,KUpdateRagdollTrilist
+10591d60,505,same,000905e9,name: vcalls -0x0; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KUpdateRagdollTrilist
 10591f59,20,library,,,Catch@10591f59
 10591f6d,29,library,,,Catch@10591f6d
 10591f90,954,same,00090a71,name,KTickLevelKarma
@@ -15703,7 +15703,7 @@ address,size,status,xbox,how,name
 10592a00,57,same,00165a30,calls,FUN_10592a00
 10592ab0,57,same,00165a70,calls,FUN_10592ab0
 10592af0,106,same,00165ab0,alike,FUN_10592af0
-10592bf0,25,review,00165b20,calls: calls 1/2; code 0.50,FUN_10592bf0
+10592bf0,25,same,00165b20,calls: calls 1/2; code 0.50; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,FUN_10592bf0
 10592cd0,14,same,00165b60,calls,MdtConstraintSetBodies
 10592ce0,14,same,00165b70,calls,MeFModelSetUseFastSpinAxis
 10592cf0,97,unused,,nothing reaches it,FUN_10592cf0
@@ -15717,7 +15717,7 @@ address,size,status,xbox,how,name
 10593450,7,new,,,FUN_10593450
 10593460,23,same,00184570,calls,MdtConstraintDCastBSJoint
 10593480,101,same,001848d0,alike,MdtContactGroupCreate
-105934f0,72,review,001847e0,calls: arguments,MdtContactGroupDestroy
+105934f0,72,same,001847e0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MdtContactGroupDestroy
 10593540,174,same,00184830,calls,MdtContactGroupReset
 105935f0,17,same,001845f0,calls,MdtContactGroupSetPair
 10593610,7,inline,,inlined into KHandleCollisions on the Xbox,FUN_10593610
@@ -15732,7 +15732,7 @@ address,size,status,xbox,how,name
 105937a0,58,same,00184780,calls,MdtContactGroupCreateContact
 105937e0,32,same,001847c0,calls,MdtContactGroupDestroyContact
 10593800,77,same,00184b20,alike,MdtSkeletalCreate
-10593850,131,review,00184aa0,calls: arguments,MdtSkeletalReset
+10593850,131,same,00184aa0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MdtSkeletalReset
 105938e0,7,unused,,nothing reaches it,FUN_105938e0
 105938f0,24,same,00184940,calls,MdtConstraintDCastSkeletal
 10593920,20,same,00184960,calls,MdtSkeletalGetConeHalfAngleX
@@ -15767,14 +15767,14 @@ address,size,status,xbox,how,name
 10594440,53,same,00184da0,alike,MdtLimitActivateMotor
 10594480,86,same,00184de0,alike,MdtLimitSetLimitedForceMotor
 105945c0,283,same,00184eb0,alike,MdtConvertVector
-105946e0,573,review,00184fd0,calls: code 0.12,MdtConvertPoint
+105946e0,573,same,00184fd0,calls: code 0.12; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MdtConvertPoint
 10594920,5,same,00185060,calls,thunk_FUN_00184eb0 (ghidra text)
 10594930,122,same,00185070,alike,MdtConvertPositionVector
 10594a50,143,same,001850f0,calls,MdtLimitDriveToPosition
 10594ae0,170,same,00185180,alike,MdtBodySetComTransform
 10594b90,173,same,00185230,alike,MdtBodyUpdateComTM
 10594c60,77,same,001853a0,calls,MdtConeLimitCreate
-10594cb0,86,review,00185350,calls: arguments,MdtConeLimitReset
+10594cb0,86,same,00185350,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MdtConeLimitReset
 10594d10,7,new,,,FUN_10594d10
 10594d20,24,same,001852e0,calls,MdtConstraintDCastConeLimit
 10594d40,29,same,00185300,calls,MdtConeLimitSetConeHalfAngle
@@ -15786,7 +15786,7 @@ address,size,status,xbox,how,name
 10594f60,509,same,001866b0,calls,MdtBodyReset
 10595160,13,same,001859c0,calls,MdtBodyGetWorld
 10595180,12,same,001859d0,calls,MdtBodyGetTransformPtr
-10595190,154,review,001859e0,calls: code 0.50,MdtBodyGetTransform
+10595190,154,same,001859e0,calls: code 0.50; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MdtBodyGetTransform
 10595240,13,same,00185a00,calls,MdtBodyGetMass
 10595250,49,unused,,nothing reaches it,FUN_10595250
 10595290,37,inline,,inlined into KGetRigidBodyState on the Xbox,FUN_10595290
@@ -15800,7 +15800,7 @@ address,size,status,xbox,how,name
 10595740,157,same,00185bc0,calls,MdtBodyGetCenterOfMassPosition
 10595830,34,same,00185c60,calls,MdtBodySetTransform
 10595860,43,same,00185c90,calls,MdtBodySetPosition
-10595900,426,review,00185cc0,calls: code 0.06,MdtBodySetQuaternion
+10595900,426,same,00185cc0,calls: code 0.06; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MdtBodySetQuaternion
 10595ab0,37,same,00185d90,calls,MdtBodySetLinearVelocity
 10595ae0,37,same,00185dc0,calls,MdtBodySetAngularVelocity
 10595b10,17,same,00185df0,calls,MdtBodySetLinearVelocityDamping
@@ -15831,7 +15831,7 @@ address,size,status,xbox,how,name
 10596860,65,same,00186a00,calls,MdtPartitionInfoAddConstraint
 105968b0,933,unused,,nothing reaches it,FUN_105968b0
 10596c60,91,same,001886a0,alike,MdtContactCreate
-10596cc0,142,review,00188620,calls: arguments,MdtContactReset
+10596cc0,142,same,00188620,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MdtContactReset
 10596d50,7,same,00184560,calls,MdtAngular3QuaConstraint
 10596d60,24,same,00188330,calls,MdtConstraintDCastContact
 10596d80,37,same,00188350,calls,MdtBodyGetPosition
@@ -15840,7 +15840,7 @@ address,size,status,xbox,how,name
 10596df0,37,same,001883c0,alike,FUN_10596df0
 10596e50,12,same,001883f0,calls,MdtContactGetParams
 10596e60,13,same,00188400,calls,MdtContactGetNext
-10596e80,241,review,00188410,calls: code 0.57,MdtContactGetRelativeVelocity
+10596e80,241,same,00188410,calls: code 0.57; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MdtContactGetRelativeVelocity
 10596f80,37,same,00188500,calls,MdtContactSetPosition
 10596fb0,37,same,00188530,calls,MdtContactSetNormal
 10596fe0,17,same,00188560,calls,MdtSkeletalSetTwistStiffness
@@ -15860,11 +15860,11 @@ address,size,status,xbox,how,name
 10597600,55,same,0018ad30,calls,MdtContactParamsSetFriction
 10597640,55,same,0018ad70,calls,MdtContactParamsSetFrictionCoefficient
 10597680,77,same,0018e560,calls,MdtFixedPathCreate
-105976d0,81,review,0018e520,calls: arguments,MdtFixedPathReset
+105976d0,81,same,0018e520,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MdtFixedPathReset
 10597730,7,new,,,FUN_10597730
 10597740,24,inline,,inlined into AKConstraint::physKarma on the Xbox,FUN_10597740
 10597840,52,inline,,inlined into AKConstraint::physKarma on the Xbox,FUN_10597840
-105978d0,1352,review,0018bd50,calls: calls 22/15,MdtSplitLastPartition
+105978d0,1352,same,0018bd50,calls: calls 22/15; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MdtSplitLastPartition
 10597e20,324,same,0018b830,alike,MdtSplitConstraintPriority
 10597f70,70,new,,,FUN_10597f70
 10597fc0,65,new,,,FUN_10597fc0
@@ -15873,7 +15873,7 @@ address,size,status,xbox,how,name
 105982d0,171,new,,,FUN_105982d0
 10598380,70,new,,,FUN_10598380
 105983d0,77,same,0018d850,calls,MdtAngular3Create
-10598420,86,review,0018d800,calls: arguments,MdtAngular3Reset
+10598420,86,same,0018d800,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MdtAngular3Reset
 10598480,7,inline,,inlined into UKarmaParams::PostEditChange on the Xbox,FUN_10598480
 10598490,24,unused,,nothing reaches it,FUN_10598490
 105984d0,13,same,00184660,calls,MdtContactGroupGetCount
@@ -15888,7 +15888,7 @@ address,size,status,xbox,how,name
 10598c10,438,new,,,FUN_10598c10
 10598e30,634,same,0018ef80,alike,MdtKeaConstraintsCreateInChunk
 105990b0,244,same,0018f200,string,MdtDefaultSimErrorCallBack
-105991b0,352,review,001925a0,calls: strings +3 -0; calls 2/1,MdtWorldCreate
+105991b0,352,same,001925a0,calls: strings +3 -0; calls 2/1; reviewed: checked by hand: as the xbox's; the strings differ in callees one build inlines,MdtWorldCreate
 10599310,90,same,00192230,calls,MdtWorldDestroy
 10599370,322,same,00192290,alike,MdtWorldResetParameters
 10599570,13,same,001923e0,calls,MdtWorldGetEpsilon
@@ -15907,7 +15907,7 @@ address,size,status,xbox,how,name
 105999c0,17,same,00192540,calls,MdtWorldSetUnknown22C
 1059a190,64,same,00192560,calls,MdtWorldForAllConstraints
 1059a1d0,77,same,00197d00,calls,MdtRPROJointCreate
-1059a220,161,review,00197c70,calls: arguments,MdtRPROJointReset
+1059a220,161,same,00197c70,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MdtRPROJointReset
 1059a2d0,7,new,,,FUN_1059a2d0
 1059a2e0,24,unused,,nothing reaches it,FUN_1059a2e0
 1059a5f0,37,same,00197c10,alike,MdtRPROJointSetAngularMaxForce
@@ -15915,7 +15915,7 @@ address,size,status,xbox,how,name
 1059ab20,1219,same,0018f5a0,alike,KeaIntegrate
 1059aff0,59,new,,,FUN_1059aff0
 1059b030,1278,same,0018faa0,string,MdtKeaAddConstraintForces
-1059b530,71,review,001d4190,calls: strings +5 -0; calls 1/0; code 0.00,qh_clock
+1059b530,71,new,,,FUN_1059b530
 1059b580,25,same,0018ffa0,calls,keaPoolPushFrame
 1059b5a0,25,same,0018ffc0,calls,keaPoolPopFrame
 1059b5c0,33,same,0018ffe0,calls,keaPoolInit
@@ -15968,9 +15968,9 @@ address,size,status,xbox,how,name
 105a0de0,599,same,001c8d00,alike,MdtKeaLCP::Solve
 105a1040,641,same,001c8f60,string,MdtKeaLCP::Init
 105a12d0,272,same,001c9e90,calls,MdtKeaLCP::SolveSubsystem
-105a13e0,293,review,001c9c60,calls: vcalls +0x0,MdtKeaLCP::SolveByRefactor
-105a1510,84,review,001c91f0,calls: code 0.50,MdtKeaLCP::ScatterW
-105a1570,221,review,001c92b0,calls: code 0.50,MdtKeaLCP::UpdateX
+105a13e0,293,same,001c9c60,calls: vcalls +0x0; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MdtKeaLCP::SolveByRefactor
+105a1510,84,same,001c91f0,calls: code 0.50; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MdtKeaLCP::ScatterW
+105a1570,221,same,001c92b0,calls: code 0.50; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MdtKeaLCP::UpdateX
 105a1650,237,same,001c9b80,calls,MdtKeaLCP::SolveByUpdate
 105a1740,10,same,001c94b0,calls,MdtKeaLCP::SetUpper
 105a1750,10,same,001c94c0,calls,MdtKeaLCP::SetLower
@@ -16023,10 +16023,10 @@ address,size,status,xbox,how,name
 105ad3a0,200,same,001b3500,alike,MstHandleTransitions
 105ad8c0,120,same,00188210,calls,McdModelCreate
 105ad940,115,same,00188080,calls,McdModelDestroy
-105ad9c0,62,review,001b1300,calls: arguments,McdGeometryInstanceReset
+105ad9c0,62,same,001b1300,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdGeometryInstanceReset
 105ada00,17,same,00188100,calls,McdModelGetGeometryType
 105ada20,10,same,001b3730,calls,FixedPoolGetUsed
-105ada40,10,same,001b36a0,calls,McdModelGetPadding
+105ada40,10,inline,,inlined into McdBatchBuild on the Xbox,FUN_105ada40
 105ada60,99,same,001882c0,calls,McdModelUpdate
 105adb40,16,same,00188120,calls,McdModelGetAABB
 105adb50,10,inline,,inlined into McdBatchBuild on the Xbox,FUN_105adb50
@@ -16089,12 +16089,12 @@ address,size,status,xbox,how,name
 105b0220,63,unused,,nothing reaches it,FUN_105b0220
 105b0260,93,unused,,nothing reaches it,FUN_105b0260
 105b02c0,93,unused,,nothing reaches it,FUN_105b02c0
-105b0320,233,review,00189670,alike: arguments,MultiplyMatrix3
+105b0320,233,same,00189670,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MultiplyMatrix3
 105b0410,95,unused,,nothing reaches it,FUN_105b0410
 105b0470,61,unused,,nothing reaches it,FUN_105b0470
 105b04b0,571,unused,,nothing reaches it,FUN_105b04b0
 105b0bf0,82,same,0018a7b0,calls,McdAggregateRegisterAllInteractions
-105b0d10,20,review,0018cdc0,calls: arguments,McdFrameworkSetLineSegIntersect
+105b0d10,20,same,0018cdc0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdFrameworkSetLineSegIntersect
 105b0d30,21,same,0018a890,calls,McdAggregateRegisterInteractions
 105b0d50,45,same,0018aa00,calls,McdModelPairContainerCreate
 105b0d80,26,inline,,inlined into McdModelPairContainerCreate on the Xbox,FUN_105b0d80
@@ -16115,7 +16115,7 @@ address,size,status,xbox,how,name
 105b1470,40,same,0018e7a0,calls,McdGoodbyeEach
 105b1560,50,same,0018dee0,string,McdNullRegisterType
 105b15a0,40,same,0018ddf0,calls,McdNullCreate
-105b1690,57,review,001b14c0,alike: arguments,McdGeometryInstanceCreate
+105b1690,57,same,001b14c0,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdGeometryInstanceCreate
 105b1770,198,same,001b1500,calls,McdGeometryInstanceSetGeometry
 105b1840,29,inline,,inlined into McdGeometryInstanceSetGeometry on the Xbox,FUN_105b1840
 105b1860,63,inline,,inlined into McdGeometryInstanceSetGeometry on the Xbox,FUN_105b1860
@@ -16188,7 +16188,7 @@ address,size,status,xbox,how,name
 105b5680,50,same,0018b0c0,string,McdSphylRegisterType
 105b56c0,58,same,0018b100,calls,McdSphylCreate
 105b5700,47,inline,,inlined into McdSphylCreate on the Xbox,FUN_105b5700
-105b5730,10,review,00186e80,calls: code 0.00,McdCylinderGetHeight
+105b5730,10,same,00186e80,calls: code 0.00; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,McdCylinderGetHeight
 105b5740,45,inline,,inlined into McdSphylCreate on the Xbox,FUN_105b5740
 105b5770,12,inline,,inlined into KDrawCylinder on the Xbox,FUN_105b5770
 105b5940,171,same,0018af60,alike,McdSphylMaximumPoint
@@ -16298,16 +16298,16 @@ address,size,status,xbox,how,name
 105c90f0,46,new,,,FUN_105c90f0
 105c9130,46,new,,,FUN_105c9130
 105c9170,605,same,001eb990,alike,McdBoxBoxIntersect
-105c93d0,27,review,001ea3c0,calls: arguments,McdVector3Copy
-105c93f0,31,review,001ea3e0,calls: arguments,McdVector3Dot
-105c9410,94,review,00196e90,calls: arguments,MeMatrix4TMTransform
-105c9470,85,review,00196ee0,calls: arguments,MeMatrix4TMRotate
+105c93d0,27,same,001ea3c0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdVector3Copy
+105c93f0,31,same,001ea3e0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdVector3Dot
+105c9410,94,same,00196e90,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MeMatrix4TMTransform
+105c9470,85,same,00196ee0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MeMatrix4TMRotate
 105c94d0,3,inline,,inlined into McdBoxBoxIntersect on the Xbox,FUN_105c94d0
 105c94e0,3,same,001bb760,calls,FUN_105c94e0
 105c94f0,1657,same,001eb200,calls,McdBoxBoxSeparatingAxis
 105c9b70,228,same,001eb8a0,alike,McdBoxBoxAllPoints
 105c9c60,135,same,001bec50,alike,McdMatrix4InvertRigid
-105c9cf0,3669,review,001ea7a0,calls: floats +-1.0 +1e-06; code 0.25,McdBoxBoxPoints
+105c9cf0,3669,same,001ea7a0,calls: floats +-1.0 +1e-06; code 0.25; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,McdBoxBoxPoints
 105cab50,169,new,,,FUN_105cab50
 105cac00,310,new,,,FUN_105cac00
 105cb3e0,226,unused,,nothing reaches it,FUN_105cb3e0
@@ -16347,7 +16347,7 @@ address,size,status,xbox,how,name
 105cd840,282,same,001b40a0,alike,McdGJKComputePoint
 105cd960,92,unused,,nothing reaches it,FUN_105cd960
 105cd9c0,67,same,001b41c0,calls,McdGJKFreeSlot
-105cda10,486,review,001b4230,calls: calls 3/1,McdGJKTriangleNormal
+105cda10,486,same,001b4230,calls: calls 3/1; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,McdGJKTriangleNormal
 105cdc00,102,unused,,nothing reaches it,FUN_105cdc00
 105cdc70,580,unused,,nothing reaches it,FUN_105cdc70
 105cdec0,205,same,001b44d0,alike,McdGJKSupport
@@ -16355,8 +16355,8 @@ address,size,status,xbox,how,name
 105cdff0,127,same,001b45a0,alike,McdGJKUpdateDots
 105ce070,912,same,001b4620,alike,McdGJKDeterminants
 105ce400,860,unused,,nothing reaches it,FUN_105ce400
-105ce760,924,review,001b4cc0,calls: floats +1.0 -1e-06,McdConvexDistance
-105ceb00,31,review,00165520,calls: floats -1.0; arguments,MeVector3Normalize
+105ce760,924,same,001b4cc0,calls: floats +1.0 -1e-06; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,McdConvexDistance
+105ceb00,31,same,00165520,calls: floats -1.0; arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MeVector3Normalize
 105ceb20,98,unused,,nothing reaches it,FUN_105ceb20
 105ceb90,247,same,001b5040,calls,McdConvexWarmStart
 105cec90,518,same,001b50f0,alike,McdConvexContacts
@@ -16422,7 +16422,7 @@ address,size,status,xbox,how,name
 105d5280,36,same,001b2540,calls,McdConvexHullGetVertexNeighbor
 105d52b0,166,same,001d3d90,alike,qh_setaddnth
 105d53b0,70,same,001d3b60,calls,qh_setlarger
-105d5400,159,review,001d3e90,alike: calls 3/3,qh_setappend_set
+105d5400,159,same,001d3e90,alike: calls 3/3; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,qh_setappend_set
 105d54a0,73,same,001d3f40,calls,qh_setappend2ndlast
 105d54f0,155,same,001d3900,string,qh_setcheck
 105d5590,76,same,001d39a0,calls,qh_setcompact
@@ -16454,24 +16454,24 @@ address,size,status,xbox,how,name
 105d61b0,49,same,001d40b0,calls,qh_setunique
 105d61f0,119,same,001d3880,string,qh_setzero
 105d6270,36,same,001d4160,calls,qh_appendprint
-105d62a0,3,inline,,inlined into qh_qhull on the Xbox,FUN_105d62a0
+105d62a0,3,same,001d4190,calls,qh_clock
 105d62b0,486,same,001d41a0,string,qh_freebuffers
-105d64a0,777,review,001d4390,string: calls 26/24,qh_freebuild
+105d64a0,777,same,001d4390,string: calls 26/24; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_freebuild
 105d6770,88,same,001d4670,string,qh_freeqhull
 105d6800,262,same,001d7d50,alike,qh_init_B
 105d6a30,8267,same,001d4ba0,string,qh_initflags
 105d8d90,319,same,001d46d0,alike,qh_initqhull_buffers
-105d8ed0,2446,review,001d6ea0,string: strings +2 -0,qh_initqhull_globals
+105d8ed0,2446,same,001d6ea0,string: strings +2 -0; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_initqhull_globals
 105d9860,130,same,001d4820,calls,qh_initqhull_mem
 105d98f0,389,same,001d48b0,string,qh_initqhull_start
 105d9a80,1146,same,001d7880,string,qh_initthresholds
 105d9f00,233,same,001d4a40,string,qh_option
 105d9ff0,41,same,001d4b40,calls,qh_strtod
 105da020,43,same,001d4b70,calls,qh_strtol
-105da050,3,review,001f1c60,calls: code 0.00,qh_srand
-105da060,299,review,001d7e60,string: strings +0 -2,qh_new_qhull
-105da190,332,review,001d81d0,string: strings +0 -10,qh_errexit
-105da2e0,262,review,001d7fc0,calls: strings +0 -5,qh_errprint
+105da050,3,same,001f1c60,calls: code 0.00; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,qh_srand
+105da060,299,same,001d7e60,string: strings +0 -2; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_new_qhull
+105da190,332,same,001d81d0,string: strings +0 -10; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_errexit
+105da2e0,262,same,001d7fc0,calls: strings +0 -5; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_errprint
 105da3f0,148,same,001d8130,alike,qh_printfacetlist
 105da490,1,inline,,inlined into qh_initqhull_mem on the Xbox,FUN_105da490
 105da4a0,402,same,001d8420,string,qh_memalloc
@@ -16533,20 +16533,20 @@ address,size,status,xbox,how,name
 105df970,197,same,001dd1c0,string,qh_basevertices
 105dfb10,735,same,001dd2a0,string,qh_checkzero
 105dfdf0,125,same,001dd5f0,string,qh_copynonconvex
-105dfe70,290,review,001dd670,string: calls 3/6,qh_degen_redundant_facet
-105dffa0,430,review,001dd880,string: calls 5/10,qh_degen_redundant_neighbors
+105dfe70,290,same,001dd670,string: calls 3/6; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_degen_redundant_facet
+105dffa0,430,same,001dd880,string: calls 5/10; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_degen_redundant_neighbors
 105e0150,907,same,001e0930,string,qh_find_newvertex
 105e0500,168,same,001ddbb0,alike,qh_findbest_test
 105e05b0,414,same,001ddc70,string,qh_findbestneighbor
-105e0750,551,review,001e24b0,string: floats +2.0; calls 10/11,qh_flippedmerges
+105e0750,551,same,001e24b0,string: floats +2.0; calls 10/11; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_flippedmerges
 105e0980,732,same,001e1600,string,qh_forcedmerges
 105e0c60,455,same,001dffd0,string,qh_getmergeset
 105e0e80,363,same,001e01a0,string,qh_getmergeset_initial
 105e0ff0,76,same,001dde10,calls,qh_hashridge
 105e1040,181,same,001dde60,alike,qh_hashridge_find
 105e1100,358,same,001ddf20,string,qh_makeridges
-105e1270,339,review,001de080,string: strings +0 -1; calls 4/5,qh_mark_dupridges
-105e13d0,423,review,001de240,string: floats +2.0; calls 6/10,qh_maydropneighbor
+105e1270,339,same,001de080,string: strings +0 -1; calls 4/5; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_mark_dupridges
+105e13d0,423,same,001de240,string: floats +2.0; calls 6/10; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_maydropneighbor
 105e1580,683,same,001e18e0,string,qh_merge_degenredundant
 105e1830,631,same,001e1be0,string,qh_merge_nonconvex
 105e1ab0,496,same,001e0cd0,string,qh_mergecycle
@@ -16562,8 +16562,8 @@ address,size,status,xbox,how,name
 105e2dc0,1037,same,001e0410,string,qh_mergesimplex
 105e31d0,113,same,001deed0,string,qh_mergevertex_del
 105e3250,249,same,001def50,string,qh_mergevertex_neighbors
-105e3350,340,review,001df050,string: calls 10/11,qh_mergevertices
-105e34b0,301,review,001df1c0,string: calls 10/10,qh_neighbor_intersections
+105e3350,340,same,001df050,string: calls 10/11; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_mergevertices
+105e34b0,301,same,001df1c0,string: calls 10/10; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_neighbor_intersections
 105e35e0,57,same,001df2f0,alike,qh_newvertices
 105e3620,378,same,001e2060,string,qh_reducevertices
 105e37a0,144,same,001e1380,string,qh_redundant_vertex
@@ -16574,7 +16574,7 @@ address,size,status,xbox,how,name
 105e3ee0,767,same,001df810,string,qh_test_appendmerge
 105e41e0,332,same,001dfb10,string,qh_test_vneighbors
 105e4330,329,same,001dfc60,string,qh_tracemerge
-105e4480,175,review,001dfdb0,string: floats -4294970000.0,qh_tracemerging
+105e4480,175,same,001dfdb0,string: floats -4294970000.0; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_tracemerging
 105e4530,221,same,001dfe60,alike,qh_updatetested
 105e4610,240,same,001e0830,string,qh_vertexridges
 105e4700,134,same,001dff40,alike,qh_vertexridges_facet
@@ -16659,7 +16659,7 @@ address,size,status,xbox,how,name
 105eb5a0,268,same,001f1e20,string,qh_scalelast
 105eb6b0,725,same,001f1f30,string,qh_scalepoints
 105eb990,150,same,001f2200,string,qh_setdelaunay
-105eba30,621,review,001f22a0,string: floats +1.0 --1.0,qh_sethalfspace
+105eba30,621,same,001f22a0,string: floats +1.0 --1.0; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_sethalfspace
 105ebca0,201,same,001f2520,string,qh_sethalfspace_all
 105ebd70,838,same,001f25f0,string,qh_voronoi_center
 105ec0c0,503,same,001fab30,string,qh_produce_output
@@ -16675,7 +16675,7 @@ address,size,status,xbox,how,name
 105ed5b0,475,same,001f5fe0,string,qh_markvoronoi
 105ed790,286,same,001f4c20,string,qh_order_vertexneighbors
 105ed8b0,1814,same,001f9db0,string,qh_printafacet
-105ee030,3131,review,001f90b0,string: strings +2 -0,qh_printbegin
+105ee030,3131,same,001f90b0,string: strings +2 -0; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_printbegin
 105eece0,350,same,001f4d40,string,qh_printcenter
 105eee40,610,same,001f7a30,string,qh_printcentrum
 105ef0b0,381,same,001f7ca0,string,qh_printend
@@ -16696,9 +16696,9 @@ address,size,status,xbox,how,name
 105f04b0,447,same,001f84d0,string,qh_printfacet4geom_simplicial
 105f0670,283,same,001f53e0,calls,qh_printfacetNvertex_nonsimplicial
 105f0790,243,same,001f5500,alike,qh_printfacetNvertex_simplicial
-105f0890,1416,review,001f86a0,string: strings +0 -1,qh_printfacetheader
+105f0890,1416,same,001f86a0,string: strings +0 -1; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_printfacetheader
 105f0e20,513,same,001f8c40,string,qh_printfacetridges
-105f1030,1228,review,001fa530,string: strings +2 -0,qh_printfacets
+105f1030,1228,same,001fa530,string: strings +2 -0; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_printfacets
 105f1500,220,same,001f5600,string,qh_printhelp_degenerate
 105f15e0,594,same,001f8e50,string,qh_printhelp_singular
 105f1840,772,same,001f6830,string,qh_printhyperplaneintersection
@@ -16707,7 +16707,7 @@ address,size,status,xbox,how,name
 105f1da0,39,same,001f6c80,calls,qh_printpoint
 105f1dd0,140,same,001f56e0,string,qh_printpointid
 105f1e60,92,same,001f6cb0,alike,qh_printpoint3
-105f1ec0,608,review,001f6d10,alike: strings +2 -0,qh_printpoints_out
+105f1ec0,608,same,001f6d10,alike: strings +2 -0; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_printpoints_out
 105f2120,225,same,001f6fc0,alike,qh_printpointvect
 105f2210,128,same,001f70b0,calls,qh_printpointvect2
 105f2290,147,same,001f7130,string,qh_printridge
@@ -16727,16 +16727,16 @@ address,size,status,xbox,how,name
 105f4180,1166,same,001fc4a0,string,qh_addpoint
 105f4610,494,same,001fceb0,string,qh_build_withrestart
 105f4800,496,same,001fc920,string,qh_buildhull
-105f49f0,785,review,001fad30,string: floats -4294970000.0,qh_buildtracing
+105f49f0,785,same,001fad30,string: floats -4294970000.0; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_buildtracing
 105f4d10,48,same,001fb050,calls,qh_errexit2
 105f4d40,938,same,001fbc20,string,qh_findhorizon
 105f50f0,537,same,001fb080,string,qh_nextfurthest
 105f5310,913,same,001fcb10,string,qh_partitionall
 105f56b0,507,same,001fb290,string,qh_partitioncoplanar
-105f58b0,673,review,001fc020,string: calls 14/13,qh_partitionpoint
+105f58b0,673,same,001fc020,string: calls 14/13; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_partitionpoint
 105f5b60,472,same,001fc2c0,string,qh_partitionvisible
 105f5d40,94,same,001fb4a0,alike,qh_precision
-105f5da0,1824,review,001fb500,string: floats -4294970000.0,qh_printsummary
+105f5da0,1824,same,001fb500,string: floats -4294970000.0; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_printsummary
 105f64c0,427,same,001fd2f0,string,qh_backnormal
 105f6670,408,same,001fd4d0,string,qh_distplane
 105f6830,1694,same,001fd690,string,qh_findbest
@@ -16764,7 +16764,7 @@ address,size,status,xbox,how,name
 105f8a30,120,inline,,inlined into MeDictLookup on the Xbox,FUN_105f8a30
 105f8ab0,71,unused,,nothing reaches it,FUN_105f8ab0
 105f8b00,71,unused,,nothing reaches it,FUN_105f8b00
-105f8b50,262,review,001854d0,calls: vcalls -0x20,MeDictInsert
+105f8b50,262,same,001854d0,calls: vcalls -0x20; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MeDictInsert
 105f8c60,42,inline,,inlined into MeDictDelete on the Xbox,FUN_105f8c60
 105f8c90,44,inline,,inlined into MeDictDelete on the Xbox,FUN_105f8c90
 105f8cc0,404,same,001857b0,calls,MeDictDelete
@@ -16788,7 +16788,7 @@ address,size,status,xbox,how,name
 105f9800,18,new,,,FUN_105f9800
 105f9820,18,new,,,FUN_105f9820
 105f9840,22,same,00186de0,calls,MeInfo
-105f9880,22,review,000802d4,calls: floats -0.5 -1.0; arguments; code 0.00,KDrawSphere
+105f9880,22,same,000802d4,calls: floats -0.5 -1.0; arguments; code 0.00; reviewed: checked by hand: the debug drawing as the xbox's; the colours are made differently,KDrawSphere
 105f98a0,22,same,00186e20,calls,MeFatalError
 105f99e0,107,same,001892e0,alike,MeHashCreate
 105f9a50,32,same,00189650,calls,MeHashDestroy
@@ -16814,7 +16814,7 @@ address,size,status,xbox,how,name
 105fbc80,93,same,0018f500,alike,MeChunkGetMem
 105fbce0,53,same,0018f560,alike,MeChunkPutMem
 105fc070,65,new,,,FUN_105fc070
-105fc0c0,197,review,00197ed0,calls: floats -4294970000.0,MeFileRead
+105fc0c0,197,same,00197ed0,calls: floats -4294970000.0; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MeFileRead
 105fc230,233,same,00197f90,alike,MeFileWrite
 105fc350,38,new,,,FUN_105fc350
 105fc380,134,new,,,FUN_105fc380
@@ -16858,7 +16858,7 @@ address,size,status,xbox,how,name
 105feb60,95,same,0018d8a0,alike,MeAssetFactoryCreate
 105febc0,34,same,0018d900,calls,MeAssetFactoryDestroy
 105febf0,16,new,,,FUN_105febf0
-105fec10,980,review,0018d940,string: calls 15/15,McdGMCreateGeometry
+105fec10,980,same,0018d940,string: calls 15/15; reviewed: checked by hand: as the xbox's; the strings differ in callees one build inlines,McdGMCreateGeometry
 105feff0,136,same,0018dd60,calls,McdGMDestroyGeometry
 105ff080,10,new,,,FUN_105ff080
 105ff0f0,932,unused,,nothing reaches it,FUN_105ff0f0
@@ -16867,7 +16867,7 @@ address,size,status,xbox,how,name
 105ff6d0,21,same,001921c0,calls,MeFAssetLookupGeometry
 105ff6f0,21,same,001921e0,calls,MeFAssetLookupModel
 105ff710,21,same,00192200,calls,MeAssetInstanceGetGeometryIterator
-105ff730,5,review,00189120,calls: arguments; code 0.50,McdGeometryGetReferenceCount
+105ff730,5,same,00189120,calls: arguments; code 0.50; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdGeometryGetReferenceCount
 106008d0,41,same,0018cde0,calls,MeFModelCreate
 10600900,85,inline,,inlined into MeFModelCreate on the Xbox,FUN_10600900
 10600960,153,unused,,nothing reaches it,FUN_10600960
@@ -16894,7 +16894,7 @@ address,size,status,xbox,how,name
 10600d60,28,same,0018d000,calls,MeFModelSetFastSpinAxis
 10600d80,14,inline,,inlined into CreateModel on the Xbox,FUN_10600d80
 10600e80,166,same,0018d110,calls,MeFPartCreate
-10600f30,95,review,0018d0b0,alike: arguments,MeFPartInit
+10600f30,95,same,0018d0b0,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MeFPartInit
 10600f90,198,unused,,nothing reaches it,FUN_10600f90
 10601060,63,new,,,FUN_10601060
 106010a0,9,inline,,inlined into WriteAsset on the Xbox,FUN_106010a0
@@ -16912,7 +16912,7 @@ address,size,status,xbox,how,name
 10601370,28,same,0018d2c0,calls,MeFPartSetGraphicOffset
 10601450,16,same,0018d2e0,calls,MeFPartSetParent
 10601490,89,same,0018d2f0,calls,MeFPartSetCollision
-106014f0,64,review,0018d350,calls: calls 1/0; code 0.42,MeFPartEnableAllCollisions
+106014f0,64,same,0018d350,calls: calls 1/0; code 0.42; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MeFPartEnableAllCollisions
 10601530,44,new,,,FUN_10601530
 10601560,31,new,,,FUN_10601560
 10601580,77,new,,,FUN_10601580
@@ -16946,7 +16946,7 @@ address,size,status,xbox,how,name
 10602720,68,same,001918e0,calls,MeFJointSetInt
 10602770,401,same,00191930,alike,MeFJointSetReal
 10602970,154,same,00190bd0,alike,MeFAssetCreate
-10602a10,174,review,00190b20,alike: arguments,ResetAsset
+10602a10,174,same,00190b20,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,ResetAsset
 10602ac0,540,unused,,nothing reaches it,FUN_10602ac0
 10602ce0,418,new,,,FUN_10602ce0
 10603180,9,inline,,inlined into WriteAsset on the Xbox,FUN_10603180
@@ -16984,7 +16984,7 @@ address,size,status,xbox,how,name
 10603a80,94,same,001912a0,alike,MeFAssetInsertJoint
 10603ae0,88,same,00190fc0,calls,RemoveJoint
 10603b40,118,same,00191300,alike,MeFAssetInsertPart
-10603bc0,117,review,00191020,calls: calls 2/2,RemovePart
+10603bc0,117,same,00191020,calls: calls 2/2; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,RemovePart
 106040d0,14,same,0018d2b0,calls,MeFAssetSetMassScale
 106040e0,14,same,001910a0,calls,MeFAssetSetLengthScale
 106040f0,45,same,00191df0,calls,MeFGeometryCreate
@@ -17004,13 +17004,13 @@ address,size,status,xbox,how,name
 10604470,179,same,00191fb0,calls,MeFGeometryInsertPrimitive
 10604530,71,same,00191eb0,calls,RemovePrimitive
 10604630,41,same,001b3630,calls,MeFPrimitiveCreate
-10604660,104,review,001b35d0,alike: arguments,MeFPrimitiveInit
+10604660,104,same,001b35d0,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MeFPrimitiveInit
 106046d0,213,unused,,nothing reaches it,FUN_106046d0
 106047b0,39,new,,,FUN_106047b0
 106047e0,10,new,,,FUN_106047e0
 106047f0,9,new,,,FUN_106047f0
-10604800,10,new,,,FUN_10604800
-10604810,28,same,001b36b0,alike,MeFPrimitiveGetDims
+10604800,10,same,001b36a0,calls,McdModelGetPadding
+10604810,28,same,001b36b0,calls,MeFPrimitiveGetDims
 10604830,10,same,001b36d0,calls,MeFPrimitiveGetHeight
 10604840,20,same,001b36e0,calls,MeFPrimitiveGetVertexIterator
 10604860,37,same,001b3700,calls,MeFPrimitiveVertexIteratorGetNext
@@ -17027,33 +17027,33 @@ address,size,status,xbox,how,name
 10604b30,300,same,00197d70,string,MeAssetDBXMLInputRead
 10604c60,5,inline,,inlined into MeAssetDBXMLInputRead on the Xbox,FUN_10604c60
 10604f40,650,same,001cc160,string,WriteAsset
-106051d0,215,review,001cc090,string: arguments,WriteGeometry
-106052b0,476,review,001cab90,string: arguments,WritePrimitive
+106051d0,215,same,001cc090,string: arguments; reviewed: checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers,WriteGeometry
+106052b0,476,same,001cab90,string: arguments; reviewed: checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers,WritePrimitive
 106054b0,58,new,,,FUN_106054b0
-106054f0,86,new,,,FUN_106054f0
-10605550,100,review,001caa70,calls: strings +3 -2; calls 4/2; arguments,WritePrimitiveBox
-106055c0,100,review,001caac0,calls: arguments,WritePrimitiveCylinder
+106054f0,86,review,001caa70,by hand: arguments,WritePrimitiveBox
+10605550,100,review,001caac0,by hand: arguments,WritePrimitiveCylinder
+106055c0,100,same,,reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,FUN_106055c0
 10605630,3,new,,,FUN_10605630
-10605640,127,review,001cab10,alike: arguments,WritePrimitiveConvex
-106056c0,592,review,001cadb0,string: arguments,WriteModel
-10605910,345,review,001cb010,string: arguments,WritePart
-10605a70,1021,review,001cbcc0,string: arguments,WriteJoint
+10605640,127,same,001cab10,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,WritePrimitiveConvex
+106056c0,592,same,001cadb0,string: arguments; reviewed: checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers,WriteModel
+10605910,345,same,001cb010,string: arguments; reviewed: checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers,WritePart
+10605a70,1021,same,001cbcc0,string: arguments; reviewed: checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers,WriteJoint
 10605e70,3,new,,,FUN_10605e70
 10605e80,3,new,,,FUN_10605e80
-10605e90,354,review,001cb170,alike: arguments,WriteJointRPRO
-10606000,460,review,001cb2d0,calls: arguments,WriteJointLimits
-106061d0,624,review,001cb490,alike: arguments,WriteJointCarWheel
-10606440,137,review,001cb6f0,alike: arguments,WriteJointConeLimit
+10605e90,354,same,001cb170,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,WriteJointRPRO
+10606000,460,same,001cb2d0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,WriteJointLimits
+106061d0,624,same,001cb490,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,WriteJointCarWheel
+10606440,137,same,001cb6f0,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,WriteJointConeLimit
 106064d0,460,new,,,FUN_106064d0
-106066a0,513,review,001cb770,alike: arguments,WriteJointSkeletal
-106068b0,197,review,001cb960,alike: arguments,WriteJointAngular3
-10606980,672,review,001cba20,alike: arguments,WriteJointSpring6
+106066a0,513,same,001cb770,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,WriteJointSkeletal
+106068b0,197,same,001cb960,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,WriteJointAngular3
+10606980,672,same,001cba20,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,WriteJointSpring6
 10606c20,495,same,001ce4d0,string,CreateAssetFromNode
-10606e10,249,review,001ce3d0,alike: calls 9/9,CreateGeometry
+10606e10,249,same,001ce3d0,alike: calls 9/9; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,CreateGeometry
 10606f10,353,same,001cc400,string,CreatePrimitive
 10607080,394,same,001cc570,string,CreateModel
 10607210,277,same,001cc700,string,CreatePart
-10607330,1245,review,001cc810,string: calls 78/60,CreateJoint
+10607330,1245,same,001cc810,string: calls 78/60; reviewed: checked by hand: as the xbox's; the strings differ in callees one build inlines,CreateJoint
 10607ba0,81,same,001cccf0,alike,AddPrimitiveVertex
 10607c00,26,new,,,FUN_10607c00
 10608e80,99,same,001ce360,string,MeAssetDBXMLReadKarma
@@ -17062,7 +17062,7 @@ address,size,status,xbox,how,name
 10608f90,45,inline,,inlined into MeAssetDBXMLInputRead on the Xbox,FUN_10608f90
 10608fc0,146,same,001ce810,calls,AddAttribute
 10609060,90,same,001ce8b0,calls,ParseAttributes
-106090c0,206,review,001ce6c0,calls: arguments,ParseAttribute
+106090c0,206,same,001ce6c0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,ParseAttribute
 10609190,43,unused,,nothing reaches it,FUN_10609190
 10609220,103,same,001ce940,calls,MeXMLNodeGetAttribute
 106092f0,98,inline,,inlined into MeAssetDBXMLInputRead on the Xbox,FUN_106092f0
@@ -17082,10 +17082,10 @@ address,size,status,xbox,how,name
 1060ab70,98,unused,,nothing reaches it,FUN_1060ab70
 1060aca0,187,same,001cf870,calls,MeXMLOutputOpenElement
 1060ad60,97,same,001cf930,calls,MeXMLOutputWriteValue
-1060ae50,165,review,001cf710,calls: arguments,MeXMLOutputPushTag
-1060af00,96,review,001cf7f0,string: arguments,MeXMLOutputPopTag
+1060ae50,165,same,001cf710,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MeXMLOutputPushTag
+1060af00,96,same,001cf7f0,string: arguments; reviewed: checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers,MeXMLOutputPopTag
 1060af60,46,new,,,FUN_1060af60
-1060af90,64,review,001cf7b0,calls: arguments,MeXMLOutputIndent
+1060af90,64,same,001cf7b0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MeXMLOutputIndent
 1060afd0,370,unused,,nothing reaches it,FUN_1060afd0
 1060b150,19,unused,,nothing reaches it,FUN_1060b150
 1060b170,19,unused,,nothing reaches it,FUN_1060b170
@@ -17444,7 +17444,7 @@ address,size,status,xbox,how,name
 1062254a,6,library,,,MSVCP71.DLL::std::_String_base::_Xlen
 10622550,6,library,,,MSVCP71.DLL::std::_String_base::_Xran
 10622560,77,same,001ca600,alike,MdtSpring6Create
-106225b0,104,review,001ca5a0,calls: arguments,MdtSpring6Reset
+106225b0,104,same,001ca5a0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MdtSpring6Reset
 10622620,7,unused,,nothing reaches it,FUN_10622620
 10622630,24,unused,,nothing reaches it,FUN_10622630
 10622770,31,unused,,nothing reaches it,FUN_10622770
@@ -22904,11 +22904,11 @@ address,size,status,xbox,how,name
 1064d9e0,11,new,,,FUN_1064d9e0
 1064d9f0,133,same,002c94b8,string,FUN_1064d9f0
 1064da80,11,new,,,FUN_1064da80
-1064da90,136,review,002c9523,string: code 0.50,FUN_1064da90
+1064da90,136,same,002c9523,"string: code 0.50; reviewed: checked by hand: UNetConnection's class registration; the pc's class is 4 bytes smaller without the xbox's retry flag, and it asks StaticConfigName for the config name",FUN_1064da90
 1064db20,11,new,,,FUN_1064db20
 1064db30,134,same,002c958e,string,FUN_1064db30
 1064dbc0,11,new,,,FUN_1064dbc0
-1064dbd0,133,review,002c95f9,string: code 0.50,FUN_1064dbd0
+1064dbd0,133,same,002c95f9,string: code 0.50; reviewed: checked by hand: a net class registration; the pc asks StaticConfigName for the config name,FUN_1064dbd0
 1064dc60,11,new,,,FUN_1064dc60
 1064dc70,133,same,002c9664,string,FUN_1064dc70
 1064dd00,11,new,,,FUN_1064dd00
@@ -22922,7 +22922,7 @@ address,size,status,xbox,how,name
 1064df80,11,new,,,FUN_1064df80
 1064df90,138,same,002c9875,string,FUN_1064df90
 1064e020,11,new,,,FUN_1064e020
-1064e030,134,review,002c98dd,string: code 0.33,FUN_1064e030
+1064e030,134,same,002c98dd,string: code 0.33; reviewed: checked by hand: UNetPendingLevel's class registration; the pc's class is 8 bytes smaller without the xbox's retry fields,FUN_1064e030
 1064e0c0,11,new,,,FUN_1064e0c0
 1064e0d0,133,same,002ca12f,string,FUN_1064e0d0
 1064e160,11,new,,,FUN_1064e160

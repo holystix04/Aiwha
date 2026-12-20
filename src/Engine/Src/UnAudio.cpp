@@ -1868,15 +1868,25 @@ void UConsole::execStopMenuBackgroundMusic(FFrame& Stack, RESULT_DECL)
         StopMenuBackgroundMusic(Sound);
 }
 
-// 0x000e5c47. keeps the last five sounds; starting one stops the oldest still going.
+// 0x000e5c47. pc (engine 0x104f7540): the queue is four sounds long when the audio device has more than 16 channels
+// and two otherwise, and the sound already in the slot is stopped before the new one starts. the xbox kept five and
+// stopped the oldest after starting the new one.
 void AWeapon::execPlayOwnedSoundOnQueue(FFrame& Stack, RESULT_DECL)
 {
     P_GET_OBJECT(USound, Sound);
     P_FINISH;
     if (!Sound)
         return;
-    PlayOwnedSound(Sound, Sound->Looping ? 2 : 0);
+    const INT Slot = Sound->Looping ? 2 : 0;
     UAudioSubsystem* Audio = GEngine->Audio;
+    if (soundQ[CurrIndex] && Audio)
+    {
+        if (FAbstractSource* Source = FindSourceWithId(Audio, soundQ[CurrIndex]))
+            Source->Stop();
+        soundQ[CurrIndex] = 0;
+    }
+    PlayOwnedSound(Sound, Slot);
+    Audio = GEngine->Audio;
     if (Audio)
     {
         USound* Rendered = Sound->GetRenderedSound();
@@ -1891,13 +1901,8 @@ void AWeapon::execPlayOwnedSoundOnQueue(FFrame& Stack, RESULT_DECL)
         }
         soundQ[CurrIndex] = Queued ? Queued->Id : 0;
     }
-    CurrIndex = (CurrIndex + 1) % 5;
-    INT Oldest = soundQ[(CurrIndex + 1) % 5];
-    if (Oldest && GEngine->Audio)
-    {
-        if (FAbstractSource* Source = FindSourceWithId(GEngine->Audio, Oldest))
-            Source->Stop();
-    }
+    const INT Length = GEngine->Audio && GEngine->Audio->GetNumChannels() > 16 ? 4 : 2;
+    CurrIndex = (CurrIndex + 1) % Length;
 }
 
 // 0x000719b5. the sources by priority, the most important first.
