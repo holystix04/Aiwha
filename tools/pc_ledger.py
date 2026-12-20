@@ -504,8 +504,9 @@ class Ledger:
                     if 0 < len(owners) <= 20:
                         for x in owners:
                             votes[x] += 1
-                best = sorted(((similarity(f, self.xbox.features(x)), x) for x, v in votes.most_common(10) if v >= 2),
-                              reverse=True)
+                # ties by address: the votes come from sets, whose order changes from run to run
+                top = sorted(votes, key=lambda x: (-votes[x], x))[:10]
+                best = sorted(((similarity(f, self.xbox.features(x)), x) for x in top if votes[x] >= 2), reverse=True)
                 if best and best[0][0] >= 0.75 and (len(best) == 1 or best[0][0] - best[1][0] >= 0.1):
                     x = best[0][1]
                     if not any(k[0] == b.name for k in self.xmatched.get(x, ())):
@@ -572,10 +573,8 @@ class Ledger:
         return acc, calls
 
     def pc_of(self, x):
-        """A PC function matched to the xbox function x."""
-        for key in sorted(self.xmatched.get(x, ())):
-            return key
-        return None, None
+        """A PC function matched to the xbox function x; the exe's copy only if no DLL has one."""
+        return min(self.xmatched.get(x, ()), key=lambda k: (k[0].endswith(".exe"), k), default=(None, None))
 
     def expand_xbox(self, x, depth=2):
         f = self.xbox.features(x)
