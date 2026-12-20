@@ -9,6 +9,11 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SYSTEM = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "game" / "System"
 INI = "Aiwha.ini"
+# the port's audio device for each release's: the pc's openal one, the xbox's xact banks
+AUDIO_DEVICES = {
+    "alaudio.alaudiosubsystem": "PortDrv.ALAudioSubsystem",
+    "xboxaudio.xboxaudiosubsystem": "PortDrv.PortAudioSubsystem",
+}
 
 
 def section_of(line):
@@ -50,6 +55,8 @@ for line in data.splitlines(keepends=True):
         body = "[PortDrv.PortRenderDevice]"
     if section_of(body) == "xboxaudio.xboxaudiosubsystem":
         body = "[PortDrv.PortAudioSubsystem]"
+    if section_of(body) == "alaudio.alaudiosubsystem":
+        body = "[PortDrv.ALAudioSubsystem]"
     if section_of(body) is not None:
         section = section_of(body)
     elif "=" in body and not body.startswith(";"):
@@ -62,6 +69,10 @@ for line in data.splitlines(keepends=True):
         if name in overrides and name not in done:
             body = key + "=" + overrides[name]
             done.add(name)
+        # the release's audio device, as the port's class for it
+        elif name == ("engine.engine", "audiodevice"):
+            value = body.split("=", 1)[1].strip()
+            body = key + "=" + AUDIO_DEVICES.get(value.lower(), value)
     output.append(body + ending)
 
 missing = (set(overrides) | set(inserts)) - done

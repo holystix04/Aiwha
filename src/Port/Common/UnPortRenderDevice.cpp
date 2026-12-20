@@ -1542,10 +1542,10 @@ class UPortRenderDevice : public URenderDevice
 {
     DECLARE_CLASS(UPortRenderDevice, URenderDevice, 0x4, UObject)
 public:
-    // codec 2 is xmv
+    // codec 2 is the xbox's xmv, codec 3 the pc's directshow (.avi and .mpg)
     FMovie* GetNewMovie(INT Codec, FString Filename, UBOOL UseSound, INT FrameRate, INT Unknown) override
     {
-        if (Codec == 2)
+        if (Codec == 2 || Codec == 3)
             return NewPortMovie(Filename, UseSound);
         return URenderDevice::GetNewMovie(Codec, Filename, UseSound, FrameRate, Unknown);
     }
