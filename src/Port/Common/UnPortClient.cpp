@@ -5,6 +5,7 @@
 #include "FConfigCacheIni.h"
 #include "PortApp.h"
 #include "PortGfx.h"
+#include "PortSave.h"
 #include "UnMovie.h"
 #include <cmath>
 #include <cstdlib>
@@ -85,11 +86,9 @@ public:
     UBOOL GetSaveContainer(FString Name, FString& Container) override;
     UBOOL GetSavesAndContainers(FString Path, TArray<FString>& Saves, TArray<FString>& Containers) override;
     UBOOL DeleteSaveAndContainer(FString Name) override;
-    UBOOL VerifyFile(FString Name) override { return GFileManager->FileSize(*Name) >= 0; }
-    QWORD GetFreeDiscSpace(FString Path) override { return QWORD(1) << 32; }
-    QWORD GetProfileDiscSpaceRequired() override { return 0xc000; }
-    QWORD GetXboxLiveDiscSpaceRequired() override { return 0x64000; }
-    DWORD GetSaveGamePadSize() const override { return 0xeffd8; }
+    // the pc's client (windrv.dll) keeps UClient's own VerifySave and VerifyFile (always 1), disc space figures
+    // (all 0) and save pad size (0, engine.dll 0x103561d0 to 0x10356240): a pc save is never padded to a fixed
+    // size and nothing is refused for lack of space
     UBOOL CheckPad(BYTE Pad) override { return 1; }
     // the pc's view keeps the keyboard and mouse, so there is no pad to let go of
     void DisassociateViewportPads() override {}
@@ -240,8 +239,10 @@ UBOOL UPortClient::UpdateMovie()
 
 void RunAutoTest(UEngine* Engine, UViewport* Viewport);
 void RunAiTrace(UViewport* Viewport);
+void PortSaveStateCommand(UEngine* Engine, const char* Command);
 
-// dev aid: AIWHA_EXEC_SEQ="SAVEGAME a@20,OPEN ?load=a@40" runs console commands at times in seconds
+// dev aid: AIWHA_EXEC_SEQ="SAVEGAME a@20,OPEN ?load=a@40" runs console commands at times in seconds.
+// "PLAYER <command>" runs one as the player types it, so the player's own exec functions (QuickSave, cheats) are found.
 static void RunExecSequence(UEngine* Engine)
 {
     static const std::vector<std::pair<double, std::string>> Items = [] {
@@ -270,6 +271,10 @@ static void RunExecSequence(UEngine* Engine)
             APlayerController* PC = Engine->Client->Viewports[0]->Actor;
             PC->eventTriggerEvent(FName(Items[Next].second.c_str() + 6), PC, PC->Pawn);
         }
+        else if (Items[Next].second.compare(0, 6, "STATE ") == 0 || Items[Next].second.compare(0, 12, "SQUADHEALTH ") == 0 || Items[Next].second == "CHEATS")
+            PortSaveStateCommand(Engine, Items[Next].second.c_str());
+        else if (Items[Next].second.compare(0, 7, "PLAYER ") == 0 && Engine->Client && Engine->Client->Viewports.Num())
+            Engine->Client->Viewports[0]->Exec(Items[Next].second.c_str() + 7, *GLog);
         else
             Engine->Exec(Items[Next].second.c_str(), *GLog);
         Next++;
@@ -956,55 +961,25 @@ void UPortViewport::Destroy()
     UObject::Destroy();
 }
 
-// as the pc's UWindowsClient (windrv.dll 0x111016a0 to 0x11103100): a save's container is a folder with the save's name
-// in SavePath.
-// port: a name that is not a plain folder name is refused, since the pc leaves that to windows
-static UBOOL IsSaveName(const FString& Name)
-{
-    return Name.Len() && (*Name)[0] != '.' && !strpbrk(*Name, "/\\:*?\"<>|");
-}
-
-static FString SaveHostPath(const FString& Container)
-{
-    return FString(*GSys->SavePath) * *Container;
-}
-
+// the pc's UWindowsClient keeps a save in a folder with the save's name in SavePath: PortSave.cpp
 UBOOL UPortClient::CreateSaveContainer(FString Name, FString& Container)
 {
-    if (!IsSaveName(Name))
-        return 0;
-    Container = Name;
-    return GFileManager->MakeDirectory(*SaveHostPath(Container), 1);
+    return PortCreateSaveContainer(GSys->SavePath, Name, Container);
 }
 
 UBOOL UPortClient::GetSaveContainer(FString Name, FString& Container)
 {
-    if (!IsSaveName(Name) || !GFileManager->FindFiles(*SaveHostPath(Name), 0, 1).Num())
-        return 0;
-    Container = Name;
-    return 1;
+    return PortGetSaveContainer(GSys->SavePath, Name, Container);
 }
 
 UBOOL UPortClient::GetSavesAndContainers(FString Path, TArray<FString>& Saves, TArray<FString>& Containers)
 {
-    TArray<FString> Found = GFileManager->FindFiles(*SaveHostPath(Path + TEXT("*")), 0, 1);
-    for (INT i = 0; i < Found.Num(); i++)
-    {
-        Saves.AddItem(Found[i]);
-        Containers.AddItem(Found[i]);
-    }
-    return 1;
+    return PortGetSavesAndContainers(GSys->SavePath, Path, Saves, Containers);
 }
 
 UBOOL UPortClient::DeleteSaveAndContainer(FString Name)
 {
-    if (!IsSaveName(Name))
-        return 0;
-    const FString Host = SaveHostPath(Name);
-    TArray<FString> Files = GFileManager->FindFiles(*(Host * TEXT("*")), 1, 0);
-    for (INT i = 0; i < Files.Num(); i++)
-        GFileManager->Delete(*(Host * *Files[i]), 0, 1);
-    return GFileManager->DeleteDirectory(*Host);
+    return PortDeleteSaveAndContainer(GSys->SavePath, Name);
 }
 
 void UPortClient::GetPadState(BYTE Pad, TArray<BYTE>& Buttons, FVector& LeftStick, FVector& RightStick)

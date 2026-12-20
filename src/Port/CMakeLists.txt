@@ -5,6 +5,7 @@ add_library(PortDrv STATIC
     Common/UnPortClient.cpp
     Common/PortAutoTest.cpp
     Common/PortAiTrace.cpp
+    Common/PortSave.cpp
     Common/UnPortMovie.cpp
     Common/UnPortRenderDevice.cpp
 )

@@ -2352,7 +2352,7 @@ address,size,status,xbox,how,name
 10140430,129,same,000c3aea,name,virtual ULinkerLoad::DetachLazyLoader(class FLazyLoader *)
 101404b1,20,library,,,Catch@101404b1
 101404c5,29,library,,,Catch@101404c5
-101404f0,607,review,000c3b3a,calls: strings +0 -1; code 0.35,ULinkerSave::ULinkerSave
+101404f0,607,same,000c3b3a,"calls: strings +0 -1; code 0.35; reviewed: checked by hand: ULinkerSave constructor; ArForEdit follows GIsEditor, which is 0 in the game",ULinkerSave::ULinkerSave
 101407e0,33,new,,,FUN_101407e0
 10140810,234,new,,,FUN_10140810
 10140900,62,new,,,FUN_10140900
@@ -2935,7 +2935,7 @@ address,size,status,xbox,how,name
 1015ab43,20,library,,,Catch@1015ab43
 1015ab57,29,library,,,Catch@1015ab57
 1015ab80,295,same,00025690,calls,FArchiveSaveTagExports::FArchiveSaveTagExports
-1015acb0,252,review,00025d65,calls: strings +0 -1,FArchiveSaveTagExports::TagExport
+1015acb0,252,same,00025d65,calls: strings +0 -1; reviewed: checked by hand: FArchiveSaveTagExports::operator<< as the xbox,FArchiveSaveTagExports::TagExport
 1015add0,181,new,,,FUN_1015add0
 1015ae90,260,same,00025798,calls,FArchiveTagUsed::FArchiveTagUsed
 1015afa0,33,new,,,FUN_1015afa0
@@ -2968,7 +2968,7 @@ address,size,status,xbox,how,name
 1015ba10,33,new,,,FUN_1015ba10
 1015ba40,105,review,000253aa,calls: vcalls +0x24,static UObject::CountMem(class FArchiveCountMem &)
 1015bab0,84,same,00025d13,calls,static UObject::ResetObjectHistogram(void)
-1015bb10,467,review,0002648b,calls: strings +1 -0; calls 8/7; vcalls -0x8 -0x4; code 0.51,FArchiveSaveTagExports::Process
+1015bb10,467,same,0002648b,calls: strings +1 -0; calls 8/7; vcalls -0x8 -0x4; code 0.51; reviewed: checked by hand: FArchiveSaveTagExports::ProcessBaseObject as the xbox,FArchiveSaveTagExports::Process
 1015bd30,198,new,,,FUN_1015bd30
 1015be00,33,new,,,FUN_1015be00
 1015be90,120,review,00025f20,name: calls 1/1; vcalls -0x8 -0x4; code 0.10,UObject::AddToRoot(void)
@@ -3151,7 +3151,7 @@ address,size,status,xbox,how,name
 10161a11,53,library,,,Catch@10161a11
 10161a6f,20,library,,,Catch@10161a6f
 10161a83,29,library,,,Catch@10161a83
-10161ab0,2300,review,00029392,name: strings +0 -1; calls 33/29; vcalls -0x20,"static UObject::SavePackage(class UObject *, class UObject *, unsigned long, char const *, class FFeedbackContext *, class ULinkerLoad *, unsigned long, unsigned long)"
+10161ab0,2300,changed,00029392,"name: strings +0 -1; calls 33/29; vcalls -0x20; reviewed: checked by hand: UObject::SavePackage, as the xbox's except that a package saved without conforming gets a new GUID from appCreateGuid (the xbox left it unset); also resets the loaders and saves for edit only in the editor","static UObject::SavePackage(class UObject *, class UObject *, unsigned long, char const *, class FFeedbackContext *, class ULinkerLoad *, unsigned long, unsigned long)"
 10161f8f,20,library,,,Catch@10161f8f
 10161fa3,12,library,,,Catch@10161fa3
 101622f1,20,library,,,Catch@101622f1
@@ -3524,7 +3524,7 @@ address,size,status,xbox,how,name
 1016bfb0,124,new,,,"FFileStream::Read(int, int)"
 1016c030,97,new,,,"FFileStream::Create(int, char const *)"
 1016c0a0,94,new,,,FFileStream::Destroy(int)
-1016c100,71,new,,,appCreateGuid(void)
+1016c100,71,changed,,"reviewed: appCreateGuid, the pc's only (CoCreateGuid); written in Core.cpp from 128 random bits",appCreateGuid(void)
 1016c150,131,review,0003b6a5,calls: strings +0 -1; code 0.00,appBaseDir(void)
 1016c1d3,20,library,,,Catch@1016c1d3
 1016c1e7,28,library,,,Catch@1016c1e7

@@ -1,4 +1,6 @@
-add_executable(coretests CoreTests.cpp)
+# the client's save containers are built in here as well, since the port's driver library needs a window system
+add_executable(coretests CoreTests.cpp ${CMAKE_SOURCE_DIR}/src/Port/Common/PortSave.cpp)
+target_include_directories(coretests PRIVATE ${CMAKE_SOURCE_DIR}/src/Port/Inc)
 # whole archives as the game links them, so the classes the packages bind to are there
 target_link_libraries(coretests PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,Core,Karma,Engine,Gameplay,CTGame,CTMarkers,IpDrv,XGame,XInterface,XInterfaceLive>")
 

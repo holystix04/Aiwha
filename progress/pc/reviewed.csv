@@ -416,3 +416,37 @@ xgame.dll,10708890,same,"checked by hand: IMPLEMENT_CLASS static constructor of 
 xgame.dll,10708930,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
 xgame.dll,107089f0,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
 xgame.dll,10708a90,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+core.dll,10161ab0,changed,"checked by hand: UObject::SavePackage, as the xbox's except that a package saved without conforming gets a new GUID from appCreateGuid (the xbox left it unset); also resets the loaders and saves for edit only in the editor"
+core.dll,1016c100,changed,"appCreateGuid, the pc's only (CoCreateGuid); written in Core.cpp from 128 random bits"
+core.dll,101404f0,same,"checked by hand: ULinkerSave constructor; ArForEdit follows GIsEditor, which is 0 in the game"
+core.dll,1015acb0,same,checked by hand: FArchiveSaveTagExports::operator<< as the xbox
+core.dll,1015bb10,same,checked by hand: FArchiveSaveTagExports::ProcessBaseObject as the xbox
+engine.dll,10417a80,same,"checked by hand: UGameEngine::SaveGame as the xbox; the pad size comes from the client, which is 0 on the pc"
+engine.dll,104ea6c0,same,checked by hand: execDeleteSaveGame as the xbox
+engine.dll,104ea7b0,same,checked by hand: execSaveGameExists as the xbox
+engine.dll,104f9a30,same,"checked by hand: execGetSaveGames as the xbox, with the date as %02i-%02i-%04i %02i:%02i:%02i"
+engine.dll,104ea8d0,same,checked by hand: execCompareSaveGameTimes as the xbox
+engine.dll,104f8d80,same,checked by hand: execGetMostRecentSaveGame as the xbox
+engine.dll,104eabe0,same,checked by hand: execVerifySaveGame as the xbox; the pc's client answers 1
+engine.dll,103561d0,same,"UClient::VerifySave returns 1; windrv.dll keeps it, as UClient.h has it"
+engine.dll,103561e0,same,"UClient::VerifyFile returns 1; windrv.dll keeps it. The port's client had its own, which checked the file, and now keeps this one"
+engine.dll,10356240,same,"UClient::GetSaveGamePadSize returns 0; windrv.dll keeps it, so pc saves are not padded. The port's client had the xbox's 0xeffd8 and now keeps this one"
+engine.dll,10562ab0,same,"checked by hand: UProfileManager::Init, the xbox's FProfileManager::Init: lists the Profile_ containers through the client"
+engine.dll,10563290,same,checked by hand: UProfileManager::LoadProfile does what FProfileManager::Load does
+engine.dll,105631b0,same,checked by hand: UProfileManager::NewProfile does what FProfileManager::Create does
+engine.dll,10563520,same,checked by hand: UProfileManager::AddProfileInfo does what FProfileManager::Add does
+engine.dll,105627f0,same,"checked by hand: UProfileManager::GetProfileDirectory, the save root joined with the container, as FProfileManager::GetSavePath"
+engine.dll,10562650,same,"checked by hand: UProfileManager::GetProfileFilename, <profile folder>\User.ini, as FProfileManager::GetIniName"
+engine.dll,105630c0,same,checked by hand: UProfileManager::FindProfiles does what FProfileManager::Init's listing does
+engine.dll,10562470,same,checked by hand: UProfileManager::UpdateProfile does what FProfileManager::Save does
+engine.dll,10562c40,same,checked by hand: UProfileManager::LoadProfileConfig does what FProfileManager::Apply does
+engine.dll,10563430,same,"checked by hand: UProfileManager::DeleteProfile deletes the profile's container through the client, as FProfileManager::Delete; the menu deletes its saves"
+engine.dll,10562040,same,checked by hand: UProfileManager::VerifyProfile asks the client's VerifyFile about User.ini
+engine.dll,105621d0,same,"checked by hand: UProfileManager::GetSystemDirectory, ..\System\, as FProfileManager::GetSystemPath"
+engine.dll,105622c0,same,"checked by hand: UProfileManager::GetProfilesRoot returns GSavePath, as FProfileManager::GetSaveRoot"
+engine.dll,10562330,same,checked by hand: UProfileManager::ProfileInUse does what FProfileManager::IsInUse does
+engine.dll,10562920,same,"checked by hand: UProfileManager::FormatProfileList joins the names with commas, as FProfileManager::List"
+engine.dll,10562600,same,"checked by hand: UProfileManager::GetCurrentPlayerName, <Default> without a profile"
+engine.dll,10562120,same,checked by hand: UProfileManager::UpdateURL does what FProfileManager::SetPlayerName does
+engine.dll,10563000,same,checked by hand: UProfileManager::Destroy empties the list as FProfileManager::Empty
+engine.dll,10562020,same,checked by hand: UProfileManager::ReloadProfile does what FProfileManager::Reload does

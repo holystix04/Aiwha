@@ -279,6 +279,11 @@ UBOOL UObject::SavePackage(UObject* InOuter, UObject* Base, DWORD TopLevelFlags,
         Guid = Conform->Summary.Guid;
         Generations = Conform->Summary.Generations;
     }
+    else
+    {
+        // the pc's (core.dll 0x10161ab0): a package saved without conforming gets a new identifier
+        Guid = appCreateGuid();
+    }
     if (Error)
         Error->BeginSlowTask(LocalizeProgress(TEXT("Saving"), TEXT("Engine")), 1);
 

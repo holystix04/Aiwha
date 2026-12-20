@@ -2,6 +2,7 @@
 // it runs weapon and squad commands, tours the path network, completes scripted waits and kills enemies.
 #include "EngineClasses.h"
 #include "UnEngineGlobals.h"
+#include "UnProfile.h"
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -1046,6 +1047,72 @@ struct FAutoTest
     }
 };
 
+}
+
+// dev aid for AIWHA_EXEC_SEQ: "STATE <label>" logs what a save or a map change has to keep (the player's place,
+// health, shields and items with their ammunition, and each squad member), "SQUADHEALTH <n>" gives the player
+// n health and the squad members n - 10, n - 20, ... so the values can be told apart afterwards, and "CHEATS" gives
+// the player its cheat commands ("PLAYER Darman" then skips to the next map as the end of a map does).
+void PortSaveStateCommand(UEngine* Engine, const char* Command)
+{
+    UGameEngine* Game = Cast<UGameEngine>(Engine);
+    APlayerController* PC = Engine->Client && Engine->Client->Viewports.Num() ? Engine->Client->Viewports[0]->Actor : nullptr;
+    if (!Game || !Game->GLevel || !PC)
+    {
+        GLog->Logf(TEXT("SaveState: %s: no player"), Command);
+        return;
+    }
+    APawn* Pawn = PC->Pawn;
+    if (!strcmp(Command, "CHEATS"))
+    {
+        PC->ProcessEvent(PC->FindFunctionChecked(FName(TEXT("AddCheats"), FNAME_Intrinsic)), nullptr);
+        return;
+    }
+    if (!strncmp(Command, "SQUADHEALTH ", 12))
+    {
+        FLOAT Health = static_cast<FLOAT>(atof(Command + 12));
+        if (!Pawn)
+            return;
+        Pawn->Health = Health;
+        for (INT i = 0; Pawn->Squad && i < Pawn->Squad->SquadMembers.Num(); i++)
+        {
+            APawn* Member = Pawn->Squad->SquadMembers[i].Pawn;
+            if (Member && Member != Pawn)
+                Member->Health = (Health -= 10.f);
+        }
+        return;
+    }
+    std::string Items;
+    for (AInventory* Item = Pawn ? Pawn->Inventory : nullptr; Item; Item = Item->Inventory)
+    {
+        if (!Items.empty())
+            Items += " ";
+        Items += Item->GetClass()->GetName();
+        AAmmunition** Ammo = IsA(Item, "Weapon") ? FieldPtr<AAmmunition*>(Item, TEXT("AmmoType")) : nullptr;
+        INT* Amount = IsA(Item, "Ammunition") ? FieldPtr<INT>(Item, TEXT("AmmoAmount")) : nullptr;
+        if (Ammo && *Ammo)
+            Amount = FieldPtr<INT>(*Ammo, TEXT("AmmoAmount"));
+        if (Amount)
+            Items += ":" + std::to_string(*Amount);
+    }
+    std::string Squad;
+    for (INT i = 0; Pawn && Pawn->Squad && i < Pawn->Squad->SquadMembers.Num(); i++)
+    {
+        APawn* Member = Pawn->Squad->SquadMembers[i].Pawn;
+        if (!Member || Member == Pawn)
+            continue;
+        char Text[160];
+        snprintf(Text, sizeof(Text), "%s%s:%.0f@%.0f,%.0f,%.0f", Squad.empty() ? "" : " ", Member->GetClass()->GetName(), Member->Health,
+            Member->Location.X, Member->Location.Y, Member->Location.Z);
+        Squad += Text;
+    }
+    INT Actors = 0;
+    for (INT i = 0; i < Game->GLevel->Actors.Num(); i++)
+        Actors += Game->GLevel->Actors[i] && !Game->GLevel->Actors[i]->bDeleteMe;
+    GLog->Logf(TEXT("SaveState: %s profile=%s map=%s pos=%.0f,%.0f,%.0f yaw=%d health=%.0f shields=%.0f progress=%d time=%.1f actors=%d items=[%s] squad=[%s]"),
+        Command + (strncmp(Command, "STATE ", 6) ? 0 : 6), GProfileManager ? *GProfileManager->GetCurrentProfileName() : TEXT(""), Game->GLevel->GetOuter()->GetName(), Pawn ? Pawn->Location.X : 0.f, Pawn ? Pawn->Location.Y : 0.f,
+        Pawn ? Pawn->Location.Z : 0.f, PC->Rotation.Yaw & 0xffff, Pawn ? Pawn->Health : -1.f, Pawn ? Pawn->Shields : -1.f, PC->LevelProgress,
+        PC->Level->TimeSeconds, Actors, Items.c_str(), Squad.c_str());
 }
 
 void RunAutoTest(UEngine* Engine, UViewport* Viewport)
