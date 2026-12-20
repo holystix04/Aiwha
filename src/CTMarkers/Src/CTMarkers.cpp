@@ -109,7 +109,7 @@ void UStateMarkerAttack::SelectWeapon()
 // 0x0022720c
 void UStateMarkerAttack::ChooseEnemy()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     SelectWeapon();
 }
 
@@ -343,7 +343,7 @@ static UBOOL FinishSetupMarker(ACTMarker* Marker)
         return 0;
     if (Member)
     {
-        static_cast<ACTBot*>(Member->Controller)->ResetMovement();
+        static_cast<ACTBot*>(Member->Controller)->DefaultStance();
         PlayMarkerChannel(Member, NAME_None, 0);
     }
     return 1;
@@ -410,7 +410,7 @@ UBOOL AMarkerDisarmTrapNative::IsLastStage()
     case 2:
         bComplete = 1;
         HiddenTag = RemoveEvent;
-        static_cast<ACTBot*>(Member->Controller)->ResetMovement();
+        static_cast<ACTBot*>(Member->Controller)->DefaultStance();
         AddMarkerCue(Member, 0x87, 1.f);
         AddMarkerGoal(Member, 1.f, new(GetOuter()) UGOAL_PlayAnim(MarkerAnims[2], NAME_None, 0, 1e10f, 0, 3));
         return 0;
@@ -535,7 +535,7 @@ UBOOL AMarkerDoorBreachNative::Initiate(APawn* Instigator)
 {
     if (!ACTMarker::Initiate(Instigator))
         return 0;
-    SetParticipantsPriority(0.95f);
+    SetMarkerNoGoalPriority(0.95f);
     HiddenTag = DestroySwitchEvent;
     return 1;
 }
@@ -725,7 +725,7 @@ UBOOL AMarkerTriggerLoop::FinishMarker()
     if (Member)
     {
         ACTBot* Bot = static_cast<ACTBot*>(Member->Controller);
-        Bot->ResetMovement();
+        Bot->DefaultStance();
         Bot->GestureGoals->Clear();
         PlayMarkerChannel(Member, NAME_None, 0);
         if (bWasUnderway && DirectTrigger)

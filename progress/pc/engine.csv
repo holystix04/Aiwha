@@ -385,7 +385,7 @@ address,size,status,xbox,how,name
 10309570,6,review,,"in our source, but no Xbox function matched",static AActor::StaticClass(void)
 10309580,6,new,,,static AActor::StaticPackageName(void)
 10309590,3,new,,,"static AActor::operator new(unsigned int, enum EInternal *)"
-103095a0,6,review,,"in our source, but no Xbox function matched",static AAccessory::StaticClass(void)
+103095a0,6,inline,,inlined into UStateSpiderDroidAttack::OnActivate on the Xbox,static AAccessory::StaticClass(void)
 103095b0,6,new,,,static AAccessory::StaticPackageName(void)
 103095c0,3,new,,,"static AAccessory::operator new(unsigned int, enum EInternal *)"
 103095d0,57,same,0002b9c8,name,"AActivateItem::execDurationMultiplier(struct FFrame &, void *)"
@@ -11021,7 +11021,7 @@ address,size,status,xbox,how,name
 1046f8d0,106,review,000f7754,name: code 0.50,virtual ANavigationPoint::ClearPaths(void)
 1046f93a,20,library,,,Catch@1046f93a
 1046f94e,30,library,,,Catch@1046f94e
-1046f970,256,new,,,"ANavigationPoint::GetRandomNodeWithinDistance(float, float)"
+1046f970,256,inline,,inlined into UStateTurretAttack::UpdateSelf on the Xbox,"ANavigationPoint::GetRandomNodeWithinDistance(float, float)"
 1046fae0,126,same,000f7571,name,ANavigationPoint::CleanUpPruned(void)
 1046fb5e,20,library,,,Catch@1046fb5e
 1046fb72,29,library,,,Catch@1046fb72

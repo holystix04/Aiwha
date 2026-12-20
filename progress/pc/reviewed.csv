@@ -125,7 +125,7 @@ ctmarkers.dll,100019b0,inline,compiler-generated deleting destructor of UGOAL_Ch
 ctmarkers.dll,10001a20,same,checked by hand: the same distance test and goals as our source; the code is only laid out differently
 ctmarkers.dll,10001c00,inline,compiler-generated deleting destructor of UGOAL_Crouch
 ctmarkers.dll,10001c30,inline,compiler-generated deleting destructor of UGOAL_WaitUntilNear
-ctmarkers.dll,10001cf0,same,checked by hand: the same stages as our source; our ResetMovement is the pc's ACTBot::DefaultStance
+ctmarkers.dll,10001cf0,same,"checked by hand: the same stages as our source; it calls ACTBot::DefaultStance, which our source had named ResetMovement"
 ctmarkers.dll,10002160,same,checked by hand: the 0.95 priority is an immediate on the pc and a constant the xbox features read as a string
 ctmarkers.dll,100021a0,same,"checked by hand: both builds use 512, -1 and 1e10 here; the xbox's 2.0 is not in its code"
 ctmarkers.dll,100026c0,inline,compiler-generated deleting destructor of UGOAL_ChangeAimTurn
@@ -218,7 +218,7 @@ ctmarkers.dll,10005ab0,same,checked by hand: the same three goals and forced rel
 ctmarkers.dll,10005c70,inline,compiler-generated deleting destructor of UGOAL_ChangeWeapon
 ctmarkers.dll,10005ca0,same,checked by hand: the same as our source; the pc's extra string is part of an address
 ctmarkers.dll,10005e40,same,checked by hand: the same distances (850 and 1200 units) and 5 second wait as our source
-ctmarkers.dll,100060d0,same,checked by hand: our SelectEnemy is the pc's ACTBot::SetBestEnemy
+ctmarkers.dll,100060d0,same,"checked by hand: it calls ACTBot::SetBestEnemy, which our source had named SelectEnemy"
 ctmarkers.dll,100060f0,same,checked by hand: the pc picks one action where our source builds a mask and tests it in the same order; the xbox's extra strings and 1/32767 come from inlined calls
 ctmarkers.dll,10006800,inline,compiler-generated deleting destructor of UGOAL_MoveAndRotate
 ctmarkers.dll,10006830,inline,compiler-generated deleting destructor of UGOAL_Shoot
@@ -450,3 +450,982 @@ engine.dll,10562600,same,"checked by hand: UProfileManager::GetCurrentPlayerName
 engine.dll,10562120,same,checked by hand: UProfileManager::UpdateURL does what FProfileManager::SetPlayerName does
 engine.dll,10563000,same,checked by hand: UProfileManager::Destroy empties the list as FProfileManager::Empty
 engine.dll,10562020,same,checked by hand: UProfileManager::ReloadProfile does what FProfileManager::Reload does
+ctgame.dll,10001050,same,checked by hand: the xbox inlines PostMarkerCleanup (our RemoveAssignmentsByOwnerAll)
+ctgame.dll,10001180,same,"checked by hand: the pc also calls ASquadMarker::UnderwayCallback, which is empty in both builds"
+ctgame.dll,10001200,same,checked by hand: the xbox inlines PostMarkerCleanup and shares the Enabled name with CancelMarker
+ctgame.dll,10001400,same,"checked by hand: the xbox inlines ASquadMarker::DebugOutputSelf, which the pc calls"
+ctgame.dll,10001460,inline,"operator delete through GMalloc, from our headers"
+ctgame.dll,10001490,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100014a0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100014b0,inline,checked by hand: UStateMarker::StaticClass from DECLARE_CLASS; the xbox inlines it
+ctgame.dll,100014c0,same,checked by hand: the xbox inlines PostMarkerCleanup; the static names are made in a different order
+ctgame.dll,100019e0,inline,"copies array elements, from our headers' templates"
+ctgame.dll,10001a50,same,"checked by hand: the pc ends in a jump to CancelMarker, which the comparison did not count as a virtual call"
+ctgame.dll,10001c80,new,"not needed: exported, but nothing in the pc's files calls it; answers the refusal cue 0x5d"
+ctgame.dll,10001c90,same,checked by hand: the xbox inlines GetRelationTowards
+ctgame.dll,10001ff0,new,"not needed: only GetViableMemberExcluding calls it, and nothing calls that"
+ctgame.dll,10002060,inline,"Cast<ANavigationPoint>, from our headers' templates"
+ctgame.dll,100020a0,inline,"Cast<ASquadMarker>, from our headers' templates"
+ctgame.dll,10002160,inline,"copies array elements, from our headers' templates"
+ctgame.dll,10002180,new,"not needed: exported, but nothing in the pc's files calls it; the bot's current state"
+ctgame.dll,100021d0,same,"checked by hand: our inline OutsidePreventTether(AActor*), the xbox's 002026a7"
+ctgame.dll,100021f0,new,"not needed: exported, but nothing in the pc's files calls it; the bot's reserved node"
+ctgame.dll,10002200,new,"not needed: exported, but nothing in the pc's files calls it; the controller of the squad member at an index"
+ctgame.dll,10002220,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100022a0,new,"not needed: exported, but nothing in the pc's files calls it; the queue's head"
+ctgame.dll,100024f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10002500,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10002620,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10002630,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10002640,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10002650,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10002680,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10002690,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10002740,inline,"Cast<APlayerController>, from our headers' templates"
+ctgame.dll,100029b0,new,"not needed: exported, but nothing in the pc's files calls it; copies each member's HUD icon from its marker or the stance"
+ctgame.dll,10002c80,new,"not needed: exported, but nothing in the pc's files calls it; the first living squad member other than the given pawn"
+ctgame.dll,10002c90,same,checked by hand: the xbox inlines GetClosestSquadMemberTo
+ctgame.dll,100033f0,new,not needed: an overload nothing in the pc release calls or imports; the xbox linker dropped it
+ctgame.dll,10003530,new,not needed: an overload nothing in the pc release calls or imports; the xbox linker dropped it
+ctgame.dll,10003570,same,"checked by hand: both builds call AActor::DebugOutputSelf first, inlined on the xbox (our source called UObject's)"
+ctgame.dll,10003870,new,"editor only: fills the objectives' textures; only PostEditChange calls it, and the port has no editor"
+ctgame.dll,100038e0,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10003b40,same,"checked by hand: TArray<FSquadVoiceLine>::Realloc, the port's TArray"
+ctgame.dll,10004040,same,"checked by hand: a pc override that calls UpdateObjectiveTextures, which does nothing outside the editor, and then AActor::PostEditChange as the xbox does"
+ctgame.dll,100043a0,same,checked by hand: the xbox inlines AssignMemberIcon and the string assignment
+ctgame.dll,100048f0,same,checked by hand: the pc inlines SetPreventTether and ends in a jump to UpdateSquadActionInfo
+ctgame.dll,10004e40,inline,"a TArray's Shrink, from our headers' templates; nothing calls this copy"
+ctgame.dll,10004fa0,same,checked by hand: the real name is PostBeginPlayEx; the pc inlines the array's Empty(10) differently
+ctgame.dll,10005120,same,"checked by hand: the xbox calls FindAssignmentIndexByOwner and RemoveAssignment, which the pc inlines"
+ctgame.dll,100051e0,same,checked by hand: the pc inlines FindAssignmentIndexByMember and RemoveAssignment
+ctgame.dll,10005d00,inline,"TArray::AddItem, from our headers' templates"
+ctgame.dll,10005d60,inline,"TArray::AddItem, from our headers' templates"
+ctgame.dll,10005dc0,inline,"TArray::AddItem, from our headers' templates"
+ctgame.dll,100061c0,same,checked by hand: both builds call TriggerEvent on the squad (our source called it on the player)
+ctgame.dll,10006550,same,checked by hand: the xbox inlines GetRelationTowards and the UGOAL_HealOther constructor
+ctgame.dll,10006ca0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10006cb0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10006ce0,same,checked by hand: compiler-generated destructor; the extra string is the vtable's address
+ctgame.dll,10006d30,same,checked by hand: our inline constructor; the pc inlines UGoalObject's
+ctgame.dll,10006d70,same,checked by hand: compiler-generated deleting destructor
+ctgame.dll,10006de0,same,checked by hand: the xbox inlines the UGOAL_GetBacta constructor; our IsLastStage
+ctgame.dll,10006e80,same,checked by hand: the pc unrolls the loop four times
+ctgame.dll,10007110,inline,"FMoveMode::Begin, the empty default in our header; reached through the move modes' vtables"
+ctgame.dll,10007120,inline,"FMoveMode's empty slot +0x08, the default in our header"
+ctgame.dll,10007130,inline,"FMoveMode::Deactivate, the empty default in our header"
+ctgame.dll,10007150,inline,"FMoveMode::ExcludedModes, the default in our header, which answers 0"
+ctgame.dll,10007160,inline,"FMoveMode::CanShoot, the default in our header, which answers 1"
+ctgame.dll,10007170,inline,"FMoveMode::Activate, the empty default in our header"
+ctgame.dll,100073d0,same,"checked by hand: FMoveModeFollow::IsValid from the vtable, xbox 002257f5 in our source: a follow goal, and the enemy unseen or beyond the ready distance"
+ctgame.dll,10007400,same,"checked by hand: FMoveModeFollow::CanChange from the vtable, xbox 0022581a in our source: no critical goal"
+ctgame.dll,10007430,inline,"FMoveModeAmbush's and its base's empty Activate, the default in our header"
+ctgame.dll,10007440,same,"checked by hand: FMoveModeAmbush::Deactivate from the vtable, xbox 00225840 in our source: the node released, the goals cleared, dodging allowed"
+ctgame.dll,10007470,same,"checked by hand: FMoveModeSnipe::Activate from the vtable, xbox 00225864 in our source: FinishedMovement set"
+ctgame.dll,10007490,same,"checked by hand: FMoveModeSnipe::Deactivate from the vtable, xbox 0022586f in our source: the cover given up"
+ctgame.dll,100074c0,same,"checked by hand: FMoveModeSnipe::Update from the vtable, xbox 00225874 in our source: turning on and Stop"
+ctgame.dll,100076a0,new,"not needed: exported, but nothing in the pc's files calls it; the 6-argument MaintainDistance with a zero vector; our MoveWithinRangeOfPoint is the same and is called where the xbox inlines it"
+ctgame.dll,10007700,inline,checked by hand: ACTPawn::StaticClass from DECLARE_CLASS; the xbox inlines it
+ctgame.dll,10007710,inline,checked by hand: a one-line accessor the xbox inlines; the pairing with DoReload was wrong
+ctgame.dll,10007760,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10007920,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10007930,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10007a60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10007a70,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10007aa0,same,checked by hand: compiler-generated destructor; the extra string is the vtable's address
+ctgame.dll,10007af0,same,checked by hand: our inline constructor; the pc inlines UGoalObject's
+ctgame.dll,10007b30,same,checked by hand: compiler-generated deleting destructor
+ctgame.dll,10007b90,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10007d00,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10007d10,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10007d90,inline,UGOAL_MeleeAttack's constructor in our header (xbox 00218807)
+ctgame.dll,10007e40,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10007e80,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10007ec0,inline,compiler-generated destructor of UGOAL_ThrowGrenade
+ctgame.dll,10007f50,inline,"answers 1, as UGoalObject::IsLatent in our header does; UGOAL_ThrowGrenade does not override it in our source"
+ctgame.dll,10007f60,inline,compiler-generated deleting destructor of UGOAL_ThrowGrenade
+ctgame.dll,10007fc0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10008150,inline,"FMoveModeFollow::GetId in our source, which answers 0x800"
+ctgame.dll,10008190,same,"checked by hand: it is FMoveModeCircleStrafe::Update, the xbox's 00225959, with MoveWithinRangeOfPoint inlined; the similarity pass paired it with KeepDistance's, whose pc function 100073a0 is not in the function list"
+ctgame.dll,10008210,same,checked by hand: FMoveModeDodgeLR::Begin; the xbox inlines the UGOAL_TurnTo constructor
+ctgame.dll,10008700,same,checked by hand: FMoveModeFollow::Activate; the xbox inlines UGoalQueue::Clear
+ctgame.dll,10008790,same,"checked by hand: FMoveModeFollow::Update from the vtable, xbox 002259a3 in our source: the follow goal's Update, which the pc inlines"
+ctgame.dll,10008800,same,checked by hand: FMoveModeMeleeAttack::Activate; the xbox inlines the goal constructors
+ctgame.dll,10008f80,same,checked by hand: FMoveModeAmbush::Begin; both builds return once a defensive bot is sent back to its cover (our source carried on to lean or step)
+ctgame.dll,100094d0,same,checked by hand: FMoveModeCorner::Activate; the xbox inlines the goal constructors
+ctgame.dll,100096e0,same,"checked by hand: FMoveModeCorner::Deactivate from the vtable, xbox 00225af6 in our source: the cover given up, idle 2, turning on"
+ctgame.dll,10009850,inline,appSqrt from Core's headers; nothing calls this copy
+ctgame.dll,100098d0,inline,appSqrt from Core's headers; nothing calls this copy
+ctgame.dll,10009a90,same,checked by hand
+ctgame.dll,10009b60,same,checked by hand: the xbox inlines IsHostile's GetRelationTowards
+ctgame.dll,10009d70,same,"checked by hand: paired with the xbox's MoveWithinRangeOf; it is our MoveWithinRange, the xbox's 00206afe, the same down to the Y difference that is always zero"
+ctgame.dll,10009ef0,same,"checked by hand: our ACTBot::IsSquadInCombat: 1 without a squad, else the squad's ClearanceToFire"
+ctgame.dll,10009f40,same,checked by hand: the pc calls SetFocus where the xbox inlines it
+ctgame.dll,10009fa0,new,"not needed: exported, but nothing in the pc's files calls it; releases the suggested combat position and reserves the new one"
+ctgame.dll,1000a000,same,checked by hand: the pc also calls UseWoundedAnims and drops the result
+ctgame.dll,1000a030,same,checked by hand: the pc's APawn::SetWalking is the xbox's eventSetWalking
+ctgame.dll,1000a470,new,"not needed: exported, but nothing in the pc's files calls it; whether the bot may melee a target"
+ctgame.dll,1000a5f0,same,checked by hand
+ctgame.dll,1000aac0,inline,"checked by hand: a one-line setter of the shot counter that nothing in ctgame.dll calls and the xbox has no copy of; the xbox's 00207cf9, which our source had named SetShotCounter, is StartShooting (1000cb20). both are in our header now"
+ctgame.dll,1000ab10,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000ab20,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000ab50,inline,UGOAL_ChangePhysics's constructor from flags and data in our header (xbox 0020716f)
+ctgame.dll,1000abe0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000abf0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000ac70,inline,UGOAL_Crouch's constructor in our header (xbox 002071ba)
+ctgame.dll,1000ad30,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000ad40,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000adb0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000af20,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000af60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000af70,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000b0d0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000b0e0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000b1a0,same,checked by hand: our inline constructor
+ctgame.dll,1000b240,same,checked by hand: our inline constructor
+ctgame.dll,1000b280,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000b290,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000b3b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000b3c0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000b4d0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000b500,new,"not needed: exported, but nothing in the pc's files calls it; calls the state's OnActivate"
+ctgame.dll,1000b510,new,"not needed: exported, but nothing in the pc's files calls it; calls the state's OnShutdown"
+ctgame.dll,1000b520,new,"not needed: exported, but nothing in the pc's files calls it; calls the state's OnResume"
+ctgame.dll,1000b530,new,"not needed: exported, but nothing in the pc's files calls it; -1 for a disabled state, else its EstimateUtility"
+ctgame.dll,1000b550,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1000b660,inline,"copies array elements, from our headers' templates"
+ctgame.dll,1000b680,inline,"copies array elements, from our headers' templates"
+ctgame.dll,1000b6a0,inline,"copies array elements, from our headers' templates"
+ctgame.dll,1000bb20,same,checked by hand: the pc inlines ResetTether; our SetTetherTarget
+ctgame.dll,1000c160,same,checked by hand: the pc unrolls the first loop; the xbox inlines the UGOAL_FollowLink constructor
+ctgame.dll,1000c2f0,new,"not needed: exported, but nothing in the pc's files calls it; the direction to the next objective in the pawn's frame"
+ctgame.dll,1000c590,same,"checked by hand: the xbox's 0020a624, which our source had named ResetMovement and now calls DefaultStance; the pc inlines Crouch and Run"
+ctgame.dll,1000c630,same,"checked by hand: our MoveWithinRangeOf: Stop without a target, else the 6-argument MaintainDistance with the target's radius added to both distances"
+ctgame.dll,1000cb20,same,"checked by hand: this is xbox 00207cf9 (wants to fire, gun safety check at once, shot counter when there is a weapon), which our source had named SetShotCounter; renamed StartShooting"
+ctgame.dll,1000d150,new,"not needed: exported, but nothing in the pc's files calls it; a line check between two points"
+ctgame.dll,1000d300,same,checked by hand: our DoDodge; the xbox inlines the goal constructors
+ctgame.dll,1000d530,changed,takes a null queue as the state's goals; the xbox's (our DoCornerStep) does not check
+ctgame.dll,1000d780,same,checked by hand: the xbox inlines the goal constructors
+ctgame.dll,1000d940,same,"checked by hand: our DoStep, the xbox's 0020bcbd, which the name pass gave to the pc's unused DoStep(EDirection, UGoalQueue*)"
+ctgame.dll,1000dc00,new,"not needed: a step without the shot that nothing in the pc release calls or imports; the name pass paired it with the xbox's 0020bcbd, which is the pc's DoStepAndShoot"
+ctgame.dll,1000ddc0,inline,FDist from Core's headers; nothing calls this copy
+ctgame.dll,1000df10,same,checked by hand: our DoLean; the xbox inlines the goal constructors
+ctgame.dll,1000e1b0,same,checked by hand: the xbox inlines the goal constructors
+ctgame.dll,1000e310,same,checked by hand: the xbox inlines the goal constructors
+ctgame.dll,1000e4d0,same,checked by hand: the xbox inlines the UGOAL_GotoPointBlind constructor
+ctgame.dll,1000e9a0,same,"checked by hand: the xbox inlines StopShooting and the goal constructors, and Clear as PopFront calls"
+ctgame.dll,1000f010,same,checked by hand: the pc inlines IsClearTo's two line checks; the xbox inlines Clear and the goal constructors
+ctgame.dll,1000f5c0,same,"checked by hand: same parameters, goals and order; the xbox inlines the goal constructors"
+ctgame.dll,1000f7c0,same,checked by hand: same seven goals in the same order with the same names; the xbox inlines the goal constructors
+ctgame.dll,1000faa0,same,checked by hand: same two goals on the reflex queue; the xbox inlines the goal constructors
+ctgame.dll,1000fb70,same,checked by hand: the xbox inlines the UGOAL_Sleep constructor
+ctgame.dll,1000fbe0,same,"checked by hand: same lines in the same order; the xbox formats the focus and move target names in place. both call AActor::DebugOutputSelf, our source called UObject's and now calls AActor's"
+ctgame.dll,1000fec0,new,not needed: nothing references it; fills a small defaulted struct
+ctgame.dll,1000ffe0,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,100113c0,same,"checked by hand: same test for a grenade to throw back (-1.2 and -0.5 of the height, 3 radii, 0.75 facing), same dive goals; the xbox inlines SetPawnIdle, StopShooting and the goal constructors"
+ctgame.dll,10011900,same,"checked by hand: the pc's CanSeeOrHear is our CanPerceive; same blind-enemies, visibility, 0.1 s last-hit and auto-detect radius tests; the pc inlines IsClearTo's line check, and its CanSeeEnemy is our CanSeeOrRemember"
+ctgame.dll,10011de0,same,"checked by hand: -1 when not reachable, else FindPath and GenerateGoalsFromPath with 1e20; the float differs only in how it is loaded"
+ctgame.dll,10011ee0,same,"checked by hand: same filters and score (cover fit, radius, far side over 200 units scored 4 times, prevent tether one way); the pc calls GetAnchor through the vtable where the xbox inlines it"
+ctgame.dll,10012310,same,"checked by hand: same filters and score (combat node 4 times or 0.9 for a teammate's, plus 360000, 4 times with a stacker); the pc calls GetAnchor through the vtable. both start the best score at 1e20, our source had 1e10 and now has 1e20"
+ctgame.dll,10012b00,new,"not needed: only the helper of FindSquadCombatPoint calls it, and nothing calls that"
+ctgame.dll,10012fd0,new,"not needed: exported, but nothing in the pc's files calls it; picks the best weapon for the enemy"
+ctgame.dll,10013160,same,"checked by hand: the xbox's 0020a6f8, which our source had named PickEnemy; renamed GetBestEnemy, and the ledger no longer pairs it with the wrapper 0020d6f3"
+ctgame.dll,10013310,same,"checked by hand: same ally cylinder test (1.25 radius), lead by projectile speed, pitch and angle tests against the aim error; the pc inlines MaxAimError and Size"
+ctgame.dll,10013b50,same,"checked by hand: same step destination from the step animation's root translation, same strafe distance test and line check from the enemy with 0x286"
+ctgame.dll,100141d0,new,"not needed: only FindSquadCombatPoint calls it, and nothing calls that"
+ctgame.dll,10014550,new,not needed: nothing references it; fills a small defaulted struct
+ctgame.dll,100146a0,same,"checked by hand: SetEnemy(GetBestEnemy()), the xbox's 0020d6f3, which our source had named SelectEnemy; renamed SetBestEnemy. ctmarkers.dll imports it"
+ctgame.dll,100146c0,same,"checked by hand: the pc calls TArray::Remove and UStimulus::Unref, inlined on the xbox"
+ctgame.dll,100147c0,same,"checked by hand: the pc's MakeDecision is our DecideNextState; the pc calls EstimateUtility through the vtable where the xbox calls a small wrapper (0020751c), a disabled state scores -1 in both"
+ctgame.dll,10014900,same,"checked by hand: same idle states 1, 2 and 9 with the same times, thresholds (0.05 to 0.9) and sequences; the xbox inlines the goal constructors and UseWoundedAnims"
+ctgame.dll,10015050,same,"checked by hand: same gesture suites 1 to 3, same sound, animation and 4 to 8 s wait; the xbox inlines the goal constructors"
+ctgame.dll,100154e0,new,"not needed: exported, but nothing in the pc's files calls it; a combat point near a place within the squad's range"
+ctgame.dll,10015560,same,"checked by hand: same enemy choice, 0.4 facing test, melee inside 150 units and finishing move for a CTPawn; the pc's ClearanceToFire is our IsBattleRestricted (xbox 00202e91, the ledger pairs it with the wrapper 00206c35) and the pc inlines the wrapper"
+ctgame.dll,100158d0,same,"checked by hand: same three reload animations (wall stand, standing, spine1 while moving or crouched), voice line 0x1b and ForceReload; the xbox inlines StopShooting, the goal constructors and the ForceReload event"
+ctgame.dll,10015c40,same,"checked by hand: same cleanup in the same order; the pc inlines ReserveNode(null) and SetGestureSuite(0), the xbox inlines StopShooting and Clear"
+ctgame.dll,10015fc0,same,"checked by hand: same responses 5, 8, 9, 11, 12, 14 and 16 with the same thresholds (256 units a second, 512 and 640 range, 3 s and 0.5 s bump times) and the same unset side vector in the dodge; the xbox inlines StopShooting and Clear"
+ctgame.dll,10016740,same,"checked by hand: same reflex, decision (0.8 to 1.2 of the interval), phase 1 to 3 and combat, firing and gesture steps; the pc's UpdateFiring is our UpdateGunSafety"
+ctgame.dll,10016a00,inline,"TArray::AddItem, from our headers' templates"
+ctgame.dll,10016a40,inline,"TArray::AddItem, from our headers' templates"
+ctgame.dll,10016a80,inline,"TArray::AddItem, from our headers' templates"
+ctgame.dll,10016ac0,same,"checked by hand: constructs the state, adds it and calls its two setup virtuals; the pc inlines UStateObject::Setup (xbox 002074fc)"
+ctgame.dll,10016c10,new,"not needed: exported, but nothing in the pc's files calls it; sets the priority of the bot's squad state"
+ctgame.dll,10017130,same,"checked by hand: same node filters, reachability and line check, random pick among the candidates; the pc calls GetAnchor through the vtable and inlines IsClearTo"
+ctgame.dll,100173f0,same,"checked by hand: situation, four goal queues and the eight required states; the pc calls the empty AActor::Spawned first, the xbox inlines the constructors"
+ctgame.dll,10017560,inline,"Cast<ACoverPoint>, from our headers' templates"
+ctgame.dll,100175a0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100175b0,same,"checked by hand: editor drawing of the lines between a factory and its spawn points, same three cases and colour as the xbox's; our source does not have it and the game does not draw selections"
+ctgame.dll,100177d0,same,"checked by hand: editor drawing of a pawn factory's patrol route and its scripted sequences, same cases and colours as the xbox's; our source does not have it and the game does not draw selections"
+ctgame.dll,10017ad0,same,"checked by hand: editor drawing of a spawn point's patrol route and its scripted sequences, same cases and colours as the xbox's; our source does not have it and the game does not draw selections"
+ctgame.dll,100180c0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100180d0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100180e0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018110,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100182e0,inline,compiler-generated deleting destructor of AActivateDoor
+ctgame.dll,100183f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018400,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018410,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018440,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018720,inline,compiler-generated deleting destructor of AActivateTrap
+ctgame.dll,100187b0,new,"not needed: exported, but nothing in the pc's files calls it; calls the script event DepleteBacta"
+ctgame.dll,10018830,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018840,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018850,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018880,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018ad0,inline,compiler-generated deleting destructor of ABactaDispenser
+ctgame.dll,10018b60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018b70,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018b80,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018bb0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018da0,inline,compiler-generated deleting destructor of AHackTerminal
+ctgame.dll,10018fe0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10018ff0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019020,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019060,new,"not needed: exported, but nothing in the pc's files calls it; whether the pawn was attacked in the last 5 s"
+ctgame.dll,10019080,new,"not needed: exported, but nothing in the pc's files calls it; whether the bot has a reserved node"
+ctgame.dll,10019090,new,not needed: nothing in the pc's files calls it; ReserveNode under another name
+ctgame.dll,100190a0,new,not needed: nothing in the pc's files calls it; ReserveNode under another name
+ctgame.dll,100190b0,new,"not needed: exported, but nothing in the pc's files calls it; whether shots are left in the burst"
+ctgame.dll,10019100,new,"not needed: exported, but nothing in the pc's files calls it; calls the script event ServerRevive"
+ctgame.dll,10019180,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019190,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100191a0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100191d0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100193e0,inline,compiler-generated deleting destructor of ACTPlayer
+ctgame.dll,10019470,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019480,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019490,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100194c0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100194d0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100194e0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100194f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019520,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019530,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019540,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019550,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019580,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019650,inline,compiler-generated deleting destructor of ACTGameInfo
+ctgame.dll,10019a60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019a70,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019aa0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019ab0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019ac0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019ad0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019b00,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019d20,inline,compiler-generated deleting destructor of ACTTeamInfo
+ctgame.dll,10019db0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019dc0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019df0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019e40,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019e50,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019e60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019e90,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10019f10,new,"not needed: exported, but nothing in the pc's files calls it; adds a marker goal for a pawn through the squad"
+ctgame.dll,10019fd0,inline,compiler-generated deleting destructor of ACTMarker
+ctgame.dll,1001a060,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a070,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a080,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a0b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a190,inline,compiler-generated deleting destructor of AMarkerGetBactaNative
+ctgame.dll,1001a220,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a230,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a260,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a340,inline,compiler-generated deleting destructor of AMarkerReviveOther
+ctgame.dll,1001a3d0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a3e0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a410,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a5b0,inline,compiler-generated deleting destructor of ACTPawn
+ctgame.dll,1001a650,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a660,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a690,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a7b0,inline,compiler-generated deleting destructor of AKnockoverProp
+ctgame.dll,1001a840,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a850,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a860,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a890,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001a960,inline,compiler-generated deleting destructor of UCTDamageType
+ctgame.dll,1001a9f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001aa00,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001aa10,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001aa40,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ab00,inline,compiler-generated deleting destructor of UCTDamageMelee
+ctgame.dll,1001abb0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001abc0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001abd0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ac00,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ac10,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ac20,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001aca0,inline,compiler-generated deleting destructor of UGoalQueue
+ctgame.dll,1001acd0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ace0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001acf0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ad20,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ad30,new,"not needed: exported, but nothing in the pc's files calls it; sets the goal in progress and calls OnActivate"
+ctgame.dll,1001ae10,inline,compiler-generated deleting destructor of UGoalObject
+ctgame.dll,1001ae40,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ae50,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ae60,new,"not needed: exported, but nothing in the pc's files calls it; a ChangeAimTurn goal at a point; our header has the actor one, which is the one used"
+ctgame.dll,1001b130,inline,compiler-generated deleting destructor of UGOAL_ChangeAimTurn
+ctgame.dll,1001b180,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b190,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b220,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001b290,inline,compiler-generated deleting destructor of UGOAL_ChangePhysics
+ctgame.dll,1001b2c0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b2d0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b2e0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b310,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b370,inline,UGOAL_ChangeWeapon's constructor from a slot in our header (xbox 00226dcc)
+ctgame.dll,1001b430,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001b490,inline,compiler-generated deleting destructor of UGOAL_ChangeWeapon
+ctgame.dll,1001b520,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b530,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b540,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b570,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b6c0,inline,compiler-generated deleting destructor of UGOAL_CheckCorpse
+ctgame.dll,1001b750,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b760,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b7a0,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001b800,inline,compiler-generated deleting destructor of UGOAL_Crouch
+ctgame.dll,1001b830,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b840,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b850,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b880,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001b8f0,new,"not needed: exported, but nothing in the pc's files calls it; an ExecuteMarker goal with a time"
+ctgame.dll,1001b9f0,inline,compiler-generated deleting destructor of UGOAL_ExecuteMarker
+ctgame.dll,1001ba80,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ba90,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001bbc0,inline,compiler-generated deleting destructor of UGOAL_FinishingMove
+ctgame.dll,1001bbf0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001bc00,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001be60,inline,compiler-generated deleting destructor of UGOAL_Follow
+ctgame.dll,1001be90,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001bea0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001beb0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001bee0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001bf40,inline,UGOAL_SquadFollow's constructor in our header (xbox 002232e1)
+ctgame.dll,1001bfd0,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001c010,inline,compiler-generated deleting destructor of UGOAL_SquadFollow
+ctgame.dll,1001c0a0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c0b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c280,inline,compiler-generated deleting destructor of UGOAL_FollowLink
+ctgame.dll,1001c310,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c320,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c3c0,inline,compiler-generated deleting destructor of UGOAL_GetBacta
+ctgame.dll,1001c3f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c400,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c410,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c440,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c4b0,new,"not needed: exported, but nothing in the pc's files calls it; a GoThroughDoor goal from a reach spec"
+ctgame.dll,1001c590,inline,compiler-generated deleting destructor of UGOAL_GoThroughDoor
+ctgame.dll,1001c620,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c630,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c7e0,inline,compiler-generated deleting destructor of UGOAL_Goto
+ctgame.dll,1001c870,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c880,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c890,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c8c0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c8f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c900,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001c940,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001c9e0,inline,compiler-generated deleting destructor of UGOAL_GotoPointBlind
+ctgame.dll,1001ca10,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ca20,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ca60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001cbf0,inline,compiler-generated deleting destructor of UGOAL_GotoSpecial
+ctgame.dll,1001cc80,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001cc90,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001cd50,inline,compiler-generated deleting destructor of UGOAL_HealOther
+ctgame.dll,1001cd80,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001cd90,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001cda0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001cdd0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ce80,new,"not needed: exported, but nothing in the pc's files calls it; a JumpTo goal to a point; our header has the actor one, which is the one used"
+ctgame.dll,1001cfd0,inline,compiler-generated deleting destructor of UGOAL_JumpTo
+ctgame.dll,1001d060,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d070,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d080,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d0b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d190,inline,compiler-generated deleting destructor of UGOAL_LaunchMissiles
+ctgame.dll,1001d220,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d230,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d240,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d270,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d3f0,inline,compiler-generated deleting destructor of UGOAL_ManTurret
+ctgame.dll,1001d480,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d490,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d4d0,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001d550,inline,compiler-generated deleting destructor of UGOAL_MeleeAttack
+ctgame.dll,1001d580,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d590,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d5a0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d5d0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d6b0,inline,UGOAL_MoveAndRotate's constructor with a look-at point in our header (xbox 00213dd5)
+ctgame.dll,1001d7d0,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001d8d0,inline,compiler-generated deleting destructor of UGOAL_MoveAndRotate
+ctgame.dll,1001d960,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001d970,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001dac0,inline,compiler-generated deleting destructor of UGOAL_PlayAnim
+ctgame.dll,1001db50,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001db60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001db70,new,"not needed: exported, but nothing in the pc's files calls it; a PlaySound goal from a sound; our header has the cue ones, which are the ones used"
+ctgame.dll,1001dd20,inline,compiler-generated deleting destructor of UGOAL_PlaySound
+ctgame.dll,1001dd50,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001dd60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001dd70,inline,UGOAL_Shoot's constructor from a time in our header (xbox 00226e2d)
+ctgame.dll,1001ddf0,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001de50,inline,compiler-generated deleting destructor of UGOAL_Shoot
+ctgame.dll,1001de80,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001de90,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001df30,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001df80,inline,compiler-generated deleting destructor of UGOAL_Sleep
+ctgame.dll,1001e010,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e020,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e030,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001e090,new,"not needed: exported, but nothing in the pc's files calls it; the compiler's wrapper that constructs a ThrowGrenade goal with its default animation"
+ctgame.dll,1001e0b0,inline,compiler-generated deleting destructor of UGOAL_ThrowGrenade
+ctgame.dll,1001e0e0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e0f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e100,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e130,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e190,inline,UGOAL_Trigger's constructor in our header (xbox 00213e37)
+ctgame.dll,1001e210,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001e260,inline,compiler-generated deleting destructor of UGOAL_Trigger
+ctgame.dll,1001e2f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e300,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e310,inline,UGOAL_TurnTo's constructor from a point in our header
+ctgame.dll,1001e470,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001e560,inline,compiler-generated deleting destructor of UGOAL_TurnTo
+ctgame.dll,1001e590,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e5a0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e5b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e5e0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e640,new,"not needed: exported, but nothing in the pc's files calls it; a UseActor goal"
+ctgame.dll,1001e710,inline,compiler-generated deleting destructor of UGOAL_UseActor
+ctgame.dll,1001e7a0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e7b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e7c0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e7f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e900,inline,compiler-generated deleting destructor of UGOAL_WaitForEvent
+ctgame.dll,1001e990,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e9a0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001e9f0,inline,compiler-generated deleting destructor of UGOAL_WaitForLanding
+ctgame.dll,1001ea20,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ea30,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ea40,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ea70,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001eb20,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001eb80,inline,compiler-generated deleting destructor of UGOAL_WaitForScriptState
+ctgame.dll,1001ec10,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ec20,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ec30,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ec60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ed00,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
+ctgame.dll,1001ed60,inline,compiler-generated deleting destructor of UGOAL_WaitUntilNear
+ctgame.dll,1001ee20,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ee30,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ee40,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ee70,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ee80,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ee90,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ef30,inline,compiler-generated deleting destructor of ULocalSituation
+ctgame.dll,1001ef60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ef70,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ef80,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001efb0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f0d0,inline,compiler-generated deleting destructor of UACTION_MoveToPoint
+ctgame.dll,1001f160,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f170,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f180,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f1b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f280,inline,compiler-generated deleting destructor of UStanceDefault
+ctgame.dll,1001f310,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f320,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f350,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f420,inline,compiler-generated deleting destructor of UStanceEngageTarget
+ctgame.dll,1001f4b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f4c0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f4f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f5c0,inline,compiler-generated deleting destructor of UStanceFormUp
+ctgame.dll,1001f650,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f660,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f670,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f6a0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f760,inline,compiler-generated deleting destructor of UStanceFormUpTight
+ctgame.dll,1001f7f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f800,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f810,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f840,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f910,inline,compiler-generated deleting destructor of UStanceHold
+ctgame.dll,1001f9a0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f9b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f9c0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001f9f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001fab0,inline,compiler-generated deleting destructor of UStanceHoldLoose
+ctgame.dll,1001fb40,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001fb50,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001fb80,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001fc50,inline,compiler-generated deleting destructor of UStancePreviousOrder
+ctgame.dll,1001fce0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001fcf0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001fd20,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001fdf0,inline,compiler-generated deleting destructor of UStanceSearchAndDestroy
+ctgame.dll,1001fe80,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001fe90,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001fec0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,1001ff90,inline,compiler-generated deleting destructor of UStanceSecurePosition
+ctgame.dll,10020020,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020030,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020060,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100200f0,new,"not needed: exported, but nothing in the pc's files calls it; enables or disables the state"
+ctgame.dll,10020110,new,"not needed: exported, but nothing in the pc's files calls it; whether the state is enabled"
+ctgame.dll,100201f0,same,"checked by hand: paired by the xbox's guessed name with 002175fc, which is the pc's SetupGoals; the pc's OnSetup is an empty virtual in every state class"
+ctgame.dll,100202d0,inline,compiler-generated deleting destructor of UStateObject
+ctgame.dll,10020360,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020370,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020380,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100203b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020690,inline,compiler-generated deleting destructor of UStateAbstractAttack
+ctgame.dll,10020720,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020730,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020740,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020770,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020860,inline,compiler-generated deleting destructor of UStateAttack
+ctgame.dll,100208f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020900,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020910,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020940,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020a40,inline,compiler-generated deleting destructor of UStateBattleDroidAttack
+ctgame.dll,10020ad0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020ae0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020af0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020b20,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020c20,inline,compiler-generated deleting destructor of UStateBerserk
+ctgame.dll,10020cb0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020cc0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020cd0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020d00,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020dc0,inline,compiler-generated deleting destructor of UStateDroidekaAttack
+ctgame.dll,10020e50,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020e60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020e70,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020ea0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10020fa0,inline,compiler-generated deleting destructor of UStateDroneAttack
+ctgame.dll,10021030,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021040,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021050,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021080,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021240,inline,compiler-generated deleting destructor of UStateFlyingAttack
+ctgame.dll,100212d0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100212e0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100212f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021320,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100214b0,inline,compiler-generated deleting destructor of UStateGeonosianWarriorAttack
+ctgame.dll,10021540,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021550,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021560,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021590,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021710,inline,compiler-generated deleting destructor of UStateHeavyAttack
+ctgame.dll,100217a0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100217b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100217c0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100217f0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100218b0,inline,compiler-generated deleting destructor of UStateSimpleAttack
+ctgame.dll,10021940,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021950,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021960,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021990,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021bc0,inline,compiler-generated deleting destructor of UStateSpiderDroidAttack
+ctgame.dll,10021c50,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021c60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021c70,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021ca0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021ce0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021cf0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021d00,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021d30,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021e20,inline,compiler-generated deleting destructor of UStateStationaryAttack
+ctgame.dll,10021eb0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021ec0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021ed0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10021f00,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100220d0,inline,compiler-generated deleting destructor of UStateTrandoshanAttack
+ctgame.dll,10022170,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022180,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100221b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100222e0,inline,compiler-generated deleting destructor of UStateTurretAttack
+ctgame.dll,10022370,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022380,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022390,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100223c0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022480,inline,compiler-generated deleting destructor of UStateWookieeAttack
+ctgame.dll,10022510,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022520,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022530,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022560,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022690,inline,compiler-generated deleting destructor of UStateDispensing
+ctgame.dll,10022720,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022730,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022740,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022770,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100228a0,inline,compiler-generated deleting destructor of UStateFreakOut
+ctgame.dll,10022930,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022940,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022950,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022980,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022a80,inline,compiler-generated deleting destructor of UStateIdle
+ctgame.dll,10022b10,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022b20,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022b30,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022b60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022cb0,inline,compiler-generated deleting destructor of UStateIdleSquad
+ctgame.dll,10022d40,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022d50,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022d60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022d90,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022ec0,inline,compiler-generated deleting destructor of UStateInvestigate
+ctgame.dll,10022f50,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022f60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10022f90,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100230a0,inline,compiler-generated deleting destructor of UStateMarker
+ctgame.dll,10023130,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023140,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023150,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023180,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100232d0,inline,compiler-generated deleting destructor of UStatePatrol
+ctgame.dll,10023360,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023370,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023380,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100233b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023510,inline,compiler-generated deleting destructor of UStateRetreat
+ctgame.dll,100235a0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100235b0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100235e0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100236f0,inline,compiler-generated deleting destructor of UStateScriptWrapper
+ctgame.dll,10023780,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023790,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100237a0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100237d0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023930,inline,compiler-generated deleting destructor of UStateShutdown
+ctgame.dll,100239c0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100239d0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,100239e0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023a10,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023ad0,inline,compiler-generated deleting destructor of UStateAsleep
+ctgame.dll,10023b60,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023b70,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023b80,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023bb0,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023ca0,inline,compiler-generated deleting destructor of UStatePerched
+ctgame.dll,10023d30,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023d40,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023d70,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023e80,inline,compiler-generated deleting destructor of UStateSquad
+ctgame.dll,10023f10,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023f20,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10023f50,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10024090,inline,compiler-generated deleting destructor of UStateTether
+ctgame.dll,10024120,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10024130,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10024140,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10024170,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10024270,inline,compiler-generated deleting destructor of UStateWander
+ctgame.dll,10024620,inline,"copies array elements, from our headers' templates"
+ctgame.dll,10024640,inline,"copies array elements, from our headers' templates"
+ctgame.dll,10024660,inline,"copies array elements, from our headers' templates"
+ctgame.dll,10024680,inline,"copies array elements, from our headers' templates"
+ctgame.dll,100246d0,inline,"copies array elements, from our headers' templates"
+ctgame.dll,100249e0,same,checked by hand: compiler-generated; the extra string is the vtable's address
+ctgame.dll,10024a20,same,checked by hand: compiler-generated; the extra string is the vtable's address
+ctgame.dll,10024e30,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10024e70,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10024eb0,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10024ef0,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10024f30,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10024f70,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10024fb0,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10024ff0,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10025030,inline,"TArray::Realloc, from our headers' templates"
+ctgame.dll,10025190,inline,"TArray::Realloc, from our headers' templates"
+ctgame.dll,10025300,inline,"TArray::Realloc, from our headers' templates"
+ctgame.dll,10025460,inline,"TArray::Realloc, from our headers' templates"
+ctgame.dll,100255c0,inline,"TArray::Realloc, from our headers' templates"
+ctgame.dll,10025740,inline,"TArray::Realloc, from our headers' templates"
+ctgame.dll,10025f40,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10025f80,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10025fc0,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10026000,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10026040,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10026080,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,100260c0,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,100261a0,inline,compiler-generated deleting destructor of ASpawnPoint
+ctgame.dll,10026230,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10026300,inline,compiler-generated deleting destructor of UGOAL_GotoCautious
+ctgame.dll,10026390,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,10026460,inline,compiler-generated deleting destructor of UStateSquadAttack
+ctgame.dll,10026580,inline,"a TArray taking over another's memory, from our headers' templates"
+ctgame.dll,100265d0,inline,"a TArray taking over another's memory, from our headers' templates"
+ctgame.dll,10026620,inline,"a TArray taking over another's memory, from our headers' templates"
+ctgame.dll,10026670,inline,"a TArray taking over another's memory, from our headers' templates"
+ctgame.dll,100266c0,inline,"a TArray taking over another's memory, from our headers' templates"
+ctgame.dll,10026710,inline,"a TArray taking over another's memory, from our headers' templates"
+ctgame.dll,10026760,inline,"a TArray taking over another's memory, from our headers' templates"
+ctgame.dll,100267b0,inline,"a TArray taking over another's memory, from our headers' templates"
+ctgame.dll,10026800,inline,"a TArray taking over another's memory, from our headers' templates"
+ctgame.dll,10026850,inline,"TArray::SetSize, from our headers' templates"
+ctgame.dll,100268c0,inline,"TArray::SetSize, from our headers' templates"
+ctgame.dll,10026930,inline,"TArray::SetSize, from our headers' templates"
+ctgame.dll,100269a0,inline,"TArray::SetSize, from our headers' templates"
+ctgame.dll,10026a10,inline,"TArray::SetSize, from our headers' templates"
+ctgame.dll,10026a80,inline,"TArray::SetSize, from our headers' templates"
+ctgame.dll,10026af0,inline,"TArray::SetSize, from our headers' templates"
+ctgame.dll,10026b60,inline,"TArray::SetSize, from our headers' templates"
+ctgame.dll,10026bd0,inline,"TArray::SetSize, from our headers' templates"
+ctgame.dll,10026d80,inline,compiler-generated deleting destructor of ACTBot
+ctgame.dll,10026f10,inline,compiler-generated deleting destructor of AFactory
+ctgame.dll,10027060,inline,compiler-generated deleting destructor of APawnFactory
+ctgame.dll,100271b0,inline,compiler-generated deleting destructor of ACTSquadNative
+ctgame.dll,10027270,inline,"compiler-generated destructor of FFootstepSoundMap, which frees its array"
+ctgame.dll,10027390,inline,compiler-generated deleting destructor of UIdleInfo
+ctgame.dll,10027440,inline,compiler-generated deleting destructor of FFootstepSoundMap
+ctgame.dll,10027580,inline,"TArray::operator=, from our headers' templates"
+ctgame.dll,100275e0,inline,"TArray::operator=, from our headers' templates"
+ctgame.dll,10027640,inline,"TArray::operator=, from our headers' templates"
+ctgame.dll,100276b0,inline,"TArray::operator=, from our headers' templates"
+ctgame.dll,10027710,inline,"TArray::operator=, from our headers' templates"
+ctgame.dll,10027770,inline,"TArray::operator=, from our headers' templates"
+ctgame.dll,100277d0,inline,"TArray::operator=, from our headers' templates"
+ctgame.dll,10027860,inline,"TArray::operator=, from our headers' templates"
+ctgame.dll,10027900,inline,"TArray::operator=, from our headers' templates"
+ctgame.dll,10027d50,inline,"TArray<FFootstepSoundMap>'s destructor, from our headers' templates"
+ctgame.dll,10027e00,inline,"a TArray taking over another's memory, from our headers' templates"
+ctgame.dll,10027e80,inline,"TArray::SetSize, from our headers' templates"
+ctgame.dll,10028ca0,inline,"a jump to TArray<FFootstepSoundMap>'s destructor, from our headers' templates"
+ctgame.dll,10029a70,inline,compiler-generated deleting destructor of UFootstepInfo
+ctgame.dll,10029b70,inline,"TArray::operator=, from our headers' templates"
+ctgame.dll,10029d70,inline,"Cast<APawn>, from our headers' templates"
+ctgame.dll,10029db0,inline,"Cast<AActivateItem>, from our headers' templates"
+ctgame.dll,10029df0,inline,"Cast<ATurret>, from our headers' templates"
+ctgame.dll,10029e30,inline,"Cast<ASquad>, from our headers' templates"
+ctgame.dll,10029ea0,inline,"Cast<UClass>, from our headers' templates"
+ctgame.dll,10029f10,same,"checked by hand: same trace (10000 units, 0xbf) and the same order of target kinds with the same ranges (160, -0.1, 128 units to the turret's node, 192); the pc calls SpawnActor through the level's vtable"
+ctgame.dll,1002a970,same,"checked by hand: same search for the level's player squad, CTGame.CTSquad spawned otherwise, leader set, bPlayerDeath and every squad-member pawn assigned; the xbox's 1e20 belongs to a spawn helper it calls with defaults"
+ctgame.dll,1002ad30,same,checked by hand: the pc's CrossesMyFire is our CrossesLineOfFire; same tests and the same 0.965 (read as a string by the ledger because it sits before the text Holster)
+ctgame.dll,1002b0c0,same,checked by hand: the pc's SetFocus overloads are the xbox's SetFocalPoint and SetFocalRotation
+ctgame.dll,1002b430,same,"checked by hand: same follow to 60 units, kick or shoot animation, sound 0x39 or 0x3a and 2 s sleep; the xbox inlines the goal constructors"
+ctgame.dll,1002b6c0,same,"checked by hand: the pc has the ExecuteMarker call twice, one for each branch"
+ctgame.dll,1002b810,same,"checked by hand: same god mode restore, line check 1.5 heights down with 0x86, FindSpot and return to the start position"
+ctgame.dll,1002ba20,same,"checked by hand: same victim tests, 25 unit height limit, side from the victim's local position, move lookup by class name, spot and clearance tests, and the plain melee when no move fits; the xbox inlines StopShooting and Clear"
+ctgame.dll,1002c4c0,same,"checked by hand: xbox 002117ca, our GetFollowAnchor: a pawn target's current link end, else the target's anchor"
+ctgame.dll,1002c940,same,"checked by hand: the pc's GetDesiredFuturePosition is our GetFollowLocation; the target's place a quarter second on, adjusted for the formation (assembly read, the decompiler loses the adjustment)"
+ctgame.dll,1002cbc0,same,"checked by hand: same lead (0.25 to 5 s), move conditions, direct move test every 0.5 s (512 units in formation), path goals with a third of the length, focus 3000 units ahead in formation and the success tests; the pc calls GetAnchor through the vtable"
+ctgame.dll,1002d760,same,"checked by hand: same turn goals, link direction, move setup, jump goal, deceleration on the last link and crouch rule; the xbox inlines the goal constructors"
+ctgame.dll,1002e5c0,same,"checked by hand: same cleanup, AbortSetup below stage 3; the xbox inlines the AbortSetup event and Clear"
+ctgame.dll,1002e690,new,not needed: nothing references it; fills a small defaulted struct
+ctgame.dll,1002e6f0,same,"checked by hand: same three stages with the same animations, StartSetup, wait for Recharging and voice line 0x52; the xbox inlines the goal constructors"
+ctgame.dll,1002ea80,same,checked by hand: a goto to the link's start and a follow-link goal; the xbox inlines the constructors
+ctgame.dll,1002f320,inline,"copies array elements, from our headers' templates"
+ctgame.dll,1002f380,inline,"FPathHeap's sift down, from the engine's header in our source (UnPath.h)"
+ctgame.dll,1002f450,inline,"FPathHeap's sift up, from the engine's header in our source (UnPath.h)"
+ctgame.dll,1002f540,inline,"TArray::Realloc, from our headers' templates"
+ctgame.dll,1002f6f0,inline,"FPathHeap's re-sift of a node already in the heap, from the engine's header in our source (UnPath.h)"
+ctgame.dll,1002f730,inline,"zeroes new array elements, from our headers' templates; nothing calls this copy"
+ctgame.dll,1002f9e0,inline,"a TArray's destructor, from our headers' templates"
+ctgame.dll,1002fb60,new,"not needed: exported, but nothing in the pc's files calls it; a GotoCautious goal that matches the node's orientation"
+ctgame.dll,1002fbe0,new,"not needed: exported, but nothing in the pc's files calls it; a GotoCautious goal to a point"
+ctgame.dll,1002fc60,inline,"FPathHeap emptied for a new search, from the engine's header in our source (UnPath.h); nothing calls this copy"
+ctgame.dll,1002fc90,inline,"FPathHeap's pop of the cheapest node, from the engine's header in our source (UnPath.h)"
+ctgame.dll,1002fd40,inline,"TArray::AddItem, from our headers' templates"
+ctgame.dll,1002fd80,inline,"FPathHeap's push, from the engine's header in our source (UnPath.h)"
+ctgame.dll,1002fde0,same,"checked by hand: xbox 002242f5, our AddCoverWeighted: FPathHeap::Add with the cover-weighted cost, which the ledger did not pair"
+ctgame.dll,1002ffb0,same,"checked by hand: the same best-first search over the reach specs with the cover-weighted cost, links returned end to start, -1 for no path; the pc calls AdditionalCosts and LinkCost, which only read ExtraCost and Distance"
+ctgame.dll,100301f0,inline,"the cover-weighted search between its stat timers and the summed link costs of the path, -1 without one; the xbox inlines it into Replan, where our source has it"
+ctgame.dll,10030620,same,"checked by hand: same move timer, moveToward and the stop on completion; only the order of the tests differs"
+ctgame.dll,100309b0,new,"not needed: exported, but nothing in the pc's files calls it; the last approach of a goto-special goal"
+ctgame.dll,10030cf0,same,"checked by hand: same goto with the slow-down animation beyond 500 units, crouch, knock-over cover, back-to-wall move and turn to the cover's rotation; the xbox inlines the goal constructors and Clear"
+ctgame.dll,10031720,same,"checked by hand: same voice line (the ally's cue, or 190 for the player while on a marker with the enemy in sight) and Replan; the vcall differs only in how Replan is reached"
+ctgame.dll,10031870,same,"checked by hand: same failure, success and commanded-enemy rule; the pc calls IsUnderAttack(2 s) where the xbox compares the last hit time itself"
+ctgame.dll,10031b40,same,"checked by hand: same three stages, animations, attachments and Revive; the xbox inlines the goal constructors and the Revive event"
+ctgame.dll,100320a0,same,"checked by hand: same tolerance (1.2 of the two radii for a pawn), the three take-offs by idle state, trajectory velocity and the perch reservation; the xbox inlines the goal constructors"
+ctgame.dll,10032840,same,"checked by hand: same collision while in the air, turn limited by the rotation rate with roll zero (assembly read), landing and perch attach, and the failure when landing short; the xbox inlines SetPawnIdle"
+ctgame.dll,100335a0,same,"checked by hand: same gunner test, wait for the turret's reset, the four dismount and two mount animations by SitToUse and bIncapacitatedOnTurret; the xbox inlines the goal constructors"
+ctgame.dll,10033a70,same,"checked by hand: same reachability check each second, berserk or melee animation, swing only inside melee range and facing by 0.5, and the completion test; the pc calls GetAnchor through the vtable"
+ctgame.dll,100340e0,same,"checked by hand: same timer for loops, animation lookup and IsPlayingAnim result; the xbox inlines IsPlayingAnim"
+ctgame.dll,10034410,same,"checked by hand: same stop of the channel, ChangeAnimation and restore of the impact settings from the class defaults; the xbox inlines IsPlayingAnim, ChangeAnimation and Clear"
+ctgame.dll,10034ad0,same,"checked by hand: same tolerance (1024, or MaxAimYaw in rotation units while aiming) and yaw comparison"
+ctgame.dll,10034cc0,inline,UGOAL_WaitForEvent's constructor in our header (xbox 00217486)
+ctgame.dll,10034d50,same,"checked by hand: the same test, compiled without a branch"
+ctgame.dll,10034e00,inline,UGOAL_WaitForScriptState's constructor in our header (xbox 002174e3)
+ctgame.dll,10034e40,inline,UGOAL_WaitUntilNear's constructor in our header (xbox 0021756e)
+ctgame.dll,10035330,new,"not needed: exported, but nothing in the pc's files calls it; drops the goals queued behind the head"
+ctgame.dll,10035390,same,checked by hand: same loop over the head goal with the same results for each status; the vcall offsets differ by the two virtuals the pc's UGoalObject has more
+ctgame.dll,10035540,same,"checked by hand: the pc's Assess is our Update; same counts, melee-only rule, additional targets and suggested enemy. both builds post stimulus 0x15 from the spotted enemy and skip everything under bBlindAI; our source posted it from the bot and still took the suggested enemy, both corrected"
+ctgame.dll,10035c10,new,"not needed: exported, but nothing in the pc's files calls it; leaves the offensive mode for 2 s"
+ctgame.dll,10035d40,same,checked by hand: same change of move mode by id; the xbox-only strings are the move mode table addresses read as text
+ctgame.dll,10035e60,new,"not needed: exported, but nothing in the pc's files calls it; the maneuvers a cover point allows"
+ctgame.dll,10035f10,same,checked by hand: the same three lines; the comparison lost the pc's Logf calls
+ctgame.dll,10035f70,same,checked by hand: the xbox inlines SetFocus and eventChangeAnimation
+ctgame.dll,10036060,same,"checked by hand: the pc's ExecuteManeuver is our PerformManeuver; same maneuvers. both builds answer 0 for maneuver 0x200 after adding its follow goal, our source answered 1 and now answers 0"
+ctgame.dll,10036450,same,"checked by hand: 0 without a valid best target, without clearance to fire when not active, or without a weapon unless a turret; else the follow goal is retargeted and 0.6 returned; the xbox inlines Clear"
+ctgame.dll,10036560,same,"checked by hand: a jump to UStateAbstractAttack::OnActivate, as the xbox's thunk"
+ctgame.dll,10036590,same,"checked by hand: SetEnemy(GetBestEnemy()), our SetBestEnemy"
+ctgame.dll,100365e0,same,"checked by hand: same enemy choice, focus, idle state, spotted cue and maneuver time; the xbox inlines SetPawnIdle"
+ctgame.dll,100366b0,same,"checked by hand: same choice among melee, combat node, approach, step, stand and crouch, and the same goals for each; the xbox inlines StopShooting and the goal constructors"
+ctgame.dll,10037000,same,"checked by hand: calls UStimulus::Group, drops the result and returns 0, as the xbox's shared function does"
+ctgame.dll,10037010,same,"checked by hand: melee goal when the enemy's anchor is reachable, else turn, emote and 1 s sleep; the xbox inlines StopShooting and the goal constructors"
+ctgame.dll,10037310,same,"checked by hand: same idle state 3, ground speed 495, other attack states disabled, berserk finishing move, knives drawn and the weapon tossed; the xbox inlines SetPawnIdle and the ChangedWeapon event"
+ctgame.dll,100376c0,same,checked by hand: the xbox inlines SetFocus and eventChangeAnimation
+ctgame.dll,10037740,same,"checked by hand: shoot goal of 5 s with the burst count when the enemy is seen, then 1 s sleep; the xbox inlines StopShooting and the goal constructors"
+ctgame.dll,10037890,same,"checked by hand: same enemy choice, focus, idle state and the emote by EmoteProbability or the spotted cue; the xbox inlines SetPawnIdle"
+ctgame.dll,100379d0,same,"checked by hand: same choice among grenade, follow, lunge (386 units, 0.8 chance) and melee with the same goals; the xbox inlines StopShooting and the goal constructors"
+ctgame.dll,10037fa0,same,"checked by hand: standing dodge from a hostile within 2000 units for groups 0, 5 and 14, emote for group 16 from the enemy; the vcall is GetRelationTowards reached differently"
+ctgame.dll,10038180,same,"checked by hand: same idle state, flashlight on, and the take-off goals when walking; the xbox inlines SetPawnIdle and the TurnOn event"
+ctgame.dll,10038420,new,not needed: nothing references it; fills a small defaulted struct
+ctgame.dll,100386d0,same,"checked by hand: same choice among head attach, follow, fly-and-shoot, fly and shoot with the same goals. both builds shoot for 3 s and sleep 3 s less the flight time (xbox 0x429af8, pc 0x1004db18); our source had 1.5 in both places and now has 3"
+ctgame.dll,10039860,same,"checked by hand: same enemy choice, focus, idle state, emote or spotted cue and the cleared jump flag; the xbox inlines SetPawnIdle"
+ctgame.dll,100399a0,same,"checked by hand: same nearer of perch and jump destination, jump or goto, turn back to the enemy and follow to 500 units or return to the anchor; the xbox inlines the goal constructors"
+ctgame.dll,10039ee0,same,"checked by hand: same choice among rockets, offensive jump, lunge (0.8 chance), melee and follow, the defensive jump probabilities, and the emote when idle; the xbox inlines StopShooting and the goal constructors"
+ctgame.dll,1003a740,same,"checked by hand: same three stimulus groups (dodge within 2000 units of a hostile instigator, defensive jump, emote on seeing the enemy); the xbox reads the group from the table and inlines GetRelationTowards. our source asked CanDodge, which also wants the pawn's bCanDodge; neither build does here, corrected"
+ctgame.dll,1003a930,same,checked by hand
+ctgame.dll,1003a9f0,same,"checked by hand: same enemy pick, focus, idle 2, spotted cue or emote, and walking; the xbox inlines SetPawnIdle's ChangeAnimation"
+ctgame.dll,1003ab40,same,"checked by hand: same maneuver choice (melee, grenade crouch-fire, close in, back off, shoot, step left or right) with 1.2, 0.8, 4.5 and 5 s constants and the same goals; the xbox inlines StopShooting and the ForceReload event"
+ctgame.dll,1003b980,same,"checked by hand: same shield (within 500 units, slow subject, in front) or side dodge on a threat, melee turn on a living BattleDroid in front, and standing dodge on a hostile instigator within 2000 units; NextShieldTime is added to itself in both; the xbox inlines StopShooting"
+ctgame.dll,1003c5a0,same,"checked by hand: same weighted pick among the idle info's animations and the same PlayAnim goal; the pc unrolls both loops four at a time, which is all of the code difference"
+ctgame.dll,1003c860,same,checked by hand: the xbox inlines the UGOAL_GetBacta constructor; our AddBactaGoal
+ctgame.dll,1003ca40,same,checked by hand: the xbox inlines GetStimulusResponse and IsHostile
+ctgame.dll,1003cc60,same,"checked by hand: same hold gesture after a tether, the reserved node within 128 units taken as the useful actor, bacta or goto-special goal, free agent, weapon change and the sleep of the stance's cover time times 1.33; the xbox inlines Stop, the pc inlines the ChangeWeapon goal; 'pm' is not a string"
+ctgame.dll,1003d460,same,"checked by hand: the pc's AddStimulusGoals is the xbox function our source calls Plan; the same goals for each of the responses 1 to 6, 11, 13, 17 and 18 with the same distances and times; the pc calls the Sleep constructor the xbox inlines"
+ctgame.dll,1003df50,same,"checked by hand: same turn to a hostile stimulus that has a volume, then the leader's hold gesture or the hear-enemy emote with its cue, then the stimulus goals; the xbox reads the volume from the table"
+ctgame.dll,1003e170,same,"checked by hand: paired by the xbox's guessed name with 00221f7b, which is the pc's SetupGoals; the pc's OnSetup is an empty virtual in every state class"
+ctgame.dll,1003e1a0,same,checked by hand: the xbox linker shares it with UStateTurretAttack's (our UStateMarker lacked the override)
+ctgame.dll,1003e290,same,"checked by hand: the pc ends in a jump to FailMarker, which the comparison did not count as a virtual call"
+ctgame.dll,1003e620,same,"checked by hand: same event of the last patrol point, goto, turn, pause, animation loops, combat switch, priority override, god mode and the four patrol modes; the xbox inlines the TurnTo and Sleep constructors, the pc inlines the engine's event wrapper differently"
+ctgame.dll,1003eb60,same,"checked by hand: same nearest perch within 300 units, flashlight off, physics 12, idle 4 or 5, and the pawn placed on the perch; the xbox inlines SetPawnIdle and the TurnOff event"
+ctgame.dll,1003ed30,same,"checked by hand: same detach animation, physics change and wait for landing, or the jump or blind goto to the first patrol point, then the turn to the instigator and the defaults restored; the xbox inlines the goal constructors and the TurnOn event"
+ctgame.dll,1003f130,same,"checked by hand: same cover search 1000 units away from the enemy within the ammo's range, the two reachability tests, and the retreat animation, shooting, goto and crouch goals; the xbox inlines two goal constructors"
+ctgame.dll,1003f670,same,"checked by hand: paired by the xbox's guessed name with 002228b3, which is the pc's SetupGoals; the pc's OnSetup is an empty virtual in every state class"
+ctgame.dll,1003f840,same,"checked by hand: same saved physics and idle state, idle 0, turning off, flashlight off, shields to 0, and the shutdown animation and physics 0 goals; the xbox inlines SetPawnIdle, the TurnOff event and the constructors"
+ctgame.dll,1003f990,same,"checked by hand: same startup animation, the old idle state given to the crouch-only constructor in both, aim and turn restored, then flashlight, shields and team index; the xbox inlines the TurnOn event and the constructors"
+ctgame.dll,1003fba0,same,checked by hand: the xbox inlines SetFocus and eventChangeAnimation
+ctgame.dll,1003fc10,same,"checked by hand: same choice of melee (0.8 chance), shooting (0.5 chance, 10 s, 1.5 bursts), follow at 0.6 of the distance or a 0.5 s sleep; the xbox inlines StopShooting; the rest is register allocation"
+ctgame.dll,10040010,same,"checked by hand: same enemy pick, focus, idle 2, own anchor reserved, flashlight off and the scanner accessory found among the attachments; the xbox inlines SetPawnIdle and the TurnOff event"
+ctgame.dll,100406b0,same,"checked by hand: the xbox function is cut short at 804 bytes in the ledger, which is why the features differ; read against our source, written from the whole xbox function: the same mask (shot within the cone, rockets blocked or standing, steps at 0.05 chance, proximity defence by count), the same order of choice and the same goals"
+ctgame.dll,10041430,same,"checked by hand: paired by the xbox's guessed name with 00223255, which is the pc's SetupGoals; the pc's OnSetup is an empty virtual in every state class"
+ctgame.dll,10041570,same,"checked by hand: same enemy pick, flags, idle 2, gesture goals cleared, free agent, spotted cue with a turn and the emote at 0.7 chance, and the weapon change; the xbox inlines SetPawnIdle and Clear"
+ctgame.dll,100417b0,same,"checked by hand: same choice of weapon group 3 or 2 from the reserved node's anti-armor and sniper flags beyond 768 units, else 1, and the ChangeWeapon goal; ID_MESSAGE_TYPE is not a string of the function"
+ctgame.dll,100418d0,same,"checked by hand: same enemy change, grenade pick, reload, move mode choice every 3 s and StartShooting when no burst is being fired; the xbox inlines StopShooting. our source had 1 s and tested ExecutingCriticalGoal instead of bWantsToFire, against both builds; corrected"
+ctgame.dll,10042080,same,"checked by hand: same enemy pick, flags, idle 2 and the nearest cover point within 100 units reserved; the xbox inlines SetPawnIdle. the best distance starts at 1e20 in both; our source had 1e10, which the 10000 limit made the same, and now has 1e20"
+ctgame.dll,10042210,same,"checked by hand: the xbox function is cut short in the ledger, which is why the features differ; read against our source, written from the whole xbox function: the same mask with and without a valid reserved cover (crouch, shoot standing at 0.7 chance or crouched, grenade, steps, melee), the same order of choice and the same goals"
+ctgame.dll,10042a40,same,"checked by hand: same movement role taken, the round-up or fast gesture of the point man within 1 s of a command or stance change, idle 2, running and combat with a tether target; the xbox inlines Clear and SetPawnIdle; the squad is read unchecked at the end in both"
+ctgame.dll,10042d10,same,"checked by hand: same follow of the tether pawn at 192 to 384, goto or cautious goto of the tether target, and the formation follow of role 3 at 128 to 384 with offsets -192 and 128 or -128; the pc calls the Sleep constructor the xbox inlines"
+ctgame.dll,10043400,same,"checked by hand: same enemy pick, focus, idle 2, turn goal, the leader's attack gesture or the spotted cue or emote, and the random first toggle and grenade times; the xbox inlines SetPawnIdle"
+ctgame.dll,10043780,same,"checked by hand: same cover kept or sought, the same mask with and without a reserved cover (melee, new cover, close in, grenade, leans by two line checks, steps, shooting standing or crouched, follow), the same order of choice, goals and the hide sleep behind high cover; the xbox inlines StopShooting and the ForceReload event; no 100.0 in either"
+ctgame.dll,10044f10,same,checked by hand: the string assignment is a different inlined helper
+ctgame.dll,10044f70,same,"checked by hand: same focus on a hostile instigator's place for groups 0, 1 and 4 without an enemy, and the kill count with the marker's cue at four; the xbox reads the group from the table"
+ctgame.dll,10045080,same,"checked by hand: same collision off, enemy info cleared, squad action info, shooting stopped and the ManTurret and PlaySound goals for a turret; the xbox inlines StopShooting and a constructor"
+ctgame.dll,10045290,same,"checked by hand: same enemy pick every 3 s, and without an enemy a look at the strongest stimulus beyond 800 units or at a random node 1024 to 2048 units away every 3 s; only register allocation differs"
+ctgame.dll,100454e0,same,"checked by hand: same random node within 2048 units, goto and a sleep of up to 5 s; the xbox inlines the two constructors"
+ctgame.dll,10045610,same,"checked by hand: same enemy pick, focus, idle 2, turn goal and the spotted cue or emote; the xbox inlines SetPawnIdle"
+ctgame.dll,10045780,same,"checked by hand: same mask (shooting within the valid range, a combat point when none is reserved, melee and the finishing move with a path), 8 overridden by the others in both, and the same goals; the differences are the enemy pick called through the vtable and the Sleep constructor; '0{' is not a string"
+ctgame.dll,10045e10,same,"checked by hand: same standing dodge from a hostile instigator within 2000 units; the pc inlines CanDodge, the xbox reads the group from the table"
+ctgame.dll,10046c0a,library,c runtime: array unwinding
+ctgame.dll,10046e03,library,c runtime: the dll's entry point
+ctgame.dll,10046f5a,library,c runtime
+ctgame.dll,10048a00,same,"checked by hand: IMPLEMENT_CLASS static constructor of AActivateDoor; same class size (0x378), cast flags and class flags as the xbox"
+ctgame.dll,10048aa0,same,"checked by hand: IMPLEMENT_CLASS static constructor of AActivateTrap; same class size (0x3d0), cast flags and class flags as the xbox"
+ctgame.dll,10048b60,same,"checked by hand: IMPLEMENT_CLASS static constructor of ABactaDispenser; same class size (0x3bc), cast flags and class flags as the xbox"
+ctgame.dll,10048c00,same,"checked by hand: IMPLEMENT_CLASS static constructor of AHackTerminal; same class size (0x3ac), cast flags and class flags as the xbox"
+ctgame.dll,10048ca0,same,"checked by hand: IMPLEMENT_CLASS static constructor of ACTBot; same class size (0x4e8), cast flags and class flags as the xbox"
+ctgame.dll,10048d60,same,"checked by hand: IMPLEMENT_CLASS static constructor of ACTPlayer; same class size (0x8fc), cast flags and class flags as the xbox"
+ctgame.dll,10048e20,same,"checked by hand: IMPLEMENT_CLASS static constructor of AFactory, as the other classes' that the ledger paired"
+ctgame.dll,10048ec0,same,"checked by hand: IMPLEMENT_CLASS static constructor of APawnFactory; same class size (0x310), cast flags and class flags as the xbox"
+ctgame.dll,10048f60,same,"checked by hand: IMPLEMENT_CLASS static constructor of ACTGameInfo; same class size (0x434), cast flags and class flags as the xbox"
+ctgame.dll,10049000,same,"checked by hand: IMPLEMENT_CLASS static constructor of ACTSquadNative; same class size (0x368), cast flags and class flags as the xbox"
+ctgame.dll,100490c0,same,"checked by hand: IMPLEMENT_CLASS static constructor of ACTTeamInfo; same class size (0x2f4), cast flags and class flags as the xbox"
+ctgame.dll,10049160,same,"checked by hand: IMPLEMENT_CLASS static constructor of ASpawnPoint; same class size (0x2bc), cast flags and class flags as the xbox"
+ctgame.dll,10049200,same,"checked by hand: IMPLEMENT_CLASS static constructor of ACTMarker; same class size (0x388), cast flags and class flags as the xbox"
+ctgame.dll,100492c0,same,"checked by hand: IMPLEMENT_CLASS static constructor of AMarkerGetBactaNative; same class size (0x388), cast flags and class flags as the xbox"
+ctgame.dll,10049360,same,"checked by hand: IMPLEMENT_CLASS static constructor of AMarkerReviveOther; same class size (0x38c), cast flags and class flags as the xbox"
+ctgame.dll,10049400,same,"checked by hand: IMPLEMENT_CLASS static constructor of ACTPawn; same class size (0x680), cast flags and class flags as the xbox"
+ctgame.dll,100494a0,same,"checked by hand: IMPLEMENT_CLASS static constructor of AKnockoverProp; same class size (0x380), cast flags and class flags as the xbox"
+ctgame.dll,10049540,same,"checked by hand: IMPLEMENT_CLASS static constructor of UCTDamageType; same class size (0x70), cast flags and class flags as the xbox"
+ctgame.dll,100495e0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UCTDamageMelee; same class size (0x70), cast flags and class flags as the xbox"
+ctgame.dll,10049680,same,"checked by hand: IMPLEMENT_CLASS static constructor of UFootstepInfo; same class size (0x30), cast flags and class flags as the xbox"
+ctgame.dll,10049720,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGoalQueue; same class size (0x38), cast flags and class flags as the xbox"
+ctgame.dll,100497e0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGoalObject; same class size (0x4c), cast flags and class flags as the xbox"
+ctgame.dll,10049880,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ChangeAimTurn; same class size (0x70), cast flags and class flags as the xbox"
+ctgame.dll,10049920,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ChangePhysics; same class size (0x70), cast flags and class flags as the xbox"
+ctgame.dll,100499c0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ChangeWeapon; same class size (0x54), cast flags and class flags as the xbox"
+ctgame.dll,10049a60,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_CheckCorpse; same class size (0x54), cast flags and class flags as the xbox"
+ctgame.dll,10049b00,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Crouch; same class size (0x50), cast flags and class flags as the xbox"
+ctgame.dll,10049ba0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ExecuteMarker; same class size (0x58), cast flags and class flags as the xbox"
+ctgame.dll,10049c40,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_FinishingMove; same class size (0x70), cast flags and class flags as the xbox"
+ctgame.dll,10049ce0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Follow; same class size (0x78), cast flags and class flags as the xbox"
+ctgame.dll,10049d80,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_SquadFollow; same class size (0x78), cast flags and class flags as the xbox"
+ctgame.dll,10049e20,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_FollowLink; same class size (0x70), cast flags and class flags as the xbox"
+ctgame.dll,10049ec0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GetBacta; same class size (0x54), cast flags and class flags as the xbox"
+ctgame.dll,10049f60,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GoThroughDoor; same class size (0x54), cast flags and class flags as the xbox"
+ctgame.dll,1004a000,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Goto; same class size (0x70), cast flags and class flags as the xbox"
+ctgame.dll,1004a0a0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GotoCautious; same class size (0x7c), cast flags and class flags as the xbox"
+ctgame.dll,1004a140,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GotoPointBlind; same class size (0x60), cast flags and class flags as the xbox"
+ctgame.dll,1004a1e0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GotoSpecial; same class size (0x58), cast flags and class flags as the xbox"
+ctgame.dll,1004a280,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_HealOther; same class size (0x58), cast flags and class flags as the xbox"
+ctgame.dll,1004a320,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_JumpTo; same class size (0x64), cast flags and class flags as the xbox"
+ctgame.dll,1004a3c0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_LaunchMissiles; same class size (0x4c), cast flags and class flags as the xbox"
+ctgame.dll,1004a460,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ManTurret; same class size (0x54), cast flags and class flags as the xbox"
+ctgame.dll,1004a500,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_MeleeAttack; same class size (0x60), cast flags and class flags as the xbox"
+ctgame.dll,1004a5a0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_MoveAndRotate; same class size (0x74), cast flags and class flags as the xbox"
+ctgame.dll,1004a640,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_PlayAnim; same class size (0x60), cast flags and class flags as the xbox"
+ctgame.dll,1004a6e0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_PlaySound; same class size (0x64), cast flags and class flags as the xbox"
+ctgame.dll,1004a780,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Shoot; same class size (0x54), cast flags and class flags as the xbox"
+ctgame.dll,1004a820,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Sleep; same class size (0x50), cast flags and class flags as the xbox"
+ctgame.dll,1004a8c0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ThrowGrenade; same class size (0x54), cast flags and class flags as the xbox"
+ctgame.dll,1004a960,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Trigger; same class size (0x50), cast flags and class flags as the xbox"
+ctgame.dll,1004aa00,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_TurnTo; same class size (0x70), cast flags and class flags as the xbox"
+ctgame.dll,1004aaa0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_UseActor; same class size (0x50), cast flags and class flags as the xbox"
+ctgame.dll,1004ab40,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_WaitForEvent; same class size (0x54), cast flags and class flags as the xbox"
+ctgame.dll,1004abe0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_WaitForLanding; same class size (0x4c), cast flags and class flags as the xbox"
+ctgame.dll,1004ac80,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_WaitForScriptState; same class size (0x54), cast flags and class flags as the xbox"
+ctgame.dll,1004ad20,same,"checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_WaitUntilNear; same class size (0x54), cast flags and class flags as the xbox"
+ctgame.dll,1004adc0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UIdleInfo; same class size (0x38), cast flags and class flags as the xbox"
+ctgame.dll,1004ae60,same,"checked by hand: IMPLEMENT_CLASS static constructor of ULocalSituation; same class size (0x44), cast flags and class flags as the xbox"
+ctgame.dll,1004af00,same,"checked by hand: IMPLEMENT_CLASS static constructor of UACTION_MoveToPoint; same class size (0x4c), cast flags and class flags as the xbox"
+ctgame.dll,1004afa0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStanceDefault; same class size (0x80), cast flags and class flags as the xbox"
+ctgame.dll,1004b040,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStanceEngageTarget; same class size (0x80), cast flags and class flags as the xbox"
+ctgame.dll,1004b0e0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStanceFormUp; same class size (0x80), cast flags and class flags as the xbox"
+ctgame.dll,1004b180,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStanceFormUpTight; same class size (0x80), cast flags and class flags as the xbox"
+ctgame.dll,1004b220,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStanceHold; same class size (0x80), cast flags and class flags as the xbox"
+ctgame.dll,1004b2c0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStanceHoldLoose; same class size (0x80), cast flags and class flags as the xbox"
+ctgame.dll,1004b360,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStancePreviousOrder; same class size (0x80), cast flags and class flags as the xbox"
+ctgame.dll,1004b400,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStanceSearchAndDestroy; same class size (0x80), cast flags and class flags as the xbox"
+ctgame.dll,1004b4a0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStanceSecurePosition; same class size (0x80), cast flags and class flags as the xbox"
+ctgame.dll,1004b540,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateObject; same class size (0x34), cast flags and class flags as the xbox"
+ctgame.dll,1004b5e0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateAbstractAttack; same class size (0x7c), cast flags and class flags as the xbox"
+ctgame.dll,1004b680,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateAttack; same class size (0x7c), cast flags and class flags as the xbox"
+ctgame.dll,1004b720,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateBattleDroidAttack; same class size (0x88), cast flags and class flags as the xbox"
+ctgame.dll,1004b7c0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateBerserk; same class size (0x88), cast flags and class flags as the xbox"
+ctgame.dll,1004b860,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateDroidekaAttack; same class size (0x7c), cast flags and class flags as the xbox"
+ctgame.dll,1004b900,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateDroneAttack; same class size (0x84), cast flags and class flags as the xbox"
+ctgame.dll,1004b9a0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateFlyingAttack; same class size (0x9c), cast flags and class flags as the xbox"
+ctgame.dll,1004ba40,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateGeonosianWarriorAttack; same class size (0x94), cast flags and class flags as the xbox"
+ctgame.dll,1004bae0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateHeavyAttack; same class size (0x98), cast flags and class flags as the xbox"
+ctgame.dll,1004bb80,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateSimpleAttack; same class size (0x7c), cast flags and class flags as the xbox"
+ctgame.dll,1004bc20,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateSpiderDroidAttack; same class size (0xac), cast flags and class flags as the xbox"
+ctgame.dll,1004bcc0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateSquadAttack; same class size (0x84), cast flags and class flags as the xbox"
+ctgame.dll,1004bd60,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateStationaryAttack; same class size (0x7c), cast flags and class flags as the xbox"
+ctgame.dll,1004be00,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateTrandoshanAttack; same class size (0xa0), cast flags and class flags as the xbox"
+ctgame.dll,1004bea0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateTurretAttack; same class size (0x8c), cast flags and class flags as the xbox"
+ctgame.dll,1004bf40,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateWookieeAttack; same class size (0x7c), cast flags and class flags as the xbox"
+ctgame.dll,1004bfe0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateDispensing; same class size (0x34), cast flags and class flags as the xbox"
+ctgame.dll,1004c080,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateFreakOut; same class size (0x44), cast flags and class flags as the xbox"
+ctgame.dll,1004c120,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateIdle; same class size (0x38), cast flags and class flags as the xbox"
+ctgame.dll,1004c1c0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateIdleSquad; same class size (0x4c), cast flags and class flags as the xbox"
+ctgame.dll,1004c260,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateInvestigate; same class size (0x40), cast flags and class flags as the xbox"
+ctgame.dll,1004c300,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateMarker; same class size (0x38), cast flags and class flags as the xbox"
+ctgame.dll,1004c3a0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStatePatrol; same class size (0x40), cast flags and class flags as the xbox"
+ctgame.dll,1004c440,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateRetreat; same class size (0x48), cast flags and class flags as the xbox"
+ctgame.dll,1004c4e0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateScriptWrapper; same class size (0x3c), cast flags and class flags as the xbox"
+ctgame.dll,1004c580,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateShutdown; same class size (0x3c), cast flags and class flags as the xbox"
+ctgame.dll,1004c620,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateAsleep; same class size (0x3c), cast flags and class flags as the xbox"
+ctgame.dll,1004c6c0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStatePerched; same class size (0x4c), cast flags and class flags as the xbox"
+ctgame.dll,1004c760,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateSquad; same class size (0x38), cast flags and class flags as the xbox"
+ctgame.dll,1004c800,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateTether; same class size (0x38), cast flags and class flags as the xbox"
+ctgame.dll,1004c8a0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateWander; same class size (0x34), cast flags and class flags as the xbox"
