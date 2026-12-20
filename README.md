@@ -11,7 +11,7 @@ It continues [Delta Squad](https://github.com/ianfrombailey/deltasquad) by ianfr
 
 **The game does not have a window, graphics or sound on Linux or Windows yet.** So far:
 
-- The whole game builds with GCC and Clang on Linux. The Windows build is written but has not been compiled yet.
+- The whole game builds with GCC and Clang on Linux, and with MSVC and clang-cl on Windows. The Windows builds have not been run on the game's files yet.
 - On Linux it loads the Steam release's packages and runs its first level as a server.
 
 Next is the PC version's main menu, with SDL3 and OpenGL 4.5. The macOS backend in `src/Port/Mac` is kept as a working example of the renderer and is not supported.
