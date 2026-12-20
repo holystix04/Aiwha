@@ -9831,7 +9831,7 @@ address,size,status,xbox,how,name
 10427540,85,same,000144a8,name,FConfigCacheIni::UnloadFile
 10427595,20,library,,,Catch@10427595
 104275a9,30,library,,,Catch@104275a9
-104275d0,209,review,000144ca,string: strings +0 -2; code 0.50,FConfigCacheIni::UnloadInts
+104275d0,209,review,000144ca,alike: strings +0 -2; code 0.50,FConfigCacheIni::UnloadInts
 104276a1,20,library,,,Catch@104276a1
 104276b5,30,library,,,Catch@104276b5
 104276e0,78,same,0001456a,name,FConfigCacheIni::Detach
@@ -15515,7 +15515,7 @@ address,size,status,xbox,how,name
 10595c30,397,same,00185f60,alike,MdtBodySetInertiaTensor
 10595dc0,250,same,00185e70,alike,MdtBodyUpdateInvInertia
 10595f40,128,same,00186110,calls,MdtBodySetCenterOfMassRelativePosition
-10595fc0,148,review,002119ab,alike: floats +0.0; calls 1/1; arguments; code 0.21,UGOAL_Follow::GetFollowLocation
+10595fc0,148,new,,,FUN_10595fc0
 10596120,108,same,00186190,calls,MdtBodyDisable
 10596190,120,same,00186200,calls,MdtBodyEnable
 10596210,16,same,00186280,calls,MdtBodyIsEnabled
