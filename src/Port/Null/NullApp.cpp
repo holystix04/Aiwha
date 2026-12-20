@@ -60,6 +60,12 @@ bool port::HasFocus(int* changes)
 void port::SetClipboardText(const char*) {}
 std::string port::ClipboardText() { return std::string(); }
 // nobody to ask, and nothing opens
+bool port::DialogsAllowed(const char** why)
+{
+    if (why)
+        *why = "no window in this build";
+    return false;
+}
 bool port::ShowMessage(int, const char*) { return true; }
 bool port::OpenURL(const char*) { return false; }
 

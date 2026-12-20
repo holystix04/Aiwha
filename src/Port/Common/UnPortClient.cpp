@@ -37,13 +37,26 @@ static void CopyToHostClipboard(const TCHAR* Str)
 }
 
 // pc (core 0x1016b7d0, 0x10170920): the windows message box and ShellExecute, through the host
+// port: a run that may not show a box answers OK or Yes and says so; one that may not open a browser opens nothing
 static UBOOL AskHost(INT Type, const TCHAR* Text)
 {
+    const char* Why = nullptr;
+    if (!port::DialogsAllowed(&Why))
+    {
+        GLog->Logf(NAME_Warning, TEXT("Message not shown (%s), answered OK: %s"), Why, Text);
+        return 1;
+    }
     return port::ShowMessage(Type, Text);
 }
 
 static UBOOL OpenOnHost(const TCHAR* URL, const TCHAR* Parms)
 {
+    const char* Why = nullptr;
+    if (!port::DialogsAllowed(&Why))
+    {
+        GLog->Logf(NAME_Log, TEXT("URL not opened (%s): %s"), Why, URL);
+        return 0;
+    }
     return port::OpenURL(URL);
 }
 

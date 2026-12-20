@@ -30,6 +30,8 @@ std::atomic<bool> GGameDone{false};
 std::atomic<bool> GFullscreen{false};
 std::atomic<int> GImageWidth{640}, GImageHeight{480};
 SDL_Window* GWindow;
+// set from the command line before the game starts: a dedicated server shows no boxes
+static bool GDedicatedServer = false;
 
 bool NoPresent()
 {
@@ -567,6 +569,9 @@ int port::RunApp(int (*game)(int, char**), int argc, char** argv)
     signal(SIGILL, CrashHandler);
     signal(SIGABRT, CrashHandler);
 #endif
+    for (int i = 1; i < argc; i++)
+        if (!SDL_strcasecmp(argv[i], "-server") || !SDL_strcasecmp(argv[i], "/server"))
+            GDedicatedServer = true;
     SDL_SetAppMetadata("Aiwha", nullptr, "io.github.aiwha");
     // video starts with the first window, so a server needs no display
     if (!SDL_Init(SDL_INIT_EVENTS | SDL_INIT_GAMEPAD))
@@ -805,9 +810,41 @@ void port::SetClipboardText(const char* text)
     SDL_RunOnMainThread([](void* Arg) { SDL_SetClipboardText(static_cast<const char*>(Arg)); }, const_cast<char*>(text), true);
 }
 
+// port: sdl's message box is not bound to the video driver: with offscreen or dummy, or before there is a window,
+// it can fall back to the desktop session's own box and wait for a click, and SDL_OpenURL starts the user's browser
+// whatever the driver. so neither runs unless a person is plainly at this game's window.
+bool port::DialogsAllowed(const char** why)
+{
+    const char* Why = nullptr;
+    static const char* const Scripted[] = {"AIWHA_NO_DIALOGS", "AIWHA_AUTOTEST", "AIWHA_EXEC_SEQ", "AIWHA_KEY_SEQ", "AIWHA_DUMP_DIR"};
+    for (const char* Name : Scripted)
+        if (const char* Value = getenv(Name); Value && *Value)
+        {
+            Why = Name;
+            break;
+        }
+    if (!Why && GDedicatedServer)
+        Why = "a dedicated server";
+    if (!Why && !(SDL_WasInit(SDL_INIT_VIDEO) & SDL_INIT_VIDEO))
+        Why = "video not started";
+    if (!Why)
+    {
+        const char* Driver = SDL_GetCurrentVideoDriver();
+        if (!Driver || !strcmp(Driver, "offscreen") || !strcmp(Driver, "dummy"))
+            Why = "no desktop video driver";
+    }
+    if (!Why && !GWindow)
+        Why = "no window yet";
+    if (why)
+        *why = Why;
+    return !Why;
+}
+
 // message boxes belong to the main thread too
 bool port::ShowMessage(int type, const char* text)
 {
+    if (!DialogsAllowed(nullptr))
+        return true;
     struct FAsk
     {
         int Type;
@@ -844,6 +881,8 @@ bool port::ShowMessage(int type, const char* text)
 
 bool port::OpenURL(const char* url)
 {
+    if (!DialogsAllowed(nullptr))
+        return false;
     return SDL_OpenURL(url);
 }
 
