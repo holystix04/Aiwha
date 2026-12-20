@@ -236,10 +236,11 @@ def find_games(home=None, env=None, platform=None):
 def game_at(path):
     """The installation a path names: its root, its GameData folder or its System folder."""
     path = Path(path).expanduser()
+    path = path.resolve()
     for root in (path, path.parent, path.parent.parent):
         system = system_folder(root) if root.is_dir() else None
         if system:
-            return Game(root.resolve(), system.resolve())
+            return Game(root, system)
     raise InstallError(f"{path} is not the game: no GameData/System folder with a System.ini in it")
 
 
