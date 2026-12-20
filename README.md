@@ -51,21 +51,21 @@ The source comes from the Xbox version. The PC ledger compares every function of
 | Binary | Same | Review | Changed | New | Inline | Replaced | Library |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `core.dll` | 890 | 421 | 1 | 1,137 | 446 | 0 | 1,710 |
-| `engine.dll` | 3,598 | 1,883 | 0 | 5,390 | 1,749 | 0 | 9,606 |
+| `engine.dll` | 3,598 | 1,882 | 0 | 5,391 | 1,749 | 0 | 9,606 |
 | `ctgame.dll` | 706 | 414 | 0 | 689 | 306 | 0 | 542 |
 | `ctmarkers.dll` | 27 | 59 | 0 | 76 | 30 | 0 | 196 |
 | `gameplay.dll` | 24 | 11 | 0 | 67 | 26 | 0 | 202 |
 | `ipdrv.dll` | 113 | 120 | 0 | 203 | 61 | 0 | 711 |
 | `xgame.dll` | 26 | 41 | 0 | 72 | 23 | 0 | 261 |
-| `xinterface.dll` | 119 | 87 | 8 | 143 | 93 | 0 | 773 |
+| `xinterface.dll` | 119 | 88 | 8 | 142 | 93 | 0 | 773 |
+| `SWRepublicCommando.exe` | 20 | 26 | 0 | 124 | 11 | 0 | 1,141 |
 | `d3ddrv.dll` | 0 | 0 | 0 | 0 | 0 | 1,148 | 668 |
 | `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 1,344 | 602 |
 | `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 133 | 166 |
 | `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 255 | 99 |
-| `SWRepublicCommando.exe` |  |  |  |  |  | packed |  |
-| **Total** | **5,503** | **3,036** | **9** | **7,777** | **2,734** | **2,880** | **15,536** |
+| **Total** | **5,523** | **3,062** | **9** | **7,901** | **2,745** | **2,880** | **16,677** |
 
-By size, the game binaries' code is same 26.2%, inline 9.3%, review 39.7%, changed 0.1%, new 24.7%. 7,562 of the Xbox executable's 12,356 game functions (69.9% of its bytes) have a PC counterpart.
+By size, the game binaries' code is same 26.0%, inline 9.3%, review 39.5%, changed 0.1%, new 25.2%. 7,566 of the Xbox executable's 12,356 game functions (69.9% of its bytes) have a PC counterpart.
 <!-- /pc-ledger -->
 
 `same` is an automatic judgement and can be wrong. `review` rows are waiting for a person to look at them. Most are differences in how the two builds were compiled, not in what the code does.

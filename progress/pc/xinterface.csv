@@ -12,7 +12,7 @@ address,size,status,xbox,how,name
 10701250,18,new,,,FUN_10701250
 107012b0,81,new,,,FUN_107012b0
 10701310,97,new,,,FUN_10701310
-10701380,107,new,,,FUN_10701380
+10701380,107,review,0015fa7a,alike: strings +0 -1; calls 2/5; vcalls -0xe0 -0x8 -0x4 +1 more; code 0.09,UCacheGameTypes::CreateGameTypeCache
 107013f0,107,new,,,FUN_107013f0
 10701460,52,new,,,FUN_10701460
 107014a0,511,new,,,FUN_107014a0
