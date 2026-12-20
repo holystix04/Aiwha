@@ -13,6 +13,12 @@
 
 bool GMetalDumpRequest = false;
 
+void PortAutopilotTick(UEngine* Engine, UViewport* Viewport, ULevel* Level);
+void PortAutopilotSkip(UEngine* Engine, UViewport* Viewport);
+void PortAutopilotRelease();
+void PortAutopilotSummary();
+void PortSaveStateCommand(UEngine* Engine, const char* Command);
+
 namespace
 {
 
@@ -717,7 +723,22 @@ struct FAutoTest
     // for the test's seconds of game time and nothing is cheated. a menu that pauses the game, as the briefing shown
     // when loading ends and the hint screens do, gets Enter as a key press. AIWHA_AUTOTEST_SHOTS="5,30" asks for a
     // frame dump at those game times, and each pausing menu gets one too.
+    // with AIWHA_AUTOPILOT=1 the player is driven through the map instead (PortAutopilot.cpp), and a map still
+    // running at the end of its time is ended with the level-skip cheat. AIWHA_SMOKE_FOLLOW=1 then follows each
+    // map's travel to the next one, so a whole campaign plays in one run, until Entry (the menus) has run its time,
+    // or until the map AIWHA_SMOKE_UNTIL names starts.
+    // AIWHA_SMOKE_SAVECHECK=<seconds> quick-saves each map that long after it starts, then quick-loads that save 20
+    // seconds later, and logs the player's state at both, so the two can be compared.
     std::string SmokeTarget;
+    // the saves written so far and their times, to log each checkpoint and save as it is written
+    std::map<std::string, QWORD> SmokeSaves;
+    double SmokeNextSaveScan = 0.0;
+    bool bSmokeSavesSeen = false;
+    bool bSmokeSkipped = false;
+    double SmokeSkipAt = 0.0;
+    INT SmokeSaveStep = 0;
+    INT ProfileSerial = 0;
+    FLOAT SmokeNextState = 15.f;
     // which of the levels begun so far is the map's; a new level can be allocated where the last one was
     INT LevelSerial = 0, SmokeSerial = 0;
     FLOAT SmokeStart = 0.f, SmokeLastTime = 0.f;
@@ -733,6 +754,33 @@ struct FAutoTest
         for (char& C : Text)
             C = static_cast<char>(tolower(static_cast<unsigned char>(C)));
         return Text;
+    }
+
+    // logs each save file written or rewritten since the last look: "AT: smoke saved <container>/<file> t=<game s>"
+    void ScanSaves(FLOAT Time)
+    {
+        FString Root = GSys->SavePath;
+        TArray<FString> Folders = GFileManager->FindFiles(*(Root * TEXT("*")), 0, 1);
+        for (INT i = 0; i < Folders.Num(); i++)
+        {
+            TArray<FString> Files = GFileManager->FindFiles(*(Root * *Folders[i] * TEXT("*.cts")), 1, 0);
+            for (INT j = 0; j < Files.Num(); j++)
+            {
+                const QWORD Stamp = GFileManager->GetFileTime(*(Root * *Folders[i] * *Files[j]));
+                const std::string Name = std::string(*Folders[i]) + "/" + *Files[j];
+                auto Known = SmokeSaves.find(Name);
+                if (Known != SmokeSaves.end() && Known->second == Stamp)
+                    continue;
+                SmokeSaves[Name] = Stamp;
+                if (bSmokeSavesSeen)
+                {
+                    GLog->Logf(TEXT("AT: smoke saved %s map=%s t=%.1f"), Name.c_str(), SmokeTarget.c_str(), Time);
+                    if (SmokeSaveStep == 1 && Name.find("QuickSave") != std::string::npos)
+                        SmokeSaveStep = 2;
+                }
+            }
+        }
+        bSmokeSavesSeen = true;
     }
 
     void RunSmoke(UEngine* Engine, UViewport* Viewport)
@@ -758,6 +806,32 @@ struct FAutoTest
                 Rest = Comma == std::string::npos ? "" : Rest.substr(Comma + 1);
             }
         }
+        // AIWHA_SMOKE_PROFILE=<name>: a new profile of that name, made and loaded at the start, as a player has one.
+        // without one the game names its saves after no profile and the save folder refuses them. the map is then
+        // opened again, so it starts with the profile's player as a player's map does (a save keeps the player's
+        // name, and a map loaded before the profile was would keep the wrong one)
+        static INT ProfileStep = 0;
+        static const char* const Profile = getenv("AIWHA_SMOKE_PROFILE");
+        if (Profile && ProfileStep == 0 && GProfileManager)
+        {
+            ProfileStep = 1;
+            char Command_[160];
+            snprintf(Command_, sizeof(Command_), "PROFILE NEW DEVICE=0 NAME=%s FACE=0", Profile);
+            Engine->Exec(Command_, *GLog);
+            snprintf(Command_, sizeof(Command_), "PROFILE LOAD DEVICE=0 NAME=%s", Profile);
+            Engine->Exec(Command_, *GLog);
+            GLog->Logf(TEXT("AT: smoke profile %s, opening %s again"), *GProfileManager->GetCurrentProfileName(), SmokeTarget.c_str());
+            snprintf(Command_, sizeof(Command_), "OPEN %s", SmokeTarget.c_str());
+            Engine->Exec(Command_, *GLog);
+            ProfileSerial = LevelSerial;
+            return;
+        }
+        if (Profile && ProfileStep == 1)
+        {
+            if (LevelSerial == ProfileSerial)
+                return;
+            ProfileStep = 2;
+        }
         if (bSmokeEnterDown)
         {
             bSmokeEnterDown = false;
@@ -778,10 +852,49 @@ struct FAutoTest
         {
             // the map ended itself: a briefing that goes on to its level, or a level that was finished or started
             // again, which shows only in its clock when the new level has the old one's name and place in memory
-            bFinished = true;
-            GLog->Logf(TEXT("AT: smoke left map=%s for=%s real=%.1f"), SmokeTarget.c_str(), LevelName.c_str(), Now - SmokeRealStart);
-            Engine->Exec(TEXT("EXIT"), *GLog);
-            return;
+            static const bool bDrive = getenv("AIWHA_AUTOPILOT") != nullptr;
+            static const bool bFollow = getenv("AIWHA_SMOKE_FOLLOW") != nullptr;
+            // a quick load starts the same map again: that is the save check, not the map's end
+            if (SmokeSaveStep == 3 && Lower(LevelName) == SmokeTarget)
+            {
+                SmokeSaveStep = 4;
+                SmokeSerial = LevelSerial;
+                SmokeLastTime = Info->TimeSeconds;
+                GLog->Logf(TEXT("AT: smoke reloaded map=%s"), LevelName.c_str());
+                return;
+            }
+            GLog->Logf(TEXT("AT: smoke left map=%s for=%s real=%.1f how=%s game=%.1f"), SmokeTarget.c_str(), LevelName.c_str(), Now - SmokeRealStart,
+                       bSmokeSkipped ? "skip" : "own", SmokeLastTime - SmokeStart);
+            if (bDrive)
+                PortAutopilotSummary();
+            if (!bFollow)
+            {
+                bFinished = true;
+                Engine->Exec(TEXT("EXIT"), *GLog);
+                return;
+            }
+            // on to the next map as the next part of the run, unless it is the one AIWHA_SMOKE_UNTIL names
+            static const char* const Until = getenv("AIWHA_SMOKE_UNTIL");
+            if (Until && Lower(LevelName) == Lower(Until))
+            {
+                bFinished = true;
+                GLog->Logf(TEXT("AT: smoke start map=%s"), LevelName.c_str());
+                GLog->Logf(TEXT("AT: smoke done map=%s t=0.0 real=0.0 frames=0 until"), Lower(LevelName).c_str());
+                Engine->Exec(TEXT("EXIT"), *GLog);
+                return;
+            }
+            SmokeTarget = Lower(LevelName);
+            SmokeSerial = LevelSerial;
+            SmokeStart = Info->TimeSeconds;
+            SmokeRealStart = SmokeLastFrames = Now;
+            SmokeNextStatus = Now + 5.0;
+            SmokeShot = 0;
+            SmokeFrames = SmokeStatusFrames = 0;
+            SmokeMenu.clear();
+            bSmokeSkipped = false;
+            SmokeSaveStep = 0;
+            SmokeNextState = 15.f;
+            GLog->Logf(TEXT("AT: smoke start map=%s"), LevelName.c_str());
         }
         SmokeFrames++;
         SmokeLastTime = Info->TimeSeconds;
@@ -797,6 +910,56 @@ struct FAutoTest
             SmokeNextPress = Now + 2.5;
             bSmokeMenuShot = false;
             GLog->Logf(TEXT("AT: smoke menu %s paused=%d t=%.1f real=%.1f"), MenuName.c_str(), (INT)bPaused, Time, Now - SmokeRealStart);
+        }
+        if (Now >= SmokeNextSaveScan)
+        {
+            SmokeNextSaveScan = Now + 1.0;
+            ScanSaves(Time);
+        }
+        static const bool bDrive = getenv("AIWHA_AUTOPILOT") != nullptr;
+        if (bDrive)
+        {
+            if (Menu && bPaused)
+                PortAutopilotRelease();
+            else
+                PortAutopilotTick(Engine, Viewport, Level);
+        }
+        // what a map change has to carry: the player's health, items and squad, 15 s into each map and every
+        // minute after, so the last of one map can be set beside the first of the next
+        if (bDrive && PC && PC->Pawn && !(Menu && bPaused) && Time >= SmokeNextState)
+        {
+            PortSaveStateCommand(Engine, SmokeNextState <= 15.f ? "STATE smoke-arrived" : "STATE smoke-play");
+            SmokeNextState = (SmokeNextState <= 15.f ? 0.f : SmokeNextState) + 60.f;
+        }
+        static const char* const SaveCheck = getenv("AIWHA_SMOKE_SAVECHECK");
+        if (SaveCheck && PC && PC->Pawn && !(Menu && bPaused) && !bSmokeSkipped)
+        {
+            const FLOAT SaveAt = static_cast<FLOAT>(atof(SaveCheck));
+            if (SmokeSaveStep == 0 && Time >= SaveAt)
+            {
+                SmokeSaveStep = 1;
+                PortSaveStateCommand(Engine, "STATE smoke-saved");
+                Viewport->Exec(TEXT("QuickSave"), *GLog);
+                GLog->Logf(TEXT("AT: smoke quicksave t=%.1f"), Time);
+            }
+            else if (SmokeSaveStep == 1 && Time >= SaveAt + 20.f)
+            {
+                // the game's own QuickSave refuses some maps, such as the prologue
+                SmokeSaveStep = 5;
+                GLog->Logf(TEXT("AT: smoke quicksave refused t=%.1f"), Time);
+            }
+            else if (SmokeSaveStep == 2 && Time >= SaveAt + 20.f)
+            {
+                SmokeSaveStep = 3;
+                PortSaveStateCommand(Engine, "STATE smoke-before-load");
+                GLog->Logf(TEXT("AT: smoke quickload t=%.1f"), Time);
+                Viewport->Exec(TEXT("QuickLoad"), *GLog);
+            }
+            else if (SmokeSaveStep == 4 && Time >= 3.f)
+            {
+                SmokeSaveStep = 5;
+                PortSaveStateCommand(Engine, "STATE smoke-loaded");
+            }
         }
         if (Menu && bPaused)
         {
@@ -842,9 +1005,19 @@ struct FAutoTest
             SmokeStatusFrames = SmokeFrames;
             SmokeLastFrames = Now;
         }
-        if (Time >= LevelSeconds)
+        // a driven map still running at the end of its time is skipped; the menus' map, and a skip that does not
+        // travel, end the run
+        if (Time >= LevelSeconds && bDrive && !bSmokeSkipped && SmokeTarget != "entry")
+        {
+            bSmokeSkipped = true;
+            SmokeSkipAt = Now;
+            PortAutopilotSkip(Engine, Viewport);
+        }
+        else if (Time >= LevelSeconds && (!bDrive || SmokeTarget == "entry" || Now - SmokeSkipAt > 30.0))
         {
             bFinished = true;
+            if (bDrive)
+                PortAutopilotSummary();
             GLog->Logf(TEXT("AT: smoke done map=%s t=%.1f real=%.1f frames=%d"), SmokeTarget.c_str(), Time, Now - SmokeRealStart, SmokeFrames);
             Engine->Exec(TEXT("EXIT"), *GLog);
         }
