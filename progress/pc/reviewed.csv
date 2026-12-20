@@ -1937,7 +1937,7 @@ engine.dll,104fa3a0,inline,"checked by hand: a stub that returns 0, shared by se
 engine.dll,104fabe0,inline,"checked by hand: a constructor that only sets the vtable; misnamed by the source match"
 engine.dll,104c7630,same,"checked by hand: the destructor flushes the target through the engine's render device, as the xbox's 00156506; ours went through the first viewport and is fixed"
 engine.dll,104a3600,same,"checked by hand: the inline constructor in our header; the xbox inlines it"
-engine.dll,1054f360,new,"checked by hand: an exported overload with no arguments that converts every mip of a DXT3 or DXT5 texture in place; only d3ddrv and the editor import it, and our per-mip ConvertDXT is the xbox's other function"
+engine.dll,1054f360,replaced,"renderer: UTexture::ConvertDXT with no arguments decompresses every mip of a DXT3 or DXT5 texture in place; only d3ddrv.dll (for cards without those formats) and the editor call it. nothing in the port's renderer covers it yet, should the OpenGL backend need it"
 engine.dll,104cc180,inline,"checked by hand: operator<< for a TArray, a two-instruction wrapper around its Serialize that the xbox inlines; misnamed by the source match"
 engine.dll,10512850,inline,"checked by hand: operator<< for a TArray of FStaticLODModel, a wrapper around its Serialize that the xbox inlines; misnamed by the source match"
 engine.dll,105149c0,inline,"checked by hand: operator<< for a TArray, a wrapper around its Serialize that the xbox inlines; misnamed by the source match"
@@ -3664,3 +3664,1054 @@ core.dll,1016c370,changed,written in the port: appPackage (port: the path the pr
 core.dll,101706c0,unused,only reached with GIsEditor set: VerifyImport's and GetPackageLinker's failure paths call it for the editor's load error list
 core.dll,10170920,changed,"written in the port: appLaunchURL, through the host's opener (port:); nothing opens without one"
 core.dll,10173d30,changed,written in the port: appCleanFileCache
+engine.dll,1047f580,inline,compiler-generated deleting destructor
+engine.dll,1049d1b0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,1049d1f0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,1049ed10,inline,"a helper of FTriangleClipper (0x1049ffb0, the xbox's 0x0007ad2d), which the xbox inlines"
+engine.dll,1049fbf0,inline,"a helper of FTriangleClipper (0x1049ffb0, the xbox's 0x0007ad2d), which the xbox inlines"
+engine.dll,104a3bc0,replaced,"renderer: the projection matrix FCameraSceneNode::UpdateMatrices builds (see 0x104a64a0, recorded changed); the port's FCameraSceneNode in UnRender.cpp builds its own"
+engine.dll,104a5c50,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,104a8a80,replaced,"renderer: FSpriteVertexStream's size, stride, components and copy getters, the PC's d3d stream for coronas and sprites; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer"
+engine.dll,104a8a90,replaced,"renderer: FSpriteVertexStream's size, stride, components and copy getters, the PC's d3d stream for coronas and sprites; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer"
+engine.dll,104a8aa0,replaced,"renderer: FSpriteVertexStream's size, stride, components and copy getters, the PC's d3d stream for coronas and sprites; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer"
+engine.dll,104a8ad0,replaced,"renderer: FSpriteVertexStream's size, stride, components and copy getters, the PC's d3d stream for coronas and sprites; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer"
+engine.dll,104a8af0,replaced,"renderer: FSpriteVertexStream's size, stride, components and copy getters, the PC's d3d stream for coronas and sprites; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer"
+engine.dll,104a8b10,inline,compiler-generated deleting destructor
+engine.dll,104b2380,replaced,"renderer: the getters and GetStreamData of FStaticMeshBatchVertexStream and FCompositeVertexStream, which merge static mesh batches into one d3d stream; the port draws each batch from UnRenderLevel.cpp's FStaticMeshBatch, and nothing merges them"
+engine.dll,104b2390,replaced,"renderer: the getters and GetStreamData of FStaticMeshBatchVertexStream and FCompositeVertexStream, which merge static mesh batches into one d3d stream; the port draws each batch from UnRenderLevel.cpp's FStaticMeshBatch, and nothing merges them"
+engine.dll,104b23a0,replaced,"renderer: the getters and GetStreamData of FStaticMeshBatchVertexStream and FCompositeVertexStream, which merge static mesh batches into one d3d stream; the port draws each batch from UnRenderLevel.cpp's FStaticMeshBatch, and nothing merges them"
+engine.dll,104b23e0,replaced,"renderer: the getters and GetStreamData of FStaticMeshBatchVertexStream and FCompositeVertexStream, which merge static mesh batches into one d3d stream; the port draws each batch from UnRenderLevel.cpp's FStaticMeshBatch, and nothing merges them"
+engine.dll,104b24b0,replaced,"renderer: the getters and GetStreamData of FStaticMeshBatchVertexStream and FCompositeVertexStream, which merge static mesh batches into one d3d stream; the port draws each batch from UnRenderLevel.cpp's FStaticMeshBatch, and nothing merges them"
+engine.dll,104b24c0,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,104b24d0,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,104b28a0,replaced,"renderer: FSortedStaticMeshBatchIndexBuffer and FCompositeIndexBuffer, the merged and sorted index buffers of static mesh batches; nothing in the port's renderer covers them yet (it draws each batch's own indices from UnRenderLevel.cpp)"
+engine.dll,104b28b0,replaced,"renderer: FSortedStaticMeshBatchIndexBuffer and FCompositeIndexBuffer, the merged and sorted index buffers of static mesh batches; nothing in the port's renderer covers them yet (it draws each batch's own indices from UnRenderLevel.cpp)"
+engine.dll,104b2f40,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,104b3490,inline,compiler-generated deleting destructor
+engine.dll,104b34f0,replaced,"renderer: FSortedStaticMeshBatchIndexBuffer and FCompositeIndexBuffer, the merged and sorted index buffers of static mesh batches; nothing in the port's renderer covers them yet (it draws each batch's own indices from UnRenderLevel.cpp)"
+engine.dll,104b3500,replaced,"renderer: FSortedStaticMeshBatchIndexBuffer and FCompositeIndexBuffer, the merged and sorted index buffers of static mesh batches; nothing in the port's renderer covers them yet (it draws each batch's own indices from UnRenderLevel.cpp)"
+engine.dll,104b3510,replaced,"renderer: FSortedStaticMeshBatchIndexBuffer and FCompositeIndexBuffer, the merged and sorted index buffers of static mesh batches; nothing in the port's renderer covers them yet (it draws each batch's own indices from UnRenderLevel.cpp)"
+engine.dll,104b35e0,inline,compiler-generated deleting destructor
+engine.dll,104b3bb0,inline,compiler-generated deleting destructor
+engine.dll,104b4130,replaced,renderer: a vertex stream getter of the static mesh batches; the port draws batches from UnRenderLevel.cpp's FStaticMeshBatch
+engine.dll,104b52c0,replaced,"renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture"
+engine.dll,104b5310,replaced,"renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture"
+engine.dll,104b55e0,replaced,"renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture"
+engine.dll,104b5630,replaced,"renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture"
+engine.dll,104b56c0,replaced,"renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture"
+engine.dll,104b5710,replaced,"renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture"
+engine.dll,104b59d0,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,104b5ad0,replaced,"renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture"
+engine.dll,104b5ae0,replaced,"renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture"
+engine.dll,104b5af0,replaced,"renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture"
+engine.dll,104b5b00,replaced,"renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture"
+engine.dll,104b5b60,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,104b5ce0,replaced,renderer: FProjectorBatch's vertex stream getters; the port draws projectors from UnRenderLevel.cpp
+engine.dll,104b5cf0,replaced,renderer: FProjectorBatch's vertex stream getters; the port draws projectors from UnRenderLevel.cpp
+engine.dll,104b5d00,replaced,renderer: FProjectorBatch's vertex stream getters; the port draws projectors from UnRenderLevel.cpp
+engine.dll,104b5dc0,inline,compiler-generated deleting destructor
+engine.dll,104b5e60,replaced,"renderer: FLightAttenuationTexture and FBspLightAttenuationTexture getters, the attenuation textures of the PC's per-light bsp pass; nothing in the port's renderer covers FBspLightAttenuationTexture yet"
+engine.dll,104b5e70,replaced,"renderer: FLightAttenuationTexture and FBspLightAttenuationTexture getters, the attenuation textures of the PC's per-light bsp pass; nothing in the port's renderer covers FBspLightAttenuationTexture yet"
+engine.dll,104b5e80,replaced,"renderer: FLightAttenuationTexture and FBspLightAttenuationTexture getters, the attenuation textures of the PC's per-light bsp pass; nothing in the port's renderer covers FBspLightAttenuationTexture yet"
+engine.dll,104b5e90,replaced,"renderer: FLightAttenuationTexture and FBspLightAttenuationTexture getters, the attenuation textures of the PC's per-light bsp pass; nothing in the port's renderer covers FBspLightAttenuationTexture yet"
+engine.dll,104b5ea0,replaced,"renderer: FLightAttenuationTexture and FBspLightAttenuationTexture getters, the attenuation textures of the PC's per-light bsp pass; nothing in the port's renderer covers FBspLightAttenuationTexture yet"
+engine.dll,104b5eb0,replaced,"renderer: FLightAttenuationTexture and FBspLightAttenuationTexture getters, the attenuation textures of the PC's per-light bsp pass; nothing in the port's renderer covers FBspLightAttenuationTexture yet"
+engine.dll,104b5ec0,replaced,"renderer: FLightAttenuationTexture and FBspLightAttenuationTexture getters, the attenuation textures of the PC's per-light bsp pass; nothing in the port's renderer covers FBspLightAttenuationTexture yet"
+engine.dll,104b5ed0,replaced,"renderer: FLightAttenuationTexture and FBspLightAttenuationTexture getters, the attenuation textures of the PC's per-light bsp pass; nothing in the port's renderer covers FBspLightAttenuationTexture yet"
+engine.dll,104b5ee0,replaced,"renderer: FLightAttenuationTexture and FBspLightAttenuationTexture getters, the attenuation textures of the PC's per-light bsp pass; nothing in the port's renderer covers FBspLightAttenuationTexture yet"
+engine.dll,104b5ef0,replaced,"renderer: FLightAttenuationTexture and FBspLightAttenuationTexture getters, the attenuation textures of the PC's per-light bsp pass; nothing in the port's renderer covers FBspLightAttenuationTexture yet"
+engine.dll,104b5f00,replaced,"renderer: FLightAttenuationTexture and FBspLightAttenuationTexture getters, the attenuation textures of the PC's per-light bsp pass; nothing in the port's renderer covers FBspLightAttenuationTexture yet"
+engine.dll,104b60d0,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,104b60e0,replaced,"renderer: FBspLightVertexStream::GetStreamData and its helpers, the vertices of the PC's per-light bsp pass; nothing in the port's renderer covers it yet"
+engine.dll,104b6550,replaced,"renderer: FBspLightVertexStream::GetStreamData and its helpers, the vertices of the PC's per-light bsp pass; nothing in the port's renderer covers it yet"
+engine.dll,104b6660,replaced,"renderer: FBspLightVertexStream::GetStreamData and its helpers, the vertices of the PC's per-light bsp pass; nothing in the port's renderer covers it yet"
+engine.dll,104b6750,inline,compiler-generated deleting destructor
+engine.dll,104b6780,inline,compiler-generated deleting destructor
+engine.dll,104b7ca0,replaced,renderer: the PC's FBspDrawList::Render; UnRenderLevel.cpp's FBspDrawList::Render (the xbox's) draws bsp for the port
+engine.dll,104bbdc0,replaced,renderer: a recursive helper of the PC's Illuminate (dynamic lighting of the level); the port lights through UnRenderLevel.cpp
+engine.dll,104c0ab0,replaced,"renderer: FVertexPool, which pools skinned and dynamic vertex streams into shared d3d buffers; nothing in the port's renderer pools them, each stream is uploaded on its own"
+engine.dll,104c0b20,replaced,"renderer: FVertexPool, which pools skinned and dynamic vertex streams into shared d3d buffers; nothing in the port's renderer pools them, each stream is uploaded on its own"
+engine.dll,104c0e70,replaced,renderer: the d3d vertex and pixel shader resources UHardwareShader makes; the port's HardwareShaderGlsl.cpp stands in for them
+engine.dll,104c0ee0,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,104c0ef0,replaced,renderer: the d3d vertex and pixel shader resources UHardwareShader makes; the port's HardwareShaderGlsl.cpp stands in for them
+engine.dll,104c0f10,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,104c0f20,replaced,renderer: the d3d vertex and pixel shader resources UHardwareShader makes; the port's HardwareShaderGlsl.cpp stands in for them
+engine.dll,104c0f40,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,104c0f50,inline,compiler-generated deleting destructor
+engine.dll,104c0f80,inline,compiler-generated deleting destructor
+engine.dll,104c0fb0,inline,compiler-generated deleting destructor
+engine.dll,104c12f0,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,104c1390,replaced,renderer: a helper of DrawStaticMeshSection's PC path; UnRenderLevel.cpp's DrawStaticMeshSection draws for the port
+engine.dll,104c1510,replaced,"renderer: FStaticMeshSectionSortedIndices and FSortedIndexBuffer, which sort a translucent static mesh section's triangles back to front each frame; nothing in the port's renderer covers this yet"
+engine.dll,104c1520,replaced,"renderer: FStaticMeshSectionSortedIndices and FSortedIndexBuffer, which sort a translucent static mesh section's triangles back to front each frame; nothing in the port's renderer covers this yet"
+engine.dll,104c1540,replaced,"renderer: FStaticMeshSectionSortedIndices and FSortedIndexBuffer, which sort a translucent static mesh section's triangles back to front each frame; nothing in the port's renderer covers this yet"
+engine.dll,104c1850,replaced,"renderer: FStaticMeshSectionSortedIndices and FSortedIndexBuffer, which sort a translucent static mesh section's triangles back to front each frame; nothing in the port's renderer covers this yet"
+engine.dll,104c1ae0,inline,compiler-generated deleting destructor
+engine.dll,104c1b10,replaced,"renderer: RenderBatchedStaticMesh, the PC's batched static mesh drawing; the port draws static meshes from UnRenderLevel.cpp's FStaticMeshBatch and DrawStaticMeshSection"
+engine.dll,104c6bd0,replaced,"renderer: a geometry helper of FLineBatcher::DrawCylinder, debug line drawing; see that row"
+engine.dll,104c6d90,replaced,"renderer: FRaw32BitIndexBuffer, 32-bit index buffers for d3d; nothing in the port's renderer covers 32-bit index buffers yet"
+engine.dll,104c6e50,replaced,"renderer: FRaw32BitIndexBuffer, 32-bit index buffers for d3d; nothing in the port's renderer covers 32-bit index buffers yet"
+engine.dll,104c6e60,replaced,"renderer: FRaw32BitIndexBuffer, 32-bit index buffers for d3d; nothing in the port's renderer covers 32-bit index buffers yet"
+engine.dll,104c6e70,replaced,"renderer: FRaw32BitIndexBuffer, 32-bit index buffers for d3d; nothing in the port's renderer covers 32-bit index buffers yet"
+engine.dll,104c6e80,replaced,"renderer: FRaw32BitIndexBuffer, 32-bit index buffers for d3d; nothing in the port's renderer covers 32-bit index buffers yet"
+engine.dll,104c6e90,replaced,"renderer: FRaw32BitIndexBuffer, 32-bit index buffers for d3d; nothing in the port's renderer covers 32-bit index buffers yet"
+engine.dll,104c6ea0,replaced,"renderer: FRaw32BitIndexBuffer, 32-bit index buffers for d3d; nothing in the port's renderer covers 32-bit index buffers yet"
+engine.dll,104c6eb0,replaced,"renderer: FRaw32BitIndexBuffer, 32-bit index buffers for d3d; nothing in the port's renderer covers 32-bit index buffers yet"
+engine.dll,104c7570,replaced,"renderer: FRaw32BitIndexBuffer, 32-bit index buffers for d3d; nothing in the port's renderer covers 32-bit index buffers yet"
+engine.dll,104c7580,replaced,"renderer: FRaw32BitIndexBuffer, 32-bit index buffers for d3d; nothing in the port's renderer covers 32-bit index buffers yet"
+engine.dll,104c7d50,inline,compiler-generated deleting destructor
+engine.dll,104cd460,replaced,"renderer: FLineBatcher::DrawArc2 and DrawCylinder, debug line shapes; the port's FLineBatcher (UnRenderUtil.cpp) lacks these two shapes, which only the PC's actor debug display (0x104d7b60) uses"
+engine.dll,104cd7b0,replaced,"renderer: FLineBatcher::DrawArc2 and DrawCylinder, debug line shapes; the port's FLineBatcher (UnRenderUtil.cpp) lacks these two shapes, which only the PC's actor debug display (0x104d7b60) uses"
+engine.dll,104d3c80,replaced,"renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port"
+engine.dll,104d3d20,replaced,"renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port"
+engine.dll,104d3f20,replaced,"renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port"
+engine.dll,104d3ff0,replaced,"renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port"
+engine.dll,104d4060,replaced,"renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port"
+engine.dll,104d4070,inline,compiler-generated deleting destructor
+engine.dll,104d4ed0,replaced,"renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port"
+engine.dll,104d6270,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,104d6900,replaced,"renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port"
+engine.dll,104d7b60,replaced,"renderer: the PC's debug display of actors under show flags (collision cylinders, radii, arcs, called from RenderActorData); nothing in the port's renderer covers it yet"
+engine.dll,104de560,inline,"an FString's destructor, called from an unwind funclet; from our headers"
+engine.dll,104e1300,replaced,renderer: the ribbon emitter's d3d vertex stream getters; nothing in the port's renderer covers ribbon emitters' stream yet
+engine.dll,104e1310,replaced,renderer: the ribbon emitter's d3d vertex stream getters; nothing in the port's renderer covers ribbon emitters' stream yet
+engine.dll,104e1340,replaced,renderer: the ribbon emitter's d3d vertex stream getters; nothing in the port's renderer covers ribbon emitters' stream yet
+engine.dll,104e1350,replaced,renderer: the ribbon emitter's d3d vertex stream getters; nothing in the port's renderer covers ribbon emitters' stream yet
+engine.dll,104e1380,replaced,renderer: the ribbon emitter's d3d vertex stream getters; nothing in the port's renderer covers ribbon emitters' stream yet
+engine.dll,104e1400,inline,compiler-generated deleting destructor
+engine.dll,104e4d60,unused,"editor only: UpdateViewerFromPct calls it under GIsEditor, to show the sub actions' state while previewing a scene"
+engine.dll,104e5da0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,104e5de0,same,"in our source: TickInterpolator, a static function of UnMatinee.cpp that ASceneManager::Tick calls"
+engine.dll,104e69a0,unused,"editor only: a helper of the scene manager's preview actors, which UpdateViewerFromPct makes only under GIsEditor"
+engine.dll,104e6c60,same,"checked by hand: our ASceneManager::SceneEnded (the xbox's 0x000fbe11), under the pc's name SceneEndedEx: clears the running flags, sends SceneEnded, empties the samples, uncounts the scene and unmarks the viewport; the name pass paired the xbox function with the event wrapper"
+engine.dll,104e6e60,unused,"editor only: the scene manager's preview actors, which UpdateViewerFromPct makes and moves only under GIsEditor"
+engine.dll,104e75a0,unused,"editor only: the scene manager's preview actors, which UpdateViewerFromPct makes and moves only under GIsEditor"
+engine.dll,104e8010,unused,"editor only: the scene manager's preview actors, which UpdateViewerFromPct makes and moves only under GIsEditor"
+engine.dll,104e8480,same,"checked by hand: our ASceneManager::SceneStarted (the xbox's 0x000fc11a), under the pc's name SceneStartedEx: sets the start time, sends SceneStarted, resets the orientation and counts the scene, and marks the viewer's viewport; the name pass paired the xbox function with the event wrapper"
+engine.dll,104f6c70,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,104fa2a0,replaced,"renderer: FScriptedPortalSceneNode and FScriptedTextureTarget virtuals, the render target of scripted textures and portals on d3d; nothing in the port's renderer covers scripted portals yet"
+engine.dll,104fa330,replaced,"renderer: FScriptedPortalSceneNode and FScriptedTextureTarget virtuals, the render target of scripted textures and portals on d3d; nothing in the port's renderer covers scripted portals yet"
+engine.dll,104fa340,replaced,"renderer: FScriptedPortalSceneNode and FScriptedTextureTarget virtuals, the render target of scripted textures and portals on d3d; nothing in the port's renderer covers scripted portals yet"
+engine.dll,104fa350,replaced,"renderer: FScriptedPortalSceneNode and FScriptedTextureTarget virtuals, the render target of scripted textures and portals on d3d; nothing in the port's renderer covers scripted portals yet"
+engine.dll,104fa360,replaced,"renderer: FScriptedPortalSceneNode and FScriptedTextureTarget virtuals, the render target of scripted textures and portals on d3d; nothing in the port's renderer covers scripted portals yet"
+engine.dll,104fa370,replaced,"renderer: FScriptedPortalSceneNode and FScriptedTextureTarget virtuals, the render target of scripted textures and portals on d3d; nothing in the port's renderer covers scripted portals yet"
+engine.dll,104fa380,replaced,"renderer: FScriptedPortalSceneNode and FScriptedTextureTarget virtuals, the render target of scripted textures and portals on d3d; nothing in the port's renderer covers scripted portals yet"
+engine.dll,104fa390,replaced,"renderer: FScriptedPortalSceneNode and FScriptedTextureTarget virtuals, the render target of scripted textures and portals on d3d; nothing in the port's renderer covers scripted portals yet"
+engine.dll,104fab30,inline,compiler-generated vector deleting destructor
+engine.dll,104fabb0,inline,compiler-generated deleting destructor
+engine.dll,104fb970,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fb990,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fb9a0,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fb9b0,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fb9c0,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fb9d0,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fb9e0,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fb9f0,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fba00,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fba10,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fba20,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fba30,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fba40,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fba50,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fba60,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fba70,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fba80,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fba90,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbaa0,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbab0,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbac0,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbad0,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbae0,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbaf0,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbb00,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbb10,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbb20,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbb30,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbb40,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbb50,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbb60,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbb70,replaced,renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet
+engine.dll,104fbd50,replaced,renderer: the shadow scene node UShadowBitmapMaterial::UpdateShadowTexture makes; UnShadowBitmap.cpp's FShadowSceneNode covers it for the port
+engine.dll,104fbe90,inline,compiler-generated vector deleting destructor
+engine.dll,104fc6e0,replaced,renderer: the shadow render interface's reset in FPlayerSceneNode::Render; UnShadowBitmap.cpp covers projector shadows for the port
+engine.dll,104fd950,inline,"operator<< for a quantised animation key, which the xbox inlines into the TArray serialisers of AnalogTrack::Serialize"
+engine.dll,104fda20,inline,"operator<< for a quantised animation key, which the xbox inlines into the TArray serialisers of AnalogTrack::Serialize"
+engine.dll,104fe170,replaced,"renderer: DrawStat, debug text of a skeletal mesh's statistics in USkeletalMeshInstance::Render; nothing in the port's renderer covers it yet"
+engine.dll,104ff120,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,10503530,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10503570,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,105035b0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,105035f0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,105043e0,inline,"a field iterator's constructor, a helper of 0x105069e0; from our headers"
+engine.dll,10504960,replaced,renderer: the vertex stream of DrawImpostor; UnRenderLevel.cpp's DrawImpostor covers impostors for the port
+engine.dll,105049c0,replaced,renderer: the vertex stream of DrawImpostor; UnRenderLevel.cpp's DrawImpostor covers impostors for the port
+engine.dll,105049d0,replaced,renderer: the vertex stream of DrawImpostor; UnRenderLevel.cpp's DrawImpostor covers impostors for the port
+engine.dll,105049e0,replaced,renderer: the vertex stream of DrawImpostor; UnRenderLevel.cpp's DrawImpostor covers impostors for the port
+engine.dll,10504a10,replaced,renderer: the vertex stream of DrawImpostor; UnRenderLevel.cpp's DrawImpostor covers impostors for the port
+engine.dll,10504a30,replaced,renderer: the vertex stream of DrawImpostor; UnRenderLevel.cpp's DrawImpostor covers impostors for the port
+engine.dll,10504a50,inline,compiler-generated deleting destructor
+engine.dll,105069e0,inline,"finds a field by name along the class chain for UAnimNotify_Script::Notify (0x105081a0, checked by hand as ours), which the xbox inlines"
+engine.dll,10507ac0,inline,"a struct's operator<<, which the xbox inlines into its TArray serialiser"
+engine.dll,10508b10,inline,"a struct's operator<<, which the xbox inlines into its TArray serialiser"
+engine.dll,1050b840,inline,"a struct's operator<<, which the xbox inlines into its TArray serialiser"
+engine.dll,1050b910,same,"in our source: operator<<(FArchive&, FStaticLODModel&) in UnSkeletalMesh.cpp; the pc makes it a member, so the source index misses it. not compared line by line"
+engine.dll,1050d480,replaced,renderer: the PC's DrawImpostor; UnRenderLevel.cpp's DrawImpostor (the xbox's) covers it for the port
+engine.dll,10512a70,inline,in our source inline in UGameEngine::UnloadCurrentMap (see the row of 0x104185b0)
+engine.dll,10515460,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10515ec0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,105167d0,inline,"UnSkeletalTools_CalculateNormals, which the xbox inlines into CreateSkinningStream (0x10518580, the xbox's 0x00166eb1, checked by hand as ours)"
+engine.dll,105184f0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10518f10,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,1051b360,replaced,"renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer"
+engine.dll,1051b440,replaced,"renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer"
+engine.dll,1051b450,replaced,"renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer"
+engine.dll,1051b480,replaced,"renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer"
+engine.dll,1051b490,replaced,"renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer"
+engine.dll,1051b4c0,replaced,"renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer"
+engine.dll,1051b4e0,inline,compiler-generated deleting destructor
+engine.dll,1051b650,replaced,"renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer"
+engine.dll,1051b910,inline,compiler-generated deleting destructor
+engine.dll,1051bf20,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,1051e890,replaced,renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer
+engine.dll,1051e900,replaced,renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer
+engine.dll,1051e910,replaced,renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer
+engine.dll,1051e980,replaced,renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer
+engine.dll,1051e990,replaced,renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer
+engine.dll,1051e9a0,replaced,renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer
+engine.dll,1051ea00,inline,compiler-generated deleting destructor
+engine.dll,1051ea30,replaced,renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer
+engine.dll,1051eaa0,replaced,renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer
+engine.dll,1051eab0,replaced,renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer
+engine.dll,1051eac0,replaced,renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer
+engine.dll,1051eaf0,replaced,renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer
+engine.dll,1051eb30,replaced,renderer: FBspVertexStream getters; UnModel.cpp's FBspVertexStream covers it for the port
+engine.dll,1051eb50,inline,compiler-generated deleting destructor
+engine.dll,1051ebb0,replaced,renderer: FBspVertexStream getters; UnModel.cpp's FBspVertexStream covers it for the port
+engine.dll,1051ebc0,replaced,renderer: FBspVertexStream getters; UnModel.cpp's FBspVertexStream covers it for the port
+engine.dll,1051ecb0,inline,compiler-generated deleting destructor
+engine.dll,1051f090,inline,"a TMap pair's constructor, from our headers' templates"
+engine.dll,1051f170,inline,"a helper of FStatGraph::Exec (0x105203d0, checked by hand as ours), which the xbox inlines"
+engine.dll,1051f3d0,inline,"TArray::FindItem, from our headers' templates"
+engine.dll,1051f680,inline,"FStatGraph::RemoveStat, a helper of FStatGraph::Exec (0x105203d0, checked by hand as ours), which the xbox inlines"
+engine.dll,1051f840,inline,"TMap::Set with an FString key, from our headers' templates"
+engine.dll,1051fab0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,1051fb00,inline,"TMap::Find with an FString key, from our headers' templates"
+engine.dll,1051fd10,inline,"TArray::RemoveItem, from our headers' templates"
+engine.dll,10522610,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10522650,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10522690,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10523710,inline,"a struct's operator<<, which the xbox inlines into its TArray serialiser"
+engine.dll,10523780,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,105237c0,inline,"a struct's operator<<, which the xbox inlines into its TArray serialiser"
+engine.dll,105258b0,inline,compiler-generated deleting destructor
+engine.dll,105258e0,inline,compiler-generated deleting destructor
+engine.dll,105266e0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10528060,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,105280a0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,1052bd20,inline,"a destructor called from unwind funclets, a jump to the member's own destructor; from our headers"
+engine.dll,1052c290,inline,"a destructor called from an unwind funclet, a jump to the member's own destructor; from our headers"
+engine.dll,1052c390,inline,"FCachedCollisionData's constructor, which the xbox inlines into FBoxTreeCheck's (see 0x1052c690)"
+engine.dll,1052c5c0,inline,"a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do"
+engine.dll,1052cac0,inline,"a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do"
+engine.dll,1052d140,inline,"a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do"
+engine.dll,1052d2b0,inline,"a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do"
+engine.dll,1052d470,inline,"a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do"
+engine.dll,1052d5e0,inline,"a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do"
+engine.dll,10531b70,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10531dc0,replaced,"renderer: draws a terrain vertex marker for the terrain editing tools in ATerrainInfo::Render; editor display, nothing in the port covers it"
+engine.dll,105329c0,inline,"a terrain struct's operator<<, which the xbox inlines into the TArray serialisers of ATerrainInfo::Serialize"
+engine.dll,10532a50,inline,"a terrain struct's operator<<, which the xbox inlines into the TArray serialisers of ATerrainInfo::Serialize"
+engine.dll,105331f0,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10533290,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,105333b0,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10538870,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10538990,replaced,"renderer: draws the terrain editing brush's outline (circle, segmented line, rectangle) in ATerrainInfo::Render; editor display, nothing in the port covers it"
+engine.dll,10539750,replaced,"renderer: draws the terrain editing brush's outline (circle, segmented line, rectangle) in ATerrainInfo::Render; editor display, nothing in the port covers it"
+engine.dll,10539a50,replaced,"renderer: draws the terrain editing brush's outline (circle, segmented line, rectangle) in ATerrainInfo::Render; editor display, nothing in the port covers it"
+engine.dll,10539d80,replaced,"renderer: draws the terrain editing brush's outline (circle, segmented line, rectangle) in ATerrainInfo::Render; editor display, nothing in the port covers it"
+engine.dll,10539fe0,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,1053a060,replaced,renderer: the terrain's d3d vertex streams and pass building for ATerrainInfo::Render; the port draws terrain with UnRenderLevel.cpp's FTerrainPassIndices path
+engine.dll,1053a070,replaced,renderer: the terrain's d3d vertex streams and pass building for ATerrainInfo::Render; the port draws terrain with UnRenderLevel.cpp's FTerrainPassIndices path
+engine.dll,1053a080,replaced,renderer: the terrain's d3d vertex streams and pass building for ATerrainInfo::Render; the port draws terrain with UnRenderLevel.cpp's FTerrainPassIndices path
+engine.dll,1053a0b0,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,1053a120,replaced,renderer: the terrain's d3d vertex streams and pass building for ATerrainInfo::Render; the port draws terrain with UnRenderLevel.cpp's FTerrainPassIndices path
+engine.dll,1053a140,replaced,renderer: the terrain's d3d vertex streams and pass building for ATerrainInfo::Render; the port draws terrain with UnRenderLevel.cpp's FTerrainPassIndices path
+engine.dll,1053a150,replaced,renderer: the terrain's d3d vertex streams and pass building for ATerrainInfo::Render; the port draws terrain with UnRenderLevel.cpp's FTerrainPassIndices path
+engine.dll,1053acc0,replaced,renderer: the terrain's d3d vertex streams and pass building for ATerrainInfo::Render; the port draws terrain with UnRenderLevel.cpp's FTerrainPassIndices path
+engine.dll,1053baa0,replaced,"renderer: UTerrainSector::IsSectorAll and IsTriangleAll, which pick the layers a sector's triangles are drawn in; the port draws terrain with UnRenderLevel.cpp's FTerrainPassIndices path"
+engine.dll,1053bc20,replaced,"renderer: UTerrainSector::IsSectorAll and IsTriangleAll, which pick the layers a sector's triangles are drawn in; the port draws terrain with UnRenderLevel.cpp's FTerrainPassIndices path"
+engine.dll,1053c7c0,replaced,renderer: FTerrainPassIndices and terrain vertex stream getters; UnRenderLevel.cpp's FTerrainPassIndices covers them for the port
+engine.dll,1053c860,inline,compiler-generated deleting destructor
+engine.dll,1053c890,inline,compiler-generated deleting destructor
+engine.dll,1053c8c0,inline,compiler-generated deleting destructor
+engine.dll,1053c8f0,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,1053cb50,replaced,renderer: FTerrainPassIndices and terrain vertex stream getters; UnRenderLevel.cpp's FTerrainPassIndices covers them for the port
+engine.dll,1053cb60,replaced,renderer: FTerrainPassIndices and terrain vertex stream getters; UnRenderLevel.cpp's FTerrainPassIndices covers them for the port
+engine.dll,1053cb70,replaced,renderer: FTerrainPassIndices and terrain vertex stream getters; UnRenderLevel.cpp's FTerrainPassIndices covers them for the port
+engine.dll,1053cba0,replaced,renderer: FTerrainPassIndices and terrain vertex stream getters; UnRenderLevel.cpp's FTerrainPassIndices covers them for the port
+engine.dll,1053cbb0,replaced,renderer: FTerrainPassIndices and terrain vertex stream getters; UnRenderLevel.cpp's FTerrainPassIndices covers them for the port
+engine.dll,1053cbe0,replaced,renderer: FTerrainPassIndices and terrain vertex stream getters; UnRenderLevel.cpp's FTerrainPassIndices covers them for the port
+engine.dll,1053ea60,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,1053eee0,inline,compiler-generated deleting destructor
+engine.dll,1053fd10,replaced,"renderer: ATerrainInfo::UpdateDecorations, which builds the terrain's decoration layers (instanced static meshes) for drawing; nothing in the port's renderer covers decoration layers yet"
+engine.dll,10542df0,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,105432f0,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10543500,replaced,renderer: the PC's ATerrainInfo::Render; the port draws terrain with UnRenderLevel.cpp's FTerrainPassIndices path
+engine.dll,10548400,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10548410,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10548420,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10548430,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10548440,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10548a00,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10548a20,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10548ca0,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10548d60,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10548e00,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10548ef0,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10548ff0,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10549120,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10549220,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,105492b0,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10549320,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10549410,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10549500,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,105495f0,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10549850,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10549b80,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,10549e80,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,1054a0b0,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,1054a950,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,1054abd0,unused,"editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush"
+engine.dll,1054b550,replaced,"renderer: cubemap face getters and face generation (UCubemap, FStaticCubemap, FDynamicCubemapFace); UnTex.cpp's FStaticCubemap and FDynamicCubemap cover them for the port"
+engine.dll,1054b580,replaced,"renderer: cubemap face getters and face generation (UCubemap, FStaticCubemap, FDynamicCubemapFace); UnTex.cpp's FStaticCubemap and FDynamicCubemap cover them for the port"
+engine.dll,1054d490,replaced,"renderer: cubemap face getters and face generation (UCubemap, FStaticCubemap, FDynamicCubemapFace); UnTex.cpp's FStaticCubemap and FDynamicCubemap cover them for the port"
+engine.dll,1054d810,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,1054eb40,replaced,"renderer: cubemap face getters and face generation (UCubemap, FStaticCubemap, FDynamicCubemapFace); UnTex.cpp's FStaticCubemap and FDynamicCubemap cover them for the port"
+engine.dll,1054eb50,replaced,"renderer: cubemap face getters and face generation (UCubemap, FStaticCubemap, FDynamicCubemapFace); UnTex.cpp's FStaticCubemap and FDynamicCubemap cover them for the port"
+engine.dll,1054eb60,replaced,"renderer: cubemap face getters and face generation (UCubemap, FStaticCubemap, FDynamicCubemapFace); UnTex.cpp's FStaticCubemap and FDynamicCubemap cover them for the port"
+engine.dll,1054eb70,replaced,"renderer: cubemap face getters and face generation (UCubemap, FStaticCubemap, FDynamicCubemapFace); UnTex.cpp's FStaticCubemap and FDynamicCubemap cover them for the port"
+engine.dll,1054eb80,replaced,"renderer: cubemap face getters and face generation (UCubemap, FStaticCubemap, FDynamicCubemapFace); UnTex.cpp's FStaticCubemap and FDynamicCubemap cover them for the port"
+engine.dll,1054eb90,replaced,"renderer: cubemap face getters and face generation (UCubemap, FStaticCubemap, FDynamicCubemapFace); UnTex.cpp's FStaticCubemap and FDynamicCubemap cover them for the port"
+engine.dll,1054eba0,replaced,"renderer: cubemap face getters and face generation (UCubemap, FStaticCubemap, FDynamicCubemapFace); UnTex.cpp's FStaticCubemap and FDynamicCubemap cover them for the port"
+engine.dll,1054ebb0,replaced,"renderer: cubemap face getters and face generation (UCubemap, FStaticCubemap, FDynamicCubemapFace); UnTex.cpp's FStaticCubemap and FDynamicCubemap cover them for the port"
+engine.dll,1054ebc0,replaced,"renderer: cubemap face getters and face generation (UCubemap, FStaticCubemap, FDynamicCubemapFace); UnTex.cpp's FStaticCubemap and FDynamicCubemap cover them for the port"
+engine.dll,1054ebd0,replaced,"renderer: cubemap face getters and face generation (UCubemap, FStaticCubemap, FDynamicCubemapFace); UnTex.cpp's FStaticCubemap and FDynamicCubemap cover them for the port"
+engine.dll,1054ebe0,inline,compiler-generated deleting destructor
+engine.dll,1054f950,replaced,"renderer: FDynamicCubemap's getters and FSpecularCubeMapFace::GetTextureData, the specular cube map made for d3d; nothing in the port's renderer covers the specular cube map yet"
+engine.dll,1054f960,replaced,"renderer: FDynamicCubemap's getters and FSpecularCubeMapFace::GetTextureData, the specular cube map made for d3d; nothing in the port's renderer covers the specular cube map yet"
+engine.dll,1054f970,replaced,"renderer: FDynamicCubemap's getters and FSpecularCubeMapFace::GetTextureData, the specular cube map made for d3d; nothing in the port's renderer covers the specular cube map yet"
+engine.dll,1054f980,replaced,"renderer: FDynamicCubemap's getters and FSpecularCubeMapFace::GetTextureData, the specular cube map made for d3d; nothing in the port's renderer covers the specular cube map yet"
+engine.dll,1054f990,replaced,"renderer: FDynamicCubemap's getters and FSpecularCubeMapFace::GetTextureData, the specular cube map made for d3d; nothing in the port's renderer covers the specular cube map yet"
+engine.dll,1054f9a0,replaced,"renderer: FDynamicCubemap's getters and FSpecularCubeMapFace::GetTextureData, the specular cube map made for d3d; nothing in the port's renderer covers the specular cube map yet"
+engine.dll,1054f9b0,replaced,"renderer: FDynamicCubemap's getters and FSpecularCubeMapFace::GetTextureData, the specular cube map made for d3d; nothing in the port's renderer covers the specular cube map yet"
+engine.dll,1054f9c0,replaced,"renderer: FDynamicCubemap's getters and FSpecularCubeMapFace::GetTextureData, the specular cube map made for d3d; nothing in the port's renderer covers the specular cube map yet"
+engine.dll,1054f9d0,inline,compiler-generated deleting destructor
+engine.dll,1054fa30,replaced,"renderer: FDynamicCubemap's getters and FSpecularCubeMapFace::GetTextureData, the specular cube map made for d3d; nothing in the port's renderer covers the specular cube map yet"
+engine.dll,105522f0,inline,"a helper of the bsp point and box checks (0x10553e00, 0x10556aa0, checked by hand as ours), which the xbox inlines"
+engine.dll,10552890,inline,"a helper of the bsp point check (0x10553e00, checked by hand as ours), which the xbox inlines"
+engine.dll,10553b10,inline,"FIntersectPlanes2, a helper of the bsp point and box checks (0x10553e00, 0x10556aa0, checked by hand as ours), which the xbox inlines"
+engine.dll,1055a610,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,1055a8f0,replaced,"renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer"
+engine.dll,1055a970,replaced,"renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer"
+engine.dll,1055a980,replaced,"renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer"
+engine.dll,1055a990,replaced,"renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer"
+engine.dll,1055aae0,inline,compiler-generated deleting destructor
+engine.dll,1055ac40,replaced,"renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer"
+engine.dll,1055ac50,replaced,"renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer"
+engine.dll,1055ac80,replaced,"renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer"
+engine.dll,1055ac90,replaced,"renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer"
+engine.dll,1055acc0,replaced,"renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer"
+engine.dll,1055ace0,inline,compiler-generated deleting destructor
+engine.dll,1055ae60,replaced,"renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer"
+engine.dll,1055ae70,replaced,"renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer"
+engine.dll,1055c010,inline,compiler-generated deleting destructor
+engine.dll,1055e4c0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,105609e0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10562010,inline,an empty Serialize override in UProfileManager's vtable; the game never serialises the manager through it
+engine.dll,10563e80,inline,"the destructor of an element of UStimulus's static Params array, a jump to FString's; compiler-generated"
+engine.dll,10565410,inline,"FBufferWriter's Tell, from our headers"
+engine.dll,10565420,inline,"FBufferWriter's Seek, from our headers"
+engine.dll,10565470,same,"in our source (UnPendingLevel.cpp), an overload the tools leave unpaired; not compared line by line"
+engine.dll,10565500,same,"in our source (UnPendingLevel.cpp), an overload the tools leave unpaired; not compared line by line"
+engine.dll,10565680,same,"in our source (UnPendingLevel.cpp), an overload the tools leave unpaired; not compared line by line"
+engine.dll,10565710,same,"in our source (UnPendingLevel.cpp), an overload the tools leave unpaired; not compared line by line"
+engine.dll,10566740,inline,an empty default virtual (UNetConnection::ReadInput) from the pc's headers
+engine.dll,10566ba0,inline,an empty or trivial default virtual from the pc's headers (a network or demo class's vtable)
+engine.dll,10566bb0,inline,an empty or trivial default virtual from the pc's headers (a network or demo class's vtable)
+engine.dll,10566bc0,inline,an empty StaticConstructor from the pc's headers
+engine.dll,10566c70,inline,a trivial default virtual (returns 0) from the pc's headers
+engine.dll,10566de0,inline,a trivial default virtual (returns 1) from the pc's headers: a demo connection is always ready
+engine.dll,105670b0,inline,a trivial default virtual (Exec returning 0) from the pc's headers
+engine.dll,10567e10,inline,an empty or trivial default virtual from the pc's headers (a network or demo class's vtable)
+engine.dll,10567e20,inline,an empty or trivial default virtual from the pc's headers (a network or demo class's vtable)
+engine.dll,10567e30,inline,an empty or trivial default virtual from the pc's headers (a network or demo class's vtable)
+engine.dll,105684a0,inline,"a struct's constructor (two FStrings), which the xbox inlines into UNetConnection::Serialize's TArray serialiser"
+engine.dll,10568700,inline,an empty or trivial default virtual from the pc's headers (a network or demo class's vtable)
+engine.dll,10568710,inline,compiler-generated deleting destructor
+engine.dll,1056a9f0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,1056c310,inline,compiler-generated deleting destructor
+engine.dll,1056c6e0,inline,"the TMap pair array's Add, from our headers' templates"
+engine.dll,1056c7d0,inline,compiler-generated destructor of a pending level
+engine.dll,1056c850,inline,compiler-generated deleting destructor
+engine.dll,1056d6b0,inline,a trivial getter virtual from the pc's headers (a pending level's vtable)
+engine.dll,1056d6c0,inline,compiler-generated deleting destructor
+engine.dll,1056d6f0,inline,compiler-generated destructor of a pending level
+engine.dll,1056d820,inline,"TMap::Set for UActorChannel::SetChannelActor's map, from our headers' templates"
+engine.dll,10570440,inline,an empty or trivial default virtual from the pc's headers (a network or demo class's vtable)
+engine.dll,10570450,inline,an empty or trivial default virtual from the pc's headers (a network or demo class's vtable)
+engine.dll,10570460,inline,an empty or trivial default virtual from the pc's headers (a network or demo class's vtable)
+engine.dll,10570470,inline,an empty or trivial default virtual from the pc's headers (a network or demo class's vtable)
+engine.dll,10570480,inline,an empty or trivial default virtual from the pc's headers (a network or demo class's vtable)
+engine.dll,10570490,inline,an empty or trivial default virtual from the pc's headers (a network or demo class's vtable)
+engine.dll,105704a0,inline,an empty or trivial default virtual from the pc's headers (a network or demo class's vtable)
+engine.dll,105704b0,inline,compiler-generated deleting destructor
+engine.dll,105704e0,inline,compiler-generated destructor of a pending level
+engine.dll,10570bd0,inline,"FHuffman's constructor, which the xbox inlines into FCodecHuffman::Decode (checked by hand as ours)"
+engine.dll,10570cf0,inline,"FHuffman's recursive table reader, which the xbox inlines into FCodecHuffman::Decode (checked by hand as ours)"
+engine.dll,10572df0,inline,"TArray::Remove, from our headers' templates"
+engine.dll,10572e90,inline,"TArray::operator=, from our headers' templates"
+engine.dll,10572ef0,inline,"a TArray taking over another's memory, from our headers' templates"
+engine.dll,105749b0,inline,"a bone lifter struct's constructor (two FInterpCurve), from our headers; the xbox inlines it into execKAddBoneLifter"
+engine.dll,10577aa0,same,"in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line"
+engine.dll,10577b90,same,"in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line"
+engine.dll,10577d30,same,"in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line"
+engine.dll,10577de0,same,"in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line"
+engine.dll,10577f80,same,"in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line"
+engine.dll,10578a60,inline,"a helper of KCreateAssetDB (0x1058ee30, checked by hand as ours) that the xbox inlines"
+engine.dll,1057e230,inline,"a helper of KInitLevelKarma (0x1058f8d0, checked by hand: the builds inline different helpers)"
+engine.dll,10583ba0,replaced,"renderer: UKMeshProps::Draw, debug drawing of karma collision primitives; UnKarma.cpp's UKMeshProps::DrawDebug covers it for the port"
+engine.dll,10586920,inline,"snaps a hull corner to a nearby model point; the xbox inlines it into 0x0008afd1, our KAddLeafHull"
+engine.dll,10586e30,inline,"TMap::Add, from our headers' templates; the xbox inlines it into KRegisterModelPair"
+engine.dll,10589750,same,"in our source as KAddLeafHull (UnKarma.cpp, the xbox's 0x0008afd1, name invented); not compared line by line"
+engine.dll,1058a2c0,same,"in our source as KModelToHullsNode (UnKarma.cpp, the xbox's 0x0008b90e, name invented); not compared line by line"
+engine.dll,10592520,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10592950,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10593450,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10593670,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10594040,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10594180,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10595b50,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10596770,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10597730,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10597f70,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10597fc0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105982d0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10598380,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059a2d0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059b530,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059b8e0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059b910,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059be80,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059be90,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059bea0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059bf20,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059c0e0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059c490,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059c730,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059c7d0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059c850,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059c9e0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059cdc0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059d270,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059d600,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059d800,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059d8c0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059db60,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059dd80,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059e100,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059e5f0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059e600,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059e610,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059e710,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059eb60,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059ed30,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059ef90,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059f240,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059f570,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1059fca0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105a1ed0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105a1f50,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105a1fd0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105a2000,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105a2050,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105a2ad0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105a3720,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105adef0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105af780,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105af7a0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105b24e0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105b2ca0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105b2cf0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105b4160,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105b45b0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105b4790,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105b4e20,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105b4e40,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105b4e80,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105b6180,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105ba4a0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105ba980,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105ba9b0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105baa20,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105baa40,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105baa70,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105baaa0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bab30,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bab90,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bb550,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bb570,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bb5a0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bb5d0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bb610,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bb640,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bb9b0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bbaa0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bc180,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bc610,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bc640,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bc6b0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bd420,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bd4d0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bda60,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bde90,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bdec0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bdf30,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105bdf50,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105be280,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105be2b0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105c4670,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105c90b0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105c90f0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105c9130,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105cab50,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105cac00,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105cc120,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105cd570,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105cf660,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105cf970,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105cfab0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105d0000,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105d0060,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105d32d0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105d3940,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105d3970,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105d3990,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105d3fc0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105d40f0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105d4bf0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f8580,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f85a0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f85c0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f85d0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f8660,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f9430,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f9460,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f9480,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f9700,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f9740,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f9760,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f9780,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f97a0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f97e0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f9800,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f9820,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105f9cd0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc070,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc350,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc380,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc410,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc450,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc470,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc490,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc4a0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc520,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc560,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc590,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc5a0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc5f0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105fc660,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105febf0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105ff080,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10600a90,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10600ac0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10600ae0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10600b40,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10600bc0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10600c00,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10601060,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,106010b0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10601150,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10601160,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,106011c0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10601530,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10601560,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10601580,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10601690,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,106016a0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,106016c0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10601710,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10601850,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10601c90,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10601cd0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10601ce0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10602180,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10602ce0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10604210,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,106042a0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,106047b0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10604b00,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,106054b0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10605630,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10605e70,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10605e80,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,106064d0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10607c00,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060af60,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060e630,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060e6ae,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060e760,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060e790,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060e870,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060e8b0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060e8c0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060e8e0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060e9b0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060ec70,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060ec90,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060ecd0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060edc0,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,1060ee30,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,106143c0,inline,"a TArray's destructor, from our headers' templates, in the RoQ movie code"
+engine.dll,10614420,inline,"compiler-generated destructor in the RoQ movie code, reached only from unwind funclets"
+engine.dll,10615170,inline,"a TArray's destructor, from our headers' templates, in the RoQ movie code"
+engine.dll,1061b2d0,inline,"frees a buffer through appFree; from our headers, in the RoQ movie code"
+engine.dll,1061b370,inline,"frees a buffer through appFree; from our headers, in the RoQ movie code"
+engine.dll,10621dfa,library,c runtime: the dll's start-up and exception unwinding
+engine.dll,10621e5c,library,c runtime: the dll's start-up and exception unwinding
+engine.dll,10621fdd,library,c runtime: the dll's start-up and exception unwinding
+engine.dll,106221fc,library,c runtime: the dll's start-up and exception unwinding
+engine.dll,106224bc,library,c runtime: the dll's start-up and exception unwinding
+engine.dll,10623b50,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10625130,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10640f10,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10640f20,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10640fd0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641070,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641080,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10641130,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106411d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641270,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641310,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641320,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,106413d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641470,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641510,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106415b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641650,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641660,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10641710,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641720,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,106417d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106417e0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10641890,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641930,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106419d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106419e0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10641a90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641b30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641bd0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641be0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10641c90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641d30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641d40,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10641df0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641e00,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10641eb0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641ec0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10641f70,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10641f80,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10642030,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106420d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642170,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642210,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106422b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642350,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642360,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10642410,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106424b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642550,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642560,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10642610,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642620,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,106426d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106426e0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10642790,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106427a0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10642850,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106428f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642900,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,106429b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642a50,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642af0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642b90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642c30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642c40,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10642cf0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642d90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642e30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642ed0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10642ee0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10642f90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643030,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106430d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643170,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643210,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106432b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643350,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106433f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643490,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643530,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106435d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643670,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643710,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106437b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643850,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106438f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643990,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643a30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643a40,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10643af0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643b90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643c30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643cd0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643d70,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643d80,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10643e30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643ed0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643f70,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10643f80,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10644030,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106440d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644170,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644210,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106442b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644350,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106443f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644490,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644530,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106445d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644670,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644710,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106447b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106447c0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10644870,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644910,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106449b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644a50,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644af0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644b90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644ba0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10644c50,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644c60,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10644d10,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644d20,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10644dd0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644e70,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644f10,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10644fb0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645050,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106450f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645190,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645230,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106452d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645370,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645410,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106454b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645550,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106455f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645690,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645730,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106457d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645870,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645910,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106459b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645a50,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645af0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645b90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645c30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645cd0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645d70,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645e10,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645eb0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645f50,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10645ff0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646000,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,106460b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646150,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106461f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646290,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646330,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106463d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106463e0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10646490,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646530,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106465d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646670,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646680,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10646730,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106467d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106467e0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10646890,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106468a0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10646950,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106469f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646a90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646b30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646bd0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646c70,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646d10,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646db0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646e50,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646ef0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10646f90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647030,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106470d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647170,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647210,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106472b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647350,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106473f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647490,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647530,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106475d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647670,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647710,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106477b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647850,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647860,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10647910,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106479b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106479c0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10647a70,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647b10,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647bb0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647c50,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647cf0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647d90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647e30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647ed0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10647f70,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648010,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106480b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648150,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106481f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648290,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648330,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106483d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648470,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648510,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106485b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648650,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106486f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648790,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648830,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106488d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648970,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648a10,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648ab0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648b50,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648bf0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648c90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648d30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648dd0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648e70,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648f10,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10648fb0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649050,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106490f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649190,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649230,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649240,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,106492f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649300,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,106493b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649450,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106494f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649590,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649630,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106496d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649770,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649780,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10649830,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,106498d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649970,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649a10,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649ab0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649b50,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649bf0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649c90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649ca0,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10649d50,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649df0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649e00,library,compiler-generated: sets up a global at start
+engine.dll,10649e30,inline,registers the class's natives at start; ours registers them from its native tables
+engine.dll,10649e50,library,compiler-generated: sets up a global at start
+engine.dll,10649ef0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,10649f00,library,compiler-generated: sets up a global at start
+engine.dll,10649f20,library,compiler-generated: sets up a global at start
+engine.dll,10649f40,library,compiler-generated: sets up a global at start
+engine.dll,10649f60,library,compiler-generated: sets up a global at start
+engine.dll,1064a010,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064a020,library,compiler-generated: sets up a global at start
+engine.dll,1064a030,library,compiler-generated: sets up a global at start
+engine.dll,1064a040,library,compiler-generated: sets up a global at start
+engine.dll,1064a0e0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064a180,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064a220,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064a2c0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064a360,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064a400,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064a4a0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064a540,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064a5e0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064a680,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064a690,library,compiler-generated: sets up a global at start
+engine.dll,1064a6c0,library,compiler-generated: sets up a global at start
+engine.dll,1064a6e0,library,compiler-generated: sets up a global at start
+engine.dll,1064a700,library,compiler-generated: sets up a global at start
+engine.dll,1064a720,library,compiler-generated: sets up a global at start
+engine.dll,1064a740,library,compiler-generated: sets up a global at start
+engine.dll,1064a760,library,compiler-generated: sets up a global at start
+engine.dll,1064a810,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064a8b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064a950,library,compiler-generated: sets up a global at start
+engine.dll,1064a9f0,library,compiler-generated: sets up a global at start
+engine.dll,1064aa00,library,compiler-generated: sets up a global at start
+engine.dll,1064aa10,library,compiler-generated: sets up a global at start
+engine.dll,1064aa20,library,compiler-generated: sets up a global at start
+engine.dll,1064aa30,library,compiler-generated: sets up a global at start
+engine.dll,1064aae0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064ab80,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064ac20,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064acb0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064ad50,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064adf0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064ae90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064af30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064af40,library,compiler-generated: sets up a global at start
+engine.dll,1064b000,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b0a0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b140,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b1e0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b280,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b320,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b3c0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b460,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b500,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b510,library,compiler-generated: sets up a global at start
+engine.dll,1064b520,library,compiler-generated: sets up a global at start
+engine.dll,1064b5d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b5e0,library,compiler-generated: sets up a global at start
+engine.dll,1064b680,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b720,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b7c0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b7d0,library,compiler-generated: sets up a global at start
+engine.dll,1064b7f0,library,compiler-generated: sets up a global at start
+engine.dll,1064b800,library,compiler-generated: sets up a global at start
+engine.dll,1064b8a0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b940,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064b9e0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064ba80,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064bb20,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064bbc0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064bc60,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064bd00,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064bda0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064bdb0,library,compiler-generated: sets up a global at start
+engine.dll,1064bdd0,library,compiler-generated: sets up a global at start
+engine.dll,1064bde0,library,compiler-generated: sets up a global at start
+engine.dll,1064be00,library,compiler-generated: sets up a global at start
+engine.dll,1064be20,library,compiler-generated: sets up a global at start
+engine.dll,1064be40,library,compiler-generated: sets up a global at start
+engine.dll,1064be70,library,compiler-generated: sets up a global at start
+engine.dll,1064bea0,library,compiler-generated: sets up a global at start
+engine.dll,1064beb0,library,compiler-generated: sets up a global at start
+engine.dll,1064bec0,library,compiler-generated: sets up a global at start
+engine.dll,1064bee0,library,compiler-generated: sets up a global at start
+engine.dll,1064bf90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c030,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c0d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c170,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c180,library,compiler-generated: sets up a global at start
+engine.dll,1064c190,library,compiler-generated: sets up a global at start
+engine.dll,1064c230,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c2d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c370,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c410,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c4b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c550,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c5f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c690,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c730,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c7d0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064c7e0,library,compiler-generated: sets up a global at start
+engine.dll,1064c800,library,compiler-generated: sets up a global at start
+engine.dll,1064c820,library,compiler-generated: sets up a global at start
+engine.dll,1064c840,library,compiler-generated: sets up a global at start
+engine.dll,1064c860,library,compiler-generated: sets up a global at start
+engine.dll,1064c880,library,compiler-generated: sets up a global at start
+engine.dll,1064c8a0,library,compiler-generated: sets up a global at start
+engine.dll,1064c8c0,library,compiler-generated: sets up a global at start
+engine.dll,1064c8e0,library,compiler-generated: sets up a global at start
+engine.dll,1064c990,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064ca30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064d8a0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064d940,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064d9e0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064da80,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064db20,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064dbc0,library,compiler-generated: sets up a global at start
+engine.dll,1064dc60,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064dd00,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064dda0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064de40,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064dee0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064df80,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064e020,library,compiler-generated: sets up a global at start
+engine.dll,1064e0c0,library,compiler-generated: sets up a global at start
+engine.dll,1064e160,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+engine.dll,1064e170,library,compiler-generated: sets up a global at start
+engine.dll,1064e180,library,compiler-generated: sets up a global at start
+engine.dll,1064e190,library,compiler-generated: sets up a global at start
+engine.dll,1064e1a0,library,compiler-generated: sets up a global at start
+engine.dll,1064e1b0,library,compiler-generated: sets up a global at start
+engine.dll,1064e1c0,library,compiler-generated: sets up a global at start
+engine.dll,1064e1d0,library,compiler-generated: sets up a global at start
+engine.dll,1064efc0,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f010,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f020,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f030,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f040,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f100,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f150,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f280,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f350,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f390,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f3f0,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f470,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f520,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f590,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f5a0,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f5d0,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f730,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f770,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f8d0,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f8e0,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f8f0,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f900,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f910,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f920,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f930,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f940,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f950,library,compiler-generated: destroys a global object at exit
+engine.dll,1064f980,library,compiler-generated: destroys a global object at exit
