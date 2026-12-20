@@ -6728,13 +6728,18 @@ void UMovie::execPlay(FFrame& Stack, RESULT_DECL)
     else if (Extension == TEXT(".ROQ"))
         Codec = 1;
     else if (Extension == TEXT(".XMV"))
-        Codec = 2;
-    else if (Extension == TEXT(".AVI"))
     {
-        // avi files shipped as xmv
-        Filename = Filename.Left(Filename.Len() - 4) + TEXT(".xmv");
-        Codec = 2;
+        // port: as the pc's 0x1046ce60. the xbox played .xmv as codec 2 and shipped its .avi movies as .xmv; the pc
+        // ships them as .avi, or .mpg when there is no .avi, and plays both as codec 3
+        Filename = Filename.Left(Filename.Len() - 4) + TEXT(".avi");
+        FString Path(appBaseDir());
+        Path *= TEXT("..\\Movies\\");
+        if (GFileManager->FileSize(*(Path + Filename)) < 1)
+            Filename = Filename.Left(Filename.Len() - 4) + TEXT(".mpg");
+        Codec = 3;
     }
+    else if (Extension == TEXT(".AVI"))
+        Codec = 3;
 
     if (GEngine->GRenDev)
     {

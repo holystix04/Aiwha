@@ -661,13 +661,16 @@ void UMovieTexture::InitializeMovie()
         }
         else if (Extension == TEXT(".XMV"))
         {
-            Codec = 2;
+            // port: as the pc's 0x1046d310. the xbox played .xmv as codec 2 and shipped its .avi movies as .xmv; the pc
+            // ships them as .avi, or .mpg when there is no .avi, and plays both as codec 3
+            MovieFilename = MovieFilename.Left(MovieFilename.Len() - 4) + TEXT(".avi");
+            if (GFileManager->FileSize(*(FString(appBaseDir()) * TEXT("..\\Movies") * *MovieFilename)) < 1)
+                MovieFilename = MovieFilename.Left(MovieFilename.Len() - 4) + TEXT(".mpg");
+            Codec = 3;
         }
         else if (Extension == TEXT(".AVI"))
         {
-            // avi files shipped as xmv
-            MovieFilename = MovieFilename.Left(MovieFilename.Len() - 4) + TEXT(".xmv");
-            Codec = 2;
+            Codec = 3;
         }
 
         // the xbox keeps the first root in a global, 0x0045a7f0, set when the engine starts

@@ -624,13 +624,12 @@ UBOOL UAudioSubsystem::FindSource()
     return 1;
 }
 
+// port: the pc's 0x103d2f90 reads NonPositional without the xbox's override
 INT UAudioSubsystem::GetSourceIndex(AActor* Actor, USound* Sound)
 {
     if (!Actor)
     {
-        UAudioParams* Params = Sound->GetParams();
-        UBOOL bNonPositional = Params->NonPositionalXBoxOverride ? !Params->NonPositional : Params->NonPositional;
-        if (!bNonPositional || !Sound->Streaming)
+        if (!Sound->GetParams()->NonPositional || !Sound->Streaming)
             return -1;
         Actor = Viewport->Actor;
         if (!Actor)
@@ -840,12 +839,20 @@ void FAbstractSource::Init(INT Unused, AActor* InActor, USound* InSound, USound*
 
 INT UAudioSubsystem::LastFreeSlot = 0;
 
-// whether the params' flag holds after its xbox override flips it
-static UBOOL XBoxFlag(UBOOL bFlag, UBOOL bOverride)
+// whether the actor is the player or the player's pawn, or is owned by either
+static UBOOL IsPlayers(AActor* Actor, APlayerController* Player)
 {
-    return bOverride ? !bFlag : bFlag;
+    for (AActor* A = Actor; A; A = A->Owner)
+        if (A == Player)
+            return 1;
+    for (AActor* A = Actor; A; A = A->Owner)
+        if (A == Player->Pawn)
+            return 1;
+    return 0;
 }
 
+// port: as the pc's 0x103d5950, the params are read as they are. the xbox flipped NonPositional and the 3d flags by
+// their XBox overrides and took the XBox volumes, pitches and radius when they were set.
 INT UAudioSubsystem::PlayUSound(AActor* Actor, USound* Sound, const FVector& Location, DWORD Flags, FLOAT FadeTime, INT InViewportIndex, FLOAT Priority)
 {
     if (!Viewport || !Sound)
@@ -854,7 +861,9 @@ INT UAudioSubsystem::PlayUSound(AActor* Actor, USound* Sound, const FVector& Loc
         return 0;
     if (bDisablePlaySound)
         return 0;
-    INT Index = InViewportIndex < 0 ? 0 : InViewportIndex > 3 ? 4 : InViewportIndex;
+    // port: as the pc, any viewport past the first is the second; the xbox kept up to four. the pc's editor took the
+    // first, and the port has no editor.
+    INT Index = InViewportIndex > 0 ? 1 : 0;
     UViewport* ListenerViewport = ViewportForIndex(Viewport, Index);
     if (!ListenerViewport->Actor)
         return 0;
@@ -908,12 +917,12 @@ INT UAudioSubsystem::PlayUSound(AActor* Actor, USound* Sound, const FVector& Loc
     if (!Rendered->GetHandle())
         RegisterSound(Rendered);
     UAudioParams* Params = Rendered->GetParams();
-    if (XBoxFlag(Params->NonPositional, Params->NonPositionalXBoxOverride))
+    if (Params->NonPositional)
         Index = 0;
-    if (!Actor && (Flags & 8) && Rendered->Streaming && XBoxFlag(Params->NonPositional, Params->NonPositionalXBoxOverride))
+    if (!Actor && (Flags & 8) && Rendered->Streaming && Params->NonPositional)
         Actor = Viewport->Actor;
-    FLOAT MaxVolume = Params->MaxVolumeXBox > 0.f ? Params->MaxVolumeXBox : Params->MaxVolume;
-    FLOAT MinVolume = Params->MinVolumeXBox > 0.f ? Params->MinVolumeXBox : Params->MinVolume;
+    FLOAT MaxVolume = Params->MaxVolume;
+    FLOAT MinVolume = Params->MinVolume;
     FLOAT BaseVolume = (MaxVolume - MinVolume) * appFrand() + MinVolume;
     if (BaseVolume < 0.f)
         return 0;
@@ -924,8 +933,8 @@ INT UAudioSubsystem::PlayUSound(AActor* Actor, USound* Sound, const FVector& Loc
     FLOAT Volume = BaseVolume >= 1.f ? 1.f : BaseVolume;
     if (!(1e-4f < Volume))
         return 0;
-    FLOAT MaxPitch = Params->MaxPitchXBox > 0.f ? Params->MaxPitchXBox : Params->MaxPitch;
-    FLOAT MinPitch = Params->MinPitchXBox > 0.f ? Params->MinPitchXBox : Params->MinPitch;
+    FLOAT MaxPitch = Params->MaxPitch;
+    FLOAT MinPitch = Params->MinPitch;
     FLOAT Pitch = (MaxPitch - MinPitch) * appFrand() + MinPitch;
     if (Pitch < 0.5f)
         Pitch = 0.5f;
@@ -934,16 +943,19 @@ INT UAudioSubsystem::PlayUSound(AActor* Actor, USound* Sound, const FVector& Loc
     if (FadeTime == -1.f)
         FadeTime = Rendered->GetFadeInTime();
     DWORD NewFlags = Flags;
-    if (XBoxFlag(Params->NonPositional, Params->NonPositionalXBoxOverride))
+    if (Params->NonPositional)
         NewFlags = Flags | 0x100;
     if (Rendered->Streaming)
         NewFlags |= 4;
     if (!Rendered->Looping)
         NewFlags &= ~2u;
-    if (XBoxFlag(Params->bDisable3DOcclusion, Params->bDisable3DOcclusionXBox))
+    if (Params->bDisable3DOcclusion)
         NewFlags |= 0x800;
-    if (XBoxFlag(Params->bDisable3DFalloff, Params->bDisable3DFalloffXBox))
+    if (Params->bDisable3DFalloff)
         NewFlags |= 0x1000;
+    // port: as the pc, the player's own sounds have no position
+    if (Viewport->Actor && IsPlayers(Actor, Viewport->Actor))
+        NewFlags |= 0x100;
     DWORD Slot = 0;
     if (Params->Category == 0)
     {
@@ -976,7 +988,7 @@ INT UAudioSubsystem::PlayUSound(AActor* Actor, USound* Sound, const FVector& Loc
     FAbstractSource* Source = GetNewQueuedSource();
     if (!Source)
         return 0;
-    FLOAT Radius = Params->RadiusXBox <= 0.f ? Params->Radius : Params->RadiusXBox;
+    FLOAT Radius = Params->Radius;
     Source->Init(0, Actor, Rendered, Sound, NewFlags, Slot, Index, &Location, BaseVolume, Volume, Pitch, FadeTime, Radius, Priority);
     // port: a voice line's request, to tell a line asked for twice from one played twice
     if (Params->Category == 1)
@@ -1035,13 +1047,14 @@ FLOAT UAudioSubsystem::SoundPriority(const FVector& SourceLocation, const FVecto
     return Loudness * Attenuation + (FLOAT)((Flags >> 8) & 1) + (FLOAT)((Flags >> 2) & 1) + (FLOAT)(Type == 0) + (FLOAT)TypeBonus;
 }
 
+// port: the pc's 0x103d6640 reads NonPositional without the xbox's override
 void UAudioSubsystem::CheckHearSound(AActor* Actor, USound* Sound)
 {
     if (!Viewport || !Sound || !Actor)
         return;
     UAudioParams* Params = Sound->GetParams();
     APlayerController* Player = Viewport->Actor;
-    if (!XBoxFlag(Params->NonPositional, Params->NonPositionalXBoxOverride) && Player)
+    if (!Params->NonPositional && Player)
     {
         UBOOL bOwn = 0;
         for (AActor* A = Actor; A && !bOwn; A = A->Owner)
@@ -1328,17 +1341,16 @@ UBOOL UAudioSubsystem::Init()
     return 1;
 }
 
+// port: the pc's 0x103d1e50 takes the radius as it is; the xbox took RadiusXBox when it was set
 FLOAT USound::GetRadius()
 {
-    UAudioParams* SoundParams = GetParams();
-    return SoundParams->RadiusXBox <= 0.f ? SoundParams->Radius : SoundParams->RadiusXBox;
+    return GetParams()->Radius;
 }
 
+// port: the pc's 0x103ba770 takes MaxVolume as it is; the xbox took MaxVolumeXBox when it was set
 FLOAT AActor::GetAmbientVolume(FLOAT Scale)
 {
-    UAudioParams* Params = AmbientSound->GetParams();
-    FLOAT Volume = Params->MaxVolumeXBox <= 0.f ? Params->MaxVolume : Params->MaxVolumeXBox;
-    return Volume * Scale;
+    return AmbientSound->GetParams()->MaxVolume * Scale;
 }
 
 void UAudioSubsystem::UpdateAmbientList(TArray<FAmbient>& Ambients, AActor* Actor, ULevel* Level, const FVector& InListenerLocation, INT ViewportIndex)

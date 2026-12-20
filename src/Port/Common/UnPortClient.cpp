@@ -144,12 +144,23 @@ const TCHAR* UPortViewport::GetLocalizedKeyName(BYTE Key)
 IMPLEMENT_CLASS(UPortClient, PortDrv)
 IMPLEMENT_CLASS(UPortViewport, PortDrv)
 
-// follows 0x0023787e's path handling: .avi names were shipped as .xmv
+// follows the pc's UWindowsClient::StartMovie (windrv 0x111021a0): an .xmv name is the .avi, and a movie not there is
+// tried as .mpg for an .avi and as .avi for an .mpg. the movie player falls back to the xbox's .xmv.
 UBOOL UPortClient::StartMovie(FString Filename, UBOOL bLoop)
 {
     StopMovie();
     FString Path = FString(appBaseDir()) + TEXT("../Movies/") + Filename;
-    if (Path.Right(4).Caps() == TEXT(".AVI"))
+    if (Path.Right(4).Caps() == TEXT(".XMV"))
+        Path = Path.Left(Path.Len() - 4) + TEXT(".avi");
+    if (GFileManager->FileSize(*Path) < 1)
+    {
+        if (Path.Right(4).Caps() == TEXT(".AVI"))
+            Path = Path.Left(Path.Len() - 4) + TEXT(".mpg");
+        else if (Path.Right(4).Caps() == TEXT(".MPG"))
+            Path = Path.Left(Path.Len() - 4) + TEXT(".avi");
+    }
+    // port: the xbox release's movies are .xmv
+    if (GFileManager->FileSize(*Path) < 1)
         Path = Path.Left(Path.Len() - 4) + TEXT(".xmv");
     if (GFileManager->FileSize(*Path) < 1)
     {
