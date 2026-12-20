@@ -1,9 +1,9 @@
-// a movie played into a texture or the whole screen: the xbox's .xmv files by the port's own decoder, the pc's .avi and
-// .mpg files through ffmpeg. a worker thread decodes, converts and feeds the sound, so a slow machine's game thread
+// a movie played into a texture or the whole screen: the pc's .avi and .mpg files, decoded by ffmpeg. a worker thread
+// decodes, converts and feeds the sound, so a slow machine's game thread
 // only copies the frame that is due.
 #include "EngineClasses.h"
 #include "UnMovie.h"
-#include "XmvMovie.h"
+#include "MovieDecoder.h"
 #include "PortApp.h"
 #include "PortMovieSound.h"
 #include <algorithm>
@@ -20,20 +20,9 @@ FPortMovieSound* GPortMovieSound = nullptr;
 
 #if AIWHA_FFMPEG
 std::unique_ptr<FMovieDecoder> NewFFmpegMovie();
-#endif
-
-std::unique_ptr<FMovieDecoder> NewMovieDecoder(const char* Path)
-{
-    const std::string Name(Path);
-    const std::string Extension = Name.size() >= 4 ? Name.substr(Name.size() - 4) : std::string();
-    if (Extension == ".xmv" || Extension == ".XMV")
-        return std::make_unique<FXmvMovie>();
-#if AIWHA_FFMPEG
-    return NewFFmpegMovie();
 #else
-    return nullptr;
+static std::unique_ptr<FMovieDecoder> NewFFmpegMovie() { return nullptr; }
 #endif
-}
 
 namespace {
 
@@ -102,21 +91,14 @@ class FPortMovie : public FMovie
 public:
     FPortMovie(const FString& Filename, bool bInUseSound) : bUseSound(bInUseSound)
     {
-        // loose, or a stretch of the disc image
         FString HostPath;
-        SQWORD Offset = 0;
-        INT Size = 0;
-        bool bFound = appPortLocateFile(*Filename, HostPath, Offset, Size);
-        // port: the pc's names for a movie the xbox release has as .xmv
-        if (!bFound && Filename.Len() > 4 && Filename.Right(4).Caps() != TEXT(".XMV"))
-            bFound = appPortLocateFile(*(Filename.Left(Filename.Len() - 4) + TEXT(".xmv")), HostPath, Offset, Size);
-        if (bFound)
+        if (appPortLocateFile(*Filename, HostPath))
         {
-            Owned = NewMovieDecoder(*HostPath);
+            Owned = NewFFmpegMovie();
             if (!Owned)
                 GLog->Logf(NAME_Warning, TEXT("PortMovie: this build cannot play %s"), *Filename);
         }
-        bOpen = Owned && Owned->Open(*HostPath, Offset, Size);
+        bOpen = Owned && Owned->Open(*HostPath);
         if (!bOpen)
             GLog->Logf(NAME_Warning, TEXT("Couldn't open movie file: %s"), *Filename);
         else

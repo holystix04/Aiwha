@@ -1,6 +1,5 @@
 // the pc release's audio device, ALAudio.dll, on openal soft. it plays the sounds the pc's packages hold as wave data,
 // streams the music from ..\Music as ogg vorbis, and gives the reverb and occlusion the pc asked of eax through efx.
-// the xbox release's banks are played by UPortAudioSubsystem; the ini names which one a release uses.
 #include "EngineClasses.h"
 #include "UnEngineGlobals.h"
 #include "UnAudio.h"
@@ -137,13 +136,10 @@ static bool ReadWaveInfo(const TArray<BYTE>& Data, FWaveInfo& Info)
     return bFormat && Info.Samples && (Info.Channels == 1 || Info.Channels == 2) && (Info.Bits == 8 || Info.Bits == 16) && Info.Rate > 0;
 }
 
-// an ogg vorbis file, or a stretch of the disc image, decoded a chunk at a time
+// an ogg vorbis file, decoded a chunk at a time
 struct FALStream
 {
     FILE* File = nullptr;
-    SQWORD Start = 0;
-    SQWORD Size = 0;
-    SQWORD Pos = 0;
     OggVorbis_File Vorbis;
     bool bOpen = false;
     bool bLoop = false;
@@ -166,49 +162,13 @@ struct FALStream
             fclose(File);
     }
 
-    static size_t Read(void* Out, size_t ElementSize, size_t Count, void* User)
-    {
-        FALStream* Self = static_cast<FALStream*>(User);
-        const SQWORD Want = Min<SQWORD>(static_cast<SQWORD>(ElementSize * Count), Self->Size - Self->Pos);
-        if (Want <= 0 || fseek(Self->File, static_cast<long>(Self->Start + Self->Pos), SEEK_SET))
-            return 0;
-        const size_t Got = fread(Out, 1, static_cast<size_t>(Want), Self->File);
-        Self->Pos += static_cast<SQWORD>(Got);
-        return ElementSize ? Got / ElementSize : 0;
-    }
-    static int Seek(void* User, ogg_int64_t Offset, int Whence)
-    {
-        FALStream* Self = static_cast<FALStream*>(User);
-        SQWORD To = Offset;
-        if (Whence == SEEK_CUR)
-            To += Self->Pos;
-        else if (Whence == SEEK_END)
-            To += Self->Size;
-        if (To < 0 || To > Self->Size)
-            return -1;
-        Self->Pos = To;
-        return 0;
-    }
-    static int Close(void* User)
-    {
-        FALStream* Self = static_cast<FALStream*>(User);
-        if (Self->File)
-            fclose(Self->File);
-        Self->File = nullptr;
-        return 0;
-    }
-    static long Tell(void* User) { return static_cast<long>(static_cast<FALStream*>(User)->Pos); }
-
-    bool Open(const FString& HostPath, SQWORD Offset, INT InSize, bool bInLoop)
+    bool Open(const FString& HostPath, bool bInLoop)
     {
         File = fopen(*HostPath, "rb");
         if (!File)
             return false;
-        Start = Offset;
-        Size = InSize;
         bLoop = bInLoop;
-        const ov_callbacks Callbacks = { &FALStream::Read, &FALStream::Seek, &FALStream::Close, &FALStream::Tell };
-        if (ov_open_callbacks(this, &Vorbis, nullptr, 0, Callbacks) < 0)
+        if (ov_open_callbacks(File, &Vorbis, nullptr, 0, OV_CALLBACKS_DEFAULT) < 0)
             return false;
         bOpen = true;
         const vorbis_info* Info = ov_info(&Vorbis, -1);
@@ -349,8 +309,6 @@ struct FALSoundBuffer
     FLOAT Duration = 0.f;
     bool bStream = false;
     FString HostPath;
-    SQWORD Offset = 0;
-    INT Size = 0;
 };
 
 class UALAudioSubsystem;
@@ -811,8 +769,7 @@ public:
             if (Path.Right(3).Caps() != TEXT("OGG"))
                 Path += TEXT(".ogg");
             FALStream Probe;
-            if (!appPortLocateFile(*Path, Entry.HostPath, Entry.Offset, Entry.Size)
-                || !Probe.Open(Entry.HostPath, Entry.Offset, Entry.Size, false))
+            if (!appPortLocateFile(*Path, Entry.HostPath) || !Probe.Open(Entry.HostPath, false))
             {
                 GLog->Logf(NAME_Warning, TEXT("ALAudio: cannot stream %s"), *Path);
                 Sound->SetHandle(0);
@@ -916,7 +873,7 @@ public:
         if (Entry->bStream)
         {
             auto Stream = std::make_shared<FALStream>();
-            if (!Stream->Open(Entry->HostPath, Entry->Offset, Entry->Size, Spare->Sound->Looping != 0))
+            if (!Stream->Open(Entry->HostPath, Spare->Sound->Looping != 0))
             {
                 GLog->Logf(NAME_Warning, TEXT("ALAudio: cannot stream %s"), *Entry->HostPath);
                 Spare->Clear();
