@@ -5,6 +5,13 @@
 
 QWORD GRenderResourceCount = 0;
 
+// 0x0003ef5d, pc (engine 0x104c0de0)
+void URenderResource::Serialize(FArchive& Ar)
+{
+    Super::Serialize(Ar);
+    Ar << Revision;
+}
+
 // 0x0003eef4. counts the resource's memory through the render device, which only some archives ask for.
 void FRenderResource::Serialize(FArchive& Ar)
 {

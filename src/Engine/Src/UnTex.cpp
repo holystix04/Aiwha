@@ -962,6 +962,20 @@ BYTE UTexture::ConvertDXT(INT MipIndex, UBOOL bNoReduce, UBOOL bKeepCompressed, 
     return bReduced ? 3 : 5;
 }
 
+// 0x0005d47a, FStaticTexture::GetRawTextureData: a mip's pixels, loaded first when they were left in the file. declared by
+// its callers too; ATerrainInfo::GetLayerAlpha (UnTerrain.cpp) reads through it as the pc does.
+void* GetStaticTextureRawData(UTexture* Texture, INT MipIndex)
+{
+    if (Texture->bHasComp)
+        return nullptr;
+    FMipmap& Mip = Texture->Mips[MipIndex];
+    if (!Texture->bParametric)
+        Mip.DataArray.Load();
+    if (Mip.DataArray.Num() == 0)
+        GLog->Logf(TEXT("WARNING: Texture [%s] cannot be loaded."), Texture->GetPathName());
+    return Mip.DataArray.Num() ? &Mip.DataArray[0] : nullptr;
+}
+
 // 0x0005e180. the renderer's view of a texture's mips.
 class FStaticTexture : public FTexture
 {
@@ -1002,17 +1016,7 @@ public:
     BYTE GetVClamp() override { return Texture->VClampMode; }
 
     // 0x0005d47a
-    void* GetRawTextureData(INT MipIndex) override
-    {
-        if (Texture->bHasComp)
-            return nullptr;
-        FMipmap& Mip = Texture->Mips[MipIndex];
-        if (!Texture->bParametric)
-            Mip.DataArray.Load();
-        if (Mip.DataArray.Num() == 0)
-            GLog->Logf(TEXT("WARNING: Texture [%s] cannot be loaded."), Texture->GetPathName());
-        return Mip.DataArray.Num() ? &Mip.DataArray[0] : nullptr;
-    }
+    void* GetRawTextureData(INT MipIndex) override { return GetStaticTextureRawData(Texture, MipIndex); }
 
     // 0x0005ee34
     void UnloadRawTextureData(INT MipIndex) override

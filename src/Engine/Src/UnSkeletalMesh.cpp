@@ -2922,6 +2922,8 @@ void FStaticLODModel::ClearRenderData()
     Sections2.Empty();
     IndexBuffer.Indices.Empty();
     IndexBuffer2.Indices.Empty();
+    // pc (engine 0x105165d0) and xbox: the skin vertex stream is emptied as well
+    VertexStream.Vertices.Empty();
     Unknown70.Empty();
     Faces.Empty();
     Points.Empty();

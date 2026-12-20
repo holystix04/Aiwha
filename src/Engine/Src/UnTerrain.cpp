@@ -303,6 +303,9 @@ FVector ATerrainInfo::GetVertexNormal(INT X, INT Y)
     return Inverted ? -Normal : Normal;
 }
 
+// UnTex.cpp
+void* GetStaticTextureRawData(UTexture* Texture, INT MipIndex);
+
 BYTE ATerrainInfo::GetLayerAlpha(INT X, INT Y, INT Layer, UTexture* Texture)
 {
     if (!Texture)
@@ -320,7 +323,9 @@ BYTE ATerrainInfo::GetLayerAlpha(INT X, INT Y, INT Layer, UTexture* Texture)
         X = Texture->USize - 1;
     if (Y > Texture->VSize - 1)
         Y = Texture->VSize - 1;
-    const BYTE* Data = Texture->Mips[0].DataArray.GetData();
+    // pc (engine 0x10533050): the pixels come through the texture's static render interface, which loads a mip still
+    // left in the file. the xbox read the mip as it was and found nothing in one not loaded.
+    const BYTE* Data = static_cast<const BYTE*>(GetStaticTextureRawData(Texture, 0));
     if (!Data)
         return 0;
     const INT Index = Texture->USize * Y + X;

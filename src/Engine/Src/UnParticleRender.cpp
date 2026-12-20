@@ -29,8 +29,8 @@ namespace
         Mat->AcceptsProjectors = Emitter->AcceptsProjectors;
         Mat->ZTest = Emitter->ZTest;
         Mat->ZWrite = Emitter->ZWrite;
-        // 0x00070cad, folded with IsPendingKill, always 0
-        Mat->Wireframe = SceneNode->Viewport->IsPendingKill();
+        // pc (engine 0x1051ece0): UViewport::IsWire. the xbox's (0x00070cad) always returns 0.
+        Mat->Wireframe = ViewportIsWire(SceneNode->Viewport);
     }
 
     // 0x00038273. the render map shows dynamic lights.
@@ -179,6 +179,39 @@ namespace
         USpriteEmitter* Emitter;
         INT NumParticles;
         FLevelSceneNode* SceneNode;
+    };
+
+    // pc (engine 0x1051e910, vtable 0x1067a268): two triangles for each sprite's four corners
+    class FSpriteIndexBuffer : public FIndexBuffer
+    {
+    public:
+        FSpriteIndexBuffer(INT InNumParticles) : NumParticles(InNumParticles)
+        {
+            CacheId = MakeCacheId(RRT_IndexBuffer);
+            Revision = 0;
+        }
+
+        // pc (engine 0x1051e980)
+        INT GetSize() override { return NumParticles * 6 * sizeof(_WORD); }
+        INT GetIndexSize() override { return sizeof(_WORD); }
+        // pc (engine 0x1051e9a0)
+        void GetContents(void* Data) override
+        {
+            _WORD* Index = static_cast<_WORD*>(Data);
+            for (INT i = 0; i < NumParticles; i++)
+            {
+                const _WORD First = static_cast<_WORD>(i * 4);
+                *Index++ = First;
+                *Index++ = First + 1;
+                *Index++ = First + 2;
+                *Index++ = First;
+                *Index++ = First + 2;
+                *Index++ = First + 3;
+            }
+        }
+
+    private:
+        INT NumParticles;
     };
 
     // the rows of a pure rotation dotted with V, world back to the emitter's frame
@@ -485,7 +518,7 @@ INT USparkEmitter::RenderParticles(FActorRenderData* Data, FLevelSceneNode* Scen
     return NumParticles;
 }
 
-// 0x00153b01. writes its quads straight into the push buffer.
+// 0x00153b01
 INT USpriteEmitter::RenderParticles(FActorRenderData* Data, FLevelSceneNode* SceneNode, TMemLink<FDynamicLight*>* Lights, FRenderInterface* RI)
 {
     UParticleEmitter::RenderParticles(Data, SceneNode, Lights, RI);
@@ -503,17 +536,12 @@ INT USpriteEmitter::RenderParticles(FActorRenderData* Data, FLevelSceneNode* Sce
     SetupParticleMaterial(this, SceneNode, BlendBetweenSubdivisions && !UseRandomSubdivision, 1);
     RI->EnableLighting(0, 1, 0, nullptr, 0, FSphere(FVector(0.f, 0.f, 0.f), 0.f), 0);
     RI->SetMaterial(Owner->ParticleMaterial, nullptr, nullptr, nullptr);
-    RI->SetUserStream(VS_FixedFunction, &Stream);
-
-    const DWORD Size = Stream.GetSize();
-    DWORD* Push = RI->BeginPush(Size + Size / 0x3f * 4 + 0x14, 1, 1);
-    if (!Push)
-        return 0;
-    TArray<BYTE> Vertices;
-    Vertices.Add(Size);
-    Stream.GetStreamData(Vertices.GetData());
-    Push = WriteInlinePrimitives(Push, 8, Vertices.GetData(), Size / sizeof(DWORD), 0x7e0);
-    RI->EndPush(Push);
+    // pc (engine 0x1051ece0): the corners go through a dynamic vertex stream and index buffer as a triangle list. the
+    // xbox wrote them into the push buffer as quads.
+    FSpriteIndexBuffer Indices(NumParticles);
+    const INT BaseVertex = RI->SetDynamicStream(VS_FixedFunction, &Stream);
+    const INT BaseIndex = RI->SetDynamicIndexBuffer(&Indices, BaseVertex);
+    RI->DrawPrimitive(PT_TriangleList, BaseIndex, NumParticles * 2, 0, NumParticles * 4 - 1);
     return NumParticles;
 }
 

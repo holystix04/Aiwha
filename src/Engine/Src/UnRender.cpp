@@ -273,6 +273,13 @@ FConvexVolume FLevelSceneNode::GetViewFrustum()
             Frustum.BoundingPlanes[3] = PlaneThrough(ViewOrigin, C[3], C[1]);
         }
 
+        // pc (engine 0x104a9930): a wireframe view has no far plane
+        if (ViewportIsWire(Viewport))
+        {
+            Frustum.NumPlanes = 4;
+            return Frustum;
+        }
+
         // nothing past the fog is visible
         AZoneInfo* Zone = reinterpret_cast<AZoneInfo*>(Level->GetZoneActor(ViewZone));
         FLOAT FarDistance = 65536.f;
@@ -465,7 +472,8 @@ void FActorRenderData::Update()
     if (Flags & 1)
     {
         const FVector Extent = BoundingBox.Max - BoundingBox.Min;
-        if (Extent.SizeSquared() < 9000000.f)
+        // pc (engine 0x104a91f0): up to and including the limit
+        if (Extent.SizeSquared() <= 9000000.f)
             Flags = (Flags & ~1u) | (Actor->bUseHWOcclusionTests ? 1 : 0);
         else
             Flags &= ~1u;
@@ -1011,7 +1019,7 @@ UBOOL FLevelSceneNode::FilterActor(AActor* Actor)
 
 // pc (engine 0x103dea20): UViewport::IsWire. a view drawn as wireframe: one of the wire, polygon or zone modes,
 // or a level with no bsp, unless the mode is one of the lit or textured ones. the xbox's (0x00070cad) returns 0.
-static UBOOL ViewportIsWire(UViewport* Viewport)
+UBOOL ViewportIsWire(UViewport* Viewport)
 {
     APlayerController* Actor = Viewport->Actor;
     if (!Actor)
@@ -1107,6 +1115,9 @@ void FCameraSceneNode::Render(FRenderInterface* RI)
     const DWORD Mask = bOverdraw ? 15 : 0;
     if (bOverdraw)
         RI->SetStencilOp(8, 0, 0, 1, 1, 7, Mask);
+    // pc (engine 0x104b0240): a wireframe view starts from black, with depth and stencil cleared
+    if (ViewportIsWire(Viewport))
+        RI->Clear(1, FColor(0, 0, 0, 255), 1, 1.f, 1, 0);
     FLevelSceneNode::Render(RI);
     if (bOverdraw)
     {
@@ -6025,14 +6036,18 @@ void FPlayerSceneNode::Render(FRenderInterface* RI)
         if (Viewport->InteractionMaster)
             Viewport->InteractionMaster->MasterProcessPreRender(Viewport->Canvas);
         Viewport->Canvas->Flush();
-        GUglyHackFlags |= 1;
-        if (Viewport->Actor->myHUD)
+        // pc (engine 0x104b14a0): the hud is drawn only while the view shows actors (ShowFlags bit 3)
+        if (Viewport->Actor->ShowFlags & 8)
         {
-            Viewport->Actor->myHUD->eventPostRender(Viewport->Canvas);
-            Viewport->Actor->myHUD->eventPostRenderMenus(Viewport->Canvas);
+            GUglyHackFlags |= 1;
+            if (Viewport->Actor->myHUD)
+            {
+                Viewport->Actor->myHUD->eventPostRender(Viewport->Canvas);
+                Viewport->Actor->myHUD->eventPostRenderMenus(Viewport->Canvas);
+            }
+            Viewport->Canvas->Flush();
+            GUglyHackFlags &= ~1;
         }
-        Viewport->Canvas->Flush();
-        GUglyHackFlags &= ~1;
         if (Viewport->InteractionMaster)
             Viewport->InteractionMaster->MasterProcessPostRender(Viewport->Canvas);
         Viewport->Canvas->Flush();

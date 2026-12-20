@@ -1328,7 +1328,7 @@ address,size,status,xbox,how,name
 10115dc0,17,unused,,nothing reaches it,FRangeVector::Serialize(class FArchive &)
 10115de0,47,inline,,compiler-generated,FRangeVector::operator=(class FRangeVector const &)
 10115e10,3,inline,,inlined into AFluidSurfaceInfo::AFluidSurfaceInfo on the Xbox,FBox::FBox(void)
-10115e20,56,inline,00136c5a,calls: arguments; code 0.00; reviewed: FBox from two corners from our headers; the xbox pair (FCoronaList::Add) is wrong,"FBox::FBox(class FVector const &, class FVector const &)"
+10115e20,56,inline,,inlined into UFluidSurfacePrimitive::PointCheck on the Xbox; reviewed: FBox from two corners from our headers; the xbox pair (FCoronaList::Add) is wrong,"FBox::FBox(class FVector const &, class FVector const &)"
 10115e60,13,inline,,inlined into UFluidSurfacePrimitive::GetRenderBoundingSphere on the Xbox,FBox::GetExtrema(int)
 10115e70,13,inline,,inlined into UFluidSurfacePrimitive::LineCheck on the Xbox,FBox::GetExtrema(int) const
 10115e80,71,inline,,inlined into AEmitter::Initialize on the Xbox,FBox::Init(void)
@@ -1391,7 +1391,7 @@ address,size,status,xbox,how,name
 1011b6e0,75,unused,,nothing reaches it,FQuat::operator==(class FQuat const &) const
 1011b730,75,unused,,nothing reaches it,FQuat::operator!=(class FQuat const &) const
 1011b780,249,same,00042153,name,FQuat::Normalize(void)
-1011b880,17,inline,,"in our headers; reviewed: in our headers now: FQuat::Serialize, 16 raw bytes",FQuat::Serialize(class FArchive &)
+1011b880,17,inline,,"inlined into FMeshBone joint serializer on the Xbox; reviewed: in our headers now: FQuat::Serialize, 16 raw bytes",FQuat::Serialize(class FArchive &)
 1011b8a0,35,inline,,compiler-generated,FQuat::operator=(class FQuat const &)
 1011b8d0,3,inline,,compiler-generated; reviewed: checked by hand: in our headers; the xbox inlines it everywhere,FMatrix::FMatrix(void)
 1011b8e0,122,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated member-wise copy; the xbox inlines it","FMatrix::FMatrix(class FPlane const &, class FPlane const &, class FPlane const &, class FPlane const &)"

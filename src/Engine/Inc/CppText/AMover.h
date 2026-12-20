@@ -14,6 +14,8 @@
     INT* GetOptimizedRepList(BYTE* Recent, void* Retire, INT* Ptr, UPackageMap* Map, UActorChannel* Channel) override;
     // 0x000df0cc. CT's name.
     void physMovingBrush(FLOAT DeltaTime);
+    // 0x001169a6, pc (engine 0x104926e0)
+    void performPhysics(FLOAT DeltaSeconds) override;
     // 0x000f475d
     INT AddMyMarker(AActor* Scout) override;
     // 0x0011b0f7

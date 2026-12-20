@@ -1740,6 +1740,7 @@ void AActor::TickAuthoritative(FLOAT DeltaSeconds)
         performPhysics(DeltaSeconds);
 }
 
+// 0x00116acc, pc (engine 0x10492930). movers have their own (AMover::performPhysics), so physics 8 is not handled here.
 void AActor::performPhysics(FLOAT DeltaSeconds)
 {
     FPortZone PortZone(PZ_Physics);
@@ -1756,9 +1757,6 @@ void AActor::performPhysics(FLOAT DeltaSeconds)
         break;
     case 6:
         physProjectile(DeltaSeconds, 0);
-        break;
-    case 8:
-        static_cast<AMover*>(this)->physMovingBrush(DeltaSeconds);
         break;
     case 10:
         physTrailer(DeltaSeconds);
@@ -7814,12 +7812,13 @@ void APawn::DrawTeamBeacon(FSceneNode* Node)
 
     INT XL = 0, YL = 0;
     Canvas->ClippedStrLen(Canvas->SmallFont, 1.f, 1.f, XL, YL, *Text);
-    FPlayerNameInfo Info;
+    // port: the entry is zeroed in the array and filled there. a local one would start its FStringNoInit with
+    // whatever was on the stack.
+    FPlayerNameInfo& Info = PC->PlayerNameArray[PC->PlayerNameArray.AddZeroed()];
     Info.mInfo = Text;
     Info.mColor = FColor(FPlane(Color.X, Color.Y, Color.Z, Alpha));
     Info.mXPos = Beacon ? static_cast<FLOAT>(Beacon->USize) * 0.2750000059604645f + X : X;
     Info.mYPos = static_cast<FLOAT>(YL) * 0.25f + Y;
-    PC->PlayerNameArray.AddItem(Info);
 }
 
 // 0x0008452b. karma setup mistakes the map check reports.

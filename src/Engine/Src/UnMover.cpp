@@ -1,5 +1,50 @@
 #include "EngineClasses.h"
 
+// 0x001169a6, pc (engine 0x104926e0). unlike an actor's there is no root motion default and no early out for an
+// unseen rotating mover: only its rotation stops, and only for a mover marked bNoAIRelevance.
+void AMover::performPhysics(FLOAT DeltaSeconds)
+{
+    FPortZone PortZone(PZ_Physics);
+    switch (Physics)
+    {
+    case 2:
+        physFalling(DeltaSeconds, 0);
+        break;
+    case 6:
+        physProjectile(DeltaSeconds, 0);
+        break;
+    case 8:
+        physMovingBrush(DeltaSeconds);
+        break;
+    case 10:
+        physTrailer(DeltaSeconds);
+        break;
+    case 13:
+        physKarma(DeltaSeconds);
+        break;
+    case 14:
+        physKarmaRagDoll(DeltaSeconds);
+        break;
+    default:
+        break;
+    }
+
+    if (bOnlyDirtyReplication && Physics != 5 && Physics != 8 && Physics != 0)
+        bNetDirty = 1;
+
+    if (!RotationRate.IsZero() && !bInterpolating
+        && (Physics != 5 || !bNoAIRelevance || Level->TimeSeconds - LastRenderTime < 2.f))
+        physicsRotation(DeltaSeconds);
+
+    if (PendingTouch)
+    {
+        PendingTouch->eventPostTouch(this);
+        AActor* Other = PendingTouch;
+        PendingTouch = Other->PendingTouch;
+        Other->PendingTouch = nullptr;
+    }
+}
+
 // 0x000df0cc. CT's name.
 void AMover::physMovingBrush(FLOAT DeltaTime)
 {
