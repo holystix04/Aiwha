@@ -3173,7 +3173,8 @@ namespace
         return Result;
     }
 
-    // 0x000cbeda. the checkpoint saved message.
+    // 0x000cbeda. the checkpoint saved message. port: as the pc's 0x1042bcd0, without the xbox's second line about not
+    // turning off the console.
     void DrawCheckpointSave(UHelmet* Helmet, UViewport* Viewport, APlayerController* Owner, FLOAT DeltaTime, FLOAT ScaleX, FLOAT ScaleY)
     {
         if (!Helmet->bCheckpointSave)
@@ -3189,8 +3190,6 @@ namespace
         const INT X = static_cast<INT>(ScaleX * 400.f);
         const FColor Color = ArgbColor(0xff78c8ff);
         Util->DrawString(X, static_cast<INT>(ScaleY * 350.f), *Helmet->Checkpoint, Helmet->Orbit15Font, Color, ScaleX, ScaleX, true);
-        Util->DrawString(X, static_cast<INT>(ScaleY * 370.f), *Helmet->XboxCheckpointAddition, Helmet->Orbit15Font, Color,
-            ScaleX * 0.8f, ScaleX * 0.8f, true);
     }
 }
 
