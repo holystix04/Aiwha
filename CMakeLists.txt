@@ -23,6 +23,10 @@ if(MSVC)
     endif()
     # the engine recurses deeply; the servers run it on the main thread
     add_link_options(/STACK:67108864)
+    # port: the c and c++ runtimes are linked into the program and the fetched libraries, so a release needs no visual
+    # c++ redistributable. the policy default carries it into fetched projects that ask for an older cmake.
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
 else()
     add_compile_options(-Wall -Wextra -Wno-unused-parameter)
     # decomp code puns between types, so optimised builds must not assume strict aliasing

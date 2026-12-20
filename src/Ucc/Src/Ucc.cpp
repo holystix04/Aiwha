@@ -264,7 +264,12 @@ int Make(const TCHAR* SourceRoot, const TCHAR* OutDir)
 
 int main(int argc, char** argv)
 {
+#if defined(_WIN32)
+    // port: windows's c library has no line buffering, and stops the program when given a size of 0 with it
+    setvbuf(stdout, nullptr, _IONBF, 0);
+#else
     setvbuf(stdout, nullptr, _IOLBF, 0);
+#endif
     const char* BaseDir = nullptr;
     TArray<FString> Args;
     for (int i = 1; i < argc; i++)

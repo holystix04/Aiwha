@@ -11,6 +11,7 @@
 #include "UnProfile.h"
 #include "PortApp.h"
 #include "PortVideo.h"
+#include "WinHost.h"
 
 // the directory as a full path with a slash at its end, since the game changes its working directory to it
 static std::string FullDir(std::string Dir)
@@ -98,6 +99,16 @@ static std::string PortIniValue(const char* Path, const char* Section, const cha
     return std::string();
 }
 
+// port: an error that stops the port before the game starts. on windows, with no console, a message box shows it.
+static int StartError(const std::string& Text)
+{
+    fprintf(stderr, "%s\n", Text.c_str());
+#if defined(_WIN32)
+    winhost::ShowError(Text.c_str());
+#endif
+    return 1;
+}
+
 // brings up what has been decompiled so far. grows into the real launcher.
 // BASEDIR= names the game's System directory; the game starts there. without it, that is the program's own folder.
 // USERDIR= names the folder for saves, settings and other output.
@@ -137,10 +148,7 @@ static int GameMain(int argc, char** argv)
     char PortIni[4096];
     snprintf(PortIni, sizeof(PortIni), "%s%s", BaseDir.c_str(), port::IniName());
     if (GFileManager->FileSize(PortIni) < 0)
-    {
-        fprintf(stderr, "%s is missing. Install the port beside the game with install.py, or name a copy's System folder with BASEDIR=.\n", PortIni);
-        return 1;
-    }
+        return StartError(std::string(PortIni) + " is missing. Install the port beside the game with install.py, or name a copy's System folder with BASEDIR=.");
 
     // port: the folder for everything the game writes. USERDIR= names it, or UserDir in the port ini's [Aiwha] section,
     // which is read from the System folder as that file's other paths are.
@@ -157,10 +165,10 @@ static int GameMain(int argc, char** argv)
         UserDir = DefaultUserDir();
     const std::string SaveDir = UserDir + "Save/";
     if (UserDir.empty() || !GFileManager->MakeDirectory(SaveDir.c_str(), 1))
-    {
-        fprintf(stderr, "No folder to keep saves and settings in (%s). Name one with USERDIR=.\n", SaveDir.c_str());
-        return 1;
-    }
+        return StartError("No folder to keep saves and settings in (" + SaveDir + "). Name one with USERDIR=.");
+#if defined(_WIN32)
+    winhost::UseUserFolder(UserDir.c_str());
+#endif
 
     // port: the game's own folders stay as they were installed. only the user's folders are written.
     {
@@ -264,7 +272,13 @@ static int GameMain(int argc, char** argv)
 int main(int argc, char** argv)
 {
     // the log stays complete when the process is killed
+#if defined(_WIN32)
+    winhost::Start();
+    // port: windows's c library has no line buffering, and stops the program when given a size of 0 with it
+    setvbuf(stdout, nullptr, _IONBF, 0);
+#else
     setvbuf(stdout, nullptr, _IOLBF, 0);
+#endif
     // a dedicated server has no window, so it needs no event loop
     for (int i = 1; i < argc && strcmp(argv[i], "--"); i++)
     {

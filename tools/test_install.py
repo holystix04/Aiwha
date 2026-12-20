@@ -249,6 +249,7 @@ class Installing(Sandbox):
     def test_desktop_entry_is_optional(self):
         self.install(desktop=False)
         self.assertFalse(self.entry.exists())
+        self.fake_shortcut()
         self.install(platform="win32")
         self.assertFalse(self.entry.exists())
         self.assertIn(f'"{self.system / "aiwha.exe"}" -- %command%', "\n".join(self.output))
@@ -267,6 +268,68 @@ class Installing(Sandbox):
         self.uninstall()
         self.assertTrue(self.entry.exists())
         self.assertIn("Left in place", "\n".join(self.output))
+
+    def fake_shortcut(self, fail=None):
+        """install.write_shortcut without Windows: the shortcut is a file naming its target, or it fails."""
+        def write(link, target, folder):
+            if fail:
+                raise OSError(fail)
+            link.write_text(f"{target}|{folder}")
+        original = install.write_shortcut
+        install.write_shortcut = write
+        self.addCleanup(setattr, install, "write_shortcut", original)
+
+    @property
+    def shortcut(self):
+        return self.home / "AppData" / "Roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Aiwha.lnk"
+
+    def test_start_menu_shortcut(self):
+        self.fake_shortcut()
+        self.install(platform="win32")
+        self.assertEqual(self.shortcut.read_text(), f"{self.system / 'aiwha.exe'}|{self.system}")
+        self.assertEqual(list(install.read_record(self.game)["outside"]), [str(self.shortcut)])
+        self.assertFalse(self.entry.exists())
+        self.assertEqual([path.name for path in self.shortcut.parent.iterdir()], ["Aiwha.lnk"])
+        self.uninstall()
+        self.assertFalse(self.shortcut.exists())
+
+    def test_start_menu_folder_from_the_environment(self):
+        self.fake_shortcut()
+        self.env["APPDATA"] = str(self.top / "roaming")
+        self.install(platform="win32")
+        self.assertTrue((self.top / "roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Aiwha.lnk").is_file())
+
+    def test_start_menu_shortcut_is_optional(self):
+        self.fake_shortcut()
+        self.install(platform="win32", desktop=False)
+        self.assertFalse(self.shortcut.exists())
+
+    def test_failed_shortcut_still_installs(self):
+        self.fake_shortcut(fail="PowerShell could not be run")
+        self.install(platform="win32")
+        self.assertFalse(self.shortcut.exists())
+        self.assertTrue((self.system / "aiwha").is_file())
+        self.assertIn("No Start menu shortcut was made: PowerShell could not be run.", "\n".join(self.output))
+        self.assertEqual(install.read_record(self.game)["outside"], {})
+
+    def test_start_menu_shortcut_of_someone_else_stays(self):
+        self.fake_shortcut()
+        write(self.shortcut, b"theirs")
+        self.install(platform="win32")
+        self.assertEqual(self.shortcut.read_bytes(), b"theirs")
+        self.assertIn("No Start menu shortcut was made", "\n".join(self.output))
+        self.uninstall()
+        self.assertEqual(self.shortcut.read_bytes(), b"theirs")
+
+    @unittest.skipUnless(sys.platform == "win32", "makes a real shortcut with Windows's shell")
+    def test_real_shortcut(self):
+        import subprocess
+        link = self.top / "Aiwha shortcut é.lnk"
+        install.write_shortcut(link, self.system / "aiwha.exe", self.system)
+        script = "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:AIWHA_LINK); $s.TargetPath; $s.WorkingDirectory"
+        result = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True,
+                                text=True, env={**os.environ, "AIWHA_LINK": str(link)}, check=True)
+        self.assertEqual(result.stdout.split("\n")[:2], [str(self.system / "aiwha.exe"), str(self.system)])
 
     def test_desktop_entry_quoting(self):
         # a desktop entry is a Linux file: its paths are spelled the same whatever host the test runs on

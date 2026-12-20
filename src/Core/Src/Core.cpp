@@ -18,6 +18,7 @@
 #endif
 
 #include "Core.h"
+#include "WindowsApi.h"
 
 static void* CheckAlloc(void* Ptr, size_t) { return Ptr; }
 
@@ -233,6 +234,22 @@ void appSystemTime(INT& Year, INT& Month, INT& DayOfWeek, INT& Day, INT& Hour, I
 // 0x0003b53a
 void appSleep(FLOAT Seconds)
 {
+#if defined(_WIN32)
+    // port: windows sleeps in whole ticks of its timer, 15.6 ms unless a program raises its rate. a high resolution
+    // waitable timer sleeps as long as asked, with or without sdl, which raises the rate for the client.
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+    static thread_local HANDLE Timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+    LARGE_INTEGER Due;
+    // relative, in units of 100 ns
+    Due.QuadPart = -static_cast<LONGLONG>(Seconds * 1e7);
+    if (Seconds > 0.f && Timer && SetWaitableTimer(Timer, &Due, 0, nullptr, nullptr, FALSE))
+    {
+        WaitForSingleObject(Timer, INFINITE);
+        return;
+    }
+#endif
     std::this_thread::sleep_for(std::chrono::microseconds(static_cast<long long>(Seconds * 1000000.f)));
 }
 

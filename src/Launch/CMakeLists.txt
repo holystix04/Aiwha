@@ -1,4 +1,14 @@
 add_executable(aiwha Src/Launch.cpp)
+if(WIN32)
+    # a windows program, as the pc's exe was, so starting it opens no console; main() stays its entry point
+    target_sources(aiwha PRIVATE Src/WinHost.cpp)
+    target_link_libraries(aiwha PRIVATE dbghelp)
+    if(MSVC)
+        target_sources(aiwha PRIVATE aiwha.manifest)
+        set_target_properties(aiwha PROPERTIES WIN32_EXECUTABLE ON)
+        target_link_options(aiwha PRIVATE /ENTRY:mainCRTStartup)
+    endif()
+endif()
 # whole archives, so every module's classes register even when nothing references them directly
 target_link_libraries(aiwha PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,Core,Karma,Engine,Gameplay,CTGame,CTMarkers,IpDrv,XGame,XInterface,XInterfaceLive,PortDrv>")
 # the dlls it links go beside it, such as a fetched openal soft
@@ -25,6 +35,16 @@ file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/VERSION "${AIWHA_VERSION}\n")
 install(TARGETS aiwha RUNTIME DESTINATION game COMPONENT aiwha)
 if(WIN32)
     install(FILES $<TARGET_RUNTIME_DLLS:aiwha> DESTINATION game COMPONENT aiwha)
+    # the licences of the libraries whose dlls the release holds
+    include(FetchContent)
+    FetchContent_GetProperties(openal-soft)
+    if(openal-soft_POPULATED)
+        install(FILES ${openal-soft_SOURCE_DIR}/COPYING DESTINATION licenses RENAME OpenAL-Soft.txt COMPONENT aiwha)
+    endif()
+    FetchContent_GetProperties(ffmpeg)
+    if(ffmpeg_POPULATED)
+        install(FILES ${ffmpeg_SOURCE_DIR}/LICENSE.txt DESTINATION licenses RENAME FFmpeg.txt COMPONENT aiwha)
+    endif()
 else()
     # steam starts the port through this
     install(PROGRAMS ${PROJECT_SOURCE_DIR}/tools/aiwha.sh DESTINATION game COMPONENT aiwha)
