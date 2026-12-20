@@ -560,9 +560,12 @@ void port::sdl::ImageRect(int windowWidth, int windowHeight, int& x, int& y, int
 int port::RunApp(int (*game)(int, char**), int argc, char** argv)
 {
 #if defined(__GLIBC__) && !defined(__SANITIZE_ADDRESS__)
-    // asan reports these itself
+    // asan reports these itself. a failed assertion or a fatal error aborts, so its stack is printed as well.
     signal(SIGSEGV, CrashHandler);
     signal(SIGBUS, CrashHandler);
+    signal(SIGFPE, CrashHandler);
+    signal(SIGILL, CrashHandler);
+    signal(SIGABRT, CrashHandler);
 #endif
     SDL_SetAppMetadata("Aiwha", nullptr, "io.github.aiwha");
     // video starts with the first window, so a server needs no display
