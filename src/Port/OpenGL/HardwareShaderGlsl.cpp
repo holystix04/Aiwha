@@ -679,10 +679,11 @@ bool TranslateHardwareShaderGlsl(const std::string& VertexText, const std::strin
 )";
     OutVertex += VertexBody;
     OutVertex += VertexScale;
-    // as the metal backend: half a pixel right and down, then d3d depth to gl's and the target flip
+    // as the metal backend: half a pixel right and down, then the target flip. depth stays d3d's 0 to 1, which the
+    // backend sets with glClipControl.
     OutVertex += R"(    oPos.x += u_half.x * oPos.w;
     oPos.y -= u_half.y * oPos.w;
-    gl_Position = vec4(oPos.x, oPos.y * u_half.z, 2.0 * oPos.z - oPos.w, oPos.w);
+    gl_Position = vec4(oPos.x, oPos.y * u_half.z, oPos.z, oPos.w);
 }
 )";
 
