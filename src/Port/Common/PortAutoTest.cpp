@@ -875,7 +875,7 @@ struct FAutoTest
             }
             // on to the next map as the next part of the run, unless it is the one AIWHA_SMOKE_UNTIL names
             static const char* const Until = getenv("AIWHA_SMOKE_UNTIL");
-            if (Until && Lower(LevelName) == Until)
+            if (Until && Lower(LevelName) == Lower(Until))
             {
                 bFinished = true;
                 GLog->Logf(TEXT("AT: smoke start map=%s"), LevelName.c_str());
