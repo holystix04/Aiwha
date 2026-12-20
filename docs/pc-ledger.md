@@ -87,7 +87,8 @@ named in `[VideoSettings] VideoCard`. It measures the card's memory and speed, p
 Each pass ticks the engine with the time since the last one. If
 `UEngine::GetMaxTickRate` sets a limit, it then sleeps to keep to it, which the Xbox loop does
 not do. Last, it handles Windows messages.
-`-BENCHMARK`, `-SECONDS=`, `-FIXEDFPS=` and `-RECORDMOVIE` also live here.
+`-BENCHMARK`, `-SECONDS=`, `-FIXEDFPS=` and `-RECORDMOVIE` also live here. Our loop sleeps the
+same way and takes `-FIXEDFPS=`. The other three need the stats and screenshot code, and are not ported.
 
 **Saves.** The exe has no code for saved games or profiles. It does decide where settings go.
 `FConfigCacheIni::Find` (`10909080`) reads an ini file from `System`, and then again from the
@@ -104,7 +105,10 @@ The two builds came from the same source with the same compiler (Visual C++ 7.1,
    `guard()` blocks, whose exception handlers report the function's name, which names
    most unexported functions too. These names are compared with the Xbox names in
    `progress/done.txt` and `symbols/`. Overloads are settled by which candidates are
-   most alike.
+   most alike. The Xbox linker folded overloads whose code came out identical, such as
+   `AMenuBase::DispatchCallback`'s `INT` and `FName` versions, into one function. The PC
+   keeps them apart, so a PC overload with the same instructions as a paired one gets
+   the same Xbox function.
 2. **Vtables.** The PC DLLs export each class's vtable, and `symbols/class-symbols.csv`
    has the Xbox ones. 425 of the 435 classes found in both have the same number of
    slots, and the matcher pairs those slot by slot.
@@ -141,17 +145,27 @@ The builds differ in ways that affect these features, and the comparison allows 
 - **Code generation.** Some constructs compile differently in the two builds:
   - `lea r, [x*8]` versus `shl r, 3`;
   - a byte test versus a dword test of the same flag;
-  - a float pushed as an immediate versus one loaded from memory;
+  - a float pushed as an immediate versus one loaded from memory, by an x87 or an SSE
+    instruction, or made with `fld1`;
   - a field reached through a pointer the code moved first.
 
   Each of these is normalised.
+- **Registers.** One build keeps a constant's value or address in a register where the
+  other loads it again, so floats and strings are compared by which ones appear, not how
+  often. `0.0` and `-0.0` are left out, since both builds often make them without a
+  constant (`xorps`, `fldz`, `fchs`).
 - **Assertions.** Strings that name source files come only from the PC build's
   assertions, so they are ignored.
 
 A pair is `same` when its strings, floats, calls, virtual calls and argument bytes all
 agree, and at least 60% of its field offsets and constants do. Destructors and the
 constructors `DECLARE_CLASS` makes are judged on their strings and floats alone, since
-most of their code is written by the compiler.
+most of their code is written by the compiler. An unexported destructor has no name on
+the PC, so when the name or vtable pass found the pair, the Xbox function's name decides.
+
+Floats loaded by SSE instructions or `fld1` are used only to judge a pair, not to find
+one. Used to find pairs too, they cost three correct ones between near-twins such as
+`UHelmet::DrawDetonateText` and `DrawReviveText`.
 
 ### How far `same` can be trusted
 

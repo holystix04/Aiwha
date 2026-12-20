@@ -97,11 +97,11 @@ address,size,status,xbox,how,name
 107036a0,108,same,00041639,name: constructor or destructor: calls 3/1; arguments; vcalls +0xc; code 0.48,virtual UDecoText::~UDecoText(void)
 10703710,76,same,00041627,calls,UDecoText::UDecoText(void)
 10703760,34,new,,,FUN_10703760
-10703790,93,review,00041639,vtable: calls 2/1; vcalls -0x1c; code 0.42,UDecoText::~UDecoText (compiler generated)
+10703790,93,same,00041639,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.42,UDecoText::~UDecoText (compiler generated)
 107037f0,94,same,000416f4,name: constructor or destructor: calls 3/1; arguments; vcalls +0xc; code 0.40,virtual UxUtil::~UxUtil(void)
 10703850,19,same,00041715,name,UxUtil::UxUtil(void)
 10703870,34,new,,,FUN_10703870
-107038a0,93,review,000416f4,vtable: calls 2/1; vcalls -0x1c; code 0.16,UxUtil::~UxUtil (compiler generated)
+107038a0,93,same,000416f4,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.16,UxUtil::~UxUtil (compiler generated)
 10703900,5,new,,,thunk_FUN_10703300
 10703910,5,new,,,thunk_FUN_10703360
 10703970,10,same,00041799,name,static UDecoText::InternalConstructor(void *)
@@ -109,11 +109,11 @@ address,size,status,xbox,how,name
 10703990,93,same,000417c9,name: constructor or destructor: calls 3/1; arguments; vcalls -0xc,virtual UCacheGameTypes::~UCacheGameTypes(void)
 107039f0,19,same,000417b7,name,UCacheGameTypes::UCacheGameTypes(void)
 10703a10,34,new,,,FUN_10703a10
-10703a40,93,review,000417c9,vtable: calls 2/1; vcalls -0x1c; code 0.16,UCacheGameTypes::~UCacheGameTypes (compiler generated)
+10703a40,93,same,000417c9,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.16,UCacheGameTypes::~UCacheGameTypes (compiler generated)
 10703aa0,93,same,00041843,name: constructor or destructor: calls 3/1; arguments; vcalls -0xc,virtual UCacheMaps::~UCacheMaps(void)
 10703b00,19,same,00041831,name,UCacheMaps::UCacheMaps(void)
 10703b20,34,new,,,FUN_10703b20
-10703b50,93,review,00041843,vtable: calls 2/1; vcalls -0x1c; code 0.16,UCacheMaps::~UCacheMaps (compiler generated)
+10703b50,93,same,00041843,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.16,UCacheMaps::~UCacheMaps (compiler generated)
 10703bb0,105,new,,,FUN_10703bb0
 10703c20,105,new,,,FUN_10703c20
 10703c90,105,new,,,FUN_10703c90
@@ -176,7 +176,7 @@ address,size,status,xbox,how,name
 107051d0,670,same,0015db31,calls,ParseDecoText
 1070546e,20,library,,,Catch@1070546e
 10705482,30,library,,,Catch@10705482
-107054b0,608,review,0015dd68,name: strings +2 -3; calls 6/13; vcalls +0x100 -0x10 -0xc -0x0 +1 more; code 0.12,"UxUtil::LoadDecoText(char const *, int)"
+107054b0,608,review,0015dd68,name: strings +0 -2; calls 6/13; vcalls +0x100 -0x10 -0xc -0x0 +1 more; code 0.12,"UxUtil::LoadDecoText(char const *, int)"
 10705710,20,library,,,Catch@10705710
 10705724,29,library,,,Catch@10705724
 10705750,1065,review,0015eaca,string: calls 9/20; vcalls -0x8 -0x4; code 0.27,CacheParseLine
@@ -191,10 +191,10 @@ address,size,status,xbox,how,name
 10705e50,174,review,0015ea44,name: calls 1/1; vcalls -0xc,"UxUtil::execGetMutatorList(struct FFrame &, void *)"
 10705efe,20,library,,,Catch@10705efe
 10705f12,30,library,,,Catch@10705f12
-10705f40,1156,review,0015ef73,calls: strings +0 -4; calls 26/29; vcalls +0xc -0x8 -0x4,CacheFileData
+10705f40,1156,review,0015ef73,calls: strings +0 -1; calls 26/29; vcalls +0xc -0x8 -0x4,CacheFileData
 107063c4,20,library,,,Catch@107063c4
 107063d8,30,library,,,Catch@107063d8
-10706400,1154,review,0015f362,calls: strings +1 -4; calls 26/29; vcalls +0xc -0x8 -0x4,CacheFileData
+10706400,1154,review,0015f362,calls: strings +0 -1; calls 26/29; vcalls +0xc -0x8 -0x4,CacheFileData
 10706882,20,library,,,Catch@10706882
 10706896,30,library,,,Catch@10706896
 107068c0,97,same,0015f9f0,string,UCacheGameTypes::LoadGameList

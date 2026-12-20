@@ -51,22 +51,22 @@ The PC ledger compares every function of the PC release with the Xbox executable
 <!-- pc-ledger -->
 | Binary | Same | Review | Changed | New | Inline | Replaced | Library |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `core.dll` | 890 | 420 | 1 | 1,150 | 434 | 0 | 1,710 |
-| `engine.dll` | 3,598 | 1,881 | 1 | 5,391 | 1,749 | 0 | 9,606 |
-| `ctgame.dll` | 706 | 414 | 0 | 689 | 306 | 0 | 542 |
-| `ctmarkers.dll` | 27 | 59 | 0 | 76 | 30 | 0 | 196 |
-| `gameplay.dll` | 24 | 11 | 0 | 67 | 26 | 0 | 202 |
-| `ipdrv.dll` | 113 | 120 | 0 | 203 | 61 | 0 | 711 |
-| `xgame.dll` | 26 | 41 | 0 | 72 | 23 | 0 | 261 |
-| `xinterface.dll` | 119 | 88 | 8 | 142 | 93 | 0 | 773 |
-| `SWRepublicCommando.exe` | 20 | 26 | 0 | 124 | 11 | 0 | 1,141 |
+| `core.dll` | 922 | 390 | 1 | 1,145 | 437 | 0 | 1,710 |
+| `engine.dll` | 3,930 | 1,546 | 1 | 5,365 | 1,778 | 0 | 9,606 |
+| `ctgame.dll` | 820 | 300 | 0 | 678 | 317 | 0 | 542 |
+| `ctmarkers.dll` | 36 | 50 | 0 | 76 | 30 | 0 | 196 |
+| `gameplay.dll` | 33 | 2 | 0 | 67 | 26 | 0 | 202 |
+| `ipdrv.dll` | 121 | 111 | 0 | 204 | 61 | 0 | 711 |
+| `xgame.dll` | 30 | 37 | 0 | 72 | 23 | 0 | 261 |
+| `xinterface.dll` | 210 | 0 | 11 | 134 | 95 | 0 | 773 |
+| `SWRepublicCommando.exe` | 44 | 0 | 1 | 124 | 11 | 0 | 1,142 |
 | `d3ddrv.dll` | 0 | 0 | 0 | 0 | 0 | 1,148 | 668 |
 | `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 1,344 | 602 |
 | `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 133 | 166 |
 | `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 255 | 99 |
-| **Total** | **5,523** | **3,060** | **10** | **7,914** | **2,733** | **2,880** | **16,677** |
+| **Total** | **6,146** | **2,436** | **14** | **7,865** | **2,778** | **2,880** | **16,678** |
 
-By size, the game binaries' code is same 26.0%, inline 9.3%, review 39.5%, changed 0.1%, new 25.2%. 7,566 of the Xbox executable's 12,356 game functions (69.9% of its bytes) have a PC counterpart.
+By size, the game binaries' code is same 30.1%, inline 9.4%, review 35.4%, changed 0.2%, new 24.9%. 7,565 of the Xbox executable's 12,356 game functions (69.9% of its bytes) have a PC counterpart.
 <!-- /pc-ledger -->
 
 `same` is an automatic judgement and can be wrong. `review` rows are waiting for a person to look at them. Most are differences in how the two builds were compiled, not in what the code does.

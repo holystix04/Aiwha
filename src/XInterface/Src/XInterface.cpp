@@ -1767,6 +1767,7 @@ void AMenuBase::execClearListStickyFocus(FFrame& Stack, RESULT_DECL)
 
 void AMenuBase::Spawned()
 {
+    Super::Spawned();
     WidgetInFocus = NULL;
     StructInFocus = NULL;
     WidgetInAutoFocus = NULL;
@@ -1779,8 +1780,7 @@ void AMenuBase::Spawned()
     FillAcrossDefaultProperties();
     CopyMenuDefaultProperties();
     FillInDefaultProperties();
-    if (!WidgetInFocus && !WidgetInAutoFocus)
-        FocusOnSomething();
+    // pc: nothing takes the focus here; the xbox focuses the first widget when nothing has it
 }
 
 void AMenuBase::CheckLocked()
@@ -2402,7 +2402,8 @@ UBOOL AMenuBase::Tick(FLOAT DeltaTime, ELevelTick TickType)
         else if (MouseRepeatDelayCurrent < 0.f)
         {
             MouseRepeatDelayCurrent = MouseRepeatDelaySubsequent;
-            // the xbox also calls an empty function here (0x5ec28)
+            // pc: the widget under the mouse takes the focus first; the xbox calls an empty function (0x5ec28)
+            HandleMouseMove(0);
             if (WidgetInFocus)
                 SelectWidget(WidgetInFocus, StructInFocus);
         }
@@ -2596,9 +2597,9 @@ void AMenuBase::LayoutMenuScrollBar(FMenuScrollBar* ScrollBar, FLOAT Fraction)
     FLOAT H = (ScrollBar->PosY2 - ScrollBar->PosY1) * Ratio;
     FLOAT W = (ScrollBar->PosX2 - ScrollBar->PosX1) * Ratio;
     FLOAT X, Y;
-    if (W <= 32.f)
+    if (W <= 0.f)
     {
-        // vertical
+        // vertical: a bar with no width
         if (H < ScrollBar->MinScaleY)
             H = ScrollBar->MinScaleY;
         Y = ScrollBar->PosY1 + H * 0.5f;
@@ -3368,12 +3369,12 @@ void AMenuBase::DrawMenuMovie(UCanvas* Canvas, FMenuMovie* Movie, FRenderBounds&
         return;
     if (!Movie->TextureCoords.X1 && !Movie->TextureCoords.Y1 && !Movie->TextureCoords.X2 && !Movie->TextureCoords.Y2)
     {
+        // pc: the whole texture; the xbox then multiplies X2 and Y2 by the texture's size again
         Movie->TextureCoords.X2 = Movie->MovieTex->MaterialUSize() - 1;
         Movie->TextureCoords.Y2 = Movie->MovieTex->MaterialVSize() - 1;
-        Movie->TextureCoords.X2 = Movie->MovieTex->MaterialUSize() * Movie->TextureCoords.X2;
-        Movie->TextureCoords.Y2 = Movie->MovieTex->MaterialVSize() * Movie->TextureCoords.Y2;
     }
-    // a movie widget has the sprite's layout, and the xbox draws it with the sprite code
+    // a movie widget has the sprite's layout. the xbox draws it with the sprite code; the pc has
+    // DrawMenuMovieScaled and DrawMenuMovieStretched, the same code for FMenuMovie
     FMenuSprite* Sprite = (FMenuSprite*)Movie;
     FSpriteLayoutInfo Info;
     LayoutSprite(this, Canvas, Sprite, Bounds, Info);

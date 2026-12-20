@@ -1,5 +1,5 @@
 address,size,status,xbox,how,name
-10701000,339,review,00229f89,name: strings +3 -0; calls 8/12,UHTTPDownload::StaticConstructor
+10701000,339,review,00229f89,name: calls 8/12,UHTTPDownload::StaticConstructor
 10701153,20,library,,,Catch@10701153
 10701167,30,library,,,Catch@10701167
 10701190,134,same,0022a084,name,UHTTPDownload::TrySkipFile
@@ -29,7 +29,7 @@ address,size,status,xbox,how,name
 10701aa0,16,new,,,FUN_10701aa0
 10701ac0,16,new,,,FUN_10701ac0
 10701af0,331,review,0022a290,string: floats -2.0; calls 5/11; vcalls -0xc; code 0.52,URLEncode
-10701c40,667,review,0022ae80,name: floats +2.0; calls 17/22; vcalls -0xc,UHTTPDownload::ReceiveFile
+10701c40,667,review,0022ae80,name: calls 17/22; vcalls -0xc,UHTTPDownload::ReceiveFile
 10701edb,20,library,,,Catch@10701edb
 10701eef,29,library,,,Catch@10701eef
 10701f10,294,same,0022a0c0,name,UHTTPDownload::FetchData
@@ -49,7 +49,7 @@ address,size,status,xbox,how,name
 10702552,30,library,,,Catch@10702552
 107025e0,34,new,,,FUN_107025e0
 10702610,148,new,,,FUN_10702610
-107026b0,2235,review,0022a3d4,name: strings +0 -7; floats -2.0; calls 35/39; vcalls +0x0 -0x88 -0xc,UHTTPDownload::Tick
+107026b0,2235,review,0022a3d4,name: strings +0 -5; calls 35/39; vcalls +0x0 -0x88 -0xc,UHTTPDownload::Tick
 10702f78,23,library,,,Catch@10702f78
 10702f8f,29,library,,,Catch@10702f8f
 10702fd0,152,same,002344aa,name: constructor or destructor: calls 2/0,AInternetLink::AInternetLink(void)
@@ -118,7 +118,7 @@ address,size,status,xbox,how,name
 107042d0,81,new,,,virtual AInternetLink::~AInternetLink(void)
 10704330,7,new,,,AInternetLink::GetSocket(void)
 10704340,7,new,,,AInternetLink::GetResolveInfo(void)
-10704350,96,review,00231221,vtable: calls 2/2; vcalls +0xc -0x1c; code 0.10,AInternetLink::~AInternetLink_deleting
+10704350,96,same,00231221,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,AInternetLink::~AInternetLink_deleting
 107043c0,9,new,,,FUN_107043c0
 10704450,94,same,00232c3f,name,virtual AInternetLink::Destroy(void)
 107044ae,20,library,,,Catch@107044ae
@@ -142,7 +142,7 @@ address,size,status,xbox,how,name
 10704ab0,254,review,002336df,name: strings +0 -7; calls 1/7; vcalls -0x0 -0xc; code 0.12,virtual FTcpLink::Listen(int)
 10704bae,20,library,,,Catch@10704bae
 10704bc2,29,library,,,Catch@10704bc2
-10704be0,826,review,00232cc6,name: strings +1 -0; vcalls +0x0 +0x34,virtual FTcpLink::Poll(int)
+10704be0,826,review,00232cc6,name: vcalls +0x0 +0x34,virtual FTcpLink::Poll(int)
 10704f1a,20,library,,,Catch@10704f1a
 10704f2e,29,library,,,Catch@10704f2e
 10704f50,405,review,0023391f,name: vcalls +0x5c +0xc,virtual FTcpLink::ReceivePendingData(void)
@@ -233,7 +233,7 @@ address,size,status,xbox,how,name
 10706ef0,40,inline,,compiler-generated,AMasterServerGameStats::AMasterServerGameStats(class AMasterServerGameStats const &)
 10706f20,34,inline,,compiler-generated,AMasterServerGameStats::operator=(class AMasterServerGameStats const &)
 10706f50,34,new,,,FUN_10706f50
-10706f80,96,review,00229c06,vtable: calls 2/2; vcalls -0xc -0x1c; code 0.03,AMasterServerGameStats::~AMasterServerGameStats
+10706f80,96,same,00229c06,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,AMasterServerGameStats::~AMasterServerGameStats
 10706fe0,6,new,,,static AInternetLink::StaticClass(void)
 10706ff0,6,new,,,static AInternetLink::StaticPackageName(void)
 10707000,38,new,,,"static AInternetLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -266,7 +266,7 @@ address,size,status,xbox,how,name
 10707580,154,inline,,compiler-generated,AUdpLink::AUdpLink(class AUdpLink const &)
 10707620,90,inline,,compiler-generated,AUdpLink::operator=(class AUdpLink const &)
 10707680,34,new,,,FUN_10707680
-107076b0,96,review,00231254,vtable: calls 2/2; vcalls -0xc -0x1c; code 0.05,AUdpLink::~AUdpLink_deleting
+107076b0,96,same,00231254,vtable: constructor or destructor: vcalls -0xc -0x1c; code 0.05,AUdpLink::~AUdpLink_deleting
 10707710,16,new,,,FUN_10707710
 10707720,9,new,,,FUN_10707720
 10707730,16,new,,,FUN_10707730
@@ -281,7 +281,7 @@ address,size,status,xbox,how,name
 107078a0,200,inline,,compiler-generated,AMasterServerLink::AMasterServerLink(class AMasterServerLink const &)
 10707970,171,inline,,compiler-generated,AMasterServerLink::operator=(class AMasterServerLink const &)
 10707a20,34,new,,,FUN_10707a20
-10707a50,96,review,00229c5f,vtable: calls 2/2; vcalls -0xc -0x1c; code 0.02,AMasterServerLink::~AMasterServerLink_deleting
+10707a50,96,same,00229c5f,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,AMasterServerLink::~AMasterServerLink_deleting
 10707ab0,13,new,,,FUN_10707ab0
 10707ac0,6,library,,,CORE.DLL::FString::~FString
 10707ad0,128,new,,,AMasterServerUplink::ConnectionFailed(int)
@@ -295,7 +295,7 @@ address,size,status,xbox,how,name
 10707cf0,130,inline,,compiler-generated,AMasterServerUplink::AMasterServerUplink(class AMasterServerUplink const &)
 10707d80,76,inline,,compiler-generated,AMasterServerUplink::operator=(class AMasterServerUplink const &)
 10707dd0,34,new,,,FUN_10707dd0
-10707e00,96,review,00229ea7,vtable: calls 2/9; vcalls -0xc -0x1c; code 0.05,AMasterServerUplink::~AMasterServerUplink_deleting
+10707e00,96,same,00229ea7,vtable: constructor or destructor: calls 2/9; vcalls -0xc -0x1c; code 0.05,AMasterServerUplink::~AMasterServerUplink_deleting
 10707e60,143,same,0022fa6f,name,"AServerQueryClient::delegateOnPingTimeout(int, unsigned char)"
 10707ef0,6,new,,,static AServerQueryClient::StaticClass(void)
 10707f00,6,new,,,static AServerQueryClient::StaticPackageName(void)
@@ -306,7 +306,7 @@ address,size,status,xbox,how,name
 10708000,100,inline,,compiler-generated,AServerQueryClient::AServerQueryClient(class AServerQueryClient const &)
 10708070,94,inline,,compiler-generated,AServerQueryClient::operator=(class AServerQueryClient const &)
 107080d0,34,new,,,FUN_107080d0
-10708100,96,review,00229cbd,vtable: vcalls +0xc -0x1c; code 0.14,AServerQueryClient::~AServerQueryClient_deleting
+10708100,96,same,00229cbd,vtable: constructor or destructor: calls 2/3; vcalls -0x1c; code 0.14,AServerQueryClient::~AServerQueryClient_deleting
 10708160,16,new,,,FUN_10708160
 10708170,9,new,,,FUN_10708170
 10708180,70,inline,,compiler-generated,FQueryData::FQueryData(void)
@@ -330,7 +330,7 @@ address,size,status,xbox,how,name
 10708720,144,inline,,compiler-generated,ATcpLink::ATcpLink(class ATcpLink const &)
 107087b0,88,inline,,compiler-generated,ATcpLink::operator=(class ATcpLink const &)
 10708810,34,new,,,FUN_10708810
-10708840,96,review,002323cd,vtable: calls 2/2; vcalls -0x1c; code 0.07,ATcpLink::~ATcpLink_deleting
+10708840,96,same,002323cd,vtable: constructor or destructor: vcalls -0xc -0x1c; code 0.07,ATcpLink::~ATcpLink_deleting
 107088a0,185,new,,,"AUdpLink::ReceivedText(struct FIpAddr const &, class FString const &)"
 10708960,185,new,,,"AUdpLink::ReceivedLine(struct FIpAddr const &, class FString const &)"
 10708a20,184,new,,,"AUdpLink::ReceivedBinary(struct FIpAddr const &, int, unsigned char *)"
@@ -358,7 +358,7 @@ address,size,status,xbox,how,name
 10709440,96,new,,,virtual AMasterServerClient::~AMasterServerClient(void)
 107094a0,107,inline,,compiler-generated,AMasterServerClient::AMasterServerClient(void)
 10709510,34,new,,,FUN_10709510
-10709540,96,review,00229d70,vtable: calls 2/3; vcalls -0xc -0x1c; code 0.09,AMasterServerClient::~AMasterServerClient_deleting
+10709540,96,same,00229d70,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.09,AMasterServerClient::~AMasterServerClient_deleting
 107095b0,149,new,,,FUN_107095b0
 10709650,10,same,00229de0,name: constructor or destructor: calls 1/2; code 0.17,static AMasterServerClient::InternalConstructor(void *)
 10709660,117,new,,,FUN_10709660
@@ -411,8 +411,8 @@ address,size,status,xbox,how,name
 1070a960,147,review,0022fb20,calls: calls 2/2,AServerQueryClient::Init(void)
 1070aa00,431,review,0022fb77,name: calls 4/4; vcalls -0xc,"AServerQueryClient::execPingServer(struct FFrame &, void *)"
 1070abb0,62,review,0022fcbf,name: calls 2/3; vcalls -0xc,"AServerQueryClient::execCancelPings(struct FFrame &, void *)"
-1070abf0,2984,review,0022e13b,string: strings +0 -2; floats -2.0; calls 61/84; vcalls +0x3c -0x4 -0xc -0x5c +1 more,FMasterServerClientLink::OnDataReceived
-1070b7b0,250,review,0022ed4c,string: strings +1 -0; floats -2.0; calls 4/8; vcalls -0xc,WriteAutoPatchFile
+1070abf0,2984,review,0022e13b,string: strings +0 -2; calls 61/84; vcalls +0x3c -0x4 -0xc -0x5c +1 more,FMasterServerClientLink::OnDataReceived
+1070b7b0,250,review,0022ed4c,string: calls 4/8; vcalls -0xc,WriteAutoPatchFile
 1070b8b0,51,new,,,FUN_1070b8b0
 1070b8f0,203,new,,,TArray::Serialize
 1070b9bb,20,library,,,Catch@1070b9bb
@@ -425,7 +425,7 @@ address,size,status,xbox,how,name
 1070bcb0,30,library,,,Catch@1070bcb0
 1070bcd0,112,new,,,AMasterServerClient::Init(void)
 1070bd40,143,review,0022fd3a,name: strings +0 -1; calls 2/4; vcalls -0xc -0x4 -0x0; code 0.32,"AMasterServerClient::execStartQuery(struct FFrame &, void *)"
-1070bdd0,1960,review,0022f279,name: strings +0 -8; calls 40/41; vcalls -0x4 -0xc -0x5c +1 more; code 0.56,FServerQueryLink::OnReceivedData
+1070bdd0,1960,review,0022f279,name: strings +0 -2; calls 40/41; vcalls -0x4 -0xc -0x5c +1 more; code 0.56,FServerQueryLink::OnReceivedData
 1070c589,23,library,,,Catch@1070c589
 1070c5a0,30,library,,,Catch@1070c5a0
 1070c5c0,312,same,0015654b,calls,TArray::Realloc
@@ -519,10 +519,10 @@ address,size,status,xbox,how,name
 1070e3b0,78,same,002300b2,name,FMasterServerUplinkLink::Poll
 1070e3fe,20,library,,,Catch@1070e3fe
 1070e412,30,library,,,Catch@1070e412
-1070e440,474,review,002300c8,calls: calls 7/5; vcalls +0xc; code 0.51,FMasterServerUplinkLink::CheckOutstandingChallenges
+1070e440,474,review,002300c8,calls: calls 7/5; vcalls +0xc; code 0.52,FMasterServerUplinkLink::CheckOutstandingChallenges
 1070e609,20,library,,,Catch@1070e609
 1070e61d,30,library,,,Catch@1070e61d
-1070e650,68,same,00230263,calls,FUN_1070e650
+1070e650,68,new,,,FUN_1070e650
 1070e6a0,738,review,0023029f,calls: strings +1 -0; calls 18/16; vcalls +0x8 +0x0 -0xc,FMasterServerUplinkLink::CheckRefresh
 1070e978,20,library,,,Catch@1070e978
 1070e98c,30,library,,,Catch@1070e98c
@@ -605,7 +605,7 @@ address,size,status,xbox,how,name
 10710e48,20,library,,,Catch@10710e48
 10710e5c,30,library,,,Catch@10710e5c
 10710e80,57,review,0022cf39,name: strings +0 -11; calls 2/15; vcalls -0x0 -0xc; code 0.14,"virtual UTcpNetDriver::Exec(char const *, class FOutputDevice &)"
-10710ec0,1,review,0022ce95,name: strings +0 -7; calls 0/3; vcalls -0x0 -0xc; code 0.00,virtual UTcpNetDriver::PreServerTravel(void)
+10710ec0,1,review,0022ce95,name: strings +0 -3; calls 0/3; vcalls -0x0 -0xc; code 0.00,virtual UTcpNetDriver::PreServerTravel(void)
 10710ed0,87,same,0022ba5a,name,virtual UTcpNetDriver::LowLevelGetNetworkNumber(void)
 10710f27,20,library,,,Catch@10710f27
 10710f3b,29,library,,,Catch@10710f3b
@@ -613,13 +613,13 @@ address,size,status,xbox,how,name
 10710ff6,20,library,,,Catch@10710ff6
 1071100a,29,library,,,Catch@1071100a
 10711030,4,new,,,UTcpNetDriver::GetServerConnection(void)
-10711040,345,review,0022b228,name: strings +3 -4; calls 8/21; vcalls -0x78,UTcpNetDriver::StaticConstructor(void)
+10711040,345,review,0022b228,name: strings +0 -4; calls 8/21; vcalls -0x78,UTcpNetDriver::StaticConstructor(void)
 10711199,20,library,,,Catch@10711199
 107111ad,30,library,,,Catch@107111ad
 107111d0,269,review,0022c222,name: calls 8/6,"BytesToString(unsigned char const *, int, class FString &)"
 107112dd,20,library,,,Catch@107112dd
 107112f1,30,library,,,Catch@107112f1
-10711310,404,review,0022b5b3,name: strings +2 -0,"StringToBytes(unsigned char *, int, class FString const &)"
+10711310,404,same,0022b5b3,name,"StringToBytes(unsigned char *, int, class FString const &)"
 107114a4,20,library,,,Catch@107114a4
 107114b8,30,library,,,Catch@107114b8
 107114f0,17,new,,,FUN_107114f0
@@ -629,7 +629,7 @@ address,size,status,xbox,how,name
 107116f0,1160,review,0022b6f7,name: strings +1 -0; vcalls +0xc +0x88 +0x0; code 0.54,"virtual UTcpipConnection::LowLevelSend(void *, int)"
 10711acc,20,library,,,Catch@10711acc
 10711ae0,30,library,,,Catch@10711ae0
-10711be0,759,review,0022bd1b,name: strings +0 -7; floats +2.0; calls 16/17; vcalls -0xc -0x0; code 0.33,"UTcpNetDriver::InitBase(int, class FNetworkNotify *, class FURL &, class FString &)"
+10711be0,759,review,0022bd1b,name: strings +0 -6; calls 16/17; vcalls -0xc -0x0; code 0.33,"UTcpNetDriver::InitBase(int, class FNetworkNotify *, class FURL &, class FString &)"
 10711ed7,20,library,,,Catch@10711ed7
 10711eeb,30,library,,,Catch@10711eeb
 10711f10,101,new,,,UTcpNetDriver::GetSocketData(void)
@@ -639,7 +639,7 @@ address,size,status,xbox,how,name
 10712150,328,review,0022c527,name: strings +0 -11; calls 5/15; vcalls -0x0 -0xc; code 0.08,"virtual UTcpNetDriver::InitConnect(class FNetworkNotify *, class FURL &, class FString &)"
 10712298,20,library,,,Catch@10712298
 107122ac,29,library,,,Catch@107122ac
-107122d0,222,review,0022c79d,name: strings +0 -22; calls 4/9; vcalls -0xc -0x0; code 0.11,"virtual UTcpNetDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)"
+107122d0,222,review,0022c79d,name: strings +0 -13; calls 4/9; vcalls -0xc -0x0; code 0.11,"virtual UTcpNetDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)"
 107123ae,20,library,,,Catch@107123ae
 107123c2,30,library,,,Catch@107123c2
 10712420,62,new,,,FUN_10712420
@@ -652,13 +652,13 @@ address,size,status,xbox,how,name
 10712b70,19,new,,,FUN_10712b70
 10712b90,34,new,,,FUN_10712b90
 10712bc0,81,new,,,FUN_10712bc0
-10712c20,541,review,0022d1aa,name: strings +4 -0; calls 10/11; vcalls +0x0; code 0.60,UDecompressCommandlet::Main
+10712c20,541,review,0022d1aa,name: calls 10/11; vcalls +0x0; code 0.60,UDecompressCommandlet::Main
 10712e3d,20,library,,,Catch@10712e3d
 10712e51,30,library,,,Catch@10712e51
 10712f00,124,new,,,FUN_10712f00
 10712f80,100,new,,,FUN_10712f80
 10713000,105,new,,,FUN_10713000
-107130a0,908,review,0022d3b0,name: floats -2.0; calls 14/23; vcalls -0xc,UCompressCommandlet::Main
+107130a0,908,review,0022d3b0,name: calls 14/23; vcalls -0xc,UCompressCommandlet::Main
 1071342c,20,library,,,Catch@1071342c
 10713440,30,library,,,Catch@10713440
 10713460,114,same,00231242,calls,AUdpLink::AUdpLink(void)
@@ -681,7 +681,7 @@ address,size,status,xbox,how,name
 10713f0f,20,library,,,Catch@10713f0f
 10713f23,76,library,,,Catch@10713f23
 10713f70,101,new,,,AUdpLink::GetSocketData(void)
-10713fe0,432,review,0023150a,name: strings +0 -9; calls 6/9; vcalls -0xc; code 0.18,"virtual AUdpLink::Tick(float, enum ELevelTick)"
+10713fe0,432,review,0023150a,name: strings +0 -2; calls 6/9; vcalls -0xc; code 0.18,"virtual AUdpLink::Tick(float, enum ELevelTick)"
 10714190,20,library,,,Catch@10714190
 107141a4,30,library,,,Catch@107141a4
 107141d0,523,review,00234a6b,string: code 0.50,SocketError
@@ -699,7 +699,7 @@ address,size,status,xbox,how,name
 10714700,3,same,00070cad,calls,AActor::GetPlayerPawn
 10714710,55,same,00234ed4,name,FSocketData::GetString(int)
 10714750,37,same,00234ded,calls,FIpAddr::FIpAddr(struct sockaddr_in)
-10714780,71,review,0003768d,calls: strings +4 -0; floats -2.0; calls 2/2; arguments; vcalls +0xc; code 0.54,FIpAddr::GetString(int)
+10714780,71,review,0003768d,calls: strings +2 -0; floats -2.0; calls 2/2; arguments; vcalls +0xc; code 0.54,FIpAddr::GetString(int)
 107147d0,76,review,00234e10,name: code 0.33,FIpAddr::GetSockAddr(void)
 10714900,273,review,00234a65,name: strings +3 -0; floats +2.0; calls 4/0; vcalls +0xc +0x0; code 0.00,InitSockets
 10714a11,20,library,,,Catch@10714a11

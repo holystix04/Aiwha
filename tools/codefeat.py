@@ -9,6 +9,8 @@ handlers (the PC build's guard/unguard catch blocks) are left out. What is kept:
 - fields: displacements from a register that is not the stack or frame pointer;
 - imms: immediate values that are not addresses or stack adjustments;
 - strings and floats: the text and values of constants the code loads;
+- loaded: float constants loaded by SSE instructions or fld1, kept apart from floats so
+  they inform the judging of a pair but not the passes that find pairs;
 - globals: other data addresses the code reads or writes.
 
 Register allocation, instruction order, stack layout and the PC's structured
@@ -78,7 +80,7 @@ def xbe_image(data):
 
 
 class Features:
-    __slots__ = ("calls", "vcalls", "fields", "imms", "strings", "floats", "globals", "imports", "insns",
+    __slots__ = ("calls", "vcalls", "fields", "imms", "strings", "floats", "loaded", "globals", "imports", "insns",
                  "blocks", "size", "tail", "rets")
 
     def __init__(self):
@@ -88,6 +90,7 @@ class Features:
         self.imms = collections.Counter()
         self.strings = collections.Counter()
         self.floats = collections.Counter()
+        self.loaded = collections.Counter()
         self.globals = collections.Counter()
         self.imports = collections.Counter()     # imported data the code reads (PC)
         self.insns = 0
@@ -204,6 +207,10 @@ def _collect(img, f, ordered, entry, bounds, starts):
             continue
         if m in BRANCH:
             continue
+        if m == "fld1":
+            # one build loads 1.0 with fld1 where the other pushes it as an immediate
+            f.loaded[1.0] += 1
+            continue
         if m in ("add", "sub") and len(ops) == 2 and ops[0].type == x86.X86_OP_REG and \
                 _full(ops[0].reg) not in STACK and offsets.get(_full(ops[0].reg)) != "stack":
             # pointer arithmetic: [r + 8] after add r, 0x138 is the field at 0x140
@@ -234,7 +241,7 @@ def _collect(img, f, ordered, entry, bounds, starts):
                     if a in img.imports:
                         held = img.imports[a][0]
                         continue
-                    _data_ref(img, f, a, m, op.size)
+                    _data_ref(img, f, a, m, op.size, k == 0 and len(ops) == 2)
                     continue
                 base = _full(op.mem.base)
                 if base in STACK or base == 0 and op.mem.index in STACK or offsets.get(base) == "stack":
@@ -329,16 +336,48 @@ def _as_float(v):
     return r if struct.pack("<f", r) == struct.pack("<I", v) else None
 
 
-def _data_ref(img, f, a, mnemonic, size):
+# SSE instructions that read a float from memory; the builds load the same constant with
+# x87 or SSE in different places
+SSE_FLOAT = {"movss", "movsd", "addss", "subss", "mulss", "divss", "minss", "maxss", "sqrtss", "comiss", "ucomiss",
+             "cvtss2sd", "addsd", "subsd", "mulsd", "divsd", "comisd", "ucomisd", "cvtsd2ss"}
+
+
+def _data_ref(img, f, a, mnemonic, size, dest=False):
     s = img.string(a)
     if s is not None:
         f.strings[s] += 1
         return
-    if mnemonic.startswith("f") and mnemonic not in ("fstp", "fst", "fistp", "fist", "fnstcw", "fldcw", "fnstsw"):
+    sse = mnemonic in SSE_FLOAT and not dest
+    if mnemonic.startswith("f") and mnemonic not in ("fstp", "fst", "fistp", "fist", "fnstcw", "fldcw", "fnstsw") or sse:
         b = img.read(a, 8)
         if size in (4, 8) and len(b) == 8:
             v = struct.unpack("<d" if size == 8 else "<f", b[:size])[0]
             # a float constant, rounded so 4- and 8-byte versions of one value agree
-            f.floats[float(f"{v:.6g}")] += 1
+            (f.loaded if sse else f.floats)[float(f"{v:.6g}")] += 1
             return
     f.globals[a] += 1
+
+
+def same_code(img, a, b, n, code):
+    """Whether the n bytes at a and at b are the same code: the same instructions, with
+    branches that reach the same place. code(va) says whether va is in executable code;
+    pushed code addresses (the PC's exception handlers, one per function) may differ."""
+    xs = list(_md.disasm(img.read(a, n), a))
+    ys = list(_md.disasm(img.read(b, n), b))
+    if len(xs) != len(ys) or sum(i.size for i in xs) != n:
+        return False
+    for x, y in zip(xs, ys):
+        if x.mnemonic != y.mnemonic or x.size != y.size:
+            return False
+        if (x.mnemonic == "call" or x.mnemonic in BRANCH) and x.operands and x.operands[0].type == x86.X86_OP_IMM:
+            tx, ty = x.operands[0].imm & 0xFFFFFFFF, y.operands[0].imm & 0xFFFFFFFF
+            if tx - a == ty - b if a <= tx < a + n else tx == ty:
+                continue
+            return False
+        if x.bytes == y.bytes:
+            continue
+        if x.mnemonic == "push" and x.operands[0].type == x86.X86_OP_IMM and \
+                code(x.operands[0].imm & 0xFFFFFFFF) and code(y.operands[0].imm & 0xFFFFFFFF):
+            continue
+        return False
+    return True
