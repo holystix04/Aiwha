@@ -5,6 +5,11 @@
 #include "UnEngineGlobals.h"
 #include "UnRenderUtil.h"
 #include "UnRenderLevel.h"
+#if defined(__ARM_NEON)
+#include <arm_neon.h>
+#endif
+#include "PortProfile.h"
+
 
 // 0x004aacac: wraps at 0x1000, which marks a query that was never issued
 static DWORD GNextQueryIndex = 0;
@@ -82,6 +87,17 @@ UBOOL FZoneVisibility::BoxVisible(const FBox& Box)
         if (!(Link->Value->BoxCheck(Origin, Extent) & 2))
             return 0;
     return 1;
+}
+
+namespace
+{
+    // port: every 30 s, how many times a frame the level is drawn and gathered, and the dynamic actors each gather walks
+    INT GPortLevelRenders = 0, GPortGathers = 0, GPortGatherActors = 0, GPortGatherLights = 0, GPortChildRenders = 0;
+    // visible actors filed for drawing, and those the xbox's occlusion queries could have hidden (the vita answers
+    // every query with visible)
+    INT GPortFiledActors = 0, GPortQueryableActors = 0;
+    // bsp nodes the walks visited
+    INT GPortBspNodes = 0;
 }
 
 namespace
@@ -571,6 +587,9 @@ namespace
         if (!bStaticList && Data->Actor->DrawType == 11 && (Viewport->Actor->ShowFlags & 0x800))
             return;
         const UBOOL bTested = OcclusionMode != 0 && OcclusionMode != 3;
+        GPortFiledActors++;
+        if (OcclusionMode && (Data->Flags & 1) && State->SceneNode->CanUseHardwareOcclusion())
+            GPortQueryableActors++;
         if (!bTested || MaskVisible(Data->VisibleMask, FindSlot(Data->Viewports, Viewport)))
             FileLeafActor(State, Data, iLeaf, Zone, bStaticList);
         Data->RenderTag = GRenderTag;
@@ -953,6 +972,8 @@ namespace
                 PushLink(State->Actors, Data);
         };
 
+        GPortGathers++;
+        GPortGatherActors += Level->Actors.Num() - Level->iFirstDynamicActor;
         for (INT i = Level->iFirstDynamicActor; i < Level->Actors.Num(); i++)
         {
             AActor* Actor = Level->Actors[i];
@@ -964,7 +985,11 @@ namespace
             {
                 FDynamicLight* Light = GetLightData(Actor);
                 if (!SceneNode->Parent && (Actor->bDynamicLight || Light->Dynamic || Actor->bDeleteMe || Actor->bLightChanged || Light->Changed))
+                {
+                    GPortGatherLights++;
+                    FPortZone PortLight(PZ_LightUpdate, Actor->GetClass()->GetFName().GetIndex(), 0);
                     Light->Update();
+                }
                 if ((Light->Dynamic || Light->Changed) && NumLights < 256 && bTrackLights)
                     Lights[NumLights++] = Light;
             }
@@ -1074,6 +1099,7 @@ namespace
 
         while (Frame)
         {
+            GPortBspNodes++;
             const FBspNode& Node = Model->Nodes[Frame->iNode];
             if (!Frame->bVisited)
             {
@@ -1902,7 +1928,7 @@ void FOcclusionTracker::IssueQueries(FSceneNode* SceneNode)
             ProjectorQueries.AddItem(Query);
             continue;
         }
-        if (Query->Index <= 0x1000)
+        if (Query->Index <= 0x1000 || !Query->Actor)
             continue;
         const FBox& Box = Query->Actor->BoundingBox;
         const FVector Extent = (Box.Max - Box.Min) * 0.5f;
@@ -2081,6 +2107,7 @@ namespace
     // 0x00171385. fades the actor's lights in and out as they become visible; returns up to four lights on it.
     TMemLink<FDynamicLight*>* BuildActorLighting(FLevelSceneNode* SceneNode, FActorRenderData* Data, const FSphere& Sphere, FDynamicLight** Lights, INT NumLights)
     {
+        FPortZone PortZone(PZ_ActorLighting);
         AActor* DataActor = Data->Actor;
         const INT ActorIndex = DataActor ? DataActor->GetIndex() : 0;
         const QWORD CacheId = static_cast<QWORD>(ActorIndex) * 0x100 + 0x30;
@@ -2779,7 +2806,7 @@ namespace
                 const UBOOL bReport = !Viewport->Unknown18C && Cast<UClient>(Viewport->GetOuter())->ReportDynamicUploads;
                 const INT Uploaded = RI->SetVertexStreams(VS_FixedFunction, &Stream, 1);
                 if (Uploaded && bReport)
-                    GLog->Logf(TEXT("Uploading Batched StaticMesh: Actor=[%s] StaticMesh=[%s], Size=[%i]"), *Actor->GetPathName(), *Mesh->GetPathName(), Uploaded);
+                    GLog->Logf(TEXT("Uploading Batched StaticMesh: Actor=[%s] StaticMesh=[%s], Size=[%i]"), Actor->GetPathName(), Mesh->GetPathName(), Uploaded);
 
                 const FStaticMeshBatchElement& Element = Batch.Elements[Reference.ElementIndex];
                 if (Element.NumTriangles <= 0)
@@ -2885,7 +2912,7 @@ namespace
         const UBOOL bReport = !Viewport->Unknown18C && Cast<UClient>(Viewport->GetOuter())->ReportDynamicUploads;
         const INT Uploaded = RI->SetVertexStreams(static_cast<EVertexShader>(bHardwareShader != 0), Streams, NumStreams);
         if (Uploaded && bReport)
-            GLog->Logf(TEXT("Uploading StaticMesh: Actor=[%s] StaticMesh=[%s], Size=[%i]"), *Actor->GetPathName(), *Mesh->GetPathName(), Uploaded);
+            GLog->Logf(TEXT("Uploading StaticMesh: Actor=[%s] StaticMesh=[%s], Size=[%i]"), Actor->GetPathName(), Mesh->GetPathName(), Uploaded);
 
         // the skins, sorted skins, then each frame effect over the top
         UFrameFX* FrameFX = Viewport->Actor->FrameFX;
@@ -3010,9 +3037,48 @@ namespace
         }
     }
 
+    // port: a batched static mesh drawn with its baked colours alone or with dynamic lights on top; logs each switch
+    // with the lights behind it, at most once a second per mesh, to find meshes that flash bright
+    void PortLogStaticLightSwitch(AActor* Actor, TMemLink<FDynamicLight*>* Lighting, const FSphere& Sphere, UBOOL bDynamic, UBOOL bInstance)
+    {
+        // a mesh not drawn here last frame came from the level's batches, drawn with its baked colours
+        struct FSwitch { UBOOL bDynamic; DOUBLE LastLog; INT Count; QWORD LastFrame; };
+        static TMap<AActor*, FSwitch> Last;
+        FSwitch* Found = Last.Find(Actor);
+        if (!Found)
+        {
+            FSwitch New = { 0, 0.0, 0, GFrameCounter };
+            Found = &Last.Set(Actor, New);
+        }
+        else if (Found->LastFrame + 1 < GFrameCounter)
+            Found->bDynamic = 0;
+        Found->LastFrame = GFrameCounter;
+        if (Found->bDynamic == bDynamic)
+            return;
+        Found->bDynamic = bDynamic;
+        Found->Count++;
+        const DOUBLE Now = appSeconds();
+        if (Now - Found->LastLog < 1.0)
+            return;
+        FString Lights;
+        for (TMemLink<FDynamicLight*>* Link = Lighting; Link; Link = Link->Next)
+        {
+            const FDynamicLight* L = Link->Value;
+            const FLOAT Distance = (L->Position - FVector(Sphere.X, Sphere.Y, Sphere.Z)).Size();
+            Lights += FString::Printf(TEXT(" [%s%s%s col %.2f %.2f %.2f a %.2f r %.0f in %.0f d %.0f effect %d type %d]"), L->Actor ? L->Actor->GetName() : TEXT("?"),
+                L->Dynamic ? TEXT(" dyn") : TEXT(""), L->Changed ? TEXT(" chg") : TEXT(""), L->Color.X, L->Color.Y, L->Color.Z, L->Alpha,
+                L->Radius, L->InnerRadius, Distance, L->Actor ? L->Actor->LightEffect : -1, L->Actor ? L->Actor->LightType : -1);
+        }
+        GLog->Logf(TEXT("static light switch: %s (%s) now %s, %d switches, instance %d, sphere r %.0f;%s"), Actor->GetName(),
+            Actor->StaticMesh ? Actor->StaticMesh->GetName() : TEXT("?"), bDynamic ? TEXT("dynamic") : TEXT("baked"), Found->Count, bInstance, Sphere.W, *Lights);
+        Found->LastLog = Now;
+        Found->Count = 0;
+    }
+
     // 0x0019fe7c
     void RenderStaticMeshActor(FActorRenderData* Data, FLevelSceneNode* SceneNode, TMemLink<FDynamicLight*>* Lighting, TMemLink<FProjectorRenderInfo*>* Projectors, FRenderInterface* RI)
     {
+        FPortZone PortZone(PZ_StaticMeshActor, Data->Actor && Data->Actor->StaticMesh ? Data->Actor->StaticMesh->GetFName().GetIndex() : 0, 0);
         // 0x004db4f0
         static UHardwareShader* ResetHologram = nullptr;
         AActor* Actor = Data->Actor;
@@ -3080,6 +3146,8 @@ namespace
                             }
                         }
                         RI->EnableLighting(bDynamic, 1, 1, nullptr, bLightingOnly, Sphere, 0);
+                        if (GPortProfileOn)
+                            PortLogStaticLightSwitch(Actor, Lighting, Sphere, bDynamic, Instance != nullptr);
                     }
                     else
                     {
@@ -3446,6 +3514,7 @@ namespace
     // 0x000fcc63
     void RenderEmitterActor(FActorRenderData* Data, FLevelSceneNode* SceneNode, TMemLink<FDynamicLight*>* Lighting, FRenderInterface* RI)
     {
+        FPortZone PortZone(PZ_EmitterActor, Data->Actor ? Data->Actor->GetClass()->GetFName().GetIndex() : 0, 0);
         AEmitter* Emitter = static_cast<AEmitter*>(Data->Actor);
         if (!Emitter->Initialized)
         {
@@ -3875,7 +3944,7 @@ namespace
             {
                 UBOOL bTactical = 0;
                 if (PC)
-                    PC->ProcessEvent(PC->FindFunctionChecked(FName(TEXT("InTacticalVisionMode"), FNAME_Intrinsic)), &bTactical);
+                    bTactical = PortInTacticalVisionMode(PC);
                 if (bTactical)
                 {
                     FLOAT Fade = FrameFX->VisionModeFade;
@@ -3934,6 +4003,41 @@ namespace
         INT     Unknown8 = 0;
         AActor* Actor;
     };
+
+    // port: a pawn's shadow light that is level with or below its middle, or close, throws the shadow sideways, up onto
+    // ceilings or small; logs entering that state with the lights it was averaged from, at most once a second a pawn
+    void PortLogShadowLight(APawn* Pawn, const FVector& Direction, FLOAT Distance, FLOAT Concentration, TMemLink<FDynamicLight*>* Lighting, const FSphere& Sphere)
+    {
+        struct FState { UBOOL bOdd; DOUBLE LastLog; };
+        static TMap<APawn*, FState> Last;
+        const UBOOL bOdd = Direction.Z < 0.25f || Distance < 300.f;
+        FState* Found = Last.Find(Pawn);
+        if (!Found)
+        {
+            FState New = { 0, 0.0 };
+            Found = &Last.Set(Pawn, New);
+        }
+        const UBOOL bWas = Found->bOdd;
+        Found->bOdd = bOdd;
+        if (!bOdd || bWas)
+            return;
+        const DOUBLE Now = appSeconds();
+        if (Now - Found->LastLog < 1.0)
+            return;
+        Found->LastLog = Now;
+        const FVector Center(Sphere.X, Sphere.Y, Sphere.Z);
+        FString Lights;
+        for (TMemLink<FDynamicLight*>* Link = Lighting; Link; Link = Link->Next)
+        {
+            const FDynamicLight* L = Link->Value;
+            const FVector To = L->Position - Center;
+            Lights += FString::Printf(TEXT(" [%s at %.0f %.0f %.0f a %.2f bright %.0f r %.0f effect %d]"), L->Actor ? L->Actor->GetName() : TEXT("?"),
+                To.X, To.Y, To.Z, L->Alpha, L->Actor ? L->Actor->LightBrightness : 0.f, L->Radius, L->Actor ? L->Actor->LightEffect : -1);
+        }
+        GLog->Logf(TEXT("shadow light: %s at %.0f %.0f %.0f dir %.2f %.2f %.2f dist %.0f conc %.2f phys %d speed %.0f; lights (offset from middle)%s"), Pawn->GetName(),
+            Pawn->Location.X, Pawn->Location.Y, Pawn->Location.Z, Direction.X, Direction.Y, Direction.Z, Distance, Concentration, Pawn->Physics,
+            Pawn->Velocity.Size(), *Lights);
+    }
 
     // 0x001409a7. draws an actor by its draw type.
     void RenderActorToScene(FActorRenderData* Data, FLevelSceneNode* SceneNode, TMemLink<FDynamicLight*>* Lighting, TMemLink<FProjectorRenderInfo*>* Projectors, FRenderInterface* RI)
@@ -4025,9 +4129,32 @@ namespace
             const FLOAT UnitSquared = Direction | Direction;
             if (UnitSquared != 0.f)
                 Direction = Direction * (1.f / appSqrt(UnitSquared));
+            // port: the averaged light is stale once every light is out of reach, and a light below the pawn throws its
+            // shadow onto walls and ceilings. the shadow light stays at least 30 degrees above the ground.
+            const FLOAT Flat = appSqrt(Direction.X * Direction.X + Direction.Y * Direction.Y);
+            if (Direction.Z < 0.5f)
+            {
+                const FLOAT Keep = Flat > 0.f ? 0.8660254f / Flat : 0.f;
+                Direction = Flat > 0.f ? FVector(Direction.X * Keep, Direction.Y * Keep, 0.5f) : FVector(0.f, 0.f, 1.f);
+            }
+            // port: lights entering and leaving range, or a muzzle flash, swing the averaged light in one frame. the
+            // shadow follows it over about a quarter of a second.
+            FLOAT Intensity = Data->Unknown0EC[6];
+            if (Shadow->LightDistance > 0.f)
+            {
+                const FLOAT Follow = 1.f - static_cast<FLOAT>(exp(-Max(GUnknown462114, 0.f) / 0.25f));
+                const FVector Eased = Shadow->LightDirection + (Direction - Shadow->LightDirection) * Follow;
+                const FLOAT EasedSize = appSqrt(Eased | Eased);
+                if (EasedSize > 0.01f)
+                    Direction = Eased * (1.f / EasedSize);
+                Distance = Shadow->LightDistance + (Max(Distance, 300.f) - Shadow->LightDistance) * Follow;
+                Intensity = Shadow->ShadowIntensity + (Intensity - Shadow->ShadowIntensity) * Follow;
+            }
             Shadow->LightDistance = Distance;
             Shadow->LightDirection = Direction;
-            Shadow->ShadowIntensity = Data->Unknown0EC[6];
+            Shadow->ShadowIntensity = Intensity;
+            if (GPortProfileOn)
+                PortLogShadowLight(Pawn, Direction, Distance, Data->Unknown0EC[6], Lighting, Data->BoundingSphere);
         }
 
         if (Actor->DrawType == 11 && Actor->AntiPortal && (Viewport->Actor->ShowFlags & 0x800000))
@@ -4113,6 +4240,17 @@ namespace
                     bSkipStaticLights = 1;
             }
 
+            // port: a still actor skips its static lights because its light cache remembers them. when that item was
+            // thrown out of the memory cache the lights are picked again, or the actor is drawn one frame without them.
+            if (!Data->Unknown114)
+            {
+                FMemCache::FCacheItem* Item = nullptr;
+                if (GCache.Get(static_cast<QWORD>(Actor->GetIndex()) * 0x100 + 0x30, Item))
+                    Item->Unlock();
+                else
+                    Data->Unknown114 = -1;
+            }
+
             GLightTag++;
             FDynamicLight* Picked[32];
             INT NumPicked = 0;
@@ -4126,6 +4264,7 @@ namespace
                 UObject** StaticLights = Leaf.Unknown4 == INDEX_NONE ? nullptr : &Model->UnknownAC[Leaf.Unknown4];
                 FDynamicLight** DynamicLights = State->LeafLights[iLeaf];
 
+                PortZoneEnter(PZ_ActorLights);
                 for (INT Pass = 0; Pass < 2; Pass++)
                 {
                     if (Pass == 0 && Leaf.Unknown4 == INDEX_NONE)
@@ -4177,8 +4316,10 @@ namespace
                     }
                 }
 
+                PortZoneLeave();
                 if (Actor->bAcceptsProjectors)
                 {
+                    FPortZone PortProjectors(PZ_ActorProjectors);
                     for (FProjectorRenderInfo** Link = State->LeafProjectors[iLeaf]; Link && *Link; Link++)
                     {
                         FProjectorRenderInfo* Info = *Link;
@@ -5052,6 +5193,8 @@ namespace
 
     void RenderActorWithQuery(FLevelRenderState* State, FActorRenderData* Data)
     {
+        // port: each actor's whole render by class, for the profile's "time by actors" line
+        FPortZone PortZone(PZ_Actors, Data->Actor ? Data->Actor->GetClass()->GetFName().GetIndex() : 0, 0);
         BeginActorQuery(State->SceneNode, Data);
         RenderActorData(State, Data);
         EndActorQuery(State->SceneNode, Data);
@@ -5061,6 +5204,9 @@ namespace
     void FileVisibleActor(FLevelRenderState* State, FActorRenderData* Data, INT OcclusionMode)
     {
         UViewport* Viewport = State->SceneNode->Viewport;
+        GPortFiledActors++;
+        if (OcclusionMode && (Data->Flags & 1) && State->SceneNode->CanUseHardwareOcclusion())
+            GPortQueryableActors++;
         if (OcclusionMode == 0 || OcclusionMode == 3 || MaskVisible(Data->VisibleMask, FindSlot(Data->Viewports, Viewport)))
             PushLink(State->VisibleActors, Data);
         UpdateActorOcclusion(State, Data, OcclusionMode);
@@ -6118,7 +6264,7 @@ namespace
             {
                 RenderActorData(State, Draw->Actor);
                 if (State->Batches.NumBatches)
-                    RenderStaticMeshBatches(State, SceneNode, RI);
+                    { FPortZone P6(PZ_StaticMeshActor); RenderStaticMeshBatches(State, SceneNode, RI); }
             }
             FlushProjectedShadows(SceneNode, RI);
         }
@@ -6128,9 +6274,46 @@ namespace
     }
 }
 
+extern INT GPortPlayerFrames;
+extern INT GPortPoses;
+
+namespace
+{
+    void PortCountLevelRender(FLevelSceneNode* SceneNode)
+    {
+        GPortLevelRenders++;
+        if (SceneNode->Parent)
+            GPortChildRenders++;
+        static DOUBLE Next = 0.0;
+        static INT FramesAtStart = 0;
+        if ((GPortLevelRenders & 63) != 0)
+            return;
+        const DOUBLE Now = appSeconds();
+        if (Now < Next)
+            return;
+        const INT Frames = GPortPlayerFrames - FramesAtStart;
+        if (Next != 0.0 && Frames > 0)
+            GLog->Logf(TEXT("level renders in 30 s: %.2f a frame (%.2f child scenes), %.2f gathers a frame walking %.0f dynamic actors each, %.1f lights updated a frame; ")
+                       TEXT("%.1f visible actors filed a frame, %.1f of them occlusion query candidates; %.1f skeletons posed a frame; %.0f bsp nodes walked a frame"),
+                GPortLevelRenders / static_cast<FLOAT>(Frames), GPortChildRenders / static_cast<FLOAT>(Frames), GPortGathers / static_cast<FLOAT>(Frames),
+                GPortGathers ? GPortGatherActors / static_cast<FLOAT>(GPortGathers) : 0.f, GPortGatherLights / static_cast<FLOAT>(Frames),
+                GPortFiledActors / static_cast<FLOAT>(Frames), GPortQueryableActors / static_cast<FLOAT>(Frames), GPortPoses / static_cast<FLOAT>(Frames),
+                GPortBspNodes / static_cast<FLOAT>(Frames));
+            GPortFiledActors = GPortQueryableActors = GPortPoses = GPortBspNodes = 0;
+        Next = Now + 30.0;
+        FramesAtStart = GPortPlayerFrames;
+        GPortLevelRenders = GPortGathers = GPortGatherActors = GPortGatherLights = GPortChildRenders = 0;
+    }
+}
+
 // 0x0017578d. gathers what the view can see and draws it.
 void RenderLevel(FLevelSceneNode* SceneNode, FRenderInterface* RI)
 {
+    FPortZone PAll(PZ_Level);
+    if (GPortProfileOn)
+        PortCountLevelRender(SceneNode);
+    // a scene drawn during the tick (a shadow or target view) must not read particles the worker is updating
+    PortJoinParticles();
     ULevel* Level = SceneNode->Level;
     UModel* Model = SceneNode->Model;
     UViewport* Viewport = SceneNode->Viewport;
@@ -6179,7 +6362,7 @@ void RenderLevel(FLevelSceneNode* SceneNode, FRenderInterface* RI)
 
     if (!GGatherState)
     {
-        GatherFrameObjects(State, Viewport, OcclusionMode, Lights, NumLights, Projectors, NumProjectors);
+        { FPortZone P1(PZ_Gather); GatherFrameObjects(State, Viewport, OcclusionMode, Lights, NumLights, Projectors, NumProjectors); }
     }
     else
     {
@@ -6246,7 +6429,7 @@ void RenderLevel(FLevelSceneNode* SceneNode, FRenderInterface* RI)
             PushLink(State->Zones[0].AntiPortals, BuildAntiPortalVolume(SceneNode->ViewOrigin, Data));
     }
 
-    TraverseBsp(State, Root);
+    { FPortZone P2(PZ_BspWalk); TraverseBsp(State, Root); }
 
     // the actors that are not anti portals
     for (TMemLink<FActorRenderData*>* Link = State->Actors; Link; Link = Link->Next)
@@ -6271,19 +6454,23 @@ void RenderLevel(FLevelSceneNode* SceneNode, FRenderInterface* RI)
             RI->SetViewport(Viewport->Unknown88, Viewport->Unknown8C, Viewport->SizeX, Viewport->SizeY);
     }
 
-    RenderLevelTerrain(State, SceneNode, RI, Lights, NumLights, Projectors, NumProjectors);
+    { FPortZone P3(PZ_Terrain); RenderLevelTerrain(State, SceneNode, RI, Lights, NumLights, Projectors, NumProjectors); }
 
     RI->PushState(0x8000000e);
     RI->SetTransform(TT_LocalToWorld, FMatrix::Identity);
+    { FPortZone P4(PZ_BspDraw);
     for (TMemLink<INT>* Link = State->DrawSections; Link; Link = Link->Next)
         RenderBspDrawList(State->SectionDrawLists[Link->Value], SceneNode, RI);
+    }
+    { FPortZone P5(PZ_Actors);
     for (TMemLink<FActorRenderData*>* Link = State->VisibleActors; Link; Link = Link->Next)
         RenderActorWithQuery(State, Link->Value);
     for (TMemLink<FActorRenderData*>* Link = State->LeafVisibleActors; Link; Link = Link->Next)
         RenderActorWithQuery(State, Link->Value);
+    }
 
     RenderStaticMeshBatches(State, SceneNode, RI);
-    FlushProjectedShadows(SceneNode, RI);
+    { FPortZone PortShadows(PZ_ProjectedShadows); FlushProjectedShadows(SceneNode, RI); }
     RI->PopState(0);
 
     if (RenDev->UseStencil)
@@ -6292,12 +6479,14 @@ void RenderLevel(FLevelSceneNode* SceneNode, FRenderInterface* RI)
             RenderBspStencilList(Link->Value, SceneNode, RI);
         if (State->StencilMasks)
             DrawStencilComposite(State, Viewport, RI);
-        RenderChildNodes(State, RI);
+        { FPortZone PortChildren(PZ_ChildScenes); RenderChildNodes(State, RI); }
     }
 
-    GOcclusion.IssueQueries(SceneNode);
-    RenderDecoLayers(State, SceneNode, RI);
-    RenderTranslucents(State, SceneNode, RI, SavedShadows);
+    // child views have mode 0: their queries would be drawn with the wrong camera
+    if (OcclusionMode)
+        GOcclusion.IssueQueries(SceneNode);
+    { FPortZone PortDeco(PZ_DecoLayers); RenderDecoLayers(State, SceneNode, RI); }
+    { FPortZone P7(PZ_Translucent); RenderTranslucents(State, SceneNode, RI, SavedShadows); }
 
     if (!SceneNode->Parent && (Viewport->Actor->ShowFlags & 0x400000))
     {
@@ -6342,28 +6531,62 @@ static FVector BoneOrigin(const FMatrix& M)
 }
 
 // 0x0045b800, the bone matrices the skinner works with
-static FMatrix GSkinBones[256];
-
-// 0x00041fcf. a skin point and normal through one bone.
-static void SkinPoint(FPlane Out[2], const FVector& Point, const FVector& Normal, const FMatrix& Bone)
+// port: the bones as the 3x4 part the pose uses. the xbox transforms each vertex by every bone with a full 4x4 and
+// sums the weighted results; blending the bones first and transforming once gives the same pose up to float rounding
+// with far less work, which the vita's cpu needs (skinning was a fifth of a frame).
+struct alignas(16) FBone34
 {
-    Out[0] = TransformPlane(Bone, FPlane(Point.X, Point.Y, Point.Z, 1.f));
-    Out[1] = TransformPlane(Bone, FPlane(Normal.X, Normal.Y, Normal.Z, 0.f));
+    FLOAT M[4][4]; // the rows padded to four for neon
+};
+static FBone34 GSkinBones34[256];
+
+#if defined(__ARM_NEON)
+static inline void BlendBones34(FBone34& Out, const FBone34& Bone, FLOAT Weight)
+{
+    for (INT Row = 0; Row < 4; Row++)
+        vst1q_f32(Out.M[Row], vmulq_n_f32(vld1q_f32(Bone.M[Row]), Weight));
 }
 
-// 0x00042052. the same, added in with a weight.
-static void SkinPointWeighted(FPlane Out[2], const FVector& Point, const FVector& Normal, const FMatrix& Bone, FLOAT Weight)
+static inline void AddBone34(FBone34& Out, const FBone34& Bone, FLOAT Weight)
 {
-    FPlane One[2];
-    SkinPoint(One, Point, Normal, Bone);
-    for (INT i = 0; i < 2; i++)
+    for (INT Row = 0; Row < 4; Row++)
+        vst1q_f32(Out.M[Row], vmlaq_n_f32(vld1q_f32(Out.M[Row]), vld1q_f32(Bone.M[Row]), Weight));
+}
+
+static inline void SkinPose34(FPlane Out[2], const FVector& P, const FVector& N, const FBone34& B)
+{
+    const float32x4_t R0 = vld1q_f32(B.M[0]), R1 = vld1q_f32(B.M[1]), R2 = vld1q_f32(B.M[2]), R3 = vld1q_f32(B.M[3]);
+    const float32x4_t Pos = vmlaq_n_f32(vmlaq_n_f32(vmlaq_n_f32(R3, R0, P.X), R1, P.Y), R2, P.Z);
+    const float32x4_t Nrm = vmlaq_n_f32(vmlaq_n_f32(vmulq_n_f32(R0, N.X), R1, N.Y), R2, N.Z);
+    Out[0] = FPlane(vgetq_lane_f32(Pos, 0), vgetq_lane_f32(Pos, 1), vgetq_lane_f32(Pos, 2), 1.f);
+    Out[1] = FPlane(vgetq_lane_f32(Nrm, 0), vgetq_lane_f32(Nrm, 1), vgetq_lane_f32(Nrm, 2), 0.f);
+}
+#else
+static inline void BlendBones34(FBone34& Out, const FBone34& Bone, FLOAT Weight)
+{
+    for (INT Row = 0; Row < 4; Row++)
+        for (INT Col = 0; Col < 4; Col++)
+            Out.M[Row][Col] = Bone.M[Row][Col] * Weight;
+}
+
+static inline void AddBone34(FBone34& Out, const FBone34& Bone, FLOAT Weight)
+{
+    for (INT Row = 0; Row < 4; Row++)
+        for (INT Col = 0; Col < 4; Col++)
+            Out.M[Row][Col] += Bone.M[Row][Col] * Weight;
+}
+
+static inline void SkinPose34(FPlane Out[2], const FVector& P, const FVector& N, const FBone34& B)
+{
+    for (INT Col = 0; Col < 3; Col++)
     {
-        Out[i].X += One[i].X * Weight;
-        Out[i].Y += One[i].Y * Weight;
-        Out[i].Z += One[i].Z * Weight;
-        Out[i].W += One[i].W * Weight;
+        (&Out[0].X)[Col] = P.X * B.M[0][Col] + P.Y * B.M[1][Col] + P.Z * B.M[2][Col] + B.M[3][Col];
+        (&Out[1].X)[Col] = N.X * B.M[0][Col] + N.Y * B.M[1][Col] + N.Z * B.M[2][Col];
     }
+    Out[0].W = 1.f;
+    Out[1].W = 0.f;
 }
+#endif
 
 static FVector UnpackSkinNormal(DWORD Packed)
 {
@@ -6378,17 +6601,17 @@ INT USkeletalMeshInstance::GetSkinnedVertexCount()
     return static_cast<USkeletalMesh*>(Mesh)->LODModels[CurrentLOD].Unknown14;
 }
 
-// 0x000483bb. poses the current lod's vertices into Dest, the packed runs by bone count.
-void USkeletalMeshInstance::SkinVertices(FUntransformedVertex* Dest)
-{
-    USkeletalMesh* SkelMesh = static_cast<USkeletalMesh*>(Mesh);
-    FStaticLODModel& LOD = SkelMesh->LODModels[CurrentLOD];
-    for (INT i = 0; i < SpaceBases.Num(); i++)
-        GSkinBones[i] = SkelMesh->RefBasesInverse[i] * SpaceBases[i];
+void* (*GPortSkinAlloc)(INT Bytes) = nullptr;
+void (*GPortSkinRun)(void (*Fn)(void*), void* Arg) = nullptr;
 
-    const FSkinPoint* Point = LOD.SkinPoints.GetData();
-    const DWORD* Data = LOD.SkinData.GetData() + 3;
-    DWORD Header = LOD.SkinData[2];
+namespace {
+
+// port: the vertex loop of SkinVertices, apart so it can run on another core. reads only the lod's packed runs and
+// the bones given.
+void SkinPoses(const FBone34* Bones, const FSkinPoint* Point, const DWORD* SkinData, FUntransformedVertex* Dest)
+{
+    const DWORD* Data = SkinData + 3;
+    DWORD Header = SkinData[2];
 
     // writes one pose to its vertex and to the copies that share it
     const auto WritePose = [&](const FPlane Pose[2], DWORD Entry, const DWORD* UV, INT ExtraOffset)
@@ -6423,7 +6646,7 @@ void USkeletalMeshInstance::SkinVertices(FUntransformedVertex* Dest)
         {
             const DWORD Entry = Data[0];
             FPlane Pose[2];
-            SkinPoint(Pose, Point->Point, UnpackSkinNormal(Point->Unknown0C), GSkinBones[Entry >> 24]);
+            SkinPose34(Pose, Point->Point, UnpackSkinNormal(Point->Unknown0C), Bones[Entry >> 24]);
             WritePose(Pose, Entry, Data + 1, 3);
         }
         Header = *Data++;
@@ -6433,11 +6656,12 @@ void USkeletalMeshInstance::SkinVertices(FUntransformedVertex* Dest)
         for (DWORD n = Header & 0xffff; n; n--)
         {
             const DWORD Entry = Data[0];
-            const DWORD Bones = Data[1];
-            const FVector Normal = UnpackSkinNormal(Point->Unknown0C);
-            FPlane Pose[2] = { FPlane(0.f, 0.f, 0.f, 0.f), FPlane(0.f, 0.f, 0.f, 0.f) };
-            SkinPointWeighted(Pose, Point->Point, Normal, GSkinBones[Entry >> 24], ((Entry >> 16) & 0xff) / 255.f);
-            SkinPointWeighted(Pose, Point->Point, Normal, GSkinBones[(Bones >> 8) & 0xff], (Bones & 0xff) / 255.f);
+            const DWORD BoneBytes = Data[1];
+            FBone34 Blend;
+            BlendBones34(Blend, Bones[Entry >> 24], ((Entry >> 16) & 0xff) / 255.f);
+            AddBone34(Blend, Bones[(BoneBytes >> 8) & 0xff], (BoneBytes & 0xff) / 255.f);
+            FPlane Pose[2];
+            SkinPose34(Pose, Point->Point, UnpackSkinNormal(Point->Unknown0C), Blend);
             WritePose(Pose, Entry, Data + 2, 4);
         }
         Header = *Data++;
@@ -6447,15 +6671,84 @@ void USkeletalMeshInstance::SkinVertices(FUntransformedVertex* Dest)
         for (DWORD n = Header & 0xffff; n; n--)
         {
             const DWORD Entry = Data[0];
-            const DWORD Bones = Data[1];
-            const FVector Normal = UnpackSkinNormal(Point->Unknown0C);
-            FPlane Pose[2] = { FPlane(0.f, 0.f, 0.f, 0.f), FPlane(0.f, 0.f, 0.f, 0.f) };
-            SkinPointWeighted(Pose, Point->Point, Normal, GSkinBones[Entry >> 24], ((Entry >> 16) & 0xff) / 255.f);
-            SkinPointWeighted(Pose, Point->Point, Normal, GSkinBones[(Bones >> 8) & 0xff], (Bones & 0xff) / 255.f);
-            SkinPointWeighted(Pose, Point->Point, Normal, GSkinBones[Bones >> 24], ((Bones >> 16) & 0xff) / 255.f);
+            const DWORD BoneBytes = Data[1];
+            FBone34 Blend;
+            BlendBones34(Blend, Bones[Entry >> 24], ((Entry >> 16) & 0xff) / 255.f);
+            AddBone34(Blend, Bones[(BoneBytes >> 8) & 0xff], (BoneBytes & 0xff) / 255.f);
+            AddBone34(Blend, Bones[BoneBytes >> 24], ((BoneBytes >> 16) & 0xff) / 255.f);
+            FPlane Pose[2];
+            SkinPose34(Pose, Point->Point, UnpackSkinNormal(Point->Unknown0C), Blend);
             WritePose(Pose, Entry, Data + 2, 4);
         }
     }
+}
+
+// the 3x4 bone matrices the loop blends: the reference pose's inverse times the posed bone
+void MakeSkinBones(FBone34* Bones, const FMatrix* RefBasesInverse, const FMatrix* SpaceBases, INT NumBones)
+{
+    for (INT i = 0; i < NumBones; i++)
+    {
+        const FMatrix Bone = RefBasesInverse[i] * SpaceBases[i];
+        for (INT Row = 0; Row < 4; Row++)
+        {
+            for (INT Col = 0; Col < 3; Col++)
+                Bones[i].M[Row][Col] = Bone.M[Row][Col];
+            Bones[i].M[Row][3] = 0.f;
+        }
+    }
+}
+
+// port: a vertex loop left to GPortSkinRun, with its own copy of the posed bones; the mesh's reference pose and runs
+// do not change while it runs
+struct FSkinJob
+{
+    FUntransformedVertex* Dest;
+    const FSkinPoint* Points;
+    const DWORD* SkinData;
+    const FMatrix* RefBasesInverse;
+    INT NumBones;
+    FBone34* Bones;       // NumBones, after the posed bones
+    FMatrix SpaceBases[1]; // NumBones of them
+};
+
+void RunSkinJob(void* Arg)
+{
+    FPortZone PortZone(PZ_Skinning);
+    FSkinJob* Job = static_cast<FSkinJob*>(Arg);
+    MakeSkinBones(Job->Bones, Job->RefBasesInverse, Job->SpaceBases, Job->NumBones);
+    SkinPoses(Job->Bones, Job->Points, Job->SkinData, Job->Dest);
+}
+
+}
+
+// 0x000483bb. poses the current lod's vertices into Dest, the packed runs by bone count.
+void USkeletalMeshInstance::SkinVertices(FUntransformedVertex* Dest)
+{
+    FPortZone PortZone(PZ_Skinning);
+    USkeletalMesh* SkelMesh = static_cast<USkeletalMesh*>(Mesh);
+    FStaticLODModel& LOD = SkelMesh->LODModels[CurrentLOD];
+    const INT NumBones = Min(SpaceBases.Num(), 256);
+    // port: the bones and the loop go to another core when the renderer allows it and nothing reads the result here
+    if (GPortSkinRun && GPortSkinAlloc && !bDebugNormals && NumBones > 0)
+    {
+        const INT PosedBytes = static_cast<INT>(sizeof(FSkinJob) + sizeof(FMatrix) * (NumBones - 1));
+        const INT BonesAt = (PosedBytes + 15) & ~15;
+        if (BYTE* Memory = static_cast<BYTE*>(GPortSkinAlloc(BonesAt + static_cast<INT>(sizeof(FBone34)) * NumBones)))
+        {
+            FSkinJob* Job = reinterpret_cast<FSkinJob*>(Memory);
+            Job->Dest = Dest;
+            Job->Points = LOD.SkinPoints.GetData();
+            Job->SkinData = LOD.SkinData.GetData();
+            Job->RefBasesInverse = SkelMesh->RefBasesInverse.GetData();
+            Job->NumBones = NumBones;
+            Job->Bones = reinterpret_cast<FBone34*>(Memory + BonesAt);
+            memcpy(Job->SpaceBases, SpaceBases.GetData(), sizeof(FMatrix) * NumBones);
+            GPortSkinRun(RunSkinJob, Job);
+            return;
+        }
+    }
+    MakeSkinBones(GSkinBones34, SkelMesh->RefBasesInverse.GetData(), SpaceBases.GetData(), NumBones);
+    SkinPoses(GSkinBones34, LOD.SkinPoints.GetData(), LOD.SkinData.GetData(), Dest);
 
     if (!bDebugNormals)
         return;
@@ -6830,11 +7123,12 @@ static void DrawSkelSectionProjectors(FActorRenderData* Data, AActor* ProjectorB
 
 void USkeletalMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* SceneNode, TMemLink<FDynamicLight*>* Lights, TMemLink<FProjectorRenderInfo*>* Projectors, FRenderInterface* RI)
 {
+    FPortZone PortZone(PZ_SkeletalActor, Mesh ? Mesh->GetFName().GetIndex() : 0, 0);
     USkeletalMesh* SkelMesh = static_cast<USkeletalMesh*>(Mesh);
     AActor* Owner = Data->Actor;
     if (!SkelMesh->LODModels.Num())
     {
-        GLog->Logf(TEXT("No renderable data available for mesh [%s]"), *SkelMesh->GetPathName());
+        GLog->Logf(TEXT("No renderable data available for mesh [%s]"), SkelMesh->GetPathName());
         return;
     }
     UViewport* Viewport = SceneNode->Viewport;
@@ -8043,8 +8337,10 @@ void AProjector::UpdateAttachment()
     if (bDynamicAttach)
     {
         CalcMatrix();
-        if (RenderInfo)
-            RenderInfo->Init(this, 0.0);
+        // port: attaching was refused while projectors are off; the xbox lists the null all the same
+        if (!RenderInfo)
+            return;
+        RenderInfo->Init(this, 0.0);
         XLevel->Unknown1108.AddUniqueItem(RenderInfo);
         return;
     }
@@ -8263,4 +8559,10 @@ void EndLevelRender()
     }
     delete GTopLevelState;
     GTopLevelState = nullptr;
+}
+
+// 0x0016f9ea. the top level view still has actors for the distortion pass.
+UBOOL LevelHasDistortion()
+{
+    return GTopLevelState->DistortionActors != nullptr;
 }

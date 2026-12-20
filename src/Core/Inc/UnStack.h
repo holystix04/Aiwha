@@ -1,7 +1,9 @@
 #pragma once
 
+#include <cstdint>
 #include "UnClass.h"
 #include "UnOutputDevice.h"
+#include "PortProfile.h"
 
 // script bytecode tokens, named as UELib names them. tokens from EX_ExtendedNative up call native functions.
 enum EExprToken : BYTE
@@ -110,8 +112,22 @@ enum ECastToken : BYTE
 // the version EX_DebugInfo carries when it follows a function call
 enum { DEBUG_INFO_VERSION = 100 };
 
-// script code keeps object and name references in 4 bytes, as on the xbox, so code offsets match the packages.
-// an object is stored as its index in GObjObjects plus one (0 is null), a name as its name index.
+// script code keeps object and name references in 4 bytes, as on the xbox, so code offsets match the packages. a
+// name is stored as its name index. an object is its pointer where pointers are 4 bytes, as on the xbox, and
+// otherwise its index in GObjObjects plus one (0 is null), which costs a table read per operand.
+#if UINTPTR_MAX == 0xffffffffu
+inline UObject* ReadScriptObject(const BYTE* Code)
+{
+    UObject* Object;
+    memcpy(&Object, Code, sizeof(Object));
+    return Object;
+}
+
+inline void WriteScriptObject(BYTE* Code, UObject* Object)
+{
+    memcpy(Code, &Object, sizeof(Object));
+}
+#else
 inline UObject* ReadScriptObject(const BYTE* Code)
 {
     INT Index;
@@ -124,6 +140,7 @@ inline void WriteScriptObject(BYTE* Code, UObject* Object)
     const INT Index = Object ? Object->GetIndex() + 1 : 0;
     memcpy(Code, &Index, sizeof(Index));
 }
+#endif
 
 inline FName ReadScriptName(const BYTE* Code)
 {
@@ -148,6 +165,9 @@ enum ERuntimeUCFlags : DWORD
 
 // handlers by bytecode token (and by fixed native index from EX_FirstNative up), and casts by cast token
 extern Native GNatives[MAX_NATIVES];
+// port: the name of each native with a fixed index outside UObject's operators and functions, for the
+// profiler's script natives zone; null for the rest
+extern const char* GPortNativeNames[MAX_NATIVES];
 extern Native GCasts[MAX_CASTS];
 // the last index registered twice or out of range
 extern INT    GNativeDuplicate;
@@ -201,10 +221,18 @@ struct FFrame : public FOutputDevice
     void Step(UObject* Context, RESULT_DECL)
     {
         const INT B = *Code++;
+        // port: engine and game natives are timed by name; a native's tag is minus its index
+        if (GPortProfileOn && B >= 0x70 && GPortNativeNames[B])
+        {
+            PortZoneEnterTagged(PZ_ScriptNative, -B, 0);
+            (Context->*GNatives[B])(*this, Result);
+            PortZoneLeave();
+            return;
+        }
         (Context->*GNatives[B])(*this, Result);
     }
 
-    // port: operands may be unaligned, and object and name operands are 4 byte indices (see ReadScriptObject)
+    // port: operands may be unaligned, and object and name operands are 4 bytes (see ReadScriptObject)
     INT ReadInt() { INT V; memcpy(&V, Code, sizeof(V)); Code += sizeof(V); return V; }
     FLOAT ReadFloat() { FLOAT V; memcpy(&V, Code, sizeof(V)); Code += sizeof(V); return V; }
     _WORD ReadWord() { _WORD V; memcpy(&V, Code, sizeof(V)); Code += sizeof(V); return V; }

@@ -51,9 +51,8 @@ namespace
         GIsRunning = 0;
     }
 
-    // 0x0045a7f0 and 0x0045a820
+    // 0x0045a7f0
     FString GXboxCacheDrive;
-    FString GXboxSavePath;
     // 0x0045a720. set after appInit; read nowhere this file knows of.
     UBOOL GXboxStartedUp = 0;
 
@@ -276,9 +275,10 @@ INT XboxMain()
     if (bLoadSplash)
         XMountSplash(XboxSplashPath());
 
+    // System.ini is saved in the global settings save, so appInit reads the saved copy too
     FString SaveName = GGlobalSettingsSaveName;
-    if (!XFindSaveGame(&SaveName, &GXboxSavePath))
-        XCreateSaveGame(&SaveName, &GXboxSavePath);
+    if (!XFindSaveGame(&SaveName, &GSystemIniDir))
+        XCreateSaveGame(&SaveName, &GSystemIniDir);
 
     appInit(TEXT(""), GLog, GError, GWarn, CreateConfigCacheIni, 1);
     GIsServer = 1;

@@ -111,12 +111,15 @@ public: \
     virtual ~TClass() { ConditionalDestroy(); } \
 private:
 
-// defines the static class declared by DECLARE_CLASS, in the given package
-#define IMPLEMENT_CLASS(TClass, TPackage) \
+// defines the static class declared by DECLARE_CLASS, in the given package, with its config in the given ini
+#define IMPLEMENT_CLASS_CONFIG(TClass, TPackage, TConfig) \
     UClass TClass::PrivateStaticClass(EC_NativeConstructor, sizeof(TClass), TClass::StaticClassFlags, \
-        TClass::Super::StaticClass(), TClass::WithinClass::StaticClass(), FGuid{}, TClass::StaticName(), TEXT(#TPackage), TEXT("System"), \
+        TClass::Super::StaticClass(), TClass::WithinClass::StaticClass(), FGuid{}, TClass::StaticName(), TEXT(#TPackage), TEXT(#TConfig), \
         RF_Public | RF_Standalone | RF_Transient | RF_Native, TClass::InternalConstructor, \
         static_cast<UClass::FStaticConstructor>(&TClass::StaticConstructor));
+
+// the same with System.ini, which every native class on the xbox uses except UInput
+#define IMPLEMENT_CLASS(TClass, TPackage) IMPLEMENT_CLASS_CONFIG(TClass, TPackage, System)
 
 // looks up Section.Key in Package.int
 const TCHAR* Localize(const TCHAR* Section, const TCHAR* Key, const TCHAR* Package, const TCHAR* LangExt = nullptr, UBOOL Optional = 0);

@@ -289,17 +289,17 @@ UBOOL AMarkerDemolitionNative::IsLastStage()
     if (!Charge)
         return 1;
     Charge->Instigator = Member;
-    ANavigationPoint* Spot = Anchor->NavPts[0];
+    // the nav point is read only by the stages that use it: once the charge has gone off its list is empty
     switch (MarkerStage)
     {
     case 0:
-        AddMarkerGoal(Member, 1.f, new(GetOuter()) UGOAL_Goto(Spot, 1));
+        AddMarkerGoal(Member, 1.f, new(GetOuter()) UGOAL_Goto(Anchor->NavPts[0], 1));
         return 0;
     case 1:
     {
         HiddenTag = PlaceEvent;
         GotoState(FName(NAME_Executed));
-        SnapActorToNavPt(Member, Spot);
+        SnapActorToNavPt(Member, Anchor->NavPts[0]);
         ACTBot* Bot = static_cast<ACTBot*>(Member->Controller);
         Bot->SetFocus(Member);
         Bot->EnableTurning(0, 0, 0);
@@ -310,7 +310,8 @@ UBOOL AMarkerDemolitionNative::IsLastStage()
     case 2:
     {
         PlayMarkerChannel(Member, MarkerAnims[1], 1);
-        AddMarkerGoal(Member, 1.f, new(GetOuter()) UGOAL_WaitForScriptState(Anchor, FName(TEXT("Placed"), FNAME_Add)));
+        // the member taps the charge until it is armed
+        AddMarkerGoal(Member, 1.f, new(GetOuter()) UGOAL_WaitForScriptState(Anchor, FName(TEXT("Armed"), FNAME_Add)));
         Charge->eventDefaultDuration();
         const FLOAT Duration = Charge->DurationRemaining;
         if (Duration > 8.f)

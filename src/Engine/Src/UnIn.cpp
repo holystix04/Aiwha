@@ -134,6 +134,13 @@ void UViewport::ExecMacro(const TCHAR* Filename, FOutputDevice& Ar)
     delete Text;
 }
 
+// 0x000af510. the xbox also serializes an object at +0x6c, between Console and Canvas, which has no member here.
+void UViewport::Serialize(FArchive& Ar)
+{
+    UObject::Serialize(Ar);
+    Ar << Console << Canvas << RenDev << Input;
+}
+
 // 0x000afdf7. faithful bug: LANSPEED stores into ConfiguredInternetSpeed, as the xbox does.
 UBOOL UViewport::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
 {
@@ -914,15 +921,15 @@ UBOOL UInput::Exec(const TCHAR* Str, FOutputDevice& Ar)
     TCHAR Temp[256];
     static UBOOL InAlias = 0; // 0x00477bbc
 
-    APlayerController* Player = Viewport->Actor;
+    // the xbox reads Viewport->Actor only once a command matches: a new split viewport runs commands before Input->Init
     if (ParseCommand(&Str, TEXT("BUTTON")))
     {
         // the controller's button, or its pawn's
-        if (Player && ParseToken(Str, Temp, ARRAY_COUNT(Temp), 0))
+        if (Viewport->Actor && ParseToken(Str, Temp, ARRAY_COUNT(Temp), 0))
         {
-            BYTE* Button = FindButtonName(Player, Temp);
-            if (!Button && Player->Pawn)
-                Button = FindButtonName(Player->Pawn, Temp);
+            BYTE* Button = FindButtonName(Viewport->Actor, Temp);
+            if (!Button && Viewport->Actor->Pawn)
+                Button = FindButtonName(Viewport->Actor->Pawn, Temp);
             if (Button)
             {
                 if (Action == 1)
@@ -937,11 +944,11 @@ UBOOL UInput::Exec(const TCHAR* Str, FOutputDevice& Ar)
     }
     if (ParseCommand(&Str, TEXT("PULSE")))
     {
-        if (Player && ParseToken(Str, Temp, ARRAY_COUNT(Temp), 0))
+        if (Viewport->Actor && ParseToken(Str, Temp, ARRAY_COUNT(Temp), 0))
         {
-            BYTE* Button = FindButtonName(Player, Temp);
-            if (!Button && Player->Pawn)
-                Button = FindButtonName(Player->Pawn, Temp);
+            BYTE* Button = FindButtonName(Viewport->Actor, Temp);
+            if (!Button && Viewport->Actor->Pawn)
+                Button = FindButtonName(Viewport->Actor->Pawn, Temp);
             if (Button)
             {
                 if (Action == 1)
@@ -955,7 +962,7 @@ UBOOL UInput::Exec(const TCHAR* Str, FOutputDevice& Ar)
     if (ParseCommand(&Str, TEXT("TOGGLE")))
     {
         BYTE* Button;
-        if (Player && ParseToken(Str, Temp, ARRAY_COUNT(Temp), 0) && (Button = FindButtonName(Player, Temp)) != nullptr)
+        if (Viewport->Actor && ParseToken(Str, Temp, ARRAY_COUNT(Temp), 0) && (Button = FindButtonName(Viewport->Actor, Temp)) != nullptr)
         {
             if (Action == 1)
                 *Button ^= 0x80;
@@ -967,7 +974,7 @@ UBOOL UInput::Exec(const TCHAR* Str, FOutputDevice& Ar)
     if (ParseCommand(&Str, TEXT("AXIS")))
     {
         FLOAT* Axis;
-        if (Player && ParseToken(Str, Temp, ARRAY_COUNT(Temp), 0) && (Axis = FindAxisName(Player, Temp)) != nullptr)
+        if (Viewport->Actor && ParseToken(Str, Temp, ARRAY_COUNT(Temp), 0) && (Axis = FindAxisName(Viewport->Actor, Temp)) != nullptr)
         {
             FLOAT Speed = 1.f;
             if (!Parse(Str, TEXT("SPEEDBASE="), Speed))
@@ -985,7 +992,7 @@ UBOOL UInput::Exec(const TCHAR* Str, FOutputDevice& Ar)
     if (ParseCommand(&Str, TEXT("COUNT")))
     {
         BYTE* Count;
-        if (Player && ParseToken(Str, Temp, ARRAY_COUNT(Temp), 0) && (Count = FindButtonName(Player, Temp)) != nullptr)
+        if (Viewport->Actor && ParseToken(Str, Temp, ARRAY_COUNT(Temp), 0) && (Count = FindButtonName(Viewport->Actor, Temp)) != nullptr)
         {
             (*Count)++;
             return 1;

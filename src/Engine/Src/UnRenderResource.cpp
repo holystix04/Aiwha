@@ -18,11 +18,24 @@ void FRenderResource::Serialize(FArchive& Ar)
         Ar.CountBytes('U', FMemCount{1, 0, 0});
 }
 
-FProjectorRenderInfo::~FProjectorRenderInfo()
+FActorRenderData::~FActorRenderData()
 {
     for (INT i = 0; i < 4; i++)
         if (Queries[i])
             Queries[i]->Actor = nullptr;
+}
+
+FProjectorRenderInfo::~FProjectorRenderInfo()
+{
+    for (INT i = 0; i < 4; i++)
+    {
+        if (Queries[i])
+        {
+            Queries[i]->Actor = nullptr;
+            // port only: the xbox leaves this pointing at freed memory
+            Queries[i]->Projector = nullptr;
+        }
+    }
     delete FrustumStream;
     FrustumStream = nullptr;
 }

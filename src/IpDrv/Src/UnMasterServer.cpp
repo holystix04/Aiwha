@@ -975,6 +975,12 @@ void AServerQueryClient::Destroy()
     Super::Destroy();
 }
 
+void AServerQueryClient::PostScriptDestroyed()
+{
+    delete LinkPtr;
+    LinkPtr = nullptr;
+}
+
 UBOOL AMasterServerClient::Poll(INT WaitTime)
 {
     AServerQueryClient::Poll(WaitTime);
@@ -990,6 +996,13 @@ void AMasterServerClient::Destroy()
     AServerQueryClient::Destroy();
 }
 
+void AMasterServerClient::PostScriptDestroyed()
+{
+    AServerQueryClient::PostScriptDestroyed();
+    delete MSLinkPtr;
+    MSLinkPtr = nullptr;
+}
+
 UBOOL AMasterServerUplink::Poll(INT WaitTime)
 {
     if (LinkPtr)
@@ -1002,6 +1015,12 @@ void AMasterServerUplink::Destroy()
     delete LinkPtr;
     LinkPtr = nullptr;
     Super::Destroy();
+}
+
+void AMasterServerUplink::PostScriptDestroyed()
+{
+    delete LinkPtr;
+    LinkPtr = nullptr;
 }
 
 void AMasterServerClient::CreateQueryLink()

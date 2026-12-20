@@ -326,8 +326,9 @@ void ULinkerLoad::DetachExport(INT i)
     if (!IsValid(Export._Object))
         appErrorf(TEXT("Linker object %s %s.%s is invalid"), *GetExportClassName(i), LinkerRoot->GetName(), *Export.ObjectName);
 
+    // the object keeps its export index, which the net package map still reads after the loader is gone
     if (Export._Object->GetLinker() == this && Export._Object->GetLinkerIndex() == i)
-        Export._Object->SetLinker(nullptr, INDEX_NONE);
+        Export._Object->SetLinker(nullptr, i);
     else
         Export._Object = nullptr;
 }

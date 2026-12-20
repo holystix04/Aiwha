@@ -49,13 +49,13 @@ UBOOL UPackageMapLevel::SerializeObject(FArchive& Ar, UClass* Class, UObject*& O
         }
         else
         {
-            Ar.SerializeInt(Index, ObjectsByIndex.Num());
+            Ar.SerializeInt(Index, GetMaxObjectIndex());
             if (!Ar.IsError())
                 Obj = IndexToObject(Index, 1);
         }
         if (Obj && Class && !Obj->IsA(Class))
         {
-            GLog->Logf(TEXT("Forged object: got %s, expecting %s"), *Obj->GetFullName(), *Class->GetFullName());
+            GLog->Logf(TEXT("Forged object: got %s, expecting %s"), Obj->GetFullName(), Class->GetFullName());
             Obj = nullptr;
         }
         return 1;
@@ -80,7 +80,7 @@ UBOOL UPackageMapLevel::SerializeObject(FArchive& Ar, UClass* Class, UObject*& O
     {
         BYTE bActor = 0;
         Ar.SerializeBits(&bActor, 1);
-        Ar.SerializeInt(Index, ObjectsByIndex.Num());
+        Ar.SerializeInt(Index, GetMaxObjectIndex());
         return 1;
     }
     // an unmapped object writes the failed index truncated to the channel range, as the xbox does
@@ -119,6 +119,8 @@ FString UFileChannel::Describe()
     return FString::Printf(TEXT("File='%s', %s=%i/%i "), Filename, OpenedLocally ? TEXT("Received") : TEXT("Sent"), Transferred, Info.FileSize) + UChannel::Describe();
 }
 
+UBOOL GetShadowDrawnLight(UShadowBitmapMaterial* Texture, INT& FOV, FVector& Direction, FLOAT& Distance);
+
 // 0x0011b911
 static void UpdateShadowProjector(AShadowProjector* Shadow)
 {
@@ -151,18 +153,25 @@ static void UpdateShadowProjector(AShadowProjector* Shadow)
     const FSphere Bounds = ShadowActor->GetPrimitive()->GetRenderBoundingSphere(ShadowActor);
     if (!(Shadow->LightDistance >= 300.f))
         Shadow->LightDistance = 300.f;
-    Shadow->FOV = (INT)(atan2(Bounds.W + Bounds.W, Shadow->LightDistance) * 57.29577791868205 + 5.0);
+    const INT NewFOV = (INT)(atan2(Bounds.W + Bounds.W, Shadow->LightDistance) * 57.29577791868205 + 5.0);
 
+    // port: the projector takes the light its current image was drawn from (GetShadowDrawnLight); the newest goes to
+    // the texture for its next drawing. the xbox projected with the newest at once.
+    INT DrawnFOV = NewFOV;
+    FVector DrawnDirection = Shadow->LightDirection;
+    FLOAT DrawnDistance = Shadow->LightDistance;
+    GetShadowDrawnLight(Texture, DrawnFOV, DrawnDirection, DrawnDistance);
+    Shadow->FOV = DrawnFOV;
     Shadow->SetLocation(ShadowActor->Location, 0);
-    Shadow->SetRotation((-Shadow->LightDirection).Rotation());
-    Shadow->SetDrawScale((FLOAT)(tan(Shadow->FOV * 0.008726646192371845f) * Shadow->LightDistance / (Texture->USize * 0.5f)));
+    Shadow->SetRotation((-DrawnDirection).Rotation());
+    Shadow->SetDrawScale((FLOAT)(tan(DrawnFOV * 0.008726646192371845f) * DrawnDistance / (Texture->USize * 0.5f)));
 
     Texture->Dirty = 1;
     Texture->CullDistance = Shadow->CullDistance;
     Texture->ShadowActor = ShadowActor;
     Texture->LightDirection = Shadow->LightDirection.SafeNormal();
     Texture->LightDistance = Shadow->LightDistance;
-    Texture->LightFOV = (FLOAT)Shadow->FOV;
+    Texture->LightFOV = (FLOAT)NewFOV;
     Texture->ShadowDarkness = (BYTE)(INT)(Shadow->ShadowIntensity * 255.f);
 
     if (!Shadow->RenderInfo)
@@ -1470,6 +1479,12 @@ void UNetConnection::ReceivedPacket(FBitReader& Reader)
             GLog->Logf(TEXT("Bunch data overflowed (%i %i+%i/%i)"), StartPos, HeaderPos, BunchDataBits, Reader.GetNumBits());
             return;
         }
+        if (Bunch.bReliable)
+            GLog->Logf(NAME_DevNetTraffic, TEXT("   Reliable Bunch, Channel %i Sequence %i: Size %.1f+%.1f"), Bunch.ChIndex, Bunch.ChSequence,
+                (HeaderPos - StartPos) / 8.f, (Reader.GetPosBits() - HeaderPos) / 8.f);
+        else
+            GLog->Logf(NAME_DevNetTraffic, TEXT("   Unreliable Bunch, Channel %i: Size %.1f+%.1f"), Bunch.ChIndex,
+                (HeaderPos - StartPos) / 8.f, (Reader.GetPosBits() - HeaderPos) / 8.f);
 
         UChannel* Channel = Channels[Bunch.ChIndex];
         if (!Channel && !Channels[0] && (Bunch.ChIndex != 0 || Bunch.ChType != 1))
@@ -1524,7 +1539,8 @@ void UNetConnection::ReceivedPacket(FBitReader& Reader)
         Channel->ReceivedRawBunch(Bunch);
         InBunches++;
 
-        if (!Driver->ServerConnection && Bunch.IsError())
+        // 0x0005a76f tests the critical error at +0x1c; the control channel always reads its bunch to the plain error
+        if (!Driver->ServerConnection && Bunch.IsCriticalError())
         {
             GLog->Logf(NAME_DevNet, TEXT("Received corrupted packet data from client %s.  Disconnecting."), *LowLevelGetRemoteAddress());
             State = USOCK_Closed;
@@ -2050,12 +2066,12 @@ void UActorChannel::ReceivedBunch(FInBunch& Bunch)
             }
         }
         // the xbox has no null check here; a failed spawn crashes the same way
-        GLog->Logf(NAME_DevNetTraffic, TEXT("      Spawn %s:"), *InActor->GetFullName());
+        GLog->Logf(NAME_DevNetTraffic, TEXT("      Spawn %s:"), InActor->GetFullName());
         SetChannelActor(InActor);
     }
     else
     {
-        GLog->Logf(NAME_DevNetTraffic, TEXT("      Actor %s:"), *Actor->GetFullName());
+        GLog->Logf(NAME_DevNetTraffic, TEXT("      Actor %s:"), Actor->GetFullName());
     }
 
     FClassNetCache* Cache = Connection->PackageMap->GetClassNetCache(ActorClass);
@@ -2095,7 +2111,7 @@ void UActorChannel::ReceivedBunch(FInBunch& Bunch)
                 const DWORD Val = RunRepCondition(Actor, It->GetOwnerClass(), It->RepOffset);
                 if (!Val || !Actor->bNetOwner)
                 {
-                    GLog->Logf(NAME_DevNet, TEXT("Received unwanted property value %s in %s"), *It->GetFName(), *Actor->GetFullName());
+                    GLog->Logf(NAME_DevNet, TEXT("Received unwanted property value %s in %s"), *It->GetFName(), Actor->GetFullName());
                     Data = nullptr;
                     RecentData = nullptr;
                 }
@@ -2128,7 +2144,7 @@ void UActorChannel::ReceivedBunch(FInBunch& Bunch)
             }
             It->NetSerializeItem(Bunch, Connection->PackageMap, Dest);
             if (RecentData)
-                It->CopyCompleteValue(RecentData + Offset, Dest, nullptr);
+                It->CopySingleValue(RecentData + Offset, Dest, nullptr);
             Mark.Pop();
             GLog->Logf(NAME_DevNetTraffic, TEXT("         %s"), *It->GetFName());
 
@@ -2151,7 +2167,7 @@ void UActorChannel::ReceivedBunch(FInBunch& Bunch)
         UFunction* Function = Cast<UFunction>(FieldCache->Field);
         if (!Function)
         {
-            GLog->Logf(TEXT("Invalid replicated field %i in %s"), RepIndex, *Actor->GetFullName());
+            GLog->Logf(TEXT("Invalid replicated field %i in %s"), RepIndex, Actor->GetFullName());
             return;
         }
         const FName Message = FieldCache->Field->GetFName();
@@ -3006,7 +3022,7 @@ void UActorChannel::ReplicateActor()
             if (!bSerialized)
                 Retry.AddUniqueItem(*It);
             else
-                Prop->CopyCompleteValue(Recent.GetData() + Offset, (BYTE*)Actor + Offset, nullptr);
+                Prop->CopySingleValue(Recent.GetData() + Offset, (BYTE*)Actor + Offset, nullptr);
         }
         GEngineStats.StatNet_Reps.Count++;
     }
@@ -3567,7 +3583,7 @@ void UNetConnection::SendPackageMap()
             Filename = Filename.Mid(Pos + 1);
         while ((Pos = Filename.InStr(TEXT("\\"))) != -1)
             Filename = Filename.Mid(Pos + 1);
-        Logf(TEXT("USES GUID=%s PKG=%s FLAGS=%i SIZE=%i GEN=%i FNAME=%s"), *Info.Guid.String(), Info.Parent->GetName(),
+        Logf(TEXT("USES GUID=%s PKG=%s FLAGS=%i SIZE=%i GEN=%i FNAME=%s"), Info.Guid.String(), Info.Parent->GetName(),
             Info.PackageFlags, Info.FileSize, Info.LocalGeneration, *Filename);
     }
     for (INT i = 0; i < Driver->DownloadManagers.Num(); i++)

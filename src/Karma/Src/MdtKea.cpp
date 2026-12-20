@@ -9,12 +9,43 @@
 
 #include "Core.h"
 #include "Karma.h"
+#include "PortProfile.h"
+
+#if defined(__ARM_NEON__)
+#include <arm_neon.h>
+#endif
 
 // Kea, Karma's constraint solver. Each partition's rows go through J M^-1 J^T, a block Cholesky factorisation of it
 // and a solve for forces between each row's limits. The solver's own names come from its pool and dump strings.
 
 namespace
 {
+    // port: the 4x4 block kernels on the vita's neon, one lane per output and each lane's products and sums in the
+    // order of the scalar code (vmla rounds between the multiply and the add, as the scalar code does). only results
+    // within a hair of zero change, as neon flushes denormals.
+#if defined(__ARM_NEON__)
+    // Acc[c] = P[12+c] X3 + P[8+c] X2 + P[4+c] X1 + P[c] X0 + Acc[c]
+    inline void KeaAccRows(FLOAT* Acc, const FLOAT* P, const FLOAT* X)
+    {
+        float32x4_t T = vmulq_n_f32(vld1q_f32(P + 12), X[3]);
+        T = vmlaq_n_f32(T, vld1q_f32(P + 8), X[2]);
+        T = vmlaq_n_f32(T, vld1q_f32(P + 4), X[1]);
+        T = vmlaq_n_f32(T, vld1q_f32(P), X[0]);
+        vst1q_f32(Acc, vaddq_f32(T, vld1q_f32(Acc)));
+    }
+    // Acc[r] = P[4r] X0 + P[4r+A] XA + P[4r+B] XB + P[4r+3] X3 + Acc[r], with (A, B) = (2, 1) or (1, 2)
+    template <INT A, INT B>
+    inline void KeaAccCols(FLOAT* Acc, const FLOAT* P, const FLOAT* X)
+    {
+        const float32x4x4_t Cols = vld4q_f32(P);
+        float32x4_t T = vmulq_n_f32(Cols.val[0], X[0]);
+        T = vmlaq_n_f32(T, Cols.val[A], X[A]);
+        T = vmlaq_n_f32(T, Cols.val[B], X[B]);
+        T = vmlaq_n_f32(T, Cols.val[3], X[3]);
+        vst1q_f32(Acc, vaddq_f32(T, vld1q_f32(Acc)));
+    }
+#endif
+
     // rounds X up to a multiple of M (the xbox's signed version; X is never negative here)
     INT KeaRoundUp(INT X, INT M)
     {
@@ -749,10 +780,20 @@ namespace
                     const FLOAT* L = NCZ[Row + k];
                     if (!L)
                         continue;
+#if defined(__ARM_NEON__)
+                    // the whole rows: the entries left of the diagonal are never read
+                    for (INT s = 0; s < 4; s++)
+                    {
+                        const float32x4_t Ls = vld1q_f32(L + s * 4);
+                        for (INT r = 0; r < 4; r++)
+                            vst1q_f32(T + r * 4, vmlaq_n_f32(vld1q_f32(T + r * 4), Ls, L[s * 4 + r]));
+                    }
+#else
                     for (INT s = 0; s < 4; s++)
                         for (INT r = 0; r < 4; r++)
                             for (INT c = r; c < 4; c++)
                                 T[r * 4 + c] = L[s * 4 + c] * L[s * 4 + r] + T[r * 4 + c];
+#endif
                 }
                 FLOAT* D = NCZ[Row + i];
                 FLOAT* R = rsD + i * 4;
@@ -779,10 +820,19 @@ namespace
                         const FLOAT* Q = NCZ[j * NumBlocks + k];
                         if (!P || !Q)
                             continue;
+#if defined(__ARM_NEON__)
+                        for (INT s = 0; s < 4; s++)
+                        {
+                            const float32x4_t Qs = vld1q_f32(Q + s * 4);
+                            for (INT r = 0; r < 4; r++)
+                                vst1q_f32(T + r * 4, vmlaq_n_f32(vld1q_f32(T + r * 4), Qs, P[s * 4 + r]));
+                        }
+#else
                         for (INT s = 0; s < 4; s++)
                             for (INT r = 0; r < 4; r++)
                                 for (INT c = 0; c < 4; c++)
                                     T[r * 4 + c] = P[s * 4 + r] * Q[s * 4 + c] + T[r * 4 + c];
+#endif
                     }
                     const FLOAT* U = NCZ[Row + i];
                     FLOAT* X = NCZ[j * NumBlocks + i];
@@ -817,9 +867,15 @@ namespace
                 FLOAT Acc[4] = { 0.f, 0.f, 0.f, 0.f };
                 for (INT j = 0; j < i; j++)
                     if (const FLOAT* P = NCZ[i * NumBlocks + j])
+                    {
+#if defined(__ARM_NEON__)
+                        KeaAccRows(Acc, P, Out + j * 4);
+#else
                         for (INT c = 0; c < 4; c++)
                             Acc[c] = P[12 + c] * Out[j * 4 + 3] + P[8 + c] * Out[j * 4 + 2] + P[4 + c] * Out[j * 4 + 1]
                                 + Out[j * 4] * P[c] + Acc[c];
+#endif
+                    }
                 const FLOAT* U = NCZ[i * NumBlocks + i];
                 FLOAT* Y = Out + i * 4;
                 for (INT r = 0; r < 4; r++)
@@ -834,9 +890,15 @@ namespace
                 FLOAT Acc[4] = { 0.f, 0.f, 0.f, 0.f };
                 for (INT j = NumBlocks - 1; j > i; j--)
                     if (const FLOAT* P = NCZ[j * NumBlocks + i])
+                    {
+#if defined(__ARM_NEON__)
+                        KeaAccCols<2, 1>(Acc, P, Out + j * 4);
+#else
                         for (INT r = 0; r < 4; r++)
                             Acc[r] = Out[j * 4] * P[r * 4] + P[r * 4 + 2] * Out[j * 4 + 2] + P[r * 4 + 1] * Out[j * 4 + 1]
                                 + P[r * 4 + 3] * Out[j * 4 + 3] + Acc[r];
+#endif
+                    }
                 const FLOAT* U = NCZ[i * NumBlocks + i];
                 FLOAT* X = Out + i * 4;
                 for (INT r = 3; r >= 0; r--)
@@ -858,14 +920,26 @@ namespace
                 FLOAT Acc[4] = { 0.f, 0.f, 0.f, 0.f };
                 for (INT j = 0; j < i; j++)
                     if (const FLOAT* P = NAZ[i * NumBlocks + j])
+                    {
+#if defined(__ARM_NEON__)
+                        KeaAccRows(Acc, P, X + j * 4);
+#else
                         for (INT c = 0; c < 4; c++)
                             Acc[c] = P[12 + c] * X[j * 4 + 3] + P[8 + c] * X[j * 4 + 2] + P[4 + c] * X[j * 4 + 1]
                                 + P[c] * X[j * 4] + Acc[c];
+#endif
+                    }
                 for (INT j = i; j < NumBlocks; j++)
                     if (const FLOAT* P = NAZ[j * NumBlocks + i])
+                    {
+#if defined(__ARM_NEON__)
+                        KeaAccCols<1, 2>(Acc, P, X + j * 4);
+#else
                         for (INT r = 0; r < 4; r++)
                             Acc[r] = P[r * 4] * X[j * 4] + P[r * 4 + 1] * X[j * 4 + 1] + P[r * 4 + 2] * X[j * 4 + 2]
                                 + P[r * 4 + 3] * X[j * 4 + 3] + Acc[r];
+#endif
+                    }
                 for (INT r = 0; r < 4; r++)
                     Out[i * 4 + r] = Acc[r];
             }
@@ -1696,6 +1770,7 @@ void MdtKeaAddConstraintForces(MdtKeaConstraints Constraints, MdtBody* const* Bo
     GKeaDumpFile = KeaDumpStart(Constraints, Parameters, Bodies, NumBodies);
     Functions.Begin();
     keaPoolInit(Parameters.MemoryPool, Parameters.MemoryPoolSize);
+    PortZoneEnter(PZ_KeaSetup);
     MdtKeaWorkspace W;
     Functions.MakeWorkspace(&W, Constraints, NumBodies);
     Functions.CalcIWorldAndVhmf(W.InvIWorld, W.Vhmf, Bodies, Transforms, NumBodies, Parameters.StepSize);
@@ -1705,6 +1780,7 @@ void MdtKeaAddConstraintForces(MdtKeaConstraints Constraints, MdtBody* const* Bo
     Functions.CalcJMAndRhs(W.Rhs, W.JM, Constraints.Jstore, Constraints.XGamma, Constraints.C, Constraints.Xi, W.InvIWorld,
         W.Bl2Body, W.JLen, W.Vhmf, NumBodies, KeaRoundUp(Constraints.NumRowsExcPadding, 4), Constraints.NumRowsIncPadding,
         Parameters.StepSize, Parameters.Gamma);
+    PortZoneLeave();
     // each partition walks its own stretch of the arrays
     MdtKeaConstraints C = Constraints;
     FLOAT* JM = W.JM;
@@ -1726,10 +1802,15 @@ void MdtKeaAddConstraintForces(MdtKeaConstraints Constraints, MdtBody* const* Bo
         Matrix.Init(Rows);
         MdtKeaLCP LCP;
         LCP.Init(Rows);
+        PortZoneEnter(PZ_KeaFactor);
         Matrix.BuildFromJacobian(JM, C.Jstore, JLen12, Bl2Body12, C.SlipFactor, Parameters.Epsilon, 1.f / Parameters.StepSize);
         Matrix.Factorise();
         Matrix.Unknown1C();
-        LCP.Solve(&Matrix, Rhs, C.Lo, C.Hi, Parameters.MaxIterations, Parameters.Unknown1C, Parameters.Tolerance);
+        PortZoneLeave();
+        {
+            FPortZone PortLcp(PZ_KeaLcp);
+            LCP.Solve(&Matrix, Rhs, C.Lo, C.Hi, Parameters.MaxIterations, Parameters.Unknown1C, Parameters.Tolerance);
+        }
         for (INT i = 0; i < Rows4; i++)
             C.Lambda[i] = LCP.x[i];
         const INT IncBlocks = C.NumRowsIncPaddingPartition[GKeaPartition] / 2 * 2 / 4;
@@ -1744,6 +1825,7 @@ void MdtKeaAddConstraintForces(MdtKeaConstraints Constraints, MdtBody* const* Bo
         C.Lambda += Rows4;
         keaPoolPopFrame();
     }
+    FPortZone PortForces(PZ_KeaForces);
     Functions.CalcConstraintForces(Bodies, Constraints.Forces, Constraints.Jstore, Constraints.Jbody, Constraints.Lambda,
         W.Bl2Body, W.Bl2CBody, W.JLen, Constraints.NumRowsExcPadding, Constraints.NumRowsIncPadding,
         Constraints.NumConstraints, NumBodies);
@@ -1754,6 +1836,7 @@ void MdtKeaAddConstraintForces(MdtKeaConstraints Constraints, MdtBody* const* Bo
 // 0x0018fa70
 void MdtKeaIntegrateSystem(MdtBody* const* Bodies, FLOAT* Transforms, INT NumBodies, MdtKeaParameters Parameters)
 {
+    FPortZone PortZone(PZ_KeaForces);
     KeaIntegrate(Bodies, Transforms, NumBodies, Parameters);
 }
 

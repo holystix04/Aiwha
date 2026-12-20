@@ -5,6 +5,7 @@
 #include "UnRender.h"
 #include "UnNetBunch.h"
 #include "Karma.h"
+#include "PortProfile.h"
 
 void KInitActorKarma(AActor* Actor);
 void KInitLevelKarma(ULevel* Level);
@@ -253,7 +254,10 @@ void ULevel::Tick(ELevelTick TickType, FLOAT DeltaSeconds)
             TickNetClient(DeltaSeconds);
     }
     if (Hash)
+    {
+        FPortZone PortHash(PZ_LevelHash);
         Hash->Tick();
+    }
 
     if (DeltaSeconds < 0.0005f || DeltaSeconds >= 0.4f)
         DeltaSeconds = DeltaSeconds < 0.0005f ? 0.0005f : 0.4f;
@@ -263,7 +267,7 @@ void ULevel::Tick(ELevelTick TickType, FLOAT DeltaSeconds)
         Info->TimeSeconds += DeltaSeconds;
     GUnknown462110 = Info->TimeSeconds;
     GUnknown462114 = DeltaSeconds;
-    UpdateTime(Info);
+    { FPortZone PortTime(PZ_LevelTime); UpdateTime(Info); }
 
     if (Info->bPlayersOnly)
         TickType = LEVELTICK_ViewportsOnly;
@@ -331,7 +335,8 @@ void ULevel::Tick(ELevelTick TickType, FLOAT DeltaSeconds)
         // tick every dynamic actor once, then the actors they spawn
         NewlySpawned = nullptr;
         INT Updated = 1;
-        KTickLevelKarma(this, DeltaSeconds);
+        { FPortZone PortKarma(PZ_Karma); KTickLevelKarma(this, DeltaSeconds); }
+        PortZoneEnter(PZ_LevelActors);
         for (INT i = iFirstDynamicActor; i < Actors.Num(); i++)
         {
             AActor* Actor = Actors[i];
@@ -350,10 +355,16 @@ void ULevel::Tick(ELevelTick TickType, FLOAT DeltaSeconds)
                     Updated += Actor->Tick(DeltaSeconds, TickType);
             }
         }
+        PortZoneLeave();
+        PortZoneEnter(PZ_LevelCleanup);
         KEndLevelTick();
+        PortZoneLeave();
     }
 
+    // port: the particle updates handed to the worker during the tick are finished before anything draws
+    PortJoinParticles();
     // send what is due
+    PortZoneEnter(PZ_LevelNet);
     if (NetDriver)
     {
         if (!NetDriver->ServerConnection)
@@ -366,7 +377,9 @@ void ULevel::Tick(ELevelTick TickType, FLOAT DeltaSeconds)
             TickDemoRecord(DeltaSeconds);
         DemoRecDriver->TickFlush();
     }
+    PortZoneLeave();
 
+    FPortZone PortCleanup(PZ_LevelCleanup);
     InTick = 0;
     Ticked = !Ticked;
     MemMark.Pop();
@@ -903,8 +916,16 @@ void ULevel::ShrinkLevel()
 {
     Model->ShrinkModel();
 }
+// port: levels with an emptied actor slot since their last packing (DestroyActor). packing walked every dynamic actor
+// each tick, about 600 in the prologue, for frames that destroyed nothing.
+static TArray<ULevel*> GLevelsToCompact;
+
 void ULevel::CompactActors()
 {
+    INT Pending = 0;
+    if (!GLevelsToCompact.FindItem(this, Pending))
+        return;
+    GLevelsToCompact.Remove(Pending);
     // packs the live dynamic actors down over the empty slots; one marked deleted but still listed is dropped
     INT c = iFirstDynamicActor;
     for (INT i = iFirstDynamicActor; i < Actors.Num(); i++)
@@ -1026,11 +1047,131 @@ namespace
     }
 }
 
+namespace
+{
+    // port: every 30 s, the classes that called MoveActor most and their physics, to find what piles up over a level
+    void PortCountMove(AActor* Actor)
+    {
+        // keyed by the class's name, which outlives the class across level changes (a class pointer can be freed)
+        static TMap<INT, INT> Calls;
+        static TMap<INT, INT> Physics;
+        static DOUBLE Next = 0.0;
+        const INT Key = Actor->GetClass()->GetFName().GetIndex();
+        INT* Count = Calls.Find(Key);
+        if (Count)
+            (*Count)++;
+        else
+            Calls.Set(Key, 1);
+        Physics.Set(Key, Actor->Physics);
+        // the clock is a system call on the vita, so it is read every 256 moves
+        static INT Moves = 0;
+        if ((++Moves & 255) != 0)
+            return;
+        const DOUBLE Now = appSeconds();
+        if (Now < Next)
+            return;
+        const UBOOL bFirst = Next == 0.0;
+        Next = Now + 30.0;
+        if (bFirst)
+        {
+            Calls.Empty();
+            return;
+        }
+        // the eight largest, picked from the map's pairs
+        INT Total = 0;
+        for (INT i = 0; i < Calls.Num(); i++)
+            Total += Calls.ValueAt(i);
+        FString Line;
+        TArray<INT> Used;
+        for (INT n = 0; n < 8; n++)
+        {
+            INT Best = INDEX_NONE;
+            for (INT i = 0; i < Calls.Num(); i++)
+            {
+                INT Seen;
+                if (!Used.FindItem(i, Seen) && (Best == INDEX_NONE || Calls.ValueAt(i) > Calls.ValueAt(Best)))
+                    Best = i;
+            }
+            if (Best == INDEX_NONE)
+                break;
+            Used.AddItem(Best);
+            const INT Name = Calls.KeyAt(Best);
+            const INT* Phys = Physics.Find(Name);
+            Line += FString::Printf(TEXT("%s %d (phys %d), "), FName::GetEntry(Name) ? FName::GetEntry(Name)->Name : TEXT("?"), Calls.ValueAt(Best), Phys ? *Phys : -1);
+        }
+        GLog->Logf(TEXT("moves in 30 s: %d; %s"), Total, *Line);
+        Calls.Empty();
+        Physics.Empty();
+    }
+}
+
+namespace
+{
+    // port: every 30 s, the classes whose line checks were most, with how many had an extent, for the line checks zone
+    void PortCountLineCheck(AActor* Source, UBOOL bExtent)
+    {
+        static TMap<INT, INT> Calls;
+        static TMap<INT, INT> Boxes;
+        static DOUBLE Next = 0.0;
+        const INT Key = Source ? Source->GetClass()->GetFName().GetIndex() : 0;
+        if (INT* Count = Calls.Find(Key))
+            (*Count)++;
+        else
+            Calls.Set(Key, 1);
+        if (bExtent)
+        {
+            if (INT* Count = Boxes.Find(Key))
+                (*Count)++;
+            else
+                Boxes.Set(Key, 1);
+        }
+        static INT Checks = 0;
+        if ((++Checks & 255) != 0)
+            return;
+        const DOUBLE Now = appSeconds();
+        if (Now < Next)
+            return;
+        const UBOOL bFirst = Next == 0.0;
+        Next = Now + 30.0;
+        if (!bFirst)
+        {
+            INT Total = 0;
+            for (INT i = 0; i < Calls.Num(); i++)
+                Total += Calls.ValueAt(i);
+            FString Line;
+            TArray<INT> Used;
+            for (INT n = 0; n < 10; n++)
+            {
+                INT Best = INDEX_NONE;
+                for (INT i = 0; i < Calls.Num(); i++)
+                {
+                    INT Seen;
+                    if (!Used.FindItem(i, Seen) && (Best == INDEX_NONE || Calls.ValueAt(i) > Calls.ValueAt(Best)))
+                        Best = i;
+                }
+                if (Best == INDEX_NONE)
+                    break;
+                Used.AddItem(Best);
+                const INT Name = Calls.KeyAt(Best);
+                const INT* Box = Boxes.Find(Name);
+                Line += FString::Printf(TEXT("%s %d (%d boxes), "), !Name ? TEXT("none") : FName::GetEntry(Name) ? FName::GetEntry(Name)->Name : TEXT("?"),
+                    Calls.ValueAt(Best), Box ? *Box : 0);
+            }
+            GLog->Logf(TEXT("line checks in 30 s: %d; %s"), Total, *Line);
+        }
+        Calls.Empty();
+        Boxes.Empty();
+    }
+}
+
 // moves an actor, stopping at the first thing that blocks it, and drags its attached actors along.
 // returns whether it moved at all.
 UBOOL ULevel::MoveActor(AActor* Actor, const FVector& Delta, const FRotator& NewRotation, FCheckResult& Hit, UBOOL Test,
     UBOOL IgnorePawns, UBOOL bIgnoreBases, UBOOL bNoFail, DWORD ExtraNodeFlags)
 {
+    FPortZone PortZone(PZ_MoveActor);
+    if (GPortProfileOn)
+        PortCountMove(Actor);
     if (Actor->bStatic || !Actor->bMovable)
         return 0;
 
@@ -1139,7 +1280,10 @@ UBOOL ULevel::MoveActor(AActor* Actor, const FVector& Delta, const FRotator& New
         return 0;
     }
     if (Actor->bCollideActors && Hash)
+    {
+        FPortZone HashZone(PZ_MoveHash);
         Hash->RemoveActor(Actor);
+    }
 
     Actor->Location = Actor->Location + FinalDelta;
     const FRotator OldRotation = Actor->Rotation;
@@ -1230,7 +1374,10 @@ UBOOL ULevel::MoveActor(AActor* Actor, const FVector& Delta, const FRotator& New
     }
 
     if (Actor->bCollideActors && Hash)
+    {
+        FPortZone HashZone(PZ_MoveHash);
         Hash->AddActor(Actor);
+    }
 
     // a karma model that isn't driven by a body follows the actor
     if (McdModel* Model = Actor->getKModel())
@@ -1253,6 +1400,7 @@ UBOOL ULevel::MoveActor(AActor* Actor, const FVector& Delta, const FRotator& New
             Actor->NotifyBumpEx(Hit.Actor);
         }
 
+        FPortZone TouchZone(PZ_MoveTouch);
         // touch what was passed through on the way
         if (bHitSomething || !Actor->bBlockActors || !Actor->bBlockPlayers)
         {
@@ -1366,7 +1514,9 @@ UBOOL ULevel::FarMoveActor(AActor* Actor, const FVector& DestLocation, UBOOL Tes
 
 INT ULevel::GetActorIndex(AActor* Actor)
 {
-    for (INT i = 0; i < Actors.Num(); i++)
+    // port: from the end, where actors spawned in play are (an actor is listed once, so the index is the same); from
+    // the start it walked the level's thousands of placed actors for every bolt destroyed
+    for (INT i = Actors.Num() - 1; i >= 0; i--)
         if (Actors[i] == Actor)
             return i;
     GError->Logf(TEXT("Actor not found: %s"), Actor->GetFullName());
@@ -1377,6 +1527,7 @@ UBOOL ULevel::DestroyActor(AActor* Actor, UBOOL bNetForce)
 {
     if (Actor->bStatic || Actor->bNoDelete)
         return 0;
+    FPortZone PortZone(PZ_DestroyActor, Actor->GetClass()->GetFName().GetIndex(), 0);
     if (Actor->bDeleteMe)
         return 1;
     // only the authority destroys actors, unless forced or the actor is temporary
@@ -1451,6 +1602,7 @@ UBOOL ULevel::DestroyActor(AActor* Actor, UBOOL bNetForce)
     Actor->ClearRenderData();
     if (ActorIndex >= 0)
         Actors[ActorIndex] = nullptr;
+    GLevelsToCompact.AddUniqueItem(this);
     Actor->bDeleteMe = 1;
     // stops the actor's sounds
     if (Engine->Audio)
@@ -1504,6 +1656,7 @@ void ULevel::CleanupDestroyed(UBOOL bForce)
 AActor* ULevel::SpawnActor(UClass* Class, FName InName, const FVector& Location, FRotator Rotation, AActor* Template,
     UBOOL bNoCollisionFail, UBOOL bRemoteOwned, AActor* Owner, APawn* Instigator)
 {
+    FPortZone PortZone(PZ_SpawnActor, Class ? Class->GetFName().GetIndex() : 0, 0);
     FVector NewLocation = Location;
     if (!Class)
     {
@@ -1932,6 +2085,7 @@ UBOOL ULevel::CheckSlice(FVector& Location, const FVector& Extent, INT& bKeepTry
 
 UBOOL ULevel::CheckEncroachment(AActor* Actor, const FVector& TestLocation, const FRotator& TestRotation, UBOOL bTouchNotify)
 {
+    FPortZone PortZone(PZ_Encroach);
     if (!Actor->bCollideActors && !Actor->bBlockActors && !Actor->bBlockPlayers)
         return 0;
 
@@ -2064,6 +2218,7 @@ UBOOL ULevel::EncroachingWorldGeometry(FCheckResult& Hit, const FVector& Locatio
 UBOOL ULevel::SingleLineCheck(FCheckResult& Hit, AActor* SourceActor, const FVector& End, const FVector& Start,
     DWORD TraceFlags, const FVector& Extent)
 {
+    FPortZone PortZone(PZ_LineCheck, SourceActor ? SourceActor->GetClass()->GetFName().GetIndex() : 0, 0);
     FMemMark Mark(GMem);
     // 0x400 asks for one result
     FCheckResult* First = MultiLineCheck(GMem, End, Start, Extent, (TraceFlags & 4) ? GetLevelInfo() : nullptr, TraceFlags | 0x400, SourceActor);
@@ -2087,6 +2242,7 @@ UBOOL ULevel::SingleLineCheck(FCheckResult& Hit, AActor* SourceActor, const FVec
 FCheckResult* ULevel::MultiPointCheck(FMemStack& Mem, const FVector& Location, const FVector& Extent,
     DWORD ExtraNodeFlags, ALevelInfo* Level, UBOOL bActors, UBOOL bOnlyWorldGeometry, UBOOL bSingleResult)
 {
+    FPortZone PortZone(PZ_PointCheck);
     FCheckResult* Result = nullptr;
     // debug boxes
     if (Unknown1124 && GTempLineBatcher)
@@ -2114,7 +2270,7 @@ FCheckResult* ULevel::MultiPointCheck(FMemStack& Mem, const FVector& Location, c
                 return Result;
         }
     }
-    for (INT iZone = 0; iZone < 64; iZone++)
+    for (INT iZone = 0; iZone < Model->NumZones; iZone++)
     {
         AZoneInfo* Zone = static_cast<AZoneInfo*>(GetZoneActor(iZone));
         if (!Zone || !Zone->bTerrainZone)
@@ -2157,7 +2313,13 @@ AActor* ULevel::GetZoneActor(INT iZone)
 FCheckResult* ULevel::MultiLineCheck(FMemStack& Mem, const FVector& End, const FVector& Start, const FVector& Size,
     ALevelInfo* LevelInfo, DWORD TraceFlags, AActor* SourceActor)
 {
-    FCheckResult Hits[64];
+    FPortZone PortZone(PZ_LineCheck, SourceActor ? SourceActor->GetClass()->GetFName().GetIndex() : 0, 0);
+    if (GPortProfileOn)
+        PortCountLineCheck(SourceActor, !Size.IsZero());
+    // port: each record is set up when it is used; the xbox sets up all 64 for every trace
+    alignas(FCheckResult) BYTE HitStorage[64 * sizeof(FCheckResult)];
+    FCheckResult* const Hits = reinterpret_cast<FCheckResult*>(HitStorage);
+    new(&Hits[0]) FCheckResult;
     INT NumHits = 0;
     FVector TraceEnd = End;
     FLOAT Dilation = 1.f;
@@ -2175,14 +2337,14 @@ FCheckResult* ULevel::MultiLineCheck(FMemStack& Mem, const FVector& End, const F
     {
         if (TraceFlags & 4)
         {
-            for (INT iZone = 0; iZone < 64; iZone++)
+            for (INT iZone = 0; iZone < Model->NumZones; iZone++)
             {
                 AZoneInfo* Zone = static_cast<AZoneInfo*>(GetZoneActor(iZone));
                 if (!Zone || !Zone->bTerrainZone)
                     continue;
                 for (INT i = 0; i < Zone->Terrains.Num(); i++)
                 {
-                    FCheckResult& Hit = Hits[NumHits];
+                    FCheckResult& Hit = *new(&Hits[NumHits]) FCheckResult;
                     if (Zone->Terrains[i]->LineCheck(Hit, TraceEnd, Start, Size, TraceFlags, 0) || Model->PointRegion(GetLevelInfo(), Hit.Location).Zone != Zone)
                         continue;
                     ATerrainInfo* Terrain = Zone->Terrains[i];
@@ -2216,10 +2378,15 @@ FCheckResult* ULevel::MultiLineCheck(FMemStack& Mem, const FVector& End, const F
         // the actor traces: 0x1 pawns, 0x2 movers, 0x8 volumes, 0x10 world geometry, 0x80 others
         if ((!NumHits || !(TraceFlags & 0x200)) && (TraceFlags & 0x9b) && Hash)
         {
-            for (FCheckResult* Hit = Hash->ActorLineCheck(Mem, TraceEnd, Start, Size, TraceFlags, 0, SourceActor); Hit && NumHits < 64; Hit = Hit->GetNext())
+            FCheckResult* ActorHits;
+            {
+                FPortZone PortOctree(PZ_LineOctree);
+                ActorHits = Hash->ActorLineCheck(Mem, TraceEnd, Start, Size, TraceFlags, 0, SourceActor);
+            }
+            for (FCheckResult* Hit = ActorHits; Hit && NumHits < 64; Hit = Hit->GetNext())
             {
                 Hit->Time *= Dilation;
-                Hits[NumHits++] = *Hit;
+                new(&Hits[NumHits++]) FCheckResult(*Hit);
             }
         }
     }
@@ -2586,15 +2753,15 @@ UBOOL ULevel::NotifyAcceptingChannel(UChannel* Channel)
     }
     if (Channel->ChIndex == 0 && Channel->ChType == 1)
     {
-        GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingChannel Control %i server %s: Accepted"), Channel->ChIndex, *GetFullName());
+        GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingChannel Control %i server %s: Accepted"), Channel->ChIndex, GetFullName());
         return 1;
     }
     if (Channel->ChType == 3)
     {
-        GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingChannel File %i server %s: Accepted"), Channel->ChIndex, *GetFullName());
+        GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingChannel File %i server %s: Accepted"), Channel->ChIndex, GetFullName());
         return 1;
     }
-    GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingChannel %i %i server %s: Refused"), Channel->ChType, Channel->ChIndex, *GetFullName());
+    GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingChannel %i %i server %s: Refused"), Channel->ChType, Channel->ChIndex, GetFullName());
     return 0;
 }
 

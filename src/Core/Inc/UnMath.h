@@ -232,7 +232,8 @@ struct FRange
     FLOAT Max;
 
     // 0x0007d609 (name invented)
-    FLOAT GetRand() const { return (Min - Max) * appRand() * (1.f / 32767.f) + Max; }
+    // port: an empty range is its value without a roll; the roll only costs a rand() call there
+    FLOAT GetRand() const { return Min == Max ? Max : (Min - Max) * appRand() * (1.f / 32767.f) + Max; }
 };
 
 struct FRangeVector

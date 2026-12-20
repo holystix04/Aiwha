@@ -248,3 +248,5 @@ struct FBspFrame
 
 // 0x00172aee
 void EndLevelRender();
+// 0x0016f9ea
+UBOOL LevelHasDistortion();

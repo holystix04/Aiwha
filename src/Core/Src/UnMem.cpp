@@ -82,9 +82,11 @@ BYTE appCeilLogTwo(DWORD Arg)
 }
 
 // 0x0003ac5a
+DWORD GRandSeed = 1;
+
 void appRandInit(INT Seed)
 {
-    srand(static_cast<unsigned>(Seed));
+    GRandSeed = static_cast<DWORD>(Seed);
 }
 
 // 0x0003ac62

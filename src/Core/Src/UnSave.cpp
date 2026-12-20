@@ -267,6 +267,10 @@ UBOOL UObject::SavePackage(UObject* InOuter, UObject* Base, DWORD TopLevelFlags,
     ULinkerLoad* Conform, DWORD SaveFlags, DWORD MinFileSize)
 {
     const DWORD StartCycles = appCycles();
+    // port: phase times for the save log line
+    DWORD PhaseCycles[6] = {};
+    DWORD PhaseStart = StartCycles;
+    const auto Phase = [&](INT Index) { const DWORD Now = appCycles(); PhaseCycles[Index] = Now - PhaseStart; PhaseStart = Now; };
     FGuid Guid;
     TArray<FGenerationInfo> Generations;
     if (Conform)
@@ -295,6 +299,7 @@ UBOOL UObject::SavePackage(UObject* InOuter, UObject* Base, DWORD TopLevelFlags,
                 if (GObjObjects[i] && (GObjObjects[i]->GetFlags() & TopLevelFlags))
                     Tagger.Process(GObjObjects[i]);
     }
+    Phase(0);
     GPeriodicCallbacks.Tick();
 
     {
@@ -303,6 +308,7 @@ UBOOL UObject::SavePackage(UObject* InOuter, UObject* Base, DWORD TopLevelFlags,
         for (INT i = 0; i < Linker->ExportMap.Num(); i++)
             FArchiveTagImports(Linker, Linker->ExportMap[i]._Object);
     }
+    Phase(1);
 
     // names the file's tables need
     const auto TagName = [](FName Name) { FName::GetEntry(Name.GetIndex())->Flags |= 0x70010; };
@@ -338,6 +344,7 @@ UBOOL UObject::SavePackage(UObject* InOuter, UObject* Base, DWORD TopLevelFlags,
         if (Entry && (Entry->Flags & RF_TagExp))
             Linker->NameMap.AddItem(FName(static_cast<EName>(i)));
     }
+    Phase(2);
     GLog->Logf(TEXT("Saving %d exports, %d imports, %d names"), Linker->ExportMap.Num(), Linker->ImportMap.Num(), Linker->NameMap.Num());
 
     Linker->Summary.NameOffset = Saver.Tell();
@@ -398,6 +405,7 @@ UBOOL UObject::SavePackage(UObject* InOuter, UObject* Base, DWORD TopLevelFlags,
         Export.SerialSize = Saver.Tell() - Export.SerialOffset;
     }
 
+    Phase(3);
     if (MinFileSize)
     {
         BYTE Zero = 0;
@@ -423,8 +431,13 @@ UBOOL UObject::SavePackage(UObject* InOuter, UObject* Base, DWORD TopLevelFlags,
     Saver << Linker->Summary;
     bSuccess = 1;
 
+    Phase(4);
     delete Linker;
+    Phase(5);
     GLog->Logf(NAME_Log, TEXT("Save=%f"), (appCycles() - StartCycles) * GSecondsPerCycle * 1000.0);
+    const auto Ms = [&](INT Index) { return PhaseCycles[Index] * GSecondsPerCycle * 1000.0; };
+    GLog->Logf(TEXT("Save phases ms: tag exports %.0f, tag imports %.0f, names %.0f, tables and exports %.0f, rewrite %.0f, close %.0f"),
+        Ms(0), Ms(1), Ms(2), Ms(3), Ms(4), Ms(5));
     if (!bSuccess)
         GFileManager->Delete(Filename, 0, 0);
     if (Error)

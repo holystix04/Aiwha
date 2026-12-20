@@ -35,3 +35,8 @@ add_library(Karma STATIC
 )
 target_include_directories(Karma PUBLIC Inc)
 target_link_libraries(Karma PUBLIC Core)
+if(VITA)
+    # the solver's dense float loops only go to neon when gcc may ignore ieee details; collision and qhull keep exact maths
+    set_source_files_properties(Src/MdtBody.cpp Src/MdtConstraint.cpp Src/MdtKea.cpp Src/MdtWorld.cpp Src/MeMath.cpp
+        PROPERTIES COMPILE_OPTIONS "-funsafe-math-optimizations")
+endif()

@@ -279,9 +279,13 @@ public:
     void ExportTextItem(TCHAR* ValueStr, BYTE* PropertyValue, BYTE* DefaultValue, INT PortFlags) const override;
     const TCHAR* ImportText(const TCHAR* Buffer, BYTE* Data, INT PortFlags) const override;
     void CopySingleValue(void* Dest, void* Src, UObject* SubobjectRoot) const override;
+    void CopyCompleteValue(void* Dest, void* Src, UObject* SubobjectRoot) const override;
     void DestroyValue(void* Dest) const override;
 
     UStruct* Struct;
+    // port: whether copying the members one by one is the same as copying the bytes. 0 not known yet, 1 yes, 2 no.
+    mutable BYTE PlainCopy = 0;
+    UBOOL IsPlainCopy() const;
 };
 
 class UDelegateProperty : public UProperty

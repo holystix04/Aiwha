@@ -51,6 +51,8 @@
 
     // 0x0005115c
     USkeletalMeshInstance();
+    // 0x00041f58
+    void Destroy() override;
     // 0x0004aa9c
     void SetMesh(UMesh* InMesh) override;
     // 0x000434c9

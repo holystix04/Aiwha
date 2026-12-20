@@ -1,8 +1,13 @@
 #include <cstring>
 #include <cerrno>
 #include <fcntl.h>
+#ifdef __vita__
+#include <psp2/net/netctl.h>
+#include <arpa/inet.h>
+#else
 #include <ifaddrs.h>
 #include <net/if.h>
+#endif
 #include <sys/socket.h>
 
 #include "UnSocket.h"
@@ -124,6 +129,13 @@ in_addr GetTitleAddr()
 {
     in_addr Result;
     Result.s_addr = 0;
+#ifdef __vita__
+    // the vita names its address through netctl
+    SceNetCtlInfo Info;
+    if (sceNetCtlInetGetInfo(SCE_NETCTL_INFO_GET_IP_ADDRESS, &Info) == 0)
+        inet_pton(AF_INET, Info.ip_address, &Result);
+    return Result;
+#else
     ifaddrs* List = nullptr;
     if (getifaddrs(&List) != 0)
         return Result;
@@ -137,6 +149,7 @@ in_addr GetTitleAddr()
     }
     freeifaddrs(List);
     return Result;
+#endif
 }
 
 UBOOL SetSocketLinger(SOCKET Socket)

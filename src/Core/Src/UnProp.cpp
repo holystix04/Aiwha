@@ -1171,6 +1171,43 @@ UBOOL UStructProperty::Identical(const void* A, const void* B) const
     return 1;
 }
 
+// port: numbers, names and object references are copied as bytes; anything else keeps the walk over the members
+UBOOL UStructProperty::IsPlainCopy() const
+{
+    if (PlainCopy)
+        return PlainCopy == 1;
+    if (!Struct || !Struct->PropertyLink || (Struct->GetFlags() & (RF_NeedLoad | RF_NeedPostLoad)))
+        return 0;
+    PlainCopy = 1;
+    INT Covered = 0;
+    for (UStruct* S = Struct; S; S = S->GetInheritanceSuper())
+    {
+        for (UProperty* P = S->PropertyLink; P; P = static_cast<UProperty*>(P->Next))
+        {
+            const UClass* Kind = P->GetClass();
+            const UBOOL bBytes = Kind == UByteProperty::StaticClass() || Kind == UIntProperty::StaticClass()
+                || Kind == UFloatProperty::StaticClass() || Kind == UNameProperty::StaticClass() || Kind == UObjectProperty::StaticClass()
+                || Kind == UClassProperty::StaticClass()
+                || (Kind == UStructProperty::StaticClass() && static_cast<UStructProperty*>(P)->IsPlainCopy());
+            if (!bBytes || (P->PropertyFlags & CPF_NeedCtorLink))
+                PlainCopy = 2;
+            Covered += P->GetSize();
+        }
+    }
+    // a native struct may hold more than script can see; only alignment may be left over
+    if (Covered + 3 < Min(Struct->AlignedSize, Struct->PropertiesSize))
+        PlainCopy = 2;
+    return PlainCopy == 1;
+}
+
+void UStructProperty::CopyCompleteValue(void* Dest, void* Src, UObject* SubobjectRoot) const
+{
+    if (ArrayDim == 1 && IsPlainCopy())
+        memcpy(Dest, Src, Min(Struct->AlignedSize, Struct->PropertiesSize));
+    else
+        UProperty::CopyCompleteValue(Dest, Src, SubobjectRoot);
+}
+
 // 0x000b5cd1
 void UStructProperty::CopySingleValue(void* Dest, void* Src, UObject* SubobjectRoot) const
 {

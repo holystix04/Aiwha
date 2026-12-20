@@ -4,6 +4,7 @@
 #include "UnEngineGlobals.h"
 #include "UnRenderUtil.h"
 #include "UnRenderLevel.h"
+#include "PortProfile.h"
 
 namespace
 {
@@ -504,6 +505,7 @@ INT USpriteEmitter::RenderParticles(FActorRenderData* Data, FLevelSceneNode* Sce
 // along the velocity, 3 lies flat on the projection normal. the 5th case leaves the previous particle's axes.
 void USpriteEmitter::FillVertices(void* Dest, FLevelSceneNode* SceneNode)
 {
+    FPortZone PortZone(PZ_ParticleFill);
     FSpriteVertex* Vertex = static_cast<FSpriteVertex*>(Dest);
 
     FVector ViewOrigin = SceneNode->ViewOrigin;

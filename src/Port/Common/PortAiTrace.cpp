@@ -1,0 +1,605 @@
+// dev aid: DELTASQUAD_AI_TRACE=<seconds between lines> logs "AI:" lines for every ai controller: where its pawn moves,
+// faces and wants to face, its focus, move target, state and first goals.
+#include "EngineClasses.h"
+#include "UnEngineGlobals.h"
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
+
+namespace
+{
+
+template <typename T>
+T* TraceField(UObject* Object, const TCHAR* Name)
+{
+    UProperty* Property = FindField<UProperty>(Object->GetClass(), Name);
+    return Property ? reinterpret_cast<T*>(reinterpret_cast<BYTE*>(Object) + Property->Offset) : nullptr;
+}
+
+// a script bool by name: 1, 0, or -1 when the class has no such property
+int TraceBool(UObject* Object, const TCHAR* Name)
+{
+    UBoolProperty* Property = Object ? FindField<UBoolProperty>(Object->GetClass(), Name) : nullptr;
+    if (!Property)
+        return -1;
+    return (*reinterpret_cast<DWORD*>(reinterpret_cast<BYTE*>(Object) + Property->Offset) & Property->BitMask()) ? 1 : 0;
+}
+
+// every animation channel's sequence and rate
+FString Channels(APawn* P)
+{
+    FString Out;
+    ULodMeshInstance* Inst = Cast<ULodMeshInstance>(P->MeshInstance);
+    if (!Inst)
+        return Out;
+    for (INT i = 0; i < Inst->Channels.Num(); i++)
+        if (Inst->Channels[i].Sequence != NAME_None)
+            Out += FString::Printf(TEXT("%d:%s/%.2f@%.2f "), i, *Inst->Channels[i].Sequence, Inst->Channels[i].Rate, Inst->Channels[i].Frame);
+    return Out;
+}
+
+const TCHAR* NameOf(UObject* Object)
+{
+    return Object ? Object->GetName() : TEXT("none");
+}
+
+int Yaw(const FVector& V)
+{
+    return static_cast<int>(std::atan2(V.Y, V.X) * 32768.0 / 3.14159265358979) & 0xffff;
+}
+
+// a queue's goals, head first, by class name; each goal's own subgoals follow it in braces
+FString QueueGoals(UObject* Queue, int Depth)
+{
+    FString Out;
+    UObject** Head = Queue ? TraceField<UObject*>(Queue, TEXT("Head")) : nullptr;
+    UObject* Goal = Head ? *Head : nullptr;
+    for (int i = 0; Goal && i < 4; i++)
+    {
+        Out += FString(Goal->GetClass()->GetName());
+        // an animation goal waits on its sequence: which, on what channel, looping, and for how long yet
+        if (!appStrcmp(Goal->GetClass()->GetName(), TEXT("GOAL_PlayAnim")))
+        {
+            FName* Sequence = TraceField<FName>(Goal, TEXT("Sequence"));
+            FLOAT* Time = TraceField<FLOAT>(Goal, TEXT("Time"));
+            Out += FString::Printf(TEXT("(%s loop %d time %.1f)"), Sequence ? **Sequence : TEXT("?"), TraceBool(Goal, TEXT("bLoop")), Time ? *Time : -1.f);
+        }
+        if (Depth < 3)
+        {
+            const FString Sub = QueueGoals(Goal, Depth + 1);
+            if (Sub.Len())
+                Out += FString(TEXT("{")) + Sub + TEXT("}");
+        }
+        Out += TEXT(" ");
+        UObject** Next = TraceField<UObject*>(Goal, TEXT("NextGoal"));
+        Goal = Next ? *Next : nullptr;
+    }
+    return Out;
+}
+
+FString Goals(UObject* Bot, const TCHAR* QueueName)
+{
+    UObject** Queue = TraceField<UObject*>(Bot, QueueName);
+    return Queue && *Queue ? QueueGoals(*Queue, 0) : FString();
+}
+
+// the sequence on the pawn's first animation channel
+const TCHAR* AnimName(APawn* P)
+{
+    USkeletalMeshInstance* Skel = Cast<USkeletalMeshInstance>(P->MeshInstance);
+    if (!Skel || !Skel->Channels.Num())
+        return TEXT("none");
+    static FString Name;
+    Name = *Skel->Channels[0].Sequence;
+    return *Name;
+}
+
+// the posed skeleton's height in mesh space; a crouch is lower than a stand
+FLOAT PoseHeight(USkeletalMeshInstance* Skel)
+{
+    FLOAT Hi = 0.f;
+    for (INT b = 0; b < Skel->SpaceBases.Num(); b++)
+        Hi = Max(Hi, Skel->SpaceBases[b].M[3][2]);
+    return Hi;
+}
+
+// an object's properties that differ from its class defaults; the objects in an Actions array are dumped too
+void DumpProperties(UObject* O)
+{
+    BYTE* Defaults = O->GetClass()->Defaults.GetData();
+    // DELTASQUAD_AI_TRACE_DUMPALL: every property, defaults too, each element of a fixed array
+    static const bool bAll = getenv("DELTASQUAD_AI_TRACE_DUMPALL") != nullptr;
+    for (TFieldIterator<UProperty> It(O->GetClass()); It; ++It)
+    {
+        UProperty* P = *It;
+        if (bAll)
+        {
+            for (INT Index = 0; Index < P->ArrayDim; Index++)
+            {
+                TCHAR Value[2048] = TEXT("");
+                P->ExportText(Index, Value, reinterpret_cast<BYTE*>(O), nullptr, PPF_Localized);
+                GLog->Logf(TEXT("AID: %s.%s[%d] = %s"), O->GetName(), P->GetName(), Index, Value);
+            }
+            continue;
+        }
+        if (P->Matches(O, reinterpret_cast<UObject*>(Defaults), 0))
+            continue;
+        TCHAR Value[2048] = TEXT("");
+        P->ExportText(0, Value, reinterpret_cast<BYTE*>(O), Defaults, PPF_Localized);
+        GLog->Logf(TEXT("AID: %s.%s = %s"), O->GetName(), P->GetName(), Value);
+        UArrayProperty* Array = Cast<UArrayProperty>(P);
+        if (Array && Cast<UObjectProperty>(Array->Inner) && FString(P->GetName()) == TEXT("Actions"))
+        {
+            FArray* Items = reinterpret_cast<FArray*>(reinterpret_cast<BYTE*>(O) + P->Offset);
+            for (INT i = 0; i < Items->Num(); i++)
+                if (UObject* Item = reinterpret_cast<UObject**>(Items->GetData())[i])
+                {
+                    GLog->Logf(TEXT("AID: action %d %s (%s)"), i, Item->GetName(), Item->GetClass()->GetName());
+                    DumpProperties(Item);
+                }
+        }
+    }
+}
+
+// briefing advisor stands up on hardware: logs each change of its first two channels (always on, advisors only)
+void WatchAdvisors(ALevelInfo* Info)
+{
+    static APawn* Last[4];
+    static FName LastSeq[4][2];
+    for (AController* C = Info->ControllerList; C; C = C->nextController)
+    {
+        APawn* P = C->Pawn;
+        if (!P || !appStrstr(P->GetName(), TEXT("Advisor")))
+            continue;
+        USkeletalMeshInstance* Skel = Cast<USkeletalMeshInstance>(P->MeshInstance);
+        if (!Skel)
+            continue;
+        INT Slot = 0;
+        while (Slot < 3 && Last[Slot] && Last[Slot] != P)
+            Slot++;
+        Last[Slot] = P;
+        for (INT i = 0; i < 2; i++)
+        {
+            const FName Seq = i < Skel->Channels.Num() ? Skel->Channels[i].Sequence : FName(NAME_None);
+            if (Seq == LastSeq[Slot][i])
+                continue;
+            LastSeq[Slot][i] = Seq;
+            const FAnimChannel* A = i < Skel->Channels.Num() ? &Skel->Channels[i] : nullptr;
+            GLog->Logf(TEXT("advisor: t %.2f %s channel %d -> %s frame %.2f tween %.2f loop %d; pose height %.0f valid %d; yaw %d want %d max aim %.1f turn %d phys %d"),
+                Info->TimeSeconds, P->GetName(), i, *Seq, A ? A->Frame : 0.f, A ? A->TweenAlpha : 0.f, A ? A->bLoop : 0,
+                PoseHeight(Skel), Skel->Unknown61, P->Rotation.Yaw & 0xffff, P->DesiredRotation.Yaw & 0xffff, P->MaxAimYaw,
+                P->bEnableTurn, P->Physics);
+        }
+    }
+}
+
+// port: every 5 s, where each squad member's shadow projector is against its pawn, for shadows left behind on the vita
+void WatchShadows(ALevelInfo* Info, ULevel* Level)
+{
+    static FLOAT Next = 0.f;
+    if (Info->TimeSeconds < Next && Info->TimeSeconds + 10.f > Next)
+        return;
+    Next = Info->TimeSeconds + 5.f;
+    for (INT i = 0; i < Level->Actors.Num(); i++)
+    {
+        AShadowProjector* S = Cast<AShadowProjector>(Level->Actors[i]);
+        if (!S || !S->ShadowActor || !appStrstr(S->ShadowActor->GetName(), TEXT("Commando")))
+            continue;
+        const FVector Off = S->Location - S->ShadowActor->Location;
+        GLog->Logf(TEXT("shadow: t %.1f %s at %.0f %.0f %.0f, %.0f from its pawn; active %d hidden %d dynamic %d render info %d texture %d invalid %d"),
+            Info->TimeSeconds, S->ShadowActor->GetName(), S->Location.X, S->Location.Y, S->Location.Z, Off.Size(), S->bShadowActive,
+            S->ShadowActor->bHidden, S->bDynamicAttach, S->RenderInfo != nullptr, S->ShadowTexture != nullptr,
+            S->ShadowTexture ? S->ShadowTexture->Invalid : -1);
+        // the squad mate's ai at the same moment, to see what a stuck one is trying to do
+        APawn* P = Cast<APawn>(S->ShadowActor);
+        AController* C = P ? P->Controller : nullptr;
+        if (C)
+        {
+            UObject** State = TraceField<UObject*>(C, TEXT("CurrentState"));
+            // the stored anchor: GetAnchor searches paths and changes the pawn's anchor
+            ANavigationPoint* Anchor = P->Anchor;
+            GLog->Logf(TEXT("squad: t %.1f %s state %s main [%s] squad [%s] speed %.0f phys %d anchor %s (%.0f away) movetarget %s"), Info->TimeSeconds,
+                P->GetName(), State && *State ? (*State)->GetClass()->GetName() : TEXT("none"), *Goals(C, TEXT("MainGoals")), *Goals(C, TEXT("SquadGoals")),
+                P->Velocity.Size(), P->Physics, Anchor ? Anchor->GetName() : TEXT("none"), Anchor ? (Anchor->Location - P->Location).Size() : -1.f,
+                C->MoveTarget ? C->MoveTarget->GetName() : TEXT("none"));
+        }
+    }
+}
+
+
+// port: a squad mate with a living non-squad pawn within 15 m that has not fired for 5 s, every 5 s while it lasts.
+// walks the controller list four times a second; one sight check per line.
+// where a squadmate is, for a mate seen going into a wall or the floor: a jump in place, a cylinder inside world
+// geometry, a long fall, or a mate hidden or not drawn while near the player. one line per mate per 2 s at most.
+void WatchMatePlace(ALevelInfo* Info, INT Slot, AController* C, APawn* P, FLOAT Now)
+{
+    struct FPlace { AController* C; FVector Location; FLOAT FallStart; FLOAT NextLine; };
+    static FPlace Places[4] = {};
+    FPlace& M = Places[Slot];
+    if (M.C != C)
+    {
+        M = {C, P->Location, -1.f, 0.f};
+        return;
+    }
+    const FLOAT Moved = (P->Location - M.Location).Size();
+    const FVector Last = M.Location;
+    M.Location = P->Location;
+    if (P->Physics == 2 /* falling */)
+    {
+        if (M.FallStart < 0.f)
+            M.FallStart = Now;
+    }
+    else
+        M.FallStart = -1.f;
+    if (Now < M.NextLine)
+        return;
+    FString Why;
+    // checks run a quarter second apart; a run is about 450 a second
+    if (Moved > 250.f)
+        Why += FString::Printf(TEXT("moved %.0f in a check; "), Moved);
+    FCheckResult Hit(1.f);
+    const FVector Extent(P->CollisionRadius * 0.8f, P->CollisionRadius * 0.8f, P->CollisionHeight * 0.8f);
+    if (P->bCollideWorld && P->XLevel->EncroachingWorldGeometry(Hit, P->Location, Extent, 0, Info))
+        Why += FString::Printf(TEXT("inside %s; "), Hit.Actor ? Hit.Actor->GetName() : TEXT("world"));
+    if (M.FallStart >= 0.f && Now - M.FallStart > 2.f)
+        Why += FString::Printf(TEXT("falling %.1f s; "), Now - M.FallStart);
+    APawn* Player = nullptr;
+    for (AController* O = Info->ControllerList; O; O = O->nextController)
+        if (O->IsA(APlayerController::StaticClass()))
+            Player = O->Pawn;
+    const FLOAT ToPlayer = Player ? (Player->Location - P->Location).Size() : -1.f;
+    if (P->bHidden)
+        Why += TEXT("hidden; ");
+    else if (Player && ToPlayer < 1500.f && Now - P->LastRenderTime > 3.f && P->LastRenderTime > 0.f
+             && Player->Controller && Player->Controller->LineOfSightTo(P, 0))
+        Why += FString::Printf(TEXT("in sight but not drawn for %.1f s; "), Now - P->LastRenderTime);
+    if (!Why.Len())
+        return;
+    M.NextLine = Now + 2.f;
+    UObject** State = TraceField<UObject*>(C, TEXT("CurrentState"));
+    GLog->Logf(TEXT("mate place: t %.1f %s %sat (%.0f %.0f %.0f) from (%.0f %.0f %.0f), %.0f from the player; phys %d base %s; state %s main [%s] squad [%s]; ")
+               TEXT("movetarget %s; collide world %d actors %d; draw type %d; channels %s"),
+        Now, P->GetName(), *Why, P->Location.X, P->Location.Y, P->Location.Z, Last.X, Last.Y, Last.Z, ToPlayer, P->Physics,
+        P->Base ? P->Base->GetName() : TEXT("none"), State && *State ? (*State)->GetClass()->GetName() : TEXT("none"),
+        *Goals(C, TEXT("MainGoals")), *Goals(C, TEXT("SquadGoals")), C->MoveTarget ? C->MoveTarget->GetName() : TEXT("none"),
+        P->bCollideWorld, P->bCollideActors, P->DrawType, *Channels(P));
+}
+
+void WatchIdleMates(ALevelInfo* Info)
+{
+    static FLOAT NextCheck = 0.f;
+    const FLOAT Now = Info->TimeSeconds;
+    if (Now < NextCheck && Now + 1.f > NextCheck)
+        return;
+    NextCheck = Now + 0.25f;
+    struct FMate { AController* C; FLOAT LastFire; FLOAT NextLine; };
+    static FMate Mates[4] = {};
+    for (AController* C = Info->ControllerList; C; C = C->nextController)
+    {
+        APawn* P = C->Pawn;
+        if (!P || C->IsA(APlayerController::StaticClass()) || !appStrstr(P->GetName(), TEXT("Commando")) || P->Health <= 0.f)
+            continue;
+        INT Slot = 0;
+        while (Slot < 4 && Mates[Slot].C && Mates[Slot].C != C)
+            Slot++;
+        if (Slot == 4)
+        {
+            // a new level: start over
+            memset(Mates, 0, sizeof(Mates));
+            Slot = 0;
+        }
+        FMate& M = Mates[Slot];
+        if (M.C != C || M.LastFire > Now)
+            M = {C, Now, 0.f};
+        WatchMatePlace(Info, Slot, C, P, Now);
+        const TCHAR* WeaponState = TEXT("none");
+        if (P->Weapon && P->Weapon->GetStateFrame() && P->Weapon->GetStateFrame()->StateNode)
+            WeaponState = P->Weapon->GetStateFrame()->StateNode->GetName();
+        if (C->bFire || C->bAltFire || appStrstr(WeaponState, TEXT("Fire")))
+        {
+            M.LastFire = Now;
+            continue;
+        }
+        if (Now - M.LastFire < 5.f || Now < M.NextLine)
+            continue;
+        APawn* Near = nullptr;
+        FLOAT NearDist = 1500.f;
+        for (AController* O = Info->ControllerList; O; O = O->nextController)
+        {
+            APawn* Q = O->Pawn;
+            if (!Q || Q == P || Q->Health <= 0.f || O->IsA(APlayerController::StaticClass()) || appStrstr(Q->GetName(), TEXT("Commando"))
+                || appStrstr(Q->GetName(), TEXT("Clone")))
+                continue;
+            const FLOAT D = (Q->Location - P->Location).Size();
+            if (D < NearDist)
+            {
+                Near = Q;
+                NearDist = D;
+            }
+        }
+        if (!Near)
+            continue;
+        M.NextLine = Now + 5.f;
+        UObject** State = TraceField<UObject*>(C, TEXT("CurrentState"));
+        INT* Reload = P->Weapon ? TraceField<INT>(P->Weapon, TEXT("ReloadCount")) : nullptr;
+        GLog->Logf(TEXT("idle mate: t %.1f %s no shot for %.1f s; nearest %s %.0f away seen %d; enemy %s (%.0f away, last seen %.1f s ago) seen %d; ")
+                   TEXT("weapon %s state %s reload count %d; focus %s; state %s main [%s] squad [%s] speed %.0f phys %d; movetarget %s (%.0f away), ")
+                   TEXT("destination %.0f away, move timer %.1f, anim %s"),
+            Now, P->GetName(), Now - M.LastFire, Near->GetName(), NearDist, C->LineOfSightTo(Near, 0),
+            C->Enemy ? C->Enemy->GetName() : TEXT("none"), C->Enemy ? (C->Enemy->Location - P->Location).Size() : -1.f, Now - C->LastSeenTime,
+            C->Enemy && C->Enemy != Near ? C->LineOfSightTo(C->Enemy, 0) : -1,
+            P->Weapon ? P->Weapon->GetClass()->GetName() : TEXT("none"), WeaponState,
+            Reload ? *Reload : -1,
+            C->Focus ? C->Focus->GetName() : TEXT("none"), State && *State ? (*State)->GetClass()->GetName() : TEXT("none"),
+            *Goals(C, TEXT("MainGoals")), *Goals(C, TEXT("SquadGoals")), P->Velocity.Size(), P->Physics,
+            C->MoveTarget ? C->MoveTarget->GetName() : TEXT("none"), C->MoveTarget ? (C->MoveTarget->Location - P->Location).Size() : -1.f,
+            (C->Destination - P->Location).Size(), C->MoveTimer, AnimName(P));
+        // what decides a shot: facing the enemy (0.4 in UpdateCombat), turning, the state's offensive mode and move
+        // mode, the shot counter and gun safety; and every animation channel, for a goal waiting on an animation
+        UObject* StateObject = State ? *State : nullptr;
+        INT* ShotCounter = TraceField<INT>(C, TEXT("ShotCounter"));
+        INT* MoveMode = StateObject ? TraceField<INT>(StateObject, TEXT("CurMoveMode")) : nullptr;
+        FLOAT Facing = -2.f;
+        if (C->Enemy)
+        {
+            const FVector Dir = (C->Enemy->Location - P->Location).SafeNormal();
+            Facing = Dir | P->Rotation.Vector();
+        }
+        GLog->Logf(TEXT("idle mate detail: t %.1f %s facing %.2f (yaw %d, enemy yaw %d) aim %d turn %d exact %d; offensive %d critical %d safe %d fire %d shots %d; ")
+                   TEXT("move mode %08x (a singleton per mode); channels %s"),
+            Now, P->GetName(), Facing, P->Rotation.Yaw & 0xffff, C->Enemy ? Yaw(C->Enemy->Location - P->Location) : -1, P->bEnableAim, P->bEnableTurn,
+            P->bRotateToDesired, StateObject ? TraceBool(StateObject, TEXT("InOffensiveMode")) : -1, TraceBool(C, TEXT("ExecutingCriticalGoal")),
+            TraceBool(C, TEXT("bLastSafeToShoot")), C->bFire, ShotCounter ? *ShotCounter : -1,
+            MoveMode ? static_cast<unsigned>(*MoveMode) : 0u, *Channels(P));
+    }
+}
+
+}
+
+void RunAiTrace(UViewport* Viewport)
+{
+    if (!Viewport || !Viewport->Actor || !Viewport->Actor->XLevel)
+        return;
+    ALevelInfo* Info = Viewport->Actor->Level;
+    if (!Info)
+        return;
+    if (GPortProfileOn)
+        WatchIdleMates(Info);
+    static const char* Text = getenv("DELTASQUAD_AI_TRACE");
+    if (!Text)
+        return;
+    // walks every actor and writes lines to the card, so only with the trace on
+    WatchShadows(Info, Viewport->Actor->XLevel);
+    // walks every controller by name each frame, so only with the trace on
+    WatchAdvisors(Info);
+    static FLOAT Next = 0.f;
+    const FLOAT Now = Info->TimeSeconds;
+    if (Now < Next && Now + 1.f > Next)
+        return;
+    Next = Now + static_cast<FLOAT>(atof(Text));
+    // DELTASQUAD_AI_TRACE_DUMP=<actor name>: once, its class's script fields and the actor's and controller's properties
+    static const char* DumpName = getenv("DELTASQUAD_AI_TRACE_DUMP");
+    static bool bDumped = false;
+    if (DumpName && !bDumped && Now > 2.f)
+    {
+        ULevel* Level = Viewport->Actor->XLevel;
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            AActor* A = Level->Actors[i];
+            if (!A || FString(A->GetName()) != FString(DumpName))
+                continue;
+            bDumped = true;
+            APawn* AP = Cast<APawn>(A);
+            UObject* Objects[2] = { A, AP ? static_cast<UObject*>(AP->Controller) : nullptr };
+            for (UObject* O : Objects)
+            {
+                if (!O)
+                    continue;
+                for (UClass* Cls = O->GetClass(); Cls; Cls = Cls->GetSuperClass())
+                {
+                    FString Fields;
+                    for (UField* F = Cls->Children; F; F = F->Next)
+                        if (!Cast<UProperty>(F))
+                            Fields += FString::Printf(TEXT("%s:%s "), F->GetClass()->GetName(), F->GetName());
+                    GLog->Logf(TEXT("AID: class %s fields %s"), Cls->GetName(), *Fields);
+                    if (Cls->GetFName() == FName(TEXT("Actor")) || Cls->GetFName() == FName(TEXT("Controller")))
+                        break;
+                }
+                DumpProperties(O);
+            }
+        }
+    }
+    // DELTASQUAD_AI_TRACE_DUMPCLASS=<text>: once, the properties (and actions) of every actor whose class name holds it
+    static const char* DumpClass = getenv("DELTASQUAD_AI_TRACE_DUMPCLASS");
+    static bool bClassDumped = false;
+    if (DumpClass && !bClassDumped && Now > 2.f)
+    {
+        bClassDumped = true;
+        ULevel* Level = Viewport->Actor->XLevel;
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            AActor* A = Level->Actors[i];
+            if (!A || !appStrstr(A->GetClass()->GetName(), DumpClass))
+                continue;
+            GLog->Logf(TEXT("AID: actor %s (%s) at %.0f %.0f %.0f"), A->GetName(), A->GetClass()->GetName(), A->Location.X, A->Location.Y, A->Location.Z);
+            DumpProperties(A);
+        }
+    }
+    // DELTASQUAD_AI_TRACE_WHY=<pawn name>: why each other pawn is or isn't an enemy candidate for it
+    static const char* WhyName = getenv("DELTASQUAD_AI_TRACE_WHY");
+    if (WhyName)
+    {
+        APawn* Me = nullptr;
+        for (AController* C = Info->ControllerList; C; C = C->nextController)
+            if (C->Pawn && FString(C->Pawn->GetName()) == FString(WhyName))
+                Me = C->Pawn;
+        if (Me)
+            for (AController* C = Info->ControllerList; C; C = C->nextController)
+            {
+                APawn* O = C->Pawn;
+                if (!O || O == Me || O->TeamIndex == Me->TeamIndex)
+                    continue;
+                const FLOAT Dist = (O->Location - Me->Location).Size();
+                if (Dist > 3000.f)
+                    continue;
+                GLog->Logf(TEXT("AIW: t %.1f %s -> %s (%s team %d): dist %.0f sight %.0f valid %d hidden %d relation %d threat %d visibility %d blindai %d blindenemies %d"),
+                    Now, Me->GetName(), O->GetName(), O->GetClass()->GetName(), O->TeamIndex, Dist, Me->SightRadius, O->IsValidEnemy(), O->bHidden,
+                    Me->GetRelationTowards(O), O->bPerceivedAsThreat, O->Visibility, Info->Game ? Info->Game->bBlindAI : -1,
+                    Info->Game ? Info->Game->bBlindEnemies : -1);
+            }
+    }
+    // DELTASQUAD_MARKER_TEST=<marker>,<seconds>: once, the player orders the squad onto that marker (ExecuteMarker)
+    static const char* MarkerTest = getenv("DELTASQUAD_MARKER_TEST");
+    static bool bMarkerDone = false;
+    if (MarkerTest && !bMarkerDone && Viewport->Actor->Pawn)
+    {
+        FString Name, When;
+        FString(MarkerTest).Split(TEXT(","), &Name, &When);
+        if (Now >= appAtof(*When))
+        {
+            bMarkerDone = true;
+            ULevel* Level = Viewport->Actor->XLevel;
+            for (INT i = 0; i < Level->Actors.Num(); i++)
+            {
+                AActor* A = Level->Actors[i];
+                UFunction* Fn = A ? A->FindFunction(FName(TEXT("ExecuteMarker"))) : nullptr;
+                if (!Fn || FString(A->GetName()) != Name)
+                    continue;
+                struct { APawn* Instigator; UBOOL Result; } Parms = { Viewport->Actor->Pawn, 0 };
+                A->ProcessEvent(Fn, &Parms);
+                GLog->Logf(TEXT("MARKER: t %.1f %s executed by the player: %d"), Now, A->GetName(), Parms.Result);
+            }
+        }
+    }
+    // DELTASQUAD_ANIM_CHECK=<anim,anim,...>: once, whether each pawn with a skeletal mesh finds those sequences
+    static const char* AnimCheck = getenv("DELTASQUAD_ANIM_CHECK");
+    static bool bAnimChecked = false;
+    if (AnimCheck && !bAnimChecked && Now > 2.f)
+    {
+        bAnimChecked = true;
+        TArray<FString> Names;
+        FString(AnimCheck).ParseIntoArray(TEXT(","), &Names);
+        for (AController* C = Info->ControllerList; C; C = C->nextController)
+        {
+            APawn* P = C->Pawn;
+            if (!P || !P->Mesh)
+                continue;
+            FString Found;
+            for (INT i = 0; i < Names.Num(); i++)
+                Found += FString::Printf(TEXT("%s=%d "), *Names[i], P->Mesh->GetAnimNamed(FName(*Names[i], FNAME_Find), 1) != nullptr);
+            GLog->Logf(TEXT("ANIM: %s (%s) mesh %s: %s"), P->GetName(), P->GetClass()->GetName(), P->Mesh->GetName(), *Found);
+        }
+    }
+    // actors whose class names match DELTASQUAD_AI_TRACE_CLASS, every line
+    static const char* Match = getenv("DELTASQUAD_AI_TRACE_CLASS");
+    if (Match)
+    {
+        const FString Want(Match);
+        ULevel* Level = Viewport->Actor->XLevel;
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            AActor* A = Level->Actors[i];
+            if (!A || (!appStrstr(A->GetClass()->GetName(), *Want) && !appStrstr(*A->Tag, *Want)))
+                continue;
+            APawn* AP = Cast<APawn>(A);
+            INT* ActionNum = TraceField<INT>(A, TEXT("ActionNum"));
+            if (ActionNum)
+                GLog->Logf(TEXT("AIC: t %.1f %s action %d"), Now, A->GetName(), *ActionNum);
+            GLog->Logf(TEXT("AIC: t %.1f %s (%s tag %s) pos %.0f %.0f %.0f hidden %d phys %d state %s controller %s health %.0f team %d"), Now, A->GetName(),
+                A->GetClass()->GetName(), *A->Tag, A->Location.X, A->Location.Y, A->Location.Z, A->bHidden, A->Physics,
+                A->GetStateFrame() && A->GetStateFrame()->StateNode ? A->GetStateFrame()->StateNode->GetName() : TEXT("none"),
+                AP ? NameOf(AP->Controller) : TEXT("-"), AP ? AP->Health : 0.f, AP ? (INT)AP->TeamIndex : -1);
+        }
+    }
+    // DELTASQUAD_AIM_TEST=<yaw units, default 546>: aims that far off the nearest enemy and logs where the script's AdjustAim sends the shot
+    static const char* AimTest = getenv("DELTASQUAD_AIM_TEST");
+    APlayerController* TestPC = Viewport->Actor;
+    if (AimTest && TestPC && TestPC->Pawn && TestPC->Pawn->Weapon)
+    {
+        APawn* Me = TestPC->Pawn;
+        APawn* Best = nullptr;
+        FLOAT BestDist = 4000.f;
+        for (AController* C = Info->ControllerList; C; C = C->nextController)
+            if (C->Pawn && C->Pawn != Me && C->Pawn->Health > 0.f && Me->GetRelationTowards(C->Pawn) == 0
+                && (C->Pawn->Location - Me->Location).Size() < BestDist)
+            {
+                Best = C->Pawn;
+                BestDist = (C->Pawn->Location - Me->Location).Size();
+            }
+        UFunction* Fn = TestPC->FindFunction(FName(TEXT("AdjustAim")));
+        if (Best && Fn)
+        {
+            const FVector Eye = Me->Location + FVector(0.f, 0.f, Me->EyeHeight);
+            const INT TrueYaw = Yaw(Best->Location - Eye);
+            const INT AimOffset = atoi(AimTest) > 1 ? atoi(AimTest) : 546;
+            TestPC->SetRotation(FRotator((Best->Location - Eye).Rotation().Pitch, TrueYaw + AimOffset, 0));
+            struct { AAmmunition* Ammo; FVector Start; FLOAT AimError; INT ShouldFire; FRotator Result; } Parms;
+            memset(&Parms, 0, sizeof(Parms));
+            Parms.Ammo = Me->Weapon->AmmoType;
+            Parms.Start = Eye;
+            TestPC->ProcessEvent(Fn, &Parms);
+            // the trace AdjustAim starts with, along the view
+            FCheckResult ViewHit(1.f);
+            TestPC->XLevel->SingleLineCheck(ViewHit, Me, Eye + TestPC->Rotation.Vector() * 10000.f, Eye, 0xbf | 0x1000, FVector(0.f, 0.f, 0.f));
+            GLog->Logf(TEXT("AIMHIT: %s (%s) autoaimable %d dist %.0f"), NameOf(ViewHit.Actor), ViewHit.Actor ? ViewHit.Actor->GetClass()->GetName() : TEXT("-"),
+                ViewHit.Actor ? ViewHit.Actor->bCanBeAutoAimed : -1, (ViewHit.Location - Eye).Size());
+            // the native target pick on its own, with the cone AdjustAim asks for
+            UFunction* Pick = TestPC->FindFunction(FName(TEXT("PickTarget")));
+            struct { FLOAT BestAim; FLOAT BestDist; FVector FireDir; FVector Start; FLOAT MaxRange; AActor* Result; } PickParms;
+            memset(&PickParms, 0, sizeof(PickParms));
+            PickParms.BestAim = Parms.Ammo ? 1.f - TestPC->AimingHelp * Parms.Ammo->AimAdjustment / 65025.f : 0.f;
+            PickParms.FireDir = TestPC->Rotation.Vector();
+            PickParms.Start = Eye;
+            PickParms.MaxRange = Parms.Ammo ? Parms.Ammo->MaxAutoAimRange : 0.f;
+            const FLOAT Cone = PickParms.BestAim;
+            if (Pick)
+                TestPC->ProcessEvent(Pick, &PickParms);
+            GLog->Logf(TEXT("AIM: t %.1f enemy %s dist %.0f true yaw %d view yaw %d shot yaw %d (bent %d of %d) ammo %s aiminghelp %d autoaimable %d projtarget %d cone %.3f range %.0f pick %s"), Now,
+                Best->GetName(), BestDist, TrueYaw, (TrueYaw + AimOffset) & 0xffff, Parms.Result.Yaw & 0xffff,
+                static_cast<SWORD>((TrueYaw + AimOffset) - Parms.Result.Yaw), AimOffset, NameOf(Parms.Ammo), TestPC->AimingHelp, Best->bCanBeAutoAimed,
+                Best->bProjTarget, Cone, PickParms.MaxRange, NameOf(PickParms.Result));
+        }
+    }
+    // the player's targeting and aim help
+    if (APlayerController* PC = Viewport->Actor)
+        GLog->Logf(TEXT("AIP: t %.1f target %s type %d aiminghelp %d slowdown %.2f %.2f yaw %d pitch %d"), Now, NameOf(PC->Target), PC->TargetType,
+            PC->AimingHelp, PC->XTurnSlowdown, PC->XLookUpSlowdown, PC->Rotation.Yaw & 0xffff, PC->Rotation.Pitch & 0xffff);
+    for (AController* C = Info->ControllerList; C; C = C->nextController)
+    {
+        APawn* P = C->Pawn;
+        if (C->bIsPlayer && C->IsA(APlayerController::StaticClass()))
+            continue;
+        if (!P)
+            continue;
+        const FVector V = P->Velocity;
+        const FLOAT Speed = std::sqrt(V.X * V.X + V.Y * V.Y);
+        const FVector Focus = C->Focus ? C->Focus->Location : C->FocalPoint;
+        UObject** State = TraceField<UObject*>(C, TEXT("CurrentState"));
+        const FString Main = Goals(C, TEXT("MainGoals")), Squad = Goals(C, TEXT("SquadGoals")), Scripted = Goals(C, TEXT("ScriptedGoals"));
+        GLog->Logf(TEXT("AI: t %.1f %s (%s by %s) pos %.0f %.0f %.0f speed %.0f move %d face %d want %d focus %s at %d (%.0f %.0f) target %s dest %.0f %.0f enemy %s state %s main [%s] squad [%s] script [%s]"),
+            Now, NameOf(P), P->GetClass()->GetName(), C->GetClass()->GetName(), P->Location.X, P->Location.Y, P->Location.Z, Speed, Speed > 1.f ? Yaw(V) : -1,
+            P->Rotation.Yaw & 0xffff, P->DesiredRotation.Yaw & 0xffff, NameOf(C->Focus), Yaw(Focus - P->Location),
+            Focus.X, Focus.Y, NameOf(C->MoveTarget), C->Destination.X, C->Destination.Y, NameOf(C->Enemy),
+            State && *State ? (*State)->GetClass()->GetName() : TEXT("none"), *Main, *Squad, *Scripted);
+        // what gates turning in the pawn's animation tick
+        FString Channels;
+        if (P->MeshInstance)
+        {
+            ULodMeshInstance* Lod = Cast<ULodMeshInstance>(P->MeshInstance);
+            for (INT i = 0; Lod && i < Lod->Channels.Num() && i < 4; i++)
+                Channels += FString::Printf(TEXT("%d:%s/%.2f "), i, *Lod->Channels[i].Sequence, Lod->Channels[i].Rate);
+        }
+        GLog->Logf(TEXT("AI2: %s turn %d aim %d exact %d phys %d rate %d anims %s"), NameOf(P), P->bEnableTurn, P->bEnableAim,
+            P->bRotateToDesired, P->Physics, P->RotationRate.Yaw, *Channels);
+        // the anchors a follow goal paths between: this pawn's and the player's, and whether one reaches the other
+        if (APlayerController* PC = Viewport->Actor)
+            if (APawn* Lead = PC->Pawn)
+            {
+                ANavigationPoint* Mine = P->GetAnchor();
+                ANavigationPoint* His = Lead->CurrentLink ? Lead->CurrentLink->End : Lead->GetAnchor();
+                GLog->Logf(TEXT("AI3: %s anchor %s (%.0f away) lead anchor %s (%.0f away) reachable %d"), NameOf(P), NameOf(Mine),
+                    Mine ? (Mine->Location - P->Location).Size() : -1.f, NameOf(His), His ? (His->Location - Lead->Location).Size() : -1.f,
+                    Mine && His ? Info->Reachable(Mine, His, P, 0) : -1);
+            }
+    }
+}

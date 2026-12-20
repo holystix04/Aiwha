@@ -151,6 +151,8 @@ class UFunction : public UStruct
 public:
     void Serialize(FArchive& Ar) override;
     void Bind() override;
+    // 0x00070cad. parameters keep one dword per bool
+    UBOOL MergeBools() override { return 0; }
     // 0x00070cad. an overriding function lays out its own parameters and locals from offset 0.
     UStruct* GetInheritanceSuper() override { return nullptr; }
 
@@ -163,6 +165,8 @@ public:
     _WORD  ReturnValueOffset;
     // the native, or ProcessInternal for script functions
     Native Func;
+    // port: whether any parameter or local needs destroying after a call. 0 not known yet, 1 none, 2 some.
+    BYTE   LocalsToDestroy = 0;
 };
 
 // an enumeration: a list of names its values index

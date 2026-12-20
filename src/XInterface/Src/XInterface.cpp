@@ -1,3 +1,4 @@
+#include <map>
 #include "XInterfaceClasses.h"
 #include "UnEngineGlobals.h"
 #include <cctype>
@@ -1483,6 +1484,11 @@ void AMenuBase::execHandleInputMouseDown(FFrame& Stack, RESULT_DECL)
         bDoubleClick = 1;
     if (!WidgetInFocus)
         return;
+    // port: with hover focus, a click away from the focused widget would press whatever was hovered last
+    const FRenderBounds& Area = WidgetInFocus->ActiveArea;
+    const FLOAT X = MouseX / CanvasSizeX, Y = MouseY / CanvasSizeY;
+    if ((Area.X1 != 0.f || Area.X2 != 0.f || Area.Y1 != 0.f || Area.Y2 != 0.f) && !(Area.X1 <= X && X <= Area.X2 && Area.Y1 <= Y && Y <= Area.Y2))
+        return;
     MouseRepeatDelayCurrent = MouseRepeatDelayInitial;
     ClickWidget = WidgetInFocus;
     SelectWidget(WidgetInFocus, StructInFocus);
@@ -1511,10 +1517,52 @@ void AMenuBase::execHandleInputMouseUp(FFrame& Stack, RESULT_DECL)
     MouseRepeatDelayCurrent = 0.f;
 }
 
-// 0x00240c94
+// port: the widget under a point in canvas fractions, walked the way FocusOnNextWidget walks
+static void FindWidgetAt(AMenuBase* Menu, UStruct* Struct, BYTE* Data, FLOAT X, FLOAT Y, FMenuActiveWidget*& Hit, UStructProperty*& HitProp)
+{
+    auto Test = [&](FMenuActiveWidget* W, UStructProperty* Prop) {
+        const FRenderBounds& A = W->ActiveArea;
+        if (!Hit && !W->bHidden && !W->bDisabled && !W->bNoMouseOverFocus && A.X1 <= X && X <= A.X2 && A.Y1 <= Y && Y <= A.Y2)
+        {
+            Hit = W;
+            HitProp = Prop;
+        }
+    };
+    for (TFieldIterator<UProperty> It(Struct); It && !Hit; ++It)
+    {
+        if (It->Category == FName(NAME_MenuDefault))
+            continue;
+        UStructProperty* Prop = Cast<UStructProperty>(*It);
+        if (!Prop)
+            continue;
+        for (INT i = 0; i < Prop->ArrayDim; i++)
+        {
+            BYTE* Element = Data + Prop->Offset + i * Prop->GetElementSize();
+            if (Menu->IsMenuClass(Prop, FName(NAME_MenuActiveWidget)))
+                Test((FMenuActiveWidget*)Element, Prop);
+            else if (Menu->IsMenuClass(Prop, FName(NAME_MenuStringList)))
+            {
+                FMenuStringList* List = (FMenuStringList*)Element;
+                for (INT j = 0; j < List->Items.Num(); j++)
+                    Test(&List->Items[j], NULL);
+            }
+            else
+                FindWidgetAt(Menu, Prop->Struct, Element, X, Y, Hit, HitProp);
+        }
+    }
+}
+
+// 0x00240c94. port: the xbox stubbed this out; as on pc, the widget under the pointer takes the focus.
 void AMenuBase::execHandleInputMouseMove(FFrame& Stack, RESULT_DECL)
 {
     P_FINISH;
+    if (!bAcceptInput || CanvasSizeX <= 0.f || CanvasSizeY <= 0.f)
+        return;
+    FMenuActiveWidget* Hit = NULL;
+    UStructProperty* HitProp = NULL;
+    FindWidgetAt(this, GetClass(), (BYTE*)this, MouseX / CanvasSizeX, MouseY / CanvasSizeY, Hit, HitProp);
+    if (Hit && Hit != WidgetInFocus)
+        FocusOnWidget(Hit, HitProp, 0);
 }
 
 // 0x00242b16
@@ -2531,9 +2579,69 @@ struct FMenuNativeObject
     virtual ~FMenuNativeObject() {}
 };
 
+// port: where each menu drew its A, B, X and Y button hints in its last frame, so a click there can press the button
+namespace
+{
+struct FPadHints
+{
+    FRenderBounds Bounds[4];
+    bool bHave[4] = {};
+};
+std::map<AMenuBase*, FPadHints> GPadHints;
+// where the last plain sprite or text was drawn
+FRenderBounds GLastPlainBounds;
+
+void NotePadHint(AMenuBase* Menu, UStructProperty* Prop, FMenuWidgetBase* Widget, const FRenderBounds& Bounds)
+{
+    const TCHAR* Name = Prop->GetName();
+    const INT Letter = Name[0] == 'A' ? 0 : Name[0] == 'B' ? 1 : Name[0] == 'X' ? 2 : Name[0] == 'Y' ? 3 : -1;
+    if (Letter < 0 || Widget->bHidden || Bounds.X1 > Bounds.X2 || (appStricmp(Name + 1, TEXT("ButtonIcon")) && appStricmp(Name + 1, TEXT("Label"))))
+        return;
+    FPadHints& Hints = GPadHints[Menu];
+    FRenderBounds& B = Hints.Bounds[Letter];
+    if (!Hints.bHave[Letter])
+        B = Bounds;
+    else
+    {
+        B.X1 = Min(B.X1, Bounds.X1);
+        B.Y1 = Min(B.Y1, Bounds.Y1);
+        B.X2 = Max(B.X2, Bounds.X2);
+        B.Y2 = Max(B.Y2, Bounds.Y2);
+    }
+    Hints.bHave[Letter] = true;
+}
+
+UBOOL MenuPadHintAt(UViewport* Viewport, FLOAT X, FLOAT Y, INT& PadKey)
+{
+    AMenuBase* Menu = Viewport && Viewport->Console ? Cast<AMenuBase>(Viewport->Console->CurMenu) : nullptr;
+    if (!Menu || Menu->CanvasSizeX <= 0.f || Menu->CanvasSizeY <= 0.f)
+        return 0;
+    auto Found = GPadHints.find(Menu);
+    if (Found == GPadHints.end())
+        return 0;
+    const FLOAT NX = X / Menu->CanvasSizeX, NY = Y / Menu->CanvasSizeY;
+    for (INT i = 0; i < 4; i++)
+    {
+        const FRenderBounds& B = Found->second.Bounds[i];
+        if (Found->second.bHave[i] && B.X1 <= NX && NX <= B.X2 && B.Y1 <= NY && NY <= B.Y2)
+        {
+            PadKey = 200 + i;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+struct FInstallPadHints
+{
+    FInstallPadHints() { GMenuPadHintAt = MenuPadHintAt; }
+} GInstallPadHints;
+}
+
 // 0x0023df8a
 void AMenuBase::Destroy()
 {
+    GPadHints.erase(this);
     delete NativeObject;
     NativeObject = nullptr;
     Super::Destroy();
@@ -2706,9 +2814,18 @@ void AMenuBase::DrawMenu(UCanvas* Canvas, UBOOL bInFocus)
     NormalToScreenScaleY = Canvas->ClipY * ResScaleY;
     ScreenToNormalScaleX = 1.f / NormalToScreenScaleX;
     ScreenToNormalScaleY = 1.f / NormalToScreenScaleY;
+    // port: the hints are found again each frame
+    GPadHints.erase(this);
+    // port: a menu re-anchors on a wide screen apart from the hud under it
+    FCanvasUtil* Util = Canvas->pCanvasUtil;
+    const INT OldLayer = Util ? Util->PortLayer : 0;
+    if (Util)
+        Util->PortSetLayer(1);
     for (INT Pass = 0; DrawMenu(Canvas, GetClass(), (BYTE*)this, Pass); Pass++)
     {
     }
+    if (Util)
+        Util->PortSetLayer(OldLayer);
     // the xbox draws no mouse cursor: where a focused menu that shows one would draw it, it calls an empty function
     if (!bDeferAutoFocus)
         return;
@@ -2770,6 +2887,8 @@ UBOOL AMenuBase::DrawMenu(UCanvas* Canvas, UStruct* Struct, BYTE* Data, INT Pass
                     bMorePasses = 1;
                 else if (!DrawMenuWidgetBase(Canvas, Widget, (EName)Prop->Struct->GetFName().GetIndex()))
                     DrawMenuWidgetBase(Canvas, Widget, Prop);
+                else if (IsMenuClass(Prop, FName(NAME_MenuSprite)) || IsMenuClass(Prop, FName(NAME_MenuText)))
+                    NotePadHint(this, Prop, Widget, GLastPlainBounds); // port: for clicks on button hints
             }
         }
         else if (IsMenuClass(Prop, FName(NAME_MenuScrollArea)))
@@ -2872,9 +2991,11 @@ UBOOL AMenuBase::DrawMenuWidgetBase(UCanvas* Canvas, FMenuWidgetBase* Widget, EN
     {
     case NAME_MenuSprite:
         DrawMenuSprite(Canvas, (FMenuSprite*)Widget, Bounds);
+        GLastPlainBounds = Bounds;
         return 1;
     case NAME_MenuText:
         DrawMenuText(Canvas, (FMenuText*)Widget, Bounds);
+        GLastPlainBounds = Bounds;
         return 1;
     case NAME_MenuDecoText:
         DrawMenuDecoText(Canvas, (FMenuDecoText*)Widget);

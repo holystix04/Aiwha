@@ -9,6 +9,16 @@
 static TArray<UShadowBitmapMaterial*> GShadowBitmaps;
 // 0x0047ee2c. the shared target the actor is drawn into before the blur.
 static FAuxRenderTarget* GShadowDrawTarget = nullptr;
+// port: the light each shadow's current image was drawn from. images are drawn after the frame's scene and only one
+// a frame (ShadowsPerFrame, 1 on the xbox), but the projector took the caster's newest size each tick, so a stale image
+// was stretched to a size it was not drawn at: shadows grew and shrank while their caster animated in place.
+struct FShadowDrawnLight
+{
+    INT FOV;
+    FVector Direction;
+    FLOAT Distance;
+};
+static TMap<UShadowBitmapMaterial*, FShadowDrawnLight> GShadowDrawnLights;
 
 namespace
 {
@@ -289,7 +299,7 @@ void UShadowBitmapMaterial::UpdateShadow(UViewport* Viewport)
         FRotator CameraRotation = Player->Rotation;
         TanHalfFOV = (FLOAT)tan(Player->FovAngle * 0.008726646192371845);
         struct { AActor* ViewActor; FVector Location; FRotator Rotation; } Parms = { ViewActor, CameraLocation, CameraRotation };
-        Player->ProcessEvent(Player->FindFunctionChecked(FName(TEXT("PlayerCalcView"), FNAME_Intrinsic)), &Parms);
+        Player->ProcessEvent(Player->FindFunctionChecked([]() { static const FName Name(TEXT("PlayerCalcView"), FNAME_Intrinsic); return Name; }()), &Parms);
         ViewActor = Parms.ViewActor;
         CameraLocation = Parms.Location;
     }
@@ -340,6 +350,11 @@ void UShadowBitmapMaterial::UpdateShadow(UViewport* Viewport)
             if (!TextureInterfaces)
                 TextureInterfaces = new FAuxRenderTarget(USize, VSize, Format, 0, 0);
             BlurShadow(Viewport, RI, GShadowDrawTarget, TextureInterfaces);
+            FShadowDrawnLight Drawn;
+            Drawn.FOV = appRound(LightFOV);
+            Drawn.Direction = LightDirection;
+            Drawn.Distance = LightDistance;
+            GShadowDrawnLights.Set(this, Drawn);
         }
     }
     RI->PopState(1);
@@ -356,6 +371,25 @@ void UShadowBitmapMaterial::UpdateShadow(UViewport* Viewport)
     Dirty = 0;
     LastUpdateTime = GUnknown462110;
     ShadowActor->LastRenderTime = SavedRenderTime;
+}
+
+
+UBOOL GetShadowDrawnLight(UShadowBitmapMaterial* Texture, INT& FOV, FVector& Direction, FLOAT& Distance)
+{
+    if (!Texture || !Texture->bReady)
+        return 0;
+    const FShadowDrawnLight* Found = GShadowDrawnLights.Find(Texture);
+    if (!Found)
+        return 0;
+    FOV = Found->FOV;
+    Direction = Found->Direction;
+    Distance = Found->Distance;
+    return 1;
+}
+
+void ForgetShadowDrawnLight(UShadowBitmapMaterial* Texture)
+{
+    GShadowDrawnLights.Remove(Texture);
 }
 
 // 0x0011bc5f

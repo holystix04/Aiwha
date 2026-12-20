@@ -1,4 +1,7 @@
 #include "Core.h"
+#if defined(__ARM_NEON__)
+#include <arm_neon.h>
+#endif
 #include "UnMath.h"
 
 FGlobalMath GMath;
@@ -234,9 +237,23 @@ FMatrix FRotationTranslationMatrix(const FRotator& Rot, const FVector& Origin)
 FMatrix FMatrix::operator*(const FMatrix& Other) const
 {
     FMatrix Result;
+#if defined(__ARM_NEON__)
+    // port: four rows of four at once on the vita, summed in the same order as below; neon flushes denormals, which
+    // only changes results that are already within a hair of zero
+    const float32x4_t B0 = vld1q_f32(Other.M[0]), B1 = vld1q_f32(Other.M[1]), B2 = vld1q_f32(Other.M[2]), B3 = vld1q_f32(Other.M[3]);
+    for (INT i = 0; i < 4; i++)
+    {
+        float32x4_t R = vmulq_n_f32(B0, M[i][0]);
+        R = vaddq_f32(R, vmulq_n_f32(B1, M[i][1]));
+        R = vaddq_f32(R, vmulq_n_f32(B2, M[i][2]));
+        R = vaddq_f32(R, vmulq_n_f32(B3, M[i][3]));
+        vst1q_f32(Result.M[i], R);
+    }
+#else
     for (INT i = 0; i < 4; i++)
         for (INT j = 0; j < 4; j++)
             Result.M[i][j] = M[i][0] * Other.M[0][j] + M[i][1] * Other.M[1][j] + M[i][2] * Other.M[2][j] + M[i][3] * Other.M[3][j];
+#endif
     return Result;
 }
 

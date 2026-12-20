@@ -203,6 +203,13 @@ void UGoalQueue::Destroy()
 {
     if (!GIsGarbageCollecting)
         Suspend();
+    // port: a goal deleted while its bot is in another state stays in the squad assignments. the xbox reads it from
+    // freed pool memory, here that is a crash.
+    if (!GIsGarbageCollecting && IsGoal() && Bot && Bot->Pawn)
+    {
+        if (ACTSquadNative* Squad = Cast<ACTSquadNative>(Bot->Pawn->Squad))
+            Squad->RemoveAssignmentsOfGoal(static_cast<UGoalObject*>(this));
+    }
     for (UGoalObject* Goal = Head; Goal;)
     {
         UGoalObject* Next = Goal->NextGoal;
@@ -1127,10 +1134,23 @@ void ACTSquadNative::RemoveAssignment(INT Index, UBOOL bRemoveGoal)
         // faithful: an assignment of a member that is no longer a bot is left in the list
         if (!Bot)
             return;
+        UGoalObject* Goal = Assignment.Goal;
         if (UStateObject* State = Bot->GetStateObject(Assignment.StateClass, 0))
-            State->Goals->RemoveGoal(Assignment.Goal);
+            State->Goals->RemoveGoal(Goal);
+        // port: deleting the goal already dropped its assignment through UGoalQueue::Destroy
+        if (Index >= Assignments.Num() || Assignments[Index].Goal != Goal)
+            return;
     }
     Assignments.Remove(Index, 1);
+}
+
+void ACTSquadNative::RemoveAssignmentsOfGoal(UGoalObject* Goal)
+{
+    for (INT i = Assignments.Num() - 1; i >= 0; i--)
+    {
+        if (Assignments[i].Goal == Goal)
+            RemoveAssignment(i, 0);
+    }
 }
 
 void ACTSquadNative::RemoveAssignmentsByOwner(UObject* Owner, APawn* Member)

@@ -16,3 +16,7 @@
     void PreSetMaterial(FLOAT TimeSeconds) override;
     // 0x0009fc2f
     UBOOL CheckCircularReferences(TArray<UMaterial*>& History) override;
+    // 0x0009d7a2
+    UBOOL IsTransparent() override { return RequiresSorting(); }
+    // 0x0009d80c. CheckFallback falls back to the diffuse when there is no fallback material.
+    UBOOL HasFallback() override { return FallbackMaterial || Diffuse; }

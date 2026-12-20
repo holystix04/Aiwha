@@ -247,6 +247,7 @@ FLOAT UStateTether::EstimateUtility(ACTBot* InBot, const ULocalSituation* Situat
     return 0.05f;
 }
 
+// 0x0022357f. the formation follows the member with movement role 3 (GetMemberWithRole, 0x000f841c).
 void UStateTether::Plan()
 {
     ASquad* Squad = Bot->Pawn->Squad;
@@ -271,7 +272,7 @@ void UStateTether::Plan()
     {
         if (!Bot->bLeapFrog || Bot->TetherPawn)
         {
-            UGOAL_SquadFollow* Follow = new(GetOuter()) UGOAL_SquadFollow(Squad->GetMemberWithCombatRole(3), 128.f, 384.f);
+            UGOAL_SquadFollow* Follow = new(GetOuter()) UGOAL_SquadFollow(Squad->GetMember(static_cast<BYTE>(3)), 128.f, 384.f);
             AddGoal(Follow);
             Follow->FollowOffsetForward = -192.f;
             Bot->SetGestureSuite(2);
@@ -632,6 +633,17 @@ UBOOL UStateShutdown::OnActivate()
     StartedShutdown = 0;
     AddGoal(new(GetOuter()) UGOAL_PlayAnim(FName(NAME_Shutdown), NAME_None, 0, 1e10f, 0, 3));
     AddGoal(new(GetOuter()) UGOAL_ChangePhysics(BYTE(0)));
+    return 1;
+}
+
+// 0x00222a18
+UBOOL UStateShutdown::ProcessStimulus(UStimulus* Stimulus)
+{
+    if (Stimulus->Group() == 12)
+    {
+        Bot->StateWasForced = 0;
+        Bot->ForceDecision();
+    }
     return 1;
 }
 

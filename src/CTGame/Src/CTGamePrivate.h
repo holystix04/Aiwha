@@ -90,10 +90,7 @@ namespace CTGame
     // APlayerController::InTacticalVisionMode event 0x000ebab8.
     inline UBOOL InTacticalVisionMode(APlayerController* Player)
     {
-        static FName NAME_InTacticalVisionMode(TEXT("InTacticalVisionMode"), FNAME_Intrinsic);
-        struct { UBOOL ReturnValue; } Parms{0};
-        Player->ProcessEvent(Player->FindFunctionChecked(NAME_InTacticalVisionMode), &Parms);
-        return Parms.ReturnValue;
+        return PortInTacticalVisionMode(Player);
     }
 
     // ASquadMarker::MarkersActive event, a CTGame copy at 0x00205b02.

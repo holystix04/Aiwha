@@ -1,3 +1,5 @@
+    // 0x0002ff87
+    UBOOL IsPendingKill() override { return bDeleteMe; }
     void Serialize(FArchive& Ar) override;
     // 0x001052f3. events only run once the level has begun play, and never while garbage is collected.
     void ProcessEvent(UFunction* Function, void* Parms, void* Result = nullptr) override;
@@ -103,8 +105,14 @@
     void KApplyForce(FVector& Force, FVector& Torque)
     {
         static FName NAME_KApplyForce(TEXT("KApplyForce"), FNAME_Intrinsic);
+        // port: Actor's own KApplyForce is empty, so an actor whose class keeps it skips the script call (called for
+        // every karma body every step)
+        static UFunction* const Empty = AActor::StaticClass()->GetDefaultObject()->FindFunction(NAME_KApplyForce);
+        UFunction* const Function = FindFunctionChecked(NAME_KApplyForce);
+        if (Function == Empty)
+            return;
         struct { FVector Force; FVector Torque; } Parms{Force, Torque};
-        ProcessEvent(FindFunctionChecked(NAME_KApplyForce), &Parms);
+        ProcessEvent(Function, &Parms);
         Force = Parms.Force;
         Torque = Parms.Torque;
     }
@@ -112,8 +120,14 @@
     UBOOL eventKUpdateState(FKRigidBodyState& NewState)
     {
         static FName NAME_KUpdateState(TEXT("KUpdateState"), FNAME_Intrinsic);
+        // port: Actor's own KUpdateState is empty and returns false, so an actor whose class keeps it skips the script
+        // call (called for every karma body every tick)
+        static UFunction* const Empty = AActor::StaticClass()->GetDefaultObject()->FindFunction(NAME_KUpdateState);
+        UFunction* const Function = FindFunctionChecked(NAME_KUpdateState);
+        if (Function == Empty)
+            return 0;
         struct { FKRigidBodyState NewState; UBOOL ReturnValue; } Parms{NewState, 0};
-        ProcessEvent(FindFunctionChecked(NAME_KUpdateState), &Parms);
+        ProcessEvent(Function, &Parms);
         NewState = Parms.NewState;
         return Parms.ReturnValue;
     }

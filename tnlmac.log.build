@@ -1,0 +1,82 @@
+[0/2] Re-checking globbed directories...
+[1/6] Building CXX object src/Port/CMakeFiles/PortDrv.dir/Common/UnPortClient.cpp.o
+In file included from /Users/ian/Documents/Code/deltasquad/src/Port/Common/UnPortClient.cpp:2:
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/EngineClasses.h:3797:5: warning: class 'FHardwareShaderResource' was previously declared as a struct; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+ 3797 |     class FHardwareShaderResource* VertexShader;
+      |     ^
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/UnRenderResource.h:390:8: note: previous use is here
+  390 | struct FHardwareShaderResource : public FRenderResource
+      |        ^
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/EngineClasses.h:3797:5: note: did you mean struct here?
+ 3797 |     class FHardwareShaderResource* VertexShader;
+      |     ^~~~~
+      |     struct
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/EngineClasses.h:3798:5: warning: class 'FHardwareShaderResource' was previously declared as a struct; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+ 3798 |     class FHardwareShaderResource* PixelShader;
+      |     ^
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/UnRenderResource.h:390:8: note: previous use is here
+  390 | struct FHardwareShaderResource : public FRenderResource
+      |        ^
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/EngineClasses.h:3798:5: note: did you mean struct here?
+ 3798 |     class FHardwareShaderResource* PixelShader;
+      |     ^~~~~
+      |     struct
+In file included from /Users/ian/Documents/Code/deltasquad/src/Port/Common/UnPortClient.cpp:2:
+In file included from /Users/ian/Documents/Code/deltasquad/src/Engine/Inc/EngineClasses.h:7358:
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/CppText/UViewport.h:66:10: warning: 'UViewport::Serialize' hides overloaded virtual function [-Woverloaded-virtual]
+   66 |     void Serialize(FArchive& Ar) override;
+      |          ^
+/Users/ian/Documents/Code/deltasquad/src/Core/Inc/UnOutputDevice.h:13:18: note: hidden overloaded virtual function 'FOutputDevice::Serialize' declared here: different number of parameters (2 vs 1)
+   13 |     virtual void Serialize(const TCHAR* Text, EName Event) = 0;
+      |                  ^
+/Users/ian/Documents/Code/deltasquad/src/Port/Common/UnPortClient.cpp:114:10: warning: 'UPortViewport::Serialize' hides overloaded virtual function [-Woverloaded-virtual]
+  114 |     void Serialize(const TCHAR* Data, EName MsgType) override { GLog->Serialize(Data, MsgType); }
+      |          ^
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/CppText/UViewport.h:66:10: note: hidden overloaded virtual function 'UViewport::Serialize' declared here: different number of parameters (1 vs 2)
+   66 |     void Serialize(FArchive& Ar) override;
+      |          ^
+4 warnings generated.
+[2/6] Building CXX object src/Port/CMakeFiles/PortDrv.dir/Common/UnPortRenderDevice.cpp.o
+In file included from /Users/ian/Documents/Code/deltasquad/src/Port/Common/UnPortRenderDevice.cpp:2:
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/EngineClasses.h:3797:5: warning: class 'FHardwareShaderResource' was previously declared as a struct; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+ 3797 |     class FHardwareShaderResource* VertexShader;
+      |     ^
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/UnRenderResource.h:390:8: note: previous use is here
+  390 | struct FHardwareShaderResource : public FRenderResource
+      |        ^
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/EngineClasses.h:3797:5: note: did you mean struct here?
+ 3797 |     class FHardwareShaderResource* VertexShader;
+      |     ^~~~~
+      |     struct
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/EngineClasses.h:3798:5: warning: class 'FHardwareShaderResource' was previously declared as a struct; this is valid, but may result in linker errors under the Microsoft C++ ABI [-Wmismatched-tags]
+ 3798 |     class FHardwareShaderResource* PixelShader;
+      |     ^
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/UnRenderResource.h:390:8: note: previous use is here
+  390 | struct FHardwareShaderResource : public FRenderResource
+      |        ^
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/EngineClasses.h:3798:5: note: did you mean struct here?
+ 3798 |     class FHardwareShaderResource* PixelShader;
+      |     ^~~~~
+      |     struct
+In file included from /Users/ian/Documents/Code/deltasquad/src/Port/Common/UnPortRenderDevice.cpp:2:
+In file included from /Users/ian/Documents/Code/deltasquad/src/Engine/Inc/EngineClasses.h:7358:
+/Users/ian/Documents/Code/deltasquad/src/Engine/Inc/CppText/UViewport.h:66:10: warning: 'UViewport::Serialize' hides overloaded virtual function [-Woverloaded-virtual]
+   66 |     void Serialize(FArchive& Ar) override;
+      |          ^
+/Users/ian/Documents/Code/deltasquad/src/Core/Inc/UnOutputDevice.h:13:18: note: hidden overloaded virtual function 'FOutputDevice::Serialize' declared here: different number of parameters (2 vs 1)
+   13 |     virtual void Serialize(const TCHAR* Text, EName Event) = 0;
+      |                  ^
+/Users/ian/Documents/Code/deltasquad/src/Port/Common/UnPortRenderDevice.cpp:1388:9: warning: delete called on non-final 'FPortRenderInterface' that has virtual functions but non-virtual destructor [-Wdelete-non-abstract-non-virtual-dtor]
+ 1388 |         delete RenderInterface;
+      |         ^
+4 warnings generated.
+[3/6] Building OBJCXX object src/Port/CMakeFiles/PortDrv.dir/Mac/MetalGfx.mm.o
+/Users/ian/Documents/Code/deltasquad/src/Port/Mac/MetalGfx.mm:1111:20: warning: variable 'Texture' set but not used [-Wunused-but-set-variable]
+ 1111 |     id<MTLTexture> Texture = (__bridge_transfer id<MTLTexture>)texture;
+      |                    ^
+/Users/ian/Documents/Code/deltasquad/src/Port/Mac/MetalGfx.mm:1123:19: warning: variable 'Buffer' set but not used [-Wunused-but-set-variable]
+ 1123 |     id<MTLBuffer> Buffer = (__bridge_transfer id<MTLBuffer>)buffer;
+      |                   ^
+2 warnings generated.
+[4/6] Linking CXX static library src/Port/libPortDrv.a
+[5/6] Linking CXX executable src/Launch/deltasquad

@@ -58,6 +58,8 @@ public:
     UBOOL IsLoading() const { return ArIsLoading; }
     UBOOL IsSaving() const { return ArIsSaving; }
     UBOOL IsTrans() const { return ArIsTrans; }
+    // +0x12, set by the garbage collector's archive
+    UBOOL IsUnknown12() const { return ArUnknown12; }
     UBOOL IsPersistent() const { return ArIsPersistent; }
     UBOOL IsCountingMem() const { return ArIsCountingMem; }
     UBOOL ForEdit() const { return ArForEdit; }

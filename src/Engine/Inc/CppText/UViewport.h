@@ -62,6 +62,8 @@
 
     // 0x000afdf7. the debug console commands.
     UBOOL Exec(const TCHAR* Cmd, FOutputDevice& Ar) override;
+    // 0x000af510. the objects the viewport owns, so garbage collection keeps them.
+    void Serialize(FArchive& Ar) override;
     // 0x000af779. runs each line of a text buffer as a command.
     void ExecMacro(const TCHAR* Filename, FOutputDevice& Ar);
 

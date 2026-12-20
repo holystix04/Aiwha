@@ -1,9 +1,12 @@
+#include <cstdio>
 #include <alloca.h>
 
 #include "Core.h"
 #include "UnMath.h"
+#include "PortProfile.h"
 
 Native     GNatives[MAX_NATIVES];
+const char* GPortNativeNames[MAX_NATIVES];
 Native     GCasts[MAX_CASTS];
 INT        GNativeDuplicate;
 INT        GCastDuplicate;
@@ -54,13 +57,33 @@ namespace
     }
 
     // destroys the constructed values among a function's locals from Offset on
+    // port: walks each struct's PropertyLink chain, which holds only its properties, instead of a field iterator that
+    // checks every field's class; this runs on every script call
+    void DestroyStructValues(UStruct* Struct, BYTE* Data, INT FromOffset)
+    {
+        for (UStruct* S = Struct; S; S = S->GetInheritanceSuper())
+        {
+            for (UProperty* P = S->PropertyLink; P; P = static_cast<UProperty*>(P->Next))
+            {
+                if ((P->PropertyFlags & CPF_NeedCtorLink) && P->Offset >= FromOffset)
+                    P->DestroyValue(Data + P->Offset);
+            }
+        }
+    }
+
+    // port: most functions have nothing to destroy, which is found out once instead of on every call
     void DestroyLocals(UFunction* Function, BYTE* Locals, INT FromOffset)
     {
-        for (TFieldIterator<UProperty> It(Function); It; ++It)
+        if (Function->LocalsToDestroy == 1)
+            return;
+        if (!Function->LocalsToDestroy)
         {
-            if ((It->PropertyFlags & CPF_NeedCtorLink) && It->Offset >= FromOffset)
-                It->DestroyValue(Locals + It->Offset);
+            Function->LocalsToDestroy = 1;
+            for (UProperty* P = Function->PropertyLink; P; P = static_cast<UProperty*>(P->Next))
+                if (P->PropertyFlags & CPF_NeedCtorLink)
+                    Function->LocalsToDestroy = 2;
         }
+        DestroyStructValues(Function, Locals, FromOffset);
     }
 
     // 0x00099819. net fields sort by where they are in their package.
@@ -113,10 +136,17 @@ void UClass::RegisterNatives()
 {
     if (!NativeFunctionTable)
         return;
+    // port: UObject's natives are the operators and string and math functions, too small and frequent to time. this
+    // runs in static initializers, before names exist, so the entry's own name is kept
+    const UBOOL bTimed = this != UObject::StaticClass();
     for (FNativeEntry* Entry = NativeFunctionTable; Entry->Name; Entry++)
     {
         if (Entry->Index)
+        {
             GRegisterNative(Entry->Index, Entry->Func);
+            if (bTimed && Entry->Index > 0 && Entry->Index < MAX_NATIVES)
+                GPortNativeNames[Entry->Index] = Entry->Name;
+        }
     }
 }
 
@@ -324,9 +354,64 @@ void UObject::StaticTick()
         GError->Logf(TEXT("Duplicate cast registered: %i"), GCastDuplicate);
 }
 
+namespace
+{
+    // port: every 30 s, the script events called most, to find what the script events zone spends its time on
+    void PortCountEvent(UFunction* Function)
+    {
+        // keyed by the outer's and the function's name indices, which outlive the function across level changes
+        static TMap<QWORD, INT> Calls;
+        static DOUBLE Next = 0.0;
+        static INT Seen = 0;
+        const QWORD Key = (static_cast<QWORD>(Function->GetOuter() ? Function->GetOuter()->GetFName().GetIndex() : 0) << 32)
+            | static_cast<DWORD>(Function->GetFName().GetIndex());
+        INT* Count = Calls.Find(Key);
+        if (Count)
+            (*Count)++;
+        else
+            Calls.Set(Key, 1);
+        // the clock is a system call on the vita
+        if ((++Seen & 1023) != 0)
+            return;
+        const DOUBLE Now = appSeconds();
+        if (Now < Next)
+            return;
+        const UBOOL bFirst = Next == 0.0;
+        Next = Now + 30.0;
+        if (!bFirst)
+        {
+            INT Total = 0;
+            for (INT i = 0; i < Calls.Num(); i++)
+                Total += Calls.ValueAt(i);
+            FString Line;
+            TArray<INT> Used;
+            for (INT n = 0; n < 12; n++)
+            {
+                INT Best = INDEX_NONE;
+                for (INT i = 0; i < Calls.Num(); i++)
+                {
+                    INT Where;
+                    if (!Used.FindItem(i, Where) && (Best == INDEX_NONE || Calls.ValueAt(i) > Calls.ValueAt(Best)))
+                        Best = i;
+                }
+                if (Best == INDEX_NONE)
+                    break;
+                Used.AddItem(Best);
+                const QWORD Key = Calls.KeyAt(Best);
+                Line += FString::Printf(TEXT("%s.%s %d, "), FName::GetEntry(static_cast<INT>(Key >> 32)) ? FName::GetEntry(static_cast<INT>(Key >> 32))->Name : TEXT("?"),
+                    FName::GetEntry(static_cast<INT>(Key & 0xffffffff)) ? FName::GetEntry(static_cast<INT>(Key & 0xffffffff))->Name : TEXT("?"),
+                    Calls.ValueAt(Best));
+            }
+            GLog->Logf(TEXT("script events in 30 s: %d; %s"), Total, *Line);
+        }
+        Calls.Empty();
+    }
+}
+
 // 0x000c15f0. calls a function from c++ with its parameters laid out in Parms; Result is unused.
 void UObject::ProcessEvent(UFunction* Function, void* Parms, void* Result)
 {
+    FPortZone PortZone(PZ_Script, Function->GetOuter() ? Function->GetOuter()->GetFName().GetIndex() : 0, Function->GetFName().GetIndex());
     if (!GIsScriptable)
         return;
 
@@ -338,6 +423,8 @@ void UObject::ProcessEvent(UFunction* Function, void* Parms, void* Result)
         return;
     if ((Function->FunctionFlags & FUNC_Native) && ProcessRemoteFunction(Function, Parms, nullptr))
         return;
+    if (GPortProfileOn)
+        PortCountEvent(Function);
 
     const UBOOL Trace = GIsUTracing && !(Function->FunctionFlags & FUNC_Operator);
     if (Trace)
@@ -450,7 +537,11 @@ void UObject::CallFunction(FFrame& Stack, RESULT_DECL, UFunction* Function)
         }
 
         if (!SkipCall)
+        {
+            // port: script called from script is its own tagged zone, so the profile names the function the time is in
+            FPortZone PortZone(PZ_Script, Function->GetOuter() ? Function->GetOuter()->GetFName().GetIndex() : 0, Function->GetFName().GetIndex());
             ProcessInternal(NewStack, Result);
+        }
 
         while (--LastOut >= OutParms)
             LastOut->Property->CopyCompleteValue(LastOut->PropAddr, NewStack.Locals + LastOut->Property->Offset, nullptr);
@@ -1068,11 +1159,7 @@ void UObject::execStructMember(FFrame& Stack, RESULT_DECL)
             GPropAddr += Property->Offset;
         if (Result)
             Property->CopyCompleteValue(Result, Buffer + Property->Offset, nullptr);
-        for (TFieldIterator<UProperty> It(Struct); It; ++It)
-        {
-            if (It->PropertyFlags & CPF_NeedCtorLink)
-                It->DestroyValue(Buffer + It->Offset);
-        }
+        DestroyStructValues(Struct, Buffer, 0);
     }
 }
 IMPLEMENT_FUNCTION(UObject, EX_StructMember, execStructMember)
@@ -1244,7 +1331,15 @@ IMPLEMENT_FUNCTION(UObject, EX_LetDelegate, execLetDelegate)
     void UObject::execHighNative##n(FFrame& Stack, RESULT_DECL) \
     { \
         const INT B = *Stack.Code++; \
-        (this->*GNatives[n * 0x100 + B])(Stack, Result); \
+        const INT Index = n * 0x100 + B; \
+        if (GPortNativeNames[Index]) \
+        { \
+            PortZoneEnterTagged(PZ_ScriptNative, -Index, 0); \
+            (this->*GNatives[Index])(Stack, Result); \
+            PortZoneLeave(); \
+            return; \
+        } \
+        (this->*GNatives[Index])(Stack, Result); \
     } \
     IMPLEMENT_FUNCTION(UObject, EX_ExtendedNative + n, execHighNative##n)
 IMPLEMENT_HIGH_NATIVE(0)

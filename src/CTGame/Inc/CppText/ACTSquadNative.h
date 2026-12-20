@@ -74,6 +74,7 @@ public:
     INT FindAssignmentIndexByOwner(UObject* Owner, APawn* Member, INT Start) const;
     // 0x00203d26. CT's name. bRemoveGoal also takes the goal off the member's squad state.
     void RemoveAssignment(INT Index, UBOOL bRemoveGoal);
+    void RemoveAssignmentsOfGoal(UGoalObject* Goal);
     // 0x00202d25. name invented. the next assignment of Member from Start.
     INT FindAssignmentIndexByMember(const APawn* Member, INT Start) const;
     // 0x002040f3. CT's name, a virtual of ASquad (slot 0x210).

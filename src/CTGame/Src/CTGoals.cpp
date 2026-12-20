@@ -1155,7 +1155,11 @@ BYTE UGOAL_PlayAnim::UpdateSelf(FLOAT DeltaTime)
     Time -= DeltaTime;
     APawn* P = Bot->Pawn;
     if ((!bLoop || Time >= 0.f) && P->Mesh && P->Mesh->GetAnimNamed(Sequence, 1))
-        return P->IsPlayingAnim(Sequence, Bone) ? GS_InProgress : GS_Success;
+    {
+        if (P->IsPlayingAnim(Sequence, Bone))
+            return GS_InProgress;
+        return GS_Success;
+    }
     return GS_Success;
 }
 

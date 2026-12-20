@@ -1,3 +1,5 @@
+    // 0x000763f8
+    void Destroy() override;
     // 0x000763dc
     FBox GetCollisionBoundingBox(const AActor* Owner) const override;
     // 0x00076d18

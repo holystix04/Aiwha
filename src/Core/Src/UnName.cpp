@@ -2,6 +2,7 @@
 #include <cstring>
 
 #include "Core.h"
+#include "PortProfile.h"
 
 TArray<FNameEntry*> FName::Names;
 TArray<INT>         FName::Available;
@@ -79,6 +80,7 @@ const TCHAR* FName::operator*() const
 // 0x00092771
 FName::FName(const TCHAR* Name, EFindName FindType)
 {
+    FPortZoneIf PortZone(GIsRunning != 0, PZ_NameLookup);
     if (!Initialized)
         appErrorf(TEXT("FName '%s' constructed before FName::StaticInit"), Name);
 

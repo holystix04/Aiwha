@@ -2832,6 +2832,8 @@ class ACombatPoint : public ANavigationPoint
 {
     DECLARE_CLASS(ACombatPoint, ANavigationPoint, 0x0, UObject)
 public:
+
+#include "CppText/ACombatPoint.h"
 };
 
 class UCombiner : public UMaterial
@@ -2913,6 +2915,8 @@ class UConstantColor : public UConstantMaterial
     DECLARE_CLASS(UConstantColor, UConstantMaterial, 0x0, UObject)
 public:
     alignas(4) FColor Color;
+
+#include "CppText/UConstantColor.h"
 };
 
 class ACoverPoint : public ANavigationPoint
@@ -5842,6 +5846,8 @@ public:
     UShadowBitmapMaterial* ShadowTexture;
 
     DECLARE_FUNCTION(execUpdateShadow)
+
+#include "CppText/AShadowProjector.h"
 };
 
 class UShowMaterialAlpha : public UMaterial
@@ -6388,6 +6394,8 @@ class UTexMatrix : public UTexModifier
     DECLARE_CLASS(UTexMatrix, UTexModifier, 0x0, UObject)
 public:
     FMatrix Matrix;
+
+#include "CppText/UTexMatrix.h"
 };
 
 class UTexOscillator : public UTexModifier

@@ -10,3 +10,7 @@
     UBOOL CheckCircularReferences(TArray<UMaterial*>& History) override;
     // 0x0002c8b2
     void PreSetMaterial(FLOAT TimeSeconds) override;
+    // 0x0002c89f
+    UBOOL IsTransparent() override { return Material ? Material->IsTransparent() : 0; }
+    // 0x0002c873
+    BYTE RequiredUVStreams() override { return Material ? Material->RequiredUVStreams() : 1; }

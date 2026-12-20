@@ -24,6 +24,9 @@ struct FSoundFade
 
 class FSceneNode;
 
+// port: the script function playing a sound, for the voice line log; set by the play natives around their call
+extern const TCHAR* GPortSoundCaller;
+
 // an ambient sound in reach, ranked for the voices
 struct FAmbient
 {

@@ -6,8 +6,37 @@
     BYTE eventCurrentMarkerAction()
     {
         static FName NAME_CurrentMarkerAction(TEXT("CurrentMarkerAction"), FNAME_Intrinsic);
+        // port: SquadMarker's own bodies (global, Completed, Setup, Executed) are read here without a script call
+        // (about 25 calls a frame). anything else, a subclass's or Disabled's, runs as script.
+        static UFunction* Own[4] = {};
+        if (!Own[0])
+        {
+            UClass* Class = ASquadMarker::StaticClass();
+            Own[0] = Class->GetDefaultObject()->FindFunction(NAME_CurrentMarkerAction);
+            const TCHAR* States[3] = {TEXT("Completed"), TEXT("Setup"), TEXT("Executed")};
+            for (INT i = 0; i < 3; i++)
+            {
+                UState* State = FindField<UState>(Class, States[i]);
+                UFunction* Function = State ? FindField<UFunction>(State, TEXT("CurrentMarkerAction")) : nullptr;
+                Own[i + 1] = Function && Function->GetOuter() == State ? Function : reinterpret_cast<UFunction*>(-1);
+            }
+        }
+        UFunction* const Function = FindFunctionChecked(NAME_CurrentMarkerAction);
+        const INT Index = Function == Own[0] ? 0 : Function == Own[1] ? 1 : Function == Own[2] ? 2 : Function == Own[3] ? 3 : -1;
+        if (Index >= 0)
+        {
+            if (!GIsScriptable || IsPendingKill())
+                return 0;
+            if (Index == 0)
+                return bDisabledByAlternate ? 0 : 1;
+            if (Index == 1)
+                return 0;
+            if (Index == 2)
+                return 2;
+            return bCanCancelAfterUnderway && !bComplete ? 2 : 0;
+        }
         struct { BYTE ReturnValue; } Parms{0};
-        ProcessEvent(FindFunctionChecked(NAME_CurrentMarkerAction), &Parms);
+        ProcessEvent(Function, &Parms);
         return Parms.ReturnValue;
     }
     // 0x00202626

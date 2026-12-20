@@ -1,5 +1,7 @@
 #include <cstring>
+#ifndef __vita__
 #include <sys/ioctl.h>
+#endif
 #include <sys/select.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -762,7 +764,13 @@ UBOOL ATcpLink::Tick(FLOAT DeltaTime, ELevelTick TickType)
         if (Ready != -1 && Ready != 0)
         {
             INT Pending = 0;
+#ifdef __vita__
+            // the vita has no FIONREAD. a peek tells data from a close the same way
+            BYTE Peek;
+            Pending = static_cast<INT>(recv(*Sock, &Peek, 1, MSG_PEEK));
+#else
             ioctl(*Sock, FIONREAD, &Pending);
+#endif
             // readable with nothing to read means the peer closed
             if (Pending == 0 || (Pending == -1 && !WouldBlock(errno)))
             {
