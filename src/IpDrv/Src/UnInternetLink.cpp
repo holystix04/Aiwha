@@ -452,7 +452,7 @@ void FTcpLink::SendPendingData()
 
     if (State == TCPSTATE_Closing && SendBuffer.Num() == 0)
     {
-        shutdown(Data.Socket, SHUT_WR);
+        shutdown(Data.Socket, SD_SEND);
         State = TCPSTATE_ShutDown;
     }
 }
@@ -535,7 +535,7 @@ void FUdpLink::Poll()
             if (WouldBlock(Code))
                 return;
             // winsock's connection reset; posix reports it as connection refused
-            if (Code == ECONNRESET || Code == ECONNREFUSED)
+            if (Code == WSAECONNRESET || Code == WSAECONNREFUSED)
                 continue;
             GLog->Logf(TEXT("RecvFrom returned SOCKET_ERROR %d"), Code);
             return;

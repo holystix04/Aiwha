@@ -14,7 +14,7 @@ if(MSVC)
     # cl and clang-cl. the decomp keeps the original's narrowing and unused parameters, its objects have no
     # placement delete, and the pragmas for clang are not for cl.
     add_compile_options(/W3 /utf-8 /Zc:__cplusplus /wd4068 /wd4244 /wd4267 /wd4291 /wd4305)
-    add_compile_definitions(_CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS NOMINMAX WIN32_LEAN_AND_MEAN)
+    add_compile_definitions(_CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS _WINSOCK_DEPRECATED_NO_WARNINGS NOMINMAX WIN32_LEAN_AND_MEAN)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
         add_compile_options(-fno-strict-aliasing)
     else()

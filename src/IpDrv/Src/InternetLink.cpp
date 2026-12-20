@@ -652,7 +652,7 @@ void ATcpLink::ShutdownConnection()
         return;
     if (LinkState == 5)
     {
-        if (shutdown(RemoteSocket, SHUT_RDWR) != -1)
+        if (shutdown(RemoteSocket, SD_BOTH) != -1)
         {
             LinkState = 7;
             return;
@@ -660,7 +660,7 @@ void ATcpLink::ShutdownConnection()
     }
     else if (LinkState == 6)
     {
-        if (shutdown(Socket, SHUT_RDWR) != -1)
+        if (shutdown(Socket, SD_BOTH) != -1)
         {
             LinkState = 8;
             return;

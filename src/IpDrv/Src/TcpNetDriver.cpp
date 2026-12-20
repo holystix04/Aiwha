@@ -652,22 +652,22 @@ void UTcpipConnection::LowLevelSend(void* Data, INT Count)
     const INT Code = WSAGetLastError();
     switch (Code)
     {
-    case ENETDOWN:
+    case WSAENETDOWN:
         GLog->Logf(NAME_Error, TEXT("Network is down: %s"), *LowLevelDescribe());
         break;
-    case ENOTCONN:
+    case WSAENOTCONN:
         GLog->Logf(NAME_Error, TEXT("Socket is not connected: %s"), *LowLevelDescribe());
         break;
-    case ESHUTDOWN:
+    case WSAESHUTDOWN:
         GLog->Logf(NAME_Error, TEXT("Socket was shut down: %s"), *LowLevelDescribe());
         break;
-    case ETIMEDOUT:
+    case WSAETIMEDOUT:
         GLog->Logf(NAME_Error, TEXT("Socket timed out: %s"), *LowLevelDescribe());
         break;
-    case ECONNREFUSED:
+    case WSAECONNREFUSED:
         GLog->Logf(NAME_Error, TEXT("A socket was refused a connection: %s"), *LowLevelDescribe());
         break;
-    case EHOSTUNREACH:
+    case WSAEHOSTUNREACH:
         return;
     default:
         GLog->Logf(NAME_Error, TEXT("SOCKET_ERROR: %s"), *LowLevelDescribe());
