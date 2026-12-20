@@ -2356,7 +2356,7 @@ address,size,status,xbox,how,name
 10329d10,312,inline,,inlined into 00047140 on the Xbox,TArray::Realloc
 10329e1d,20,library,,,Catch@10329e1d
 10329e31,30,library,,,Catch@10329e31
-10329e80,333,same,002306bb,calls,TArray::Realloc
+10329e80,333,inline,,inlined into ASquad::AddCueLine on the Xbox,TArray::Realloc
 10329fa2,20,library,,,Catch@10329fa2
 10329fb6,30,library,,,Catch@10329fb6
 1032a000,300,inline,,inlined into ASquadMarker::FillParticipants on the Xbox,TArray::Realloc
@@ -9032,7 +9032,7 @@ address,size,status,xbox,how,name
 103f8150,312,inline,,an instance of our TArray template,TArray::Realloc
 103f825d,20,library,,,Catch@103f825d
 103f8271,30,library,,,Catch@103f8271
-103f82d0,333,inline,,inlined into 00198964 on the Xbox,TArray::Realloc
+103f82d0,333,same,002306bb,calls,TArray::Realloc
 103f83f2,20,library,,,Catch@103f83f2
 103f8406,30,library,,,Catch@103f8406
 103f8450,34,unused,,nothing reaches it,FUN_103f8450
@@ -11722,10 +11722,10 @@ address,size,status,xbox,how,name
 10492300,936,same,00116259,name: code 0.59; reviewed: checked by hand,"AActor::physProjectile(float, int)"
 104926a8,20,library,,,Catch@104926a8
 104926bc,29,library,,,Catch@104926bc
-104926e0,499,same,001169a6,vtable,virtual AMover::performPhysics(float)
+104926e0,499,same,001169a6,"vtable; reviewed: checked by hand: as the xbox's (no root motion default, bNetDirty for bOnlyDirtyReplication, an unseen rotating bNoAIRelevance mover stops turning after 2 seconds); our source had no AMover::performPhysics and now has it",virtual AMover::performPhysics(float)
 104928d3,20,library,,,Catch@104928d3
 104928e7,29,library,,,Catch@104928e7
-10492930,465,review,00116acc,name: floats -2.0; code 0.58,virtual AActor::performPhysics(float)
+10492930,465,same,00116acc,"name: floats -2.0; code 0.58; reviewed: checked by hand: as the xbox's, with no case for physics 8; the -2.0 is not here. our source had folded the mover's physics into it, which now lives in AMover::performPhysics (104926e0)",virtual AActor::performPhysics(float)
 10492b01,20,library,,,Catch@10492b01
 10492b15,29,library,,,Catch@10492b15
 10492b60,4847,same,00116bb8,name: strings +0 -1; floats +0.02; calls 12/10; reviewed: checked by hand: every constant and branch,"APawn::physWalking(float, int)"
@@ -11788,7 +11788,7 @@ address,size,status,xbox,how,name
 10499640,173,unused,,nothing reaches it,FProjectorRenderInfo::DrawQuery
 104996d8,20,library,,,Catch@104996d8
 104996ec,30,library,,,Catch@104996ec
-10499720,315,review,000765a1,calls: code 0.59,FProjectorRenderInfo::Init
+10499720,315,same,000765a1,"calls: code 0.59; reviewed: checked by hand: FProjectorRenderInfo::Init as ours; the flag bits come from the same projector bits (unlit 2, gradient with a texture 4, alpha 8, backfaces 16)",FProjectorRenderInfo::Init
 10499860,7,same,00076458,name,virtual AProjector::GetProjTexture(void)
 10499870,112,same,00076705,name,"AProjector::execGetProjTexture(struct FFrame &, void *)"
 104998e0,20,library,,,Catch@104998e0
@@ -11806,12 +11806,12 @@ address,size,status,xbox,how,name
 10499bc0,42,same,0007648a,name,AProjector::IsActorExcluded(class AActor *)
 10499bf0,26,same,000764ad,name,"virtual AProjector::ShouldTrace(class AActor *, unsigned long)"
 10499d10,11,unused,,nothing reaches it,AProjector::RenderProjectorQuery(class FRenderInterface *)
-10499d20,11089,review,00077a92,name: calls 16/9,virtual AProjector::CalcMatrix(void)
+10499d20,11089,same,00077a92,"name: calls 16/9; reviewed: checked by hand from the decompilation and the disassembly: AProjector::CalcMatrix as ours (the corners, both frustum kinds, the reach over the cosine, the gradient matrix and the box), with SafeNormal inlined as rsqrtss",virtual AProjector::CalcMatrix(void)
 1049c871,29,library,,,Catch@1049c871
 1049c88e,30,library,,,Catch@1049c88e
 1049caa0,32,unused,,nothing reaches it,FUN_1049caa0
 1049cb50,32,unused,,nothing reaches it,FUN_1049cb50
-1049cb70,179,review,00077981,calls: code 0.53,FProjectorRenderInfo::FProjectorRenderInfo
+1049cb70,179,same,00077981,"calls: code 0.53; reviewed: checked by hand: FProjectorRenderInfo's constructor as ours; the PC also clears bUseHWOcclusionTests in the editor, which the port has not",FProjectorRenderInfo::FProjectorRenderInfo
 1049cc30,98,same,000779f8,name,virtual AProjector::GetPrimitive(void)
 1049cc92,20,library,,,Catch@1049cc92
 1049cca6,30,library,,,Catch@1049cca6
@@ -11821,7 +11821,7 @@ address,size,status,xbox,how,name
 1049cdc0,169,same,00076848,name,"AProjector::execIsActorExcluded(struct FFrame &, void *)"
 1049ce69,20,library,,,Catch@1049ce69
 1049ce7d,30,library,,,Catch@1049ce7d
-1049cea0,664,same,000768a0,calls,AProjector::RenderWireframe(class FRenderInterface *)
+1049cea0,664,same,000768a0,"calls; reviewed: checked by hand: AProjector::RenderWireframe, the frustum in cyan and the box in yellow, which ours inlines into RenderEditorSelected as the xbox does",AProjector::RenderWireframe(class FRenderInterface *)
 1049d180,43,same,001983f6,calls,TArray::FindItem
 1049d1b0,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_1049d1b0
 1049d1f0,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_1049d1f0
@@ -11841,7 +11841,7 @@ address,size,status,xbox,how,name
 1049e6c0,217,same,0007a062,name,"AProjector::execDetachActor(struct FFrame &, void *)"
 1049e799,20,library,,,Catch@1049e799
 1049e7ad,30,library,,,Catch@1049e7ad
-1049e7d0,200,review,00079f8c,calls: code 0.50,FStaticMeshProjectorBuilder::~FStaticMeshProjectorBuilder
+1049e7d0,200,same,00079f8c,calls: code 0.50; reviewed: checked by hand: the compiler's destructor of the static mesh projector builder's three arrays,FStaticMeshProjectorBuilder::~FStaticMeshProjectorBuilder
 1049e8a0,195,same,00079fa8,name,virtual AProjector::Detach(int)
 1049e963,20,library,,,Catch@1049e963
 1049e977,29,library,,,Catch@1049e977
@@ -11851,10 +11851,10 @@ address,size,status,xbox,how,name
 1049ed10,1680,inline,,"reviewed: a helper of FTriangleClipper (0x1049ffb0, the xbox's 0x0007ad2d), which the xbox inlines",FUN_1049ed10
 1049f3e0,64,unused,,nothing reaches it,FUN_1049f3e0
 1049f420,62,unused,,nothing reaches it,FUN_1049f420
-1049f460,539,same,0007a62c,name,FProjectorRenderInfo::GetMaterial
+1049f460,539,same,0007a62c,"name; reviewed: checked by hand: FProjectorRenderInfo::GetMaterial as ours (two-sided from a shader or final blend, then the info's state and flag bits)",FProjectorRenderInfo::GetMaterial
 1049f4e6,20,library,,,Catch@1049f4e6
 1049f4fa,30,library,,,Catch@1049f4fa
-1049f6b0,206,review,0007a7c9,calls: calls 2/3; vcalls -0xe0,GetProjectorMultiMaterial
+1049f6b0,206,same,0007a7c9,calls: calls 2/3; vcalls -0xe0; reviewed: checked by hand: GetProjectorMultiMaterial as ours; the PC keeps a separate made flag beside the five pooled materials,GetProjectorMultiMaterial
 1049f780,48,same,0007a850,alike,ResetProjectorMultiMaterials
 1049f7b0,94,inline,,inlined into UActorChannel::ReceivedNak on the Xbox,FUN_1049f7b0
 1049f870,94,inline,,inlined into AProjector::execAttachActor on the Xbox,FUN_1049f870
@@ -11865,10 +11865,10 @@ address,size,status,xbox,how,name
 1049fbb9,20,library,,,Catch@1049fbb9
 1049fbcd,29,library,,,Catch@1049fbcd
 1049fbf0,949,inline,,"reviewed: a helper of FTriangleClipper (0x1049ffb0, the xbox's 0x0007ad2d), which the xbox inlines",FUN_1049fbf0
-1049ffb0,3575,review,0007ad2d,alike: floats +-0.001 +0.001; vcalls +0xc,FTriangleClipper::FTriangleClipper
+1049ffb0,3575,same,0007ad2d,"alike: floats +-0.001 +0.001; vcalls +0xc; reviewed: checked by hand: the static mesh projector builder (FStaticMeshProjectorBuilder::Build) as ours, with the out codes' 0.001 tolerance inlined; the PC also works out the direction in local space and never uses it",FTriangleClipper::FTriangleClipper
 104a0daa,20,library,,,Catch@104a0daa
 104a0dbe,30,library,,,Catch@104a0dbe
-104a0de0,1528,review,0007b7be,name: vcalls +0x140,virtual AProjector::Attach(void)
+104a0de0,1528,same,0007b7be,"name: vcalls +0x140; reviewed: checked by hand: AProjector::Attach as ours (terrain sectors, BSP nodes, static meshes and actors); the PC adds a cycle stat and an editor-only move hook",virtual AProjector::Attach(void)
 104a11cb,20,library,,,Catch@104a11cb
 104a11df,12,library,,,Catch@104a11df
 104a1402,17,library,,,Catch@104a1402
@@ -11928,14 +11928,14 @@ address,size,status,xbox,how,name
 104a3990,269,same,001374f9,name,FSceneNode::Deproject(class FPlane const &)
 104a3aa0,65,same,00136bce,calls,FRenderUnknown::Reset
 104a3af0,88,same,00136c0b,alike,FCoronaRender::Remove
-104a3b50,97,review,001704ca,calls: arguments; vcalls -0x4; code 0.00,AllocateOcclusionQueries
+104a3b50,97,same,00136c5a,"by hand: code 0.40; reviewed: checked by hand: FCoronaRender::Add (xbox 00136c5a, not 001704ca), which adds the light once and keeps the count below 64, as ours",FCoronaList::Add
 104a3bc0,294,replaced,,"reviewed: renderer: the projection matrix FCameraSceneNode::UpdateMatrices builds (see 0x104a64a0, recorded changed); the port's FCameraSceneNode in UnRender.cpp builds its own",FUN_104a3bc0
 104a3cf0,5371,same,00137799,calls,"FLevelSceneNode::FLevelSceneNode(class FLevelSceneNode *, int, class FMatrix const &)"
 104a51f0,7,inline,,compiler-generated,virtual FLevelSceneNode::~FLevelSceneNode(void)
 104a5200,7,same,00136caa,calls,virtual FCameraSceneNode::~FCameraSceneNode(void)
 104a5210,882,same,00136e23,calls,MirrorMatrix
 104a5590,62,same,00138b90,name,"FMirrorSceneNode::FMirrorSceneNode(class FLevelSceneNode *, class FPlane const &, int, int)"
-104a55d0,1419,review,00138bc8,name: calls 2/3,"FWarpZoneSceneNode::FWarpZoneSceneNode(class FLevelSceneNode *, class AWarpZoneInfo *)"
+104a55d0,1419,same,00138bc8,"name: calls 2/3; reviewed: checked by hand: FWarpZoneSceneNode's constructor as ours (the other side's coords times the transposed coords, the other zone made invisible)","FWarpZoneSceneNode::FWarpZoneSceneNode(class FLevelSceneNode *, class AWarpZoneInfo *)"
 104a5bf0,40,unused,,nothing reaches it,FUN_104a5bf0
 104a5c50,7,inline,,"reviewed: a render resource's destructor, which only restores FRenderResource's vtable; from our headers",FUN_104a5c50
 104a5d00,294,same,0013761f,name,FCoronaRender::IsOccluded
@@ -11959,23 +11959,23 @@ address,size,status,xbox,how,name
 104a8dd1,20,library,,,Catch@104a8dd1
 104a8de5,29,library,,,Catch@104a8de5
 104a8e10,940,inline,,inlined into ULevel::BuildRenderData on the Xbox,FDynamicActor::FDynamicActor(class AActor *)
-104a91f0,1801,review,001397a5,calls: vcalls +0x1e0,FDynamicActor::Update(void)
+104a91f0,1801,changed,001397a5,"calls: vcalls +0x1e0; reviewed: checked by hand: FDynamicActor::Update as ours (matrices, determinant, emitter or primitive bounds, the sphere scale, ambient, translucency), except that the PC keeps the occlusion flag for a box whose squared size equals the limit (<= 9000000 where ours had <); ported. the PC grows an emitter's box in the editor",FDynamicActor::Update(void)
 104a98f9,20,library,,,Catch@104a98f9
 104a990d,30,library,,,Catch@104a990d
-104a9930,3244,same,00139dcb,name,virtual FLevelSceneNode::GetViewFrustum(void)
-104aa5f0,302,same,0013cfab,name,"FCameraSceneNode::FCameraSceneNode(class UViewport *, class FRenderTarget *, class AActor *, class FVector const &, class FRotator const &, float, int)"
+104a9930,3244,changed,00139dcb,"name; reviewed: checked by hand: FLevelSceneNode::GetViewFrustum as ours (four side planes from the near plane corners, the fog or far plane, four box planes for the orthographic modes), except that a wireframe view (UViewport::IsWire) gets no far plane on the PC; ported. the PC takes the near and far planes from core",virtual FLevelSceneNode::GetViewFrustum(void)
+104aa5f0,302,same,0013cfab,name; reviewed: checked by hand: FCameraSceneNode's constructor as ours; the PC's editor uses zone 0 for a wireframe view,"FCameraSceneNode::FCameraSceneNode(class UViewport *, class FRenderTarget *, class AActor *, class FVector const &, class FRotator const &, float, int)"
 104aa71e,20,library,,,Catch@104aa71e
 104aa732,30,library,,,Catch@104aa732
 104aa760,54,same,0013d059,name,"FPlayerSceneNode::FPlayerSceneNode(class UViewport *, class FRenderTarget *, class AActor *, class FVector const &, class FRotator const &, float)"
 104aa7a0,77,same,0013d089,name,"FActorSceneNode::FActorSceneNode(class UViewport *, class FRenderTarget *, class AActor *, class AActor *, class FVector const &, class FRotator const &, float, int)"
 104aa7f0,1818,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: the sky zone view from the zone actor (or the level info) location and rotation and the parent view origin, as ours","FSkySceneNode::FSkySceneNode(class FLevelSceneNode *, int)"
-104aaf10,13871,review,0013d0ec,alike: floats --1.0,FCoronaRender::RenderCoronas
+104aaf10,13871,same,0013d0ec,"alike: floats --1.0; reviewed: FCoronaRender::Render: same fade, validity tests, view axes, hue and saturation tint, distance scale, corona rotation, size limits and blend; the axes of a non-uniform corona come from three inlined rotator transforms, compared by structure.",FCoronaRender::RenderCoronas
 104ae52c,29,library,,,Catch@104ae52c
 104ae549,30,library,,,Catch@104ae549
-104ae580,2692,review,00140109,calls: floats +0.9; calls 5/4; arguments,DrawSprite
+104ae580,2692,same,00140109,"calls: floats +0.9; calls 5/4; arguments; reviewed: DrawSprite: same axes, blend set-up, vertices and draw; the pc adds editor-only selection and hsv colouring. the tool lists a float 0.9 that is not in the function.",DrawSprite
 104af004,23,library,,,Catch@104af004
 104af01b,30,library,,,Catch@104af01b
-104af040,2248,review,001409a7,calls: calls 19/18; vcalls +0x128,"FDynamicActor::Render(class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)"
+104af040,2248,changed,001409a7,"calls: calls 19/18; vcalls +0x128; reviewed: FDynamicActor::Render: calls the actor PostRender (APawn: team and squad beacon) when the scene node takes the class default actor as an attachment; the xbox passes a field of the default actor instead, so the shadow pass may differ. our source had left the call out, believing the xbox global unwritten: it is a field of AActor class object. ported. the rest matches.","FDynamicActor::Render(class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)"
 104af908,20,library,,,Catch@104af908
 104af91c,29,library,,,Catch@104af91c
 104af940,98,same,00141158,name,"virtual AEmitter::RenderEditorInfo(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
@@ -11984,17 +11984,17 @@ address,size,status,xbox,how,name
 104af9e0,98,same,00141158,vtable,"virtual AFluidSurfaceInfo::RenderEditorInfo(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
 104afa42,20,library,,,Catch@104afa42
 104afa56,29,library,,,Catch@104afa56
-104afa80,1929,same,00141186,name,virtual FLevelSceneNode::Render(class FRenderInterface *)
+104afa80,1929,same,00141186,"name; reviewed: checked by hand: FLevelSceneNode::Render as ours (stencil tile, vision, volume and zone fog, the fog blend over the zone's time, RenderLevel, Karma constraints, temporary lines, world space overlays); the blended fog colour's alpha byte is left over from the subtraction on the PC, 0 in ours",virtual FLevelSceneNode::Render(class FRenderInterface *)
 104b0209,20,library,,,Catch@104b0209
 104b021d,30,library,,,Catch@104b021d
-104b0240,1428,same,0014188d,name,virtual FCameraSceneNode::Render(class FRenderInterface *)
+104b0240,1428,changed,0014188d,"name; reviewed: FCameraSceneNode::Render: a wireframe view first clears colour to black and clears depth and stencil, which the xbox does not; ported. the overdraw bars match.",virtual FCameraSceneNode::Render(class FRenderInterface *)
 104b07d4,20,library,,,Catch@104b07d4
 104b07e8,30,library,,,Catch@104b07e8
-104b0810,1286,review,00141d7f,calls: calls 16/18; vcalls -0xe0,FPlayerSceneNode::RenderDepthComplexity(class FRenderInterface *)
+104b0810,1286,same,00141d7f,calls: calls 16/18; vcalls -0xe0; reviewed: overdraw legend: same bars and stencil ops as the xbox. ours passes the count as the stencil reference where both pass ~mask|count; the compare under the 0xf mask is the same.,FPlayerSceneNode::RenderDepthComplexity(class FRenderInterface *)
 104b0d20,1858,same,001421bf,name,virtual FActorSceneNode::Render(class FRenderInterface *)
 104b146a,20,library,,,Catch@104b146a
 104b147e,30,library,,,Catch@104b147e
-104b14a0,3473,review,001427e6,name: calls 37/40,virtual FPlayerSceneNode::Render(class FRenderInterface *)
+104b14a0,3473,changed,001427e6,"name: calls 37/40; reviewed: FPlayerSceneNode::Render: in the dedicated-server view the pc draws the hud and menus only when the controller ShowFlags has bit 3 (show actors); the xbox always does. ported. the rest matches, with editor frame-fx setup and cycle stats added on the pc.",virtual FPlayerSceneNode::Render(class FRenderInterface *)
 104b2231,20,library,,,Catch@104b2231
 104b2245,30,library,,,Catch@104b2245
 104b2270,80,same,0019a7dc,name,virtual FStaticMeshBatchVertexStream::GetComponents(struct FVertexComponent *)
@@ -12009,7 +12009,7 @@ address,size,status,xbox,how,name
 104b24d0,7,inline,,"reviewed: a render resource's destructor, which only restores FRenderResource's vtable; from our headers",FUN_104b24d0
 104b24e0,204,same,0019a902,name,FStaticMeshBatchVertexStream::FStaticMeshBatchVertexStream(class UMaterial *)
 104b25b0,98,same,0019a986,name,FStaticMeshBatchIndexBuffer::FStaticMeshBatchIndexBuffer(void)
-104b2620,46,review,0019a9d8,name: calls 0/2; arguments; vcalls -0x4; code 0.00,virtual FStaticMeshBatchIndexBuffer::GetContents(void *)
+104b2620,46,same,0019a9d8,"name: calls 0/2; arguments; vcalls -0x4; code 0.00; reviewed: FStaticMeshBatchIndexBuffer::GetContents: same rebased indices, reversed for a mirrored actor. ghidra splits the function after its exception set-up; the second half (104b264e, marked unused) is its body.",virtual FStaticMeshBatchIndexBuffer::GetContents(void *)
 104b264e,406,unused,,nothing reaches it,FUN_104b264e
 104b2769,20,library,,,Catch@104b2769
 104b277d,30,library,,,Catch@104b277d
@@ -12030,7 +12030,7 @@ address,size,status,xbox,how,name
 104b359b,20,library,,,Catch@104b359b
 104b35af,30,library,,,Catch@104b35af
 104b35e0,34,inline,,reviewed: compiler-generated deleting destructor,FUN_104b35e0
-104b3610,82,review,0019b000,name: floats -0.000977517 -0.00195695 -0.00392157 +2 more; calls 0/6; arguments; vcalls -0x4; code 0.03,virtual FStaticMeshBatchVertexStream::GetStreamData(void *)
+104b3610,82,same,0019b000,"name: floats -0.000977517 -0.00195695 -0.00392157 +2 more; calls 0/6; arguments; vcalls -0x4; code 0.03; reviewed: FStaticMeshBatchVertexStream::GetStreamData: same world-space positions and normals, unlit grey, instance colour plus half the ambient, and uv streams padded with zeros. the pc mesh keeps three-float normals where ours unpacks a packed one, so the stream gets floats either way. ghidra splits the function; 104b3662 (marked unused) is its body.",virtual FStaticMeshBatchVertexStream::GetStreamData(void *)
 104b3662,1124,unused,,nothing reaches it,FUN_104b3662
 104b3aa4,23,library,,,Catch@104b3aa4
 104b3abb,29,library,,,Catch@104b3abb
@@ -12039,17 +12039,17 @@ address,size,status,xbox,how,name
 104b3b8f,29,library,,,Catch@104b3b8f
 104b3bb0,34,inline,,reviewed: compiler-generated deleting destructor,FUN_104b3bb0
 104b3c70,89,unused,,nothing reaches it,FUN_104b3c70
-104b3cd0,626,same,0019ba28,calls,FProjectorRenderBatch::Render
+104b3cd0,626,same,0019ba28,"calls; reviewed: FProjectorRenderBatch::Render: same projector material set-up, stride with or without the base material, and indexed draw; the pc adds stat counters.",FProjectorRenderBatch::Render
 104b3f42,20,library,,,Catch@104b3f42
 104b3f56,30,library,,,Catch@104b3f56
 104b3f80,272,same,0019bc03,name,"FStaticMeshBatch::AddElement(class AActor *, int)"
 104b4090,20,library,,,Catch@104b4090
 104b40a4,30,library,,,Catch@104b40a4
 104b4130,61,replaced,,reviewed: renderer: a vertex stream getter of the static mesh batches; the port draws batches from UnRenderLevel.cpp's FStaticMeshBatch,FUN_104b4130
-104b4170,4233,review,001a3a2f,alike: calls 5/1; code 0.55,FBspLightStream::BuildSpotMatrix
+104b4170,4233,same,001a3a2f,"alike: calls 5/1; code 0.55; reviewed: FBspLightStream::BuildSpotMatrix: the same cone tangent, light coords from the rotation, view pulled back 32 over the tangent, and half-scale projection; the pc calls FCoords constructors where the xbox inlined them.",FBspLightStream::BuildSpotMatrix
 104b52c0,68,replaced,,"reviewed: renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture",FUN_104b52c0
 104b5310,560,replaced,,"reviewed: renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture",FUN_104b5310
-104b55e0,77,replaced,,"reviewed: renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture",FUN_104b55e0
+104b55e0,77,replaced,001a4781,"calls; reviewed: renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture",FBspLightDrawList::FBspLightDrawList
 104b5630,63,replaced,,"reviewed: renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture",FUN_104b5630
 104b56c0,79,replaced,,"reviewed: renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture",FUN_104b56c0
 104b5710,692,replaced,,"reviewed: renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); nothing in the port's renderer covers it yet, it lights bsp through UnRenderLevel.cpp's light maps and FLightAttenuationTexture",FUN_104b5710
@@ -12092,29 +12092,29 @@ address,size,status,xbox,how,name
 104b6660,231,replaced,,"reviewed: renderer: FBspLightVertexStream::GetStreamData and its helpers, the vertices of the PC's per-light bsp pass; nothing in the port's renderer covers it yet",FUN_104b6660
 104b6750,34,inline,,reviewed: compiler-generated deleting destructor,FUN_104b6750
 104b6780,34,inline,,reviewed: compiler-generated deleting destructor,FUN_104b6780
-104b67b0,2775,review,001a36bd,name: floats +1.0; calls 22/0; arguments; vcalls +0x1f4 +0xc +0x0; code 0.13,FBspDrawList::AddNode
+104b67b0,2775,same,001a50b3,"by hand: calls 22/20; reviewed: this is FBspSectionDrawList::AddLitNode (xbox 001a50b3), not AddNode: the node (AddNode inlined), the dynamic lights that touch it, projector expiry, and static and clipped dynamic projector batches, as ours. the existing pair to 001a36bd is wrong.",FBspDrawList::AddNode
 104b7280,20,library,,,Catch@104b7280
 104b7294,30,library,,,Catch@104b7294
-104b72d0,1499,same,001a5817,alike,FBspLightDrawList::Render
+104b72d0,1499,same,001a5817,"alike; reviewed: FBspLightDrawList::Render: same light-pass blend from the surface material (shader, texture, final blend or default), combiner mask, attenuation lighting and draw; the pc adds stats.",FBspLightDrawList::Render
 104b78ab,20,library,,,Catch@104b78ab
 104b78bf,29,library,,,Catch@104b78bf
-104b78e0,906,same,001a5cb1,calls,FBspStencilDrawList::Render
+104b78e0,906,same,001a5cb1,"calls; reviewed: FBspStencilDrawList::Render: same grey depth-writing material, stencil ops and indexed draw; the pc adds cycle stats.",FBspStencilDrawList::Render
 104b7c6a,20,library,,,Catch@104b7c6a
 104b7c7e,30,library,,,Catch@104b7c7e
-104b7ca0,2259,replaced,,reviewed: renderer: the PC's FBspDrawList::Render; UnRenderLevel.cpp's FBspDrawList::Render (the xbox's) draws bsp for the port,FBspDrawList::Render
+104b7ca0,2259,changed,001a5ec9,"calls: floats +256.0 -0.00390625; calls 19/18; reviewed: checked by hand: FBspDrawList::Render (xbox 001a5ec9), as ours apart from the wire branch: in a wire view the nodes draw with a wireframe shader and no lighting. the xbox has the same branch but its IsWire is always false; ported with ViewportIsWire. the 256 and 1/256 floats are the debug hue",FBspDrawList::Render
 104b8573,23,library,,,Catch@104b8573
 104b858a,30,library,,,Catch@104b858a
 104b85b0,3,same,00011074,vtable,"virtual ACamera::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
 104b85c0,393,same,0012e48e,"vtable; reviewed: checked by hand: sizes the ambient sound sphere to the screen (-1 sides), as the xbox; our source drew 32","virtual AActor::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
 104b8749,20,library,,,Catch@104b8749
 104b875d,29,library,,,Catch@104b875d
-104b8780,533,same,0012e5e9,name,"virtual AKConstraint::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
+104b8780,533,same,0012e5e9,"name; reviewed: AKConstraint::RenderEditorSelected: editor drawing, same lines to each joined actor or bone as the xbox.","virtual AKConstraint::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
 104b8995,20,library,,,Catch@104b8995
 104b89a9,30,library,,,Catch@104b89a9
 104b89d0,86,same,0012e783,name,"virtual AProjector::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
 104b8a26,20,library,,,Catch@104b8a26
 104b8a3a,30,library,,,Catch@104b8a3a
-104b8a60,6813,same,0012e7a6,name,"virtual AInterpolationPoint::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
+104b8a60,6813,same,0012e7a6,"name; reviewed: AInterpolationPoint::RenderEditorSelected: editor drawing, the same twelve white lines at 24, 128, 32 and 64 units as the xbox.","virtual AInterpolationPoint::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
 104ba4fd,29,library,,,Catch@104ba4fd
 104ba51a,30,library,,,Catch@104ba51a
 104ba540,211,same,0012fdf6,name; reviewed: checked by hand,"virtual APawn::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
@@ -12123,7 +12123,7 @@ address,size,status,xbox,how,name
 104ba650,1792,same,0012fea5,name; reviewed: checked by hand,"virtual AActor::RenderEditorInfo(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
 104bad50,20,library,,,Catch@104bad50
 104bad64,30,library,,,Catch@104bad64
-104bad90,204,same,00130522,name,"virtual ACamera::RenderEditorInfo(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
+104bad90,204,same,00130522,"name; reviewed: ACamera::RenderEditorInfo: editor drawing, same views and arrow as the xbox.","virtual ACamera::RenderEditorInfo(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
 104bae5c,20,library,,,Catch@104bae5c
 104bae70,29,library,,,Catch@104bae70
 104bafa0,76,same,00160684,name,virtual FStaticLightMapTexture::UnloadRawTextureData(int)
@@ -12138,7 +12138,7 @@ address,size,status,xbox,how,name
 104bb4d0,486,same,00162031,alike,SmoothLightBitmap
 104bb6b6,20,library,,,Catch@104bb6b6
 104bb6ca,29,library,,,Catch@104bb6ca
-104bb6f0,1701,review,001621cf,calls: floats -6.0 -3.5 -0.0001 +20 more; calls 3/7; arguments,Illuminate
+104bb6f0,1701,same,001621cf,"calls: floats -6.0 -3.5 -0.0001 +20 more; calls 3/7; arguments; reviewed: Illuminate (one light over a light map rectangle): the sunlight path, the falloff table, and every light effect with its constants match; ghidra cuts the function into pieces (104bbdc0 is the 0x12 effect) because of its exception scopes. the pc also copies the mask into a heap buffer and frees it without using it.",Illuminate
 104bbc79,26,library,,,Catch@104bbc79
 104bbc93,11,library,,,Catch@104bbc93
 104bbdc0,712,replaced,,reviewed: renderer: a recursive helper of the PC's Illuminate (dynamic lighting of the level); the port lights through UnRenderLevel.cpp,FUN_104bbdc0
@@ -12167,7 +12167,7 @@ address,size,status,xbox,how,name
 104bff8f,23,library,,,Catch@104bff8f
 104bffa6,30,library,,,Catch@104bffa6
 104bffd0,42,same,00164d07,name,FDynamicLight::FDynamicLight(class AActor *)
-104c0000,2379,review,00164d30,name: calls 19/17,"virtual FLightMap::GetTextureData(int, void *, int, enum ETextureFormat, int, int)"
+104c0000,2379,same,00164d30,"name: calls 19/17; reviewed: FLightMap::GetTextureData: the cache key and checks, the rebuild test, the zone ambient, the static and dynamic light passes and the dynamic light rectangle match; the pc adds editor tests and cycle stats.","virtual FLightMap::GetTextureData(int, void *, int, enum ETextureFormat, int, int)"
 104c0954,23,library,,,Catch@104c0954
 104c096b,29,library,,,Catch@104c096b
 104c0990,74,inline,,in our headers,"FLightMap::FLightMap(class ULevel *, int, int)"
@@ -12206,7 +12206,7 @@ address,size,status,xbox,how,name
 104c11ef,20,library,,,Catch@104c11ef
 104c1203,30,library,,,Catch@104c1203
 104c12f0,7,inline,,"reviewed: a render resource's destructor, which only restores FRenderResource's vtable; from our headers",FUN_104c12f0
-104c1300,137,review,0019e494,calls: vcalls -0xc8,DrawStaticMeshSection
+104c1300,137,changed,0019e494,"calls: vcalls -0xc8; reviewed: checked by hand: the pc's static mesh sections have no push buffer (20 bytes, not 24), so it always sets the material and draws the primitives; the xbox's two copies ran a section's push buffer when it had one. ours never had one, and the dead branch is gone",DrawStaticMeshSection
 104c1390,137,replaced,,reviewed: renderer: a helper of DrawStaticMeshSection's PC path; UnRenderLevel.cpp's DrawStaticMeshSection draws for the port,FUN_104c1390
 104c14b0,81,same,0019e59f,calls,FStaticMeshSectionSortedIndices::FStaticMeshSectionSortedIndices
 104c1510,6,replaced,,"reviewed: renderer: FStaticMeshSectionSortedIndices and FSortedIndexBuffer, which sort a translucent static mesh section's triangles back to front each frame; nothing in the port's renderer covers this yet",FUN_104c1510
@@ -12219,8 +12219,8 @@ address,size,status,xbox,how,name
 104c1b10,1394,replaced,,"reviewed: renderer: RenderBatchedStaticMesh, the PC's batched static mesh drawing; the port draws static meshes from UnRenderLevel.cpp's FStaticMeshBatch and DrawStaticMeshSection",RenderBatchedStaticMesh
 104c2082,20,library,,,Catch@104c2082
 104c2096,30,library,,,Catch@104c2096
-104c2110,5086,review,0019ee6c,alike: floats +0.166016 -255.0 -0.000651042,SetupMarkerDraw
-104c3510,10573,review,0019fe7c,string: strings +0 -1; floats -0.000977517 -0.00195695; calls 81/51; vcalls +0x28 +0x24 +0x4 -0xc8 +12 more,RenderStaticMesh
+104c2110,5086,same,0019ee6c,"alike: floats +0.166016 -255.0 -0.000651042; reviewed: SetupMarkerDraw: the squad marker and icon modes, the hud marker slots, the view cone test (rotation applied roll, pitch, yaw), the ambient pulse and the hologram constants match; the pc adds an editor gate.",SetupMarkerDraw
+104c3510,10573,changed,0019fe7c,"string: strings +0 -1; floats -0.000977517 -0.00195695; calls 81/51; vcalls +0x28 +0x24 +0x4 -0xc8 +12 more; reviewed: RenderStaticMesh: in a wireframe view (UViewport::IsWire) the pc skips the lighting and the projectors and draws each section flat in the engine colour for the actor class (mover, pickup, karma, prop or static mesh) with the fill mode set to wireframe; the xbox IsWire always returns 0, so our source has no such branch. not ported: the port render device has no fill mode. the lit draw, batching, projectors, marker reset, normals view, karma and collision views match; the pc mesh normals are three floats.",RenderStaticMesh
 104c5e6e,29,library,,,Catch@104c5e6e
 104c5e8b,30,library,,,Catch@104c5e8b
 104c5eb0,87,unused,,nothing reaches it,FUN_104c5eb0
@@ -12270,7 +12270,7 @@ address,size,status,xbox,how,name
 104c76b4,20,library,,,Catch@104c76b4
 104c76c8,30,library,,,Catch@104c76c8
 104c7750,75,same,00156658,name,"FCanvasUtil::SetupCanvas(class FBaseTexture *, class FRenderInterface *)"
-104c77a0,635,review,00158af6,name: calls 2/1; vcalls +0x88 +0x94 +0x8 -0xb0 -0x10 -0xbc,FCanvasUtil::Flush(void)
+104c77a0,635,changed,00158af6,"name: calls 2/1; vcalls +0x88 +0x94 +0x8 -0xb0 -0x10 -0xbc; reviewed: FCanvasUtil::Flush: the pc gives the canvas to the device as a dynamic vertex stream (SetDynamicStream, SetIndexBuffer, then DrawPrimitive over the vertex range), using the cube vertex array when the material is a cubemap; the xbox and ours use DrawPrimitiveUP. the curved-surface bend and states match. not ported: it changes how every canvas draw reaches the port's renderer.",FCanvasUtil::Flush(void)
 104c7a1b,20,library,,,Catch@104c7a1b
 104c7a2f,30,library,,,Catch@104c7a2f
 104c7a50,257,same,0015669c,name,static FCanvasUtil::CheckIfCubemap(class UMaterial *)
@@ -12287,10 +12287,10 @@ address,size,status,xbox,how,name
 104c886f,30,library,,,Catch@104c886f
 104c8950,98,same,00156f12,name,"FLineBatcher::FLineBatcher(class FRenderInterface *, int)"
 104c89c0,207,same,0015b559,name: constructor or destructor: code 0.33,virtual FCanvasUtil::~FCanvasUtil(void)
-104c8a90,716,review,00158d2b,name: code 0.34,"FCanvasUtil::DrawTile(float, float, float, float, float, float, float, float, float, class UMaterial *, class FColor)"
+104c8a90,716,changed,00158d2b,"name: code 0.34; reviewed: FCanvasUtil::DrawTile: the pc writes a tile as two triangles (six vertices) of a triangle list; the xbox and ours write one quad of a quad list, which direct3d lacks. same positions, colour and texel-scaled uvs. not ported, with Flush.","FCanvasUtil::DrawTile(float, float, float, float, float, float, float, float, float, class UMaterial *, class FColor)"
 104c8d5c,20,library,,,Catch@104c8d5c
 104c8d70,29,library,,,Catch@104c8d70
-104c8d90,529,review,00158e91,name: code 0.35,"FCanvasUtil::DrawTile_TriHack(float, float, float, float, float, float, float, float, float, class UMaterial *, class FColor)"
+104c8d90,529,same,00158e91,"name: code 0.35; reviewed: FCanvasUtil::DrawTile_TriHack: one triangle of three vertices, as ours.","FCanvasUtil::DrawTile_TriHack(float, float, float, float, float, float, float, float, float, class UMaterial *, class FColor)"
 104c8fa1,20,library,,,Catch@104c8fa1
 104c8fb5,30,library,,,Catch@104c8fb5
 104c8fe0,595,unused,,nothing reaches it,"FCanvasUtil::DrawQuad(class FCanvasVertex *, class UMaterial *)"
@@ -12343,7 +12343,7 @@ address,size,status,xbox,how,name
 104cd7b0,5487,replaced,,"reviewed: renderer: FLineBatcher::DrawArc2 and DrawCylinder, debug line shapes; the port's FLineBatcher (UnRenderUtil.cpp) lacks these two shapes, which only the PC's actor debug display (0x104d7b60) uses","FLineBatcher::DrawCylinder(class FVector const &, class FVector const &, class FColor, float, float, int)"
 104ced15,29,library,,,Catch@104ced15
 104ced32,30,library,,,Catch@104ced32
-104ced70,1522,review,001579ef,name: floats +0.25 +0.75; code 0.56,"FLineBatcher::DrawCone(class FVector const &, class FVector const &, class FColor, float, float, int)"
+104ced70,1522,same,001579ef,"name: floats +0.25 +0.75; code 0.56; reviewed: FLineBatcher::DrawCone: the same circle, 32 sides and four spokes; the pc works the spoke steps out from the side count (a quarter, half, three quarters), which gives our 8, 16 and 24.","FLineBatcher::DrawCone(class FVector const &, class FVector const &, class FColor, float, float, int)"
 104cf352,20,library,,,Catch@104cf352
 104cf366,29,library,,,Catch@104cf366
 104cf3a0,3463,same,00157f30,name,"FLineBatcher::DrawDirectionalArrow(class FVector const &, class FRotator const &, class FColor, float)"
@@ -12352,7 +12352,7 @@ address,size,status,xbox,how,name
 104d0170,1226,unused,,nothing reaches it,"FLineBatcher::DrawConvexVolume(class FConvexVolume const &, class FColor)"
 104d0644,23,library,,,Catch@104d0644
 104d065b,30,library,,,Catch@104d065b
-104d0690,6394,review,0015b585,name: code 0.13,"FCanvasUtil::DrawCubeCross(float, float, float, float, float, class UMaterial *, class FColor)"
+104d0690,6394,same,0015b585,"name: code 0.13; reviewed: FCanvasUtil::DrawCubeCross: the same 36 cube-direction vertices (12 triangles) in the cube vertex array, faces sized to fit four across and three down.","FCanvasUtil::DrawCubeCross(float, float, float, float, float, class UMaterial *, class FColor)"
 104d1f8a,20,library,,,Catch@104d1f8a
 104d1f9e,30,library,,,Catch@104d1f9e
 104d1fc0,1785,unused,,nothing reaches it,"FCanvasUtil::DrawCubeQuad(float, float, float, float, float, class UMaterial *, class FVector const &, class FVector const &, class FColor)"
@@ -12360,19 +12360,19 @@ address,size,status,xbox,how,name
 104d26cd,30,library,,,Catch@104d26cd
 104d26f0,33,unused,,nothing reaches it,"operator<<(class FArchive &, class FRaw32BitIndexBuffer &)"
 104d2720,151,unused,,nothing reaches it,FFrustumQuery::FFrustumQuery(class FRenderInterface *)
-104d27f0,460,same,0015cc09,name,FLineBatcher::Flush(unsigned long)
+104d27f0,460,same,0015cc09,"name; reviewed: FLineBatcher::Flush: dynamic stream, white blend with the z test, line list draw, as ours.",FLineBatcher::Flush(unsigned long)
 104d29bc,20,library,,,Catch@104d29bc
 104d29d0,30,library,,,Catch@104d29d0
 104d29f0,175,same,0015cd83,name,"FCanvasUtil::FCanvasUtil(class FBaseTexture *, class FRenderInterface *)"
 104d2aa0,129,same,0015ce19,name,"FCanvasUtil::FCanvasUtil(float, float, class FRenderInterface *)"
-104d2b30,554,same,0015ce6d,name,"FCanvasUtil::DrawLine(float, float, float, float, class FColor)"
+104d2b30,554,same,0015ce6d,"name; reviewed: FCanvasUtil::DrawLine: two vertices of a line list with the white blend, as ours.","FCanvasUtil::DrawLine(float, float, float, float, class FColor)"
 104d2d5a,20,library,,,Catch@104d2d5a
 104d2d6e,30,library,,,Catch@104d2d6e
-104d2d90,1208,review,0015d025,name: code 0.40,"FCanvasUtil::DrawPoint(float, float, float, float, float, class FColor)"
+104d2d90,1208,same,0015d025,"name: code 0.40; reviewed: FCanvasUtil::DrawPoint: the outline as four lines (eight vertices) with the white blend, as ours.","FCanvasUtil::DrawPoint(float, float, float, float, float, class FColor)"
 104d3248,20,library,,,Catch@104d3248
 104d325c,30,library,,,Catch@104d325c
 104d3280,81,same,0015d4f2,name,virtual FLineBatcher::~FLineBatcher(void)
-104d32e0,331,review,0015d50a,name: calls 6/4; code 0.19,FConvexVolume::ClipPolygon(class FPoly const &)
+104d32e0,331,same,0015d50a,"name: calls 6/4; code 0.19; reviewed: checked by hand: FConvexVolume::ClipPolygon as ours (split by each plane, empty when one leaves nothing)",FConvexVolume::ClipPolygon(class FPoly const &)
 104d3430,385,same,0015d603,name,"FTempLineBatcher::Render(class FRenderInterface *, int)"
 104d3730,148,unused,,nothing reaches it,DrawStat
 104d37c4,20,library,,,Catch@104d37c4
@@ -12390,14 +12390,14 @@ address,size,status,xbox,how,name
 104d3ff0,106,replaced,,"reviewed: renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port",FUN_104d3ff0
 104d4060,7,replaced,,"reviewed: renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port",FUN_104d4060
 104d4070,34,inline,,reviewed: compiler-generated deleting destructor,FUN_104d4070
-104d40a0,1819,review,0007ee7d,calls: floats +3.0 +0.5 +-1.0; calls 5/0; arguments; code 0.00,FBspNode::ChildOutside
-104d47c0,688,review,00171129,calls: calls 4/5,AddZoneAntiPortals
+104d40a0,1819,same,0007ee7d,"calls: floats +3.0 +0.5 +-1.0; calls 5/0; arguments; code 0.00; reviewed: checked by hand: the antiportal volume builder (BuildAntiPortalVolume), not FBspNode::ChildOutside: the faces facing the view and the silhouette edges, as ours",FBspNode::ChildOutside
+104d47c0,688,same,00171129,"calls: calls 4/5; reviewed: checked by hand: AddZoneAntiPortals as ours (cull distance, zone test, the volume, the show flag 0x800000 list)",AddZoneAntiPortals
 104d4aa0,1070,same,0016ff99,calls,UpdateLightPriority
 104d4ed0,339,replaced,,"reviewed: renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port",FUN_104d4ed0
-104d51d0,4127,review,00172c24,calls: floats +1.0 +-1.0 -64.0; calls 20/14; vcalls +0x8 +0xcc +0xd8 -0x24; code 0.57,ProcessLeaf
+104d51d0,4127,changed,00172c24,"calls: floats +1.0 +-1.0 -64.0; calls 18/14; vcalls +0x8 +0xcc +0xd8 -0x24 -0x4; code 0.57; reviewed: checked by hand: the leaf's actors with the filing, culling and corona steps inlined, as ours, except that the PC does not batch static meshes in a wireframe view (UViewport::IsWire), now ported; the PC also has no hardware occlusion tests here, which ours only makes when HWCull is set, and no ini of the PC files sets it; the editor's antiportal pass is left out",ProcessLeaf
 104d61df,20,library,,,Catch@104d61df
 104d61f3,30,library,,,Catch@104d61f3
-104d6250,19,review,00172acd,calls: arguments; vcalls -0xc,FUN_104d6250
+104d6250,19,same,00172acd,calls: arguments; vcalls -0xc; reviewed: checked by hand: the compiler's destructor of the render state's 64 zone entries (0xc bytes from 0x1c),FUN_104d6250
 104d6270,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_104d6270
 104d62b0,1096,same,0017052e,calls,Sort
 104d668d,20,library,,,Catch@104d668d
@@ -12407,7 +12407,7 @@ address,size,status,xbox,how,name
 104d69b0,300,inline,,an instance of our TArray template,TArray::Realloc
 104d6ab0,20,library,,,Catch@104d6ab0
 104d6ac4,29,library,,,Catch@104d6ac4
-104d6b10,3955,review,00171385,calls: calls 18/21,GetRelevantLights
+104d6b10,3955,changed,00171385,"calls: calls 18/21; reviewed: checked by hand: the actor lighting cache (ours BuildActorLighting) as ours, except that the PC works the lights out on every call where the xbox returned the result it had kept for the frame (FDynamicActor 0x118); ported. the PC also skips the static first update in the editor and adds a cycle stat",GetRelevantLights
 104d6db4,26,library,,,Catch@104d6db4
 104d6dce,12,library,,,Catch@104d6dce
 104d6f93,26,library,,,Catch@104d6f93
@@ -12419,15 +12419,15 @@ address,size,status,xbox,how,name
 104d7b20,29,library,,,Catch@104d7b20
 104d7b3d,29,library,,,Catch@104d7b3d
 104d7b60,6707,replaced,,"reviewed: renderer: the PC's debug display of actors under show flags (collision cylinders, radii, arcs, called from RenderActorData); nothing in the port's renderer covers it yet",FUN_104d7b60
-104d95a0,2268,review,001721df,string: calls 13/11; vcalls -0x24,RenderActorData
-104d9e80,896,review,001727e4,alike: arguments,BuildPortalVolume
+104d95a0,2268,changed,001721df,"string: calls 13/11; vcalls -0x24; reviewed: checked by hand: RenderActorData as ours (lights by leaf, projectors, the nearest light, batch or draw), except that the PC does not batch in a wireframe view (UViewport::IsWire), now ported. the PC pushes the render state with flags 0x80000000 where the xbox passes 0x8000000e, as everywhere in the PC build; the port's render interface ignores the flags. the PC also calls 104d7b60 (a new row, not ported) to draw the REND debug views (DESC, LIGHT, BOUND and the like) for the actor",RenderActorData
+104d9e80,896,same,001727e4,"alike: arguments; reviewed: checked by hand: BuildPortalVolume as ours (the portal plane, the edge planes up to 31, the fog end plane); the PC takes the near plane from core",BuildPortalVolume
 104da200,34,unused,,nothing reaches it,FUN_104da200
 104da230,277,same,00172aee,alike,EndLevelRender
 104da3d0,62,unused,,nothing reaches it,FUN_104da3d0
-104da410,4698,review,0017482d,alike: calls 48/45; arguments,ProcessNode
+104da410,4698,same,0017482d,"alike: calls 48/44; arguments; reviewed: checked by hand: the BSP node walk (ours RenderBspNode) as ours: sky, mirror, zone and warp portals, antiportals, stencil, translucent and section lists and the dynamic lightmap lights; the PC recurses down iPlane where ours loops, and has editor-only branches",ProcessNode
 104db673,20,library,,,Catch@104db673
 104db687,29,library,,,Catch@104db687
-104db6b0,11640,review,0017578d,name: floats -1.90735e-06 -64.0; calls 88/94; vcalls +0x2c +0x0 +0x28 -0x4 -0x24 -0x10 +3 more,"RenderLevel(class FLevelSceneNode *, class FRenderInterface *)"
+104db6b0,11640,changed,0017578d,"name: floats -1.90735e-06 -64.0; calls 88/94; vcalls +0x2c +0x0 +0x28 -0x4 -0x24 -0x10 +3 more; reviewed: checked by hand: RenderLevel with the gather, the BSP walk, the actor filing and the draw order inlined, as ours, except one point not ported: when the child views are drawn without stencil (UseStencil is false in the PC's system.ini) the PC clears the target as it stands, where ours (the xbox's) first sets the viewport to the frame effects target and back; that depends on how the port's renderer sizes the frame effects target. the PC also has no hardware occlusion queries (ours makes them only when HWCull is set), times projectors with GEngineTime, and has editor and Pixomatic branches","RenderLevel(class FLevelSceneNode *, class FRenderInterface *)"
 104de43e,29,library,,,Catch@104de43e
 104de45b,29,library,,,Catch@104de45b
 104de480,82,inline,,inlined into UInput::UInput on the Xbox,FReplay::FReplay(void)
@@ -12457,7 +12457,7 @@ address,size,status,xbox,how,name
 104deef6,20,library,,,Catch@104deef6
 104def0a,30,library,,,Catch@104def0a
 104defe0,33,same,0014d488,vtable,virtual URibbonEmitter::GetGlobalScale(float)
-104df010,7562,review,0014d4a5,name: floats +3.0 +0.5 +1.0; calls 35/5; arguments; code 0.34,"virtual URibbonEmitter::GetNewRibbonPoint(class FVector *, class FVector *, float *)"
+104df010,7562,same,0014d4a5,"name: floats +3.0 +0.5 +1.0; calls 35/5; arguments; code 0.34; reviewed: URibbonEmitter::GetNewRibbonPoint: the bone lookups and their fallbacks, the start and end bone and start bone direction cases in each coordinate system, the axis modes, the bone distance width and the rotation offset match.","virtual URibbonEmitter::GetNewRibbonPoint(class FVector *, class FVector *, float *)"
 104e09e0,26,library,,,Catch@104e09e0
 104e09fa,12,library,,,Catch@104e09fa
 104e0dc0,29,library,,,Catch@104e0dc0
@@ -12913,7 +12913,7 @@ address,size,status,xbox,how,name
 104fabf0,643,same,000c91f7,name,"virtual UScriptedTexture::Get(double, class UViewport *)"
 104fae73,20,library,,,Catch@104fae73
 104fae87,30,library,,,Catch@104fae87
-104faeb0,981,same,000c974b,name,"UScriptedTexture::execDrawPortal(struct FFrame &, void *)"
+104faeb0,981,same,000c974b,"name; reviewed: UScriptedTexture::execDrawPortal: the parameters, the field of view swap, the black tile, the viewport and the portal scene node match; the pc pushes state with 0x80000000 where the xbox passes 0x8000000e, as everywhere.","UScriptedTexture::execDrawPortal(struct FFrame &, void *)"
 104fb285,20,library,,,Catch@104fb285
 104fb299,76,library,,,Catch@104fb299
 104fb310,52,unused,,nothing reaches it,FUN_104fb310
@@ -12959,7 +12959,7 @@ address,size,status,xbox,how,name
 104fbb60,11,replaced,,reviewed: renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet,FUN_104fbb60
 104fbb70,11,replaced,,reviewed: renderer: the forwarding render interface FScriptedPortalSceneNode draws through (each slot passes the call to the real render interface); nothing in the port's renderer covers scripted portals yet,FUN_104fbb70
 104fbb80,16,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: the viewport's lod scene node, or itself, as ours (xbox 000c8e5f)",virtual FShadowSceneNode::GetLodSceneNode(void)
-104fbb90,87,review,0011bdde,calls: calls 0/9; vcalls +0x14 -0x28 -0x24 -0xe0 +6 more; code 0.07,"UShadowBitmapMaterial::ClearShadowBitmap(class FRenderTarget *, class FRenderInterface *, class FColor)"
+104fbb90,87,changed,0011bdde,calls: calls 0/9; vcalls +0x14 -0x28 -0x24 -0xe0 +6 more; code 0.07; reviewed: UShadowBitmapMaterial::ClearShadowBitmap: the pc clears the target colour with the render interface (depth and stencil kept); the xbox drew a full-target tile with a solid-colour material. only the blur calls it on the pc; ported there. the result is the same black target.,"UShadowBitmapMaterial::ClearShadowBitmap(class FRenderTarget *, class FRenderInterface *, class FColor)"
 104fbbe7,20,library,,,Catch@104fbbe7
 104fbbfb,30,library,,,Catch@104fbbfb
 104fbce0,17,unused,,nothing reaches it,FUN_104fbce0
@@ -12980,7 +12980,7 @@ address,size,status,xbox,how,name
 104fc650,137,same,0011bc6e,name,virtual UShadowBitmapMaterial::GetRenderInterface(void)
 104fc6e0,15,replaced,,reviewed: renderer: the shadow render interface's reset in FPlayerSceneNode::Render; UnShadowBitmap.cpp covers projector shadows for the port,FUN_104fc6e0
 104fc720,62,unused,,nothing reaches it,FUN_104fc720
-104fc760,319,review,0011bcc4,alike: calls 2/4; vcalls -0xe0,FShadowRenderInterface::SetMaterial
+104fc760,319,same,0011bcc4,"alike: calls 2/4; vcalls -0xe0; reviewed: FShadowRenderInterface::SetMaterial: same flat grey from the darkness, the shader keeping its opacity, and the same cache flags.",FShadowRenderInterface::SetMaterial
 104fc8a0,1023,changed,0011bf59,alike: floats +1.0 --0.6 -0.6; reviewed: the four blur taps sit one source texel away in texture coordinates and the texture sizes are not written into the vertex constants; the xbox used 0.6 texels in its linear render targets' units,"UShadowBitmapMaterial::BlurTarget(class UViewport *, class FRenderInterface *, class FAuxRenderTarget *, class FAuxRenderTarget *)"
 104fcca0,2617,inline,,inlined into UShadowBitmapMaterial::RenderShadowBitmaps on the Xbox,UShadowBitmapMaterial::UpdateShadowTexture(class UViewport *)
 104fd6e0,94,inline,,inlined into UShadowBitmapMaterial::Get on the Xbox,FUN_104fd6e0
@@ -13021,7 +13021,7 @@ address,size,status,xbox,how,name
 104ff0f0,17,unused,,nothing reaches it,FUN_104ff0f0
 104ff120,7,inline,,"reviewed: a render resource's destructor, which only restores FRenderResource's vtable; from our headers",FUN_104ff120
 104ff150,33,unused,,nothing reaches it,FUN_104ff150
-104ff180,81,review,0004273e,calls: vcalls -0x28 -0x4,"operator<<(FArchive&, FMeshBone&)"
+104ff180,81,same,000426eb,"by hand; reviewed: checked by hand: the joint part of FMeshBone's writer (xbox 000426eb, not 0004273e), with XSize written twice as ours; the PC inlines the outer writer into 10507310",FMeshBone joint serializer
 104ff230,44,unused,,nothing reaches it,FUN_104ff230
 104ff260,41,unused,,nothing reaches it,FUN_104ff260
 104ff290,38,unused,,nothing reaches it,FUN_104ff290
@@ -13049,12 +13049,12 @@ address,size,status,xbox,how,name
 105004a0,1156,same,000436a3,calls,"USkeletalMeshInstance::GetBoneCoords(unsigned long, enum ESpace)"
 10500930,190,same,00043af1,name,"USkeletalMeshInstance::IsChannelActive(int, int)"
 105009f0,58,same,00043b89,calls,"USkeletalMeshInstance::GetBonePosition(unsigned long, enum ESpace)"
-10500a30,1413,review,00043bb3,name: code 0.50,"virtual USkeletalMeshInstance::GetMoveCoords(class FMatrix *, bool)"
+10500a30,1413,same,00043bb3,"name: code 0.50; reviewed: USkeletalMeshInstance::GetMoveCoords: the channel tests, the frame update and the move bone matrix, taken to the world when asked, match.","virtual USkeletalMeshInstance::GetMoveCoords(class FMatrix *, bool)"
 10500fc0,893,same,00044105,name,"FSkelAnimSeq::GetRotPos(class FQuat &, class FVector &, int, float) const"
 10501350,163,same,00044346,name,virtual USkeletalMesh::GetAnimRootTranslation(class FName)
 10501400,26,same,000443d8,vtable,virtual USkeletalMeshInstance::ActiveVertStreamSize(void)
 10501420,1936,same,000456f9,name; reviewed: checked by hand: the same tween easing (2x squared either side of a half) as ours; the extra floats are the inlined inverse square root,USkeletalMeshInstance::ApplyAnimChannel(int)
-10501bb0,4442,review,00045d17,name: calls 15/11,USkeletalMeshInstance::ApplyDirector(struct FBoneDirectorTrack &)
+10501bb0,4442,same,00045d17,"name: calls 15/11; reviewed: USkeletalMeshInstance::ApplyDirector: the scale, the world to mesh step, the turn rate and maximum angle limits (FQuat::AngleDiffFast is our FQuatError), the chain share and the location and scale parts match.",USkeletalMeshInstance::ApplyDirector(struct FBoneDirectorTrack &)
 10502d20,150,same,00046c61,name: strings +1 -0; vcalls +0x0; code 0.50; reviewed: checked by hand: plays the sound as ours; the pc adds a log line in the editor,"virtual UAnimNotify_Sound::Notify(class UMeshInstance *, class AActor *)"
 10502db6,20,library,,,Catch@10502db6
 10502dca,29,library,,,Catch@10502dca
@@ -13189,7 +13189,7 @@ address,size,status,xbox,how,name
 10507160,369,inline,,in our headers,TLazyArray::Serialize
 105072d1,20,library,,,Catch@105072d1
 105072e5,29,library,,,Catch@105072e5
-10507310,412,review,000477d1,calls: vcalls +0x28 +0x4,TArray::Serialize
+10507310,412,same,000477d1,"calls: calls 5/5; reviewed: checked by hand from the disassembly: TArray<FMeshBone>'s serializer with the template's skip path (one temporary when loading with ArSkipObjectRefs); the PC inlines FMeshBone's writer (name, flags, the joint part, NumChildren, ParentIndex)",TArray::Serialize
 1050749c,20,library,,,Catch@1050749c
 105074b0,30,library,,,Catch@105074b0
 105074f0,301,same,00047a11,calls,TArray::Serialize
@@ -13249,7 +13249,7 @@ address,size,status,xbox,how,name
 10508b60,15,unused,,nothing reaches it,FUN_10508b60
 10508b70,1726,same,0004a330,name,AnalogTrack::Serialize(class FArchive &)
 10509240,48,unused,,nothing reaches it,AnalogTrack::Erase(int)
-10509270,444,review,0004c37f,name: floats +1.0; code 0.58,USkeletalMeshInstance::SetBonePlace(struct FBoneDirector const &)
+10509270,444,same,0004c37f,"name: floats +1.0; code 0.58; reviewed: USkeletalMeshInstance::SetBonePlace: the bone and chain start lookups, the bounds test and the replace or append of the director match.",USkeletalMeshInstance::SetBonePlace(struct FBoneDirector const &)
 10509430,265,same,0004a812,calls,FMeshAnimLinkup::Setup
 10509540,341,same,0004a914,name,virtual USkeletalMeshInstance::GetChannel(struct FPlayAnim const &)
 105096a0,60,same,0004aa60,name,USkeletalMesh::ActualizeAnimLinkups(void)
@@ -13264,7 +13264,7 @@ address,size,status,xbox,how,name
 10509c10,372,same,0004acaa,name,"USkeletalMeshInstance::GetMeshJointsAndNormals(class AActor *, class TArray<class FVector> *, int)"
 10509d84,20,library,,,Catch@10509d84
 10509d98,30,library,,,Catch@10509d98
-10509dc0,5406,review,0004adcb,name: floats +2.0,"USkeletalMeshInstance::ApplyAnimation(class AActor const *, bool)"
+10509dc0,5406,same,0004adcb,"name: floats +2.0; reviewed: USkeletalMeshInstance::ApplyAnimation: the cache sizing, the inverse reference pose, the linkup setup, the root only pose, the channel blend, the bone pass with its directors, and the padded box and sphere match; the pc adds an editor test and cycle stats.","USkeletalMeshInstance::ApplyAnimation(class AActor const *, bool)"
 1050b2ef,29,library,,,Catch@1050b2ef
 1050b30c,30,library,,,Catch@1050b30c
 1050b330,24,same,0004c082,name,"virtual USkeletalMeshInstance::GetFrame(class AActor *, class FLevelSceneNode *, class FVector *, int, int &, unsigned long)"
@@ -13286,13 +13286,13 @@ address,size,status,xbox,how,name
 1050bafc,20,library,,,Catch@1050bafc
 1050bb10,29,library,,,Catch@1050bb10
 1050bb30,193,same,0004c4c9,name,virtual USkeletalMesh::GetRenderBoundingBox(class AActor const *)
-1050bc00,6196,review,000483bb,vtable: strings +0 -1; floats +3.72535e-09 -4294970000.0 -0.00392157; calls 7/11; code 0.45,virtual USkeletalMeshInstance::ComputeSkinVerts(struct FAnimMeshVertex *)
+1050bc00,6196,changed,000483bb,"vtable: strings +0 -1; floats +3.72535e-09 -4294970000.0 -0.00392157; calls 7/11; code 0.45; reviewed: USkeletalMeshInstance::ComputeSkinVerts: the pc skins straight from the skin stream as the mesh file stores it (bone times 6 in the low bits, 16 bit weights above, flag words for shared wedges) into FAnimMeshVertex, while the xbox repacks the stream at load (PackSkinData) into runs by bone count with 8 bit weights. the poses agree up to the weight rounding. not ported: it would replace the load time repack and the port threaded skinning; the debug normals path matches.",virtual USkeletalMeshInstance::ComputeSkinVerts(struct FAnimMeshVertex *)
 1050d43d,23,library,,,Catch@1050d43d
 1050d454,30,library,,,Catch@1050d454
 1050d480,5604,replaced,,reviewed: renderer: the PC's DrawImpostor; UnRenderLevel.cpp's DrawImpostor (the xbox's) covers it for the port,DrawImpostor
 1050ea64,29,library,,,Catch@1050ea64
 1050ea81,30,library,,,Catch@1050ea81
-1050eaa0,14733,review,0004d6d3,name: strings +5 -0; floats +16777200.0 +3.35 +16.0 +1 more; calls 85/53; arguments; vcalls +0x5c +0x8c +0x94 -0xc8 -0xd4 +3 more,"virtual USkeletalMeshInstance::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)"
+1050eaa0,14733,changed,0004d6d3,"name: strings +5 -0; floats +16777200.0 +3.35 +16.0 +1 more; calls 85/53; arguments; vcalls +0x5c +0x8c +0x94 -0xc8 -0xd4 +3 more; reviewed: USkeletalMeshInstance::Render: the wireframe and projector tests use UViewport::IsWire, which always returns 0 on the xbox; ported (ours stood in IsPendingKill). the pc draws each skinned section with SetIndexBuffer and DrawPrimitive where the xbox replays push buffer passes (SetupPushPasses and InsertFence), as in the other mesh paths; not ported, it needs the port renderer. the lod choice, lighting, sort passes, frame effect passes, rigid sections, bones and debug lines were compared in outline and match.","virtual USkeletalMeshInstance::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)"
 1051245c,29,library,,,Catch@1051245c
 10512479,30,library,,,Catch@10512479
 105124a0,466,same,0005059d,name: strings +1 -0; reviewed: checked by hand: the pc skips matinee sub-action notifies in the editor and logs it; in the game it is ours,"virtual UAnimNotify_MatSubAction::Notify(class UMeshInstance *, class AActor *)"
@@ -13315,21 +13315,21 @@ address,size,status,xbox,how,name
 1051325b,30,library,,,Catch@1051325b
 10513280,67,unused,,nothing reaches it,FUN_10513280
 105132d0,15,unused,,nothing reaches it,FUN_105132d0
-105132e0,276,review,0003a96d,calls: vcalls -0xc; code 0.43,TArray::Serialize
+105132e0,276,same,0003a96d,"calls: vcalls -0xc; code 0.43; reviewed: checked by hand from the disassembly: TArray<FSkelMeshRigidPart>'s serializer with the template's skip path; the element writer 1050b840 writes nine words and, when not persistent, the vertex stream and index buffer, as ours",TArray::Serialize
 105133f8,20,library,,,Catch@105133f8
 1051340c,29,library,,,Catch@1051340c
 10513430,294,inline,,an instance of our TArray template,TArray::Serialize
 1051355a,20,library,,,Catch@1051355a
 1051356e,30,library,,,Catch@1051356e
 10513590,134,same,000512a8,name,FSkelAnimSeq::Serialize(class FArchive &)
-10513620,949,review,000517b9,name: calls 16/17; vcalls +0xc -0x8 -0x4; code 0.55,UMeshAnimation::ConstructMultiAnims(void)
+10513620,949,same,000517b9,"name: calls 16/17; vcalls +0xc -0x8 -0x4; code 0.55; reviewed: UMeshAnimation::ConstructMultiAnims: the group building by trailing digits, the group names on each move and the total weights match.",UMeshAnimation::ConstructMultiAnims(void)
 105139e0,15,unused,,nothing reaches it,FUN_105139e0
 105139f0,15,unused,,nothing reaches it,FUN_105139f0
 10513a00,15,unused,,nothing reaches it,FUN_10513a00
 10513a60,39,same,00051f14,name,UMeshAnimation::UMeshAnimation(void)
 10513a90,999,same,00051f89,name,virtual UMeshAnimation::PostLoad(void)
 10513e80,63,unused,,nothing reaches it,FUN_10513e80
-10513ec0,396,review,00051e25,calls: vcalls -0xc,TArray::Serialize
+10513ec0,396,same,00051e25,"calls: vcalls -0xc; reviewed: checked by hand from the disassembly: TArray<FSkelAnimSeq>'s serializer with the template's skip path, through FSkelAnimSeq's writer (10513590)",TArray::Serialize
 1051404c,20,library,,,Catch@1051404c
 10514060,30,library,,,Catch@10514060
 10514080,2256,same,000522f6,"name: calls 41/42; vcalls +0xc -0x4 -0x20 -0x44 +3 more; code 0.56; reviewed: checked by hand: the same version steps as ours; both builds read the karma properties from version 133, where ours read them from 134 (fixed)",virtual USkeletalMesh::Serialize(class FArchive &)
@@ -13373,7 +13373,7 @@ address,size,status,xbox,how,name
 10515ec0,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_10515ec0
 105160b0,705,unused,,nothing reaches it,FUN_105160b0
 10516380,579,unused,,nothing reaches it,FUN_10516380
-105165d0,446,review,001661e0,calls: calls 12/12; code 0.27,LODModelErase
+105165d0,446,changed,001661e0,"calls: calls 12/12; code 0.27; reviewed: LODModelErase (FStaticLODModel::ClearRenderData): the pc, like the xbox, empties twelve arrays including the skin vertex stream; ours left the vertex stream out. fixed in our source.",LODModelErase
 1051678e,20,library,,,Catch@1051678e
 105167a2,30,library,,,Catch@105167a2
 105167d0,931,inline,,"reviewed: UnSkeletalTools_CalculateNormals, which the xbox inlines into CreateSkinningStream (0x10518580, the xbox's 0x00166eb1, checked by hand as ours)",UnSkeletalTools_CalculateNormals
@@ -13410,7 +13410,7 @@ address,size,status,xbox,how,name
 10518edb,20,library,,,Catch@10518edb
 10518eef,30,library,,,Catch@10518eef
 10518f10,88,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_10518f10
-10518f70,1456,review,00167ba4,name: calls 12/14; code 0.59,"USkeletalMesh::GenerateLodModel(int, float, float, int, int)"
+10518f70,1456,same,00167ba4,"name: calls 12/14; code 0.59; reviewed: USkeletalMesh::GenerateLodModel: the lazy loads, the lod slot, the full rate copy, the collapsed faces, the wedge, point and influence copies, the 0.02 margin and the influence clamp match; the tail is in 10518e80 (a new row). like the xbox it loads and empties a lazy array at 0x13c that our class does not declare.","USkeletalMesh::GenerateLodModel(int, float, float, int, int)"
 10519529,20,library,,,Catch@10519529
 1051953d,30,library,,,Catch@1051953d
 10519560,1045,unused,,nothing reaches it,"USkeletalMesh::InsertLodModel(int, class USkeletalMesh *, float, int)"
@@ -13435,7 +13435,7 @@ address,size,status,xbox,how,name
 1051b2c5,30,library,,,Catch@1051b2c5
 1051b2f0,107,inline,,inlined into USparkEmitter::RenderParticles on the Xbox,FUN_1051b2f0
 1051b360,5,replaced,,"reviewed: renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer",FUN_1051b360
-1051b3d0,104,review,00151302,calls: arguments,FSparkVertexStream::FSparkVertexStream
+1051b3d0,104,same,00151302,"calls: arguments; reviewed: checked by hand: not the spark stream's constructor but a copy of the particle vertex stream base constructor (xbox 00154242, as 104e1290): zeroed, cache id of type 0xe1, revision 0. USparkEmitter::RenderParticles inlines the spark constructor; its own copy 1051b620 is unreferenced",FSparkVertexStream::FSparkVertexStream
 1051b440,6,replaced,,"reviewed: renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer",FUN_1051b440
 1051b450,35,replaced,,"reviewed: renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer",FUN_1051b450
 1051b480,16,replaced,,"reviewed: renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer",FUN_1051b480
@@ -13463,7 +13463,7 @@ address,size,status,xbox,how,name
 1051beea,20,library,,,Catch@1051beea
 1051befe,30,library,,,Catch@1051befe
 1051bf20,7,inline,,"reviewed: a render resource's destructor, which only restores FRenderResource's vtable; from our headers",FUN_1051bf20
-1051bf30,10498,review,001519b0,vtable: code 0.43,"virtual USpriteEmitter::FillVertexBuffer(class FSpriteParticleVertex **, class FLevelSceneNode *, unsigned long)"
+1051bf30,10498,same,001519b0,"vtable: code 0.43; reviewed: USpriteEmitter::FillVertexBuffer (our FillVertices): the camera axes, the relative frame, each direction mode, spin, subdivisions, colours and the corner order and texture corners match.","virtual USpriteEmitter::FillVertexBuffer(class FSpriteParticleVertex **, class FLevelSceneNode *, unsigned long)"
 1051e890,107,replaced,,reviewed: renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer,FUN_1051e890
 1051e900,5,replaced,,reviewed: renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer,FUN_1051e900
 1051e910,100,replaced,,reviewed: renderer: the sprite emitter's vertex and index streams; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer,FUN_1051e910
@@ -13483,11 +13483,11 @@ address,size,status,xbox,how,name
 1051ebb0,7,replaced,,reviewed: renderer: FBspVertexStream getters; UnModel.cpp's FBspVertexStream covers it for the port,FUN_1051ebb0
 1051ebc0,232,replaced,,reviewed: renderer: FBspVertexStream getters; UnModel.cpp's FBspVertexStream covers it for the port,FUN_1051ebc0
 1051ecb0,34,inline,,reviewed: compiler-generated deleting destructor,FUN_1051ecb0
-1051ece0,747,review,00153b01,name: vcalls +0x88 +0x90 +0x94 -0xb0 -0xc0 -0xa0 +2 more,"virtual USpriteEmitter::RenderParticles(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)"
+1051ece0,747,changed,00153b01,"name: vcalls +0x88 +0x90 +0x94 -0xb0 -0xc0 -0xa0 +2 more; reviewed: USpriteEmitter::RenderParticles: the pc draws the sprites through a dynamic vertex stream and a dynamic index buffer of two triangles per sprite (DrawPrimitive with a triangle list), where the xbox wrote the vertices into the push buffer as quads; ported, with the pc index buffer (1051e910). the particle material also takes UViewport::IsWire for its wireframe flag, which the xbox left 0; ported. the counts, transform and material fields match.","virtual USpriteEmitter::RenderParticles(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)"
 1051efcb,20,library,,,Catch@1051efcb
 1051efdf,30,library,,,Catch@1051efdf
 1051f090,34,inline,,"reviewed: a TMap pair's constructor, from our headers' templates",FUN_1051f090
-1051f0c0,48,review,00257ef9,alike: calls 1/0; arguments,FUN_1051f0c0
+1051f0c0,48,same,001987da,"by hand; reviewed: the TMap<FString,FVector> pair constructor (hash link, key, value) that 1051f950 uses, as the xbox 001987da; the existing pair to 00257ef9 is wrong.",FUN_1051f0c0
 1051f170,394,inline,,"reviewed: a helper of FStatGraph::Exec (0x105203d0, checked by hand as ours), which the xbox inlines",FUN_1051f170
 1051f300,201,same,00198348,calls,TMap_FString_INT::Find
 1051f3d0,43,inline,,"reviewed: TArray::FindItem, from our headers' templates",FUN_1051f3d0
@@ -13598,7 +13598,7 @@ address,size,status,xbox,how,name
 10524e00,303,same,000971f0,calls,TArray::Serialize
 10524f1c,20,library,,,Catch@10524f1c
 10524f30,30,library,,,Catch@10524f30
-10524f70,386,review,000972b2,calls: calls 2/14; vcalls -0x4 -0x8,TArray::Serialize
+10524f70,386,same,000972b2,"calls: calls 2/14; vcalls -0x4 -0x8; reviewed: checked by hand from the disassembly: TArray<FStaticMeshLegacyCollisionNode>'s serializer with the template's skip path; four compact indices then the box, as ours",TArray::Serialize
 105250e5,20,library,,,Catch@105250e5
 105250f9,30,library,,,Catch@105250f9
 10525130,15,unused,,nothing reaches it,FUN_10525130
@@ -13606,7 +13606,7 @@ address,size,status,xbox,how,name
 10525150,267,inline,,an instance of our TArray template,TArray::Serialize
 10525248,20,library,,,Catch@10525248
 1052525c,30,library,,,Catch@1052525c
-10525290,267,review,00098e5d,calls: calls 2/2; vcalls +0x20 +0x4 -0x60 -0xa0 -0x1c; code 0.14,TArray::Serialize
+10525290,267,same,00098e5d,"calls: calls 2/2; vcalls +0x20 +0x4 -0x60 -0xa0 -0x1c; code 0.14; reviewed: checked by hand from the disassembly: the tangent array's serializer with the template's skip path; two vectors per element, which is what FPackedNormal stores",TArray::Serialize
 10525388,20,library,,,Catch@10525388
 1052539c,30,library,,,Catch@1052539c
 105253d0,1197,same,00095a27,"name: calls 33/42; reviewed: checked by hand: the same properties, in our order",UStaticMesh::StaticConstructor(void)
@@ -13619,7 +13619,7 @@ address,size,status,xbox,how,name
 10525b70,15,unused,,nothing reaches it,FUN_10525b70
 10525b80,15,unused,,nothing reaches it,FUN_10525b80
 10525b90,15,unused,,nothing reaches it,FUN_10525b90
-10525bd0,352,review,00098036,alike: calls 5/4,TLazyArray::Serialize
+10525bd0,352,same,00098036,"alike: calls 5/4; reviewed: checked by hand from the disassembly: TLazyArray::Serialize as ours: before version 62 a compact count, otherwise the end offset, the GUglyHackFlags 8 eager load, GLazyLoad, then the seek; saving writes the end offset back",TLazyArray::Serialize
 10525d30,20,library,,,Catch@10525d30
 10525d44,29,library,,,Catch@10525d44
 10525d70,225,inline,,an instance of our TArray template,TArray::Serialize
@@ -13646,7 +13646,7 @@ address,size,status,xbox,how,name
 10526a70,337,inline,,an instance of our TArray template,TArray::Serialize
 10526bc1,20,library,,,Catch@10526bc1
 10526bd5,30,library,,,Catch@10526bd5
-10526c00,1341,review,0003ed42,vtable: floats +1.0 +-1.0; calls 11/0; vcalls +0x1c8 +0x4 +0xa8 +5 more; code 0.00,"virtual UStaticMesh::Illuminate(class AActor *, int)"
+10526c00,1341,unused,0003ed42,"vtable: floats +1.0 +-1.0; calls 11/0; vcalls +0x1c8 +0x4 +0xa8 +5 more; code 0.00; reviewed: UStaticMesh::Illuminate: editor only, the static lighting build of a static mesh actor; the only call of this slot in the game is AZoneInfo::PostEditChange behind GIsEditor, and the xbox slot is empty. the port has no editor.","virtual UStaticMesh::Illuminate(class AActor *, int)"
 1052713d,20,library,,,Catch@1052713d
 10527151,30,library,,,Catch@10527151
 105271b0,41,unused,,nothing reaches it,FUN_105271b0
@@ -13702,7 +13702,7 @@ address,size,status,xbox,how,name
 1052c390,215,inline,,"reviewed: FCachedCollisionData's constructor, which the xbox inlines into FBoxTreeCheck's (see 0x1052c690)",FCachedCollisionData::FCachedCollisionData
 1052c467,20,library,,,Catch@1052c467
 1052c47b,30,library,,,Catch@1052c47b
-1052c5c0,208,inline,,"reviewed: a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do",FUN_1052c5c0
+1052c5c0,208,inline,,"inlined into FPointOverlap::ClipToTriangle on the Xbox; reviewed: a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do",FUN_1052c5c0
 1052c690,1015,inline,,inlined into FBoxTreeCheck::FBoxTreeCheck on the Xbox,FBoxCollisionCheck::FBoxCollisionCheck
 1052ca8e,20,library,,,Catch@1052ca8e
 1052caa2,29,library,,,Catch@1052caa2
@@ -13711,14 +13711,14 @@ address,size,status,xbox,how,name
 1052cfe0,300,inline,,inlined into KBuildTriList on the Xbox,TArray::Realloc
 1052d0e0,20,library,,,Catch@1052d0e0
 1052d0f4,29,library,,,Catch@1052d0f4
-1052d140,360,inline,,"reviewed: a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do",FUN_1052d140
-1052d2b0,434,inline,,"reviewed: a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do",FUN_1052d2b0
+1052d140,360,inline,,"inlined into FPointOverlap::ClipToTriangle on the Xbox; reviewed: a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do",FUN_1052d140
+1052d2b0,434,inline,,"inlined into FPointOverlap::ClipToTriangle on the Xbox; reviewed: a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do",FUN_1052d2b0
 1052d470,360,inline,,"reviewed: a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do",FUN_1052d470
 1052d5e0,434,inline,,"reviewed: a box or line test against one triangle of the static mesh collision tree; the xbox inlines it into the walks (0x1052ed60 and FPointOverlap::Init's), as our UnStaticMesh.cpp's FBoxTreeCheck and FLineTreeCheck do",FUN_1052d5e0
-1052db00,2361,review,00195518,calls: floats +-1.0,FLineTreeCheck::Walk
-1052e440,2327,review,00192958,calls: floats +1.0; calls 11/0; arguments; code 0.33,FPointOverlap::Init
+1052db00,2361,same,00195518,"calls: floats +-1.0; reviewed: FLineTreeCheck::Walk: the node box test with its 0.1 margin, the plane sides at 0.001, the near child and coplanar recursion, the edge tests, the world normal, the time and the triangle material match; ghidra shows the time as another local, the disassembly stores the hit time.",FLineTreeCheck::Walk
+1052e440,2327,same,00193a26,"by hand; reviewed: not FPointOverlap::Init but the point check triangle test (xbox 0x00193a26, ClipToTriangle for FPointOverlap): the cached world vertices and plane, the mirrored flip, the box, both plane sides and the edge planes on three axes match.",FPointOverlap::ClipToTriangle
 1052ed60,2327,inline,,inlined into FBoxTreeCheck::Walk on the Xbox,FUN_1052ed60
-1052f6d0,1282,review,00194a08,alike: calls 3/4,FCachedTreeCheck::WalkPoint
+1052f6d0,1282,same,00194a08,"alike; reviewed: FCachedTreeCheck::WalkPoint: the expanded node box, the plane side with the extent radius, the near child and coplanar recursion, the inlined overlap setup and the result location, normal, item and material match.",FCachedTreeCheck::WalkPoint
 1052fbe0,2323,same,00194db7,alike,FBoxTreeCheck::Walk
 10530500,1316,same,00195caf,name,"virtual UStaticMesh::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)"
 105309b2,20,library,,,Catch@105309b2
@@ -13760,7 +13760,7 @@ address,size,status,xbox,how,name
 10532d60,671,same,000680f3,name,ATerrainInfo::CombineLayerWeights(void)
 10532fc5,20,library,,,Catch@10532fc5
 10532fd9,30,library,,,Catch@10532fd9
-10533050,355,same,000624a4,name,"ATerrainInfo::GetLayerAlpha(int, int, int, class UTexture *)"
+10533050,355,changed,000624a4,"name; reviewed: ATerrainInfo::GetLayerAlpha: the pc reads the pixels through a temporary FStaticTexture (GetRawTextureData), which loads a mip left in the file, where the xbox read the mip data as it was and returned 0 for one not loaded; ported through a helper shared with FStaticTexture. the scaling, clamps and formats match.","ATerrainInfo::GetLayerAlpha(int, int, int, class UTexture *)"
 105331b3,20,library,,,Catch@105331b3
 105331c7,30,library,,,Catch@105331c7
 105331f0,159,unused,,"reviewed: editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush","ATerrainInfo::GetTextureColor(int, int, class UTexture *)"
@@ -13769,7 +13769,7 @@ address,size,status,xbox,how,name
 105333b0,45,unused,,"reviewed: editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush","ATerrainInfo::SetHeightmap(int, int, unsigned short)"
 105333e0,108,same,000625e2,name,"ATerrainInfo::GetVertexFromStreamData(int, int)"
 10533450,959,same,00062645,"name: floats -0.000977517 -0.00195695; reviewed: checked by hand: the same sum of the four quads' face normals, flipped when inverted, as ours; the pc's stream normal is three floats where ours is packed","ATerrainInfo::GetVertexNormal(int, int)"
-10533810,7509,review,00062985,name: calls 8/1,ATerrainInfo::CalcLayerTexCoords(void)
+10533810,7509,same,00062985,"name: calls 8/1; reviewed: ATerrainInfo::CalcLayerTexCoords: the layer tests, the palette alpha copy, the texture rotation, scales and pan, the map axis swizzles and the layer rotation match in outline; the pc builds the frames with FCoords and FRotator calls where the xbox inlined them.",ATerrainInfo::CalcLayerTexCoords(void)
 10535554,29,library,,,Catch@10535554
 10535571,30,library,,,Catch@10535571
 105355a0,7472,same,000644d3,name,"ATerrainInfo::LineCheckWithQuad(int, int, struct FCheckResult &, class FVector const &, class FVector const &, class FVector const &, unsigned long, int)"
@@ -13817,7 +13817,7 @@ address,size,status,xbox,how,name
 1053b5e0,244,inline,,inlined into ATerrainInfo::Serialize on the Xbox,TArray::Serialize
 1053b6c5,20,library,,,Catch@1053b6c5
 1053b6d9,30,library,,,Catch@1053b6d9
-1053b760,446,review,000670a0,calls: calls 2/5; vcalls -0x4 -0x8; code 0.33,TArray::Serialize
+1053b760,446,same,000670a0,"calls: calls 2/5; vcalls -0x4 -0x8; code 0.33; reviewed: checked by hand from the disassembly: TArray<FSelectedTerrainVertex>'s serializer with the template's skip path; the fields go 0, 4, c, 8, 10 as ours",TArray::Serialize
 1053b90b,20,library,,,Catch@1053b90b
 1053b91f,30,library,,,Catch@1053b91f
 1053b950,92,unused,,nothing reaches it,FUN_1053b950
@@ -13829,7 +13829,7 @@ address,size,status,xbox,how,name
 1053bc20,859,replaced,,"reviewed: renderer: UTerrainSector::IsSectorAll and IsTriangleAll, which pick the layers a sector's triangles are drawn in; the port draws terrain with UnRenderLevel.cpp's FTerrainPassIndices path","UTerrainSector::IsTriangleAll(int, int, int, int, int, unsigned char)"
 1053bf7e,20,library,,,Catch@1053bf7e
 1053bf92,30,library,,,Catch@1053bf92
-1053bfc0,588,review,0006732f,calls: floats -1.0; calls 6/30,"UTerrainSector::PassShouldRenderTriangle(int, int, int, int, int)"
+1053bfc0,588,same,0006732f,"calls: floats -1.0; calls 6/30; reviewed: UTerrainSector::PassShouldRenderTriangle (our IsTriangleVisible): the alpha layer pass with its covering opaque layers in later passes, and the weight map test on the four corners match; the pc calls IsTriangleAll (1053bc20) and ATerrainInfo::GetTextureColor (105331f0), new rows that our source inlines (AnyTriangleSample and the IsBlack test).","UTerrainSector::PassShouldRenderTriangle(int, int, int, int, int)"
 1053c1fd,20,library,,,Catch@1053c1fd
 1053c211,30,library,,,Catch@1053c211
 1053c250,775,same,00067c32,name: floats -0.000977517 -0.00195695; reviewed: checked by hand: the same ambient and per light shadowed sampling as ours; the pc's stream normal is three floats where ours is packed,UTerrainSector::StaticLight(int)
@@ -13906,7 +13906,7 @@ address,size,status,xbox,how,name
 1053ef40,382,inline,,an instance of our TArray template,TArray::Serialize
 1053f0c2,20,library,,,Catch@1053f0c2
 1053f0d6,29,library,,,Catch@1053f0d6
-1053f100,368,review,00069daa,calls: calls 6/5; vcalls +0x4,TArray::Serialize
+1053f100,368,same,00069daa,"calls: calls 6/5; vcalls +0x4; reviewed: checked by hand from the disassembly: TArray<FTerrainSectorUnknown28>'s serializer with the template's skip path, through 1053d460",TArray::Serialize
 1053f270,20,library,,,Catch@1053f270
 1053f284,30,library,,,Catch@1053f284
 1053f2b0,365,inline,,inlined into UTerrainSector::Serialize on the Xbox,TArray::Serialize
@@ -13935,7 +13935,7 @@ address,size,status,xbox,how,name
 10540e10,314,unused,,nothing reaches it,ATerrainInfo::ConvertHeightmapFormat(void)
 10540f4a,20,library,,,Catch@10540f4a
 10540f5e,30,library,,,Catch@10540f5e
-10540f80,253,review,0006b4ef,calls: calls 7/6,TArray::Serialize
+10540f80,253,same,0006b4ef,calls: calls 7/6; reviewed: checked by hand from the disassembly: TArray<FDecorationLayerData>'s serializer with the template's skip path; each element is the inner sector array (1053ef40),TArray::Serialize
 10541083,20,library,,,Catch@10541083
 10541097,29,library,,,Catch@10541097
 105410c0,41,unused,,nothing reaches it,FUN_105410c0
@@ -13943,7 +13943,7 @@ address,size,status,xbox,how,name
 105411a0,127,same,0006b831,name,virtual UTerrainSector::PostLoad(void)
 1054120e,20,library,,,Catch@1054120e
 10541222,29,library,,,Catch@10541222
-10541250,4730,review,0006b884,name: floats +2.0 +1.0; calls 52/50,UTerrainSector::GenerateTriangles(void)
+10541250,4730,same,0006b884,"name: floats +2.0 +1.0; calls 52/50; reviewed: UTerrainSector::GenerateTriangles: the vertex stream slot, the vertices, box, normals, colours and coordinates, the used layers, the pass grouping up to the device layer count (the pc tests GIsOpenGL and GIsPixomatic where the xbox tests its red and blue swap, both 0 in the port) and the triangle lists match in outline; the pc starts with the blend flag set in the editor.",UTerrainSector::GenerateTriangles(void)
 105424d7,20,library,,,Catch@105424d7
 105424eb,30,library,,,Catch@105424eb
 10542510,1083,same,0006c7d4,name,ATerrainInfo::SetupSectors(void)
@@ -13980,19 +13980,19 @@ address,size,status,xbox,how,name
 10544bc9,11,library,,,Catch@10544bc9
 105451f0,29,library,,,Catch@105451f0
 1054520d,30,library,,,Catch@1054520d
-10545230,4357,same,0006dfc3,alike,"ATerrainInfo::RenderDecorations(class FLevelSceneNode *, class FRenderInterface *, class FVisibilityInterface *)"
+10545230,4357,changed,0006dfc3,"alike; reviewed: ATerrainInfo::RenderDecorations: in a wireframe view (UViewport::IsWire, always 0 on the xbox) the pc turns directional lighting off and draws through the colour modifier with a wireframe shader; ported. the sector order, the visibility and distance tests, the sun lights (0.572), the streams, the draw order sort and the sections match in outline.","ATerrainInfo::RenderDecorations(class FLevelSceneNode *, class FRenderInterface *, class FVisibilityInterface *)"
 10546335,29,library,,,Catch@10546335
 10546352,30,library,,,Catch@10546352
-10546380,4496,review,0006f0f1,name: calls 27/28,"UTerrainSector::AttachProjector(class AProjector *, struct FProjectorRenderInfo *, int, int, int, int)"
+10546380,4496,same,0006f0f1,"name: calls 27/28; reviewed: UTerrainSector::AttachProjector: the load check, the purge of finished records, the vertices from the stream data with the trace attenuation, the hole test, the frustum out codes, the triangles with the inverted winding and the record kept only with triangles match in outline.","UTerrainSector::AttachProjector(class AProjector *, struct FProjectorRenderInfo *, int, int, int, int)"
 10547513,20,library,,,Catch@10547513
 10547527,30,library,,,Catch@10547527
-10547550,2667,review,0003ed42,vtable: strings +1 -0; floats +524288.0; calls 14/0; vcalls +0xc +0x14 +0xa8 +4 more; code 0.00,"virtual UTerrainPrimitive::Illuminate(class AActor *, int)"
+10547550,2667,unused,0003ed42,"vtable: strings +1 -0; floats +524288.0; calls 14/0; vcalls +0xc +0x14 +0xa8 +4 more; code 0.00; reviewed: UTerrainPrimitive::Illuminate: editor only, the static lighting build of a terrain; the only call of this slot in the game is AZoneInfo::PostEditChange behind GIsEditor, and the xbox slot is empty. the port has no editor.","virtual UTerrainPrimitive::Illuminate(class AActor *, int)"
 10547fcd,23,library,,,Catch@10547fcd
 10547fe4,30,library,,,Catch@10547fe4
 10548010,313,same,0006ff9a,name,ATerrainInfo::ATerrainInfo(void)
 10548149,20,library,,,Catch@10548149
 1054815d,30,library,,,Catch@1054815d
-10548180,288,review,00070194,name: calls 8/9,virtual ATerrainInfo::PostEditChange(void)
+10548180,288,same,00070194,"name: calls 8/9; reviewed: ATerrainInfo::PostEditChange: the level terrain lists (ULevel::UpdateTerrainArrays, our ListZoneTerrains), the emptied decoration data and render combinations, and the sector setup, coordinates and update match.",virtual ATerrainInfo::PostEditChange(void)
 105482a0,20,library,,,Catch@105482a0
 105482b4,30,library,,,Catch@105482b4
 105482e0,185,inline,,compiler-generated,UTerrainBrush::UTerrainBrush(void)
@@ -14320,7 +14320,7 @@ address,size,status,xbox,how,name
 1055a980,6,replaced,,"reviewed: renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer",FUN_1055a980
 1055a990,314,replaced,,"reviewed: renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer",FUN_1055a990
 1055aae0,34,inline,,reviewed: compiler-generated deleting destructor,FUN_1055aae0
-1055abd0,104,review,0015438f,calls: arguments,FTrailVertexStream::FTrailVertexStream
+1055abd0,104,same,0015438f,"calls: arguments; reviewed: checked by hand: not the trail stream's constructor but another copy of the particle vertex stream base constructor (xbox 00154242, as 104e1290); UTrailEmitter::RenderParticles inlines the trail constructor; its own copy 1055ae30 is unreferenced",FTrailVertexStream::FTrailVertexStream
 1055ac40,6,replaced,,"reviewed: renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer",FUN_1055ac40
 1055ac50,35,replaced,,"reviewed: renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer",FUN_1055ac50
 1055ac80,16,replaced,,"reviewed: renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer",FUN_1055ac80
@@ -14407,7 +14407,7 @@ address,size,status,xbox,how,name
 1055e290,13,same,00038438,vtable,virtual UVertMesh::GetAnimCount(void)
 1055e2a0,18,same,00038445,vtable,virtual UVertMesh::GetAnimIndexed(int)
 1055e2c0,65,same,00038f1a,name,"virtual UVertMesh::GetAnimNamed(class FName, bool)"
-1055e310,233,same,00038f58,name,virtual UVertMeshInstance::GetRenderBoundingBox(class AActor const *)
+1055e310,233,same,00038f58,"name; reviewed: UVertMeshInstance::GetRenderBoundingBox: the two frame boxes joined, frame floored (the pc sets the sse rounding to round down), as ours.",virtual UVertMeshInstance::GetRenderBoundingBox(class AActor const *)
 1055e3f9,20,library,,,Catch@1055e3f9
 1055e40d,30,library,,,Catch@1055e40d
 1055e430,141,same,00038455,name,virtual UVertMeshInstance::SetScale(class FVector const &)
@@ -14439,7 +14439,7 @@ address,size,status,xbox,how,name
 1055eea0,422,same,000393e3,name,"virtual UVertMeshInstance::GetMeshVerts(class AActor *, class FVector *, int, int &)"
 1055f049,20,library,,,Catch@1055f049
 1055f05d,30,library,,,Catch@1055f05d
-1055f080,1500,same,00039508,name,"virtual UVertMeshInstance::GetFrame(class AActor *, class FLevelSceneNode *, class FVector *, int, int &, unsigned long)"
+1055f080,1500,same,00039508,"name; reviewed: UVertMeshInstance::GetFrame: the same cache reset, floored frame, packed position and normal unpacking with blending to the next frame, and output by vertex or by wedge.","virtual UVertMeshInstance::GetFrame(class AActor *, class FLevelSceneNode *, class FVector *, int, int &, unsigned long)"
 1055f663,20,library,,,Catch@1055f663
 1055f677,29,library,,,Catch@1055f677
 1055f6b0,34,unused,,nothing reaches it,FUN_1055f6b0
@@ -14459,7 +14459,7 @@ address,size,status,xbox,how,name
 10560049,29,library,,,Catch@10560049
 10560070,15,unused,,nothing reaches it,FUN_10560070
 10560080,123,inline,,compiler-generated,UVertMeshInstance::operator=(class UVertMeshInstance const &)
-10560100,2213,same,0003a111,name,"virtual UVertMeshInstance::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)"
+10560100,2213,changed,0003a111,"name; reviewed: UVertMeshInstance::Render: the pc asks UViewport::IsWire for the wireframe lighting, shader and section material; the xbox (and ours) used an IsWire that always returns 0. ported. the lod, the index lists, the lighting and the section draws match.","virtual UVertMeshInstance::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)"
 105609a8,20,library,,,Catch@105609a8
 105609bc,30,library,,,Catch@105609bc
 105609e0,88,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_105609e0
@@ -14704,7 +14704,7 @@ address,size,status,xbox,how,name
 10567e10,3,inline,,reviewed: an empty or trivial default virtual from the pc's headers (a network or demo class's vtable),FUN_10567e10
 10567e20,3,inline,,reviewed: an empty or trivial default virtual from the pc's headers (a network or demo class's vtable),FUN_10567e20
 10567e30,5,inline,,reviewed: an empty or trivial default virtual from the pc's headers (a network or demo class's vtable),FUN_10567e30
-10567e40,3,review,,"in our source, but no Xbox function matched",UNetPendingLevel::TrySkipFile
+10567e40,3,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: UNetPendingLevel's NotifyGetLevel through its FNetworkNotify vtable (1067d70c), which returns null as ours; misnamed TrySkipFile by the source match",UNetPendingLevel::TrySkipFile
 10567e50,118,same,00052e2c,name,UNetPendingLevel::TrySkipFile
 10567eb3,20,library,,,Catch@10567eb3
 10567ec7,30,library,,,Catch@10567ec7
@@ -15102,7 +15102,7 @@ address,size,status,xbox,how,name
 1057562a,20,library,,,Catch@1057562a
 1057563e,29,library,,,Catch@1057563e
 105756a0,219,same,0007dc6c,alike,KGeometryInnerRadius
-10575780,125,review,00165980,calls: arguments; vcalls +0x184; code 0.50,CallPreConstraintStep
+10575780,125,same,00165980,"calls: arguments; vcalls +0x184; code 0.50; reviewed: checked by hand: the constraint half of KWorldStep's preKarmaStep loop (one step tag per actor), which the xbox (00089d21) and ours inline. wrongly paired with 00165980, which is the constraint user data getter (pc 10592950)",CallPreConstraintStep
 105757ea,20,library,,,Catch@105757ea
 105757fe,30,library,,,Catch@105757fe
 105759e0,135,same,0007dd1e,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,KModelBoxesOverlap
@@ -15111,7 +15111,7 @@ address,size,status,xbox,how,name
 10575bfd,30,library,,,Catch@10575bfd
 10575da0,281,unused,,nothing reaches it,FUN_10575da0
 105760d0,291,same,0007dec1,string: arguments; code 0.50; reviewed: checked by hand: as the xbox's; the strings differ in callees one build inlines,MstContactGroupCreate
-105762b0,618,review,00082889,calls: arguments,KBatchIntersectBucket
+105762b0,618,same,00082889,"calls: arguments; reviewed: checked by hand: as ours (McdBatchTestBucket, xbox 00082889): the warning once per type pair, the full buffer stop, the per item models and pair, the cache kept unless the pair is new, and the done count",KBatchIntersectBucket
 1057646b,20,library,,,Catch@1057646b
 1057647f,47,library,,,Catch@1057647f
 10576770,157,same,00082a82,calls,KBatchTest
@@ -15882,7 +15882,7 @@ address,size,status,xbox,how,name
 105989c0,88,inline,,inlined into MdtPackPartition on the Xbox,FUN_105989c0
 10598a20,388,same,0018ea40,calls,MdtPackPartition
 10598bb0,83,same,0018ec40,calls,MdtUnpackBodies
-10598c10,438,review,0018eca0,calls: code 0.43,MdtUnpackForces
+10598c10,438,same,0018eca0,calls: code 0.43; reviewed: checked by hand: as ours: a constraint takes one record of force and torque for both bodies; a contact group's contacts take one each and the group gets their sums and the summed normal force,MdtUnpackForces
 10598e30,634,same,0018ef80,alike,MdtKeaConstraintsCreateInChunk
 105990b0,244,same,0018f200,string,MdtDefaultSimErrorCallBack
 105991b0,352,same,001925a0,calls: strings +3 -0; calls 13/12; reviewed: checked by hand: as the xbox's; the strings differ in callees one build inlines,MdtWorldCreate
@@ -15910,7 +15910,7 @@ address,size,status,xbox,how,name
 1059a5f0,37,same,00197c10,alike,MdtRPROJointSetAngularMaxForce
 1059a620,37,same,00197c40,alike,MdtRPROJointSetLinearMaxForce
 1059ab20,1219,same,0018f5a0,alike,KeaIntegrate
-1059aff0,59,review,0018fa70,calls: calls 0/1,MdtKeaIntegrateSystem
+1059aff0,59,changed,0018fa70,"calls: calls 0/1; reviewed: checked by hand: the pc picks the integrator by the kea parameters' cpu field, which MdtWorldCreate sets from an SSE check (1059b530): 2 runs an SSE integrator (1059a650, no row of its own), anything else the plain one (1059ab20) that the xbox always runs. ours always runs the plain one, as the pc does without SSE; the SSE body was not compared",MdtKeaIntegrateSystem
 1059b030,1278,same,0018faa0,string,MdtKeaAddConstraintForces
 1059b530,71,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1059b530
 1059b580,25,same,0018ffa0,calls,keaPoolPushFrame
@@ -17027,8 +17027,8 @@ address,size,status,xbox,how,name
 106051d0,215,same,001cc090,string: arguments; reviewed: checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers,WriteGeometry
 106052b0,476,same,001cab90,string: arguments; reviewed: checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers,WritePrimitive
 106054b0,58,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_106054b0
-106054f0,86,review,001caa70,by hand: arguments,WritePrimitiveBox
-10605550,100,review,001caac0,by hand: arguments,WritePrimitiveCylinder
+106054f0,86,same,001caa70,"by hand: arguments; reviewed: checked by hand: the karma library's box writer, as the xbox's; the xbox build passes arguments in registers",WritePrimitiveBox
+10605550,100,same,001caac0,"by hand: arguments; reviewed: checked by hand: the karma library's cylinder writer, as the xbox's; the xbox build passes arguments in registers",WritePrimitiveCylinder
 106055c0,100,same,,reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,FUN_106055c0
 10605630,3,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10605630
 10605640,127,same,001cab10,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,WritePrimitiveConvex

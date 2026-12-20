@@ -560,6 +560,8 @@ namespace
                 PushLink(State->VisibleActors, Data);
             else if (Actor->DrawType == 8 && Actor->bStatic && !Actor->Projectors.Num()
                 && (!State->LeafLights[iLeaf] || !Actor->bUseDynamicLights) && !State->LeafProjectors[iLeaf]
+                // pc (engine 0x104d51d0): a wireframe view draws each static mesh on its own
+                && !ViewportIsWire(Viewport)
                 && State->Level->Engine->UseStaticMeshBatching && !Actor->bDontBatch && Actor->StaticSectionBatches.Num())
                 AddStaticMeshToBatches(&State->Batches, Data, State->SceneNode, State->RI);
             else if (Actor->DrawType == 8 && Actor->StaticMesh && Actor->StaticMesh->Sections.Num() == 1)
@@ -2123,39 +2125,8 @@ namespace
         TMemLink<FDynamicLight*>* Result = nullptr;
         INT NumResult = 0;
 
-        if (Data->Unknown118 == GUnknown462110)
-        {
-            for (INT i = 0; i < Cache->Num; i++)
-            {
-                FActorLightState& State = Cache->States[i];
-                FDynamicLight* Light = GetLightData(State.Actor);
-                const UBOOL bFadeOut = State.Actor->ShadowAmbient && State.Actor->bLightObstructed && !State.bVisible && State.bInRange;
-                if (!State.bVisible && !State.bWasVisible && !bFadeOut && !State.bFading)
-                    continue;
-
-                FLOAT Alpha;
-                if (State.bFading)
-                {
-                    Alpha = State.FadeDistance / Sphere.W;
-                    if (!State.bVisible)
-                        Alpha = 1.f - Alpha;
-                }
-                else
-                    Alpha = State.bVisible ? 1.f : 0.f;
-                Light->Alpha = Alpha;
-                if (Alpha <= 0.f && !State.bFading && !bFadeOut)
-                    break;
-                if (NumResult < 4)
-                {
-                    PushLink(Result, Light);
-                    NumResult++;
-                }
-            }
-            Item->Unlock();
-            return Result;
-        }
-
-        Data->Unknown118 = GUnknown462110;
+        // pc (engine 0x104d6b10): the lights are worked out on every call. the xbox kept the frame's result in
+        // Unknown118 and returned it again when the actor was drawn twice in a frame.
         const UBOOL bFirstUpdate = Data->Unknown114 == 0;
 
         INT NumKept = 0;
@@ -2402,18 +2373,16 @@ namespace
         return static_cast<const FSortedTriangle*>(B)->Key - static_cast<const FSortedTriangle*>(A)->Key;
     }
 
-    // 0x0019e494 and 0x0019e519, which differ only in the push pass flag
-    void DrawStaticMeshSection(UStaticMesh* Mesh, INT iSection, UMaterial* Material, FRenderInterface* RI, UBOOL bSortedPass = 0)
+    // 0x0019e494 and 0x0019e519, pc (engine 0x104c1300). the xbox ran a section's push buffer when it had one, the
+    // second copy with the sorted pass flag; the pc's sections have no push buffer and always draw their primitives.
+    void DrawStaticMeshSection(UStaticMesh* Mesh, INT iSection, UMaterial* Material, FRenderInterface* RI)
     {
         const FStaticMeshSection& Section = Mesh->Sections[iSection];
         if (!Section.NumPrimitives)
             return;
         RI->SetMaterial(Material, nullptr, nullptr, nullptr);
-        if (Section.Unknown14)
-            RI->SetupPushPasses(static_cast<INT*>(Section.Unknown14), bSortedPass);
-        else
-            RI->DrawPrimitive(Section.IsStrip ? PT_TriangleStrip : PT_TriangleList, Section.FirstIndex, Section.NumPrimitives,
-                Section.MinVertexIndex, Section.MaxVertexIndex);
+        RI->DrawPrimitive(Section.IsStrip ? PT_TriangleStrip : PT_TriangleList, Section.FirstIndex, Section.NumPrimitives,
+            Section.MinVertexIndex, Section.MaxVertexIndex);
     }
 
     // 0x0019e59f, vtable 0x003df9c8. one section's triangles, back to front from a local space view point.
@@ -2912,6 +2881,8 @@ namespace
         const INT Uploaded = RI->SetVertexStreams(static_cast<EVertexShader>(bHardwareShader != 0), Streams, NumStreams);
         if (Uploaded && bReport)
             GLog->Logf(TEXT("Uploading StaticMesh: Actor=[%s] StaticMesh=[%s], Size=[%i]"), Actor->GetPathName(), Mesh->GetPathName(), Uploaded);
+        // pc (engine 0x104c3510): the mesh's own indices. our source left whatever index buffer was set last.
+        RI->SetIndexBuffer(&Mesh->IndexBuffer, 0);
 
         // the skins, sorted skins, then each frame effect over the top
         UFrameFX* FrameFX = Viewport->Actor->FrameFX;
@@ -2938,7 +2909,7 @@ namespace
                 else if (Pass == 1)
                 {
                     if (bSort)
-                        DrawStaticMeshSection(Mesh, iSection, Material, RI, 1);
+                        DrawStaticMeshSection(Mesh, iSection, Material, RI);
                 }
                 else
                     DrawStaticMeshSection(Mesh, iSection, Material, RI);
@@ -4179,7 +4150,12 @@ namespace
         if (bFogChanged)
             RI->EnableFog(bSavedFog);
 
-        // 0x00141066 calls the actor's editor draw when SceneNode->FilterAttachment(*(0x0043e9c0 + 0xcc)); nothing writes that global, so it is left out.
+        // pc (engine 0x104af040): the actor's PostRender, when the scene node takes the default actor as an attachment (the
+        // shadow pass does not). APawn's draws the team and squad beacon; AActor's does nothing. the xbox (0x00141066) asks
+        // about a field of the default actor instead.
+        if (SceneNode->FilterAttachment(static_cast<AActor*>(AActor::StaticClass()->GetDefaultObject())))
+            if (APawn* BeaconPawn = Cast<APawn>(Actor))
+                BeaconPawn->DrawTeamBeacon(SceneNode);
         if (Viewport->bHitTesting)
             Viewport->PopHit(0);
 
@@ -4362,7 +4338,9 @@ namespace
             }
         } while (0);
 
+        // pc (engine 0x104d95a0): not in a wireframe view
         const UBOOL bBatch = bLitAny && Actor->DrawType == 8 && Actor->bStatic && !Actor->Projectors.Num()
+            && !ViewportIsWire(SceneNode->Viewport)
             && !ActorProjectors && !Lighting && State->Level->Engine->UseStaticMeshBatching && Actor->StaticSectionBatches.Num();
         if (bBatch)
             AddStaticMeshToBatches(&State->Batches, Data, SceneNode, RI);
@@ -4563,6 +4541,8 @@ namespace
 
     // the solid colour material the lighting view modes draw with
     UShader* GLightingModeShader = nullptr;
+    // pc (engine 0x108adae0)
+    UShader* GBspWireShader = nullptr;
 
     // 0x001a48b2. the 2D falloff of a dynamic light on a surface: white in the middle, black at the edge. vtable 0x003dfb58.
     class FLightAttenuationTexture : public FTexture
@@ -4879,7 +4859,7 @@ namespace
         return FPlane(Hue.X * Brightness, Hue.Y * Brightness, Hue.Z * Brightness, 0.f);
     }
 
-    // 0x001a5ec9. draws a section's nodes, then its light passes and selection.
+    // 0x001a5ec9, pc (engine 0x104b7ca0). draws a section's nodes, then its light passes and selection.
     void RenderBspDrawList(FBspSectionDrawList* List, FLevelSceneNode* SceneNode, FRenderInterface* RI)
     {
         if (List->NumTriangles <= 0)
@@ -4904,7 +4884,19 @@ namespace
         FVertexStream* Stream = &Section.VertexStream;
         RI->SetVertexStreams(VS_FixedFunction, &Stream, 1);
 
-        if (RendMap == 2 || RendMap == 3 || RendMap == 4)
+        if (ViewportIsWire(Viewport))
+        {
+            // pc (engine 0x104b7ca0) and xbox: a wire view draws the nodes with a wireframe shader and no lighting. only
+            // the pc's IsWire can be true.
+            if (!GBspWireShader)
+            {
+                GBspWireShader = static_cast<UShader*>(UObject::StaticConstructObject(UShader::StaticClass()));
+                GGlobalTempObjects->AddGlobalObject(reinterpret_cast<UObject**>(&GBspWireShader));
+                GBspWireShader->Wireframe = 1;
+            }
+            RI->SetMaterial(GBspWireShader);
+        }
+        else if (RendMap == 2 || RendMap == 3 || RendMap == 4)
         {
             if (!GLightingModeShader)
             {
@@ -5743,6 +5735,8 @@ namespace
     // 0x00431128 and 0x0043112c held the sort signs on the xbox; here they are captured by the sort calls
     // 0x00461670, 0x0046166c
     UColorModifier* GDecoModifier = nullptr;
+    // pc (engine 0x108b8db4)
+    UShader* GDecoWireShader = nullptr;
 
     // 0x0006dfc3. static meshes scattered over the terrain, far sectors first.
     void RenderTerrainDecoLayers(ATerrainInfo* Terrain, FLevelSceneNode* SceneNode, FRenderInterface* RI, FZoneVisibility* Visibility)
@@ -5843,7 +5837,9 @@ namespace
                     for (; Used < 8; Used++)
                         RI->SetLight(Used, nullptr, 1.f);
                 }
-                RI->EnableLighting(Layer.LitDirectional ? 1 : 0, 0, 1, nullptr, SceneNode->Viewport->Actor->RendMap == 7, FSphere(FVector(0.f, 0.f, 0.f), 0.f), 0);
+                // pc (engine 0x10545230): no directional lighting in a wireframe view (UViewport::IsWire, 0 on the xbox)
+                RI->EnableLighting(Layer.LitDirectional && !ViewportIsWire(SceneNode->Viewport) ? 1 : 0, 0, 1, nullptr,
+                    SceneNode->Viewport->Actor->RendMap == 7, FSphere(FVector(0.f, 0.f, 0.f), 0.f), 0);
 
                 UStaticMesh* Mesh = Layer.StaticMesh;
                 FVertexStream* Streams[9] = { &Mesh->VertexStream };
@@ -5869,11 +5865,29 @@ namespace
                         GDecoModifier = static_cast<UColorModifier*>(UObject::StaticConstructObject(UColorModifier::StaticClass()));
                         GGlobalTempObjects->AddGlobalObject(reinterpret_cast<UObject**>(&GDecoModifier));
                     }
-                    if (GDecoModifier->Material != Material)
+                    if (!ViewportIsWire(SceneNode->Viewport))
                     {
-                        GDecoModifier->MaterialCacheFlags = 0x80000000;
-                        GDecoModifier->Material = Material;
-                        GDecoModifier->CachedType = 0;
+                        if (GDecoModifier->Material != Material)
+                        {
+                            GDecoModifier->MaterialCacheFlags = 0x80000000;
+                            GDecoModifier->Material = Material;
+                            GDecoModifier->CachedType = 0;
+                        }
+                    }
+                    else
+                    {
+                        // pc (engine 0x10545230): a wireframe view draws the decorations with a wireframe shader
+                        if (!GDecoWireShader)
+                        {
+                            GDecoWireShader = static_cast<UShader*>(UObject::StaticConstructObject(UShader::StaticClass()));
+                            GGlobalTempObjects->AddGlobalObject(reinterpret_cast<UObject**>(&GDecoWireShader));
+                            GDecoWireShader->Wireframe = 1;
+                        }
+                        if (GDecoModifier->Material != GDecoWireShader)
+                        {
+                            GDecoModifier->MaterialCacheFlags = 0x40000000;
+                            GDecoModifier->Material = GDecoWireShader;
+                        }
                     }
                     RI->SetMaterial(GDecoModifier, nullptr, nullptr, nullptr);
 
@@ -7206,7 +7220,8 @@ void USkeletalMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* Scen
 
     INT LODRequest = 0;
     GetFrame(Owner, SceneNode, nullptr, 0, LODRequest, 0);
-    const UBOOL bWireframe = Viewport->IsPendingKill() || Unknown6C[0] != 0;
+    // pc (engine 0x1050eaa0): UViewport::IsWire. the xbox's always returns 0.
+    const UBOOL bWireframe = ViewportIsWire(Viewport) || Unknown6C[0] != 0;
     const UBOOL bDrawBones = Viewport->Unknown12C && SpaceBases.Num();
     const UBOOL bDrawSkin = !Viewport->Unknown130 && !Viewport->Unknown18C;
     RI->SetTransform(TT_LocalToWorld, LocalMeshToWorld);
@@ -7281,7 +7296,7 @@ void USkeletalMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* Scen
     }
 
     AActor* ProjectorBase = Owner->GetProjectorBase();
-    const UBOOL bProjected = (ProjectorBase->Projectors.Num() || Projectors) && !Viewport->IsPendingKill()
+    const UBOOL bProjected = (ProjectorBase->Projectors.Num() || Projectors) && !ViewportIsWire(Viewport)
         && (Viewport->Actor->ShowFlags & 0x20000000);
 
     if (bDrawSkin)

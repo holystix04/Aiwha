@@ -661,7 +661,6 @@ xbox,xbox_name,pc_name
 001362f7,FRotator::CombineRotator,FRotator::operator*(class FRotator const &) const
 001366f2,,FInterpCurveInit::FInterpCurveInit(void)
 00136721,AVolume::PostBeginPlay,AVolume::PostBeginPlayEx(void)
-00136c5a,FCoronaList::Add,"FBox::FBox(class FVector const &, class FVector const &)"
 00136caa,FSceneNode::Destructor,FCameraSceneNode::~FCameraSceneNode(void)
 001370f9,AHUD::eventWorldSpaceOverlays,AHUD::WorldSpaceOverlays(void)
 00137130,AHUD::eventPostRender,AHUD::PostRender(class UCanvas *)
@@ -788,8 +787,10 @@ xbox,xbox_name,pc_name
 001a2840,FDistortionGrid::Wave,"FFrameGrid::SonicPulse(class FVector const &, float, float)"
 001a29ea,FDistortionGrid::Simulate,FFrameGrid::UpdateSimulation(float)
 001a317b,FDistortionGrid::Render,"FFrameGrid::Render(class UMaterial *, class FBaseTexture *, class FRenderInterface *)"
+001a50b3,FBspSectionDrawList::AddLitNode,FBspDrawList::AddNode
 001a5817,RenderBspLightPass,FBspLightDrawList::Render
 001a5cb1,RenderBspStencilList,FBspStencilDrawList::Render
+001a5ec9,RenderBspDrawList,FBspDrawList::Render
 001a6f04,IMuseInit,ImLoadChart
 001b3690,McdModelGetAngularVelocityPtr,FMemMark::~FMemMark(void)
 00202626,ASquadMarker::eventExecuteMarker,ASquadMarker::ExecuteMarker(class APawn *)

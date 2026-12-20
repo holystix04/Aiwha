@@ -15,6 +15,9 @@ class FSkySceneNode;
 class FMirrorSceneNode;
 class FWarpZoneSceneNode;
 
+// pc (engine 0x103dea20): UViewport::IsWire, in UnRender.cpp. the xbox's returns 0.
+UBOOL ViewportIsWire(UViewport* Viewport);
+
 // planes bounding a volume. 0x204 bytes on the xbox.
 class FConvexVolume
 {

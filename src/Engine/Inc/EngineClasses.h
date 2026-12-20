@@ -7086,6 +7086,8 @@ public:
 class URenderResource : public UObject
 {
     DECLARE_CLASS(URenderResource, UObject, 0x1, UObject)
+public:
+#include "CppText/URenderResource.h"
 };
 
 // 52 bytes on the xbox

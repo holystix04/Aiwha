@@ -382,8 +382,8 @@ void UVertMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* SceneNod
     if (!Owner->Texture && (!Owner->Region.Zone || !Owner->Region.Zone->EnvironmentMap) && !Owner->Level->EnvironmentMap)
         return;
 
-    // same call as USkeletalMeshInstance::Render makes
-    const UBOOL bWireframe = Viewport->IsPendingKill();
+    // pc (engine 0x10560100): UViewport::IsWire. the xbox's always returns 0.
+    const UBOOL bWireframe = ViewportIsWire(Viewport);
     INT LODRequest = LOD;
     GetFrame(Owner, SceneNode, reinterpret_cast<FVector*>(VertMesh->VertexStream.Vertices.GetData()), sizeof(FUntransformedVertex), LODRequest, 0);
 
@@ -471,7 +471,7 @@ void UVertMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* SceneNod
         const INT MaterialIndex = Section.Unknown0[0];
         ULodMeshInstance* Instance = static_cast<ULodMeshInstance*>(VertMesh->MeshGetInstance(Owner));
         UMaterial* Material = Instance->GetMaterial(VertMesh->MeshMaterials[MaterialIndex].TextureIndex, Owner);
-        if (Viewport->IsPendingKill() || Unknown6C[0])
+        if (bWireframe || Unknown6C[0])
             RI->SetMaterial(GetTempShader(GSectionWireShader, 1));
         else if (MaterialIndex < Owner->Skins.Num())
             RI->SetMaterial(Owner->GetSkin(MaterialIndex));

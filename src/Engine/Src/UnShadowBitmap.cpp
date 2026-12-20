@@ -208,7 +208,9 @@ UBitmapMaterial* UShadowBitmapMaterial::Get(DOUBLE Time, UViewport* Viewport)
 void UShadowBitmapMaterial::BlurShadow(UViewport* Viewport, FRenderInterface* RI, FAuxRenderTarget* Source, FAuxRenderTarget* Target)
 {
     RI->SetRenderTarget(Target, 0);
-    ClearShadowTarget(Target, RI, FColor(0, 0, 0, 255));
+    // pc (engine 0x104fbb90, UShadowBitmapMaterial::ClearShadowBitmap): the target's colour is cleared to black, depth
+    // and stencil left alone. the xbox drew a black tile over it.
+    RI->Clear(1, FColor(0, 0, 0, 255), 0, 1.f, 0, 0xff);
     RI->SetViewport(0, 0, Target->Width, Target->Height);
 
     const FLOAT X1 = (FLOAT)Viewport->Unknown88;

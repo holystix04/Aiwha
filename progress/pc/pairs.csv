@@ -37,3 +37,8 @@ engine.dll,10386400,,"FTempLineBatcher's compiler-made operator=; xbox a3f9f is 
 engine.dll,10415170,,"FLoadTimer's constructor, not appSeconds"
 engine.dll,10359c10,,"GetCDKey, which the xbox inlines; xbox 15a3f is FString's copy constructor"
 engine.dll,103e54d0,,"a by-value wrapper the compiler made round FString::operator+; xbox 15a3f is FString's copy constructor"
+engine.dll,104ff180,000426eb,"FMeshBone's joint writer; the tool paired it with the next function"
+engine.dll,104a3b50,00136c5a,"FCoronaRender::Add, checked by hand"
+engine.dll,1051f0c0,001987da,"the TMap<FString,FVector> pair constructor; the tool paired it with an unrelated function"
+engine.dll,104b67b0,001a50b3,"FBspSectionDrawList::AddLitNode, checked by hand"
+engine.dll,1052e440,00193a26,"the point check's triangle test, not FPointOverlap::Init"
