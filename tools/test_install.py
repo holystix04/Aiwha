@@ -228,6 +228,14 @@ class Installing(Sandbox):
         if os.name == "posix":
             self.assertTrue(os.access(self.system / "aiwha", os.X_OK) and os.access(self.system / "aiwha.sh", os.X_OK))
 
+    def test_notes_for_steam_play_and_flatpak(self):
+        self.game.proton = True
+        self.game.kind = "Flatpak Steam"
+        self.install()
+        text = "\n".join(self.output)
+        self.assertIn("Proton", text)
+        self.assertIn("sandbox", text)
+
     def test_desktop_entry(self):
         self.install()
         text = self.entry.read_text()

@@ -649,6 +649,8 @@ def install(game, payload, manifest=MANIFEST, user_dir=None, desktop=True, versi
     out("The original game's own, in GameData/Save, are neither read nor written.")
     if game.kind == "Flatpak Steam":
         out("Started from Flatpak Steam it runs inside Steam's sandbox, which has its own data folder and libraries.")
+    if game.proton and platform not in ("win32", "darwin"):
+        out("Steam runs the original game with Proton here. The port is a Linux program and does not use it.")
     out("")
     out("To start it:")
     out(f"  {game.system / ('aiwha.exe' if platform == 'win32' else 'aiwha')}")
