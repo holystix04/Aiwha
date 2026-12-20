@@ -23,3 +23,8 @@ find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
     add_test(NAME install-script COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/test_install.py)
 endif()
+
+# the lan query packets of the port's GameSpy replacement, built alone: no engine, no game files, no network
+add_executable(gamespytests GameSpyTests.cpp ${CMAKE_SOURCE_DIR}/src/IpDrv/Src/GameSpyQuery.cpp)
+target_include_directories(gamespytests PRIVATE ${CMAKE_SOURCE_DIR}/src/IpDrv/Inc)
+add_test(NAME gamespytests COMMAND gamespytests)
