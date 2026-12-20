@@ -177,8 +177,9 @@ Ghidra's first pass missed about 15% of the code (functions reached only through
 
 ## Port decisions
 
-- Xbox drive paths `T:\`, `U:\` and `Z:\` (title data, saves, scratch such as `Z:\Out\`) map to `~/Library/Application Support/deltasquad/<letter>/` on macOS, never into the game files.
-- `D:\` (the disc) maps to the parent of the base directory, so it is an absolute path and does not depend on the working directory.
+- Files go where the PC puts them, relative to `System`: saves, profiles and changed settings in `../Save/` (its `GSavePath` and `GGlobalSettingsPath`), and stats, replays and memory reports in `../Out/` (its `GOutputPath`). A save named `X` is `../Save/X/X.cts`. The Xbox's drives (`D:`, `T:`, `U:`, `Z:`) are gone, so a Windows path such as `C:\Games\System\` is an ordinary path.
+- The free space natives still pass `U:` to the client, as the PC's do. The port's client ignores it.
+- The search of `T:` for downloaded Xbox Live content is gone. The PC's `xgame.dll` has none.
 - The network driver uses POSIX sockets in place of the Xbox's Winsock. The calls and messages keep their Winsock names.
 - Only the PC version's files are played. The Xbox disc reader, `.xmv` movies, sound banks, controller menus and memory allocators were removed after commit `3b9eb02`. The notes on them here are for comparing with the PC version.
 - Hardware shaders use the PC's texts (`VertexShaderText` and `PixelShaderText`), the only ones `d3ddrv.dll` assembles. The files hold Xbox texts as well.
