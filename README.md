@@ -95,22 +95,56 @@ This copies both releases' files into `~/.cache/aiwha`, read-only, and checks ev
 
 The disc image is only for comparing the PC version's code with the Xbox executable. `ctest` also runs tests on the Steam release's files once they are set up. The game has to have been set up before CMake runs.
 
-### Running it
+## Installing it beside the game
 
-The game runs from a `System` folder it can write to, so use a copy of the game's files, not your installation:
+The port is one program, `aiwha`, that goes into the game's `GameData/System` folder next to `SWRepublicCommando.exe`. It replaces and changes none of the game's files, and the original game starts as before.
 
 ```
-python3 tools/make_port_ini.py <copy>/GameData/System
+cmake --install build --prefix dist --component aiwha
+dist/install.py install
+```
+
+The first command makes a folder with the installer and what it installs; `cpack --config build/CPackConfig.cmake` packs the same folder into an archive. The installer needs only Python 3. It looks for the game (app 6000) in Steam's libraries, also those of Flatpak and Snap Steam and where Steam Play installed the Windows game on Linux; `--game <folder>` names an installation instead. It then:
+
+- copies `aiwha` and, on Linux, `aiwha.sh` into `GameData/System`, and writes `Aiwha.ini` there from the game's `System.ini`;
+- writes `Aiwha.install.json` there, the record of what it installed and of the hash of every file that was in the game's folder before;
+- on Linux writes a desktop entry, `~/.local/share/applications/aiwha.desktop`, unless `--no-desktop` is given;
+- checks that every file that was there before is unchanged, and prints how to start the port.
+
+It never overwrites or removes a file it did not install: if one is in the way, nothing is installed. `install.py verify` checks the game's files again at any time, against `config/data.sha256` and against the record. `install.py uninstall` removes exactly what was installed.
+
+### Starting it
+
+- **From the desktop:** the desktop entry, or `aiwha` itself. With no arguments it plays the game in the folder it is in.
+- **From Steam:** open the original game's Properties and set Launch Options to the line the installer prints, such as `'<game>/GameData/System/aiwha.sh' -- %command%` on Linux or `"<game>\GameData\System\aiwha.exe" -- %command%` on Windows. Steam then starts the port in place of the original; clear the launch options to play the original again. Steam puts the original game's command where `%command%` is, and `aiwha` ignores everything after the two dashes. `aiwha.sh` gives the port the system's libraries instead of the Steam runtime's.
+- Or add `aiwha` to Steam with "Add a Non-Steam Game". The installer does not edit Steam's own files.
+
+Starting from Steam has not been tried in Steam itself yet, and the installer has not been run on Windows.
+
+### Saves and settings
+
+The port keeps its saves, profiles and changed settings in the user's own data folder: `~/.local/share/aiwha` on Linux (`$XDG_DATA_HOME/aiwha`), `%APPDATA%\Aiwha` on Windows. `Save` in it is laid out as the PC game's `GameData/Save` is, and `Out` holds stats, replays and memory reports.
+
+The original game's own saves and profiles in `GameData/Save` are neither read nor written. The port's saves are not yet known to be ones the original can load, and a profile's `User.ini` is rewritten whole when the port saves it, so sharing the folder could damage what the original game keeps there. `install.py install --user-dir <folder>` and `USERDIR=<folder>` on the command line name another folder.
+
+While it runs, the port refuses to write, move or delete anything inside the game's installation, whatever path the game asks for. So it also runs from an installation that is read-only.
+
+## Running a copy for development
+
+The game also runs from a copy of the game's files:
+
+```
+python3 tools/make_port_ini.py --user-dir .. <copy>/GameData/System
 build/src/Launch/aiwha BASEDIR=<copy>/GameData/System/
 ```
 
-On Windows the folder is an ordinary path, such as `BASEDIR=C:\Games\RepublicCommando\GameData\System`. Put it in quotes if it has spaces.
+`--user-dir ..` keeps the copy's saves and settings in the copy itself, in `GameData/Save` and `GameData/Out`; without it they go to the user's data folder, which every copy on the machine would share. On Windows the folder is an ordinary path, such as `BASEDIR=C:\Games\RepublicCommando\GameData\System`. Put it in quotes if it has spaces.
 
 This starts at the PC version's start menu. Name a map, such as `GEO_01A.ctm`, to start there instead, and add `-SERVER` to run it with no window.
 
 The PC version's controls are its own: the keys bound in its `User.ini`, which its controls menu changes. While you play, the mouse is held by the window; in the menus it is let go. Alt+Enter switches between a window and full screen. Controllers are read through SDL3 as well, but none has been tried yet.
 
-Saves, profiles and changed settings go to `GameData/Save` in the copy, as the PC game's do. `AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
+`AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
 
 ## Code requirements
 
@@ -128,7 +162,7 @@ Saves, profiles and changed settings go to `GameData/Save` in the copy, as the P
 | `src/TextRows` | Ghidra decompiler output compiled as C, not linked |
 | `config/` | Hashes of the game files and the Python packages the tools need |
 | `docs/` | Findings on the engine, classes and file formats |
-| `tools/` | Setup, extraction, analysis and code generation scripts |
+| `tools/` | The installer, and setup, extraction, analysis and code generation scripts |
 | `symbols/` | Function, class and native names recovered from the Xbox executable |
 | `progress/` | The Xbox executable's functions and which are finished |
 | `progress/pc/` | The PC ledger: each PC function and its Xbox counterpart |

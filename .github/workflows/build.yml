@@ -53,3 +53,10 @@ jobs:
       # the runner has no game files, so this covers only what needs none
       - name: Test
         run: ctest --test-dir build --output-on-failure --timeout 60
+      # the folder a release is packed from: the installer, and in game/ what it puts beside the game
+      - name: Make the release folder
+        shell: bash
+        run: |
+          cmake --install build --prefix dist --component aiwha
+          ls -l dist dist/game
+          "$(command -v python || command -v python3)" dist/install.py --help

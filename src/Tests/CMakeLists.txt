@@ -14,3 +14,9 @@ if(EXISTS ${AIWHA_CACHE}/steam/GameData)
     add_test(NAME coretests-steam COMMAND coretests)
     set_tests_properties(coretests-steam PROPERTIES ENVIRONMENT "AIWHA_GAME_DIR=${AIWHA_CACHE}/steam/GameData")
 endif()
+
+# the installer, on made-up installations: it needs no game files
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME install-script COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/test_install.py)
+endif()

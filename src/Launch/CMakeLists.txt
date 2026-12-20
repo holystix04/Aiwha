@@ -7,3 +7,50 @@ if(WIN32)
         COMMAND "$<$<BOOL:$<TARGET_RUNTIME_DLLS:aiwha>>:${CMAKE_COMMAND};-E;copy_if_different;$<TARGET_RUNTIME_DLLS:aiwha>;$<TARGET_FILE_DIR:aiwha>>"
         COMMAND_EXPAND_LISTS)
 endif()
+
+# the release folder. `cmake --install build --prefix DIR --component aiwha` makes DIR with the installer in it and,
+# in DIR/game, what the installer puts beside the game; `cpack` makes the archive of it. the component keeps out what
+# the libraries built with AIWHA_FETCH_DEPS would install.
+find_package(Git QUIET)
+set(AIWHA_VERSION "")
+if(Git_FOUND)
+    execute_process(COMMAND ${GIT_EXECUTABLE} describe --tags --always --dirty WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+        OUTPUT_VARIABLE AIWHA_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+endif()
+if(NOT AIWHA_VERSION)
+    set(AIWHA_VERSION unknown)
+endif()
+file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/VERSION "${AIWHA_VERSION}\n")
+
+install(TARGETS aiwha RUNTIME DESTINATION game COMPONENT aiwha)
+if(WIN32)
+    install(FILES $<TARGET_RUNTIME_DLLS:aiwha> DESTINATION game COMPONENT aiwha)
+else()
+    # steam starts the port through this
+    install(PROGRAMS ${PROJECT_SOURCE_DIR}/tools/aiwha.sh DESTINATION game COMPONENT aiwha)
+endif()
+install(PROGRAMS ${PROJECT_SOURCE_DIR}/tools/install.py DESTINATION . COMPONENT aiwha)
+install(FILES
+    ${PROJECT_SOURCE_DIR}/tools/make_port_ini.py
+    ${PROJECT_SOURCE_DIR}/src/Port/Aiwha.ini
+    ${PROJECT_SOURCE_DIR}/config/data.sha256
+    ${PROJECT_SOURCE_DIR}/LICENSE
+    ${CMAKE_CURRENT_BINARY_DIR}/VERSION
+    DESTINATION . COMPONENT aiwha)
+
+if(WIN32)
+    set(CPACK_GENERATOR ZIP)
+    set(AIWHA_SYSTEM windows)
+else()
+    set(CPACK_GENERATOR TGZ)
+    string(TOLOWER ${CMAKE_SYSTEM_NAME} AIWHA_SYSTEM)
+endif()
+set(CPACK_PACKAGE_NAME aiwha)
+set(CPACK_PACKAGE_VERSION ${AIWHA_VERSION})
+set(CPACK_PACKAGE_FILE_NAME aiwha-${AIWHA_VERSION}-${AIWHA_SYSTEM}-x86_64)
+set(CPACK_ARCHIVE_COMPONENT_INSTALL ON)
+set(CPACK_COMPONENTS_ALL aiwha)
+set(CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE)
+set(CPACK_COMPONENT_INCLUDE_TOPLEVEL_DIRECTORY ON)
+set(CPACK_STRIP_FILES ON)
+include(CPack)
