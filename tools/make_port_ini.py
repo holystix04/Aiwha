@@ -32,7 +32,11 @@ for line in (ROOT / "src" / "Port" / INI).read_text().splitlines():
         continue
     overrides[(section, key.lower())] = value
 
-data = (SYSTEM / "System.ini").read_bytes().decode("latin-1")
+# the steam release names it system.ini
+source = next((path for path in SYSTEM.iterdir() if path.name.lower() == "system.ini"), None)
+if source is None:
+    sys.exit(f"no System.ini in {SYSTEM}")
+data = source.read_bytes().decode("latin-1")
 output = []
 section = None
 done = set()
