@@ -9,14 +9,15 @@ It continues [Delta Squad](https://github.com/ianfrombailey/deltasquad) by ianfr
 
 ## Status
 
-**On Linux the game opens a window and draws the PC version's menus and first level, but it has no sound or movies yet.** So far:
+**On Linux the game plays the PC version's menus and first level, with sound, music and movies.** So far:
 
 - The whole game builds with GCC and Clang on Linux, and with MSVC and clang-cl on Windows. The Windows builds have not been run on the game's files yet.
 - On Linux it loads the Steam release's packages, opens a window with SDL3 and draws with OpenGL 4.5. It reaches the PC start menu and the profile menu, and it plays the first level.
 - The keyboard and mouse work the way they do in the Xbox version's menus, and the keyboard stands in for a controller. The PC version's own keyboard and mouse controls are not done yet.
-- Sound goes out through SDL3, but the mixer only reads the Xbox version's sound banks, so it is silent with the PC files. The PC's movies are not played either.
+- The PC version's sound plays through OpenAL Soft, as the PC's `ALAudio.dll` played it. Its music streams from the `Music` folder through libvorbis, and the zones' reverb and the occlusion the PC asked of EAX come from OpenAL's effects extension instead. The Xbox version's sound banks still play through the port's own mixer.
+- The PC's movies, such as the intros and the menu background, play through FFmpeg with their sound. A build without FFmpeg runs without them.
 
-Next is the first Geonosis level with sound and movies. The macOS backend in `src/Port/Mac` is kept as a working example of the renderer and is not supported.
+Next are the PC version's differences from the Xbox version, found with the ledger. The macOS backend in `src/Port/Mac` is kept as a working example of the renderer and is not supported.
 
 ### The decompilation
 
@@ -71,7 +72,7 @@ By size, the game binaries' code is same 26.1%, inline 9.3%, review 39.8%, chang
 
 ## Building
 
-You need CMake 3.24 or newer, a C++17 compiler for 64-bit x86 and [SDL3](https://libsdl.org). Ninja is optional. Running the game needs a graphics driver with OpenGL 4.5.
+You need CMake 3.24 or newer, a C++17 compiler for 64-bit x86, [SDL3](https://libsdl.org), [OpenAL Soft](https://openal-soft.org) and [libvorbis](https://xiph.org/vorbis). [FFmpeg](https://ffmpeg.org) is optional and plays the PC's movies. Ninja is optional. Running the game needs a graphics driver with OpenGL 4.5.
 
 ```
 cmake -S . -B build -G Ninja
@@ -81,7 +82,7 @@ ctest --test-dir build
 
 On Windows, use `cmake -S . -B build -A x64`, with `-T ClangCL` for clang-cl.
 
-If SDL3 is not installed, add `-DAIWHA_FETCH_SDL3=ON` to download and build it. Without SDL3, or with `-DAIWHA_HEADLESS=ON`, the game builds with no window or sound, which is enough for a server.
+If SDL3, OpenAL Soft or libvorbis is not installed, add `-DAIWHA_FETCH_DEPS=ON` to download and build them. On Windows the downloaded OpenAL Soft is a DLL, copied beside `aiwha.exe`. FFmpeg is never downloaded. Without SDL3, or with `-DAIWHA_HEADLESS=ON`, the game builds with no window or sound, which is enough for a server. Without OpenAL Soft or libvorbis, the PC version is silent.
 
 ## Setting up a machine for development
 

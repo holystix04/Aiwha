@@ -1,4 +1,4 @@
-// the audio device. plays the xact banks the xbox build plays, through the port's sound output. the banks stay in
+// the xbox release's audio device. plays its xact banks through the port's sound output. the banks stay in
 // their files: short waves are read whole when first played and long ones stream from a loader thread.
 #include "EngineClasses.h"
 #include "PortProfile.h"
@@ -6,6 +6,7 @@
 #include "UnAudio.h"
 #include "PortAudio.h"
 #include "PortApp.h"
+#include "PortMovieSound.h"
 #include "XboxAdpcm.h"
 #include "I3DL2Reverb.h"
 #include <algorithm>
@@ -558,6 +559,15 @@ struct FMixVoice
 
 class UPortAudioSubsystem;
 
+// a movie's sound mixed in after the voices
+struct FMixMovieSound : FPortMovieSound
+{
+    UPortAudioSubsystem* Subsystem = nullptr;
+    void Queue(const float* Stereo, int Frames) override;
+    int Queued() override;
+    void Clear() override;
+};
+
 class FPortSource : public FAbstractSource
 {
 public:
@@ -606,6 +616,7 @@ public:
     // a playing movie's sound, stereo floats. changed only with the mixer lock held.
     std::vector<float> MovieSamples;
     size_t MovieRead = 0;
+    FMixMovieSound MovieSound;
     // voices to mix, a config property as on the xbox (0x2a0 there); no initializer, so the config value is kept
     INT Channels;
 
@@ -650,11 +661,15 @@ public:
         bOutputStarted = port::StartAudio(OutputRate, &UPortAudioSubsystem::Render, this);
         if (!bOutputStarted)
             GLog->Logf(TEXT("PortAudio: no sound output"));
+        MovieSound.Subsystem = this;
+        GPortMovieSound = &MovieSound;
         return UAudioSubsystem::Init();
     }
 
     void Destroy() override
     {
+        if (GPortMovieSound == &MovieSound)
+            GPortMovieSound = nullptr;
         if (bOutputStarted)
             port::StopAudio();
         bOutputStarted = false;
@@ -841,6 +856,19 @@ public:
 };
 
 IMPLEMENT_CLASS(UPortAudioSubsystem, PortDrv)
+
+#if !AIWHA_OPENAL
+// a build without openal still has the device the pc release's ini names. this mixer finds no banks in the pc's
+// files, so the game runs on silent.
+class UALAudioSubsystem : public UPortAudioSubsystem
+{
+    DECLARE_CLASS(UALAudioSubsystem, UPortAudioSubsystem, 0x4, UObject)
+public:
+    // the properties are the base's
+    void StaticConstructor() {}
+};
+IMPLEMENT_CLASS(UALAudioSubsystem, PortDrv)
+#endif
 
 static_assert(!std::is_abstract_v<UPortAudioSubsystem>);
 
@@ -1043,31 +1071,22 @@ void FPortSource::UpdateGains()
 }
 
 // the sound of a movie goes straight to the output, past the voices
-void PortMovieAudioQueue(const float* Stereo, int Frames)
+void FMixMovieSound::Queue(const float* Stereo, int Frames)
 {
-    UPortAudioSubsystem* Subsystem = Cast<UPortAudioSubsystem>(GAudioSubsystem);
-    if (!Subsystem)
-        return;
     std::lock_guard<std::mutex> Guard(Subsystem->MixerLock);
     Subsystem->MovieSamples.erase(Subsystem->MovieSamples.begin(), Subsystem->MovieSamples.begin() + Subsystem->MovieRead);
     Subsystem->MovieRead = 0;
     Subsystem->MovieSamples.insert(Subsystem->MovieSamples.end(), Stereo, Stereo + Frames * 2);
 }
 
-int PortMovieAudioQueued()
+int FMixMovieSound::Queued()
 {
-    UPortAudioSubsystem* Subsystem = Cast<UPortAudioSubsystem>(GAudioSubsystem);
-    if (!Subsystem)
-        return 0;
     std::lock_guard<std::mutex> Guard(Subsystem->MixerLock);
     return static_cast<int>((Subsystem->MovieSamples.size() - Subsystem->MovieRead) / 2);
 }
 
-void PortMovieAudioClear()
+void FMixMovieSound::Clear()
 {
-    UPortAudioSubsystem* Subsystem = Cast<UPortAudioSubsystem>(GAudioSubsystem);
-    if (!Subsystem)
-        return;
     std::lock_guard<std::mutex> Guard(Subsystem->MixerLock);
     Subsystem->MovieSamples.clear();
     Subsystem->MovieRead = 0;

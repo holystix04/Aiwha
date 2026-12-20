@@ -1,39 +1,34 @@
 // plays an xbox .xmv movie: a wmv2 video stream in the xmv container. decoding follows the game's own decoder.
 #pragma once
 
+#include "MovieDecoder.h"
+
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <vector>
 
-class FXmvMovie
+class FXmvMovie : public FMovieDecoder
 {
 public:
     FXmvMovie();
-    ~FXmvMovie();
+    ~FXmvMovie() override;
 
-    // the movie is Size bytes at Offset in the file (a file inside a disc image), or the whole file when Size is negative
-    bool Open(const char* Path, int64_t Offset = 0, int64_t Size = -1);
+    bool Open(const char* Path, int64_t Offset = 0, int64_t Size = -1) override;
     void Close();
-    // back to the first frame
-    void Rewind();
+    void Rewind() override;
 
-    int GetWidth() const;
-    int GetHeight() const;
+    int GetWidth() const override;
+    int GetHeight() const override;
 
-    // when the next frame is due, in seconds from the start of the movie. negative when there are no more.
-    double GetNextFrameTime();
+    double GetNextFrameTime() override;
+    bool NextFrame() override;
 
-    // decodes the next frame. false at the end of the file.
-    bool NextFrame();
+    bool ReadAudio(std::vector<float>& Out) override;
+    bool HasAudio() const override;
 
-    // appends one more packet of sound as stereo floats, all the tracks summed. false at the end of the file.
-    bool ReadAudio(std::vector<float>& Out);
-    bool HasAudio() const;
-
-    // plane 0 is luma, 1 and 2 are half size chroma
-    const uint8_t* GetPlane(int Plane) const;
-    int GetStride(int Plane) const;
+    const uint8_t* GetPlane(int Plane) const override;
+    int GetStride(int Plane) const override;
 
 private:
     struct FImpl;

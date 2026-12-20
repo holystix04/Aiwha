@@ -1,9 +1,11 @@
-// a movie played into a texture, decoded by the port's xmv player. a worker thread decodes, converts and feeds the
-// sound, so a slow machine's game thread only copies the frame that is due.
+// a movie played into a texture or the whole screen: the xbox's .xmv files by the port's own decoder, the pc's .avi and
+// .mpg files through ffmpeg. a worker thread decodes, converts and feeds the sound, so a slow machine's game thread
+// only copies the frame that is due.
 #include "EngineClasses.h"
 #include "UnMovie.h"
 #include "XmvMovie.h"
 #include "PortApp.h"
+#include "PortMovieSound.h"
 #include <algorithm>
 #include <atomic>
 #include <condition_variable>
@@ -14,15 +16,44 @@
 #include <vector>
 #include "PortProfile.h"
 
-void PortMovieAudioQueue(const float* Stereo, int Frames);
-int PortMovieAudioQueued();
-void PortMovieAudioClear();
+FPortMovieSound* GPortMovieSound = nullptr;
+
+#if AIWHA_FFMPEG
+std::unique_ptr<FMovieDecoder> NewFFmpegMovie();
+#endif
+
+std::unique_ptr<FMovieDecoder> NewMovieDecoder(const char* Path)
+{
+    const std::string Name(Path);
+    const std::string Extension = Name.size() >= 4 ? Name.substr(Name.size() - 4) : std::string();
+    if (Extension == ".xmv" || Extension == ".XMV")
+        return std::make_unique<FXmvMovie>();
+#if AIWHA_FFMPEG
+    return NewFFmpegMovie();
+#else
+    return nullptr;
+#endif
+}
 
 namespace {
 
+void MovieSoundQueue(const float* Stereo, int Frames)
+{
+    if (GPortMovieSound)
+        GPortMovieSound->Queue(Stereo, Frames);
+}
+
+int MovieSoundQueued() { return GPortMovieSound ? GPortMovieSound->Queued() : 0; }
+
+void MovieSoundClear()
+{
+    if (GPortMovieSound)
+        GPortMovieSound->Clear();
+}
+
 // bgra bytes from bt.601 limited range yuv. a chroma sample covers two pixels of a row, so its terms are worked out
 // once per pair, and the luma term comes from a table.
-void ConvertFrame(const FXmvMovie& Decoder, BYTE* Pixels)
+void ConvertFrame(const FMovieDecoder& Decoder, BYTE* Pixels)
 {
     static BYTE Clamp[1024];
     static INT LumaTerm[256];
@@ -75,14 +106,25 @@ public:
         FString HostPath;
         SQWORD Offset = 0;
         INT Size = 0;
-        bOpen = appPortLocateFile(*Filename, HostPath, Offset, Size) && Decoder.Open(*HostPath, Offset, Size);
+        bool bFound = appPortLocateFile(*Filename, HostPath, Offset, Size);
+        // port: the pc's names for a movie the xbox release has as .xmv
+        if (!bFound && Filename.Len() > 4 && Filename.Right(4).Caps() != TEXT(".XMV"))
+            bFound = appPortLocateFile(*(Filename.Left(Filename.Len() - 4) + TEXT(".xmv")), HostPath, Offset, Size);
+        if (bFound)
+        {
+            Owned = NewMovieDecoder(*HostPath);
+            if (!Owned)
+                GLog->Logf(NAME_Warning, TEXT("PortMovie: this build cannot play %s"), *Filename);
+        }
+        bOpen = Owned && Owned->Open(*HostPath, Offset, Size);
         if (!bOpen)
             GLog->Logf(NAME_Warning, TEXT("Couldn't open movie file: %s"), *Filename);
         else
-            GLog->Logf(TEXT("PortMovie: %s opened, %ix%i"), *Filename, Decoder.GetWidth(), Decoder.GetHeight());
+            GLog->Logf(TEXT("PortMovie: %s opened, %ix%i%s"), *Filename, Decoder().GetWidth(), Decoder().GetHeight(),
+                Decoder().HasAudio() ? TEXT(" with sound") : TEXT(""));
         Name = Filename;
         if (bOpen)
-            Current.assign(static_cast<size_t>(Decoder.GetWidth()) * Decoder.GetHeight() * 4, 0);
+            Current.assign(static_cast<size_t>(Decoder().GetWidth()) * Decoder().GetHeight() * 4, 0);
     }
     ~FPortMovie() override
     {
@@ -104,9 +146,9 @@ public:
         bRestartPending = false;
         LastConverted = -1.0;
         Ready.clear();
-        Decoder.Rewind();
+        Decoder().Rewind();
         if (bUseSound)
-            PortMovieAudioClear();
+            MovieSoundClear();
         StartTime = appSeconds();
         GLog->Logf(TEXT("PortMovie: %s playing%s"), *Name, bLoop ? TEXT(", looped") : TEXT(""));
         bStop = false;
@@ -130,12 +172,12 @@ public:
         bPlaying = 0;
         StopWorker();
         if (bUseSound)
-            PortMovieAudioClear();
+            MovieSoundClear();
     }
     void StopAtEnd() override { bStopAtEnd = true; }
     UBOOL IsPlaying() override { return bPlaying; }
-    INT GetWidth() override { return Decoder.GetWidth(); }
-    INT GetHeight() override { return Decoder.GetHeight(); }
+    INT GetWidth() override { return bOpen ? Decoder().GetWidth() : 0; }
+    INT GetHeight() override { return bOpen ? Decoder().GetHeight() : 0; }
     void PreRender(void* RenderTarget, INT PosX, INT PosY) override {}
 
     void RenderToRGBAArray(BYTE* Pixels) override
@@ -194,7 +236,7 @@ private:
     {
         for (;;)
         {
-            if (bUseSound && Decoder.HasAudio() && !bWorkerPaused)
+            if (bUseSound && Decoder().HasAudio() && !bWorkerPaused)
                 FeedAudio();
             std::unique_lock<std::mutex> Lock(Mutex);
             // a few frames ahead is enough; waking now and then keeps the sound fed
@@ -212,7 +254,7 @@ private:
             Lock.unlock();
 
             bool bRestart = false;
-            DOUBLE Due = Decoder.GetNextFrameTime();
+            DOUBLE Due = Decoder().GetNextFrameTime();
             if (Due < 0.0)
             {
                 if (!bLoop || bStopAtEnd)
@@ -221,8 +263,8 @@ private:
                     bEnded = true;
                     return;
                 }
-                Decoder.Rewind();
-                Due = Decoder.GetNextFrameTime();
+                Decoder().Rewind();
+                Due = Decoder().GetNextFrameTime();
                 bRestart = true;
                 // the clock restarts when the game thread reaches this frame; until then nothing counts as late
                 {
@@ -238,12 +280,12 @@ private:
                 }
             }
             const DOUBLE DecodeStart = appSeconds();
-            Decoder.NextFrame();
+            Decoder().NextFrame();
             const DOUBLE ConvertStart = appSeconds();
             // a frame whose successor is already due would be replaced before it is shown; it is decoded, since the
             // frames after it build on it, but not converted. a frame is converted anyway once the picture is a tenth
             // of a second old, so a decoder slower than the movie shows fewer frames instead of none.
-            const DOUBLE Following = Decoder.GetNextFrameTime();
+            const DOUBLE Following = Decoder().GetNextFrameTime();
             bool bLate;
             {
                 std::lock_guard<std::mutex> Guard(Mutex);
@@ -260,8 +302,8 @@ private:
                 continue;
             }
             LastConverted = Due;
-            Pixels.resize(static_cast<size_t>(Decoder.GetWidth()) * Decoder.GetHeight() * 4);
-            ConvertFrame(Decoder, Pixels.data());
+            Pixels.resize(static_cast<size_t>(Decoder().GetWidth()) * Decoder().GetHeight() * 4);
+            ConvertFrame(Decoder(), Pixels.data());
             const DOUBLE End = appSeconds();
 
             std::lock_guard<std::mutex> Guard(Mutex);
@@ -293,11 +335,11 @@ private:
     void FeedAudio()
     {
         std::vector<float> Samples;
-        while (PortMovieAudioQueued() + static_cast<int>(Samples.size() / 2) < 44100 && Decoder.ReadAudio(Samples))
+        while (MovieSoundQueued() + static_cast<int>(Samples.size() / 2) < 44100 && Decoder().ReadAudio(Samples))
         {
         }
         if (!Samples.empty())
-            PortMovieAudioQueue(Samples.data(), static_cast<int>(Samples.size() / 2));
+            MovieSoundQueue(Samples.data(), static_cast<int>(Samples.size() / 2));
     }
 
     // port: where a slow machine's movie time goes, once every two seconds
@@ -318,8 +360,11 @@ private:
     }
 
     static const size_t MaxReady = 3;
+    FMovieDecoder& Decoder() { return *Owned; }
+    const FMovieDecoder& Decoder() const { return *Owned; }
+
     bool bUseSound = false;
-    FXmvMovie Decoder;
+    std::unique_ptr<FMovieDecoder> Owned;
     bool bOpen = false;
     std::atomic<bool> bLoop{false};
     UBOOL bPlaying = 0;
