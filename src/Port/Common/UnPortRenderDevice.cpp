@@ -1796,25 +1796,12 @@ FCachedHwProgram& FPortRenderInterface::GetHwProgram(UHardwareShader* Shader)
         if (Shader->StreamMapping[i] == FVF_Diffuse || Shader->StreamMapping[i] == FVF_Specular)
             ColorInputs |= 1u << i;
     }
-    // as 0x0026aba2 and 0x00268f1e: the xbox texts win when they hold more than one character.
-    // when the translator cannot take an xbox text, the pc text is tried.
+    // the pc's texts, as its driver assembles them (d3ddrv 0x1002f3a0 and 0x1002c900). the files hold xbox ones as well.
     const TCHAR* MacroText = Macros ? *Macros->Macros : "";
-    const UBOOL bXboxVertex = Shader->XVertexShaderText.Len() > 1;
-    const UBOOL bXboxPixel = Shader->XPixelShaderText.Len() > 1;
-    UBOOL bUsedXbox = 0;
     if (Shader->StreamMapping.Num() > 0)
-    {
-        if (bXboxVertex || bXboxPixel)
-        {
-            Program = port::gfx::CreateHwProgram(bXboxVertex ? *Shader->XVertexShaderText : *Shader->VertexShaderText,
-                bXboxPixel ? *Shader->XPixelShaderText : *Shader->PixelShaderText, MacroText, CubeStages, ColorInputs);
-            bUsedXbox = Program != nullptr;
-        }
-        if (!Program)
-            Program = port::gfx::CreateHwProgram(*Shader->VertexShaderText, *Shader->PixelShaderText, MacroText, CubeStages, ColorInputs);
-    }
+        Program = port::gfx::CreateHwProgram(*Shader->VertexShaderText, *Shader->PixelShaderText, MacroText, CubeStages, ColorInputs);
     if (getenv("AIWHA_TEX_LOG"))
-        fprintf(stderr, "hwshader %s %s\n", Shader->GetName(), !Program ? "stand-in" : bUsedXbox ? "translated xbox" : (bXboxVertex || bXboxPixel) ? "translated pc, xbox failed" : "translated");
+        fprintf(stderr, "hwshader %s %s\n", Shader->GetName(), Program ? "translated" : "stand-in");
     Cached.Revision = Shader->VertexShader->GetRevision();
     Cached.Program = Program;
     Cached.CubeStages = CubeStages;
