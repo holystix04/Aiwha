@@ -1,0 +1,300 @@
+address,size,status,xbox,how,name
+10001080,18,replaced,,,FUN_10001080
+100010f0,4,replaced,,,FALAudioStream::GetDuration(void)
+10001100,4,replaced,,,FALAudioStream::GetFormat(void)
+10001110,4,replaced,,,FALAudioStream::GetRate(void)
+10001120,4,replaced,,,FALAudioStream::GetChunkSize(void)
+10001130,4,replaced,,,FALAudioStream::GetNext(void)
+10001140,4,replaced,,,FALAudioStream::GetPrevious(void)
+10001150,99,replaced,,,FALAudioStream::FALAudioStream(class FALAudioStream const &)
+100011c0,93,replaced,,,FALAudioStream::operator=(class FALAudioStream const &)
+10001220,34,replaced,,,FUN_10001220
+10001250,93,replaced,,,FUN_10001250
+100012b0,33,replaced,,,FALAudioStreamOgg::FALAudioStreamOgg(class FALAudioStreamOgg const &)
+100012e0,27,replaced,,,FALAudioStreamOgg::operator=(class FALAudioStreamOgg const &)
+10001300,34,replaced,,,FUN_10001300
+10001330,93,replaced,,,FUN_10001330
+10001390,41,replaced,,,FALAudioStreamManager::operator=(class FALAudioStreamManager const &)
+100013c0,6,replaced,,,static UALAudioSubsystem::StaticClass(void)
+100013d0,6,replaced,,,static UALAudioSubsystem::StaticPackageName(void)
+100013e0,38,replaced,,,"static UALAudioSubsystem::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10001410,3,replaced,,,"static UALAudioSubsystem::operator new(unsigned int, enum EInternal *)"
+10001420,10,replaced,,,static UALAudioSubsystem::InternalConstructor(void *)
+10001430,7,replaced,,,virtual UALAudioSubsystem::LowQualitySound(void)
+10001440,7,replaced,,,virtual UALAudioSubsystem::GetMaxSupportedEAXVersion(void)
+10001450,7,replaced,,,virtual UALAudioSubsystem::GetCapsMaxEAXVersion(void)
+10001460,7,replaced,,,virtual UALAudioSubsystem::GetCapsHasDirectSound3D(void)
+10001470,31,replaced,,,virtual UALAudioSubsystem::SetUseEAXVersion(int)
+10001490,7,replaced,,,virtual UALAudioSubsystem::GetUseEAXVersion(void)
+100014a0,7,replaced,,,virtual UALAudioSubsystem::GetTransientSource(void)
+100014b0,3,replaced,,,virtual UALAudioSubsystem::SetMaxVoiceChannels(int)
+100014c0,3,replaced,,,virtual UALAudioSubsystem::GetMaxVoiceChannels(void)
+100014d0,14,replaced,,,virtual UALAudioSubsystem::GetUseLowQualitySound(void)
+100014e0,14,replaced,,,virtual UALAudioSubsystem::SetUseLowQualitySound(bool)
+100014f0,14,replaced,,,virtual UALAudioSubsystem::GetUse3DSound(void)
+10001500,14,replaced,,,virtual UALAudioSubsystem::SetUse3DSound(bool)
+10001510,14,replaced,,,virtual UALAudioSubsystem::GetUseEAX(void)
+10001520,14,replaced,,,virtual UALAudioSubsystem::SetUseEAX(bool)
+10001530,7,replaced,,,virtual UALAudioSubsystem::GetNumChannels(void)
+10001540,13,replaced,,,virtual UALAudioSubsystem::SetNumChannels(int)
+10001550,6,replaced,,,virtual UALAudioSubsystem::OptionsString(void) const
+10001560,17,library,,,_DllMain@12
+10001680,17,replaced,,,FUN_10001680
+100016a0,17,replaced,,,FUN_100016a0
+10001720,13,replaced,,,virtual UALAudioSubsystem::GetNumberOfSources(void)
+10001730,16,replaced,,,virtual UALAudioSubsystem::GetSource(int)
+10001740,13,replaced,,,virtual UALAudioSubsystem::GetListener(int)
+10001750,51,replaced,,,FUN_10001750
+10001790,51,replaced,,,FUN_10001790
+100017d0,300,replaced,,,TArray::Realloc
+100018d0,20,library,,,Catch@100018d0
+100018e4,29,library,,,Catch@100018e4
+10001930,300,replaced,,,TArray::Realloc
+10001a30,20,library,,,Catch@10001a30
+10001a44,29,library,,,Catch@10001a44
+10001ab0,137,replaced,,,TArray::Remove
+10001b39,20,library,,,Catch@10001b39
+10001b4d,30,library,,,Catch@10001b4d
+10001b90,137,replaced,,,TArray::Remove
+10001c19,20,library,,,Catch@10001c19
+10001c2d,30,library,,,Catch@10001c2d
+10001c70,51,replaced,,,FUN_10001c70
+10001cb0,51,replaced,,,FUN_10001cb0
+10001cf0,78,replaced,,,FUN_10001cf0
+10001d40,78,replaced,,,FUN_10001d40
+10001d90,100,replaced,,,FUN_10001d90
+10001e00,100,replaced,,,FUN_10001e00
+10001e70,242,replaced,,,virtual UALAudioSubsystem::~UALAudioSubsystem(void)
+10001f70,34,replaced,,,FUN_10001f70
+10002020,92,replaced,,,FUN_10002020
+10002080,92,replaced,,,FUN_10002080
+10002180,329,replaced,,,UALAudioSubsystem::operator=(class UALAudioSubsystem const &)
+10002310,426,replaced,,,UALAudioSubsystem::UALAudioSubsystem(class UALAudioSubsystem const &)
+10002f50,52,replaced,,,"FALAudioStream::FALAudioStream(class FALAudioStream *, class FCriticalSection *)"
+10002f90,67,replaced,,,virtual FALAudioStream::~FALAudioStream(void)
+10002fe0,52,replaced,,,"virtual FALAudioStream::Init(char const *, void *, enum EAudioStreamType)"
+10003020,47,replaced,,,"FALAudioStream::RequestChunks(int, void *)"
+10003050,56,replaced,,,FALAudioStream::QueryStream(int &)
+10003090,61,replaced,,,"FALAudioStreamOgg::FALAudioStreamOgg(class FALAudioStream *, class FCriticalSection *)"
+100030d0,155,replaced,,,virtual FALAudioStreamOgg::~FALAudioStreamOgg(void)
+10003170,191,replaced,,,"virtual FALAudioStreamOgg::Init(char const *, void *, enum EAudioStreamType)"
+10003230,64,replaced,,,virtual FALAudioStreamOgg::Seek(float)
+10003270,291,replaced,,,"FALAudioStreamManager::CreateStream(char const *, int, void *, enum EAudioStreamType, float)"
+10003393,20,library,,,Catch@10003393
+100033a7,29,library,,,Catch@100033a7
+100033d0,193,replaced,,,"FALAudioStreamManager::DestroyStream(class FALAudioStream *, int)"
+10003491,20,library,,,Catch@10003491
+100034a5,30,library,,,Catch@100034a5
+100034d0,62,replaced,,,FALAudioStreamManager::FALAudioStreamManager(void)
+10003510,53,replaced,,,FALAudioStreamManager::~FALAudioStreamManager(void)
+10003550,115,replaced,,,FALAudioStreamManager::Destroy(void)
+100035b2,20,library,,,Catch@100035b2
+100035c6,30,library,,,Catch@100035c6
+100036a0,277,replaced,,,virtual FALAudioStreamOgg::ReadChunks(int)
+100037c0,30,replaced,,,FALAudioStreamManager::Init(void)
+10003810,2589,replaced,,,UALAudioSubsystem::StaticConstructor(void)
+1000422d,20,library,,,Catch@1000422d
+10004241,29,library,,,Catch@10004241
+10004260,35,replaced,,,FUN_10004260
+10004290,35,replaced,,,FUN_10004290
+100042c0,35,replaced,,,FUN_100042c0
+100042f0,34,replaced,,,FUN_100042f0
+10004380,70,replaced,,,UALAudioSubsystem::GetAvailableSource(void)
+100043d0,71,replaced,,,virtual UALAudioSubsystem::CleanupFinishedSounds(float)
+10004420,36,replaced,,,"virtual UALAudioSubsystem::PlatformUpdate(class FSceneNode *, float)"
+10004470,6,library,,,virtual UALAudioSubsystem::DebugOutputSelf(class FOutputDevice &)
+10004480,140,replaced,,,UALAudioSubsystem::FindExt(char const *)
+1000450c,20,library,,,Catch@1000450c
+10004520,29,library,,,Catch@10004520
+10004540,194,replaced,,,"UALAudioSubsystem::FindProc(void *&, char *, char *, int &, int)"
+10004602,20,library,,,Catch@10004602
+10004616,30,library,,,Catch@10004616
+10004640,1903,replaced,,,UALAudioSubsystem::FindProcs(int)
+10004daf,20,library,,,Catch@10004daf
+10004dc3,30,library,,,Catch@10004dc3
+10004df0,214,replaced,,,"static UALAudioSubsystem::alError(char *, int)"
+10004ee0,85,replaced,,,FUN_10004ee0
+10004f90,116,replaced,,,FALSource::Play
+10004ff1,20,library,,,Catch@10004ff1
+10005005,29,library,,,Catch@10005005
+10005040,151,replaced,,,FALSource::Pause
+100050c2,20,library,,,Catch@100050c2
+100050d6,30,library,,,Catch@100050d6
+10005110,125,replaced,,,FALSource::IsStopped
+10005177,20,library,,,Catch@10005177
+1000518b,30,library,,,Catch@1000518b
+100051c0,245,replaced,,,FALSource::IsFinished
+1000529f,20,library,,,Catch@1000529f
+100052b3,30,library,,,Catch@100052b3
+10005440,17,replaced,,,FUN_10005440
+10005460,17,replaced,,,FUN_10005460
+10005500,160,replaced,,,virtual UALAudioSubsystem::PostEditChange(void)
+100055a0,20,library,,,Catch@100055a0
+100055b4,30,library,,,Catch@100055b4
+100055e0,180,replaced,,,virtual UALAudioSubsystem::Serialize(class FArchive &)
+10005687,20,library,,,Catch@10005687
+1000569b,30,library,,,Catch@1000569b
+100056d0,314,replaced,,,UALAudioSubsystem::GetAudioCaps(void)
+1000580a,17,library,,,Catch@1000580a
+1000581b,7,library,,,Catch@1000581b
+10005822,17,library,,,Catch@10005822
+10005833,7,library,,,Catch@10005833
+1000583a,17,library,,,Catch@1000583a
+1000584b,7,library,,,Catch@1000584b
+10005852,20,library,,,Catch@10005852
+10005866,29,library,,,Catch@10005866
+10005890,121,replaced,,,virtual UALAudioSubsystem::SetTransientSource(class FAbstractSource *)
+10005909,20,library,,,Catch@10005909
+1000591d,29,library,,,Catch@1000591d
+10005940,985,replaced,,,virtual UALAudioSubsystem::SetListenerTranforms(struct FListener &)
+10005d20,1148,replaced,,,"virtual UALAudioSubsystem::SetAudioEnvReverb(class UI3DL2Listener *, class UI3DL2Listener *)"
+10005f2b,26,library,,,Catch@10005f2b
+10005f45,10,library,,,Catch@10005f45
+10006023,26,library,,,Catch@10006023
+1000603d,12,library,,,Catch@1000603d
+1000612a,26,library,,,Catch@1000612a
+10006144,12,library,,,Catch@10006144
+1000620c,23,library,,,Catch@1000620c
+10006223,7,library,,,Catch@10006223
+1000622a,29,library,,,Catch@1000622a
+10006247,29,library,,,Catch@10006247
+10006270,1209,replaced,,,FALSource::Update
+10006714,20,library,,,Catch@10006714
+10006728,29,library,,,Catch@10006728
+10006760,211,replaced,,,FALSource::Stop
+10006820,20,library,,,Catch@10006820
+10006834,29,library,,,Catch@10006834
+10006870,51,replaced,,,FUN_10006870
+100068b0,300,replaced,,,TArray::Realloc
+100069b0,20,library,,,Catch@100069b0
+100069c4,29,library,,,Catch@100069c4
+10006a10,300,replaced,,,TArray::Realloc
+10006b10,20,library,,,Catch@10006b10
+10006b24,29,library,,,Catch@10006b24
+10006c50,110,replaced,,,FUN_10006c50
+10006cbe,20,library,,,Catch@10006cbe
+10006cd2,29,library,,,Catch@10006cd2
+10006cf0,72,replaced,,,FUN_10006cf0
+10006dd0,87,replaced,,,FUN_10006dd0
+10006ee0,126,replaced,,,UALAudioSubsystem::UALAudioSubsystem(void)
+10006f5e,20,library,,,Catch@10006f5e
+10006f72,30,library,,,Catch@10006f72
+10006fa0,458,replaced,,,UALAudioSubsystem::Shutdown(void)
+1000716d,20,library,,,Catch@1000716d
+10007181,12,library,,,Catch@10007181
+1000718d,20,library,,,Catch@1000718d
+100071a1,11,library,,,Catch@100071a1
+100071ac,20,library,,,Catch@100071ac
+100071c0,8,library,,,Catch@100071c0
+100071c8,17,library,,,Catch@100071c8
+100071d9,8,library,,,Catch@100071d9
+100071e1,17,library,,,Catch@100071e1
+100071f2,8,library,,,Catch@100071f2
+100071fa,17,library,,,Catch@100071fa
+1000720b,8,library,,,Catch@1000720b
+10007213,20,library,,,Catch@10007213
+10007227,30,library,,,Catch@10007227
+10007250,72,replaced,,,virtual UALAudioSubsystem::Destroy(void)
+10007298,20,library,,,Catch@10007298
+100072ac,30,library,,,Catch@100072ac
+100072d0,72,replaced,,,virtual UALAudioSubsystem::ShutdownAfterError(void)
+10007318,20,library,,,Catch@10007318
+1000732c,30,library,,,Catch@1000732c
+10007350,34,replaced,,,FUN_10007350
+10007380,248,replaced,,,FUN_10007380
+10007478,20,library,,,Catch@10007478
+1000748c,30,library,,,Catch@1000748c
+100074b0,62,replaced,,,FUN_100074b0
+100074f0,62,replaced,,,FUN_100074f0
+10007560,2180,replaced,,,virtual UALAudioSubsystem::Init(void)
+10007de4,20,library,,,Catch@10007de4
+10007df8,10,library,,,Catch@10007df8
+10007e02,20,library,,,Catch@10007e02
+10007e16,10,library,,,Catch@10007e16
+10007e20,20,library,,,Catch@10007e20
+10007e34,10,library,,,Catch@10007e34
+10007e3e,20,library,,,Catch@10007e3e
+10007e52,7,library,,,Catch@10007e52
+10007e59,17,library,,,Catch@10007e59
+10007e6a,7,library,,,Catch@10007e6a
+10007e71,17,library,,,Catch@10007e71
+10007e82,7,library,,,Catch@10007e82
+10007e89,17,library,,,Catch@10007e89
+10007e9a,7,library,,,Catch@10007e9a
+10007ea1,20,library,,,Catch@10007ea1
+10007eb5,29,library,,,Catch@10007eb5
+10007f10,151,replaced,,,FALSoundBuffer::~FALSoundBuffer
+10007fa7,20,library,,,Catch@10007fa7
+10007fbb,30,library,,,Catch@10007fbb
+10007fe0,62,replaced,,,FUN_10007fe0
+10008020,34,replaced,,,FUN_10008020
+10008050,117,replaced,,,virtual UALAudioSubsystem::UnregisterSound(class USound *)
+100080c5,20,library,,,Catch@100080c5
+100080d9,29,library,,,Catch@100080d9
+10008100,1327,replaced,,,FALSoundBuffer::Init
+1000862f,20,library,,,Catch@1000862f
+10008643,30,library,,,Catch@10008643
+10008670,191,replaced,,,virtual UALAudioSubsystem::Flush(int)
+10008717,20,library,,,Catch@10008717
+1000872b,30,library,,,Catch@1000872b
+10008770,87,replaced,,,virtual UALAudioSubsystem::RegisterSound(class USound *)
+100087c7,20,library,,,Catch@100087c7
+100087db,29,library,,,Catch@100087db
+10008800,1392,replaced,,,virtual UALAudioSubsystem::PlaySource(class FAbstractSource *)
+10008d70,20,library,,,Catch@10008d70
+10008d84,29,library,,,Catch@10008d84
+10008da2,6,library,,,VORBISFILE.DLL::ov_clear
+10008da8,6,library,,,VORBISFILE.DLL::ov_time_total
+10008dae,6,library,,,VORBISFILE.DLL::ov_info
+10008db4,6,library,,,VORBISFILE.DLL::ov_open
+10008dba,6,library,,,VORBISFILE.DLL::ov_time_seek
+10008dc0,6,library,,,VORBISFILE.DLL::ov_read
+100091aa,6,library,,,ENGINE.DLL::FListener::Init
+100091d0,6,library,,,FUN_100091d0
+100091e8,47,library,,,__ArrayUnwind
+10009246,72,library,,,`eh_vector_destructor_iterator'
+1000928e,24,replaced,,,FUN_1000928e
+10009302,6,library,,,MSVCR71.DLL::__CxxFrameHandler
+10009308,6,library,,,MSVCR71.DLL::_CxxThrowException
+1000931c,117,replaced,,,FUN_1000931c
+10009391,38,library,,,__onexit
+100093b7,18,library,,,_atexit
+100093c9,190,library,,,__CRT_INIT@12
+10009487,208,replaced,,,entry
+1000956c,6,library,,,MSVCR71.DLL::terminate
+10009574,59,library,,,__SEH_prolog
+100095af,17,library,,,__SEH_epilog
+100095c6,6,library,,,MSVCR71.DLL::type_info::~type_info
+100095cc,6,library,,,MSVCR71.DLL::__dllonexit
+100095d8,6,library,,,MSVCR71.DLL::initterm
+100095de,61,replaced,,,__RTC_Initialize
+1000966c,6,library,,,MSVCR71.DLL::__CppXcptFilter
+100096c0,9,library,,,Unwind@100096c0
+100096c9,15,library,,,Unwind@100096c9
+100096d8,14,library,,,Unwind@100096d8
+100096e6,14,library,,,Unwind@100096e6
+10009700,9,library,,,Unwind@10009700
+10009709,15,library,,,Unwind@10009709
+10009718,14,library,,,Unwind@10009718
+10009730,8,library,,,Unwind@10009730
+10009750,9,library,,,Unwind@10009750
+10009770,9,library,,,Unwind@10009770
+10009790,9,library,,,Unwind@10009790
+100097b0,9,library,,,Unwind@100097b0
+100097e0,9,library,,,Unwind@100097e0
+10009840,9,library,,,Unwind@10009840
+10009930,9,library,,,Unwind@10009930
+10009950,11,library,,,Unwind@10009950
+10009970,9,library,,,Unwind@10009970
+10009979,15,library,,,Unwind@10009979
+10009988,14,library,,,Unwind@10009988
+10009996,14,library,,,Unwind@10009996
+100099f0,11,library,,,Unwind@100099f0
+100099fb,11,library,,,Unwind@100099fb
+10009a06,11,library,,,Unwind@10009a06
+10009a11,11,library,,,Unwind@10009a11
+10009a30,11,library,,,Unwind@10009a30
+10009a60,11,library,,,Unwind@10009a60
+10009a6b,9,library,,,Unwind@10009a6b
+10009a74,9,library,,,Unwind@10009a74
+10009ac0,132,replaced,,,FUN_10009ac0

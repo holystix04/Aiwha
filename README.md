@@ -40,6 +40,33 @@ The 100% does not mean all of the code is hand-written. Each row in `progress/do
 
 To update the figure, run `python3 tools/progress.py --readme`.
 
+### The PC version
+
+The source comes from the Xbox version. The PC ledger compares every function of the PC release with the Xbox executable, to find what the port has to do differently for the PC version. [docs/pc-ledger.md](docs/pc-ledger.md) describes the statuses and how functions are matched and compared.
+
+<!-- pc-ledger -->
+| Binary | Same | Review | Changed | New | Inline | Replaced | Library |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `core.dll` | 891 | 421 | 0 | 1,137 | 446 | 0 | 1,710 |
+| `engine.dll` | 3,598 | 1,882 | 0 | 5,391 | 1,749 | 0 | 9,606 |
+| `ctgame.dll` | 706 | 414 | 0 | 689 | 306 | 0 | 542 |
+| `ctmarkers.dll` | 27 | 59 | 0 | 76 | 30 | 0 | 196 |
+| `gameplay.dll` | 24 | 11 | 0 | 67 | 26 | 0 | 202 |
+| `ipdrv.dll` | 113 | 120 | 0 | 203 | 61 | 0 | 711 |
+| `xgame.dll` | 26 | 41 | 0 | 72 | 23 | 0 | 261 |
+| `xinterface.dll` | 114 | 98 | 0 | 145 | 93 | 0 | 773 |
+| `d3ddrv.dll` | 0 | 0 | 0 | 0 | 0 | 1,148 | 668 |
+| `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 1,344 | 602 |
+| `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 133 | 166 |
+| `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 255 | 99 |
+| `SWRepublicCommando.exe` |  |  |  |  |  | packed |  |
+| **Total** | **5,499** | **3,046** | **0** | **7,780** | **2,734** | **2,880** | **15,536** |
+
+By size, the game binaries' code is same 26.1%, inline 9.3%, review 39.8%, changed 0.0%, new 24.7%. 7,562 of the Xbox executable's 12,356 game functions (69.9% of its bytes) have a PC counterpart.
+<!-- /pc-ledger -->
+
+`same` is an automatic judgement and can be wrong. `review` rows are waiting for a person to look at them. Most are differences in how the two builds were compiled, not in what the code does.
+
 ## Building
 
 You need CMake 3.24 or newer and a C++17 compiler for 64-bit x86. Ninja is optional.
@@ -93,4 +120,5 @@ Saves and settings go to `~/.local/share/aiwha` on Linux and `%LOCALAPPDATA%\aiw
 | `tools/` | Setup, extraction, analysis and code generation scripts |
 | `symbols/` | Function, class and native names recovered from the Xbox executable |
 | `progress/` | The Xbox executable's functions and which are finished |
+| `progress/pc/` | The PC ledger: each PC function and its Xbox counterpart |
 | `scripts/` | Decompiled UnrealScript, generated locally and ignored by git |

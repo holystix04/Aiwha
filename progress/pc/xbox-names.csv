@@ -1,0 +1,903 @@
+xbox,xbox_name,pc_name
+000111ae,,"FString::FString(char const *, bool)"
+00011220,,FString::operator=(char const *)
+00011314,FString::operator==_TCHAR,FString::operator==(char const *) const
+00011337,FString::operator==_FString,FString::operator==(class FString const &) const
+0001136e,FString::operator!=_TCHAR,FString::operator!=(char const *) const
+000113a2,,TArray<char>::operator=(class TArray<char> const &)
+000113d7,,"FStringTemp::FStringTemp(char const *, bool)"
+00011506,,FString::operator*(class FString const &) const
+000115f7,??_H@YGXPAXIHP6EPAX0@Z@Z (ghidra text),FVector::FVector(void)
+00011619,,UObject::IsA(class UClass *) const
+00011664,,FURL::~FURL(void)
+000119a3,,FFileManagerGeneric::FileSize
+000121e6,,FFileManagerGeneric::IsDrive
+00012d6a,,FFileManagerWindows::CreateFileReader
+00012e91,XboxCreateFileWriter,FFileManagerWindows::CreateFileWriter
+000144ca,FConfigCacheIni::UnloadLocalizedFiles,FConfigCacheIni::UnloadInts
+00015a5f,,"TArray<char>::Realloc(int, int)"
+00016161,,TArray::Realloc
+0001678d,,TArray::Remove
+00016c34,,"TArray<unsigned char>::Remove(int, int)"
+00016c7d,,TArray::Remove
+00016ec7,,TArray::Remove
+0001708e,,TArray::Realloc
+00022be2,,FArray::Realloc
+00022f1f,UObject::DumpObjectProfile,UObject::DumpObjectHistogram(void)
+00022fca,,UObject::GetTransientPackage(void)
+00022fd0,,UCommandlet::Main(char const *)
+00023037,UStruct::IsChildOf (ghidra text),ATcpLink::Accepted(void)
+000230f5,UObject::GetOutermostPackage (ghidra text),UObject::GetPackage(void)
+00023454,"operator<<(FArchive&, FCompactIndex&)",FCompactIndex::Serialize(class FArchive &)
+00023b25,,"UObject::GetObjectHash(class FName, int)"
+0002452f,UObject::StaticFindObjectFast,"UObject::StaticFindObject(class UClass *, class UObject *, class FName, int)"
+00024918,FArchiveShowReferences::operator<<,FArchiveShowReferences<<Obj
+00024da1,TArray::Empty,TArray::Realloc
+000250b0,"operator<<(FArchive&, TArray<FName>&)",TArray::Serialize
+0002514c,,FKAggregateGeom::FKAggregateGeom(class FKAggregateGeom const &)
+000253aa,UObject::SerializeObjectTables,UObject::CountMem(class FArchiveCountMem &)
+00025736,FArchiveTagUsed::AddRoots,"UObject::SerializeRootSet(class FArchive &, unsigned long, unsigned long)"
+00025817,FArchiveTagUsed::SerializeObject,TestReach
+00025aad,TArray::Pop (ghidra text),TArray::Remove
+00025c10,UPackage::BindPackage,UObject::BindPackage(class UPackage *)
+00025d13,UObject::StartObjectProfile,UObject::ResetObjectHistogram(void)
+00025f59,TArray::RemoveItem,UObject::RemoveFromRoot(void)
+0002617d,UObject::~UObject_Body,UObject::~UObject(void)
+0002621e,UObject::LoadLocalizedStruct,LoadLocalizedStruct
+0002673b,,UTextBuffer::UTextBuffer(char const *)
+0002687d,,FRegistryObjectInfo::~FRegistryObjectInfo(void)
+0002755f,UObject::FindRootPath,FArchiveTraceRoute::FindShortestRootPath
+000279ec,,FRegistryObjectInfo::FRegistryObjectInfo(class FRegistryObjectInfo const &)
+00027f27,UClass::ResetConfig,UObject::ResetConfig(class UClass *)
+0002ac13,GetPackageLinker,"UObject::GetPackageLinker(class UObject *, char const *, unsigned long, class UPackageMap *, class FGuid *)"
+0002b65d,,FRotator::FRotator(void)
+0002b67f,,UMaterial::~UMaterial(void)
+0002b6da,,URenderedMaterial::~URenderedMaterial(void)
+0002b711,,UBitmapMaterial::~UBitmapMaterial(void)
+0002c873,,UModifier::RequiredUVStreams(void)
+0002c89f,,UModifier::IsTransparent(void)
+0002ca16,,UTexMatrix::GetMatrix(float)
+0002cbe0,,UConstantMaterial::GetColor(float)
+0002cc15,,UConstantColor::GetColor(float)
+0002ceb7,UVisionMode::GetVisionShader,"UVisionMode::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)"
+0002df21,,AActor::PostEditPaste(void)
+0002df5a,,AActor::WorldLightRadius(void) const
+0002fe4a,FTranslationMatrix,"FRotator::FRotator(int, int, int)"
+000321c3,ANavigationPoint::IsNodeFree,ANavigationPoint::IsAvailable(void) const
+0003221e,,ACombatPoint::IsAvailable(void) const
+00032258,ACoverPoint::IsNodeFree,ACoverPoint::IsAvailable(void) const
+000328f7,,AProjector::PostEditLoad(void)
+00032986,,AProjector::TickSpecial(float)
+00034718,,UCameraEffect::~UCameraEffect(void)
+0003480c,HasRendMap8,UViewport::IsDepthComplexity(void)
+00034f8e,,appItoa(int)
+00035450,Parse_INT,FString::operator*(void) const
+0003547d,ParseBool,"ParseUBOOL(char const *, char const *, int &)"
+000359ae,MakeTempFilename,"appCreateTempFilename(char const *, char *)"
+000359e2,,FFileStream::Init(int)
+00035a7c,,FCriticalSection::~FCriticalSection(void)
+00035ad3,FromScriptUnicode,appFromUnicode(unsigned short const *)
+00035b69,,FOutputDevice::Log(char const *)
+00035b8d,FOutputDevice::Logf_Event,"FOutputDevice::Logf(enum EName, char const *, ...)"
+00035c11,FArchiveCountMem::Sum,FArchiveCountMem::TotalMem(void) const
+000365d3,,"TArray<unsigned char>::Init(int, int)"
+00036801,,"LocalizeQuery(char const *, char const *, char const *)"
+00036831,,FFileStream::Destroy(void)
+00036933,FPeriodicCallbacks::Tick,FEngineSystemsUpdate::UpdateSystems(void)
+000369d1,,FOutputDevice::Log(class FString const &)
+00036a37,,"FString::InStr(char const *, bool) const"
+00036e09,"operator<<(FArchive&, FString&)",FString::Serialize(class FArchive &)
+00036eaf,Parse_FString,"Parse(char const *, char const *, class FString &)"
+000375b0,TArray::AddItem,FEngineSystemsUpdate::Add(void (__fastcall *)(void))
+00037d05,,FStringTemp::~FStringTemp(void)
+00038273,ViewportHasDynamicLights,UViewport::IsLit(void)
+00038438,UVertMesh::NumAnimSeqs,UVertMesh::GetAnimCount(void)
+00038445,UVertMesh::GetAnimSeq,UVertMesh::GetAnimIndexed(int)
+00038536,FBox::operator+=_FBox,FBox::operator+=(class FBox const &)
+000385e7,,FBox::operator+(class FBox const &) const
+00038616,,TArray::Realloc
+0003888d,,TArray::Realloc
+00038b58,UPrimitive::UPrimitive (ghidra text),UFluidSurfacePrimitive::UFluidSurfacePrimitive(void)
+00038bce,FPlayAnim::FPlayAnim,UMeshInstance::GetActiveAnim(class FName)
+00038cb1,FRigidVertexStream::GetStreamData,FAnimMeshVertexStream::GetStreamData(void *)
+00038cd5,,TVertexStream<class FLineVertex>::~TVertexStream<class FLineVertex>(void)
+0003901e,"operator<<(FArchive&, TArray<FVector>&)",TArray::Serialize
+00039097,"operator<<(FArchive&, TArray<_WORD>&)",TArray::Serialize
+00039131,"operator<<(FArchive&, TArray<INT>&)",TArray::Serialize
+0003a0b8,,TArray::Remove
+0003a96d,"operator<<(FArchive&, TArray<FSkelMeshRigidPart>&)",TArray::Serialize
+0003ac41,,appIsNan(double)
+0003ac69,,"appMemset(void *, int, int)"
+0003acb1,,"appGetVarArgs(char *, int, char const *&)"
+0003acca,,appStrlen(char const *)
+0003ad1f,,"appStrcmp(char const *, char const *)"
+0003ad4d,,"appStricmp(char const *, char const *)"
+0003ad57,,"appStrcpy(char *, char const *)"
+0003ad74,appAtoi,UClass::GetDefaults(void) const
+0003adbb,,"appQsort(void *, int, int, int (__cdecl *)(void const *, void const *))"
+0003af23,,UProperty::~UProperty(void)
+0003af7c,,"UIntProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+0003b0a6,,"UStrProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+0003b173,,"UProperty::UProperty(enum ECppProperty, int, char const *, unsigned long)"
+0003b1f2,,USubsystem::~USubsystem(void)
+0003b252,,"USystem::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+0003b4c9,appGetSystemErrorMessageXbox,appGetSystemErrorMessage(int)
+0003b535,thunk_FUN_0003b4da (compiler generated),appProcessSeconds(void)
+0003b629,FMallocXbox::helper3b629,FCriticalSection::FCriticalSection(void)
+0003b6ab,appComputerNameXbox,appComputerName(void)
+0003ba97,,USubsystem::USubsystem(void)
+0003f021,,URenderResource::Serialize(class FArchive &)
+0003f061,,"operator<<(class FArchive &, struct FSkinVertex &)"
+0003f0fe,,TArray::Serialize
+0003f1c7,,UVertexBuffer::GetDataSize(void)
+0003f233,,UVertexStreamVECTOR::GetDataSize(void)
+0003f2a2,,UVertexStreamCOLOR::GetDataSize(void)
+0003f30e,,UVertexStreamUV::GetDataSize(void)
+0003f37e,,UVertexStreamPosNormTex::GetDataSize(void)
+0003f4db,,TArray::Serialize
+0003f641,,TArray::Serialize
+0003f74c,,TArray::Serialize
+0003f850,,TArray::Serialize
+0003f90c,,"operator<<(class FArchive &, struct FPosNormTexData &)"
+00040567,"operator<<(FArchive&, TArray<FMeshFace>&)",TArray::Serialize
+00040627,"operator<<(FArchive&, TArray<FMeshWedge>&)",TArray::Serialize
+000406f9,,TArray::Realloc
+000410c0,"operator<<(FArchive&, TArray<FMeshMaterial>&)",TArray::Serialize
+000414b9,,FGameTypeRecord::~FGameTypeRecord(void)
+000415f9,,FMapRecord::~FMapRecord(void)
+000418db,,"UExporter::ExportBinary(class UObject *, char const *, class FArchive &, class FFeedbackContext *)"
+00042244,FColor::AddSaturated,FColor::operator+=(class FColor)
+00042311,AActor::eventAnimLoopEnd,AActor::AnimLoopEnd(float)
+0004235b,AController::eventThrowScav,AController::ThrowScav(void)
+000423b1,AFlashlight::eventTurnOn,AFlashlight::TurnOn(void)
+00042409,AFlashlight::eventTurnOff,AFlashlight::TurnOff(void)
+000424c2,AWeapon::eventTurretFire,AWeapon::TurretFire(void)
+000424f9,AWeapon::eventLoadAttachment,AWeapon::LoadAttachment(void)
+00042530,AWeapon::eventHolsterAttachment,AWeapon::HolsterAttachment(void)
+00042567,AWeapon::eventReleaseGrenade,AWeapon::ReleaseGrenade(void)
+000425d5,UAnimNotify_Scripted::eventNotifyScript,UAnimNotify_Scripted::NotifyScript(class AActor *)
+000427e0,"operator<<(FArchive&, FAttachAlias&)",FMatrix::Serialize(class FArchive &)
+0004284b,FPackedQuat::FPackedQuat,FAnimRot::FAnimRot(class FQuat const &)
+00042d41,FPackedQuat::ToQuat,FAnimRot::operator class FQuat(void) const
+0004352e,USkeletalMesh::NumAnimSeqs,USkeletalMesh::GetAnimCount(void)
+00043567,USkeletalMesh::GetAnimSeq,USkeletalMesh::GetAnimIndexed(int)
+000435b6,FBox::operator+=_FVector,FBox::operator+=(class FVector const &)
+00043b89,,"USkeletalMeshInstance::GetBonePosition(unsigned long, enum ESpace)"
+000443d8,USkeletalMeshInstance::GetSkinnedVertexCount,USkeletalMeshInstance::ActiveVertStreamSize(void)
+0004442f,FQuatError,"FQuat::AngleDiffFast(class FQuat const &, class FQuat const &)"
+000446f8,,TArray::Realloc
+000447e4,,TArray::Realloc
+000448ca,,TArray::Realloc
+000449b0,,TArray::Realloc
+00044aaf,,TArray::Realloc
+00044bc3,,TArray::Remove
+00044c17,AActor::eventTakeDamage,"AActor::TakeDamage(float, class APawn *, class FVector const &, class FVector const &, class UClass *, class FName)"
+00044cba,,TArray::Remove
+00044fed,"operator<<(FArchive&, TArray<FMatrix>&)",TArray::Serialize
+0004509f,"operator<<(FArchive&, TArray<FQuat>&)",TArray::Serialize
+00045246,,TArray::Realloc
+0004532c,APawn::eventGoRagDoll,"APawn::GoRagDoll(class UClass *, class FVector const &)"
+0004557d,,USkeletalMeshInstance::BoneName(int)
+00046b9d,,FName::operator class FString(void) const
+00046e13,"operator<<(FArchive&, TArray<BYTE>&)",TArray<unsigned char>::Serialize(class FArchive &)
+00046e80,,TArray::Remove
+00046f16,,TArray::Remove
+0004706f,,TArray::Remove
+000470c3,,AnalogTrack::~AnalogTrack(void)
+00047140,,TArray::Remove
+000477d1,"operator<<(FArchive&, TArray<FMeshBone>&)",TArray::Serialize
+00047a11,"operator<<(FArchive&, TArray<FAttachAlias>&)",TArray::Serialize
+00047ab7,"operator<<(FArchive&, TArray<FNamedBone>&)",TArray::Serialize
+00047d34,TArray::Set,"TArray<char>::Set(int, int)"
+000483bb,USkeletalMeshInstance::SkinVertices,USkeletalMeshInstance::ComputeSkinVerts(struct FAnimMeshVertex *)
+0004c0f8,,TArray::Realloc
+00050a26,,FStaticLODModel::~FStaticLODModel(void)
+00050a5a,"operator<<(FArchive&, TArray<AnalogTrack>&)",TArray::Serialize
+000514f8,RemoveLods,TArray::Remove
+00051e25,"operator<<(FArchive&, TArray<FSkelAnimSeq>&)",TArray::Serialize
+00052734,,UChannel::~UChannel(void)
+000528de,,FArchive::FArchive(class FArchive const &)
+00052953,,FArchive::operator=(class FArchive const &)
+00052a0e,thunk_FUN_000527bd (ghidra text),"UFileChannel::Init(class UNetConnection *, int, int)"
+00052ec9,,"UPackageMap::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+00052ee9,AActor::eventTornOff,AActor::TornOff(void)
+00052f9d,APlayerController::eventClientCloseXMenu,"APlayerController::ClientCloseXMenu(int, int)"
+00052fea,APlayerController::eventStartClientDemoRec,APlayerController::StartClientDemoRec(void)
+0005311d,UActorChannel::DestroyedWithConnection,UChannel::RouteDestroy(void)
+000545fa,,TArray::Remove
+00054712,,UDownload::~UDownload(void)
+00054730,,UChannelDownload::UChannelDownload(void)
+00054897,thunk_FUN_000547cc (ghidra text),UActorChannel::Tick(void)
+000555fb,,FBitWriter::operator=(struct FBitWriter const &)
+00055d2c,,"TArray<unsigned char>::Set(int, int)"
+0005635b,,TArray::Remove
+000563b8,APlayerController::eventClientMessage,"APlayerController::ClientMessage(class FString const &, class FName)"
+0005641b,ClientSetMissingContent,"APlayerController::ClientSetMissingContent(int, class FString const &)"
+00056485,APlayerController::eventClientShowSingularMenu,"APlayerController::ClientShowSingularMenu(class FString const &, class FString const &)"
+000566b0,,FBitReader::FBitReader(struct FBitReader const &)
+000566e5,,FOutBunch::operator=(class FOutBunch const &)
+000589b0,,UPackageMap::~UPackageMap(void)
+00058b2f,,FInBunch::FInBunch(class FInBunch const &)
+00058b80,,FOutBunch::FOutBunch(class FOutBunch const &)
+0005c674,Pack565,FColor::HiColor565(void) const
+0005ca8b,UTexture::LoadMips,UTexture::Load(void)
+0005df08,UTexture::ClearMips,UTexture::Clear(unsigned long)
+0005eb00,"operator<<(FArchive&, TArray<FColor>&)",TArray::Serialize
+0005ec2b,,TLazyArray<unsigned char>::~TLazyArray<unsigned char>(void)
+0005f1a5,TLazyArray<BYTE>::Serialize,TLazyArray<unsigned char>::Serialize(class FArchive &)
+0005f2e9,,FMipmap::~FMipmap(void)
+0005f439,"operator<<(FArchive&, FMipmap&)",FMipmap<<
+0005fdbb,FStatRecord::FStatRecord_ParentTag,"FStatRecord::FStatRecord(char const *, char const *)"
+00060063,FStatRecord::GetFullName,FStatRecord::FullName(void) const
+00060192,FStatRecord::ToString,FStatRecord::StatText(void) const
+00060409,FStats::SaveStatsHeader,FStats::SaveStatHeader(class FArchive &)
+00060551,FStats::SaveStatsRow,FStats::SaveStatData(class FArchive &)
+00061cb9,FRotationMatrix,UViewport::IsWire(void)
+0006695a,,TArray::Realloc
+00066f4f,operator<<_TArray_FStaticMeshProjectorRenderInfoPtr,TArray::Serialize
+000670a0,operator<<_TArray_FSelectedTerrainVertex,TArray::Serialize
+0006732f,UTerrainSector::IsTriangleVisible,"UTerrainSector::PassShouldRenderTriangle(int, int, int, int, int)"
+00067f89,ATerrainInfo::PrecacheLayerWeights,ATerrainInfo::PrecomputeLayerWeights(void)
+000693e0,operator<<_TArray_FProjectorRenderInfoPtr,TArray::Serialize
+00069607,,FStaticProjectorInfo::~FStaticProjectorInfo(void)
+00069daa,operator<<_TArray_FTerrainSectorUnknown28,TArray::Serialize
+00069f6f,operator<<_TArray_FTerrainRenderCombination,TArray::Serialize
+0006a12c,ATerrainInfo::GetRenderCombination,"ATerrainInfo::GetRenderCombinationNum(class TArray<int> &, enum ETerrainRenderMethod)"
+0006b468,,TArray::Remove
+0006b4ef,operator<<_TArray_FDecorationLayerData,TArray::Serialize
+0006cb7a,ATerrainInfo::UpdateSectors,"ATerrainInfo::UpdateTriangles(int, int, int, int, int)"
+0006cd8f,operator<<_TArray_FTerrainVertexStream,TArray::Serialize
+0006ce56,ATerrainInfo::UpdateIfJustLoaded,ATerrainInfo::CheckComputeDataOnLoad(void)
+0006dfc3,RenderTerrainDecoLayers,"ATerrainInfo::RenderDecorations(class FLevelSceneNode *, class FRenderInterface *, class FVisibilityInterface *)"
+0007068f,,USoundStreamed::Load(void)
+00070889,UAudioSubsystem::PlayMusic,UAudioSubsystem::PlayMusicEpisode(class USound *)
+0007089c,UAudioSubsystem::SetImuseState,UAudioSubsystem::SetMusicState(class USound *)
+000708c1,UAudioSubsystem::SetBattleMusicMulti,UAudioSubsystem::SetBattleMusic(class USound *)
+00071d13,USoundMultiple::ResetTotalLikelihood,USoundMultiple::RefreshGroup(int)
+000757c0,UGameEngine::eventPotentialSubtitledSoundPlayed,"UGameEngine::PotentialSubtitledSoundPlayed(class FString const &, float, class AActor *, int)"
+000768a0,AProjector::RenderEditorSelected_inlined,AProjector::RenderWireframe(class FRenderInterface *)
+00077a1b,AProjector::FillParticleProjector,"AProjector::UpdateParticleMaterial(class UParticleMaterial *, int)"
+0007ad2d,FStaticMeshProjectorBuilder::Build,FTriangleClipper::FTriangleClipper
+0007be24,"operator<<(FArchive&, TArray<FMeshAnimNotify>&)",TArray::Serialize
+0007d13c,UClient::IsLostLinkMenuOpen,UClient::WarningLostLink(void)
+0007d4db,MstBridgeBuffersCreate,KBatchContextCreate
+0007dd91,KShouldCollide,ActorsShouldCollide
+0007dfab,McdBatchBuild,KBatchFlatten
+0007e28b,KGetRigidBodyState,AActor::KGetRigidBodyState(struct FKRigidBodyState *)
+0007ebd9,KExec,KExecCommand
+0007ee7d,FBspNode::ChildOutside,FPlane::operator*(float) const
+0007f1e1,AActor::eventKSkelConvulse,AActor::KSkelConvulse(void)
+0007f218,AKConstraint::eventKForceExceed,AKConstraint::KForceExceed(float)
+0007f262,MstBridgeCreate,KBridgeCreate
+0007f2f4,KIsUniformScale,FVector::IsUniform(void) const
+000804e6,KDrawSphyl,KConvexDraw
+00080ab6,KDrawBox,KAggregateDraw
+00080cb2,KDrawCylinder,KSphylDraw
+00080e7b,KDrawConvexMesh,KCylinderDraw
+000810e2,KDrawAggregate,KBoxDraw
+000811a2,KDrawGeometry,KGeometryDraw
+0008140c,KDrawConstraint,KConstraintDraw
+000827f8,KGetActorModels,GetModels
+00082a82,McdBatchTestAll,KBatchTest
+00082ad2,McdBatchIntersect,KBatchIntersectEach
+00082bbd,KIsAwake,AActor::KIsAwake(void)
+00082c6a,KIsRagdollAvailable,AActor::KIsRagdollAvailable(void)
+00083151,KUpdateRagdollBox,KUpdateSkeletonKarmaBounds
+0008326e,KPlaceRagdollBodies,KUpdateSkeletonKarma
+00083384,KSetRagdollVelocity,KSetSkelVel
+00084150,KGetConstraintBody,KFindNearestActorBody
+000842ea,AActor::eventKImpact,"AActor::KImpact(class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned char)"
+00084445,,TArray::Realloc
+00084474,KAggregateGeomCount,FKAggregateGeom::GetElementCount(void)
+0008452b,AActor::CheckKarmaErrors,KCheckActor
+00085a73,KTagJoinedActors,KUpdateJoined
+000861d1,AActor::eventKUpdateState,AActor::KUpdateState(struct FKRigidBodyState &)
+00088984,KAddRagdollSelfPairs,GenerateSelfOverlapPairs
+00088ad0,KAddActorModelPairs,GenerateOverlapPairs
+00088e37,KClosePair,KGoodbyeModelPair
+00088eea,KCloseModelPair,KGoodbyePair
+00088f24,KCloseModelPairs,KGoodbyeAffectedPairs
+000893e3,,FKConvexElem::~FKConvexElem(void)
+0008946f,KSetActorListed,KActorContactGen
+000894d8,KDestroyModel,KModelDestroy
+000896ce,KSafeTimeFraction,FindModelSafetime
+00089aaf,KCheckSimError,CheckSim
+00089d21,KWorldStep,KWorldStepSafeTime
+0008a669,KFreezeRagdoll,AActor::KFreezeRagdoll(void)
+0008a812,KMakeRagdollAvailable,AActor::KMakeRagdollAvailable(void)
+0008a8dd,KDrawRigidBodyState,"AActor::KDrawRigidBodyState(struct FKRigidBodyState *, int)"
+0008af8a,KDrawLevelConstraints,KLevelDebugDraw
+0008b90e,KModelToHullsNode,TArray::Realloc
+0008bbfd,,FKAggregateGeom::~FKAggregateGeom(void)
+0008bc28,KBodyDisableCB,RemoveActiveActorFromBody
+0008bc6b,KBodyEnableCB,AddActiveActorFromBody
+0008bcab,KGetActorGeometry,KCreateActorGeometry
+0008c321,KSetBlockKarma,KSetActorCollision
+0008c443,KRegisterModelPair,KHelloModelPair
+0008c548,KDisablePairCollision,KEnablePairCollision
+0008ce3c,KStartRagdoll,KActivateSkeletonKarma
+0008d6d4,KBuildTriList,KTriListQuery
+0008ed7d,,TArray::Remove
+0008ef05,"operator<<(FArchive&, TArray<FKSphereElem>&)",TArray::Serialize
+0008efde,,TArray::Realloc
+0008f0c4,"operator<<(FArchive&, TArray<FKBoxElem>&)",TArray::Serialize
+0008f1e4,"operator<<(FArchive&, TArray<FKCylinderElem>&)",TArray::Serialize
+0008f2a0,"operator<<(FArchive&, TArray<FKConvexElem>&)",TArray::Serialize
+0008f98a,KOpenModelPairs,UpdateModelPairs
+0008fcc3,KWake,AActor::KWake(void)
+000925d3,AllocateNameEntry,"FName::AllocateNameEntry(char const *, unsigned long, unsigned long, struct FNameEntry *)"
+0009263c,"operator<<(FArchive&, FNameEntry&)",FNameEntry::Serialize(class FArchive &)
+000950fe,,"UObjectProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+000951aa,,UEnum::StaticClass(void)
+000956c3,,TArray::Realloc
+000957c2,,TArray::Remove
+00096f5e,"operator<<(FArchive&, TArray<FStaticMeshCollisionTriangle>&)",FVector::Serialize(class FArchive &)
+0009711b,"operator<<(FArchive&, TArray<FStaticMeshTriangle>&)",TArray::Serialize
+000971f0,"operator<<(FArchive&, TArray<FStaticMeshLegacyCollisionTriangle>&)",TArray::Serialize
+000972b2,"operator<<(FArchive&, TArray<FStaticMeshLegacyCollisionNode>&)",TArray::Serialize
+00097bb9,UStaticMesh::UpdateShaderUsage,UStaticMesh::DetermineShaderUsage(class AActor *)
+00097cda,TVertexStream<FStaticMeshUV>::TVertexStream,TVertexStream<struct FStaticMeshUV>::TVertexStream<struct FStaticMeshUV>(void)
+00098e5d,"operator<<(FArchive&, FStaticMeshTangentStream&)",TArray::Serialize
+0009973e,UField::UField_Native,"UObject::UObject(enum ENativeConstructor, class UClass *, char const *, char const *, unsigned long)"
+000999f0,"operator<<(FArchive&, FPropertyTag&)",FPropertyTag<<
+00099bc2,UStruct::UStruct_Native,"UStruct::UStruct(enum ENativeConstructor, int, char const *, char const *, unsigned long, class UStruct *)"
+00099eb5,"operator<<(FArchive&, TArray<UObject*>&)",TArray::Serialize
+00099f62,,TArray::Realloc
+0009a60f,UState::UState_Native,"UState::UState(enum ENativeConstructor, int, char const *, char const *, unsigned long, class UState *)"
+0009a6ea,thunk_FUN_0009a6f8 (ghidra text),UState::FindStruct(class FName) const
+0009a732,UClass::FindNative,"UClass::FindNativeFunc(char const *, int)"
+0009a85b,UClass::UClass_Native,"UClass::UClass(enum EStaticConstructor, unsigned long, unsigned long, class FGuid, char const *, char const *, char const *, unsigned long, void (__fastcall *)(void *), void (__thiscall UObject::*)(void))"
+0009a919,UClass::IsDefaultsClass,UClass::IsDefaultsOverride(void) const
+0009b0a5,"operator<<(FArchive&, TArray<FDependency>&)",TArray::Serialize
+0009caee,,TArray::Realloc
+0009cbed,"operator<<(FArchive&, TArray<FPoly>&)",TArray::Serialize
+0009ccc3,,FPoly::~FPoly(void)
+0009ce36,,TArray::Remove
+0009d5fb,,UCombiner::UCombiner(void)
+0009d80c,,UShader::HasFallback(void)
+0009dbbb,,UHardwareShader::Changed(void)
+0009dbef,,FRotator::operator*(float) const
+0009dc77,UMaterial::ClearCachedPasses,UMaterial::ResetCachedStates(void)
+0009fad7,,TArray::Remove
+0009fb7d,,"UProxyBitmapMaterial::Get(double, class UViewport *)"
+000a03e9,ConvertLegacyMaterial,"UMaterial::ConvertPolyFlagsToMaterial(class UMaterial *, unsigned long)"
+000a0cf6,RenderColor,FColor::RenderColor(void)
+000a28dc,AFluidSurfaceInfo::RebuildBuffers,AFluidSurfaceInfo::Init(void)
+000a2bdf,thunk_FUN_000a28dc (ghidra text),AFluidSurfaceInfo::Spawned(void)
+000a3c35,,UEngine::StaticConstructor(void)
+000a3c77,,FStatGraph::~FStatGraph(void)
+000a3f9f,,FTempLineBatcher::operator=(class FTempLineBatcher const &)
+000a40e4,,FTempLineBatcher::~FTempLineBatcher(void)
+000a4215,,FStats::operator=(class FStats const &)
+000a5df1,ALevelInfo::DestroyRegionConnections,ALevelInfo::CleanupRegions(void)
+000a5f02,AGameInfo::eventDetailChange,AGameInfo::DetailChange(void)
+000a6166,,TArray::Realloc
+000a6a5b,,TArray::Serialize
+000a7c6b,ULevel::ListZoneTerrains,ULevel::UpdateTerrainArrays(void)
+000a90ae,,UPlayer::Destroy(void)
+000a90fd,,UPlayer::UPlayer(void)
+000a9584,FString::operator!=_FString,FString::operator!=(class FString const &) const
+000a975c,operator<<_FURL,"operator<<(class FArchive &, class FURL &)"
+000aa79f,"operator<<(FArchive&, FZoneProperties&)",FZoneProperties<<
+000aa8bc,,TArray::Serialize
+000aabe5,,TArray::Realloc
+000aacd9,"operator<<(FArchive&, FModelUnknownA4&)",FLeaf<<
+000aad21,"operator<<(FArchive&, FModelLegacyC0&)",FLightMapIndex<<
+000ab011,,TArray::Realloc
+000ab11e,,TArray::Realloc
+000ab2df,,TArray::Realloc
+000ab304,,TArray::Realloc
+000ab333,"operator<<(FArchive&, TArray<FModelUnknownA4>&)",TArray::Serialize
+000ab3dc,"operator<<(FArchive&, TArray<FModelLegacyC0>&)",TArray::Serialize
+000ab491,"operator<<(FArchive&, TArray<FModelUnknown64>&)",TArray::Serialize
+000ab94f,,TArray::Realloc
+000ab9e6,"operator<<(FArchive&, TArray<FBspNode>&)",TArray::Serialize
+000ababa,"operator<<(FArchive&, TArray<FBspSurf>&)",TArray::Serialize
+000ac7b3,"operator<<(FArchive&, FStaticLightMapTexture&)",FStaticLightMapTexture::Serialize(class FArchive &)
+000ac98d,RenderBrushActor,"UModel::Render(class FDynamicActor *, class FLevelSceneNode *, class FRenderInterface *)"
+000ade2c,,TArray::Realloc
+000adf7d,"operator<<(FArchive&, FLightMapTexture&)",FLightMapTexture::Serialize(class FArchive &)
+000ae5ed,"operator<<(FArchive&, TArray<FLightMap>&)",TArray::Serialize
+000ae8fe,"operator<<(FArchive&, TArray<FLightMapTexture>&)",TArray::Serialize
+000af666,APlayerController::eventPlayerCalcView,"APlayerController::PlayerCalcView(class AActor *&, class FVector &, class FRotator &)"
+000af74e,FStringOutputDevice::FStringOutputDevice,FOutputDevice::FOutputDevice(void)
+000afaad,UInteractionMaster::eventAddInteraction,"UInteractionMaster::AddInteraction(class FString const &, class UPlayer *)"
+000b122c,UCubemapManager::SetActor,"UCubemapManager::SetCurrentActor(class AActor *, class TList<class FDynamicLight *> *)"
+000b1243,UCubemapManager::SetView,"UCubemapManager::SetCamera(class FVector const &, class FRotator const &)"
+000b170b,UCubemapManager::Reset,UCubemapManager::Init(void)
+000b17ef,"operator<<(FArchive&, FGuid&)",FGuid<<
+000b1a10,,UConvexVolume::GetRenderBoundingBox(class AActor const *)
+000b2996,,TArray::Serialize
+000b2a76,,TArray::Realloc
+000b2b6f,,TArray::Serialize
+000b2d88,"operator<<(FArchive&, FFontPage&)",FOLDFontPage<<
+000b2dd3,,TArray::Serialize
+000b33bf,UProperty::UProperty_Cpp,"UObjectProperty::UObjectProperty(enum ECppProperty, int, char const *, unsigned long, class UClass *)"
+000b6c8a,,FRotator::operator-(class FRotator const &) const
+000bd7d6,AActor::eventEndState,UObject::EndState(void)
+000c1ba1,UPackageMap::CopyLinkers,UPackageMap::CopyPackages(class UPackageMap *)
+000c1bf1,thunk_FUN_000c1bf5 (ghidra text),UPackageMap::GetMaxObjectIndex(void) const
+000c1c7d,,TArray::Realloc
+000c272f,,TArray::Remove
+000c2bd7,,FPackageInfo::FPackageInfo(class FPackageInfo const &)
+000c3153,,"FGenerationInfo::FGenerationInfo(int, int)"
+000c3320,GetLinkerImportName,ULinker::GetBasePackageName(void) const
+000c33c0,ULinker::GetExportClassName,ULinkerLoad::GetExportClassName(int)
+000c35d1,,FPackageFileSummary::FPackageFileSummary(void)
+000c3cf9,"operator<<(FArchive&, FPackageFileSummary&)",FPackageFileSummary::Serialize(class FArchive &)
+000c6d12,TArray_FParticle::Realloc,TArray::Realloc
+000c6e11,TArray_FParticle::Remove,TArray::Remove
+000c88e2,UMovieTexture::InitializeMovie,UMovieTexture::InitMovie(void)
+000c8e6f,UScriptedTexture::eventRenderTexture,AActor::RenderTexture(class UScriptedTexture *)
+000c9ad2,UInteractionMaster::eventProcess_KeyType,"UInteractionMaster::Process_KeyType(class TArray<class UInteraction *>, unsigned char &, class FString const &)"
+000c9b71,UInteractionMaster::eventProcess_KeyEvent,"UInteractionMaster::Process_KeyEvent(class TArray<class UInteraction *>, unsigned char &, unsigned char &, float)"
+000c9c08,UInteractionMaster::eventProcess_PreRender,"UInteractionMaster::Process_PreRender(class TArray<class UInteraction *>, class UCanvas *)"
+000c9c74,UInteractionMaster::eventProcess_PostRender,"UInteractionMaster::Process_PostRender(class TArray<class UInteraction *>, class UCanvas *)"
+000c9ce0,UInteractionMaster::eventProcess_Tick,"UInteractionMaster::Process_Tick(class TArray<class UInteraction *>, float)"
+000c9d50,UInteractionMaster::eventProcess_Message,"UInteractionMaster::Process_Message(class FString const &, float, class TArray<class UInteraction *>)"
+000ca701,UInteraction::eventInitialized,UInteraction::Initialized(void)
+000cacb2,HelmetPlaySound,"UHelmet::PlaySound(class AActor *, class USound *, int)"
+000cacef,HelmetStopSound,"UHelmet::StopSound(class AActor *, class USound *, float)"
+000cad13,DrawProgressRing,"UHelmet::DrawTimerRing(class UViewport *, int, int, class FColor, class FColor, float, float)"
+000cb70f,GetIconUVs,"UHelmet::GetMarkerIconUVs(class ASquadMarker *, class UMaterial *, float &, float &, float &, float &, int, int)"
+000cb7e8,UHelmet::StartFade,"UHelmet::StartScreenFade(float, class FColor const &)"
+000cb817,SetSquadCommandPrompt,UHelmet::ShowSquadCommandPrompt(bool)
+000cb85b,UHelmet::ForgetActor,UHelmet::ActorDestroyed(class AActor *)
+000cba1d,UCanvas::eventReset,UCanvas::Reset(void)
+000cba3c,AActivateItem::eventDefaultDuration,AActivateItem::DefaultDuration(void)
+000cba82,AHUD::eventPreRender,AHUD::PreRender(class UCanvas *)
+000cbac8,AWeapon::eventIsTargeting,AWeapon::IsTargeting(void)
+000cbb0d,AWeapon::eventIsTargetLocked,AWeapon::IsTargetLocked(void)
+000cbb52,AWeapon::eventGetTargetLockTime,AWeapon::GetTargetLockTime(void)
+000cbb98,AWeapon::eventGetElapsedTargetLockTime,AWeapon::GetElapsedTargetLockTime(void)
+000cbbde,AWeapon::eventGetLockReticle,AWeapon::GetLockReticle(void)
+000cbc23,AWeapon::eventIsSecondaryTargetLocked,AWeapon::IsSecondaryTargetLocked(void)
+000cbc68,ASquadMarker::eventCurrentMarkerAction,ASquadMarker::CurrentMarkerAction(void)
+000cbcad,APawn::eventIsDeadOrIncapacitated,APawn::IsDeadOrIncapacitated(void)
+000cbd2a,UHelmet::DrawIncapacitatedMessage,"UHelmet::DrawIncapOrDeathText(class UViewport *, class APlayerController *, float, float)"
+000cbeda,UHelmet::DrawCheckpointSave,"UHelmet::DrawCheckpointSaveText(class UViewport *, class APlayerController *, float, float, float)"
+000cc02c,UpdateHelmetVision,UHelmet::SetupVisionMode(class UViewport *)
+000cc30f,DrawSniperScope,"UHelmet::DrawSniperZoom(class UViewport *, class APlayerController *, float, float, float, float, int)"
+000cd395,DrawBowcasterCharge,"UHelmet::DrawWookieeBowcasterZoom(class UViewport *, class APlayerController *, float, float, float, float, int)"
+000cd620,UpdateHelmetAmmo,UHelmet::UpdateWeaponAmmo(class UViewport *)
+000cdb91,UHelmet::DrawSquadStance,"UHelmet::DrawStanceText(class UViewport *, class APlayerController *, float, float)"
+000cde73,DrawHelmetSubtitle,"UHelmet::DrawSubtitleText(class UViewport *, class APlayerController *, float, float, bool)"
+000ce136,UHelmet::LoadSubtitleGroup,"UHelmet::LoadLevelSpecificSubtitles(class FString const &, int, int, int &)"
+000ce4ab,UHelmet::DrawCurrentObjective,"UHelmet::DrawCurrentObjectiveText(class UViewport *, class APlayerController *, float, float, bool)"
+000ce659,UHelmet::DrawLastPickup,"UHelmet::DrawPickupText(class UViewport *, class APlayerController *, float, float, bool)"
+000ce8be,UHelmet::DrawIncapacitatedMenu,"UHelmet::DoIncapMenu(class UViewport *, float, float, bool)"
+000cf5f5,,APlayerReplicationInfo::GetPlayerName(void)
+000cf661,UHelmet::GetHudDescription,APawn::GetHudDescription(void)
+000cf955,UHelmet::DrawTacticalOverlay,"UHelmet::DrawTacticalVisionMode(class UViewport *, class APlayerController *, float, float, float, float, bool)"
+000d0085,UHelmet::DrawIncapacitatedScreen,"UHelmet::DrawIncap(float, class UViewport *, float, float, bool)"
+000d033e,UHelmet::DrawGenericPrompt,"UHelmet::DrawGenericPromptText(class UViewport *, class APlayerController *, float, float, bool)"
+000d0467,UHelmet::DrawPickupPrompt,"UHelmet::DrawPickupPromptText(class UViewport *, class APlayerController *, float, float, bool)"
+000d07d5,UHelmet::DrawRemoveScavPrompt,"UHelmet::DrawRemoveScavPromptText(class UViewport *, class APlayerController *, float, float, bool)"
+000d08b8,UHelmet::DrawMarkerPrompt,"UHelmet::DrawMarkerText(class UViewport *, class APlayerController *, float, float, bool)"
+000d0b0c,UHelmet::DrawActivatePrompt,"UHelmet::DrawActivateText(class UViewport *, class APlayerController *, float, float, bool)"
+000d0c45,UHelmet::DrawDetonatePrompt,"UHelmet::DrawDetonateText(class UViewport *, class APlayerController *, float, float, bool)"
+000d0d2e,UHelmet::DrawTurretPrompt,"UHelmet::DrawTurretText(class UViewport *, class APlayerController *, float, float, bool)"
+000d0e17,UHelmet::DrawRevivePrompt,"UHelmet::DrawReviveText(class UViewport *, class APlayerController *, float, float, bool)"
+000d1672,UHelmet::DrawHelmetStatus,"UHelmet::DrawHUD(class UViewport *, class FRenderInterface *)"
+000d660e,DrawHelmetHUD,"UHelmet::DrawHelmet(class UViewport *, class FRenderInterface *)"
+000dedfd,,FRotator::operator==(class FRotator const &) const
+000dee21,UObject::InitExecution (ghidra text),AActor::InitExecution(void)
+000def8a,APlayerController::eventPreClientTravel,APlayerController::PreClientTravel(void)
+000defc1,AHUD::eventLoadFontStatic,AHUD::LoadFontStatic(int)
+000df00f,AMover::eventKeyFrameReached,AMover::KeyFrameReached(void)
+000dfe45,APlayerController::CanHearSound,"AController::CanHearSound(class FVector const &, class AActor *, float)"
+000e5154,ASquadMarker::GetMarkerSpotLocation,AActor::GetMarkerSpotLocation(int)
+000eb08f,AttachProjectorToActor,AActor::AttachProjector(class AProjector *)
+000eb7be,APawn::Unknown124,APawn::DelayScriptReplication(float)
+000eba81,AController::eventNotifyMissedJump,AController::NotifyMissedJump(void)
+000ebafd,APawn::eventEndCrouch,APawn::EndCrouch(float)
+000ebb47,APawn::eventStartCrouch,APawn::StartCrouch(float)
+000ebb91,APawn::eventChangeAnimation,APawn::ChangeAnimation(void)
+000ebbc8,APawn::eventPlayJump,APawn::PlayJump(void)
+000ebbff,APawn::eventPlayFalling,APawn::PlayFalling(void)
+000ebe1c,APawn::GetRelationTowardsTeam,APawn::GetRelationTowards(int) const
+000ed550,APawn::HasCue,APawn::HasSoundForCue(unsigned char)
+000ed6b5,APawn::eventPlayDying,"APawn::PlayDying(class UClass *, class FVector const &, class FName)"
+000ed710,APawn::eventPlayIncapacitated,"APawn::PlayIncapacitated(class UClass *, class FVector const &)"
+000f016e,APawn::UpdateAim,APawn::UpdateSkeletalAiming(float)
+000f0526,AActor::eventTouch,AActor::Touch(class AActor *)
+000f2fa9,,APawn::GetHudNickname(void)
+000f3015,APawn::DrawTeamBeacon,"APawn::PostRender(class FLevelSceneNode *, class FRenderInterface *)"
+000f3752,FPathStats::Dump,FPathingStatistics::DebugOutputSelf(class FOutputDevice &)
+000f432e,FPathHeap::Start,TArray::Realloc
+000f6569,ANavigationPoint::ReleaseAnchor,ANavigationPoint::PlayerReleaseNode(class APawn *)
+000f6e77,ACoverPoint::IsValidAlongPath,ACoverPoint::IsOrientedTowardsObjective(void)
+000f8386,ALevelInfo::eventGetLocalPlayerController,ALevelInfo::GetLocalPlayerController(void)
+000f841c,ASquad::GetMemberWithRole,ASquad::GetMember(enum ESquadMovementRole) const
+000f8459,ASquad::GetMemberWithCombatRole,ASquad::GetMember(enum ESquadCombatRole) const
+000f8496,ASquad::GetMemberOfClass,ASquad::GetMember(class UClass *) const
+000f869c,AActor::eventTriggerEvent,"AActor::TriggerEvent(class FName, class AActor *, class APawn *)"
+000f879f,ASquad::IsClearOfPoint,ASquad::SafeToThrowGrenadeAt(class FVector const &) const
+000f8903,ASquad::GetClosestSquadMemberToLocation,"ASquad::GetClosestSquadMemberTo(class FVector const &, class APawn *, bool, bool, float)"
+000f9bf7,ASquad::LineCrossesMemberFire,"ASquad::CrossesSquadFire(class FVector const &, class FVector const &, class APawn *)"
+000fa12f,ASquad::PostBeginPlay,ASquad::PostBeginPlayEx(void)
+000fa506,ASquad::AddVoiceLineSound,"ASquad::AddVoiceLine(class APawn *, class USound *, class UObject *, float)"
+000fabbe,ASecurity::eventServerCallback,"ASecurity::ServerCallback(int, class FString const &)"
+000fb019,thunk_FUN_0010b263 (ghidra text),AInterpolationPoint::PostEditMove(void)
+000fb067,UMatSubAction::IsRunning,USubActionOrientation::IsRunning(void)
+000fb2b5,ASceneManager::GetPathSample,"FMatineeTools::GetNextAction(class ASceneManager *, class UMatAction *)"
+000fbe8c,ASceneManager::RefreshSceneTimes,ASceneManager::SetSceneStartTime(void)
+000fc1e7,ASceneManager::PostBeginPlay,ASceneManager::PostBeginPlayEx(void)
+000fcb70,,AEmitter::Spawned(void)
+000fcc63,RenderEmitterActor,"AEmitter::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)"
+000fce7c,AEmitter::UpdateParticleProjectors,AEmitter::CheckForProjectors(void)
+000fd46a,,FRotator::operator!=(class FRotator const &) const
+000fd5dc,AController::SafeToShootFromPawn,AController::SafeToShoot(class AActor *)
+000fd666,AController::eventLongFall,AController::LongFall(void)
+000fd69d,APlayerController::eventClientSetViewTarget,APlayerController::ClientSetViewTarget(class AActor *)
+000fd6e3,APlayerController::eventViewFlash,APlayerController::ViewFlash(float)
+000fd72d,APlayerController::eventViewShake,APlayerController::ViewShake(float)
+000fd777,ANavigationPoint::eventSuggestMovePreparation,ANavigationPoint::SuggestMovePreparation(class APawn *)
+000fd7c5,APawn::eventSetWalking,APawn::SetWalking(int)
+000fda7e,AController::SetFocalRotation,AController::SetFocus(class FRotator const &)
+00100835,,AAIController::AcceptNearbyPath(class AActor *)
+00100db3,AController::CrossesLineOfFire,"AController::CrossesMyFire(class FVector const &, class FVector const &)"
+00100f5d,AController::eventNotifyHitMover,"AController::NotifyHitMover(class FVector const &, class AMover *)"
+00100fb2,AWeapon::eventGetFireStart,"AWeapon::GetFireStart(class FVector const &, class FVector const &, class FVector const &)"
+00101039,AController::eventGetMuzzleLocation,ATurret::GetMuzzleLocation(void)
+00102396,AController::CanSee,"AController::SeeActor(class AActor *, int)"
+0010254d,AController::GetWeaponStart,AController::GetFireStart(void)
+00102751,AController::eventPrepareForMove,"AController::PrepareForMove(class ANavigationPoint *, class UReachSpec *)"
+00102a24,AController::MoveToActor,"AController::SetupMoveToward(class AActor *, float, int)"
+001032a3,UGameEngine::eventGetLevelProgressIdx,UGameEngine::GetLevelProgressIdx(class FString const &)
+00103309,UGameEngine::eventHasReachedLevel,"UGameEngine::HasReachedLevel(class FString const &, int)"
+00103887,APlayerController::DrawPlayerNames,APlayerController::PostRender(class FSceneNode *)
+0010394f,UGameEngine::eventGetNextLevel,UGameEngine::GetNextLevel(int)
+001039ca,UGameEngine::eventGetLevelMissionStart,UGameEngine::GetLevelMissionStart(class FString const &)
+001051b9,AActor::NetTripleChanged,UProperty::StaticClass(void)
+001056c5,AActor::eventPostNetworkReceive,AActor::PostNetworkReceive(void)
+001056fc,APlayerController::eventInitInputSystem,APlayerController::InitInputSystem(void)
+00105733,,APlayerReplicationInfo::UpdateCharacter(void)
+0010576a,,APlayerReplicationInfo::ClientNameChange(void)
+001057a1,,AWeaponAttachment::ThirdPersonEffects(void)
+001057d8,,APawn::PawnStopFiring(void)
+0010580f,,AStationaryWeapons::Activated(void)
+00105846,,AStationaryWeapons::Deactivated(void)
+0010ac68,ATurret::IsTargetInYawRange,ATurret::CanAimAt(class FVector const &)
+0010acfd,APawn::eventSetAnimAction,APawn::SetAnimAction(class FName)
+0010b34d,AActor::eventGainedChild,AActor::GainedChild(class AActor *)
+0010b3c5,AActor::eventLostChild,AActor::LostChild(class AActor *)
+0010b43d,AActor::eventUnTouch,AActor::UnTouch(class AActor *)
+0010b4b5,AActor::eventBump,AActor::Bump(class AActor *)
+0010b52d,AActor::eventBaseChange,AActor::BaseChange(void)
+0010b597,AActor::eventAttach,AActor::Attach(class AActor *)
+0010b60f,AActor::eventDetach,AActor::Detach(class AActor *)
+0010b937,AActor::ClearOctreeNodes,AActor::ClearOctreeData(void)
+0010c332,AddTouch,TouchTo
+001107f7,AActor::eventFellOutOfWorld,AActor::FellOutOfWorld(unsigned char)
+0011083d,AController::eventNotifyJumpApex,AController::NotifyJumpApex(void)
+0011103f,APawn::physicsPawnRotation,"APawn::physicsRotation(float, class FVector const &)"
+001132aa,AActor::eventHitWall,"AActor::HitWall(class FVector const &, class AActor *, unsigned char)"
+001133a2,AActor::eventLanded,AActor::Landed(class FVector const &)
+00113424,AActor::eventPostTouch,AActor::PostTouch(class AActor *)
+0011349c,AActor::eventEndedRotation,AActor::EndedRotation(void)
+00113506,APhysicsVolume::eventPhysicsChangedFor,APhysicsVolume::PhysicsChangedFor(class AActor *)
+0011357e,AController::eventMayFall,AController::MayFall(void)
+001135e8,AController::eventNotifyLanded,AController::NotifyLanded(class FVector const &)
+00113675,AController::eventNotifyHitWall,"AController::NotifyHitWall(class FVector const &, class AActor *)"
+00113708,APawn::eventModifyVelocity,"APawn::ModifyVelocity(float, class FVector const &)"
+001169a6,AActor::performPhysicsDispatch,AMover::performPhysics(float)
+0011b59a,,AShadowProjector::GetProjTexture(void)
+0011b5ca,FShadowRenderInterface::PopState,"UViewport::Serialize(char const *, enum EName)"
+0011bdde,UShadowBitmapMaterial::ClearShadowTarget,"UShadowBitmapMaterial::ClearShadowBitmap(class FRenderTarget *, class FRenderInterface *, class FColor)"
+0011bf59,UShadowBitmapMaterial::BlurShadow,"UShadowBitmapMaterial::BlurTarget(class UViewport *, class FRenderInterface *, class FAuxRenderTarget *, class FAuxRenderTarget *)"
+0011d29a,UVisionModeDistort::GetVisionShader,"UVisionModeDistort::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)"
+0011d312,UVisionModeSniper::GetVisionShader,"UVisionModeSniper::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)"
+0011d332,UVisionModeScavDrill::GetVisionShader,"UVisionModeScavDrill::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)"
+0011d3cf,UVisionModeHit::GetVisionShader,"UVisionModeHit::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)"
+0011d49c,UVisionModeSniper::GetActorShader,"UVisionModeSniper::GetSkelMeshShader(class UViewport *, class AActor *, float)"
+0011d747,UGameEngine::RecordInputEvent,"FReplay::SerializeFrameInput(struct FReplay::FInputEvent &, bool)"
+0011d792,UGameEngine::SetAttractTiming,"UGameEngine::SetDemoParameters(float, float, int)"
+0011dafb,AActor::eventSetInitialState,AActor::SetInitialState(void)
+0011db32,APlayerController::eventSetProgressTime,APlayerController::SetProgressTime(float)
+0011db7c,AHUD::eventShowUpgradeMenu,AHUD::ShowUpgradeMenu(void)
+0011dbb3,ALevelInfo::eventFillPrecacheMaterialsArray,ALevelInfo::FillPrecacheMaterialsArray(void)
+0011dbea,ALevelInfo::eventFillPrecacheStaticMeshesArray,ALevelInfo::FillPrecacheStaticMeshesArray(void)
+0011dc21,UConsole::eventMenuClose,UConsole::MenuClose(void)
+0011dc58,UConsole::eventUpdateLoadingProgress,UConsole::UpdateLoadingProgress(float)
+0011dcd9,UConsole::eventShowingMenu,UConsole::ShowingMenu(void)
+0011dd1e,UConsole::eventRestartMenuBackgroundMusic,UConsole::RestartMenuBackgroundMusic(int)
+0011dd81,,UGameEngine::InitLevelLoadingInfo(void)
+0011dfd1,UGameEngine::PaintProgress,UGameEngine::UpdateConnectingMessage(void)
+0011e29b,AMenu::eventDrawMenu,"AMenu::DrawMenu(class UCanvas *, int)"
+0011e8aa,ExportTravelActor,ExportTravel
+0011ec6b,AActor::eventBeginPlay,AActor::BeginPlay(void)
+0011ecd5,AActor::eventPreBeginPlay,AActor::PreBeginPlay(void)
+0011ed3f,AActor::eventPostBeginPlay,AActor::PostBeginPlay(void)
+0011eda9,AActor::eventPostLoadBeginPlay,AActor::PostLoadBeginPlay(void)
+0011f0ff,SpawnViewportActors,MatchViewportsToActors
+0011f633,UGameEngine::GetNewLoadingHint,"UGameEngine::PickRandomLoadingHint(class FString &, class FString &, int &)"
+00121600,APlayerController::eventShowMenu,"APlayerController::ShowMenu(class FString const &, class FString const &, class FString const &, class FString const &, class FString const &)"
+00121689,APlayerController::eventSetProgressMessage,"APlayerController::SetProgressMessage(int, class FString const &, class FColor const &)"
+001216fb,APlayerController::eventClientOpenXMenu,"APlayerController::ClientOpenXMenu(class FString const &, int, class FString const &, class FString const &)"
+001217a9,AGameInfo::eventInitGame,"AGameInfo::InitGame(class FString const &, class FString &)"
+00121834,AGameInfo::eventBroadcast,"AGameInfo::Broadcast(class AActor *, class FString const &, class FName)"
+001218a4,ALevelInfo::eventServerTravel,"ALevelInfo::ServerTravel(class FString const &, int)"
+00121907,UConsole::eventLoadingStarted,"UConsole::LoadingStarted(class FString const &, class FString const &, class FString const &, class FString const &, int)"
+001219cf,UConsole::eventShowingMenuClass,UConsole::ShowingMenuClass(class FString const &)
+00121aa7,UGameEngine::LoadLoadingHints,UGameEngine::LoadHints(void)
+0012845b,AGameInfo::eventPostLogin,AGameInfo::PostLogin(class APlayerController *)
+001284a1,AGameInfo::eventAcceptInventory,AGameInfo::AcceptInventory(class APawn *)
+00128721,AActor::Unknown14C,AActor::PostLoadBeginPlayEx(void)
+00129697,AActor::eventZoneChange,AActor::ZoneChange(class AZoneInfo *)
+0012970f,AActor::eventPhysicsVolumeChange,AActor::PhysicsVolumeChange(class APhysicsVolume *)
+0012980c,AActor::eventEncroachedBy,AActor::EncroachedBy(class AActor *)
+00129884,APhysicsVolume::eventActorEnteredVolume,APhysicsVolume::ActorEnteredVolume(class AActor *)
+001298fc,APhysicsVolume::eventActorLeavingVolume,APhysicsVolume::ActorLeavingVolume(class AActor *)
+00129974,APhysicsVolume::eventPawnEnteredVolume,APhysicsVolume::PawnEnteredVolume(class APawn *)
+001299ec,APhysicsVolume::eventPawnLeavingVolume,APhysicsVolume::PawnLeavingVolume(class APawn *)
+00129a64,AController::eventNotifyPhysicsVolumeChange,AController::NotifyPhysicsVolumeChange(class APhysicsVolume *)
+00129ae9,AController::eventNotifyHeadVolumeChange,AController::NotifyHeadVolumeChange(class APhysicsVolume *)
+00129b6e,AController::eventNotifyBump,AController::NotifyBump(class AActor *)
+00129bf3,AZoneInfo::eventActorEntered,AZoneInfo::ActorEntered(class AActor *)
+00129c6b,AZoneInfo::eventActorLeaving,AZoneInfo::ActorLeaving(class AActor *)
+00129ce3,APawn::eventHeadVolumeChange,APawn::HeadVolumeChange(class APhysicsVolume *)
+0012caae,TTransArray::Remove,TArray::Remove
+0012da7b,AGameInfo::eventLogin,"AGameInfo::Login(class FString const &, class FString const &, class FString &)"
+0012e48e,AActor::RenderEditorInfo,"AActor::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
+001306c9,AController::eventMonitoredPawnAlert,AController::MonitoredPawnAlert(void)
+00130700,APlayerController::eventKickWarning,APlayerController::KickWarning(void)
+00130737,APlayerController::eventSendClientAdjustment,APlayerController::SendClientAdjustment(void)
+0013076e,AGameInfo::eventKickIdler,AGameInfo::KickIdler(class APlayerController *)
+001307b4,ALineOfSightTrigger::eventPlayerSeesMe,ALineOfSightTrigger::PlayerSeesMe(class APlayerController *)
+00130e87,APawn::eventEyePosition,APawn::EyePosition(void)
+001321c8,AActor::eventTick,AActor::Tick(float)
+00132244,AActor::eventTimer,AActor::Timer(void)
+001322ae,APlayerController::eventPlayerTick,APlayerController::PlayerTick(float)
+0013232a,APawn::eventUpdateEyeHeight,APawn::UpdateEyeHeight(float)
+0013270c,APawn::UpdateAnimation,APawn::TickSpecial(float)
+0013464b,FRotationTranslationMatrix,"FMatrix::FMatrix(class FRotator const &, class FVector const &)"
+001347ac,FQuatRotationTranslationMatrix,"FMatrix::FMatrix(class FQuat const &, class FVector const &)"
+001348e5,FQuat::RotateVector,"operator*(class FVector const &, class FQuat const &)"
+00134fba,LineExtentBoxIntersection,"FLineExtentBoxIntersection(class FBox const &, class FVector const &, class FVector const &, class FVector const &, class FVector &, class FVector &, float &)"
+00135e47,FMatrix::Rotator,FRotator::FRotator(class FMatrix const &)
+001362f7,FRotator::CombineRotator,FRotator::operator*(class FRotator const &) const
+001366f2,,FInterpCurveInit::FInterpCurveInit(void)
+00136721,AVolume::PostBeginPlay,AVolume::PostBeginPlayEx(void)
+00136c5a,FCoronaList::Add,"FBox::FBox(class FVector const &, class FVector const &)"
+00136caa,FSceneNode::Destructor,FCameraSceneNode::~FCameraSceneNode(void)
+001370f9,AHUD::eventWorldSpaceOverlays,AHUD::WorldSpaceOverlays(void)
+00137130,AHUD::eventPostRender,AHUD::PostRender(class UCanvas *)
+00137176,AHUD::eventPostRenderMenus,AHUD::PostRenderMenus(class UCanvas *)
+001371f7,FSceneNode::FSceneNode_Parent,FSceneNode::FSceneNode(class FSceneNode *)
+00137799,FLevelSceneNode::FLevelSceneNode_Child,"FLevelSceneNode::FLevelSceneNode(class FLevelSceneNode *, int, class FMatrix const &)"
+001391ae,FCoronaRender::Update,FCoronaRender::AddCoronaLight
+00139320,ActorIsTranslucent,RequiresSorting
+001394ed,FActorRenderData::FActorRenderData,FDynamicActor::FDynamicActor(class AActor *)
+001397a5,FActorRenderData::Update,FDynamicActor::Update(void)
+0013d0ec,FCoronaRender::Render,FCoronaRender::RenderCoronas
+00140109,RenderSpriteActor,DrawSprite
+001409a7,RenderActorToScene,"FDynamicActor::Render(class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)"
+00141d7f,DrawOverdrawLegend,FPlayerSceneNode::RenderDepthComplexity(class FRenderInterface *)
+001436c9,,"UFrameFX::RestoreBackBuffer(class UViewport *, class FRenderInterface *)"
+001436d7,,UFrameFX::CopyBackBufferToAntiAliasTarget(class FRenderInterface *)
+00143faa,GetTacticalActorShader,"UFrameFX::GetTacticalSkelMeshShader(class UViewport *, class AActor *, float)"
+001441ab,,UObject::GetIndex(void) const
+00144201,UFrameFX::ReleaseFrameTargets,UFrameFX::FreeRenderTargets(void)
+001442ef,UpdateFrameFX,"UFrameFX::InitRenderTargets(class UViewport *, class FRenderInterface *, class AZoneInfo *, int)"
+001448fa,FrameBlurPass,"UFrameFX::BlurTarget(class UViewport *, class FRenderInterface *, class FAuxRenderTarget *, class FAuxRenderTarget *)"
+00144dbc,FrameGlowPass,"UFrameFX::ExtractGlow(class UViewport *, class FRenderInterface *, class FAuxRenderTarget *, class FAuxRenderTarget *)"
+0014526c,AccumulateFrameFX,"UFrameFX::AccumulateWorkingTarget(class UViewport *, class FRenderInterface *)"
+001459f5,PresentFrameFX,"UFrameFX::DrawAccumulator(class UViewport *, class FRenderInterface *)"
+00145e73,UpdateFrameFXActor,"UFrameFX::SetupActorShaderFX(class AActor *, class UViewport *)"
+00146514,MipFrameFX,"UFrameFX::MipWorkingTarget(class UViewport *, class FRenderInterface *)"
+001467f1,UBeamEmitter::FillBeamSheet,"UBeamEmitter::FillVertexBuffer(class FBeamVertex **, int, class FLevelSceneNode *)"
+00147a64,,FRangeVector::IsNearlyZero(void) const
+00147a9d,AActor::eventTrigger,"AActor::Trigger(class AActor *, class APawn *)"
+00147c22,UBeamEmitter::FindBeamEndActors,UBeamEmitter::UpdateActorHitList(void)
+001488b7,FBeamVertexStream::FBeamVertexStream,FSphere::FSphere(int)
+0014d418,,URibbonEmitter::Scale(float)
+0014d428,URibbonEmitter::GetPointWidthScale,"URibbonEmitter::GetPointScale(float, int)"
+0014d488,URibbonEmitter::GetWidthScale,URibbonEmitter::GetGlobalScale(float)
+00151774,thunk_FUN_000c6eef (ghidra text),USpriteEmitter::CleanUp(void)
+001519b0,USpriteEmitter::FillVertices,"USpriteEmitter::FillVertexBuffer(class FSpriteParticleVertex **, class FLevelSceneNode *, unsigned long)"
+0015654b,,TArray::Realloc
+00156802,FSolidColorTexture,FSolidColorTexture::FSolidColorTexture(class FColor)
+0015687b,FLineVertexStream::GetComponents,TVertexStream<class FLineVertex>::GetComponents(struct FVertexComponent *)
+00156894,FLineVertexStream::GetStreamData,TVertexStream<class FLineVertex>::GetStreamData(void *)
+001568be,FFrustumLineStream::SetCorners,FFrustumQuery::DrawFrustum(class FVector const *const)
+00156eba,FLineVertexStream,TVertexStream<class FLineVertex>::TVertexStream<class FLineVertex>(void)
+0015b527,FFrustumLineStream::Draw,FFrustumQuery::Draw(class FVector const *const)
+0015d459,,FPoly::FPoly(class FPoly const &)
+0015d737,,"FMalloc::Malloc(unsigned long, char const *)"
+0015d823,,FMemStack::Serialize(class FArchive &)
+0015db31,UDecoText::Parse,ParseDecoText
+0015e0fd,,FPlayerRecord::~FPlayerRecord(void)
+0015e128,,FMutatorRecord::~FMutatorRecord(void)
+0015e1de,,FString::LeftChop(int) const
+0015e22e,,FGameTypeRecord::operator=(struct FGameTypeRecord const &)
+0015e7ed,,FMapRecord::operator=(struct FMapRecord const &)
+0015e868,UxUtil::ParseGameType,CacheParseLine
+0015eaca,UxUtil::ParseMap,CacheParseLine
+0015ef73,UCacheGameTypes::LoadRecords,CacheFileData
+0015f362,UCacheMaps::LoadRecords,CacheFileData
+0015f7f5,UxUtil::AddContentPaths,AMenuBase::CacheGet
+0015fb06,UCacheMaps::CreateMapCache,AMenuBase::CacheGet
+0015feb3,UCacheMaps::SortRecords,Sort
+00160478,SerializeDynamicVertexBuffers,FVertexPool::Serialize(class FArchive &)
+001605f9,ReleaseAgedDynamicVertexBuffers,FVertexPool::UpdateVertexPools(class UViewport *)
+001606b3,PaletteBrightness,FColor::FBrightness(void) const
+001607d7,AddLightColor,MergeLightMap
+00160a70,LightLifeRatio,AActor::LifeFraction(void)
+00161cef,FLightTables,FLightingTables::FLightingTables
+00162031,BuildShadowMask,SmoothLightBitmap
+001621cf,LightMapBrightness,Illuminate
+001661e0,FStaticLODModel::ClearRenderData,LODModelErase
+00166eb1,FStaticLODModel::BuildSkinData,CreateSkinningStream
+001675b5,USkeletalMesh::ConvertLegacyData,USkeletalMesh::ReconstructRawMesh(void)
+00168422,,FBitReader::GetPosBits(void)
+00168a57,FEngineStats::UpdateMemTotals,FMemStats::Sum(void)
+00168b27,FEngineStats::InitMemBudgets,FMemStats::SetBudget(void)
+00169cb3,FEngineStats::Init,FEngineStats::RecordEntryMem(void)
+0016a243,FEngineMemStats::Update,FMemStats::Gather(bool)
+0016bb81,FEngineStats::SaveMemReport,"FMemStats::SaveToFile(class FString const &, class FString const &, class FMemStats const &) const"
+0016f9fa,,AWarpZoneInfo::Generate(void)
+0017052e,SortActorLightStates,Sort
+001709ed,,TArray::Realloc
+00171385,BuildActorLighting,GetRelevantLights
+00172c24,AddLeafToRender,ProcessLeaf
+0017482d,RenderBspNode,ProcessNode
+001793a9,AEngineBattleVolume::eventIsInVolume,AActor::IsInVolume(class AVolume *)
+001793f7,AEngineBattleVolume::eventAreFactoriesExhausted,AEngineBattleVolume::AreFactoriesExhausted(void)
+00181ce0,FProfileManager::FindProfile,UProfileManager::FindProfileIndex(class FString const &)
+00181d5c,FProfileManager::SetPlayerName,"UProfileManager::UpdateURL(class FURL &, class FString const &, class FString const &)"
+00181e5c,TArray<FProfileInfo>::Remove,TArray::Remove
+00181eb9,APlayerController::eventUpdateName,APlayerController::UpdateName(class FString const &)
+00181f15,FProfileManager::FProfileManager,UProfileManager::UProfileManager(void)
+00181fd2,FProfileManager::Apply,"UProfileManager::LoadProfileConfig(int, int)"
+00182375,FProfileManager::Verify,UProfileManager::VerifyProfile(class FString const &)
+001826cb,FProfileManager::Delete,"UProfileManager::DeleteProfile(int, int, int)"
+0018279f,FProfileManager::GetCurrentProfileName,UProfileManager::GetCurrentPlayerName(void)
+001829ca,FProfileManager::GetIniName,"UProfileManager::GetProfileFilename(class FString const &, int)"
+00182dad,FProfileManager::Exec,"UProfileManager::Exec(char const *, class FOutputDevice &)"
+00183329,,FMemCache::FMemCache(void)
+00183734,,FMemCache::Serialize(class FArchive &)
+00183b5e,ASceneManager::GetNextAction,"FMatineeTools::GetActionIdx(class ASceneManager *, class UMatAction *)"
+00183b9e,ASceneManager::GetPrevAction,"FMatineeTools::GetPrevAction(class ASceneManager *, class UMatAction *)"
+001840d2,ASceneManager::SamplePathSegment,"FMatineeTools::GetSamples(class ASceneManager *, class UMatAction *, class TArray<class FVector> *)"
+001843b3,,FMatineeTools::FMatineeTools(void)
+00184400,USubActionOrientation::GetOrientationDesc,FMatineeTools::GetOrientationDesc(int)
+00186e00,MeWarning,KSphereDraw
+00192220,thunk_FUN_001895b0 (ghidra text),TArray::Realloc
+00192880,FCollisionCache::Init,FCachedCollisionData::FCachedCollisionData
+00193328,FCachedTreeCheck::FCachedTreeCheck,FBoxCollisionCheck::FBoxCollisionCheck
+001983f6,TArray::FindItem,UClass::GetDefaultActor(void) const
+001985b7,,TArray::Realloc
+00198fec,FStatGraph::AddAutoScaledLine,"FStatGraph::AddLineAutoRange(class FString, class FColor)"
+0019a2a8,UInput::FInputReplay::ReadEvent,FReplay::Stop(void)
+0019a3e5,"UInput,FInputReplay::Sync",FReplay::SerializeFrameTick(float &)
+0019a54a,UInput::FInputReplay::Start,"FReplay::OpenFile(char const *, bool, char const *, class FOutputDevice &)"
+0019abd1,FSortedBatchIndices::GetSize,FBitWriter::GetNumBits(void)
+0019abd5,RenderStaticMeshBatches,FStaticMeshBatchList::Render
+0019b531,FSortedBatchIndices::GetContents,FSortedStaticMeshBatchIndexBuffer::GetContents
+0019ba28,RenderProjectorBatch,FProjectorRenderBatch::Render
+0019cc80,UHelmet::DrawSplats,"UHelmet::DrawHelmetFX(class UViewport *, class FRenderInterface *)"
+0019ced1,UHelmet::ClearSplats,UHelmet::DeleteSplatters(void)
+0019cfb1,UHelmet::UpdateSplats,"UHelmet::DoHelmetFX(class UViewport *, class FRenderInterface *)"
+0019d55d,UReachSpec::operator<=,UReachSpec::operator<=(class UReachSpec const &)
+0019d61c,ANavigationPoint::ReduceRadius,ANavigationPoint::ShrinkRadius(float)
+0019d64a,UReachSpec::IsPathClear,UReachSpec::RadiiOK(void)
+0019fe7c,RenderStaticMeshActor,RenderStaticMesh
+001a1d32,FDistortionGrid::Pling,"FFrameGrid::SonicPulseVertex(int, int, float)"
+001a2840,FDistortionGrid::Wave,"FFrameGrid::SonicPulse(class FVector const &, float, float)"
+001a29ea,FDistortionGrid::Simulate,FFrameGrid::UpdateSimulation(float)
+001a317b,FDistortionGrid::Render,"FFrameGrid::Render(class UMaterial *, class FBaseTexture *, class FRenderInterface *)"
+001a5817,RenderBspLightPass,FBspLightDrawList::Render
+001a5cb1,RenderBspStencilList,FBspStencilDrawList::Render
+001a6f04,IMuseInit,ImLoadChart
+001b3690,McdModelGetAngularVelocityPtr,FMemMark::~FMemMark(void)
+00201e55,ACTMarker::SetParticipantsPriority,ACTMarker::SetMarkerNoGoalPriority(float)
+00202626,ASquadMarker::eventExecuteMarker,ASquadMarker::ExecuteMarker(class APawn *)
+00202c0d,,"ACTSquadNative::FindAssignmentIndex(class UGoalObject const *, int) const"
+00202d5d,APawn::eventBleedOut,APawn::BleedOut(void)
+002038ed,,TArray::Remove
+0020408b,ACTSquadNative::PostBeginPlay,ACTSquadNative::PostBeginPlayEx(void)
+0020432a,ACTSquadNative::RemoveAssignmentsByOwnerAll,ACTSquadNative::PostMarkerCleanup(class ASquadMarker *)
+00205025,AHUD::eventAddCriticalMessage,"AHUD::AddCriticalMessage(class FString const &, float, class FColor const &)"
+00205ab4,AActivateItem::eventHasRequiredInventory,AActivateItem::HasRequiredInventory(class APawn *)
+00205b02,ASquadMarker::eventMarkersActive,ASquadMarker::MarkersActive(void)
+00206640,ACTPlayer::CrossesLineOfFire,"ACTPlayer::CrossesMyFire(class FVector const &, class FVector const &)"
+00206991,ACTBot::CanSeeOrRemember,ACTBot::CanSeeEnemy(class AActor *)
+00206d24,ACTBot::HasPathTo,ACTBot::CanPathNear(class AActor *)
+00206eff,AWeapon::eventServerFire,AWeapon::ServerFire(void)
+00206f36,AWeapon::eventServerStopFire,AWeapon::ServerStopFire(void)
+00206f6d,AWeapon::eventForceReload,AWeapon::ForceReload(void)
+00206fa4,APawn::SetDodgeStart,APawn::SetDodgeInfo(void)
+00206fe9,UStimulus::GetPriority,UStimulus::Priority(int) const
+00207218,,"UGOAL_Follow::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+0020731b,,"UGOAL_PlayAnim::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+00207874,ACTBot::SetTetherTarget,ACTBot::ChangeSquadTether(class AActor *)
+00207a33,ACTBot::GetOffsetLocation,ACTBot::GetModifiedDestination(class ANavigationPoint *) const
+00207ab7,ACTBot::MoveWithinRangeOf,"ACTBot::MaintainDistance(class FVector const &, class FVector const &, float, float, bool)"
+00209038,ACTBot::CanPerceive,ACTBot::CanSeeOrHear(class APawn *)
+0020927f,ACTBot::InsidePreventTether,ACTBot::AllowedByPreventTether(class AActor *)
+0020a420,ACTBot::PickCombatRole,ACTBot::DetermineStackRole(void)
+0020a624,ACTBot::ResetMovement,ACTBot::DefaultStance(void)
+0020a84f,ACTBot::UpdateGunSafety,ACTBot::UpdateFiring(float)
+0020b107,ACTBot::StartLaunchMissiles,ACTBot::ThrowGrenade(void)
+0020b81f,ACTBot::DoDodge,"ACTBot::DoDodgeAndShoot(enum EDirection, class UGoalQueue *)"
+0020b9c7,ACTBot::DoCornerStep,"ACTBot::DoCornerOut(enum EDirection, class UGoalQueue *)"
+0020bc4e,ACTBot::DoCornerShot,"ACTBot::DoCornerAndShoot(enum EDirection, class UGoalQueue *)"
+0020beca,ACTBot::DoLean,"ACTBot::DoLeanAndShoot(enum EDirection, class UGoalQueue *)"
+0020d6f3,ACTBot::SelectEnemy,ACTBot::GetBestEnemy(void)
+0020f294,ACTBot::DecideNextState,ACTBot::MakeDecision(void)
+0021010d,AFactory::RenderEditorInfo,"AFactory::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
+002102f4,APawnFactory::RenderEditorInfo,"APawnFactory::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
+0021053a,ASpawnPoint::RenderEditorInfo,"ASpawnPoint::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
+002109de,APawn::eventChangedWeapon,APawn::ChangedWeapon(void)
+002117fd,UGOAL_Follow::GetFollowDirection,UGOAL_Follow::AdjustDesiredPositionForFormation(class FVector &)
+0021198d,UGOAL_Follow::GetFollowOffset,UGOAL_Follow::GetFormationOffset(void)
+002119ab,UGOAL_Follow::GetFollowLocation,UGOAL_Follow::GetDesiredFuturePosition(void)
+00211a37,UGOAL_Follow::NeedsToMove,UGOAL_Follow::ShouldMove(void)
+0021251b,UGOAL_SquadFollow::GetFollowOffset,UGOAL_SquadFollow::GetFormationOffset(void)
+00213181,AActivateItem::eventStartSetup,AActivateItem::StartSetup(class AController *)
+002131c7,AActivateItem::eventAbortSetup,AActivateItem::AbortSetup(void)
+0021488c,APawn::eventRevive,APawn::Revive(void)
+00214a5f,AActor::eventSpawnAttachment,"AActor::SpawnAttachment(class FName, class UClass *, class UStaticMesh *)"
+00214aba,AActor::eventDestroyAttachment,AActor::DestroyAttachment(class FName)
+00215f41,AActor::eventUsedBy,AActor::UsedBy(class APawn *)
+00215f87,APawn::eventDieAgain,APawn::DieAgain(void)
+00215fbe,ATurret::eventReserveFor,ATurret::ReserveFor(class APawn *)
+0021779f,UStateAbstractAttack::EnterOffensiveMode,UStateAbstractAttack::BeginOffensiveCycle(void)
+002177ca,UStateAbstractAttack::UpdateOffensiveMode,UStateAbstractAttack::UpdateAttackTimers(void)
+002177f8,UStateAbstractAttack::ClearMoveMode,UStateAbstractAttack::ShutdownCurrentMode(void)
+00217a42,UStateAbstractAttack::UpdateEnemyInfo,UStateAbstractAttack::ComputeEssentials(void)
+00217cb8,UStateAbstractAttack::PerformManeuver,UStateAbstractAttack::ExecuteManeuver(enum UStateAbstractAttack::EManuvers)
+00217f46,thunk_FUN_002179b1 (ghidra text),UStateAttack::OnActivate(void)
+00218915,APawn::eventTossWeapon,"APawn::TossWeapon(class AWeapon *, class FVector const &)"
+002206ec,UStateIdle::ResetIdleTime,UStateIdle::CalculateNextIdle(void)
+002208cb,UStateIdleSquad::FindUsefulActor,UStateIdleSquad::GetValidBacta(void)
+00220b4b,UStateIdleSquad::AddBactaGoal,UStateIdleSquad::LookForBacta(void)
+00220ba8,UStateIdleSquad::AddCoverGoal,UStateIdleSquad::LookForCover(void)
+002213c5,UStateInvestigate::Plan,UStateInvestigate::AddStimulusGoals(void)
+00223d7a,AScriptedSequence::RenderEditorInfo,"AScriptedSequence::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
+00225435,ULocalSituation::Update,"ULocalSituation::Assess(class ACTBot *, float)"
+002295ca,CTMarkers::IsAvailableFor,ATurret::IsAvailableFor(class APawn *)
+00229d10,,FKeyValuePair::~FKeyValuePair(void)
+00229db2,,FPlayerResponseLine::~FPlayerResponseLine(void)
+00229e2d,,FServerResponseLine::~FServerResponseLine(void)
+00229e61,,FServerResponseLine::FServerResponseLine(void)
+0022b145,UTcpipConnection::MarkClosed,UTcpipConnection::AjaxSocket(void)
+0022d7a0,,AServerQueryClient::PostScriptDestroyed(void)
+0022d814,,AMasterServerClient::PostScriptDestroyed(void)
+0022db82,,TArray::Remove
+0022dbdf,AMasterServerClient::eventGetMasterServer,"AMasterServerLink::GetMasterServer(class FString &, int &)"
+0022ddb3,,FPlayerResponseLine::operator=(struct FPlayerResponseLine const &)
+0022dfa2,,FServerResponseLine::operator=(struct FServerResponseLine const &)
+0022e01b,FServerQueryLink::SendPing,FServerQueryLink::PingServer
+0022ebe2,,TArray::Realloc
+0022ed41,,FString::FString(void)
+0022f210,,FServerQueryLink::CancelPings
+0022fb20,AServerQueryClient::CreatePingLink,AServerQueryClient::Init(void)
+0022fe4f,,AMasterServerUplink::PostScriptDestroyed(void)
+002300c8,FMasterServerUplinkLink::CheckResponses,FMasterServerUplinkLink::CheckOutstandingChallenges
+0023029f,FMasterServerUplinkLink::RefreshConnections,FMasterServerUplinkLink::CheckRefresh
+00230494,FMasterServerUplinkLink::EventRefresh,AMasterServerUplink::Refresh(void)
+002304e1,FMasterServerUplinkLink::ValidateClient,FMasterServerUplinkLink::ChallengeClient
+002305a9,FMasterServerUplinkLink::FindConnection,FMasterServerUplinkLink::FindClient
+002306bb,,TArray::Realloc
+0023170b,ATcpLink::eventOpened,ATcpLink::Opened(void)
+00231742,ATcpLink::eventClosed,ATcpLink::Closed(void)
+00232c08,AInternetLink::eventResolveFailed,AInternetLink::ResolveFailed(void)
+002330c1,AInternetLink::eventResolved,AInternetLink::Resolved(struct FIpAddr const &)
+00234521,,TArray<unsigned char>::~TArray<unsigned char>(void)
+0023466a,,TArray::Serialize
+00234ded,FIpAddr::MakeIpAddr,FIpAddr::FIpAddr(struct sockaddr_in)
+0023afa1,AMenuBase::RemapFont,"AMenuBase::ApplyFontMappings(class UFont *&, float &, float &)"
+0023c1cc,AMenuBase::eventInit,AMenu::Init(class FString const &)
+0023df85,AMenuBase::DrawMenu_thunk,"AMenuBase::NativeDrawMenu(class UCanvas *, int)"
+0023f3da,AMenuBase::Tick_DecoText,"AMenuBase::Tick(struct FMenuDecoText *, float)"
+0023fb65,AMenuBase::eventOnFocusChange,AMenuBase::OnFocusChange(void)
+0023fbb9,AMenuBase::eventOnSelectionChange,AMenuBase::OnSelectionChange(void)
+00242e90,AMenuBase::CalcPivotCoords,"CalcPivotCoords(enum EDrawPivot, float &, float &, float, float)"
+00242fae,AMenuBase::MemoryIsZero_thunk,"MemoryIsZero(void const *, unsigned int)"
+00243111,AMenuBase::eventTransferTransientElements,AMenu::TransferTransientElements(class AMenu *)
+00243170,UConsole::eventManageMenuBackgroundMusic,UConsole::ManageMenuBackgroundMusic(class AMenu *)
+002431cf,AMenuBase::eventStopBackgroundMovie,AMenuBase::StopBackgroundMovie(void)
+0024505b,,APlayerController::ServerChangeHasVoice(int)
+00256f90,,AGameInfo::GetFriendlyFirePercent(void)

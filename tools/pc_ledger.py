@@ -1,0 +1,911 @@
+#!/usr/bin/env python3
+"""The PC ledger: every function of the PC release's binaries, matched to the Xbox
+executable this project decompiled, and what that says about our source.
+
+usage: tools/pc_ledger.py [--readme] [--show MODULE:ADDRESS]
+
+Needs the game set up with tools/setup_env.py and the PC function lists made by
+tools/pc_functions.sh. Writes progress/pc/<binary>.csv, one row per function:
+
+  address   the function's address in the PC binary
+  size      its size in bytes
+  status    same      it does what its Xbox counterpart does: our source stands
+            review    it has a counterpart, but the code differs in a way that may matter
+            changed   reviewed: it really differs, and our source needs the PC behaviour
+            new       nothing on the Xbox matches it, and our source does not have it
+            inline    a function from our headers, or a member the compiler generates
+                      (copy constructor, operator=), that the Xbox build always inlined
+            replaced  in a binary the port replaces (renderer, window, audio, GameSpy)
+            library   C runtime, exception-handling and other compiler-generated code
+  xbox      the Xbox counterpart's address
+  how       how the two were matched (name, vtable, calls, string), and for same and
+            review, what differs (see codefeat.py for what is compared)
+  name      the function's name, from the PC exports or the Xbox symbols
+
+A person's decision on a function overrides the tools: progress/pc/reviewed.csv
+lists them (binary, address, status, note). --show prints both functions' features
+side by side, for reviewing one.
+"""
+
+import bisect
+import collections
+import csv
+import difflib
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import codefeat  # noqa: E402
+import pe  # noqa: E402
+import progress  # noqa: E402
+import srcindex  # noqa: E402
+
+CACHE = Path(os.environ.get("AIWHA_CACHE", Path.home() / ".cache" / "aiwha"))
+SYSTEM = CACHE / "steam" / "GameData" / "System"
+FUNCTIONS = CACHE / "pc" / "functions"
+OUT = ROOT / "progress" / "pc"
+REVIEWED = OUT / "reviewed.csv"
+README = ROOT / "README.md"
+
+# the binaries the ledger covers, and whether the port carries their code or replaces it
+BINARIES = {
+    "core.dll": "game", "engine.dll": "game", "ctgame.dll": "game", "ctmarkers.dll": "game",
+    "gameplay.dll": "game", "ipdrv.dll": "game", "xgame.dll": "game", "xinterface.dll": "game",
+    "d3ddrv.dll": "replaced", "windrv.dll": "replaced", "alaudio.dll": "replaced", "gamespymgr.dll": "replaced",
+}
+# SWRepublicCommando.exe is packed (its code is encrypted on disk), so it cannot be read here.
+# the port's own launcher replaces it.
+PACKED = {"SWRepublicCommando.exe": "replaced"}
+
+CRT_DLLS = {"msvcr71.dll", "msvcp71.dll", "kernel32.dll", "user32.dll", "advapi32.dll", "winmm.dll", "gdi32.dll",
+            "shell32.dll", "ole32.dll", "wsock32.dll", "ws2_32.dll", "version.dll", "dsound.dll", "dinput8.dll",
+            "d3d8.dll", "ddraw.dll", "imm32.dll", "comctl32.dll", "comdlg32.dll", "oleaut32.dll"}
+LIBRARY_NAMES = re.compile(r"^(`|Catch@|Unwind@|_DllMain@|__CRT_INIT@|__SEH_|_atexit$|__onexit$|__ArrayUnwind$|__all"
+                           r"|__aull|__chkstk|__alloca|_alloca_probe|__ehhandler|__security|__purecall|___)")
+
+
+# --- names -----------------------------------------------------------------------------
+
+def demangle(names):
+    names = list(names)
+    if not names:
+        return {}
+    text = subprocess.run(["llvm-undname", "--no-calling-convention", "--no-access-specifier",
+                           "--no-return-type"], input="\n".join(names), capture_output=True, text=True).stdout
+    out = {}
+    for block in text.split("\n\n"):
+        lines = block.strip().split("\n")
+        if len(lines) == 2 and not lines[1].startswith("error"):
+            out[lines[0]] = lines[1]
+    return out
+
+
+def name_key(name):
+    """A function's qualified name without its parameters: what both sides' names agree on."""
+    name = re.sub(r"^(virtual |static )", "", name.strip())
+    name = re.sub(r" \((compiler generated|ghidra text)\)$", "", name)
+    depth = 0
+    for k, c in enumerate(name):
+        if c == "<":
+            depth += 1
+        elif c == ">":
+            depth -= 1
+        elif c == "(" and depth == 0 and not name[:k].endswith("operator"):
+            name = name[:k]
+            break
+    name = re.sub(r"\b(class|struct|enum|union) ", "", name)
+    return name.replace(" ", "")
+
+
+# --- the xbox side ---------------------------------------------------------------------
+
+class Xbox:
+    def __init__(self):
+        self.image = codefeat.xbe_image((CACHE / "xbox" / "Default.xbe").read_bytes())
+        self.size = {}
+        self.name = {}
+        with open(ROOT / "progress" / "functions.csv") as f:
+            for row in csv.DictReader(f):
+                a = int(row["address"], 16)
+                self.size[a] = int(row["size"])
+                if not row["name"].startswith("FUN_"):
+                    self.name[a] = row["name"]
+        for path in ("symbols/manual.csv", "symbols/virtuals.csv", "symbols/natives.csv"):
+            with open(ROOT / path) as f:
+                for row in csv.DictReader(f):
+                    a = int(row["address"], 16)
+                    if a in self.size:
+                        self.name[a] = f"{row['class']}::{row['name']}" if row["class"] else row["name"]
+        with open(ROOT / "progress" / "done.txt") as f:
+            for line in f:
+                if line.startswith("#") or not line.strip():
+                    continue
+                a, n = line.split(None, 1)
+                n = n.strip()
+                if not n.startswith("FUN_"):
+                    self.name[int(a, 16)] = n
+        self.platform = progress.load_platform()
+        self.lib = {a for a in self.size if progress.is_lib(a, self.name.get(a, ""))}
+        self.starts = set(self.size)
+        self.by_key = collections.defaultdict(list)
+        for a, n in self.name.items():
+            self.by_key[name_key(n)].append(a)
+        self.vtables = {}
+        with open(ROOT / "symbols" / "class-symbols.csv") as f:
+            for row in csv.DictReader(f):
+                if row["name"] == "vftable":
+                    self.vtables[row["class"]] = int(row["address"], 16)
+        text = [(va, va + len(d)) for va, d in self.image.ranges if va <= 0x11000 < va + len(d)]
+        self.text = text[0] if text else (0x11000, 0x2C0000)
+        self._feat = {}
+
+    def ordinary(self, a):
+        return a in self.size and a not in self.lib and a not in self.platform
+
+    def features(self, a):
+        if a not in self._feat:
+            n = self.size.get(a, 0x1000)
+            self._feat[a] = codefeat.features(self.image, a, lambda v: a <= v < a + n, self.starts)
+        return self._feat[a]
+
+    def vtable(self, cls):
+        stops = set(self.vtables.values())
+        va = self.vtables[cls]
+        out = []
+        while True:
+            at = va + 4 * len(out)
+            if out and at in stops:
+                break
+            t = self.image.u32(at)
+            if not t or not self.text[0] <= t < self.text[1]:
+                break
+            out.append(t)
+        return out
+
+
+# --- the pc side -----------------------------------------------------------------------
+
+class Binary:
+    def __init__(self, name, role):
+        self.name, self.role = name, role
+        self.pe = pe.load(SYSTEM / name)
+        self.image = codefeat.pc_image(self.pe)
+        base = self.pe.image_base
+        text = self.pe.section(".text")
+        self.text = (base + text.va, base + text.va + text.vsize)
+        self.size, self.ranges, self.gname = {}, {}, {}
+        with open(FUNCTIONS / (Path(name).stem + ".csv")) as f:
+            for row in csv.DictReader(f):
+                a = int(row["address"], 16)
+                self.size[a] = int(row["size"])
+                self.ranges[a] = [tuple(int(x, 16) for x in r.split("-")) for r in row["ranges"].split()]
+                self.gname[a] = row["name"]
+        _, exports = self.pe.exports()
+        self.exports = {}   # address -> mangled names
+        self.by_mangled = {}
+        for e in exports:
+            if e.name and not e.forwarder:
+                self.exports.setdefault(base + e.rva, []).append(e.name)
+                self.by_mangled[e.name] = base + e.rva
+        self.vtables = {}
+        for mangled, a in self.by_mangled.items():
+            m = re.fullmatch(r"\?\?_7(\w+)@@6B@", mangled)
+            if m:
+                self.vtables[m.group(1)] = a
+        # virtual functions Ghidra did not find (deleting destructors, mostly)
+        stops = set(self.vtables.values())
+        for cls in self.vtables:
+            for t in self.vtable(cls, stops):
+                if t not in self.size:
+                    self.size[t] = 0
+                    self.ranges[t] = []
+                    self.gname[t] = f"FUN_{t:08x}"
+        self.starts = set(self.size)
+        self._sorted = sorted(self.starts)
+        self._feat = {}
+        self._guard = {}
+        self.demangled = {}
+
+    def vtable(self, cls, stops=None):
+        stops = stops if stops is not None else set(self.vtables.values())
+        va = self.vtables[cls]
+        out = []
+        while True:
+            at = va + 4 * len(out)
+            if out and at in stops:
+                break
+            t = self.image.u32(at)
+            if not t or not self.text[0] <= t < self.text[1]:
+                break
+            out.append(t)
+        return out
+
+    def bounds(self, a):
+        ranges = self.ranges.get(a)
+        if ranges:
+            return lambda v: any(lo <= v <= hi for lo, hi in ranges)
+        k = bisect.bisect_right(self._sorted, a)
+        end = self._sorted[k] if k < len(self._sorted) else self.text[1]
+        return lambda v: a <= v < end
+
+    def features(self, a):
+        if a not in self._feat:
+            self._feat[a] = codefeat.features(self.image, a, self.bounds(a), self.starts)
+        return self._feat[a]
+
+    def name_of(self, a):
+        for m in self.exports.get(a, []):
+            if m in self.demangled:
+                return self.demangled[m]
+        return self.guard_name(a) or self.gname.get(a, "")
+
+    def guard_name(self, a):
+        """The name the function's guard() block gives it. The PC build keeps guard/unguard,
+        whose catch handler reports the function's name, so unexported functions have one."""
+        if a in self._guard:
+            return self._guard[a]
+        self._guard[a] = None
+        code = self.image.read(a, 24)
+        k = code.find(b"\x6a\xff\x68")  # push -1 / push handler
+        if k < 0:
+            return None
+        stub = self.image.u32(a + k + 3)
+        if self.image.read(stub, 1) != b"\xb8":
+            return None
+        info = self.image.u32(stub + 1)
+        if self.image.u32(info) not in (0x19930520, 0x19930521, 0x19930522):
+            return None
+        tries, table = self.image.u32(info + 12), self.image.u32(info + 16)
+        # the outermost try block, the function's own guard, is listed last
+        for t in reversed(range(min(tries or 0, 16))):
+            count, handlers = self.image.u32(table + 20 * t + 12), self.image.u32(table + 20 * t + 16)
+            for h in range(min(count or 0, 4)):
+                at = self.image.u32(handlers + 16 * h + 12)
+                name = self._name_in_handler(at)
+                if name:
+                    self._guard[a] = name
+                    return name
+        return None
+
+    def _name_in_handler(self, at):
+        code = self.image.read(at, 96)
+        for i in codefeat._md.disasm(code, at):
+            if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[1].type == codefeat.x86.X86_OP_MEM:
+                ptr = codefeat._operand_addr(self.image, i.operands[1])
+                if ptr is not None and ptr not in self.image.imports:
+                    s = self.image.string(self.image.u32(ptr) or 0)
+                    if s and re.fullmatch(r"[A-Za-z_][\w:~<>,=!+\-*/\[\]& ]*", s):
+                        return s
+            if i.mnemonic in ("ret", "jmp"):
+                break
+        return None
+
+    def is_library(self, a):
+        if LIBRARY_NAMES.match(self.gname.get(a, "")):
+            return True
+        code = self.image.read(a, 16)
+        # the exception handler stub: mov eax, funcinfo / jmp __CxxFrameHandler
+        if code[:1] == b"\xb8" and code[5:6] == b"\xe9":
+            thunk = a + 10 + int.from_bytes(code[6:10], "little", signed=True)
+            slot = self.image.u32(thunk + 2) if self.image.read(thunk, 2) == b"\xff\x25" else None
+            if self.image.imports.get(slot, ("",))[0].startswith("__CxxFrameHandler"):
+                return True
+        # import thunks
+        return code[:2] == b"\xff\x25"
+
+
+# --- matching --------------------------------------------------------------------------
+
+class Ledger:
+    def __init__(self):
+        self.xbox = Xbox()
+        self.bins = {}
+        for name, role in BINARIES.items():
+            if not (FUNCTIONS / (Path(name).stem + ".csv")).exists():
+                sys.exit(f"error: no function list for {name}; run tools/pc_functions.sh")
+            self.bins[name] = Binary(name, role)
+        mangled = set()
+        for b in self.bins.values():
+            for names in b.exports.values():
+                mangled.update(names)
+        dem = demangle(sorted(mangled))
+        for b in self.bins.values():
+            b.demangled = dem
+        # who exports what, so a call through an import resolves to its function
+        self.exporter = {}
+        for b in self.bins.values():
+            for m, a in b.by_mangled.items():
+                self.exporter[(b.name.lower(), m)] = (b.name, a)
+        self.match = {}   # (binary, address) -> (xbox address, how)
+        self.inlined = {}  # (binary, address) -> the xbox function it is inlined into
+        self.xmatched = collections.defaultdict(set)
+
+    def game_bins(self):
+        return [b for b in self.bins.values() if b.role == "game"]
+
+    def candidates(self, b):
+        return [a for a in sorted(b.starts) if not b.is_library(a)]
+
+    def pair(self, b, a, x, how):
+        key = (b.name, a)
+        if key in self.match:
+            return False
+        self.match[key] = (x, how)
+        self.xmatched[x].add(key)
+        return True
+
+    def resolve(self, b, callee):
+        """A PC callee as (binary, address), or None for the C runtime and system DLLs."""
+        if isinstance(callee, tuple):
+            _, name, dll = callee
+            return self.exporter.get((dll, name))
+        if b.text[0] <= callee < b.text[1]:
+            return (b.name, callee)
+        return None
+
+    def mapped_calls(self, b, f):
+        """The PC function's callees as Xbox addresses where they are matched; '?' where not;
+        calls into the C runtime and system DLLs are left out."""
+        out = []
+        for c in f.calls:
+            r = self.resolve(b, c)
+            if r is None:
+                continue
+            rb = self.bins.get(r[0])
+            if rb is not None and rb.is_library(r[1]):
+                continue
+            m = self.match.get(r)
+            out.append(m[0] if m else ("?", r))
+        return out
+
+    def xbox_calls(self, f):
+        return [c for c in f.calls if c not in self.xbox.lib]
+
+    # pass 1: names
+    def by_name(self):
+        for b in self.game_bins():
+            groups = collections.defaultdict(list)
+            for a in self.candidates(b):
+                n = b.name_of(a)
+                if n and not n.startswith(("FUN_", "thunk_")):
+                    groups[name_key(n)].append(a)
+            for key, pcs in groups.items():
+                xs = [x for x in self.xbox.by_key.get(key, []) if self.xbox.ordinary(x)]
+                if not xs:
+                    continue
+                if len(pcs) == 1 and len(xs) == 1:
+                    self.pair(b, pcs[0], xs[0], "name")
+                    continue
+                # overloads: pair the most alike first
+                scored = sorted(((similarity(b.features(a), self.xbox.features(x)), a, x) for a in pcs for x in xs),
+                                reverse=True)
+                used_a, used_x = set(), set()
+                for s, a, x in scored:
+                    if a in used_a or x in used_x or s < 0.5:
+                        continue
+                    used_a.add(a)
+                    used_x.add(x)
+                    self.pair(b, a, x, "name")
+
+    # pass 2: vtables
+    def by_vtable(self):
+        n = 0
+        for b in self.game_bins():
+            for cls in b.vtables:
+                if cls not in self.xbox.vtables:
+                    continue
+                ps, xs = b.vtable(cls), self.xbox.vtable(cls)
+                for a, x in zip(ps, xs):
+                    if a in b.starts and not b.is_library(a) and self.xbox.ordinary(x):
+                        n += self.pair(b, a, x, "vtable")
+        return n
+
+    # pass 3: callees in the same place
+    def by_calls(self):
+        added = 0
+        for (bn, a), (x, how) in list(self.match.items()):
+            b = self.bins[bn]
+            pcs = self.mapped_calls(b, b.features(a))
+            xs = self.xbox_calls(self.xbox.features(x))
+            if not pcs or not xs:
+                continue
+            for p, q in _gaps(pcs, xs):
+                rb, ra = p[1]
+                # one xbox function can stand for copies in several PC binaries (templates, inlines)
+                if self.xbox.ordinary(q) and not any(k[0] == rb for k in self.xmatched.get(q, ())):
+                    if self.bins[rb].role == "game":
+                        added += self.pair(self.bins[rb], ra, q, "calls")
+        return added
+
+    # pass 5: unmatched functions whose features are identical, and unique on both sides
+    def by_fingerprint(self):
+        pcs = collections.defaultdict(list)
+        for b in self.game_bins():
+            for a in self.candidates(b):
+                if (b.name, a) not in self.match:
+                    fp = fingerprint(b.features(a))
+                    if fp:
+                        pcs[fp].append((b, a))
+        xs = collections.defaultdict(list)
+        for x in self.xbox.size:
+            if self.xbox.ordinary(x) and not self.xmatched.get(x):
+                fp = fingerprint(self.xbox.features(x))
+                if fp:
+                    xs[fp].append(x)
+        added = 0
+        for fp, owners in pcs.items():
+            if len(owners) == 1 and len(xs.get(fp, ())) == 1:
+                b, a = owners[0]
+                added += self.pair(b, a, xs[fp][0], "alike")
+        return added
+
+    # pass 4: strings only one function on each side uses
+    def by_strings(self):
+        pcs = collections.defaultdict(set)
+        for b in self.game_bins():
+            for a in self.candidates(b):
+                for s in b.features(a).strings:
+                    pcs[s].add((b.name, a))
+        xs = collections.defaultdict(set)
+        for x in self.xbox.size:
+            if self.xbox.ordinary(x):
+                for s in self.xbox.features(x).strings:
+                    xs[s].add(x)
+        added = 0
+        for s, owners in pcs.items():
+            if len(owners) == 1 and len(xs.get(s, ())) == 1:
+                (bn, a), = owners
+                x, = xs[s]
+                if (bn, a) not in self.match and not self.xmatched.get(x):
+                    if similarity(self.bins[bn].features(a), self.xbox.features(x)) >= 0.4:
+                        added += self.pair(self.bins[bn], a, x, "string")
+        return added
+
+    # pass 6: what is left, by the rarest features two functions share
+    def by_similarity(self):
+        def rare(f):
+            keys = {("s", k) for k in f.strings} | {("f", k) for k in f.floats}
+            keys |= {("i", k) for k in f.imms if isinstance(k, int) and 0x100 <= k < 0xFFFF0000}
+            keys |= {("o", k) for k in f.fields if k >= 0x40} | {("v", k) for k in f.vcalls if k >= 0x40}
+            return keys
+        index = collections.defaultdict(set)
+        xfree = [x for x in self.xbox.size if self.xbox.ordinary(x) and not self.xmatched.get(x)]
+        for x in xfree:
+            for k in rare(self.xbox.features(x)):
+                index[k].add(x)
+        added = 0
+        for b in self.game_bins():
+            for a in self.candidates(b):
+                if (b.name, a) in self.match:
+                    continue
+                f = b.features(a)
+                if f.size < 32:
+                    continue
+                votes = collections.Counter()
+                for k in rare(f):
+                    owners = index.get(k, ())
+                    if 0 < len(owners) <= 20:
+                        for x in owners:
+                            votes[x] += 1
+                best = sorted(((similarity(f, self.xbox.features(x)), x) for x, v in votes.most_common(10) if v >= 2),
+                              reverse=True)
+                if best and best[0][0] >= 0.75 and (len(best) == 1 or best[0][0] - best[1][0] >= 0.1):
+                    x = best[0][1]
+                    if not any(k[0] == b.name for k in self.xmatched.get(x, ())):
+                        added += self.pair(b, a, x, "alike")
+        return added
+
+    def find_inlined(self):
+        """Unmatched PC functions whose matched callers match their Xbox counterparts once
+        the function is inlined into them: the Xbox build inlined it."""
+        callers = collections.defaultdict(set)
+        for b in self.game_bins():
+            for a in self.candidates(b):
+                if (b.name, a) not in self.match:
+                    continue
+                for c in b.features(a).calls:
+                    r = self.resolve(b, c)
+                    if r and r[0] in self.bins and self.bins[r[0]].role == "game" and r not in self.match \
+                            and not self.bins[r[0]].is_library(r[1]):
+                        callers[r].add((b.name, a))
+        for _ in range(2):
+            for r, cs in sorted(callers.items()):
+                if r in self.inlined:
+                    continue
+                for bn, a in sorted(cs)[:4]:
+                    x = self.match[(bn, a)][0]
+                    if self.compare(self.bins[bn], a, x, set(self.inlined) | {r})[0] == "same":
+                        self.inlined[r] = x
+                        break
+
+    def run(self):
+        self.by_name()
+        self.by_vtable()
+        while self.by_calls() + self.by_strings() + self.by_fingerprint():
+            pass
+        while self.by_similarity():
+            while self.by_calls() + self.by_strings() + self.by_fingerprint():
+                pass
+        self.find_inlined()
+
+    # --- judging a match ----------------------------------------------------------------
+
+    def expand_pc(self, b, a, depth=2):
+        """The PC function's features with its small callees folded in, and its other
+        callees as Xbox addresses ('?' where unmatched). The two builds inline different
+        things, and the PC DLLs cannot inline what they import from each other."""
+        f = b.features(a)
+        acc = {k: collections.Counter(getattr(f, k)) for k in COMPARED}
+        calls = []
+        for c in f.calls:
+            r = self.resolve(b, c)
+            if r is None or r[0] not in self.bins:
+                continue
+            rb = self.bins[r[0]]
+            if rb.is_library(r[1]):
+                continue
+            if depth and r != (b.name, a) and rb.features(r[1]).size <= SMALL:
+                sub, sub_calls = self.expand_pc(rb, r[1], depth - 1)
+                for k in COMPARED:
+                    acc[k].update(sub[k])
+                calls += sub_calls
+                continue
+            m = self.match.get(r)
+            calls.append(m[0] if m else ("?", r))
+        return acc, calls
+
+    def pc_of(self, x):
+        """A PC function matched to the xbox function x."""
+        for key in sorted(self.xmatched.get(x, ())):
+            return key
+        return None, None
+
+    def expand_xbox(self, x, depth=2):
+        f = self.xbox.features(x)
+        acc = {k: collections.Counter(getattr(f, k)) for k in COMPARED}
+        calls = []
+        for c in f.calls:
+            if c in self.xbox.lib or c not in self.xbox.size:
+                continue
+            if depth and c != x and self.xbox.features(c).size <= SMALL:
+                sub, sub_calls = self.expand_xbox(c, depth - 1)
+                for k in COMPARED:
+                    acc[k].update(sub[k])
+                calls += sub_calls
+                continue
+            calls.append(c)
+        return acc, calls
+
+    def compare(self, b, a, x, force=None):
+        """'same' or 'review', and a short account of what differs. Unpaired callees in
+        force are compared inlined whatever their size."""
+        force = self.inlined if force is None else force
+        p, pcalls = self.expand_pc(b, a)
+        q, xcalls = self.expand_xbox(x)
+        # calls in the same place on both sides are the same call; what is left over on one
+        # side may be a function the other build inlined, so it is compared inlined
+        paired = set()
+        for i, j in _aligned(pcalls, xcalls):
+            paired.add(("p", i))
+            paired.add(("x", j))
+        pleft = [c for i, c in enumerate(pcalls) if ("p", i) not in paired]
+        xleft = [c for j, c in enumerate(xcalls) if ("x", j) not in paired]
+        for c in list(pleft):
+            if isinstance(c, tuple):
+                rb, ra = c[1]
+            elif c in xleft:
+                continue
+            else:
+                rb, ra = self.pc_of(c)
+            if rb and (self.bins[rb].features(ra).size <= INLINE or (rb, ra) in force):
+                sub, sub_calls = self.expand_pc(self.bins[rb], ra, 1)
+                for k in COMPARED:
+                    p[k].update(sub[k])
+                pleft.remove(c)
+                pleft += sub_calls
+        for c in list(xleft):
+            if self.xbox.features(c).size <= INLINE and c not in pleft:
+                sub, sub_calls = self.expand_xbox(c, 1)
+                for k in COMPARED:
+                    q[k].update(sub[k])
+                xleft.remove(c)
+                xleft += sub_calls
+        diffs = []
+        ps, qs = strings(p["strings"]), strings(q["strings"])
+        if ps != qs:
+            # counted, not quoted: the ledger is committed, and the strings are the game's
+            diffs.append(f"strings +{sum((ps - qs).values())} -{sum((qs - ps).values())}")
+        if p["floats"] != q["floats"]:
+            diffs.append(f"floats {_delta(p['floats'], q['floats'], str)}")
+        known = collections.Counter(c for c in pleft if not isinstance(c, tuple))
+        unknown = sum(1 for c in pleft if isinstance(c, tuple))
+        xc = collections.Counter(xleft)
+        if sum((xc - known).values()) != unknown or sum((known - xc).values()):
+            diffs.append(f"calls {len(pcalls)}/{len(xcalls)}")
+        if b.features(a).rets != self.xbox.features(x).rets:
+            diffs.append("arguments")
+        if p["vcalls"] != q["vcalls"]:
+            diffs.append(f"vcalls {_delta(p['vcalls'], q['vcalls'], hex)}")
+        weak = weak_score(p, q)
+        if weak < WEAK:
+            diffs.append(f"code {weak:.2f}")
+        return ("same" if not diffs else "review"), "; ".join(diffs)
+
+
+SMALL = 64  # bytes: callees this small are compared as if inlined,
+INLINE = 256  # and callees this small too, when the other build has no copy of them
+COMPARED = ("strings", "floats", "vcalls", "fields", "imms")
+
+
+def _aligned(pcs, xs):
+    """Index pairs of calls that line up: the same matched callee, or an unmatched PC callee
+    between the same matched calls as an Xbox one."""
+    marks = [p if not isinstance(p, tuple) else object() for p in pcs]
+    out = []
+    i = j = 0
+    for bi, bj, n in difflib.SequenceMatcher(None, marks, xs, autojunk=False).get_matching_blocks():
+        if bi - i == bj - j:
+            out += [(i + k, j + k) for k in range(bi - i) if isinstance(pcs[i + k], tuple)]
+        out += [(bi + k, bj + k) for k in range(n)]
+        i, j = bi + n, bj + n
+    return out
+
+
+def _gaps(pcs, xs):
+    """Pairs of (unmatched PC callee, Xbox callee) that sit between the same matched calls."""
+    marks = [p if not isinstance(p, tuple) else object() for p in pcs]
+    out = []
+    i = j = 0
+    blocks = difflib.SequenceMatcher(None, marks, xs, autojunk=False).get_matching_blocks()
+    for bi, bj, n in blocks:
+        gp, gx = pcs[i:bi], xs[j:bj]
+        if len(gp) == len(gx):
+            out += [(p, q) for p, q in zip(gp, gx) if isinstance(p, tuple)]
+        i, j = bi + n, bj + n
+    return out
+
+
+def fingerprint(f):
+    """Everything compared, as one value; None for functions too small to tell apart."""
+    parts = (tuple(sorted(f.strings.items())), tuple(sorted(f.floats.items())), tuple(sorted(f.imms.items(), key=repr)),
+             tuple(sorted(f.fields.items())), tuple(sorted(f.vcalls.items())), len(f.calls))
+    if sum(len(p) for p in parts[:5]) + parts[5] < 6:
+        return None
+    return parts
+
+
+def strings(counter):
+    # assertion text and source file names only exist in the PC build
+    return collections.Counter({s: n for s, n in counter.items() if not re.search(r"\.(cpp|h)$", s, re.I)})
+
+
+def _delta(a, b, fmt):
+    plus = a - b
+    minus = b - a
+    parts = [f"+{fmt(k)}" for k in list(plus)[:3]] + [f"-{fmt(k)}" for k in list(minus)[:3]]
+    more = len(plus) + len(minus) - len(parts)
+    return " ".join(parts) + (f" +{more} more" if more > 0 else "")
+
+
+TRIVIAL = {0, 1, 2, 3, 4, 8, 0xFFFFFFFF}
+WEAK = 0.6  # below this, field offsets and constants differ too much to call two functions the same
+
+
+def weak_score(p, q):
+    """How alike the field offsets and constants are: the build differences show up here,
+    but so do changes the other features miss (a different offset, a changed number)."""
+    def keep(c):
+        return collections.Counter({k: v for k, v in c.items() if k not in TRIVIAL})
+    return _jaccard(p["fields"] + keep(p["imms"]), q["fields"] + keep(q["imms"]))
+
+
+def _jaccard(a, b):
+    total = sum((a | b).values())
+    return sum((a & b).values()) / total if total else 1.0
+
+
+def similarity(p, q):
+    """0..1: how alike two functions' features are, for choosing between candidates."""
+    parts = [(4, p.strings, q.strings), (2, p.floats, q.floats), (2, p.vcalls, q.vcalls),
+             (1, p.fields, q.fields), (1, p.imms, q.imms),
+             (2, collections.Counter(len(p.calls) * [0]), collections.Counter(len(q.calls) * [0]))]
+    num = den = 0.0
+    for w, a, b in parts:
+        if a or b:
+            num += w * _jaccard(a, b)
+            den += w
+    size = min(p.insns, q.insns) / max(p.insns, q.insns, 1)
+    return (num / den if den else 1.0) * 0.8 + 0.2 * size
+
+
+# --- output ----------------------------------------------------------------------------
+
+def load_reviewed():
+    out = {}
+    if REVIEWED.exists():
+        with REVIEWED.open() as f:
+            for row in csv.DictReader(f):
+                out[(row["binary"], int(row["address"], 16))] = (row["status"], row["note"])
+    return out
+
+
+def write(ledger):
+    OUT.mkdir(parents=True, exist_ok=True)
+    reviewed = load_reviewed()
+    source = srcindex.index()
+    totals = {}
+    for b in ledger.bins.values():
+        counts = collections.Counter()
+        sizes = collections.Counter()
+        rows = []
+        for a in sorted(b.starts):
+            name = b.name_of(a)
+            x, how = "", ""
+            if b.is_library(a):
+                status = "library"
+            elif b.role == "replaced":
+                status = "replaced"
+            elif (b.name, a) in ledger.match:
+                xa, how = ledger.match[(b.name, a)]
+                x = f"{xa:08x}"
+                status, diff = ledger.compare(b, a, xa)
+                if status == "review" and boilerplate(name) and \
+                        not any(d.startswith(("strings", "floats")) for d in diff.split("; ")):
+                    # destructors and the constructors DECLARE_CLASS makes are mostly code the
+                    # compiler writes (member cleanup, vtable setup), which the builds lay out
+                    # differently; they are judged on their strings and constants alone
+                    status, diff = "same", "constructor or destructor: " + diff
+                if diff:
+                    how += ": " + diff
+                if not name or name.startswith(("FUN_", "thunk_FUN_")):
+                    name = ledger.xbox.name.get(xa, name)
+            elif (b.name, a) in ledger.inlined:
+                xa = ledger.inlined[(b.name, a)]
+                status, how = "inline", f"inlined into {ledger.xbox.name.get(xa, f'{xa:08x}')} on the Xbox"
+            else:
+                status, how = unmatched(name, source)
+            if (b.name, a) in reviewed:
+                status, note = reviewed[(b.name, a)]
+                how = f"{how}; reviewed: {note}" if how else f"reviewed: {note}"
+            size = b.size[a] or b.features(a).size
+            counts[status] += 1
+            sizes[status] += size
+            rows.append((f"{a:08x}", size, status, x, how, name))
+        with (OUT / (Path(b.name).stem + ".csv")).open("w", newline="") as f:
+            w = csv.writer(f, lineterminator="\n")
+            w.writerow(["address", "size", "status", "xbox", "how", "name"])
+            w.writerows(rows)
+        totals[b.name] = (counts, sizes)
+    return totals
+
+
+STATUSES = ["same", "review", "changed", "new", "inline", "replaced", "library"]
+
+
+def boilerplate(name):
+    name = re.sub(r"^(virtual |static )", "", name)
+    if "destructor" in name or "::~" in name or "::InternalConstructor" in name:
+        return True
+    m = re.fullmatch(r"(?:.*::)?(\w+)::(\w+)\((?:void)?\)", name)
+    return bool(m and m.group(1) == m.group(2))
+
+
+def unmatched(name, source):
+    """The status of a function no Xbox function matched."""
+    key = srcindex.strip_templates(name_key(name)) if name else ""
+    m = re.fullmatch(r"(?:.*::)?(\w+)::(\w+|operator=)\((.*)\)(?: const)?", re.sub(r"^(virtual |static )", "", name))
+    if source.get(key) == "h":
+        return "inline", "in our headers"
+    if m and source.get(key) != "cpp":
+        cls, fn, args = m.groups()
+        bare = srcindex.strip_templates(cls)
+        copy = re.fullmatch(rf"(class |struct )?{re.escape(cls)} const ?&", args)
+        if fn == cls and (args in ("void", "") or copy) or fn == "operator=" and copy or \
+                fn == "~" + cls or bare in GENERATED_NAMES:
+            return "inline", "compiler-generated"
+    if "deleting destructor" in name:
+        return "inline", "compiler-generated"
+    if source.get(key) == "cpp":
+        return "review", "in our source, but no Xbox function matched"
+    return "new", ""
+
+
+GENERATED_NAMES = set()
+
+
+def summary(ledger, totals):
+    lines = ["| Binary | " + " | ".join(s.capitalize() for s in STATUSES) + " |",
+             "|---|" + "---:|" * len(STATUSES)]
+    grand, grand_bytes = collections.Counter(), collections.Counter()
+    for name, (counts, sizes) in totals.items():
+        lines.append(f"| `{name}` | " + " | ".join(f"{counts[s]:,}" for s in STATUSES) + " |")
+        grand.update(counts)
+        if ledger.bins[name].role == "game":
+            grand_bytes.update(sizes)
+    for name, role in PACKED.items():
+        lines.append(f"| `{name}` | " + " | ".join("packed" if s == role else "" for s in STATUSES) + " |")
+    lines.append("| **Total** | " + " | ".join(f"**{grand[s]:,}**" for s in STATUSES) + " |")
+    game = sum(grand_bytes[s] for s in ("same", "review", "changed", "new", "inline"))
+    share = ", ".join(f"{s} {100 * grand_bytes[s] / game:.1f}%" for s in ("same", "inline", "review", "changed", "new"))
+    xs = [x for x in ledger.xbox.size if ledger.xbox.ordinary(x)]
+    found = [x for x in xs if ledger.xmatched.get(x) or x in ledger.inlined.values()]
+    xbytes = sum(ledger.xbox.size[x] for x in xs)
+    fbytes = sum(ledger.xbox.size[x] for x in found)
+    lines += ["", f"By size, the game binaries' code is {share}. "
+                  f"{len(found):,} of the Xbox executable's {len(xs):,} game functions "
+                  f"({100 * fbytes / xbytes:.1f}% of its bytes) have a PC counterpart."]
+    return "\n".join(lines)
+
+
+def write_names(ledger):
+    """Xbox functions whose PC counterpart has a different, real name: the Xbox names were
+    worked out by hand, the PC ones come from export tables and guard() blocks."""
+    rows = []
+    for x, keys in sorted(ledger.xmatched.items()):
+        xn = ledger.xbox.name.get(x, "")
+        names = set()
+        for bn, a in keys:
+            if ledger.match[(bn, a)][1] == "name":
+                names = set()
+                break
+            n = ledger.bins[bn].name_of(a)
+            if n and not n.startswith(("FUN_", "thunk_", "Catch@", "Unwind@")):
+                names.add(re.sub(r"^(virtual |static )", "", n))
+        # several different names: the xbox linker folded identical functions into one
+        if len({name_key(n) for n in names}) != 1:
+            continue
+        pn = sorted(names)[0]
+        if not xn or name_key(xn) != name_key(pn):
+            rows.append((f"{x:08x}", xn, pn))
+    with (OUT / "xbox-names.csv").open("w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["xbox", "xbox_name", "pc_name"])
+        w.writerows(rows)
+
+
+def main():
+    args = sys.argv[1:]
+    ledger = Ledger()
+    ledger.run()
+    if "--show" in args:
+        spec = args[args.index("--show") + 1]
+        bn, addr = spec.split(":")
+        show(ledger, ledger.bins[bn if bn.endswith(".dll") else bn + ".dll"], int(addr, 16))
+        return
+    totals = write(ledger)
+    write_names(ledger)
+    text = summary(ledger, totals)
+    print(text)
+    if "--readme" in args:
+        body = README.read_text()
+        new = re.sub(r"(<!-- pc-ledger -->).*?(<!-- /pc-ledger -->)", lambda m: f"{m.group(1)}\n{text}\n{m.group(2)}",
+                     body, flags=re.S)
+        if new == body and text not in body:
+            sys.exit("error: pc-ledger markers not found in README.md")
+        README.write_text(new)
+
+
+def show(ledger, b, a):
+    m = ledger.match.get((b.name, a))
+    print(f"{b.name} {a:08x} {b.name_of(a)}")
+    if not m:
+        print("no xbox match")
+        return
+    x, how = m
+    print(f"xbox {x:08x} {ledger.xbox.name.get(x, '')} ({how})")
+    print("status:", *ledger.compare(b, a, x))
+    p, pcalls = ledger.expand_pc(b, a)
+    q, xcalls = ledger.expand_xbox(x)
+    for field in COMPARED:
+        print(f"{field}: pc-only {dict(p[field] - q[field])} xbox-only {dict(q[field] - p[field])}")
+    print("calls pc:  ", [c if not isinstance(c, int) else hex(c) for c in pcalls])
+    print("calls xbox:", [hex(c) for c in xcalls])
+
+
+if __name__ == "__main__":
+    main()
