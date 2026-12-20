@@ -236,20 +236,15 @@ const char* port::IniName()
     return "Aiwha.ini";
 }
 
-const char* port::SettingsName()
+// port: the mac host is unsupported and leaves the first run's sizes to the quality section
+void port::DesktopResolution(int& width, int& height)
 {
-    return "PortSettings.ini";
+    width = height = 0;
 }
 
-void port::DefaultResolution(int& width, int& height)
+const char* port::SystemLanguage()
 {
-    width = 640;
-    height = 480;
-}
-
-const char* port::DefaultAspect()
-{
-    return "4:3";
+    return "EN";
 }
 
 // AIWHA_FIXED_STEP holds the step in seconds

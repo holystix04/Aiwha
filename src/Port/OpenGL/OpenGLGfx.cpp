@@ -17,6 +17,7 @@
 #include "SdlHost.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -39,8 +40,8 @@ namespace {
     X(glStencilFunc) X(glStencilOp) X(glStencilMask) X(glCullFace) X(glFrontFace) X(glPolygonOffset) X(glBlendFunc) \
     X(glPixelStorei) X(glFlush) X(glFinish) X(glDrawArrays) X(glDrawElements) X(glDrawElementsBaseVertex) X(glClipControl) \
     X(glCreateTextures) X(glDeleteTextures) X(glTextureStorage2D) X(glTextureSubImage2D) X(glTextureSubImage3D) \
-    X(glCompressedTextureSubImage2D) X(glCompressedTextureSubImage3D) X(glGetTextureImage) X(glBindTextures) \
-    X(glTextureParameteri) X(glCreateSamplers) X(glSamplerParameteri) X(glSamplerParameterf) X(glBindSamplers) \
+    X(glCompressedTextureSubImage2D) X(glCompressedTextureSubImage3D) X(glGetTextureImage) X(glBindTextures) X(glBindTextureUnit) \
+    X(glTextureParameteri) X(glCreateSamplers) X(glSamplerParameteri) X(glSamplerParameterf) X(glBindSamplers) X(glBindSampler) \
     X(glCreateBuffers) X(glDeleteBuffers) X(glNamedBufferStorage) X(glMapNamedBufferRange) X(glBindBufferRange) \
     X(glCreateVertexArrays) X(glBindVertexArray) X(glEnableVertexArrayAttrib) X(glDisableVertexArrayAttrib) \
     X(glVertexArrayAttribFormat) X(glVertexArrayAttribBinding) X(glVertexArrayVertexBuffer) X(glVertexArrayElementBuffer) \
@@ -546,6 +547,34 @@ GLsizeiptr GRingHead;
 WorkUniforms GLastWork;
 GLintptr GLastWorkOffset = -1;
 
+// the client's gamma, applied as the frame is shown (see SetGamma), and the program that applies it
+float GGamma = 1.f;
+GLuint GGammaProgram;
+GLuint GGammaSampler;
+
+const char* const GGammaVertex = R"(#version 450 core
+out vec2 v_uv;
+void main()
+{
+    // one triangle over the rectangle; the frame's first row is its top
+    vec2 Corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+    gl_Position = vec4(Corner * 2.0 - 1.0, 0.0, 1.0);
+    v_uv = vec2(Corner.x, 1.0 - Corner.y);
+}
+)";
+
+const char* const GGammaFragment = R"(#version 450 core
+layout(binding = 0) uniform sampler2D u_frame;
+uniform float u_power;
+in vec2 v_uv;
+out vec4 o_color;
+void main()
+{
+    vec3 Color = texture(u_frame, v_uv).rgb;
+    o_color = vec4(pow(Color, vec3(u_power)), 1.0);
+}
+)";
+
 bool NoPresent()
 {
     static const bool Value = getenv("AIWHA_NOPRESENT") != nullptr;
@@ -828,6 +857,15 @@ void DumpFrame()
     std::vector<unsigned char> Pixels(static_cast<size_t>(Width) * Height * 3);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glGetTextureImage(GBack.Color.Name, 0, GL_RGB, GL_UNSIGNED_BYTE, static_cast<GLsizei>(Pixels.size()), Pixels.data());
+    // as the frame is shown
+    if (GGamma != 1.f)
+    {
+        unsigned char Ramp[256];
+        for (int i = 0; i < 256; i++)
+            Ramp[i] = static_cast<unsigned char>(std::lround(std::pow(i / 255.0, 1.0 / GGamma) * 255.0));
+        for (unsigned char& Value : Pixels)
+            Value = Ramp[Value];
+    }
     char Path[1024];
     snprintf(Path, sizeof(Path), "%s/frame%05d.ppm", Dir, Index);
     if (FILE* File = fopen(Path, "wb"))
@@ -850,9 +888,29 @@ void Present()
     glClear(GL_COLOR_BUFFER_BIT);
     int X, Y, W, H;
     sdl::ImageRect(WindowW, WindowH, X, Y, W, H);
-    // the window's framebuffer has its first row at the bottom, so the image's top row goes to the rectangle's top
-    glBlitNamedFramebuffer(GBack.Framebuffer, 0, 0, 0, GBack.Width, GBack.Height, X, WindowH - Y, X + W, WindowH - Y - H,
-        GL_COLOR_BUFFER_BIT, W == GBack.Width && H == GBack.Height ? GL_NEAREST : GL_LINEAR);
+    if (GGamma == 1.f || !GGammaProgram)
+    {
+        // the window's framebuffer has its first row at the bottom, so the image's top row goes to the rectangle's top
+        glBlitNamedFramebuffer(GBack.Framebuffer, 0, 0, 0, GBack.Width, GBack.Height, X, WindowH - Y, X + W, WindowH - Y - H,
+            GL_COLOR_BUFFER_BIT, W == GBack.Width && H == GBack.Height ? GL_NEAREST : GL_LINEAR);
+    }
+    else
+    {
+        // the gamma is drawn into the rectangle, as d3ddrv's ramp raised each channel to 1 / gamma
+        glViewport(X, WindowH - Y - H, W, H);
+        glDisable(GL_DEPTH_TEST);
+        glDisable(GL_STENCIL_TEST);
+        glDisable(GL_BLEND);
+        glDisable(GL_CULL_FACE);
+        glUseProgram(GGammaProgram);
+        glProgramUniform1f(GGammaProgram, glGetUniformLocation(GGammaProgram, "u_power"), 1.f / GGamma);
+        glBindTextureUnit(0, GBack.Color.Name);
+        glBindSampler(0, GGammaSampler);
+        glBindVertexArray(GFixedVao);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glEnable(GL_DEPTH_TEST);
+        glEnable(GL_STENCIL_TEST);
+    }
     SDL_GL_SwapWindow(GWindow);
 }
 
@@ -979,6 +1037,13 @@ void Open(int width, int height)
         return;
     glCreateVertexArrays(1, &GFixedVao);
     glCreateVertexArrays(1, &GHwVao);
+    GGammaProgram = LinkProgram(CompileShader(GL_VERTEX_SHADER, GGammaVertex, "gamma"), CompileShader(GL_FRAGMENT_SHADER, GGammaFragment, "gamma"),
+        "gamma", false);
+    glCreateSamplers(1, &GGammaSampler);
+    glSamplerParameteri(GGammaSampler, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glSamplerParameteri(GGammaSampler, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glSamplerParameteri(GGammaSampler, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glSamplerParameteri(GGammaSampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
     GLint Anisotropy = 0;
     if (const char* Text = getenv("AIWHA_ANISOTROPY"))
@@ -1045,6 +1110,8 @@ void SetVSync(bool vsync)
     if (GReady && !NoPresent())
         SDL_GL_SetSwapInterval(vsync ? 1 : 0);
 }
+
+void SetGamma(float gamma) { GGamma = gamma > 0.f ? gamma : 1.f; }
 
 bool FramesAheadAvailable() { return false; }
 void SetFramesAhead(int) {}

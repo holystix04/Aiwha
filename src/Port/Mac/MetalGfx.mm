@@ -695,6 +695,9 @@ bool port::gfx::FramesAheadAvailable() { return false; }
 void port::gfx::SetFramesAhead(int frames) {}
 void port::gfx::ReleaseFreed() {}
 
+// port: the unsupported mac backend shows the frame as drawn
+void port::gfx::SetGamma(float) {}
+
 void port::gfx::SetVSync(bool vsync)
 {
     if (NoPresent())

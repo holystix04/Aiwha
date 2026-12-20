@@ -857,15 +857,44 @@ void port::ReadPad(int index, PadState* state)
 }
 
 const char* port::IniName() { return "Aiwha.ini"; }
-const char* port::SettingsName() { return "PortSettings.ini"; }
-
-void port::DefaultResolution(int& width, int& height)
+// the first of the user's preferred locales
+const char* port::SystemLanguage()
 {
-    width = 640;
-    height = 480;
+    static char Language[3] = "EN";
+    int Count = 0;
+    if (SDL_Locale** Locales = SDL_GetPreferredLocales(&Count))
+    {
+        if (Count > 0 && Locales[0]->language && strlen(Locales[0]->language) >= 2)
+        {
+            Language[0] = static_cast<char>(toupper(static_cast<unsigned char>(Locales[0]->language[0])));
+            Language[1] = static_cast<char>(toupper(static_cast<unsigned char>(Locales[0]->language[1])));
+        }
+        SDL_free(Locales);
+    }
+    return Language;
 }
 
-const char* port::DefaultAspect() { return "4:3"; }
+// the primary display's desktop mode, in pixels
+void port::DesktopResolution(int& width, int& height)
+{
+    struct FSize
+    {
+        int Width = 0, Height = 0;
+    } Size;
+    SDL_RunOnMainThread([](void* Arg) {
+        FSize* Out = static_cast<FSize*>(Arg);
+        if (!SDL_InitSubSystem(SDL_INIT_VIDEO))
+            return;
+        if (const SDL_DisplayMode* Mode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay()))
+        {
+            Out->Width = static_cast<int>(Mode->w * Mode->pixel_density);
+            Out->Height = static_cast<int>(Mode->h * Mode->pixel_density);
+        }
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    }, &Size, true);
+    width = Size.Width;
+    height = Size.Height;
+}
 
 // dev aid: AIWHA_AIM_ASSIST=1 turns on the controller aim help
 bool port::AimAssist(float& coneScale, float& slowdown, float& pullRate, float& pullDegrees)

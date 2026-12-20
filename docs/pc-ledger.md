@@ -255,6 +255,7 @@ renaming: matches found by calls or similarity can be wrong.
 - In the exe, the ini code is worth reviewing first, since it decides how settings are saved.
   Most of its `new` rows are the launcher's Windows parts, which `src/Launch` and `src/Port`
   replace. What the port's launcher may still want from them is the limit on the tick rate,
-  which matters most for a server, and the choice of video settings on the first run.
+  which matters most for a server. The choice of video settings on the first run is in
+  `PortSetInitialConfiguration` (`src/Port/Common/PortVideo.cpp`).
 - Most unnamed `new` code has no `guard()` block. That includes much of the Karma
   physics library, and its PC build lines up less well with the Xbox one.

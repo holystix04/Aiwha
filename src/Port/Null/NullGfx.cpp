@@ -25,6 +25,7 @@ void Resize(int, int) {}
 void SetFullscreen(bool fullscreen) { bFullscreen = fullscreen; }
 bool IsFullscreen() { return bFullscreen; }
 void SetVSync(bool) {}
+void SetGamma(float) {}
 bool FramesAheadAvailable() { return false; }
 void SetFramesAhead(int) {}
 void ReleaseFreed() {}

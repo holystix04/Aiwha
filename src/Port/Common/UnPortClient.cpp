@@ -6,6 +6,7 @@
 #include "PortApp.h"
 #include "PortGfx.h"
 #include "PortSave.h"
+#include "PortVideo.h"
 #include "UnMovie.h"
 #include <cmath>
 #include <cstdlib>
@@ -91,12 +92,18 @@ public:
     UBOOL bDrawingFullscreenMenu = 0;
     FMovie* FullscreenMovie = nullptr;
     std::vector<BYTE> MoviePixels;
-    // port: frames per second the main loop keeps to, 0 for no limit, and when the last frame ended
-    INT FrameLimit = 0;
-    DOUBLE LastFrameEnd = 0.0;
     // the windows client's MouseXMultiplier and MouseYMultiplier; 0 counts as 1
     FLOAT MouseXMultiplier = 1.f;
     FLOAT MouseYMultiplier = 1.f;
+    // the windows client's StartupFullscreen (windrv.dll, 0xfc of its client): the window opens full screen
+    UBOOL StartupFullscreen = 0;
+    // whether the game has the frame full screen (the windows viewport's BLIT_Fullscreen), and the size the frame is
+    // drawn at. port: the frame keeps this size and the window shows it scaled to fit, in a window or full screen.
+    UBOOL bFullscreen = 0;
+    INT ImageX = 640;
+    INT ImageY = 480;
+    // port: the graphics menu's sizes get the host's own once the menu's class is loaded
+    UBOOL bMenuResolutionsAdded = 0;
 
     UPortClient() { memset(static_cast<void*>(Pads), 0, sizeof(Pads)); }
     void Destroy() override
@@ -116,6 +123,13 @@ public:
             MouseXMultiplier = 1.f;
         if (!GConfig->GetFloat(Section, TEXT("MouseYMultiplier"), MouseYMultiplier) || MouseYMultiplier == 0.f)
             MouseYMultiplier = 1.f;
+        GConfig->GetBool(Section, TEXT("StartupFullscreen"), StartupFullscreen);
+        // as the windows client's Init (0x11101ce0): -defaultres puts both sizes at 640x480
+        if (ParseParam(appCmdLine(), TEXT("defaultres")))
+        {
+            WindowedViewportX = FullscreenViewportX = 640;
+            WindowedViewportY = FullscreenViewportY = 480;
+        }
 
         // textures loaded before any client existed left all their mips lazy, and Draw's ResetLoaders would drop them
         for (INT i = 0; i < GObjObjects.Num(); i++)
@@ -155,12 +169,7 @@ public:
     void OpenNewViewport(const FURL& URL);
     void LayoutSplitScreen(UBOOL bSideBySide);
     void UpdateViewports();
-
-    // port: the video options menu's settings
-    void LoadVideoSettings();
-    FString GetVideoSetting(const FString& Key);
-    void SetVideoSetting(const FString& Key, const FString& Value);
-    void SetResolution(INT X, INT Y);
+    void AddMenuResolutions();
 };
 
 class UPortViewport : public UViewport
@@ -180,8 +189,16 @@ public:
     // where the host pointer was at the last pump, so only a move of it counts
     float HostMouseX = -1.f, HostMouseY = -1.f;
 
+    // the host's full screen state at the last pump, to see the host leave full screen on its own
+    INT bHostWasFullscreen = -1;
+
     UPortViewport() {}
     UBOOL Exec(const TCHAR* Cmd, FOutputDevice& Ar) override;
+    void EndFullscreen();
+    void ToggleFullscreen();
+    // the windows viewport's TryRenderDevice (0x11107b70) for the device already made: -1 takes the client's size for
+    // the mode
+    void SetSizeAndMode(INT NewX, INT NewY, UBOOL NewFullscreen, INT ColorBytes, UBOOL bSaveSize);
     void Destroy() override;
     bool CheckPad() override { return true; }
     UBOOL IsFullscreen() override;
@@ -300,8 +317,23 @@ void PortSaveStateCommand(UEngine* Engine, const char* Command);
 
 // dev aid: AIWHA_EXEC_SEQ="SAVEGAME a@20,OPEN ?load=a@40" runs console commands at times in seconds.
 // "PLAYER <command>" runs one as the player types it, so the player's own exec functions (QuickSave, cheats) are found.
+// "SHOT" dumps the next frame into AIWHA_DUMP_DIR. "CLICK x y" puts the pointer at x,y of the view, and presses the
+// left button 0.15 s later, once a menu has focused what is under it, and lets it go 0.15 s after that. "KEY k"
+// presses a key, named by its letter or digit or by its virtual key code, and lets it go 0.15 s later. both keep to
+// this sequence's clock, where AIWHA_MOUSE_SEQ and AIWHA_KEY_SEQ count from the program's start.
+extern bool GMetalDumpRequest;
 static void RunExecSequence(UEngine* Engine)
 {
+    static double PressAt = 0.0;
+    static int PressStep = 0;
+    static INT PressKey = 0;
+    UViewport* Viewport = Engine->Client && Engine->Client->Viewports.Num() ? Engine->Client->Viewports[0] : nullptr;
+    if (PressStep && Viewport && appSeconds() >= PressAt)
+    {
+        Engine->InputEvent(Viewport, PressKey, PressStep == 1 ? 1 : 5, 0.f);
+        PressStep = PressStep == 1 ? 2 : 0;
+        PressAt = appSeconds() + 0.15;
+    }
     static const std::vector<std::pair<double, std::string>> Items = [] {
         std::vector<std::pair<double, std::string>> Out;
         const char* Text = getenv("AIWHA_EXEC_SEQ");
@@ -330,6 +362,25 @@ static void RunExecSequence(UEngine* Engine)
         }
         else if (Items[Next].second.compare(0, 6, "STATE ") == 0 || Items[Next].second.compare(0, 12, "SQUADHEALTH ") == 0 || Items[Next].second == "CHEATS")
             PortSaveStateCommand(Engine, Items[Next].second.c_str());
+        else if (Items[Next].second == "SHOT")
+            GMetalDumpRequest = true;
+        else if (Items[Next].second.compare(0, 6, "CLICK ") == 0 && Viewport)
+        {
+            FLOAT X = 0.f, Y = 0.f;
+            sscanf(Items[Next].second.c_str() + 6, "%f %f", &X, &Y);
+            Engine->MousePosition(Viewport, 0, X, Y);
+            PressKey = 0x01;
+            PressStep = 1;
+            PressAt = appSeconds() + 0.15;
+        }
+        else if (Items[Next].second.compare(0, 4, "KEY ") == 0 && Viewport)
+        {
+            const std::string Name = Items[Next].second.substr(4);
+            PressKey = Name.size() == 1 ? toupper(static_cast<unsigned char>(Name[0])) : static_cast<INT>(strtol(Name.c_str(), nullptr, 0));
+            PressStep = 2;
+            PressAt = appSeconds() + 0.15;
+            Engine->InputEvent(Viewport, PressKey, 1, 0.f);
+        }
         else if (Items[Next].second.compare(0, 7, "PLAYER ") == 0 && Engine->Client && Engine->Client->Viewports.Num())
             Engine->Client->Viewports[0]->Exec(Items[Next].second.c_str() + 7, *GLog);
         else
@@ -420,8 +471,9 @@ void UPortClient::LayoutSplitScreen(UBOOL bSideBySide)
         ActiveCount = 1;
     }
 
-    const INT W = WindowedViewportX;
-    const INT H = WindowedViewportY;
+    // port: the frame's size, which is the windowed size in a window and the full screen size full screen
+    const INT W = ImageX;
+    const INT H = ImageY;
     UViewport* A = ActiveCount > 0 ? Viewports[Active[0]] : nullptr;
     UViewport* B = ActiveCount > 1 ? Viewports[Active[1]] : nullptr;
     UViewport* C = ActiveCount > 2 ? Viewports[Active[2]] : nullptr;
@@ -481,7 +533,7 @@ void UPortClient::UpdateViewports()
     }
     if (FullscreenViewport == -1)
     {
-        LayoutSplitScreen((FLOAT)WindowedViewportX > 640.f);
+        LayoutSplitScreen((FLOAT)ImageX > 640.f);
         return;
     }
     for (INT i = 0; i < Viewports.Num(); i++)
@@ -489,8 +541,8 @@ void UPortClient::UpdateViewports()
         UViewport* Viewport = Viewports[i];
         if (i == FullscreenViewport)
         {
-            Viewport->SizeX = WindowedViewportX;
-            Viewport->SizeY = WindowedViewportY;
+            Viewport->SizeX = ImageX;
+            Viewport->SizeY = ImageY;
             Viewport->UnknownDC = 1;
         }
         else
@@ -532,180 +584,32 @@ void UPortClient::OpenNewViewport(const FURL& URL)
     }
 }
 
-// the split screen commands of the xbox's 0x0023712e; the rest go to the base
-// port: the video settings, kept in the host's settings file beside the game's changed settings
-static const TCHAR* const GVideoSection = TEXT("Video");
-
-static FString Trimmed(const TCHAR* Str)
+// port: the graphics menu's sizes (CTGraphicsOptionsPCMenu's Options[2] in its defaults) get the desktop's own, the
+// wide sizes that fit it and the client's two, so the menu shows the size the game runs at and can set it. the pc's
+// list is fixed and stops at 1600x1200.
+void UPortClient::AddMenuResolutions()
 {
-    while (*Str == ' ')
-        Str++;
-    FString Result(Str);
-    while (Result.Len() && Result.Right(1) == TEXT(" "))
-        Result = Result.Left(Result.Len() - 1);
-    return Result;
-}
-
-// the file is made before the config cache first reads it: a missing file is cached as one never to save
-static FString VideoIni()
-{
-    // port: with the changed settings, since the System folder is the installation's
-    const FString Path = GSystemIniDir + port::SettingsName();
-    if (GFileManager->FileSize(*Path) < 0)
-        appSaveStringToFile(FString(TEXT("[Video]\r\n")), *Path);
-    return Path;
-}
-
-// the resolutions the options menu offers for each aspect ratio
-static const struct
-{
-    const TCHAR* Aspect;
-    INT Sizes[8][2];
-} GVideoModes[] = {
-    {TEXT("4:3"), {{640, 480}, {800, 600}, {1024, 768}, {1280, 960}, {1440, 1080}, {1600, 1200}, {1920, 1440}, {2048, 1536}}},
-    {TEXT("16:10"), {{1280, 800}, {1440, 900}, {1680, 1050}, {1920, 1200}, {2560, 1600}, {2880, 1800}}},
-    {TEXT("16:9"), {{1280, 720}, {1366, 768}, {1600, 900}, {1920, 1080}, {2560, 1440}, {3200, 1800}, {3840, 2160}}},
-    {TEXT("21:9"), {{2560, 1080}, {3440, 1440}, {5120, 2160}}},
-};
-
-static FString DefaultAspectText()
-{
-    FString Text;
-    for (const char* C = port::DefaultAspect(); *C; C++)
-        Text += FString::Printf(TEXT("%c"), static_cast<TCHAR>(*C));
-    return Text;
-}
-
-static FString DefaultResolutionText()
-{
-    int X, Y;
-    port::DefaultResolution(X, Y);
-    return FString::Printf(TEXT("%d X %d"), X, Y);
-}
-
-// the host's own size leads its aspect's list when the table lacks it
-static FString VideoResolutions(const FString& Aspect)
-{
-    FString List;
-    const FString Own = DefaultResolutionText();
-    if (Aspect == DefaultAspectText())
-        List = Own;
-    for (const auto& Mode : GVideoModes)
-    {
-        if (Aspect != Mode.Aspect)
-            continue;
-        for (const auto& Size : Mode.Sizes)
-        {
-            if (!Size[0])
-                break;
-            const FString Text = FString::Printf(TEXT("%d X %d"), Size[0], Size[1]);
-            if (Text == Own && List == Own)
-                continue;
-            List += FString::Printf(TEXT("%s%s"), List.Len() ? TEXT(",") : TEXT(""), *Text);
-        }
-    }
-    return List;
-}
-
-static FString ReadVideoSetting(const TCHAR* Key, const TCHAR* Default)
-{
-    FString Value;
-    if (!GConfig->GetString(GVideoSection, Key, Value, *VideoIni()))
-        Value = Default;
-    return Value;
-}
-
-// the config cache would write a changed ini to the settings folder, so the file is written here
-static void WriteVideoSetting(const TCHAR* Key, const FString& Value)
-{
-    const FString Path = VideoIni();
-    // the cache keeps an old value that reads as the same number ("16:9" and "16:10" both read as 16), so it is
-    // cleared first
-    GConfig->SetString(GVideoSection, Key, TEXT(""), *Path);
-    GConfig->SetString(GVideoSection, Key, *Value, *Path);
-    FString Text = FString::Printf(TEXT("[%s]\r\n"), GVideoSection);
-    for (const TCHAR* Name : {TEXT("DisplayMode"), TEXT("AspectRatio"), TEXT("ResX"), TEXT("ResY"), TEXT("FrameLimit"), TEXT("VSync"),
-             TEXT("FramesAhead")})
-    {
-        FString Saved;
-        if (GConfig->GetString(GVideoSection, Name, Saved, *Path))
-            Text += FString::Printf(TEXT("%s=%s\r\n"), Name, *Saved);
-    }
-    appSaveStringToFile(Text, *Path);
-}
-
-void UPortClient::SetResolution(INT X, INT Y)
-{
-    if (X < 320 || Y < 240 || !Viewports.Num() || !Engine->GRenDev)
+    bMenuResolutionsAdded = 1;
+    UClass* MenuClass = UObject::StaticLoadClass(AActor::StaticClass(), nullptr, TEXT("XInterfaceCTMenus.CTGraphicsOptionsPCMenu"), nullptr,
+        LOAD_Quiet, nullptr);
+    if (!MenuClass)
         return;
-    Engine->GRenDev->SetRes(Viewports[0], X, Y, 1, 0, 1);
-    UpdateViewports();
+    UStructProperty* Options = FindField<UStructProperty>(MenuClass, TEXT("Options"));
+    UArrayProperty* ItemsProperty = Options ? FindField<UArrayProperty>(Options->Struct, TEXT("Items")) : nullptr;
+    if (!ItemsProperty || Options->ArrayDim < 3)
+        return;
+    BYTE* Defaults = reinterpret_cast<BYTE*>(MenuClass->GetDefaultObject());
+    TArray<FString>* Items = reinterpret_cast<TArray<FString>*>(Defaults + Options->Offset + 2 * Options->GetElementSize() + ItemsProperty->Offset);
+    int DesktopX, DesktopY;
+    port::DesktopResolution(DesktopX, DesktopY);
+    PortAddMenuResolutions(*Items, PortExtraResolutions(DesktopX, DesktopY, WindowedViewportX, WindowedViewportY, FullscreenViewportX, FullscreenViewportY));
+    FString List;
+    for (INT i = 0; i < Items->Num(); i++)
+        List += (*Items)[i] + TEXT(" ");
+    GLog->Logf(NAME_Init, TEXT("Menu resolutions: %s"), *List);
 }
 
-// applies what the last session saved. the window opens at the saved size, so only the rest is set here.
-void UPortClient::LoadVideoSettings()
-{
-    FrameLimit = appAtoi(*ReadVideoSetting(TEXT("FrameLimit"), TEXT("0")));
-    port::gfx::SetFramesAhead(appAtoi(*ReadVideoSetting(TEXT("FramesAhead"), TEXT("1"))));
-    port::gfx::SetVSync(ReadVideoSetting(TEXT("VSync"), TEXT("ON")) == TEXT("ON"));
-    if (ReadVideoSetting(TEXT("DisplayMode"), TEXT("WINDOWED")) == TEXT("FULLSCREEN"))
-        port::gfx::SetFullscreen(true);
-}
-
-FString UPortClient::GetVideoSetting(const FString& Key)
-{
-    if (Key == TEXT("DisplayMode"))
-        return port::gfx::IsFullscreen() ? TEXT("FULLSCREEN") : TEXT("WINDOWED");
-    if (Key == TEXT("AspectRatio"))
-        return ReadVideoSetting(TEXT("AspectRatio"), *DefaultAspectText());
-    if (Key == TEXT("Resolution"))
-        return FString::Printf(TEXT("%d X %d"), WindowedViewportX, WindowedViewportY);
-    if (Key == TEXT("FrameLimit"))
-        return FrameLimit ? FString::Printf(TEXT("%d"), FrameLimit) : FString(TEXT("UNLIMITED"));
-    if (Key == TEXT("VSync"))
-        return ReadVideoSetting(TEXT("VSync"), TEXT("ON"));
-    if (Key == TEXT("FramesAhead"))
-        return ReadVideoSetting(TEXT("FramesAhead"), TEXT("1"));
-    return TEXT("");
-}
-
-void UPortClient::SetVideoSetting(const FString& Key, const FString& Value)
-{
-    if (Key == TEXT("DisplayMode"))
-    {
-        port::gfx::SetFullscreen(Value == TEXT("FULLSCREEN"));
-        WriteVideoSetting(TEXT("DisplayMode"), Value);
-    }
-    else if (Key == TEXT("AspectRatio"))
-    {
-        WriteVideoSetting(TEXT("AspectRatio"), Value);
-    }
-    else if (Key == TEXT("Resolution"))
-    {
-        const INT X = appAtoi(*Value);
-        const INT Split = Value.InStr(TEXT("X"));
-        const INT Y = Split >= 0 ? appAtoi(*Value.Mid(Split + 1)) : 0;
-        SetResolution(X, Y);
-        WriteVideoSetting(TEXT("ResX"), FString::Printf(TEXT("%d"), X));
-        WriteVideoSetting(TEXT("ResY"), FString::Printf(TEXT("%d"), Y));
-    }
-    else if (Key == TEXT("FrameLimit"))
-    {
-        FrameLimit = appAtoi(*Value);
-        WriteVideoSetting(TEXT("FrameLimit"), FString::Printf(TEXT("%d"), FrameLimit));
-    }
-    else if (Key == TEXT("VSync"))
-    {
-        port::gfx::SetVSync(Value == TEXT("ON"));
-        WriteVideoSetting(TEXT("VSync"), Value);
-    }
-    else if (Key == TEXT("FramesAhead"))
-    {
-        port::gfx::SetFramesAhead(appAtoi(*Value));
-        WriteVideoSetting(TEXT("FramesAhead"), Value);
-    }
-}
-
+// the split screen commands of the xbox's 0x0023712e; the rest go to the base
 UBOOL UPortClient::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
 {
     const TCHAR* Str = Cmd;
@@ -756,74 +660,6 @@ UBOOL UPortClient::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
         Ar.Logf(TEXT("%u"), (DWORD)Viewports.Num());
         return 1;
     }
-    // port: the size the game draws at, as "SETRES 1280x720"; the window scales the image to fit
-    if (ParseCommand(&Str, TEXT("SETRES")))
-    {
-        const INT X = appAtoi(Str);
-        const TCHAR* Text = appStrchr(Str, 'x');
-        if (!Text)
-            Text = appStrchr(Str, 'X');
-        const INT Y = Text ? appAtoi(Text + 1) : 0;
-        SetResolution(X, Y);
-        return 1;
-    }
-    // port: what the video options menu reads and changes. GET answers with the value as the menu shows it.
-    if (ParseCommand(&Str, TEXT("PORTVIDEO")))
-    {
-        if (ParseCommand(&Str, TEXT("GET")))
-        {
-            Ar.Log(*GetVideoSetting(Trimmed(Str)));
-            return 1;
-        }
-        if (ParseCommand(&Str, TEXT("SET")))
-        {
-            FString Key;
-            if (ParseToken(Str, Key, 0))
-                SetVideoSetting(Key, Trimmed(Str));
-            return 1;
-        }
-        // whether the options menu offers video options at all
-        if (ParseCommand(&Str, TEXT("AVAILABLE")))
-        {
-            Ar.Log(TEXT("1"));
-            return 1;
-        }
-        // whether the game options menu offers the frames ahead setting
-        if (ParseCommand(&Str, TEXT("FRAMESAHEAD")))
-        {
-            Ar.Log(port::gfx::FramesAheadAvailable() ? TEXT("1") : TEXT("0"));
-            return 1;
-        }
-        if (ParseCommand(&Str, TEXT("RESOLUTIONS")))
-        {
-            Ar.Log(*VideoResolutions(Trimmed(Str)));
-            return 1;
-        }
-        // the value restore defaults picks, which follows the host's screen
-        if (ParseCommand(&Str, TEXT("DEFAULT")))
-        {
-            const FString Key = Trimmed(Str);
-            if (Key == TEXT("DisplayMode"))
-                Ar.Log(TEXT("WINDOWED"));
-            else if (Key == TEXT("AspectRatio"))
-                Ar.Log(*DefaultAspectText());
-            else if (Key == TEXT("Resolution"))
-                Ar.Log(*DefaultResolutionText());
-            else if (Key == TEXT("FrameLimit"))
-                Ar.Log(TEXT("UNLIMITED"));
-            else if (Key == TEXT("VSync"))
-                Ar.Log(TEXT("ON"));
-            else if (Key == TEXT("FramesAhead"))
-                Ar.Log(TEXT("1"));
-            return 1;
-        }
-        return 0;
-    }
-    if (ParseCommand(&Str, TEXT("TOGGLEFULLSCREEN")))
-    {
-        port::gfx::SetFullscreen(!port::gfx::IsFullscreen());
-        return 1;
-    }
     return UClient::Exec(Cmd, Ar);
 }
 
@@ -836,6 +672,8 @@ void UPortClient::Tick()
     // the pc's window messages, which its main loop ran between frames
     if (Viewports.Num())
         static_cast<UPortViewport*>(Viewports[0])->PumpPCMessages();
+    if (!bMenuResolutionsAdded && GIsRunning)
+        AddMenuResolutions();
 
     for (INT Pad = 0; Pad < 4; Pad++)
     {
@@ -887,7 +725,7 @@ void UPortClient::Tick()
                 }
                 continue;
             }
-            if (!bDrawingFullscreenMenu && Viewport->SizeX == WindowedViewportX && Viewport->SizeY == WindowedViewportY && Viewports.Num() > 1)
+            if (!bDrawingFullscreenMenu && Viewport->SizeX == ImageX && Viewport->SizeY == ImageY && Viewports.Num() > 1)
             {
                 GLog->Logf(TEXT("*** Doh!  Lost a switch to mbDrawingFullscreenMenu!"));
                 bDrawingFullscreenMenu = 1;
@@ -963,16 +801,6 @@ void UPortClient::Tick()
     RunExecSequence(Engine);
     RunAutoTest(Engine, Viewports.Num() ? Viewports[0] : nullptr);
     RunAiTrace(Viewports.Num() ? Viewports[0] : nullptr);
-
-    // port: the frame rate limit sleeps out the rest of each frame's time
-    if (FrameLimit > 0)
-    {
-        const DOUBLE Target = LastFrameEnd + 1.0 / FrameLimit;
-        const DOUBLE Now = appSeconds();
-        if (Now < Target)
-            appSleep(static_cast<FLOAT>(Target - Now));
-    }
-    LastFrameEnd = appSeconds();
 }
 
 UViewport* UPortClient::NewViewport(const FName Name)
@@ -1189,9 +1017,10 @@ void UPortViewport::UpdateInput(UBOOL Reset, FLOAT DeltaSeconds)
     State.bRightSent = bRightMoved;
 }
 
+// the windows viewport's BLIT_Fullscreen (0x11105380): what the game set, whether or not the host shows it yet
 UBOOL UPortViewport::IsFullscreen()
 {
-    return port::gfx::IsFullscreen();
+    return static_cast<UPortClient*>(GetOuter())->bFullscreen;
 }
 
 // as the pc's 0x111070e0: captured, the pointer is hidden and held in the window and only its motion counts. a capture
@@ -1234,9 +1063,15 @@ void UPortViewport::PumpPCMessages()
             Input->ResetInput();
     }
 
+    // port: the host left full screen on its own (a window manager's key, say), so the game goes back to a window too
+    const INT bHostFullscreen = port::gfx::IsFullscreen() ? 1 : 0;
+    if (bHostWasFullscreen == 1 && !bHostFullscreen && Client->bFullscreen)
+        EndFullscreen();
+    bHostWasFullscreen = bHostFullscreen;
+
     // as ResizeViewport (0x11107fe0): a windowed view has the windows mouse, and going full screen captures the mouse,
     // where the menus draw their own pointer and move it by the mouse axes
-    const INT bFullscreen = port::gfx::IsFullscreen() ? 1 : 0;
+    const INT bFullscreen = Client->bFullscreen ? 1 : 0;
     if (bFullscreen != bWasFullscreen)
     {
         bWindowsMouseAvailable = !bFullscreen;
@@ -1258,7 +1093,7 @@ void UPortViewport::PumpPCMessages()
         {
         case port::KEY_Down:
             if (Event.Code == 0x0d && Event.Alt)
-                port::gfx::SetFullscreen(!port::gfx::IsFullscreen());
+                ToggleFullscreen();
             else
                 Client->Engine->InputEvent(this, Event.Code, 1, 0.f);
             break;
@@ -1280,8 +1115,8 @@ void UPortViewport::PumpPCMessages()
         return;
     HostMouseX = Mouse.X;
     HostMouseY = Mouse.Y;
-    FLOAT X = Mouse.X * Client->WindowedViewportX - Unknown88;
-    const FLOAT Y = Mouse.Y * Client->WindowedViewportY - Unknown8C;
+    FLOAT X = Mouse.X * Client->ImageX - Unknown88;
+    const FLOAT Y = Mouse.Y * Client->ImageY - Unknown8C;
     // the 2D is laid out in a 4:3 width and re-anchored on a wide screen
     if (Canvas && Canvas->pCanvasUtil)
         X = Canvas->pCanvasUtil->PortScreenToLayoutX(X, Y);
@@ -1294,7 +1129,81 @@ void UPortViewport::PumpPCMessages()
 // it is (wayland lets no program move it), and the engine is told at once.
 UBOOL UPortViewport::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
 {
+    if (UViewport::Exec(Cmd, Ar))
+        return 1;
+    UPortClient* Client = static_cast<UPortClient*>(GetOuter());
     const TCHAR* Str = Cmd;
+    // the rest of the windows viewport's commands, in its order
+    if (ParseCommand(&Str, TEXT("GETSYSTEMLANGUAGE")))
+    {
+        // port: the two letters of the user's locale, as windows' LOCALE_SABBREVLANGNAME gave them
+        Ar.Log(port::SystemLanguage());
+        return 1;
+    }
+    if (ParseCommand(&Str, TEXT("ENDFULLSCREEN")))
+    {
+        if (Client->bFullscreen)
+            EndFullscreen();
+        return 1;
+    }
+    if (ParseCommand(&Str, TEXT("TOGGLEFULLSCREEN")))
+    {
+        ToggleFullscreen();
+        return 1;
+    }
+    // the input method editor is the host's; there is nothing to turn on or off
+    if (ParseCommand(&Str, TEXT("TOGGLEIME")))
+        return 1;
+    if (ParseCommand(&Str, TEXT("GETCURRENTRES")))
+    {
+        Ar.Log(*PortResolutionText(SizeX, SizeY));
+        return 1;
+    }
+    if (ParseCommand(&Str, TEXT("GETCURRENTCOLORDEPTH")))
+    {
+        Ar.Logf(TEXT("%i"), (ColorBytes ? ColorBytes : 2) * 8);
+        return 1;
+    }
+    if (ParseCommand(&Str, TEXT("GETCOLORDEPTHS")))
+    {
+        Ar.Log(TEXT("32"));
+        return 1;
+    }
+    if (ParseCommand(&Str, TEXT("GETCURRENTRENDERDEVICE")))
+    {
+        if (RenDev)
+            Ar.Log(RenDev->GetClass()->GetPathName());
+        return 1;
+    }
+    // SETRES keeps the size as the mode's own; TEMPSETRES does not, and puts the client's sizes back after
+    const UBOOL bSetRes = ParseCommand(&Str, TEXT("SETRES"));
+    if (bSetRes || ParseCommand(&Str, TEXT("TEMPSETRES")))
+    {
+        const FPortResolution Size = PortParseResolution(Str);
+        // the pc also kept full screen for a device that could only draw full screen; the port's device never is one
+        UBOOL bNewFullscreen = Client->bFullscreen;
+        if (Size.Mode != -1)
+            bNewFullscreen = Size.Mode;
+        const INT SavedX = bNewFullscreen ? Client->FullscreenViewportX : Client->WindowedViewportX;
+        const INT SavedY = bNewFullscreen ? Client->FullscreenViewportY : Client->WindowedViewportY;
+        if (Size.X && Size.Y && RenDev)
+            SetSizeAndMode(Size.X, Size.Y, bNewFullscreen, PortColorBytes(Size.Depth), bSetRes);
+        if (!bSetRes)
+        {
+            if (bNewFullscreen)
+            {
+                Client->FullscreenViewportX = SavedX;
+                Client->FullscreenViewportY = SavedY;
+            }
+            else
+            {
+                Client->WindowedViewportX = SavedX;
+                Client->WindowedViewportY = SavedY;
+            }
+            Client->SaveConfig();
+        }
+        return 1;
+    }
     if (ParseCommand(&Str, TEXT("SETMOUSE")))
     {
         const INT X = appAtoi(Str);
@@ -1304,17 +1213,10 @@ UBOOL UPortViewport::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
             Str++;
         const INT Y = appAtoi(Str);
         if (!bIgnoreInput)
-            static_cast<UPortClient*>(GetOuter())->Engine->MousePosition(this, PCMouseButtons, (FLOAT)X, (FLOAT)Y);
+            Client->Engine->MousePosition(this, PCMouseButtons, (FLOAT)X, (FLOAT)Y);
         return 1;
     }
-    // the same pc function answers GETCURRENTRES with the view's size. the console asks for it whenever a menu opens
-    // or closes, to see whether the menus need a larger size, and logs an error when it gets no answer.
-    if (ParseCommand(&Str, TEXT("GETCURRENTRES")))
-    {
-        Ar.Logf(TEXT("%ix%i"), SizeX, SizeY);
-        return 1;
-    }
-    return UViewport::Exec(Cmd, Ar);
+    return 0;
 }
 
 // as the pc's 0x11107340: the mouse as directinput read it (its motion as counts a second, its buttons and wheel), then
@@ -1383,36 +1285,91 @@ void UPortViewport::UpdatePCInput(UBOOL Reset, FLOAT DeltaSeconds)
     }
 }
 
-void UPortViewport::ResizeViewport(DWORD BlitFlags, INT NewX, INT NewY, INT NewFullscreen)
+// as the windows viewport's ResizeViewport (0x11107fe0), for what the game sees: -1 takes the client's size for the mode,
+// the width is made even, the view takes the size, and a size kept (the last argument, bSaveSize in SetRes) goes into
+// the client's windowed or full screen size and the client's config is saved. a window has the windows mouse.
+void UPortViewport::ResizeViewport(DWORD BlitFlags, INT NewX, INT NewY, INT bSaveSize)
 {
-    UClient* Client = static_cast<UClient*>(GetOuter());
+    UPortClient* Client = static_cast<UPortClient*>(GetOuter());
+    const UBOOL bNewFullscreen = (BlitFlags & 1) != 0;
+    if (NewX == -1)
+    {
+        NewX = bNewFullscreen ? Client->FullscreenViewportX : Client->WindowedViewportX;
+        NewY = bNewFullscreen ? Client->FullscreenViewportY : Client->WindowedViewportY;
+    }
+    NewX = (NewX + 1) & ~1;
     SizeX = NewX;
     SizeY = NewY;
-    Client->WindowedViewportX = NewX;
-    Client->WindowedViewportY = NewY;
-    Client->FullscreenViewportX = NewX;
-    Client->FullscreenViewportY = NewY;
+    Client->ImageX = NewX;
+    Client->ImageY = NewY;
+    Client->bFullscreen = bNewFullscreen;
+    bWindowsMouseAvailable = !bNewFullscreen;
+    if (bSaveSize && NewX && NewY)
+    {
+        if (bNewFullscreen)
+        {
+            Client->FullscreenViewportX = NewX;
+            Client->FullscreenViewportY = NewY;
+        }
+        else
+        {
+            Client->WindowedViewportX = NewX;
+            Client->WindowedViewportY = NewY;
+        }
+        Client->SaveConfig();
+    }
+    Client->UpdateViewports();
 }
 
+void UPortViewport::SetSizeAndMode(INT NewX, INT NewY, UBOOL NewFullscreen, INT ColorBytes, UBOOL bSaveSize)
+{
+    UPortClient* Client = static_cast<UPortClient*>(GetOuter());
+    if (NewX == -1)
+        NewX = NewFullscreen ? Client->FullscreenViewportX : Client->WindowedViewportX;
+    if (NewY == -1)
+        NewY = NewFullscreen ? Client->FullscreenViewportY : Client->WindowedViewportY;
+    // port: no size below the window's least
+    NewX = Max(NewX, 320);
+    NewY = Max(NewY, 240);
+    if (!RenDev->SetRes(this, NewX, NewY, NewFullscreen, ColorBytes, bSaveSize))
+        GLog->Logf(TEXT("Couldn't set the resolution to %ix%i"), NewX, NewY);
+}
+
+// as the windows viewport's EndFullscreen (0x11107ee0): back to a window at the client's windowed size
+void UPortViewport::EndFullscreen()
+{
+    UPortClient* Client = static_cast<UPortClient*>(GetOuter());
+    GLog->Logf(TEXT("EndFullscreen"));
+    if (RenDev && Client->bFullscreen)
+        SetSizeAndMode(Client->WindowedViewportX, Client->WindowedViewportY, 0, 0, 0);
+}
+
+// as the windows viewport's ToggleFullscreen (0x11105760), which alt+enter and TOGGLEFULLSCREEN run: full screen at the
+// client's full screen size, or back to a window
+void UPortViewport::ToggleFullscreen()
+{
+    UPortClient* Client = static_cast<UPortClient*>(GetOuter());
+    if (Client->bFullscreen)
+        EndFullscreen();
+    else if (RenDev)
+        SetSizeAndMode(-1, -1, 1, 0, 1);
+}
+
+// as the windows viewport's OpenWindow (0x11106650) and TryRenderDevice (0x11107b70): the window opens at the client's
+// windowed size, or full screen at its full screen size when StartupFullscreen is set and -windowed is not given
 void UPortViewport::OpenWindow(DWORD ParentWindow, UBOOL Temporary, INT NewX, INT NewY, INT OpenX, INT OpenY)
 {
     UPortClient* Client = static_cast<UPortClient*>(GetOuter());
     RenDev = Client->Engine->GRenDev;
     if (ParentWindow == 1)
         return;
-    // port: the window opens at the size the video options saved
-    int DefaultX, DefaultY;
-    port::DefaultResolution(DefaultX, DefaultY);
-    const INT ResX = Max(320, appAtoi(*ReadVideoSetting(TEXT("ResX"), *FString::Printf(TEXT("%d"), DefaultX))));
-    const INT ResY = Max(240, appAtoi(*ReadVideoSetting(TEXT("ResY"), *FString::Printf(TEXT("%d"), DefaultY))));
-    if (!RenDev->Init() || !RenDev->SetRes(this, ResX, ResY, 1, 0, 1))
+    const UBOOL bStartFullscreen = Client->StartupFullscreen && !ParseParam(appCmdLine(), TEXT("windowed"));
+    const INT StartX = bStartFullscreen ? Client->FullscreenViewportX : (NewX != -1 ? NewX : Client->WindowedViewportX);
+    const INT StartY = bStartFullscreen ? Client->FullscreenViewportY : (NewY != -1 ? NewY : Client->WindowedViewportY);
+    if (!RenDev->Init() || !RenDev->SetRes(this, Max(StartX, 320), Max(StartY, 240), bStartFullscreen, 0, 1))
         GError->Logf(TEXT("Couldn't create render device!"));
-    else
-    {
-        Client->LoadVideoSettings();
-        if (GIsRunning)
-            Actor->XLevel->DetailChange(RenDev->SuperHighDetailActors ? 2 : (RenDev->HighDetailActors != 0));
-    }
+    else if (GIsRunning)
+        Actor->XLevel->DetailChange(RenDev->SuperHighDetailActors ? 2 : (RenDev->HighDetailActors != 0));
 }
 
 // InternalConstruct skips abstract classes without a word

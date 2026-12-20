@@ -189,6 +189,9 @@ void SetFullscreen(bool fullscreen);
 bool IsFullscreen();
 // waits for the display's refresh before showing each frame
 void SetVSync(bool vsync);
+// the client's gamma (0.5 to 2.5, 1 leaves the frame as drawn): each channel is raised to 1 / gamma as the frame is
+// shown, never on the display itself
+void SetGamma(float gamma);
 // how many frames the game may be ahead of the screen, where the backend lets it choose: 1 for the least input lag,
 // 2 so the game builds the next frame while the gpu draws the last (more frames a second, one frame more lag)
 bool FramesAheadAvailable();

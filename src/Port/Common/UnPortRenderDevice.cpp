@@ -1419,6 +1419,8 @@ public:
     UViewport* LockedViewport = nullptr;
     UBOOL bOpen = 0;
     UBOOL bFrameOpen = 0;
+    // the pc's UseVSync (d3ddrv.dll, 0x40d8 of its render device), which the graphics menu turns on and off
+    UBOOL UseVSync = 0;
 
     UPortRenderDevice()
     {
@@ -1444,6 +1446,7 @@ public:
 
     UBOOL Init() override
     {
+        GConfig->GetBool(GetClass()->GetPathName(), TEXT("UseVSync"), UseVSync);
         // the device takes texbem, so distort vision modes use their full shaders as on the xbox
         Unknown60 = 1;
         // particle updates may run on the backend's worker during the tick
@@ -1451,6 +1454,9 @@ public:
         GPortParticleWait = port::gfx::WaitJobs;
         return 1;
     }
+    // as d3ddrv's SetRes (0x10018c90) for what the game sees: the frame is drawn at the new size, full screen or in a
+    // window, and the viewport keeps the size (and saves it with bSaveSize). the vsync setting and gamma go with it.
+    // port: the size is the frame's, which the window shows scaled to fit; the display's mode is never changed.
     UBOOL SetRes(UViewport* Viewport, INT NewX, INT NewY, UBOOL Fullscreen, INT ColorBytes, UBOOL bSaveSize) override
     {
         if (!bOpen)
@@ -1460,7 +1466,10 @@ public:
         }
         else
             port::gfx::Resize(NewX, NewY);
-        Viewport->ResizeViewport(0x10, NewX, NewY, 1);
+        port::gfx::SetFullscreen(Fullscreen != 0);
+        port::gfx::SetVSync(UseVSync != 0);
+        Viewport->ResizeViewport(0x10 | (Fullscreen ? 1 : 0), NewX, NewY, bSaveSize);
+        UpdateGamma(Viewport);
         return 1;
     }
     void Exit(UViewport* Viewport) override {}
@@ -1477,10 +1486,28 @@ public:
         if (RenderInterface)
             RenderInterface->FlushResource(CacheId);
     }
-    void UpdateGamma(UViewport* Viewport) override {}
+    // as d3ddrv's UpdateGamma (0x10016ac0): the client's Gamma, unless -NOGAMMA. port: it is applied to the frame as
+    // it is shown, where the pc set the gamma ramp of the whole display.
+    void UpdateGamma(UViewport* Viewport) override
+    {
+        if (ParseParam(appCmdLine(), TEXT("NOGAMMA")) || !Viewport)
+            return;
+        UClient* Client = static_cast<UClient*>(Viewport->GetOuter());
+        port::gfx::SetGamma(Client->Gamma);
+    }
+    // the pc put back the display's own ramp (0x100153b0). port: the display's ramp is never changed.
     void RestoreGamma() override {}
-    UBOOL VSyncEnabled() override { return 1; }
-    void EnableVSync(UBOOL bEnable) override {}
+    UBOOL VSyncEnabled() override { return UseVSync; }
+    // d3ddrv (0x10001700) only keeps the setting for the next SetRes, which the graphics menu makes after it, and
+    // SaveRenderDeviceConfig saves it. port: it takes effect at once, in a window as well, where the pc's windowed
+    // device always waited for the display; and it is kept as it changes, since UseVSync is not one of this class's
+    // config properties for SaveConfig to write.
+    void EnableVSync(UBOOL bEnable) override
+    {
+        UseVSync = bEnable != 0;
+        port::gfx::SetVSync(UseVSync != 0);
+        GConfig->SetBool(GetClass()->GetPathName(), TEXT("UseVSync"), UseVSync);
+    }
     FRenderInterface* Lock(UViewport* Viewport, BYTE* HitData, INT* HitSize) override
     {
         LockedViewport = Viewport;
