@@ -85,6 +85,9 @@ namespace
     // count, and puts the points in the order of the new entries. an entry is a header dword with the
     // influence count in bits 28 to 30, more influence dwords, and two dwords of data. a top nibble of 15
     // marks a link to an earlier entry instead, by its position in the data divided by 6.
+    // port: the xbox's two counting passes step over at most 3 influences of an entry while its writing pass steps
+    // over all of them, so an entry with more made them count entries that are not there. that wrote past the end of
+    // the points. every pass here steps over all of them.
     void PackSkinData(TArray<DWORD>& SkinData, TArray<FSkinPoint>* Points)
     {
         FSkinGroup Groups[10];
@@ -117,7 +120,7 @@ namespace
             {
                 const DWORD Num = SkinInfluenceCount(Tag);
                 Groups[Num].Count++;
-                P += Num;
+                P += (Tag & 7) + 1;
             }
             P += 2;
             Entry++;
@@ -149,7 +152,7 @@ namespace
                 }
                 Size += 8;
                 NumOut++;
-                P += Num;
+                P += (Tag & 7) + 1;
                 Group = Num;
             }
             Groups[Group].Size += Size;

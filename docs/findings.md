@@ -52,8 +52,8 @@ The engine keeps a table in `.data` of `{name, exec function, native index}` ent
 | Karma (MathEngine) | Physics: `Mdt`, `Mcd`, `Mst` prefixes, about 150 strings | Closed-source middleware. Needs a decomp or a replacement |
 | qhull | Convex hull library, used by Karma to build convex meshes. See [qhull](#qhull) | Decompiled. The public source gives names and structure |
 | Xbox Live / GameSpy | Online play | Likely dropped for the port |
-| XACT, DirectSound | Audio | Replaced by a Vita audio layer |
-| Direct3D 8 | Rendering | Replaced by a Vita renderer |
+| XACT, DirectSound | Audio | Replaced by the port's audio |
+| Direct3D 8 | Rendering | Replaced by the port's renderer |
 
 ## qhull
 
@@ -420,3 +420,19 @@ python3 tools/gen_layouts.py layouts.json generate Core Engine Gameplay CTGame C
 - `startSwimming` takes its vectors by reference. `physWalking` and `physSpider` pass `Velocity` itself as the old velocity, so `Velocity * 2 - OldVelocity` leaves it unchanged for them.
 - `findWaterLine` returns without popping its memory mark when it finds water or hits world geometry.
 - On GEO_01B, `Commando40Delta0` and `GeonosianWarrior1` are saved in the map with physics 12 (root motion). No code sets it. Every scripted controller on the map starts in `ACTION_WaitForEvent`. Firing `levelstart` by hand ran bot 0's sequence to `DoorTo40Destroyed`; firing that ran it on to `ACTION_TurnTowardPlayer`, which sets physics 1 first and then waits for a player. `Checkpoint` loops in `Saving` until there is a local player pawn. So on a server with no player, the bots wait for events that a player would cause.
+
+## Bugs in the original game
+
+Found while running the port under AddressSanitizer. The port fixes them, with a `port:` comment at each place.
+
+- **Skeletal mesh loading writes past a buffer** (`PackSkinData`, `0x00050be9`). Its two counting passes step over at most 3 influences of a skin entry (`cmp ecx,3` at `0x50c97` and `0x50cdf`), but the pass that writes steps over all of them. An entry with more than 3 makes the counts too high, and the sorted points are copied past the end of their array, by 48 bytes for a mesh in the game's own packages.
+
+## The two releases
+
+The Xbox disc (USA) and the Steam release were built on the same day, 2005-01-26, and share their data:
+
+- All 203 packages both have (`.u`, `.utx`, `.usx`, `.uax`, `.ukx` and `.ka`) are byte-identical. The scripts are the same, so the natives both executables offer them have to agree too.
+- Maps differ in form: the disc has them in `LinearMaps`, the PC in `Maps`.
+- Music is in `.xwb` and `.xsb` banks on the disc and in `.ogg` files on the PC. Movies are `.xmv` on the disc, `.avi` and `.mpg` on the PC.
+- The PC's file names are all lower case while the engine asks for them in mixed case, so a file system that tells case apart needs help.
+- The network port is 1000 on the Xbox and 7777 on the PC.
