@@ -16,7 +16,7 @@ tools/pc_functions.sh. Writes progress/pc/<binary>.csv, one row per function:
             inline    a function from our headers, or a member the compiler generates
                       (copy constructor, operator=), that the Xbox build always inlined
             replaced  in a binary the port replaces (renderer, window, audio, GameSpy)
-            library   C runtime, exception-handling and other compiler-generated code
+            library   C runtime, D3DX, exception-handling and other compiler-generated code
   xbox      the Xbox counterpart's address
   how       how the two were matched (name, vtable, calls, string), and for same and
             review, what differs (see codefeat.py for what is compared)
@@ -47,6 +47,7 @@ import srcindex  # noqa: E402
 
 CACHE = Path(os.environ.get("AIWHA_CACHE", Path.home() / ".cache" / "aiwha"))
 SYSTEM = CACHE / "steam" / "GameData" / "System"
+UNPACKED = CACHE / "pc" / "unpacked"
 FUNCTIONS = CACHE / "pc" / "functions"
 OUT = ROOT / "progress" / "pc"
 REVIEWED = OUT / "reviewed.csv"
@@ -56,11 +57,19 @@ README = ROOT / "README.md"
 BINARIES = {
     "core.dll": "game", "engine.dll": "game", "ctgame.dll": "game", "ctmarkers.dll": "game",
     "gameplay.dll": "game", "ipdrv.dll": "game", "xgame.dll": "game", "xinterface.dll": "game",
+    "SWRepublicCommando.exe": "game",
     "d3ddrv.dll": "replaced", "windrv.dll": "replaced", "alaudio.dll": "replaced", "gamespymgr.dll": "replaced",
 }
-# SWRepublicCommando.exe is packed (its code is encrypted on disk), so it cannot be read here.
-# the port's own launcher replaces it.
-PACKED = {"SWRepublicCommando.exe": "replaced"}
+# packed on disk, so it is read from the copy tools/unpack_pc_exe.py makes of it
+PACKED = {"SWRepublicCommando.exe"}
+# libraries linked into a binary whose functions have no names to tell them by: address ranges,
+# end not included
+LINKED_LIBRARIES = {
+    "SWRepublicCommando.exe": [
+        (0x1090BC48, 0x1094026A),  # D3DX 8, with its copies of libjpeg, libpng and zlib
+        (0x10940A6C, 0x10941110),  # the C runtime's start-up code
+    ],
+}
 
 CRT_DLLS = {"msvcr71.dll", "msvcp71.dll", "kernel32.dll", "user32.dll", "advapi32.dll", "winmm.dll", "gdi32.dll",
             "shell32.dll", "ole32.dll", "wsock32.dll", "ws2_32.dll", "version.dll", "dsound.dll", "dinput8.dll",
@@ -173,7 +182,7 @@ class Xbox:
 class Binary:
     def __init__(self, name, role):
         self.name, self.role = name, role
-        self.pe = pe.load(SYSTEM / name)
+        self.pe = pe.load((UNPACKED if name in PACKED else SYSTEM) / name)
         self.image = codefeat.pc_image(self.pe)
         base = self.pe.image_base
         text = self.pe.section(".text")
@@ -288,6 +297,8 @@ class Binary:
     def is_library(self, a):
         if LIBRARY_NAMES.match(self.gname.get(a, "")):
             return True
+        if any(lo <= a < hi for lo, hi in LINKED_LIBRARIES.get(self.name, ())):
+            return True
         code = self.image.read(a, 16)
         # the exception handler stub: mov eax, funcinfo / jmp __CxxFrameHandler
         if code[:1] == b"\xb8" and code[5:6] == b"\xe9":
@@ -306,7 +317,8 @@ class Ledger:
         self.xbox = Xbox()
         self.bins = {}
         for name, role in BINARIES.items():
-            if not (FUNCTIONS / (Path(name).stem + ".csv")).exists():
+            if not (FUNCTIONS / (Path(name).stem + ".csv")).exists() or \
+                    name in PACKED and not (UNPACKED / name).exists():
                 sys.exit(f"error: no function list for {name}; run tools/pc_functions.sh")
             self.bins[name] = Binary(name, role)
         mangled = set()
@@ -827,8 +839,6 @@ def summary(ledger, totals):
         grand.update(counts)
         if ledger.bins[name].role == "game":
             grand_bytes.update(sizes)
-    for name, role in PACKED.items():
-        lines.append(f"| `{name}` | " + " | ".join("packed" if s == role else "" for s in STATUSES) + " |")
     lines.append("| **Total** | " + " | ".join(f"**{grand[s]:,}**" for s in STATUSES) + " |")
     game = sum(grand_bytes[s] for s in ("same", "review", "changed", "new", "inline"))
     share = ", ".join(f"{s} {100 * grand_bytes[s] / game:.1f}%" for s in ("same", "inline", "review", "changed", "new"))
@@ -875,7 +885,7 @@ def main():
     if "--show" in args:
         spec = args[args.index("--show") + 1]
         bn, addr = spec.split(":")
-        show(ledger, ledger.bins[bn if bn.endswith(".dll") else bn + ".dll"], int(addr, 16))
+        show(ledger, next(b for b in ledger.bins.values() if bn in (b.name, Path(b.name).stem)), int(addr, 16))
         return
     totals = write(ledger)
     write_names(ledger)
