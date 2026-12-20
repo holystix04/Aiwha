@@ -11,7 +11,7 @@ It continues [Delta Squad](https://github.com/ianfrombailey/deltasquad) by ianfr
 
 **On Linux the game plays the PC version's menus and first level, with sound, music and movies.** So far:
 
-- The whole game builds with GCC and Clang on Linux, and with MSVC and clang-cl on Windows. The Windows builds have not been run on the game's files yet.
+- The whole game builds with GCC and Clang on Linux, and with MSVC and clang-cl on Windows. The Windows build has played the menus, the first level, its sound, music and movies, and saves, but only under Wine so far, not on Windows itself.
 - On Linux it loads the Steam release's packages, opens a window with SDL3 and draws with OpenGL 4.5. It reaches the PC start menu and the profile menu, and it plays the first level.
 - A campaign starts from the PC menus with a new profile and goes through the prologue and briefing to the first level. Checkpoints, quick saves and saves from the pause menu are written, listed in the load menu and load back, also after a restart. Going on to the next map keeps the player's health and weapons and the squad's health, within Geonosis and from Geonosis to the assault ship. Profiles keep their own settings and key bindings, and deleting one deletes its saves.
 - The PC version plays with its own keyboard and mouse controls and its own menus, which have a mouse pointer and take typing. A controller can play as well.
@@ -86,7 +86,9 @@ ctest --test-dir build
 
 On Windows, use `cmake -S . -B build -A x64`, with `-T ClangCL` for clang-cl.
 
-If SDL3, OpenAL Soft or libvorbis is not installed, add `-DAIWHA_FETCH_DEPS=ON` to download and build them. On Windows the downloaded OpenAL Soft is a DLL, copied beside `aiwha.exe`. FFmpeg is never downloaded. Without SDL3, or with `-DAIWHA_HEADLESS=ON`, the game builds with no window or sound, which is enough for a server. Without OpenAL Soft or libvorbis, the PC version is silent.
+If SDL3, OpenAL Soft or libvorbis is not installed, add `-DAIWHA_FETCH_DEPS=ON` to download and build them. Without SDL3, or with `-DAIWHA_HEADLESS=ON`, the game builds with no window or sound, which is enough for a server. Without OpenAL Soft or libvorbis, the PC version is silent.
+
+On Windows, `-DAIWHA_FETCH_DEPS=ON` also downloads FFmpeg: the LGPL build of FFmpeg 8.1 made by [BtbN's FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) on 2026-11-30, checked against its hash. Its DLLs and OpenAL Soft's are copied beside `aiwha.exe`, and their licences go into the release folder's `licenses`. Both libraries are under the LGPL, which allows giving them out as separate DLLs beside the port; their source is at [ffmpeg.org](https://ffmpeg.org) (the build names its commit) and [openal-soft.org](https://openal-soft.org). The MSVC and clang-cl builds link the C and C++ runtimes in, so the release needs no Visual C++ Redistributable, only Windows 10 or later.
 
 ## Setting up a machine for development
 
@@ -111,7 +113,7 @@ The first command makes a folder with the installer and what it installs; `cpack
 
 - copies `aiwha` and, on Linux, `aiwha.sh` into `GameData/System`, and writes `Aiwha.ini` there from the game's `System.ini`;
 - writes `Aiwha.install.json` there, the record of what it installed and of the hash of every file that was in the game's folder before;
-- on Linux writes a desktop entry, `~/.local/share/applications/aiwha.desktop`, unless `--no-desktop` is given;
+- on Linux writes a desktop entry, `~/.local/share/applications/aiwha.desktop`, and on Windows a Start menu shortcut, unless `--no-desktop` is given;
 - checks that every file that was there before is unchanged, and prints how to start the port.
 
 It never overwrites or removes a file it did not install: if one is in the way, nothing is installed. `install.py verify` checks the game's files again at any time, against `config/data.sha256` and against the record. `install.py uninstall` removes exactly what was installed.
@@ -122,7 +124,7 @@ It never overwrites or removes a file it did not install: if one is in the way, 
 - **From Steam:** open the original game's Properties and set Launch Options to the line the installer prints, such as `'<game>/GameData/System/aiwha.sh' -- %command%` on Linux or `"<game>\GameData\System\aiwha.exe" -- %command%` on Windows. Steam then starts the port in place of the original; clear the launch options to play the original again. Steam puts the original game's command where `%command%` is, and `aiwha` ignores everything after the two dashes. `aiwha.sh` gives the port the system's libraries instead of the Steam runtime's.
 - Or add `aiwha` to Steam with "Add a Non-Steam Game". The installer does not edit Steam's own files.
 
-Starting from Steam has not been tried in Steam itself yet, and the installer has not been run on Windows.
+Starting from Steam has not been tried in Steam itself yet. On Windows the installer has only been run under Wine, with Windows's own Python, and the Start menu shortcut only in the tests on GitHub's Windows machines.
 
 ### Saves and settings
 
@@ -146,6 +148,8 @@ build/src/Launch/aiwha BASEDIR=<copy>/GameData/System/
 This starts at the PC version's start menu. Name a map, such as `GEO_01A.ctm`, to start there instead, and add `-SERVER` to run it with no window.
 
 The PC version's controls are its own: the keys bound in its `User.ini`, which its controls menu changes. While you play, the mouse is held by the window; in the menus it is let go. It starts full screen, as the PC version did, unless `StartupFullscreen` is off or `-windowed` is given, and full screen covers the desktop without changing the display's mode. Alt+Enter switches between a window and full screen. Controllers are read through SDL3 as well, but none has been tried yet.
+
+On Windows, `aiwha.exe` opens no console of its own. Its log goes to the console it was started from or to where it was redirected, and otherwise to `Aiwha.log` in the user's folder. An error before the game starts shows a message box. A crash writes its stack to the log, as offsets into `aiwha.exe` that the build's `aiwha.pdb` turns into functions, and a minidump, `Aiwha.dmp`, beside the log.
 
 `AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
 

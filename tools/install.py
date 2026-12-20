@@ -22,6 +22,7 @@ import json
 import os
 import shlex
 import shutil
+import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -39,6 +40,7 @@ INI = make_port_ini.INI
 RECORD = "Aiwha.install.json"
 RECORD_FORMAT = 1
 DESKTOP_NAME = "aiwha.desktop"
+SHORTCUT_NAME = "Aiwha.lnk"
 # hashes of the Steam release's files: beside this script in a release, in the source tree otherwise
 MANIFEST = next((path for path in (HERE / "data.sha256", HERE.parent / "config" / "data.sha256") if path.is_file()),
                 HERE / "data.sha256")
@@ -489,6 +491,28 @@ def desktop_entry(program, folder):
             "X-Aiwha=installed by Aiwha's install.py\n")
 
 
+def start_menu_folder(home, env):
+    """The user's own programs folder in the Start menu."""
+    roaming = Path(env["APPDATA"]) if env.get("APPDATA") else home / "AppData" / "Roaming"
+    return roaming / "Microsoft" / "Windows" / "Start Menu" / "Programs"
+
+
+def write_shortcut(link, target, folder):
+    """Makes a Windows shortcut with Windows's own shell, through PowerShell. OSError says why it could not."""
+    # the paths go through the environment, so no quoting of them can go wrong
+    script = ("$link = (New-Object -ComObject WScript.Shell).CreateShortcut($env:AIWHA_LINK); "
+              "$link.TargetPath = $env:AIWHA_TARGET; $link.WorkingDirectory = $env:AIWHA_FOLDER; "
+              "$link.Description = 'Play Star Wars: Republic Commando with the Aiwha port'; $link.Save()")
+    env = {**os.environ, "AIWHA_LINK": str(link), "AIWHA_TARGET": str(target), "AIWHA_FOLDER": str(folder)}
+    try:
+        result = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script], env=env,
+                                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise OSError(f"PowerShell could not be run ({error})")
+    if result.returncode != 0 or not link.is_file():
+        raise OSError(f"PowerShell did not make it ({(result.stderr or result.stdout).strip() or result.returncode})")
+
+
 def quoted(path, platform):
     """A path as the host's command line takes it."""
     return f'"{path}"' if platform == "win32" else shlex.quote(str(path))
@@ -587,7 +611,33 @@ def install(game, payload, manifest=MANIFEST, user_dir=None, desktop=True, versi
         new_record["files"][INI] = sha256(game.system / INI)
 
         entry_note = None
-        if desktop and platform not in ("win32", "darwin"):
+        if desktop and platform == "win32":
+            shortcut = start_menu_folder(home, env) / SHORTCUT_NAME
+            ours = bool(record) and str(shortcut) in record.get("outside", {})
+            if shortcut.exists() and not ours:
+                entry_note = f"No Start menu shortcut was made: {shortcut} is already there and is not Aiwha's."
+            else:
+                # the shell makes it under another name first, so a shortcut that fails halfway is never left there
+                temp = shortcut.with_name(f".{shortcut.stem}.aiwha-tmp.lnk")
+                try:
+                    if temp.exists():
+                        raise OSError(f"{temp} is in the way")
+                    missing = [folder for folder in (shortcut.parent, *shortcut.parent.parents) if not folder.exists()]
+                    for folder in reversed(missing):
+                        folder.mkdir()
+                        made_folders.append(folder)
+                    write_shortcut(temp, game.system / "aiwha.exe", game.system)
+                    existed = shortcut.exists()
+                    os.replace(temp, shortcut)
+                    if not existed:
+                        written.append(shortcut)
+                    new_record["outside"][str(shortcut)] = sha256(shortcut)
+                except OSError as error:
+                    entry_note = f"No Start menu shortcut was made: {error}."
+                finally:
+                    if temp.exists():
+                        temp.unlink()
+        elif desktop and platform != "darwin":
             data = Path(env["XDG_DATA_HOME"]) if env.get("XDG_DATA_HOME", "").startswith("/") else home / ".local" / "share"
             entry = data / "applications" / DESKTOP_NAME
             ours = bool(record) and str(entry) in record.get("outside", {})
@@ -639,7 +689,7 @@ def install(game, payload, manifest=MANIFEST, user_dir=None, desktop=True, versi
     for name in sorted(new_record["files"]) + [RECORD]:
         out(f"  {name}")
     for path in new_record["outside"]:
-        out(f"Desktop entry: {path}")
+        out(f"{'Start menu shortcut' if platform == 'win32' else 'Desktop entry'}: {path}")
     if entry_note:
         out(entry_note)
     out("")
@@ -720,7 +770,8 @@ def main(argv=None):
     command.add_argument("--game", help=game_help)
     command.add_argument("--user-dir", help="keep the port's saves and settings in this folder instead of the user's "
                                             "data folder")
-    command.add_argument("--no-desktop", action="store_true", help="write no desktop entry")
+    command.add_argument("--no-desktop", action="store_true", help="write no desktop entry, or on Windows no Start menu "
+                         "shortcut")
     command.add_argument("--payload", type=Path, default=HERE / "game", help=argparse.SUPPRESS)
     command.add_argument("--manifest", type=Path, default=MANIFEST, help=argparse.SUPPRESS)
     command = commands.add_parser("verify", help="check that the game's own files are unchanged")
