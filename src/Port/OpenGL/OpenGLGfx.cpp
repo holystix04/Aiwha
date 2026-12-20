@@ -7,6 +7,10 @@
 #define GL_GLEXT_PROTOTYPES 1
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>
+// on windows SDL_opengl.h brings in windows.h, whose DrawState macro would rename the port's DrawState here only
+#ifdef DrawState
+#undef DrawState
+#endif
 
 #include "HardwareShaderGlsl.h"
 #include "PortGfx.h"
