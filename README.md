@@ -9,12 +9,14 @@ It continues [Delta Squad](https://github.com/ianfrombailey/deltasquad) by ianfr
 
 ## Status
 
-**The game does not have a window, graphics or sound on Linux or Windows yet.** So far:
+**On Linux the game opens a window and draws the PC version's menus and first level, but it has no sound or movies yet.** So far:
 
 - The whole game builds with GCC and Clang on Linux, and with MSVC and clang-cl on Windows. The Windows builds have not been run on the game's files yet.
-- On Linux it loads the Steam release's packages and runs its first level as a server.
+- On Linux it loads the Steam release's packages, opens a window with SDL3 and draws with OpenGL 4.5. It reaches the PC start menu and the profile menu, and it plays the first level.
+- The keyboard and mouse work the way they do in the Xbox version's menus, and the keyboard stands in for a controller. The PC version's own keyboard and mouse controls are not done yet.
+- Sound goes out through SDL3, but the mixer only reads the Xbox version's sound banks, so it is silent with the PC files. The PC's movies are not played either.
 
-Next is the PC version's main menu, with SDL3 and OpenGL 4.5. The macOS backend in `src/Port/Mac` is kept as a working example of the renderer and is not supported.
+Next is the first Geonosis level with sound and movies. The macOS backend in `src/Port/Mac` is kept as a working example of the renderer and is not supported.
 
 ### The decompilation
 
@@ -69,7 +71,7 @@ By size, the game binaries' code is same 26.1%, inline 9.3%, review 39.8%, chang
 
 ## Building
 
-You need CMake 3.24 or newer and a C++17 compiler for 64-bit x86. Ninja is optional.
+You need CMake 3.24 or newer, a C++17 compiler for 64-bit x86 and [SDL3](https://libsdl.org). Ninja is optional. Running the game needs a graphics driver with OpenGL 4.5.
 
 ```
 cmake -S . -B build -G Ninja
@@ -78,6 +80,8 @@ ctest --test-dir build
 ```
 
 On Windows, use `cmake -S . -B build -A x64`, with `-T ClangCL` for clang-cl.
+
+If SDL3 is not installed, add `-DAIWHA_FETCH_SDL3=ON` to download and build it. Without SDL3, or with `-DAIWHA_HEADLESS=ON`, the game builds with no window or sound, which is enough for a server.
 
 ## Setting up a machine for development
 
@@ -95,8 +99,12 @@ The game runs from a `System` folder it can write to, so use a copy of the game'
 
 ```
 python3 tools/make_port_ini.py <copy>/GameData/System
-build/src/Launch/aiwha BASEDIR=<copy>/GameData/System/ GEO_01A.ctm -SERVER
+build/src/Launch/aiwha BASEDIR=<copy>/GameData/System/
 ```
+
+This starts at the PC version's start menu. Name a map, such as `GEO_01A.ctm`, to start there instead, and add `-SERVER` to run it with no window.
+
+Until the PC controls are done, the keyboard is a controller: Space, Q, E and R are A, B, X and Y. Enter is Start and Escape is Back. WASD moves, the arrow keys look, F fires, G is the left trigger and I, J, K and L are the D-pad. Controllers are read through SDL3, but none has been tried yet.
 
 Saves and settings go to `~/.local/share/aiwha` on Linux and `%LOCALAPPDATA%\aiwha` on Windows. `AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
 

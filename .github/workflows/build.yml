@@ -36,8 +36,9 @@ jobs:
         run: |
           call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
           set >> "%GITHUB_ENV%"
+      # the runners have no sdl3 package, so it is built from source to cover the window, sound and opengl code
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo ${{ matrix.options }}
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DAIWHA_FETCH_SDL3=ON ${{ matrix.options }}
       # keep going, so one run shows every error
       - name: Build
         run: cmake --build build --parallel -- -k 0
