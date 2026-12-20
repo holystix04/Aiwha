@@ -233,6 +233,8 @@ void ULevel::Tick(ELevelTick TickType, FLOAT DeltaSeconds)
     ALevelInfo* Info = GetLevelInfo();
     FMemMark MemMark(GMem);
     FMemMark EngineMemMark(GEngineMem);
+    // pc (engine 0x1044dac0): the script's runaway counts start again each tick
+    GInitRunaway();
     InTick = 1;
 
     // shadows follow the client's setting

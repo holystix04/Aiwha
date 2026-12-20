@@ -33,6 +33,14 @@ extern QWORD   GFrameCounter;
 extern FString GPlatformName;
 // the processor description appPlatformInit logs
 extern FString GMachineCPU;
+// pc (core): the operating system appPlatformPreInit found, as text and as a number
+enum ERunningOS { OS_WIN95 = 0, OS_WIN98 = 1, OS_WINME = 2, OS_WIN2K = 3, OS_WINXP = 4, OS_WINNT = 5, OS_Unknown = 255 };
+extern FString    GMachineOS;
+extern ERunningOS GRunningOS;
+// pc (core): what appPlatformInit found of the machine's memory and processors
+extern DWORD GPageSize;
+extern DWORD GProcessorCount;
+extern DWORD GPhysicalMemory;
 
 // starts Core: logging, files, config, names, objects and GSys
 UBOOL appCreateBitmap(const TCHAR* Pattern, INT Width, INT Height, DWORD* Data, class FFileManager* FileManager = nullptr);
@@ -49,6 +57,7 @@ void appPlatformInit();
 
 const TCHAR* appComputerName();
 const TCHAR* appUserName();
+DOUBLE appProcessSeconds();
 // the pc's (core.dll 0x1016c100, CoCreateGuid): a new identifier for a package that is saved without conforming
 FGuid appCreateGuid();
 

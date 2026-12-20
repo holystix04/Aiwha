@@ -146,7 +146,7 @@ address,size,status,xbox,how,name
 10006140,117,same,002051ec,name,ACTSquadNative::EngageLocation(class FVector const &)
 100061c0,273,same,0020526d,name: vcalls -0x1e4; reviewed: checked by hand: both builds call TriggerEvent on the squad (our source called it on the player),virtual ACTSquadNative::PlayerWentBerserk(class APawn *)
 100062e0,298,same,0020474c,name,"ACTSquadNative::MemberKilled(class APawn *, class AController *, class UClass *)"
-10006410,156,review,0020499e,name: code 0.57,"ACTSquadNative::AddAssignment(class APawn *, class UGoalObject *, class UObject *, class UClass *, bool)"
+10006410,156,same,0020499e,"name: code 0.57; reviewed: checked by hand: as ours; the new assignment takes the goal's subject, member, goal, owner, state class and parallel flag","ACTSquadNative::AddAssignment(class APawn *, class UGoalObject *, class UObject *, class UClass *, bool)"
 100064b0,146,same,00204a2d,name,"ACTSquadNative::AddSquadGoal(class APawn *, float, class UGoalObject *, class UObject *, bool, bool)"
 10006550,993,same,0020569e,name; reviewed: checked by hand: the xbox inlines GetRelationTowards and the UGOAL_HealOther constructor,ACTSquadNative::Update(float)
 10006940,147,same,00204c4b,name,"ACTSquadNative::AddMarkerGoal(class APawn *, float, class UGoalObject *, class ASquadMarker *, bool)"
@@ -2011,7 +2011,7 @@ address,size,status,xbox,how,name
 1003e180,32,same,00221e66,name,virtual UStateMarker::Destroy(void)
 1003e1a0,71,same,00221fb5,vtable: calls 1/1; reviewed: checked by hand: the xbox linker shares it with UStateTurretAttack's (our UStateMarker lacked the override),"virtual UStateMarker::ModifySquadActionInfo(int &, int &, class FString &)"
 1003e1f0,19,same,00221e82,name,virtual UStateMarker::FixupSubObjectPointers(void)
-1003e210,65,review,00221e95,name: code 0.58,virtual UStateMarker::OnActivate(void)
+1003e210,65,same,00221e95,"name: code 0.58; reviewed: checked by hand: as ours; idle state 2, focus on the pawn, bAutoSelectRunOrWalk, combat enabled",virtual UStateMarker::OnActivate(void)
 1003e260,44,same,00221ecf,name,virtual UStateMarker::OnResume(void)
 1003e290,48,same,00221efd,"name; reviewed: checked by hand: the pc ends in a jump to FailMarker, which the comparison did not count as a virtual call",virtual UStateMarker::UpdateSelf(float)
 1003e2c0,28,same,00221f2f,name,virtual UStateMarker::OnShutdown(void)

@@ -783,11 +783,11 @@ FString ULinkerLoad::GetImportFullName(INT i)
     return FString(*ImportMap[i].ClassName) + TEXT(" ") + Path;
 }
 
-// true for the packages whose guid GetPackageLinker checks against CompatibleGuid
+// true for the packages whose guid GetPackageLinker checks against CompatibleGuid.
+// pc (core 0x1015a370): every package but the voice packages. the xbox also left out DM_ and CTF_ maps.
 static UBOOL IsGuidCheckedPackage(UObject* Package)
 {
-    return !appStrstr(Package->GetName(), TEXT("_Voice")) && appStrnicmp(Package->GetName(), TEXT("DM_"), 3)
-        && appStrnicmp(Package->GetName(), TEXT("CTF_"), 4);
+    return !appStrstr(Package->GetName(), TEXT("_Voice"));
 }
 
 // 0x0002ac13

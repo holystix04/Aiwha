@@ -170,6 +170,9 @@ extern Native GNatives[MAX_NATIVES];
 extern const char* GPortNativeNames[MAX_NATIVES];
 extern Native GCasts[MAX_CASTS];
 // the last index registered twice or out of range
+// pc (core 0x1012ef80): starts the script's runaway loop and recursion counts again; the level calls it each tick
+void GInitRunaway();
+
 extern INT    GNativeDuplicate;
 extern INT    GCastDuplicate;
 // the variable the last handler evaluated, for assignments and error messages

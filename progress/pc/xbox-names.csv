@@ -69,8 +69,9 @@ xbox,xbox_name,pc_name
 00032986,,AProjector::TickSpecial(float)
 0003480c,HasRendMap8,UViewport::IsDepthComplexity(void)
 00034f8e,,appItoa(int)
-00035450,Parse_INT,UObject::GetOuter(void) const
+00035450,Parse_INT,"Parse(char const *, char const *, int &)"
 0003547d,ParseBool,"ParseUBOOL(char const *, char const *, int &)"
+000354ed,ParseGuid,"Parse(char const *, char const *, class FGuid &)"
 000359ae,MakeTempFilename,"appCreateTempFilename(char const *, char *)"
 000359e2,,FFileStream::Init(int)
 00035a7c,,FCriticalSection::~FCriticalSection(void)
@@ -110,6 +111,7 @@ xbox,xbox_name,pc_name
 0003ad4d,,"appStricmp(char const *, char const *)"
 0003ad57,,"appStrcpy(char *, char const *)"
 0003ad74,appAtoi,UClass::GetDefaults(void) const
+0003ad88,,"appStrtoi(char const *, char **, int)"
 0003adbb,,"appQsort(void *, int, int, int (__cdecl *)(void const *, void const *))"
 0003af23,,UProperty::~UProperty(void)
 0003af7c,,"UIntProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -734,6 +736,7 @@ xbox,xbox_name,pc_name
 0016a243,FEngineMemStats::Update,FMemStats::Gather(bool)
 0016bb81,FEngineStats::SaveMemReport,"FMemStats::SaveToFile(class FString const &, class FString const &, class FMemStats const &) const"
 0016f9fa,,AWarpZoneInfo::Generate(void)
+0016ff8d,,UObject::GetOuter(void) const
 0017052e,SortActorLightStates,Sort
 001709ed,,TArray::Realloc
 00171385,BuildActorLighting,GetRelevantLights

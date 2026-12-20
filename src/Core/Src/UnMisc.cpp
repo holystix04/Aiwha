@@ -1,7 +1,12 @@
 #include <ctime>
+#include <thread>
+#if !defined(_WIN32)
+#include <unistd.h>
+#endif
 
 #include "Core.h"
 #include "FConfigCacheIni.h"
+#include "WindowsApi.h"
 
 TCHAR   GErrorHist[4096];
 FString GBuildLabel;
@@ -17,6 +22,11 @@ UBOOL   GIsBenchmarking;
 INT     GProfilingStackDepth;
 FString GPlatformName;
 FString GMachineCPU;
+FString GMachineOS;
+ERunningOS GRunningOS = OS_Unknown;
+DWORD GPageSize = 4096;
+DWORD GProcessorCount = 1;
+DWORD GPhysicalMemory = 0;
 
 // a mod's directory, searched after the game's own when set
 TCHAR GModDir[256];
@@ -227,6 +237,34 @@ UBOOL appFindPackageFile(const TCHAR* In, const FGuid* Guid, TCHAR* Out)
     return 0;
 }
 
+// port: the host's memory page size and physical memory, for appPlatformInit
+static DWORD PortPageSize()
+{
+#if defined(_WIN32)
+    SYSTEM_INFO Info;
+    GetSystemInfo(&Info);
+    return static_cast<DWORD>(Info.dwPageSize);
+#else
+    const long Size = sysconf(_SC_PAGESIZE);
+    return Size > 0 ? static_cast<DWORD>(Size) : 4096;
+#endif
+}
+
+static QWORD PortPhysicalMemory()
+{
+#if defined(_WIN32)
+    MEMORYSTATUSEX Status;
+    Status.dwLength = sizeof(Status);
+    return GlobalMemoryStatusEx(&Status) ? static_cast<QWORD>(Status.ullTotalPhys) : 0;
+#elif defined(_SC_PHYS_PAGES)
+    const long Pages = sysconf(_SC_PHYS_PAGES);
+    const long Size = sysconf(_SC_PAGESIZE);
+    return Pages > 0 && Size > 0 ? static_cast<QWORD>(Pages) * static_cast<QWORD>(Size) : 0;
+#else
+    return 0;
+#endif
+}
+
 // 0x00037265
 void appInit(const TCHAR* InCmdLine, FOutputDevice* InLog, FOutputDeviceError* InError, FFeedbackContext* InWarn,
     FConfigCache* (*ConfigFactory)(), UBOOL RequireConfig)
@@ -318,6 +356,20 @@ void appPlatformInit()
 
     GLog->Logf(NAME_Init, TEXT("Computer: %s"), appComputerName());
     GLog->Logf(NAME_Init, TEXT("User: %s"), appUserName());
+
+    // pc (core 0x10171110): the page size and processor count, then the processor's name and speed and the
+    // memory, each logged. the pc also sets a ctrl-c handler that asks the game to quit, which the port's
+    // hosts do themselves, measures the cycle counter's speed, which the port's host clock does not need, and
+    // starts the file streaming thread, which only ALAudio used.
+    // port: what the host tells of the machine.
+    GPageSize = PortPageSize();
+    GProcessorCount = static_cast<DWORD>(Max<unsigned>(std::thread::hardware_concurrency(), 1u));
+    GLog->Logf(NAME_Init, TEXT("CPU Page size=%i, Processors=%i"), GPageSize, GProcessorCount);
+    GMachineCPU = GProcessorCount < 2 ? TEXT("CPU") : TEXT("SMP CPU");
+    const QWORD Physical = PortPhysicalMemory();
+    GPhysicalMemory = static_cast<DWORD>(Min<QWORD>(Physical, 0xffffffffull));
+    GLog->Logf(NAME_Init, TEXT("Memory total: Phys=%iK"), static_cast<INT>(Physical >> 10));
+    GMachineCPU += FString::Printf(TEXT(" with %iMB RAM"), static_cast<INT>(Physical >> 20));
 }
 
 // 0x0003515f

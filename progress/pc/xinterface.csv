@@ -405,10 +405,10 @@ address,size,status,xbox,how,name
 10710780,624,same,0024279e,name,"AMenuBase::execHandleInputKeyRaw(struct FFrame &, void *)"
 107109f0,20,library,,,Catch@107109f0
 10710a04,29,library,,,Catch@10710a04
-10710a30,390,review,00242962,name: calls 6/3,"AMenuBase::execHandleInputMouseDown(struct FFrame &, void *)"
+10710a30,390,changed,00242962,name: calls 6/3; reviewed: the widget under the mouse takes the focus before the click is handled; written in XInterface.cpp in place of the port's own active-area check,"AMenuBase::execHandleInputMouseDown(struct FFrame &, void *)"
 10710bb6,20,library,,,Catch@10710bb6
 10710bca,30,library,,,Catch@10710bca
-10710bf0,217,review,00242a8b,name: calls 3/1,"AMenuBase::execHandleInputMouseUp(struct FFrame &, void *)"
+10710bf0,217,changed,00242a8b,name: calls 3/1; reviewed: the widget under the mouse takes the focus after the button is let go; written in XInterface.cpp,"AMenuBase::execHandleInputMouseUp(struct FFrame &, void *)"
 10710cc9,20,library,,,Catch@10710cc9
 10710cdd,30,library,,,Catch@10710cdd
 10710d00,264,same,00242b16,name,"AMenuBase::execHandleInputWheelUp(struct FFrame &, void *)"

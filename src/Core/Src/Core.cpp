@@ -276,11 +276,24 @@ void* appGetDllHandle(const TCHAR* Filename)
 }
 
 // 0x0003de82 is the xbox version. the platform name stays "XBox" since game code may compare it.
+// pc (core 0x10170ae0): names the version of windows in GMachineOS and GRunningOS, and logs it.
+// port: the host's system, with GRunningOS the pc's value for an unknown one.
 void appPlatformPreInit()
 {
     GPlatformName = TEXT("XBox");
+    GRunningOS = OS_Unknown;
+#if defined(_WIN32)
+    GMachineOS = TEXT("Windows");
+#elif defined(__APPLE__)
+    GMachineOS = TEXT("macOS");
+#else
+    GMachineOS = TEXT("Linux");
+#endif
+    GLog->Logf(NAME_Init, TEXT("Detected: %s"), *GMachineOS);
 }
 
+// pc (core 0x1016c210): the computer's name, keeping only its letters and digits.
+// port: the name comes from the host.
 const TCHAR* appComputerName()
 {
     static TCHAR Name[256];
@@ -292,9 +305,36 @@ const TCHAR* appComputerName()
 #else
         if (gethostname(Name, sizeof(Name)) != 0)
             appStrcpy(Name, TEXT("Unknown"));
+        Name[ARRAY_COUNT(Name) - 1] = 0;
 #endif
+        TCHAR* To = Name;
+        for (const TCHAR* From = Name; *From; From++)
+        {
+            if (appIsAlnum(*From))
+                *To++ = *From;
+        }
+        *To = 0;
     }
     return Name;
+}
+
+// pc (core 0x1016bae0): the processor time the process has used, in seconds; appSeconds if that is unknown.
+// the xbox's is appSeconds. port: the host's process clock.
+DOUBLE appProcessSeconds()
+{
+#if defined(_WIN32)
+    FILETIME Creation, Exit, Kernel, User;
+    if (!GetProcessTimes(GetCurrentProcess(), &Creation, &Exit, &Kernel, &User))
+        return appSeconds();
+    const QWORD Ticks = ((static_cast<QWORD>(Kernel.dwHighDateTime) << 32) | Kernel.dwLowDateTime)
+        + ((static_cast<QWORD>(User.dwHighDateTime) << 32) | User.dwLowDateTime);
+    return static_cast<DOUBLE>(Ticks) * 1e-7;
+#else
+    timespec Time;
+    if (clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &Time) != 0)
+        return appSeconds();
+    return static_cast<DOUBLE>(Time.tv_sec) + static_cast<DOUBLE>(Time.tv_nsec) * 1e-9;
+#endif
 }
 
 // the pc's (core.dll 0x1016c100) asks windows for one with CoCreateGuid.
