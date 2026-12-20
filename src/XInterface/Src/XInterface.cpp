@@ -461,6 +461,9 @@ void AMenuBase::SetMousePos(INT X, INT Y)
         GLog->Logf(NAME_Error, TEXT("Couldn't set mouse: %s"), *Out);
     MouseX = (FLOAT)X;
     MouseY = (FLOAT)Y;
+    // pc 0x1070eb70: the widget under the moved mouse takes the focus
+    if (GIsPCRelease)
+        HandleMouseMove(1);
 }
 
 // 0x0023faa9. whether the two areas share any horizontal span.
@@ -849,6 +852,22 @@ void AMenuBase::SelectWidget(FMenuButtonEnum* ButtonEnum, FName PropName)
 void AMenuBase::SelectWidget(FMenuEditBox* EditBox, FName PropName)
 {
     DispatchCallback(EditBox->OnSelect, FName(TEXT("OnSelect"), FNAME_Add), PropName, EditBox->ContextID);
+    // the pc (0x10710000) types into the box from the keyboard, so it opens no virtual keyboard. unless a click
+    // selected the box, the focus moves on to the next widget in any direction.
+    if (GIsPCRelease)
+    {
+        if (LastInputSource == 1)
+            return;
+        FMenuActiveWidget* Old = WidgetInFocus;
+        FocusOnNextWidget(NextDown, NextUp);
+        if (Old == WidgetInFocus)
+            FocusOnNextWidget(NextRight, NextLeft);
+        if (Old == WidgetInFocus)
+            FocusOnNextWidget(NextLeft, NextRight);
+        if (Old == WidgetInFocus)
+            FocusOnNextWidget(NextUp, NextDown);
+        return;
+    }
     AMenuVirtualKeyboard* Keyboard = Cast<AMenuVirtualKeyboard>(XLevel->SpawnActor(VirtualKeyboardClass));
     if (!Keyboard)
     {
@@ -1552,10 +1571,179 @@ static void FindWidgetAt(AMenuBase* Menu, UStruct* Struct, BYTE* Data, FLOAT X, 
     }
 }
 
+// the properties of a struct and its parents, the root's first (0x0023bd78)
+class FBaseFirstPropertyIterator
+{
+public:
+    explicit FBaseFirstPropertyIterator(UStruct* InStruct)
+        : Leaf(InStruct), Struct(ChildOf(NULL)), Field(Struct ? Struct->Children : NULL)
+    {
+        Skip();
+    }
+    explicit operator bool() const { return Field != NULL; }
+    void operator++()
+    {
+        Field = Field->Next;
+        Skip();
+    }
+    UProperty* operator*() const { return static_cast<UProperty*>(Field); }
+
+private:
+    // the struct between the leaf and Parent whose parent is Parent
+    UStruct* ChildOf(UStruct* Parent) const
+    {
+        if (!Leaf || Parent == Leaf)
+            return NULL;
+        UStruct* S = Leaf;
+        while (S->GetInheritanceSuper() != Parent)
+            S = S->GetInheritanceSuper();
+        return S;
+    }
+    void Skip()
+    {
+        while (Struct)
+        {
+            for (; Field; Field = Field->Next)
+            {
+                if (Field->IsA(UProperty::StaticClass()))
+                    return;
+            }
+            Struct = ChildOf(Struct);
+            if (Struct)
+                Field = Struct->Children;
+        }
+    }
+
+    UStruct* Leaf;
+    UStruct* Struct;
+    UField* Field;
+};
+
+UBOOL AMenuBase::HandleMouseMove(UStruct* Struct, BYTE* Data, FLOAT X, FLOAT Y, UBOOL bMouseOver)
+{
+    auto Under = [&](const FMenuActiveWidget* W) {
+        const FRenderBounds& A = W->ActiveArea;
+        return !W->bHidden && !W->bDisabled && (!bMouseOver || !W->bNoMouseOverFocus) && A.X1 <= X && X <= A.X2 && A.Y1 <= Y && Y <= A.Y2;
+    };
+    for (FBaseFirstPropertyIterator It(Struct); It; ++It)
+    {
+        if ((*It)->Category == FName(NAME_MenuDefault))
+            continue;
+        UStructProperty* Prop = Cast<UStructProperty>(*It);
+        if (!Prop)
+            continue;
+        for (INT i = 0; i < Prop->ArrayDim; i++)
+        {
+            BYTE* Element = Data + Prop->Offset + i * Prop->GetElementSize();
+            if (IsMenuClass(Prop, FName(NAME_MenuActiveWidget)))
+            {
+                FMenuActiveWidget* W = (FMenuActiveWidget*)Element;
+                if (!Under(W))
+                    continue;
+                if (W != WidgetInFocus)
+                    FocusOnWidget(W, Prop, 0);
+                return 1;
+            }
+            if (IsMenuClass(Prop, FName(NAME_MenuStringList)))
+            {
+                FMenuStringList* List = (FMenuStringList*)Element;
+                for (INT j = 0; j < List->Items.Num(); j++)
+                {
+                    FMenuButtonText* Item = &List->Items[j];
+                    if (!Under(Item))
+                        continue;
+                    if (Item == WidgetInFocus)
+                        return 1;
+                    FocusOnWidget(Item, NULL, 0);
+                    // the other items drop any focus they were still drawn with
+                    for (INT k = 0; k < List->Items.Num(); k++)
+                    {
+                        FMenuButtonText& Other = List->Items[k];
+                        if (!Other.bHidden && !Other.bDisabled && Other.bDrawFocused && &Other != WidgetInFocus)
+                            Other.bDrawFocused = 0;
+                    }
+                    return 1;
+                }
+                continue;
+            }
+            if (HandleMouseMove(Prop->Struct, Element, X, Y, bMouseOver))
+                return 1;
+        }
+    }
+    return 0;
+}
+
+void AMenuBase::HandleMouseMove(UBOOL bMouseOver)
+{
+    if (WidgetInFocus && StructInFocus && IsMenuClass(StructInFocus, FName(NAME_MenuScrollBar)) && ((FMenuScrollBar*)WidgetInFocus)->bSelected)
+    {
+        UpdateThumbPosition((FMenuScrollBar*)WidgetInFocus, StructInFocus->GetFName());
+        return;
+    }
+    const FLOAT X = MouseX / CanvasSizeX, Y = MouseY / CanvasSizeY;
+    if (0.f <= X && X <= 1.f && 0.f <= Y && Y <= 1.f && !HandleMouseMove(GetClass(), (BYTE*)this, X, Y, bMouseOver))
+        FocusOnWidget(NULL, NULL, 1);
+}
+
+void AMenuBase::UpdateThumbPosition(FMenuScrollBar* ScrollBar, FName PropName)
+{
+    if (ScrollBar->Length <= ScrollBar->DisplayCount)
+        return;
+    FLOAT X = ScrollBar->ClickX + MouseX / CanvasSizeX;
+    FLOAT Y = ScrollBar->ClickY + MouseY / CanvasSizeY;
+    const FLOAT Ratio = (FLOAT)ScrollBar->DisplayCount / (FLOAT)ScrollBar->Length;
+    FLOAT W = (ScrollBar->PosX2 - ScrollBar->PosX1) * Ratio;
+    FLOAT H = (ScrollBar->PosY2 - ScrollBar->PosY1) * Ratio;
+    FLOAT Offset, Range;
+    if (W <= 0.f)
+    {
+        // vertical: the thumb's middle stays inside the track
+        if (H < ScrollBar->MinScaleY)
+            H = ScrollBar->MinScaleY;
+        X = ScrollBar->Blurred.PosX;
+        const FLOAT Half = H * 0.5f;
+        if (Y < ScrollBar->PosY1 + Half)
+            Y = ScrollBar->PosY1 + Half;
+        else if (ScrollBar->PosY2 - Half <= Y)
+            Y = ScrollBar->PosY2 - Half;
+        Offset = Y - Half - ScrollBar->PosY1;
+        Range = ScrollBar->PosY2 - ScrollBar->PosY1 - H;
+    }
+    else
+    {
+        if (W < ScrollBar->MinScaleX)
+            W = ScrollBar->MinScaleX;
+        Y = ScrollBar->Blurred.PosY;
+        const FLOAT Half = W * 0.5f;
+        if (X < ScrollBar->PosX1 + Half)
+            X = ScrollBar->PosX1 + Half;
+        else if (ScrollBar->PosX2 - Half <= X)
+            X = ScrollBar->PosX2 - Half;
+        Offset = X - Half - ScrollBar->PosX1;
+        Range = ScrollBar->PosX2 - ScrollBar->PosX1 - W;
+    }
+    FMenuSprite* Sprites[4] = { &ScrollBar->Blurred, &ScrollBar->Focused, &ScrollBar->SelectedBlurred, &ScrollBar->SelectedFocused };
+    for (INT i = 0; i < 4; i++)
+    {
+        Sprites[i]->PosX = X;
+        Sprites[i]->PosY = Y;
+    }
+    ScrollBar->Position = appRound((FLOAT)(ScrollBar->Length - ScrollBar->DisplayCount) * (Offset / Range));
+    UpdatePageUpDownAreas(ScrollBar);
+    DispatchCallback(ScrollBar->OnScroll, FName(TEXT("OnScroll"), FNAME_Add), PropName, ScrollBar->ContextID);
+}
+
 // 0x00240c94. port: the xbox stubbed this out; as on pc, the widget under the pointer takes the focus.
 void AMenuBase::execHandleInputMouseMove(FFrame& Stack, RESULT_DECL)
 {
     P_FINISH;
+    // pc 0x1070eac0
+    if (GIsPCRelease)
+    {
+        if (bAcceptInput)
+            HandleMouseMove(1);
+        return;
+    }
     if (!bAcceptInput || CanvasSizeX <= 0.f || CanvasSizeY <= 0.f)
         return;
     FMenuActiveWidget* Hit = NULL;
@@ -1684,7 +1872,8 @@ void AMenuBase::CheckPlatform()
         for (INT i = 0; i < Prop->ArrayDim; i++)
         {
             FMenuWidgetBase* W = (FMenuWidgetBase*)((BYTE*)this + Prop->Offset + i * Prop->GetElementSize());
-            if (W->Platform == 1)
+            // port: the xbox hides the pc's widgets (MWP_PC); the pc (0x107046b0) hides the console's (MWP_Console)
+            if (W->Platform == (GIsPCRelease ? 2 : 1))
                 W->bHidden = 1;
         }
     }
@@ -2733,53 +2922,6 @@ static FPlane MenuColorPlane(FColor C)
     return FPlane(C.R * (1.f / 255.f), C.G * (1.f / 255.f), C.B * (1.f / 255.f), C.A * (1.f / 255.f));
 }
 
-// the properties of a struct and its parents, the root's first (0x0023bd78)
-class FBaseFirstPropertyIterator
-{
-public:
-    explicit FBaseFirstPropertyIterator(UStruct* InStruct)
-        : Leaf(InStruct), Struct(ChildOf(NULL)), Field(Struct ? Struct->Children : NULL)
-    {
-        Skip();
-    }
-    explicit operator bool() const { return Field != NULL; }
-    void operator++()
-    {
-        Field = Field->Next;
-        Skip();
-    }
-    UProperty* operator*() const { return static_cast<UProperty*>(Field); }
-
-private:
-    // the struct between the leaf and Parent whose parent is Parent
-    UStruct* ChildOf(UStruct* Parent) const
-    {
-        if (!Leaf || Parent == Leaf)
-            return NULL;
-        UStruct* S = Leaf;
-        while (S->GetInheritanceSuper() != Parent)
-            S = S->GetInheritanceSuper();
-        return S;
-    }
-    void Skip()
-    {
-        while (Struct)
-        {
-            for (; Field; Field = Field->Next)
-            {
-                if (Field->IsA(UProperty::StaticClass()))
-                    return;
-            }
-            Struct = ChildOf(Struct);
-            if (Struct)
-                Field = Struct->Children;
-        }
-    }
-
-    UStruct* Leaf;
-    UStruct* Struct;
-    UField* Field;
-};
 
 // a faint box over a region in normalised coordinates, for the debug displays
 static void DrawDebugBox(UCanvas* Canvas, FLOAT X, FLOAT Y, FLOAT XL, FLOAT YL)
@@ -2826,15 +2968,40 @@ void AMenuBase::DrawMenu(UCanvas* Canvas, UBOOL bInFocus)
     }
     if (Util)
         Util->PortSetLayer(OldLayer);
-    // the xbox draws no mouse cursor: where a focused menu that shows one would draw it, it calls an empty function
+    // the xbox draws no mouse cursor: where a focused menu that shows one would draw it, it calls an empty function.
+    // the pc (0x1070af50) draws its own cursor there, and the widget under it takes the focus.
+    const UBOOL bCursor = GIsPCRelease && bShowMouseCursor && !bHideMouseCursor && bInFocus;
+    if (bCursor && !GIsLoadingLevel && MouseCursorTexture)
+    {
+        const FColor OldColor = Canvas->DrawColor;
+        const FPlane OldModulate = Canvas->ColorModulate;
+        const BYTE OldStyle = Canvas->Style;
+        Canvas->DrawColor = FColor(255, 255, 255, 255);
+        Canvas->ColorModulate = FPlane(1.f, 1.f, 1.f, 1.f);
+        Canvas->Style = 5; // STY_Alpha
+        const INT USize = MouseCursorTexture->MaterialUSize(), VSize = MouseCursorTexture->MaterialVSize();
+        Canvas->DrawTile(MouseCursorTexture, MouseX + Canvas->OrgX, MouseY + Canvas->OrgY, USize * ResScaleX * MouseCursorScale,
+            VSize * ResScaleY * MouseCursorScale, 0.f, 0.f, (FLOAT)(USize - 1), (FLOAT)(VSize - 1), Canvas->Z, MenuColorPlane(Canvas->DrawColor),
+            FPlane(0.f, 0.f, 0.f, 0.f));
+        Canvas->ColorModulate = OldModulate;
+        Canvas->DrawColor = OldColor;
+        Canvas->Style = OldStyle;
+    }
     if (!bDeferAutoFocus)
+    {
+        if (bCursor && TravelMenu == this)
+            HandleMouseMove(1);
         return;
+    }
     if (WidgetInAutoFocus)
     {
         FocusOnWidget(WidgetInAutoFocus, StructInAutoFocus, bDeferAutoFocusMouseMove);
         WidgetInAutoFocus = NULL;
         StructInAutoFocus = NULL;
     }
+    // pc: with nothing in focus, the widget under the mouse gets it first
+    if (GIsPCRelease && !WidgetInFocus)
+        HandleMouseMove(0);
     FMenuActiveWidget* Widget = WidgetInFocus;
     if (Widget && Widget->bIgnoreController)
     {
@@ -2848,11 +3015,14 @@ void AMenuBase::DrawMenu(UCanvas* Canvas, UBOOL bInFocus)
     }
     if (Widget)
     {
-        // the mouse goes to the middle of the focused widget, or near the right of an edit box
-        MouseX = (Widget->ActiveArea.X1 + Widget->ActiveArea.X2) * NormalToScreenScaleX * 0.5f;
-        MouseY = (Widget->ActiveArea.Y2 + Widget->ActiveArea.Y1) * NormalToScreenScaleY * 0.5f;
+        // the mouse goes to the middle of the focused widget, or near the right of an edit box. port: the xbox and the
+        // pc scale by NormalToScreenScale, which is the canvas size only 800 wide; the pc's mouse then lands off the
+        // widget, and its hover takes the focus away. the canvas size, as FocusOnWidget uses, puts it on.
+        const FLOAT ScaleX = GIsPCRelease ? CanvasSizeX : NormalToScreenScaleX, ScaleY = GIsPCRelease ? CanvasSizeY : NormalToScreenScaleY;
+        MouseX = (Widget->ActiveArea.X1 + Widget->ActiveArea.X2) * ScaleX * 0.5f;
+        MouseY = (Widget->ActiveArea.Y2 + Widget->ActiveArea.Y1) * ScaleY * 0.5f;
         if (IsMenuClass(Widget, FName(NAME_MenuEditBox)))
-            MouseX = static_cast<FLOAT>((Widget->ActiveArea.X2 - Widget->ActiveArea.X1) * NormalToScreenScaleX * 0.45 + MouseX);
+            MouseX = static_cast<FLOAT>((Widget->ActiveArea.X2 - Widget->ActiveArea.X1) * ScaleX * 0.45 + MouseX);
         APlayerController* Player = Cast<APlayerController>(Owner);
         if (Player && Player->Player)
         {

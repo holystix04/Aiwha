@@ -63,6 +63,13 @@
     FString RetrieveLocalizedKeyName(INT Key);
     // 0x00240d86
     void SetMousePos(INT X, INT Y);
+    // pc 0x1070e020. the xbox's is empty. the widget under the pointer takes the focus, or, over
+    // none, nothing has it; a held scroll bar thumb follows the pointer instead.
+    void HandleMouseMove(UBOOL bMouseOver);
+    // pc 0x1070dcb0. with bMouseOver, widgets that take no focus from the mouse are passed over.
+    UBOOL HandleMouseMove(UStruct* Struct, BYTE* Data, FLOAT X, FLOAT Y, UBOOL bMouseOver);
+    // pc 0x1070cec0. not in the xbox build. drags the thumb to the pointer and scrolls to match.
+    void UpdateThumbPosition(FMenuScrollBar* ScrollBar, FName PropName);
     // 0x0024160c
     void FocusOnWidget(FMenuActiveWidget* Widget, UStructProperty* Prop, UBOOL bMoveMouse);
     // 0x00241894. the first widget the controller can reach.
