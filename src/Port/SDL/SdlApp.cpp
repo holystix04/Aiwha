@@ -43,8 +43,7 @@ std::atomic<bool> GKeys[SDL_SCANCODE_COUNT];
 std::mutex GInputLock;
 MouseState GMouse;
 float GWheelRest;
-// the pc release's keyboard: queued key events, raw mouse motion, and whether the pointer is captured
-std::atomic<bool> GKeyEvents{false};
+// the keyboard and mouse: queued key events, raw mouse motion, and whether the pointer is captured
 std::vector<KeyEvent> GKeyQueue;
 float GMotionX, GMotionY;
 std::atomic<bool> GCaptured{false};
@@ -138,7 +137,7 @@ void QueueKey(KeyEventType Type, int Code, bool Alt = false)
 void OnKey(const SDL_KeyboardEvent& Event)
 {
     const int Key = VirtualKey(Event.scancode);
-    if (!GKeyEvents || !Key)
+    if (!Key)
         return;
     if (Event.down)
     {
@@ -155,8 +154,6 @@ void OnKey(const SDL_KeyboardEvent& Event)
 // typed text as Latin-1 characters; the game's text is 8-bit
 void OnText(const char* Text)
 {
-    if (!GKeyEvents)
-        return;
     while (*Text)
     {
         const Uint32 Code = SDL_StepUTF8(&Text, nullptr);
@@ -189,15 +186,12 @@ void ReadKeyNames()
     memcpy(GKeyNames, Names, sizeof(GKeyNames));
 }
 
-// main thread: text input follows the keyboard events, and relative mode the capture
+// main thread: the window takes typed text, and relative mode follows the capture
 void ApplyKeyboardMode()
 {
     if (!GWindow)
         return;
-    if (GKeyEvents)
-        SDL_StartTextInput(GWindow);
-    else
-        SDL_StopTextInput(GWindow);
+    SDL_StartTextInput(GWindow);
     SDL_SetWindowRelativeMouseMode(GWindow, GCaptured);
 }
 // the controllers in the order they arrived, read into pad states by the main thread
@@ -615,11 +609,6 @@ bool port::QuitRequested()
     return GQuitRequested;
 }
 
-bool port::HasPointer()
-{
-    return true;
-}
-
 void port::ReadMouse(MouseState* state)
 {
     {
@@ -713,14 +702,6 @@ void StepKeySequence()
     }
 }
 
-}
-
-void port::SetKeyboardEvents(bool on)
-{
-    if (GKeyEvents == on)
-        return;
-    GKeyEvents = on;
-    SDL_RunOnMainThread([](void*) { ApplyKeyboardMode(); }, nullptr, false);
 }
 
 bool port::ReadKeyEvent(KeyEvent* event)
@@ -834,7 +815,7 @@ bool port::PadConnected(int index)
     return false;
 }
 
-// pad 0 is the keyboard together with the first controller; the other pads are the next controllers
+// the controllers in the order they were connected
 void port::ReadPad(int index, PadState* state)
 {
     memset(state, 0, sizeof(*state));
@@ -851,37 +832,6 @@ void port::ReadPad(int index, PadState* state)
         if (Item.Pad == index && Now >= Item.Start && Now < Item.End)
             Press(state, Item.Name);
     }
-    // the pc release reads the keyboard as keys
-    if (index != 0 || GKeyEvents)
-        return;
-
-    // the mac's layout: space, q, e and r are a, b, x and y; ijkl the dpad; wasd the left stick and the arrows the right
-    static const struct { SDL_Scancode Key; int Analog; } AnalogKeys[] = {
-        {SDL_SCANCODE_SPACE, PAD_A}, {SDL_SCANCODE_Q, PAD_B}, {SDL_SCANCODE_E, PAD_X}, {SDL_SCANCODE_R, PAD_Y},
-        {SDL_SCANCODE_TAB, PAD_Black}, {SDL_SCANCODE_T, PAD_White}, {SDL_SCANCODE_G, PAD_LeftTrigger}, {SDL_SCANCODE_F, PAD_RightTrigger},
-    };
-    for (const auto& Map : AnalogKeys)
-    {
-        if (GKeys[Map.Key])
-            state->Analog[Map.Analog] = 255;
-    }
-    static const struct { SDL_Scancode Key; int Bit; } DigitalKeys[] = {
-        {SDL_SCANCODE_I, PAD_DpadUp}, {SDL_SCANCODE_K, PAD_DpadDown}, {SDL_SCANCODE_J, PAD_DpadLeft}, {SDL_SCANCODE_L, PAD_DpadRight},
-        {SDL_SCANCODE_RETURN, PAD_Start}, {SDL_SCANCODE_ESCAPE, PAD_Back}, {SDL_SCANCODE_LSHIFT, PAD_LeftThumb}, {SDL_SCANCODE_Z, PAD_RightThumb},
-    };
-    for (const auto& Map : DigitalKeys)
-    {
-        if (GKeys[Map.Key])
-            state->Digital |= Map.Bit;
-    }
-    if (GKeys[SDL_SCANCODE_W]) state->LeftY = 32767;
-    if (GKeys[SDL_SCANCODE_S]) state->LeftY = -32768;
-    if (GKeys[SDL_SCANCODE_D]) state->LeftX = 32767;
-    if (GKeys[SDL_SCANCODE_A]) state->LeftX = -32768;
-    if (GKeys[SDL_SCANCODE_UP]) state->RightY = 32767;
-    if (GKeys[SDL_SCANCODE_DOWN]) state->RightY = -32768;
-    if (GKeys[SDL_SCANCODE_RIGHT]) state->RightX = 32767;
-    if (GKeys[SDL_SCANCODE_LEFT]) state->RightX = -32768;
 }
 
 const char* port::IniName() { return "Aiwha.ini"; }
@@ -894,11 +844,6 @@ void port::DefaultResolution(int& width, int& height)
 }
 
 const char* port::DefaultAspect() { return "4:3"; }
-const char* port::ButtonIconFolder() { return nullptr; }
-const char* port::ButtonKeyName(int) { return nullptr; }
-const char* port::ButtonIconNote(int) { return nullptr; }
-bool port::LookResponse(float, float, float, float&, float&) { return false; }
-const char* port::ConsoleName() { return nullptr; }
 
 // dev aid: AIWHA_AIM_ASSIST=1 turns on the controller aim help
 bool port::AimAssist(float& coneScale, float& slowdown, float& pullRate, float& pullDegrees)

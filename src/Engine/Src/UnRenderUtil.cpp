@@ -1039,8 +1039,6 @@ static INT StringCharIndex(UFont* Font, const TCHAR* Text, INT i, UBOOL bUnderli
 static INT DrawCanvasString(FCanvasUtil* Util, INT X, INT Y, const TCHAR* Text, UFont* Font, FColor Color, FLOAT ScaleX, FLOAT ScaleY,
     bool bCenter)
 {
-    FString PortText;
-    Text = PortConsoleText(Text, PortText);
     INT XOffset = 0;
     INT YOffset = 0;
     UBOOL bUnderline = 0;

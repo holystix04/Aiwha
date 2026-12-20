@@ -389,16 +389,6 @@ extern FLOAT               GUnknown462110;
 extern FLOAT               GUnknown462114;
 // 0x00461950. name invented. set by the xbox audio subsystem; null on the server.
 extern UAudioSubsystem*    GAudioSubsystem;
-// port: whether a point of a view, in its canvas pixels, is on one of the A, B, X or Y button hints of the menu on
-// top, and the pad key it stands for (200 for A to 203 for Y). the menus set it; a mouse turns a click there into
-// that button.
-extern UBOOL (*GMenuPadHintAt)(class UViewport* Viewport, FLOAT X, FLOAT Y, INT& PadKey);
-// port: the port driver's icon for a pad key the helmet has no texture for, and the name a prompt prints for a key
-// with no icon at all. null, or a null result, keeps the xbox's prompt.
-extern class UTexture* (*GPortKeyIcon)(class UHelmet* Helmet, INT Key);
-extern const TCHAR* (*GPortKeyName)(INT Key);
-// port: text after a pad key's icon in a button prompt, when the icon alone is ambiguous
-extern const TCHAR* (*GPortKeyNote)(INT Key);
 // port: stronger aim help for hosts with small sticks; null keeps the xbox's
 struct FPortAimAssist
 {
@@ -408,10 +398,6 @@ struct FPortAimAssist
     FLOAT PullDegrees; // how far from the crosshair an enemy is pulled towards
 };
 extern const FPortAimAssist* GPortAimAssist;
-// port: the host's console name, which on-screen text shows in place of "Xbox". null keeps the text as it is.
-extern const TCHAR* GPortConsoleName;
-// port: Text with each "Xbox" (any case) replaced by GPortConsoleName, or Text itself when there is nothing to replace
-const TCHAR* PortConsoleText(const TCHAR* Text, FString& Buffer);
 // 0x004ab448, 0x004ab44c, 0x004ab450. names invented. the iMUSE music glue's state: whether the music was
 // started, the level it plays for, and the player's pawn. only the xbox audio subsystem starts it.
 extern UBOOL               GIMuseStarted;

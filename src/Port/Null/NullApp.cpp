@@ -44,8 +44,6 @@ bool port::QuitRequested() { return GQuit; }
 void port::ReadPad(int, PadState* state) { memset(state, 0, sizeof(*state)); }
 bool port::PadConnected(int index) { return index == 0; }
 void port::ReadMouse(MouseState* state) { *state = MouseState{}; }
-bool port::HasPointer() { return false; }
-void port::SetKeyboardEvents(bool) {}
 bool port::ReadKeyEvent(KeyEvent*) { return false; }
 int port::KeyHeld(int) { return -1; }
 const char* port::KeyName(int) { return nullptr; }
@@ -68,12 +66,7 @@ void port::DefaultResolution(int& width, int& height)
 }
 
 const char* port::DefaultAspect() { return "4:3"; }
-const char* port::ButtonIconFolder() { return nullptr; }
-const char* port::ButtonKeyName(int) { return nullptr; }
-const char* port::ButtonIconNote(int) { return nullptr; }
 bool port::AimAssist(float&, float&, float&, float&) { return false; }
-bool port::LookResponse(float, float, float, float&, float&) { return false; }
-const char* port::ConsoleName() { return nullptr; }
 
 // AIWHA_FIXED_STEP holds the step in seconds
 float port::FixedStep()

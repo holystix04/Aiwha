@@ -3057,8 +3057,7 @@ namespace
         case 203: return Helmet->TexYButton;
         case 204: return Helmet->TexBlackButton;
         case 205: return Helmet->TexWhiteButton;
-        // port: the host's icon for the other pad keys
-        default: return GPortKeyIcon ? GPortKeyIcon(Helmet, Key) : nullptr;
+        default: return nullptr;
         }
     }
 
@@ -3086,15 +3085,10 @@ namespace
             {
                 Out += Char;
                 Icons.AddItem(Button);
-                // port: the host's note for an icon shared by several keys
-                if (const TCHAR* Note = GPortKeyNote ? GPortKeyNote(Key) : nullptr)
-                    Out += FString(TEXT(" (")) + Note + TEXT(")");
             }
             else
             {
-                // port: the host's name for the key, if it has one
-                const TCHAR* PortName = GPortKeyName ? GPortKeyName(Key) : nullptr;
-                Out += FString(TEXT("'")) + FString(PortName ? PortName : Viewport->Input->GetKeyName(Key)).Caps() + TEXT("'");
+                Out += FString(TEXT("'")) + FString(Viewport->Input->GetKeyName(Key)).Caps() + TEXT("'");
             }
         }
         Canvas->WrappedIconPrintf(Helmet->Orbit15Font, ScaleX, ScaleY, 1, Icons, '@', TEXT("%s"), *Out);

@@ -576,8 +576,6 @@ static INT FontCharIndex(UFont* Font, const TCHAR* Text, INT i, UBOOL bUnderline
 static INT DrawStringBody(UCanvas* Canvas, UFont* Font, FLOAT ScaleX, FLOAT ScaleY, INT DrawX, INT DrawY, const TCHAR* Text,
     const FPlane& Color, UBOOL bClip, UBOOL bHandleApersand)
 {
-    FString PortText;
-    Text = PortConsoleText(Text, PortText);
     INT XOffset = 0;
     if (!Canvas->pCanvasUtil)
         return 0;
@@ -663,8 +661,6 @@ static INT DrawStringBody(UCanvas* Canvas, UFont* Font, FLOAT ScaleX, FLOAT Scal
 static INT DrawIconStringBody(UCanvas* Canvas, UFont* Font, FLOAT ScaleX, FLOAT ScaleY, INT DrawX, INT DrawY, const TArray<UTexture*>& Icons,
     TCHAR IconChar, const TCHAR* Text, const FPlane& Color, UBOOL bClip, UBOOL bHandleApersand)
 {
-    FString PortText;
-    Text = PortConsoleText(Text, PortText);
     if (!Canvas->pCanvasUtil)
         return 0;
     INT MaxIconHeight = 0;

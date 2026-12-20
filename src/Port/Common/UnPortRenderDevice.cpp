@@ -168,148 +168,15 @@ Blend FinalBlendMode(BYTE Mode, bool& DepthWrite)
 
 bool FlattenShaderEnv(UShader* Shader, FFlatMaterial& Out, const float OuterUV[6], INT Depth);
 
-// a host's picture in place of an xbox button icon (HUDTextures.Icons), as straight bgra
-class FPortIconTexture : public FTexture
+struct FInstallAimAssist
 {
-public:
-    INT Width = 0, Height = 0;
-    std::vector<BYTE> Pixels;
-
-    FPortIconTexture() { CacheId = MakeCacheId(RRT_Texture); }
-    INT GetWidth() override { return Width; }
-    INT GetHeight() override { return Height; }
-    INT GetFirstMip() override { return 0; }
-    INT GetNumMips() override { return 1; }
-    // TEXF_RGBA8
-    BYTE GetFormat() override { return 5; }
-    BYTE GetUClamp() override { return 1; }
-    BYTE GetVClamp() override { return 1; }
-    void* GetRawTextureData(INT MipIndex) override { return Pixels.data(); }
-    UBOOL GetTextureData(INT MipIndex, void* Dest, INT DestStride, BYTE DestFormat, UBOOL ColoredMips, UBOOL UnloadMip) override
+    FInstallAimAssist()
     {
-        for (INT y = 0; y < Height; y++)
-            memcpy(static_cast<BYTE*>(Dest) + y * DestStride, Pixels.data() + y * Width * 4, Width * 4);
-        return 1;
-    }
-    void UnloadRawTextureData(INT MipIndex) override {}
-    UTexture* GetUTexture() override { return nullptr; }
-};
-
-// the replacement for a material if it is one of the xbox's button icons and the host has a picture for it.
-// looked up once per material; the name is kept so a freed material's address cannot hand its icon to another.
-FBaseTexture* PortButtonIcon(UBitmapMaterial* Bitmap)
-{
-    static const char* const Folder = port::ButtonIconFolder();
-    if (!Folder)
-        return nullptr;
-    struct FEntry
-    {
-        FName Name;
-        FPortIconTexture* Icon;
-    };
-    static std::unordered_map<UBitmapMaterial*, FEntry> Known;
-    static std::unordered_map<std::string, FPortIconTexture*> Loaded;
-    auto Found = Known.find(Bitmap);
-    if (Found != Known.end() && Found->second.Name == Bitmap->GetFName())
-        return Found->second.Icon;
-    FPortIconTexture* Icon = nullptr;
-    UObject* Group = Bitmap->GetOuter();
-    if (Group && Group->GetOuter() && !Group->GetOuter()->GetOuter() && !appStricmp(Group->GetName(), TEXT("Icons"))
-        && !appStricmp(Group->GetOuter()->GetName(), TEXT("HUDTextures")))
-    {
-        const std::string Path = std::string(appBaseDir()) + "../PortSystem/Buttons/" + Folder + "/" + Bitmap->GetName() + ".bgra";
-        auto Cached = Loaded.find(Path);
-        if (Cached != Loaded.end())
-            Icon = Cached->second;
-        else
-        {
-            // through the file manager, as every file is
-            const INT FileBytes = GFileManager->FileSize(Path.c_str());
-            if (FArchive* File = FileBytes >= 8 ? GFileManager->CreateFileReader(Path.c_str(), 0, GWarn) : nullptr)
-            {
-                uint32_t Size[2] = {};
-                File->Serialize(Size, 8);
-                if (Size[0] > 0 && Size[1] > 0 && Size[0] <= 1024 && Size[1] <= 1024 && FileBytes >= 8 + static_cast<INT>(Size[0] * Size[1] * 4))
-                {
-                    Icon = new FPortIconTexture;
-                    Icon->Width = static_cast<INT>(Size[0]);
-                    Icon->Height = static_cast<INT>(Size[1]);
-                    Icon->Pixels.resize(static_cast<size_t>(Size[0]) * Size[1] * 4);
-                    File->Serialize(Icon->Pixels.data(), static_cast<INT>(Icon->Pixels.size()));
-                }
-                delete File;
-            }
-            Loaded[Path] = Icon;
-        }
-    }
-    Known[Bitmap] = { Bitmap->GetFName(), Icon };
-    return Icon;
-}
-
-// the helmet texture for a pad key without one on the xbox (206 to 215), when the host has a picture for it. it is a
-// blank texture beside the helmet's icons, named after the key, so PortButtonIcon swaps in the picture when drawn.
-UTexture* PortKeyIcon(UHelmet* Helmet, INT Key)
-{
-    static const TCHAR* const Names[] = {TEXT("GameLTrig"), TEXT("GameRTrig"), TEXT("GameDUp"), TEXT("GameDDown"), TEXT("GameDLeft"),
-        TEXT("GameDRight"), TEXT("GameStart"), TEXT("GameBack"), TEXT("GameLStick"), TEXT("GameRStick")};
-    static const char* const Folder = port::ButtonIconFolder();
-    static UTexture* Made[10] = {};
-    static bool Tried[10] = {};
-    UTexture* Template = Helmet ? Helmet->TexAButton : nullptr;
-    if (!Folder || !Template || Key < 206 || Key > 215)
-        return nullptr;
-    const INT Index = Key - 206;
-    if (!Tried[Index])
-    {
-        Tried[Index] = true;
-        const std::string Path = std::string(appBaseDir()) + "../PortSystem/Buttons/" + Folder + "/" + Names[Index] + ".bgra";
-        if (GFileManager->FileSize(Path.c_str()) >= 0)
-        {
-            // sized and blended as the a button, so the prompt lays it out the same
-            UTexture* Icon = static_cast<UTexture*>(UObject::StaticConstructObject(UTexture::StaticClass(), Template->GetOuter(), FName(Names[Index]),
-                RF_Transient));
-            Icon->Format = 5;
-            Icon->bMasked = Template->bMasked;
-            Icon->bAlphaTexture = Template->bAlphaTexture;
-            Icon->Init(Template->USize, Template->VSize);
-            Icon->AddToRoot();
-            Made[Index] = Icon;
-        }
-    }
-    return Made[Index];
-}
-
-const TCHAR* PortKeyName(INT Key)
-{
-    return port::ButtonKeyName(Key);
-}
-
-const TCHAR* PortKeyNote(INT Key)
-{
-    const char* Note = port::ButtonIconNote(Key);
-    if (!Note)
-        return nullptr;
-    TCHAR* Result = appStaticString1024();
-    INT i = 0;
-    for (; Note[i] && i < 1023; i++)
-        Result[i] = static_cast<TCHAR>(Note[i]);
-    Result[i] = 0;
-    return Result;
-}
-
-struct FInstallPortKeys
-{
-    FInstallPortKeys()
-    {
-        GPortKeyIcon = PortKeyIcon;
-        GPortKeyName = PortKeyName;
-        GPortKeyNote = PortKeyNote;
         static FPortAimAssist Aim;
         if (port::AimAssist(Aim.ConeScale, Aim.Slowdown, Aim.PullRate, Aim.PullDegrees))
             GPortAimAssist = &Aim;
-        GPortConsoleName = port::ConsoleName();
     }
-} GInstallPortKeys;
+} GInstallAimAssist;
 
 // the index of the first class in Flatten's branch order that Class is or derives from, else -1; cached per class
 INT FlattenKind(UClass* Class)
@@ -710,8 +577,6 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
             }
         }
         Out.Texture = Bitmap->GetRenderInterface();
-        if (FBaseTexture* Icon = PortButtonIcon(Bitmap))
-            Out.Texture = Icon;
         // movie textures are linear on the xbox, so their coordinates come in texels
         if (Out.Texture && Out.Texture->GetFormat() == 13 && Out.Texture->GetWidth() > 0 && Out.Texture->GetHeight() > 0)
         {
