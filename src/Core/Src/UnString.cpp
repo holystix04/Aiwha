@@ -4,7 +4,12 @@
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
+#if defined(_WIN32)
+#define strcasecmp  _stricmp
+#define strncasecmp _strnicmp
+#else
 #include <strings.h>
+#endif
 
 #include "Core.h"
 

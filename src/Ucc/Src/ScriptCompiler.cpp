@@ -8,7 +8,6 @@
 #include <set>
 #include <memory>
 #include <stdexcept>
-#include <strings.h>
 
 #include "ScriptDisasm.h"
 #include "ScriptLexer.h"

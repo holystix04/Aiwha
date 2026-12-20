@@ -1,5 +1,9 @@
 #include <cstdio>
+#if defined(_WIN32)
+#include <malloc.h>
+#else
 #include <alloca.h>
+#endif
 
 #include "Core.h"
 #include "UnMath.h"
