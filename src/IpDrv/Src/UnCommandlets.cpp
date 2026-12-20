@@ -31,7 +31,7 @@ INT UCompressCommandlet::Main(const TCHAR* Parms)
                 GError->Logf(TEXT("Error occurred compressing %s"), *Src);
             INT SrcSize = GFileManager->FileSize(*Src);
             INT DestSize = GFileManager->FileSize(*(Src + COMPRESSED_SUFFIX));
-            GLog->Logf(TEXT("Compressed %s -> %s%s (%d%%)"), *Src, *Src, COMPRESSED_SUFFIX, DestSize * 100 / SrcSize);
+            GWarn->Logf(TEXT("Compressed %s -> %s%s (%d%%)"), *Src, *Src, COMPRESSED_SUFFIX, DestSize * 100 / SrcSize);
         }
     } while (ParseToken(Parms, Wildcard, 0));
     return 0;
@@ -55,6 +55,6 @@ INT UDecompressCommandlet::Main(const TCHAR* Parms)
         GError->Logf(TEXT("Error occurred creating %s"), *Dest);
     else if (Result != 0)
         GError->Logf(TEXT("Error occurred decompressing %s"), *Dest);
-    GLog->Logf(TEXT("Decompressed %s -> %s"), *Src, *Dest);
+    GWarn->Logf(TEXT("Decompressed %s -> %s"), *Src, *Dest);
     return 0;
 }

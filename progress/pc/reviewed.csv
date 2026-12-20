@@ -1608,3 +1608,324 @@ engine.dll,1058c9b0,same,"checked by hand: the KSkelConvulse event wrapper, whic
 engine.dll,104e8e30,changed,"copies the string to the system clipboard; the xbox does nothing"
 engine.dll,104e8f10,changed,"returns the system clipboard's text; the xbox returns an empty string"
 core.dll,101728c0,changed,"returns the system clipboard's text; the xbox's always returns an empty string"
+ipdrv.dll,10701000,same,checked by hand: the same config properties; the builds construct them differently
+ipdrv.dll,107012f0,inline,"copies array elements, from our headers' templates"
+ipdrv.dll,10701370,inline,frees memory through GMalloc; appFree in our headers
+ipdrv.dll,107013a0,inline,"an empty function; the compiler's, nothing to write"
+ipdrv.dll,107013d0,inline,"FString operator+, from our headers"
+ipdrv.dll,10701400,inline,"copies array elements, from our headers' templates"
+ipdrv.dll,10701480,inline,compiler-generated deleting destructor of UIntProperty
+ipdrv.dll,107014b0,inline,compiler-generated deleting destructor of UBoolProperty
+ipdrv.dll,107014e0,inline,compiler-generated deleting destructor of UStrProperty
+ipdrv.dll,107015d0,changed,"written in the port: bindnextport, which the xbox inlined; our BindNextPort"
+ipdrv.dll,10701690,changed,"written in the port: getlocalhostaddr, the machine's address from its name, where the xbox asked its network stack"
+ipdrv.dll,10701990,changed,"written in the port: getlocalbindaddr, any address unless MULTIHOME= or PRIMARYNET names one"
+ipdrv.dll,10701a60,inline,compiler-generated deleting destructor of FString
+ipdrv.dll,10701a90,inline,"an operator<< for FArchive, from our headers"
+ipdrv.dll,10701aa0,inline,"an operator<< for FArchive, from our headers"
+ipdrv.dll,10701ac0,inline,"an operator<< for FArchive, from our headers"
+ipdrv.dll,10701af0,same,checked by hand: the same encoding; the differences are inlined string calls
+ipdrv.dll,10701c40,same,checked by hand: the same as our source; the pc calls what the xbox inlines
+ipdrv.dll,107023c0,inline,"an operator<< for FArchive, from our headers"
+ipdrv.dll,107023d0,inline,"a TArray<FString> destructor, from our headers' templates"
+ipdrv.dll,10702430,same,"checked by hand: the constructor of UHTTPDownload, the xbox's 0x0022a1d8, which the matcher missed"
+ipdrv.dll,107025e0,inline,compiler-generated deleting destructor of UHTTPDownload
+ipdrv.dll,10702610,inline,compiler-generated destructor of UHTTPDownload
+ipdrv.dll,107026b0,changed,binds the address getlocalbindaddr gives; the xbox bound any address under system link
+ipdrv.dll,10703180,same,checked by hand: the same parsing; the xbox inlines its string calls
+ipdrv.dll,107038e0,same,"checked by hand: the same send; both builds log it to GWarn, which our source now does too"
+ipdrv.dll,10703b90,same,checked by hand: the same as our source
+ipdrv.dll,10703d10,changed,written in the port: the bytes written so far
+ipdrv.dll,10703dd0,same,checked by hand: our MakeIpAddr (0x0022d75b)
+ipdrv.dll,10703e60,inline,compiler-generated vector deleting destructor of FArchiveTcpSocket
+ipdrv.dll,10703ee0,inline,compiler-generated vector deleting destructor of FArchiveUdpReader
+ipdrv.dll,10703f40,inline,compiler-generated destructor of FArchiveUdpWriter
+ipdrv.dll,10703f90,inline,compiler-generated vector deleting destructor of FArchiveUdpWriter
+ipdrv.dll,10704020,changed,written in the port: a link on a given socket. nothing on the pc calls it
+ipdrv.dll,10704060,inline,compiler-generated vector deleting destructor of FUdpLink
+ipdrv.dll,107041f0,inline,compiler-generated vector deleting destructor of FTcpLink
+ipdrv.dll,107042d0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10704330,inline,an accessor nothing on the pc calls; scripts and our source use the member
+ipdrv.dll,10704340,inline,an accessor nothing on the pc calls; scripts and our source use the member
+ipdrv.dll,107043c0,inline,"a TArray destructor, from our headers' templates"
+ipdrv.dll,107044f0,same,checked by hand: the same formatting
+ipdrv.dll,107047a0,changed,gives the machine's address from getlocalhostaddr; the xbox gave 0 unless PRIMARYNET was set
+ipdrv.dll,107048b0,changed,written in the port: sets the link bandwidth budgets. nothing on the pc calls it
+ipdrv.dll,107049d0,changed,written in the port: a link on a connected socket; the matcher paired it with the default constructor. nothing on the pc calls it
+ipdrv.dll,10704ab0,changed,"binds the address getlocalbindaddr gives, where the xbox bound any under system link; both builds log it to GWarn, which our source now does too"
+ipdrv.dll,10704be0,same,"checked by hand: the same polling; both builds log it to GWarn, which our source now does too"
+ipdrv.dll,10704f50,same,checked by hand: the same as our source
+ipdrv.dll,10705200,changed,"binds the address getlocalbindaddr gives, where the xbox bound any under system link; both builds log it to GWarn, which our source now does too"
+ipdrv.dll,10705390,same,"checked by hand: the same sends; both builds log it to GWarn, which our source now does too"
+ipdrv.dll,107054e0,same,"checked by hand: the same buffering; both builds log it to GWarn, which our source now does too"
+ipdrv.dll,10705760,same,checked by hand: the same as our source
+ipdrv.dll,107057f0,same,checked by hand: the same as our source
+ipdrv.dll,10705920,changed,written in the port: a link on a socket someone else owns. nothing on the pc calls it
+ipdrv.dll,10705970,changed,"binds the address getlocalbindaddr gives, where the xbox bound any under system link"
+ipdrv.dll,10705aa0,inline,compiler-generated vector deleting destructor of FArchiveTcpWriter
+ipdrv.dll,10705b90,inline,"TArray::Realloc, from our headers' templates"
+ipdrv.dll,10705d10,inline,compiler-generated deleting destructor of an array of packets
+ipdrv.dll,10706110,inline,"TArray::Remove, from our headers' templates"
+ipdrv.dll,10706380,inline,"a TArray destructor, from our headers' templates"
+ipdrv.dll,107063e0,same,checked by hand: the same as our source
+ipdrv.dll,10706420,same,checked by hand: the same as our source
+ipdrv.dll,107065a0,same,checked by hand: the destructor the xbox inlined at 0x0023466a; the same as our source
+ipdrv.dll,107065f0,inline,compiler-generated vector deleting destructor of FArchiveTcpReader
+ipdrv.dll,10706650,same,checked by hand: the same as our source
+ipdrv.dll,10706770,inline,"an operator<< for FArchive, from our headers"
+ipdrv.dll,10706780,inline,"an operator<< for FArchive, from our headers"
+ipdrv.dll,107067b0,changed,written in the port: compares two addresses. nothing on the pc calls it
+ipdrv.dll,107067d0,changed,written in the port: serializes an address. nothing on the pc calls it
+ipdrv.dll,10706840,changed,written in the port: sets the archive versions. nothing on the pc calls it
+ipdrv.dll,107068b0,inline,compiler-generated deleting destructor of FArchiveTcpSocket
+ipdrv.dll,107068e0,inline,compiler-generated copy constructor of FArchiveTcpWriter
+ipdrv.dll,10706980,inline,compiler-generated deleting destructor of FArchiveTcpWriter
+ipdrv.dll,107069b0,inline,compiler-generated copy constructor of FArchiveUdpReader
+ipdrv.dll,10706a10,inline,compiler-generated deleting destructor of FArchiveUdpReader
+ipdrv.dll,10706a40,inline,compiler-generated copy constructor of FArchiveUdpWriter
+ipdrv.dll,10706af0,inline,compiler-generated deleting destructor of FArchiveUdpWriter
+ipdrv.dll,10706ba0,inline,compiler-generated copy constructor of FUdpLink
+ipdrv.dll,10706c50,inline,compiler-generated deleting destructor of FUdpLink
+ipdrv.dll,10706c80,inline,compiler-generated copy constructor of FTcpLink
+ipdrv.dll,10706de0,inline,compiler-generated deleting destructor of FTcpLink
+ipdrv.dll,10706e10,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10706e20,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10706e30,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10706e60,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10706f50,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10706fe0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10706ff0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707000,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707030,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707050,inline,compiler-generated copy constructor of AInternetLink
+ipdrv.dll,10707130,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707160,inline,"the script event Accepted, which our source calls by name; the matcher paired it with UStruct::IsChildOf"
+ipdrv.dll,10707390,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,107073a0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,107073b0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,107073e0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707410,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,10707430,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,10707480,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707490,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,107074a0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,107074d0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,107074e0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707680,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707710,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,10707720,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,10707730,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,10707740,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,10707760,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707770,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707780,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,107077b0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,107077c0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707a20,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707ab0,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,10707ad0,inline,the script event ConnectionFailed; nothing in ipdrv.dll calls it
+ipdrv.dll,10707bd0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707be0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707bf0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707c20,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707c30,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707dd0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707ef0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707f00,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707f10,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707f40,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10707f50,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,107080d0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10708160,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,10708170,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,107081d0,inline,compiler-generated destructor of FQueryData
+ipdrv.dll,10708340,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10708350,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10708360,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10708390,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,107083a0,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,107083c0,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,107083d0,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,10708450,inline,compiler-generated deleting destructor of FQueryData
+ipdrv.dll,107086b0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10708810,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,107088a0,inline,a script event; our source calls it by name
+ipdrv.dll,10708960,inline,a script event; our source calls it by name
+ipdrv.dll,10708a20,inline,a script event; our source calls it by name
+ipdrv.dll,10708ae0,same,checked by hand: the same event call; the pc has it on AMasterServerLink
+ipdrv.dll,10708bd0,same,checked by hand: the same delegate call
+ipdrv.dll,10708ca0,same,"checked by hand: our operator<< for FQueryData (0x0022ebb9), which the matcher missed"
+ipdrv.dll,10708cd0,same,checked by hand: the same delegate call
+ipdrv.dll,10708d80,same,checked by hand: the same delegate call
+ipdrv.dll,10708e70,inline,"TArray::Realloc, from our headers' templates"
+ipdrv.dll,10709160,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,10709200,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,10709280,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,107092f0,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,10709310,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,10709390,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,10709410,inline,compiler-generated deleting destructor of FArchiveTcpReader
+ipdrv.dll,10709440,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,10709510,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,107095b0,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,10709660,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,10709840,inline,compiler-generated copy constructor of FArchiveTcpReader
+ipdrv.dll,10709a50,same,"checked by hand: the constructor of FMasterServerClientLink, the xbox's 0x0022d900, which the matcher missed"
+ipdrv.dll,10709ac0,same,"checked by hand: the same; both builds log it to GWarn, which our source now does too"
+ipdrv.dll,10709c50,same,checked by hand: the same as our source
+ipdrv.dll,10709de0,changed,"starts Setup.exe autopatch before it quits; the xbox only quits. the port has no installer and quits, with a port: comment"
+ipdrv.dll,10709ed0,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,10709ee0,inline,"copies array elements, from our headers' templates"
+ipdrv.dll,10709f70,same,"checked by hand: the same; both builds log it to GWarn, which our source now does too"
+ipdrv.dll,1070a010,inline,compiler-generated deleting destructor of FMasterServerClientLink
+ipdrv.dll,1070a040,inline,compiler-generated destructor of FMasterServerClientLink
+ipdrv.dll,1070a200,inline,compiler-generated deleting destructor of a ping record
+ipdrv.dll,1070a330,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070a4d0,same,"checked by hand: FServerQueryLink::Poll, the same as our source; the matcher missed its xbox function"
+ipdrv.dll,1070a630,same,"checked by hand: TArray<FServerResponseLine>::Remove from Core's headers; the xbox moves the destructor loop into a helper"
+ipdrv.dll,1070a8c0,same,checked by hand: the same as our source
+ipdrv.dll,1070a960,same,checked by hand: the pc's AServerQueryClient::Init is our CreatePingLink; the same
+ipdrv.dll,1070aa00,same,checked by hand: the same as our source
+ipdrv.dll,1070abb0,same,checked by hand: the same as our source
+ipdrv.dll,1070abf0,same,"checked by hand: the same protocol; the platform byte is GRunningOS, the windows version, where the xbox sends 0xff. the port has no windows version and keeps 0xff, with a port: comment"
+ipdrv.dll,1070b7b0,same,"checked by hand: the same file, AutoPatch.txt in the System folder"
+ipdrv.dll,1070b8b0,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070b8f0,inline,"TArray::Serialize, from our headers' templates"
+ipdrv.dll,1070b9f0,inline,"TArray::Realloc, from our headers' templates"
+ipdrv.dll,1070bb50,inline,"TArray::Serialize, from our headers' templates"
+ipdrv.dll,1070bcd0,same,checked by hand: the pc's name for our CreateQueryLink (0x0022fcfc); the same
+ipdrv.dll,1070bd40,same,checked by hand: the same as our source
+ipdrv.dll,1070bdd0,same,checked by hand: the same parsing; the xbox inlines its array code
+ipdrv.dll,1070c730,inline,"TArray::Realloc, from our headers' templates"
+ipdrv.dll,1070c8b0,inline,"TArray::Remove, from our headers' templates"
+ipdrv.dll,1070c970,inline,"destroys a range of FKeyValuePair, from our headers' templates"
+ipdrv.dll,1070ca70,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070cab0,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070cb10,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070cb60,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070cbd0,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070cc40,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070ccb0,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070cd20,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070cd90,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070ce00,inline,compiler-generated deleting destructor of FServerQueryLink
+ipdrv.dll,1070ce30,inline,compiler-generated destructor of FServerQueryLink
+ipdrv.dll,1070ce80,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,1070ce90,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,1070cea0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,1070ced0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,1070cee0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,1070cf70,inline,compiler-generated copy constructor of UTcpipConnection
+ipdrv.dll,1070d060,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,1070d090,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,1070d0a0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,1070d0b0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,1070d0e0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,1070d0f0,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,1070d280,inline,DECLARE_CLASS in our headers makes it
+ipdrv.dll,1070d2c0,changed,"written in the port: the GameSpy manager's constructor, inlined from gamespymgr.dll; a stand-in in our source"
+ipdrv.dll,1070d340,changed,written in the port: inlined from gamespymgr.dll; in our stand-in
+ipdrv.dll,1070d350,changed,written in the port: inlined from gamespymgr.dll; in our stand-in
+ipdrv.dll,1070d4a0,inline,"constructs or destroys a struct member, from our headers"
+ipdrv.dll,1070d4b0,changed,written in the port: ends the GameSpy registration; the xbox's was empty
+ipdrv.dll,1070d560,same,checked by hand: the same as our source
+ipdrv.dll,1070d6c0,inline,"destroys a TMap pair, from our headers' templates"
+ipdrv.dll,1070d8d0,inline,compiler-generated deleting destructor of GameSpyMgr
+ipdrv.dll,1070d9d0,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070da10,inline,compiler-generated deleting destructor of a TMap pair
+ipdrv.dll,1070da40,changed,also deletes the GameSpy manager
+ipdrv.dll,1070db70,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070dbd0,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070dbe0,inline,"destroys a range of TMap pairs, from our headers' templates"
+ipdrv.dll,1070dc10,changed,written in the port: disconnects a client whose cd key did not pass
+ipdrv.dll,1070ddb0,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070de10,changed,written in the port: the GameSpy manager's callback for a key check
+ipdrv.dll,1070df90,changed,written in the port: makes the GameSpy manager and registers the server; the xbox's was empty
+ipdrv.dll,1070e060,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070e0b0,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070e1b0,inline,compiler-generated deleting destructor of FMasterServerUplinkLink
+ipdrv.dll,1070e1e0,inline,compiler-generated destructor of FMasterServerUplinkLink
+ipdrv.dll,1070e440,changed,also hands each cd key response to the GameSpy manager
+ipdrv.dll,1070e650,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070e6a0,changed,also gives each client a GameSpy id and releases the keys of clients that left
+ipdrv.dll,1070ea10,same,"checked by hand: the same as our ValidateClient, now under the pc's name"
+ipdrv.dll,1070eb60,inline,"TMap<UNetConnection*, FUplinkAuthState> code, from our headers' templates"
+ipdrv.dll,1070eb90,inline,"TMap<UNetConnection*, FUplinkAuthState> code, from our headers' templates"
+ipdrv.dll,1070ed10,inline,"TMap<UNetConnection*, FUplinkAuthState> code, from our headers' templates"
+ipdrv.dll,1070ed90,inline,"TMap<UNetConnection*, FUplinkAuthState> code, from our headers' templates"
+ipdrv.dll,1070ee20,inline,"TMap<UNetConnection*, FUplinkAuthState> code, from our headers' templates"
+ipdrv.dll,1070ee50,inline,"TMap<UNetConnection*, FUplinkAuthState> code, from our headers' templates"
+ipdrv.dll,1070eec0,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070eef0,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070ef60,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,1070f1a0,changed,"binds the address getlocalbindaddr gives, where the xbox bound any under system link"
+ipdrv.dll,1070fac0,same,checked by hand: the same as our source
+ipdrv.dll,107104b0,same,checked by hand: the same as our source; the xbox inlines its array code
+ipdrv.dll,10710c00,same,checked by hand: only UNetConnection::Destroy; the xbox also unregistered the system link address. our source already does only that
+ipdrv.dll,10710ca0,same,checked by hand: the same as our source
+ipdrv.dll,10710d40,changed,"written in the port: the remote address as a number, for the GameSpy key check"
+ipdrv.dll,10710d50,same,checked by hand: the same as our source
+ipdrv.dll,10710e80,changed,takes RETRY_XNET and does nothing; the xbox redid the system link address
+ipdrv.dll,10710ec0,changed,empty; the xbox kept the system link host key for the next map
+ipdrv.dll,10710f60,changed,only closes the socket; the xbox also gave back its port and session keys
+ipdrv.dll,10711030,inline,an accessor nothing on the pc calls; written in our header
+ipdrv.dll,10711040,changed,only the four Client properties; the xbox also had the stored host key ones
+ipdrv.dll,107111d0,same,checked by hand: the same text; the pc gives it through an argument. nothing on the pc calls it
+ipdrv.dll,107114f0,inline,"copies array elements, from our headers' templates"
+ipdrv.dll,10711540,changed,"PacketOverhead 0x20, where the xbox's secure packets had 0x30"
+ipdrv.dll,107116f0,changed,an unreachable host is logged and closes the connection; the xbox let it pass in silence
+ipdrv.dll,10711be0,changed,binds getlocalbindaddr's address and lets clients take any port; the xbox gave clients ports from 2000 and bound any under system link
+ipdrv.dll,10711f10,changed,written in the port: the socket's address and port. nothing on the pc calls it
+ipdrv.dll,10712150,changed,no system link key; the xbox decoded the host's session key from the url
+ipdrv.dll,107122d0,changed,no system link key; the xbox registered a host key
+ipdrv.dll,10712420,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,10712460,same,checked by hand: the same as our source
+ipdrv.dll,10712a90,inline,compiler-generated: the constructor DECLARE_CLASS makes for UCompressCommandlet
+ipdrv.dll,10712ab0,inline,compiler-generated deleting destructor of UCompressCommandlet
+ipdrv.dll,10712ae0,inline,compiler-generated destructor of UCompressCommandlet
+ipdrv.dll,10712b70,inline,compiler-generated: the constructor DECLARE_CLASS makes for UDecompressCommandlet
+ipdrv.dll,10712b90,inline,compiler-generated deleting destructor of UDecompressCommandlet
+ipdrv.dll,10712bc0,inline,compiler-generated destructor of UDecompressCommandlet
+ipdrv.dll,10712c20,same,"checked by hand: the same; its last message goes to GWarn on both, which our source now does too"
+ipdrv.dll,10712f00,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,10712f80,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,10713000,inline,"TArray or TMap code, from our headers' templates"
+ipdrv.dll,107130a0,same,"checked by hand: the same; its last message goes to GWarn on both, which our source now does too"
+ipdrv.dll,10713570,changed,"binds the address getlocalbindaddr gives, where the xbox bound any under system link"
+ipdrv.dll,10713f70,inline,an accessor nothing on the pc calls; FSocketData::UpdateFromSocket in our source does its work
+ipdrv.dll,10713fe0,changed,"leaves LocalXSessionID, LocalXExchangeKey and LocalXHostAddr empty; the xbox filled them with its system link key"
+ipdrv.dll,107141d0,changed,also names the startup and name lookup errors (WSASYSNOTREADY to WSANO_DATA)
+ipdrv.dll,107144b0,same,"checked by hand: our AddressesMatch (0x00234d1f), which the matcher missed"
+ipdrv.dll,10714520,same,"checked by hand: our IpSetBytes (0x00234d57), which the matcher missed"
+ipdrv.dll,10714540,inline,"stores an address, inlined on the xbox; the matcher paired it with SetNonBlocking"
+ipdrv.dll,10714550,same,checked by hand: our IpSetInt (0x00234d7a); the matcher named it IpString
+ipdrv.dll,10714560,same,checked by hand: the same as our source
+ipdrv.dll,10714680,same,"checked by hand: our SetNonBlocking (0x00234d7d), which the matcher missed"
+ipdrv.dll,107146a0,same,"checked by hand: our SetSocketReuseAddr (0x00234d9e), which the matcher missed"
+ipdrv.dll,10714780,inline,"FIpAddr::GetString, our IpAddrString; the matcher paired it with FString::Caps"
+ipdrv.dll,107147d0,same,checked by hand: the pc's FIpAddr::GetSockAddr is our GetSockAddr; the same
+ipdrv.dll,10714900,changed,starts winsock and sets the network state to 1; the xbox only reported whether its network stack started
+ipdrv.dll,10715655,library,c runtime: array unwinding
+ipdrv.dll,10715670,library,c runtime: _ftol2; the matcher paired it with FString::~FString
+ipdrv.dll,1071572f,library,c runtime: array unwinding
+ipdrv.dll,10715795,library,c runtime: array unwinding
+ipdrv.dll,10715878,library,c runtime: the dll's entry point
+ipdrv.dll,107159ce,library,c runtime
+ipdrv.dll,10717380,same,checked by hand: IMPLEMENT_CLASS static constructor of HTTPDownload; same class size and flags as the xbox
+ipdrv.dll,10717420,same,checked by hand: IMPLEMENT_CLASS static constructor of MasterServerGameStats; same class size and flags as the xbox
+ipdrv.dll,107174c0,same,checked by hand: IMPLEMENT_CLASS static constructor of InternetLink; same class size and flags as the xbox
+ipdrv.dll,10717580,same,checked by hand: IMPLEMENT_CLASS static constructor of TcpLink; same class size and flags as the xbox
+ipdrv.dll,10717640,same,checked by hand: IMPLEMENT_CLASS static constructor of UdpLink; same class size and flags as the xbox
+ipdrv.dll,10717700,same,checked by hand: IMPLEMENT_CLASS static constructor of MasterServerLink; same class size and flags as the xbox
+ipdrv.dll,107177c0,same,checked by hand: IMPLEMENT_CLASS static constructor of MasterServerUplink; same class size and flags as the xbox
+ipdrv.dll,10717880,same,checked by hand: IMPLEMENT_CLASS static constructor of ServerQueryClient; same class size and flags as the xbox
+ipdrv.dll,10717940,same,checked by hand: IMPLEMENT_CLASS static constructor of MasterServerClient; same class size and flags as the xbox
+ipdrv.dll,10717a00,same,"checked by hand: IMPLEMENT_CLASS static constructor of TcpipConnection; the same flags, and the size is 4 less, as the engine's connection is"
+ipdrv.dll,10717aa0,same,"checked by hand: IMPLEMENT_CLASS static constructor of TcpNetDriver; the same flags, and 0xb8 bytes without the xbox's system link members"
+ipdrv.dll,10717b40,same,checked by hand: IMPLEMENT_CLASS static constructor of CompressCommandlet; same class size and flags as the xbox
+ipdrv.dll,10717be0,same,checked by hand: IMPLEMENT_CLASS static constructor of DecompressCommandlet; same class size and flags as the xbox
+ipdrv.dll,1070d2b0,inline,"compiler-generated default constructor of GameSpyMgr, from gamespymgr.dll's header; nothing calls it"
+ipdrv.dll,1070d370,inline,"compiler-generated copy constructor of GameSpyMgr, from gamespymgr.dll's header"
+SWRepublicCommando.exe,10901d70,inline,"compiler-generated default constructor of GameSpyMgr, from gamespymgr.dll's header; nothing calls it"
+SWRepublicCommando.exe,10901d80,inline,"GameSpyMgr's constructor, from gamespymgr.dll's header; nothing in the exe calls it. our stand-in in IpDrv has it"
+SWRepublicCommando.exe,10901e30,inline,"compiler-generated copy constructor of GameSpyMgr, from gamespymgr.dll's header"

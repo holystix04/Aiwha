@@ -37,6 +37,7 @@ inline int sendto(SOCKET Socket, const void* Data, int Size, int Flags, const so
 #include <arpa/inet.h>
 #include <cerrno>
 #include <fcntl.h>
+#include <netdb.h>
 #include <netinet/in.h>
 #include <sys/ioctl.h>
 #include <sys/select.h>
@@ -60,6 +61,12 @@ enum
 #define WSAETIMEDOUT     ETIMEDOUT
 #define WSAECONNREFUSED  ECONNREFUSED
 #define WSAEHOSTUNREACH  EHOSTUNREACH
+
+// what a name lookup reports. no errno stands for these, so they keep their winsock numbers.
+#define WSAHOST_NOT_FOUND 11001
+#define WSATRY_AGAIN      11002
+#define WSANO_RECOVERY    11003
+#define WSANO_DATA        11004
 
 #define SD_SEND SHUT_WR
 #define SD_BOTH SHUT_RDWR

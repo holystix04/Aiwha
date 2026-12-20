@@ -2,6 +2,7 @@
 
 #include "UnInternetLink.h"
 #include "UnEngineGlobals.h"
+#include "GameSpyMgr.h"
 
 // ---------------------------------------------------------------------------------------------- script delegates
 
@@ -161,7 +162,7 @@ void FMasterServerClientLink::StartQuery(BYTE Mode)
 // 0x0022daca
 void FMasterServerClientLink::OnResolved(FIpAddr Addr)
 {
-    GLog->Logf(TEXT("Resolved %s -> %s"), *Host, *IpAddrString(Addr, 0));
+    GWarn->Logf(TEXT("Resolved %s -> %s"), *Host, *IpAddrString(Addr, 0));
     Addr.Port = MasterPort;
     Connect(Addr);
 }
@@ -169,7 +170,7 @@ void FMasterServerClientLink::OnResolved(FIpAddr Addr)
 // 0x0022da78
 void FMasterServerClientLink::OnResolveFailed()
 {
-    GLog->Logf(TEXT("Failed to resolve '%s'"), *Host);
+    GWarn->Logf(TEXT("Failed to resolve '%s'"), *Host);
     Owner->CurrentMasterServer++;
     Owner->SaveConfig(CPF_Config);
     Owner->delegateOnQueryFinished(1, 0);
@@ -178,13 +179,13 @@ void FMasterServerClientLink::OnResolveFailed()
 // 0x0022d936
 void FMasterServerClientLink::OnConnectionSucceeded()
 {
-    GLog->Logf(TEXT("Connection established."));
+    GWarn->Logf(TEXT("Connection established."));
 }
 
 // 0x0022d965
 void FMasterServerClientLink::OnConnectionFailed()
 {
-    GLog->Logf(TEXT("Connection failed!!"));
+    GWarn->Logf(TEXT("Connection failed!!"));
     Owner->CurrentMasterServer++;
     Owner->SaveConfig(CPF_Config);
     Owner->delegateOnQueryFinished(1, 0);
@@ -193,7 +194,7 @@ void FMasterServerClientLink::OnConnectionFailed()
 // 0x0022d9f6
 void FMasterServerClientLink::OnClosed()
 {
-    GLog->Logf(TEXT("Connection closed!!"));
+    GWarn->Logf(TEXT("Connection closed!!"));
     if (ResultCount >= 0 && ResultsReceived != ResultCount)
         Owner->delegateOnQueryFinished(2, 0);
 }
@@ -214,7 +215,8 @@ void FMasterServerClientLink::OnDataReceived()
             FString CDKeyResponse = GetCDKeyResponse(*Challenge);
             FString ClientType(TEXT("CLIENT"));
             INT Version = ENGINE_VERSION;
-            // 0x430ff4 has no writer, so this is always 0xff.
+            // port: the pc sends GRunningOS, the windows version its core.dll found at start (0x10170ae0). the
+            // port has none and sends its starting value, 0xff, as the xbox did.
             BYTE Platform = 0xff;
             FString Language(UObject::GetLanguage());
             ToMaster << CDKeyHash;
@@ -714,44 +716,53 @@ struct FUplinkAuthState
     FString Challenge;      // 0x08
 };
 
-// the master server uplink's link. only the cd key checks on client connections are live on the xbox;
-// nothing here connects anywhere. vtable 0x003fa068.
+// the pc's GameSpy manager, made when the uplink registers the server (0x1072af2c on the pc)
+static GameSpyMgr* GGameSpy = nullptr;
+
+// the master server uplink's link: the cd key checks on client connections, which the pc hands to its GameSpy
+// manager. nothing here connects anywhere. vtable 0x003fa068.
 class FMasterServerUplinkLink : public FTcpLink
 {
 public:
     AMasterServerUplink* Owner;                         // 0x4c
     TArray<FString> PendingResponses;                   // 0x50, addresses still owing a cd key response
     TMap<UNetConnection*, FUplinkAuthState> AuthStates; // 0x58
-    INT Unknown68[0x80];                                // 0x68, filled with -1 and never read
+    enum { MAX_LOCAL_IDS = 0x80 };
+    INT LocalIDs[MAX_LOCAL_IDS];                        // 0x68, the GameSpy ids of the keys that passed, -1 free
     DOUBLE LastRefresh;                                 // 0x268
 
-    // 0x0022ff50
+    // 0x0022ff50; the pc's 0x1070e120
     FMasterServerUplinkLink(AMasterServerUplink* InOwner)
         : Owner(InOwner)
         , LastRefresh(-5.0)
     {
-        memset(Unknown68, 0xff, sizeof(Unknown68));
+        for (INT i = 0; i < MAX_LOCAL_IDS; i++)
+            LocalIDs[i] = -1;
     }
 
     // 0x002300b2. no call into FTcpLink::Poll.
     UBOOL Poll(INT WaitTime) override
     {
-        CheckResponses();
-        RefreshConnections();
+        CheckOutstandingChallenges();
+        CheckRefresh();
         return 1;
     }
 
-    // 0x002300c8
-    void CheckResponses();
-    // 0x0023029f
-    void RefreshConnections();
-    // 0x002304e1
-    void ValidateClient(const TCHAR* Address, const TCHAR* Challenge);
-    // 0x002305a9
-    UNetConnection* FindConnection(const TCHAR* Address);
+    // 0x002300c8; the pc's 0x1070e440 also hands each response to GameSpy
+    void CheckOutstandingChallenges();
+    // 0x0023029f; the pc's 0x1070e6a0 also gives each client a GameSpy id and releases the keys of those gone
+    void CheckRefresh();
+    // 0x002304e1; the pc's 0x1070ea10
+    void ChallengeClient(const TCHAR* Address, const TCHAR* Challenge);
+    // 0x002305a9; the pc's 0x1070d7d0
+    UNetConnection* FindClient(const TCHAR* Address);
+    // the pc's 0x1070dc10. disconnects a client whose key did not pass.
+    void ClientAuthFailed(const TCHAR* Address);
+    // the pc's 0x1070de10, the GameSpy manager's callback for a key check
+    static void AuthCallback(INT LocalID, bool bOk, void* Data);
 };
 
-void FMasterServerUplinkLink::CheckResponses()
+void FMasterServerUplinkLink::CheckOutstandingChallenges()
 {
     UNetDriver* Driver = Owner->XLevel->NetDriver;
     if (PendingResponses.Num() == 0 || !Driver)
@@ -781,14 +792,22 @@ void FMasterServerUplinkLink::CheckResponses()
 
         FUplinkAuthState* State = AuthStates.Find(Conn);
         if (!State)
+        {
             GLog->Logf(TEXT("ERROR: MasterServerUplink - AuthState state is nil"));
+        }
         else
-            State->bResponded = 1; // slot 0x84 (the remote address getter) is called here, result unused
+        {
+            // port: the pc reads the address through its connection's slot 0x84, which the engine's class lacks
+            const DWORD RemoteIp = static_cast<UTcpipConnection*>(Conn)->LowLevelGetRemoteAddressUInt();
+            State->bResponded = 1;
+            if (GGameSpy)
+                GGameSpy->AuthCDKey(State->ChallengeNum, RemoteIp, State->Challenge, Response);
+        }
         PendingResponses.Remove(Pending);
     }
 }
 
-UNetConnection* FMasterServerUplinkLink::FindConnection(const TCHAR* Address)
+UNetConnection* FMasterServerUplinkLink::FindClient(const TCHAR* Address)
 {
     UNetDriver* Driver = Owner->XLevel->NetDriver;
     if (Driver)
@@ -811,9 +830,17 @@ static void EventClientValidate(AActor* Controller, const TCHAR* Challenge)
     Controller->ProcessEvent(Controller->FindFunctionChecked(NAME_ClientValidate), &Parms);
 }
 
-void FMasterServerUplinkLink::ValidateClient(const TCHAR* Address, const TCHAR* Challenge)
+// the pc's APlayerController::ClientSetBadCDKey, an engine.dll event thunk
+static void EventClientSetBadCDKey(APlayerController* Controller, UBOOL bSet)
 {
-    UNetConnection* Conn = FindConnection(Address);
+    static FName NAME_ClientSetBadCDKey(TEXT("ClientSetBadCDKey"), FNAME_Intrinsic);
+    UBOOL Parms = bSet;
+    Controller->ProcessEvent(Controller->FindFunctionChecked(NAME_ClientSetBadCDKey), &Parms);
+}
+
+void FMasterServerUplinkLink::ChallengeClient(const TCHAR* Address, const TCHAR* Challenge)
+{
+    UNetConnection* Conn = FindClient(Address);
     if (!Conn)
         return;
 
@@ -824,6 +851,66 @@ void FMasterServerUplinkLink::ValidateClient(const TCHAR* Address, const TCHAR* 
     new (&PendingResponses[PendingResponses.AddZeroed()]) FString(Address);
 }
 
+void FMasterServerUplinkLink::ClientAuthFailed(const TCHAR* Address)
+{
+    PendingResponses.RemoveItem(FString(Address));
+    UNetConnection* Conn = FindClient(Address);
+    if (!Conn)
+    {
+        GWarn->Logf(TEXT("Disconnect of client %s failed"), Address);
+        return;
+    }
+    GWarn->Logf(TEXT("Client %s failed auth.  disconnecting"), Address);
+    APlayerController* Controller = static_cast<APlayerController*>(Conn->Actor);
+    Controller->eventClientMessage(FString(TEXT("Your CD key is invalid or in use by another player.")), NAME_None);
+    GLog->Logf(TEXT("Calling ClientSetBadCDKey on connection - %s %s %s"), appTimestamp(1, 1), *Conn->LowLevelGetRemoteAddress(), Conn->GetName());
+    EventClientSetBadCDKey(Controller, 1);
+    Conn->Log(TEXT("BADCDKEY"));
+    Conn->FlushNet();
+    delete Conn;
+}
+
+void FMasterServerUplinkLink::AuthCallback(INT LocalID, bool bOk, void* Data)
+{
+    FMasterServerUplinkLink* Link = static_cast<FMasterServerUplinkLink*>(Data);
+    UNetConnection* Conn = nullptr;
+    UBOOL bFound = 0;
+    for (INT i = 0; i < Link->AuthStates.Num(); i++)
+    {
+        if (Link->AuthStates.ValueAt(i).ChallengeNum == LocalID)
+        {
+            Conn = Link->AuthStates.KeyAt(i);
+            bFound = 1;
+            break;
+        }
+    }
+    if (!bFound)
+    {
+        GLog->Logf(TEXT("ERROR: MasterServerUplink::AuthCallback - Connection Not Found"));
+        return;
+    }
+    if (bOk)
+    {
+        // the key passed: hold its id until the client is gone
+        for (INT i = 0; i < MAX_LOCAL_IDS; i++)
+        {
+            if (Link->LocalIDs[i] < 0)
+            {
+                Link->LocalIDs[i] = Conn->Unknown3ea8;
+                return;
+            }
+        }
+        GLog->Logf(TEXT("ERROR: MasterServerUplink encountered more simultaneous connections than it is prepared for, losing a cd key localid"));
+        return;
+    }
+    if (!Conn)
+    {
+        GLog->Logf(TEXT("ERROR: MasterServerUplink::AuthCallback - foundConn is 0!?  that's bad"));
+        return;
+    }
+    Link->ClientAuthFailed(*Conn->LowLevelGetRemoteAddress());
+}
+
 // 0x00230494
 static void EventRefresh(AActor* Owner)
 {
@@ -831,52 +918,79 @@ static void EventRefresh(AActor* Owner)
     Owner->ProcessEvent(Owner->FindFunctionChecked(NAME_Refresh), nullptr);
 }
 
-void FMasterServerUplinkLink::RefreshConnections()
+void FMasterServerUplinkLink::CheckRefresh()
 {
     if (!(appSeconds() - LastRefresh > 5.0))
         return;
     LastRefresh = appSeconds();
     EventRefresh(Owner);
 
+    // the ids of the clients still here
+    INT Active[MAX_LOCAL_IDS] = {};
+    INT NumActive = 0;
     UNetDriver* Driver = Owner->XLevel->NetDriver;
-    if (!Driver)
-        return;
-
-    TMap<UNetConnection*, FUplinkAuthState> NewStates;
-    for (INT i = 0; i < Driver->ClientConnections.Num(); i++)
+    if (Driver)
     {
-        UNetConnection* Conn = Driver->ClientConnections[i];
-        if (!Conn->Actor)
-            continue;
-
-        FString Address = Conn->LowLevelGetRemoteAddress();
-        FUplinkAuthState* Found = AuthStates.Find(Conn);
-        if (Found && Conn->Unknown3ea8 >= 0)
+        TMap<UNetConnection*, FUplinkAuthState> NewStates;
+        for (INT i = 0; i < Driver->ClientConnections.Num(); i++)
         {
-            NewStates.Set(Conn, *Found);
-            continue;
-        }
+            UNetConnection* Conn = Driver->ClientConnections[i];
+            if (!Conn->Actor)
+                continue;
 
-        FUplinkAuthState State;
-        State.bResponded = 0;
-        State.ChallengeNum = -1;
-        TCHAR Challenge[9];
-        for (INT j = 0; j < 8; j++)
-        {
-            // % 9 and % 25, so 9 and Z never come up. as on the xbox.
-            if (rand() % 2 == 0)
-                Challenge[j] = static_cast<TCHAR>(rand() % 9 + '0');
-            else
-                Challenge[j] = static_cast<TCHAR>(rand() % 25 + 'A');
+            FString Address = Conn->LowLevelGetRemoteAddress();
+            FUplinkAuthState* Found = AuthStates.Find(Conn);
+            if (Found && Conn->Unknown3ea8 >= 0)
+            {
+                // the pc writes past the array with more than 0x80 clients
+                if (NumActive < MAX_LOCAL_IDS)
+                    Active[NumActive++] = Conn->Unknown3ea8;
+                NewStates.Set(Conn, *Found);
+                continue;
+            }
+
+            FUplinkAuthState State;
+            State.bResponded = 0;
+            State.ChallengeNum = -1;
+            if (GGameSpy)
+            {
+                State.ChallengeNum = GGameSpy->GetLocalID();
+                Conn->Unknown3ea8 = State.ChallengeNum;
+            }
+            TCHAR Challenge[9];
+            for (INT j = 0; j < 8; j++)
+            {
+                // % 9 and % 25, so 9 and Z never come up. as on the xbox.
+                if (rand() % 2 == 0)
+                    Challenge[j] = static_cast<TCHAR>(rand() % 9 + '0');
+                else
+                    Challenge[j] = static_cast<TCHAR>(rand() % 25 + 'A');
+            }
+            Challenge[8] = 0;
+            State.Challenge = Challenge;
+            NewStates.Set(Conn, State);
+            ChallengeClient(*Address, Challenge);
+            GLog->Logf(TEXT("New connection found: %x %s %d %s"), static_cast<INT>(reinterpret_cast<uintptr_t>(Conn)),
+                       *Address, State.ChallengeNum, Challenge);
         }
-        Challenge[8] = 0;
-        State.Challenge = Challenge;
-        NewStates.Set(Conn, State);
-        ValidateClient(*Address, Challenge);
-        GLog->Logf(TEXT("New connection found: %x %s %d %s"), static_cast<INT>(reinterpret_cast<uintptr_t>(Conn)),
-                   *Address, State.ChallengeNum, Challenge);
+        AuthStates = NewStates;
     }
-    AuthStates = NewStates;
+
+    // give back the keys of the clients that left
+    for (INT i = 0; i < MAX_LOCAL_IDS; i++)
+    {
+        if (LocalIDs[i] < 0)
+            continue;
+        UBOOL bActive = 0;
+        for (INT j = 0; j < NumActive && !bActive; j++)
+            bActive = (LocalIDs[i] == Active[j]);
+        if (!bActive)
+        {
+            GLog->Logf(TEXT("Releasing CDKey for client %d"), LocalIDs[i]);
+            GGameSpy->ReleaseCDKey(LocalIDs[i]);
+            LocalIDs[i] = -1;
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------------------------- natives
@@ -889,23 +1003,33 @@ void AMasterServerUplink::execReconnect(FFrame& Stack, RESULT_DECL)
         LinkPtr = new FMasterServerUplinkLink(this);
 }
 
-// 0x00240c94, folded with other empty natives
+// the pc's 0x1070df90. the xbox's was empty.
 void AMasterServerUplink::execGameSpyRegister(FFrame& Stack, RESULT_DECL)
 {
     P_FINISH;
+    if (GGameSpy)
+        return;
+    GGameSpy = new GameSpyMgr(GEngine, CheckCDKey);
+    GGameSpy->RegisterGame(AdvertiseServer);
+    if (LinkPtr)
+        GGameSpy->SetUplinkCB(&FMasterServerUplinkLink::AuthCallback, LinkPtr);
 }
 
-// 0x00240c94, folded with other empty natives
+// the pc's 0x1070d4b0. the xbox's was empty.
 void AMasterServerUplink::execGameSpyUnRegister(FFrame& Stack, RESULT_DECL)
 {
     P_FINISH;
+    if (GGameSpy)
+        GGameSpy->UnRegisterGame();
 }
 
-// 0x0022fe06
+// the pc's 0x1070d4f0. the xbox's read its argument and did nothing.
 void AMasterServerUplink::execGameSpyThink(FFrame& Stack, RESULT_DECL)
 {
-    P_GET_INT(Unused);
+    P_GET_FLOAT(Delta);
     P_FINISH;
+    if (GGameSpy)
+        GGameSpy->Tick(Delta);
 }
 
 // 0x0023002d. the line is dropped.
@@ -1010,10 +1134,16 @@ UBOOL AMasterServerUplink::Poll(INT WaitTime)
     return 0;
 }
 
+// the pc's 0x1070da40 also ends the GameSpy manager
 void AMasterServerUplink::Destroy()
 {
     delete LinkPtr;
     LinkPtr = nullptr;
+    if (GGameSpy)
+    {
+        delete GGameSpy;
+        GGameSpy = nullptr;
+    }
     Super::Destroy();
 }
 
@@ -1048,10 +1178,11 @@ void AMasterServerClient::execStop(FFrame& Stack, RESULT_DECL)
     MSLinkPtr = nullptr;
 }
 
-// 0x0022d870
+// 0x0022d870; the pc's 0x10709de0
 void AMasterServerClient::execLaunchAutoUpdate(FFrame& Stack, RESULT_DECL)
 {
     P_FINISH;
-    // 0x5ec28 is the process launcher, passed "Setup.exe" and "autopatch". empty on the xbox.
+    // port: the pc starts its installer, appLaunchURL("Setup.exe", "autopatch"), before it quits. the port has
+    // none, and the master server that asked for it is gone; it quits, as the xbox did.
     appRequestExit(0);
 }

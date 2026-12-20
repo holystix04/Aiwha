@@ -6,6 +6,7 @@ add_library(IpDrv STATIC
     Src/UnMasterServer.cpp
     Src/TcpNetDriver.cpp
     Src/UnSocket.cpp
+    Src/GameSpyMgr.cpp
     Src/HTTPDownload.cpp
     Src/UnCommandlets.cpp
 )

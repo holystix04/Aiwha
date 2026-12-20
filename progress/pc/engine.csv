@@ -1,7 +1,7 @@
 address,size,status,xbox,how,name
 10301040,15,new,,,FUN_10301040
 10301050,18,new,,,FUN_10301050
-10301080,16,inline,,inlined into FArchiveUdpWriter::FArchiveUdpWriter on the Xbox,TArray<unsigned char>::TArray<unsigned char>(void)
+10301080,16,inline,,inlined into UHTTPDownload::UHTTPDownload on the Xbox,TArray<unsigned char>::TArray<unsigned char>(void)
 10301090,3,inline,,in our headers,TArray<unsigned char>::GetData(void)
 103010a0,10,new,,,TArray<unsigned char>::Size(void) const
 103010b0,9,new,,,TArray<unsigned char>::operator()(int)
@@ -54,7 +54,7 @@ address,size,status,xbox,how,name
 10301c20,38,new,,,"static UDownload::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10301c50,3,new,,,"static UDownload::operator new(unsigned int, enum EInternal *)"
 10301c60,95,same,00054712,calls,virtual UDownload::~UDownload(void)
-10301cc0,76,inline,,compiler-generated,UDownload::UDownload(void)
+10301cc0,76,inline,,inlined into UHTTPDownload::UHTTPDownload on the Xbox,UDownload::UDownload(void)
 10301d10,1,same,00052bf0,vtable,virtual UDownload::Tick(void)
 10301d20,191,inline,,compiler-generated,UDownload::UDownload(class UDownload const &)
 10301de0,146,inline,,compiler-generated,UDownload::operator=(class UDownload const &)
@@ -14414,7 +14414,7 @@ address,size,status,xbox,how,name
 10567954,20,library,,,Catch@10567954
 10567968,30,library,,,Catch@10567968
 10567990,6,same,00052d76,name,static UNetDriver::GetNetworkState(void)
-105679a0,7,new,,,static UNetDriver::SetNetworkState(enum kNetworkState)
+105679a0,7,inline,,in our headers,static UNetDriver::SetNetworkState(enum kNetworkState)
 105679b0,1016,review,00053554,name: calls 28/40,UNetDriver::StaticConstructor(void)
 10567da8,20,library,,,Catch@10567da8
 10567dbc,30,library,,,Catch@10567dbc

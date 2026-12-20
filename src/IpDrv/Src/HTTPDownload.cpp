@@ -164,11 +164,8 @@ void UHTTPDownload::Tick()
             break;
         SetSocketLinger(ServerSocket);
         LocalAddr.sin_family = AF_INET;
-        // system link binds any address
-        if (UNetDriver::GetNetworkState() == 2)
-            LocalAddr.sin_addr.s_addr = 0;
-        else
-            LocalAddr.sin_addr = GetLocalHostAddr(*GLog);
+        // the pc's getlocalbindaddr; the xbox's system link bound any address
+        LocalAddr.sin_addr = GetLocalBindAddr(*GLog);
         if (BindNextPort(ServerSocket, LocalAddr, 20, 1) == 0)
         {
             Failure = TEXT("HTTPDownload: bind() failed");

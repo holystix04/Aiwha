@@ -1,5 +1,5 @@
 address,size,status,xbox,how,name
-10701000,339,review,00229f89,name: calls 8/12,UHTTPDownload::StaticConstructor
+10701000,339,same,00229f89,name: calls 8/12; reviewed: checked by hand: the same config properties; the builds construct them differently,UHTTPDownload::StaticConstructor
 10701153,20,library,,,Catch@10701153
 10701167,30,library,,,Catch@10701167
 10701190,134,same,0022a084,name,UHTTPDownload::TrySkipFile
@@ -8,28 +8,28 @@ address,size,status,xbox,how,name
 10701250,94,same,00229ef3,name,UHTTPDownload::Destroy
 107012ae,20,library,,,Catch@107012ae
 107012c2,30,library,,,Catch@107012c2
-107012f0,29,new,,,FUN_107012f0
-10701370,18,new,,,FUN_10701370
-107013a0,1,new,,,FUN_107013a0
-107013d0,33,review,00015a3f,calls: calls 1/1; arguments; code 0.50,FUN_107013d0
-10701400,19,new,,,FUN_10701400
-10701480,35,new,,,FUN_10701480
-107014b0,35,new,,,FUN_107014b0
-107014e0,35,new,,,FUN_107014e0
+107012f0,29,inline,,"reviewed: copies array elements, from our headers' templates",FUN_107012f0
+10701370,18,inline,,reviewed: frees memory through GMalloc; appFree in our headers,FUN_10701370
+107013a0,1,inline,,"reviewed: an empty function; the compiler's, nothing to write",FUN_107013a0
+107013d0,33,inline,00015a3f,"calls: calls 1/1; arguments; code 0.50; reviewed: FString operator+, from our headers",FUN_107013d0
+10701400,19,inline,,"reviewed: copies array elements, from our headers' templates",FUN_10701400
+10701480,35,inline,,reviewed: compiler-generated deleting destructor of UIntProperty,FUN_10701480
+107014b0,35,inline,,reviewed: compiler-generated deleting destructor of UBoolProperty,FUN_107014b0
+107014e0,35,inline,,reviewed: compiler-generated deleting destructor of UStrProperty,FUN_107014e0
 10701510,124,same,00229f16,calls,FResolveInfo::FResolveInfo
-107015d0,185,new,,,FUN_107015d0
-10701690,710,new,,,getlocalhostaddr
+107015d0,185,changed,,"reviewed: written in the port: bindnextport, which the xbox inlined; our BindNextPort",FUN_107015d0
+10701690,710,changed,,"reviewed: written in the port: getlocalhostaddr, the machine's address from its name, where the xbox asked its network stack",getlocalhostaddr
 10701956,20,library,,,Catch@10701956
 1070196a,30,library,,,Catch@1070196a
-10701990,82,new,,,getlocalbindaddr
+10701990,82,changed,,"reviewed: written in the port: getlocalbindaddr, any address unless MULTIHOME= or PRIMARYNET names one",getlocalbindaddr
 107019e2,20,library,,,Catch@107019e2
 107019f6,30,library,,,Catch@107019f6
-10701a60,35,new,,,FUN_10701a60
-10701a90,16,new,,,FUN_10701a90
-10701aa0,16,new,,,FUN_10701aa0
-10701ac0,16,new,,,FUN_10701ac0
-10701af0,331,review,0022a290,string: floats -2.0; calls 5/11,URLEncode
-10701c40,667,review,0022ae80,name: calls 17/22,UHTTPDownload::ReceiveFile
+10701a60,35,inline,,reviewed: compiler-generated deleting destructor of FString,FUN_10701a60
+10701a90,16,inline,,"reviewed: an operator<< for FArchive, from our headers",FUN_10701a90
+10701aa0,16,inline,,"reviewed: an operator<< for FArchive, from our headers",FUN_10701aa0
+10701ac0,16,inline,,"reviewed: an operator<< for FArchive, from our headers",FUN_10701ac0
+10701af0,331,same,0022a290,string: floats -2.0; calls 5/11; reviewed: checked by hand: the same encoding; the differences are inlined string calls,URLEncode
+10701c40,667,same,0022ae80,name: calls 17/22; reviewed: checked by hand: the same as our source; the pc calls what the xbox inlines,UHTTPDownload::ReceiveFile
 10701edb,20,library,,,Catch@10701edb
 10701eef,29,library,,,Catch@10701eef
 10701f10,294,same,0022a0c0,name,UHTTPDownload::FetchData
@@ -41,15 +41,15 @@ address,size,status,xbox,how,name
 107021f0,278,same,000a6a5b,calls,TArray::Serialize
 10702306,20,library,,,Catch@10702306
 1070231a,29,library,,,Catch@1070231a
-107023c0,15,new,,,FUN_107023c0
-107023d0,89,new,,,FUN_107023d0
-10702430,150,new,,,FUN_10702430
+107023c0,15,inline,,"reviewed: an operator<< for FArchive, from our headers",FUN_107023c0
+107023d0,89,inline,,"reviewed: a TArray<FString> destructor, from our headers' templates",FUN_107023d0
+10702430,150,same,0022a1d8,"by hand; reviewed: checked by hand: the constructor of UHTTPDownload, the xbox's 0x0022a1d8, which the matcher missed",UHTTPDownload::UHTTPDownload
 107024d0,110,same,0022a1a0,name,UHTTPDownload::Serialize
 1070253e,20,library,,,Catch@1070253e
 10702552,30,library,,,Catch@10702552
-107025e0,34,new,,,FUN_107025e0
-10702610,148,new,,,FUN_10702610
-107026b0,2235,review,0022a3d4,name: strings +0 -5; calls 35/39,UHTTPDownload::Tick
+107025e0,34,inline,,reviewed: compiler-generated deleting destructor of UHTTPDownload,FUN_107025e0
+10702610,148,inline,,reviewed: compiler-generated destructor of UHTTPDownload,FUN_10702610
+107026b0,2235,changed,0022a3d4,name: strings +0 -5; calls 35/39; reviewed: binds the address getlocalbindaddr gives; the xbox bound any address under system link,UHTTPDownload::Tick
 10702f78,23,library,,,Catch@10702f78
 10702f8f,29,library,,,Catch@10702f8f
 10702fd0,152,same,002344aa,name: constructor or destructor: calls 2/0,AInternetLink::AInternetLink(void)
@@ -58,7 +58,7 @@ address,size,status,xbox,how,name
 107030a0,115,same,00232c62,name,"AInternetLink::execIsDataPending(struct FFrame &, void *)"
 10703113,20,library,,,Catch@10703113
 10703127,75,library,,,Catch@10703127
-10703180,638,review,002346a3,name: calls 5/5,"AInternetLink::execParseURL(struct FFrame &, void *)"
+10703180,638,same,002346a3,name: calls 5/5; reviewed: checked by hand: the same parsing; the xbox inlines its string calls,"AInternetLink::execParseURL(struct FFrame &, void *)"
 107033fe,20,library,,,Catch@107033fe
 10703412,76,library,,,Catch@10703412
 10703460,105,same,00232c99,name,"AInternetLink::execGetLastError(struct FFrame &, void *)"
@@ -76,32 +76,32 @@ address,size,status,xbox,how,name
 107037e0,96,same,00233f7d,name,"virtual FArchiveTcpWriter::Serialize(void *, int)"
 10703840,107,same,00233fd7,name,virtual FArchiveTcpWriter::Flush(void)
 107038b0,34,same,00232b1c,name,virtual FUdpLink::~FUdpLink(void)
-107038e0,192,review,002342c2,name: calls 3/2,"virtual FUdpLink::SendTo(struct FIpAddr, unsigned char *, int)"
+107038e0,192,same,002342c2,"name: calls 3/2; reviewed: checked by hand: the same send; both builds log it to GWarn, which our source now does too","virtual FUdpLink::SendTo(struct FIpAddr, unsigned char *, int)"
 107039a0,247,same,00232b39,name,virtual FUdpLink::Poll(void)
 10703a97,20,library,,,Catch@10703a97
 10703aab,29,library,,,Catch@10703aab
 10703ad0,90,same,0023301a,name,"FArchiveUdpReader::FArchiveUdpReader(unsigned char *, int)"
 10703b30,73,same,0023307c,name,"virtual FArchiveUdpReader::Serialize(void *, int)"
 10703b80,11,same,00232be4,name,virtual FArchiveUdpReader::AtEnd(void)
-10703b90,167,same,00234347,name,"FArchiveUdpWriter::FArchiveUdpWriter(class FUdpLink *, struct FIpAddr)"
+10703b90,167,same,00234347,name; reviewed: checked by hand: the same as our source,"FArchiveUdpWriter::FArchiveUdpWriter(class FUdpLink *, struct FIpAddr)"
 10703c40,96,same,002343e1,name,"virtual FArchiveUdpWriter::Serialize(void *, int)"
 10703ca0,110,same,0023443b,name,virtual FArchiveUdpWriter::Flush(void)
-10703d10,10,new,,,virtual FArchiveUdpWriter::Tell(void)
+10703d10,10,changed,,in our headers; reviewed: written in the port: the bytes written so far,virtual FArchiveUdpWriter::Tell(void)
 10703dc0,3,inline,,compiler-generated,FIpAddr::FIpAddr(void)
-10703dd0,42,new,,,"FIpAddr::FIpAddr(char const *, int)"
+10703dd0,42,same,0022d75b,by hand; reviewed: checked by hand: our MakeIpAddr (0x0022d75b),"FIpAddr::FIpAddr(char const *, int)"
 10703e00,48,same,0022b1f8,name,FSocketData::UpdateFromSocket(void)
 10703e30,28,same,00232bed,name,FArchiveTcpSocket::FArchiveTcpSocket(class FTcpLink *)
 10703e50,6,library,,,virtual FArchiveTcpSocket::~FArchiveTcpSocket(void)
-10703e60,93,new,,,FUN_10703e60
+10703e60,93,inline,,reviewed: compiler-generated vector deleting destructor of FArchiveTcpSocket,FUN_10703e60
 10703ec0,6,inline,,in our headers,virtual FArchiveUdpReader::GetMaxSerializeSize(void)
 10703ed0,6,library,,,virtual FArchiveUdpReader::~FArchiveUdpReader(void)
-10703ee0,93,new,,,FUN_10703ee0
-10703f40,78,new,,,virtual FArchiveUdpWriter::~FArchiveUdpWriter(void)
-10703f90,93,new,,,FUN_10703f90
+10703ee0,93,inline,,reviewed: compiler-generated vector deleting destructor of FArchiveUdpReader,FUN_10703ee0
+10703f40,78,inline,,inlined into FServerQueryLink::Poll on the Xbox; reviewed: compiler-generated destructor of FArchiveUdpWriter,virtual FArchiveUdpWriter::~FArchiveUdpWriter(void)
+10703f90,93,inline,,reviewed: compiler-generated vector deleting destructor of FArchiveUdpWriter,FUN_10703f90
 10703ff0,27,same,0022f263,name,virtual FInternetLink::HasBudgetToRecv(void)
-10704010,9,inline,,compiler-generated,FInternetLink::FInternetLink(void)
-10704020,55,new,,,FInternetLink::FInternetLink(struct FSocketData)
-10704060,116,new,,,FUN_10704060
+10704010,9,inline,,in our headers,FInternetLink::FInternetLink(void)
+10704020,55,changed,,in our headers; reviewed: written in the port: a link on a given socket. nothing on the pc calls it,FInternetLink::FInternetLink(struct FSocketData)
+10704060,116,inline,,reviewed: compiler-generated vector deleting destructor of FUdpLink,FUN_10704060
 107040e0,10,same,0022da25,name,virtual FTcpLink::InternalDataAvailable(void)
 107040f0,33,same,0022d949,name,virtual FTcpLink::HasBudgetToRecv(void)
 10704120,54,same,0022da2f,name,virtual FTcpLink::HasSendPending(void)
@@ -113,434 +113,434 @@ address,size,status,xbox,how,name
 107041c0,1,inline,,in our headers,virtual FTcpLink::OnConnectionFailed(void)
 107041d0,1,inline,,in our headers,virtual FTcpLink::OnClosed(void)
 107041e0,1,inline,,in our headers,virtual FTcpLink::OnDataReceived(void)
-107041f0,93,new,,,FUN_107041f0
+107041f0,93,inline,,reviewed: compiler-generated vector deleting destructor of FTcpLink,FUN_107041f0
 10704250,113,same,00232c08,calls,AInternetLink::ResolveFailed(void)
-107042d0,81,new,,,virtual AInternetLink::~AInternetLink(void)
-10704330,7,new,,,AInternetLink::GetSocket(void)
-10704340,7,new,,,AInternetLink::GetResolveInfo(void)
+107042d0,81,inline,,reviewed: DECLARE_CLASS in our headers makes it,virtual AInternetLink::~AInternetLink(void)
+10704330,7,inline,,reviewed: an accessor nothing on the pc calls; scripts and our source use the member,AInternetLink::GetSocket(void)
+10704340,7,inline,,reviewed: an accessor nothing on the pc calls; scripts and our source use the member,AInternetLink::GetResolveInfo(void)
 10704350,96,same,00231221,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,AInternetLink::~AInternetLink_deleting
-107043c0,9,new,,,FUN_107043c0
+107043c0,9,inline,,"reviewed: a TArray destructor, from our headers' templates",FUN_107043c0
 10704450,94,same,00232c3f,name,virtual AInternetLink::Destroy(void)
 107044ae,20,library,,,Catch@107044ae
 107044c2,30,library,,,Catch@107044c2
-107044f0,202,review,00234889,name: calls 2/2,"AInternetLink::execIpAddrToString(struct FFrame &, void *)"
+107044f0,202,same,00234889,name: calls 2/2; reviewed: checked by hand: the same formatting,"AInternetLink::execIpAddrToString(struct FFrame &, void *)"
 107045ba,20,library,,,Catch@107045ba
 107045ce,76,library,,,Catch@107045ce
 10704620,280,same,002333b1,name,"AInternetLink::execStringToIpAddr(struct FFrame &, void *)"
 10704738,20,library,,,Catch@10704738
 1070474c,76,library,,,Catch@1070474c
-107047a0,213,review,00233487,name: strings +0 -7; calls 1/4; vcalls -0x0 -0xc; code 0.17,"AInternetLink::execGetLocalIP(struct FFrame &, void *)"
+107047a0,213,changed,00233487,name: strings +0 -7; calls 1/4; vcalls -0x0 -0xc; code 0.17; reviewed: gives the machine's address from getlocalhostaddr; the xbox gave 0 unless PRIMARYNET was set,"AInternetLink::execGetLocalIP(struct FFrame &, void *)"
 10704875,20,library,,,Catch@10704875
 10704889,30,library,,,Catch@10704889
-107048b0,55,new,,,"static FInternetLink::ThrottleBandwidth(int, int)"
-107048f0,169,inline,,inlined into FMasterServerUplinkLink::FMasterServerUplinkLink on the Xbox,FTcpLink::FTcpLink(void)
+107048b0,55,changed,,in our headers; reviewed: written in the port: sets the link bandwidth budgets. nothing on the pc calls it,"static FInternetLink::ThrottleBandwidth(int, int)"
+107048f0,169,same,00233661,calls: constructor or destructor: calls 3/1,FTcpLink::FTcpLink(void)
 10704999,20,library,,,Catch@10704999
 107049ad,30,library,,,Catch@107049ad
-107049d0,172,review,00233661,name: arguments,FTcpLink::FTcpLink(struct FSocketData)
+107049d0,172,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: a link on a connected socket; the matcher paired it with the default constructor. nothing on the pc calls it",FTcpLink::FTcpLink(struct FSocketData)
 10704a7c,20,library,,,Catch@10704a7c
 10704a90,30,library,,,Catch@10704a90
-10704ab0,254,review,002336df,name: strings +0 -7; calls 1/7; vcalls -0x0 -0xc; code 0.39,virtual FTcpLink::Listen(int)
+10704ab0,254,changed,002336df,"name: strings +0 -7; calls 1/7; vcalls -0x0 -0xc; code 0.39; reviewed: binds the address getlocalbindaddr gives, where the xbox bound any under system link; both builds log it to GWarn, which our source now does too",virtual FTcpLink::Listen(int)
 10704bae,20,library,,,Catch@10704bae
 10704bc2,29,library,,,Catch@10704bc2
-10704be0,826,review,00232cc6,name: code 0.58,virtual FTcpLink::Poll(int)
+10704be0,826,same,00232cc6,"name: code 0.58; reviewed: checked by hand: the same polling; both builds log it to GWarn, which our source now does too",virtual FTcpLink::Poll(int)
 10704f1a,20,library,,,Catch@10704f1a
 10704f2e,29,library,,,Catch@10704f2e
-10704f50,405,review,0023391f,name: vcalls +0x5c +0xc,virtual FTcpLink::ReceivePendingData(void)
+10704f50,405,same,0023391f,name; reviewed: checked by hand: the same as our source,virtual FTcpLink::ReceivePendingData(void)
 107050e8,20,library,,,Catch@107050e8
 107050fc,30,library,,,Catch@107050fc
 10705120,164,same,00232f61,name,virtual FTcpLink::Resolve(char const *)
 107051c4,20,library,,,Catch@107051c4
 107051d8,30,library,,,Catch@107051d8
-10705200,337,review,00233a55,name: strings +0 -7; calls 3/6; vcalls -0x0 -0xc; code 0.38,virtual FTcpLink::Connect(struct FIpAddr)
+10705200,337,changed,00233a55,"name: strings +0 -7; calls 3/6; vcalls -0x0 -0xc; code 0.38; reviewed: binds the address getlocalbindaddr gives, where the xbox bound any under system link; both builds log it to GWarn, which our source now does too",virtual FTcpLink::Connect(struct FIpAddr)
 10705351,20,library,,,Catch@10705351
 10705365,30,library,,,Catch@10705365
-10705390,336,review,00233cc6,name: calls 7/5; vcalls +0xc -0x0,virtual FTcpLink::SendPendingData(void)
-107054e0,408,review,00233df9,name: code 0.45,"virtual FTcpLink::Send(unsigned char *, int)"
+10705390,336,same,00233cc6,"name: calls 7/5; vcalls -0x0; reviewed: checked by hand: the same sends; both builds log it to GWarn, which our source now does too",virtual FTcpLink::SendPendingData(void)
+107054e0,408,same,00233df9,"name: code 0.38; reviewed: checked by hand: the same buffering; both builds log it to GWarn, which our source now does too","virtual FTcpLink::Send(unsigned char *, int)"
 10705680,126,same,00233156,name,"virtual FTcpLink::Recv(unsigned char *, int)"
 107056fe,20,library,,,Catch@107056fe
 10705712,29,library,,,Catch@10705712
 10705730,45,same,00232fd0,name,virtual FArchiveTcpReader::CompletePacketsAvailable(void)
-10705760,144,review,00233f2f,calls: strings +0 -1,FArchiveTcpWriter::FArchiveTcpWriter(class FTcpLink *)
-107057f0,94,review,00234503,name: strings +0 -1,virtual FArchiveTcpWriter::~FArchiveTcpWriter(void)
+10705760,144,same,00233f2f,calls: strings +0 -1; reviewed: checked by hand: the same as our source,FArchiveTcpWriter::FArchiveTcpWriter(class FTcpLink *)
+107057f0,94,same,00234503,name: strings +0 -1; reviewed: checked by hand: the same as our source,virtual FArchiveTcpWriter::~FArchiveTcpWriter(void)
 10705850,155,same,00234048,name: constructor or destructor: calls 1/0,FUdpLink::FUdpLink(void)
 107058eb,20,library,,,Catch@107058eb
 107058ff,30,library,,,Catch@107058ff
-10705920,70,review,,"in our source, but no Xbox function matched",FUdpLink::FUdpLink(struct FSocketData)
-10705970,245,review,002340aa,name: strings +0 -7; calls 3/6; vcalls -0x0 -0xc; code 0.29,virtual FUdpLink::BindPort(int)
+10705920,70,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: a link on a socket someone else owns. nothing on the pc calls it",FUdpLink::FUdpLink(struct FSocketData)
+10705970,245,changed,002340aa,"name: strings +0 -7; calls 3/6; vcalls -0x0 -0xc; code 0.29; reviewed: binds the address getlocalbindaddr gives, where the xbox bound any under system link",virtual FUdpLink::BindPort(int)
 10705a65,20,library,,,Catch@10705a65
 10705a79,29,library,,,Catch@10705a79
-10705aa0,93,new,,,FUN_10705aa0
+10705aa0,93,inline,,reviewed: compiler-generated vector deleting destructor of FArchiveTcpWriter,FUN_10705aa0
 10705b00,139,same,002330c1,string,AInternetLink::Resolved(struct FIpAddr const &)
-10705b90,333,same,00099f62,calls,TArray::Realloc
+10705b90,333,inline,00099f62,"calls; reviewed: TArray::Realloc, from our headers' templates",TArray::Realloc
 10705cb2,20,library,,,Catch@10705cb2
 10705cc6,30,library,,,Catch@10705cc6
-10705d10,34,new,,,FUN_10705d10
+10705d10,34,inline,,reviewed: compiler-generated deleting destructor of an array of packets,FUN_10705d10
 10705d70,346,same,002331c7,name,"virtual AInternetLink::Tick(float, enum ELevelTick)"
 10705eca,20,library,,,Catch@10705eca
 10705ede,30,library,,,Catch@10705ede
 10705f00,287,same,002332ce,name,"AInternetLink::execResolve(struct FFrame &, void *)"
 1070601f,20,library,,,Catch@1070601f
 10706033,75,library,,,Catch@10706033
-10706110,171,same,0006b468,calls,TArray::Remove
+10706110,171,inline,0006b468,"calls; reviewed: TArray::Remove, from our headers' templates",TArray::Remove
 107061bb,20,library,,,Catch@107061bb
 107061cf,30,library,,,Catch@107061cf
 107061f0,240,same,00234935,name,"virtual FArchiveTcpReader::Serialize(void *, int)"
 107062c9,20,library,,,Catch@107062c9
 107062dd,30,library,,,Catch@107062dd
-10706380,88,new,,,FUN_10706380
-107063e0,43,review,0023490e,name: strings +0 -1,FArchiveTcpReader::FArchiveTcpReader(class FTcpLink *)
+10706380,88,inline,,"reviewed: a TArray destructor, from our headers' templates",FUN_10706380
+107063e0,43,same,0023490e,name: strings +0 -1; reviewed: checked by hand: the same as our source,FArchiveTcpReader::FArchiveTcpReader(class FTcpLink *)
 10706410,6,inline,,in our headers,virtual FArchiveTcpReader::GetMaxSerializeSize(void)
-10706420,325,same,0023454f,name,virtual FArchiveTcpReader::ReceiveDataFromLink(void)
+10706420,325,same,0023454f,name; reviewed: checked by hand: the same as our source,virtual FArchiveTcpReader::ReceiveDataFromLink(void)
 10706554,20,library,,,Catch@10706554
 10706568,30,library,,,Catch@10706568
-107065a0,77,review,,"in our source, but no Xbox function matched",virtual FArchiveTcpReader::~FArchiveTcpReader(void)
-107065f0,93,new,,,FUN_107065f0
-10706650,245,review,002349ba,name: strings +0 -1,virtual FTcpLink::SetLinkMode(enum ETcpLinkMode)
+107065a0,77,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: the destructor the xbox inlined at 0x0023466a; the same as our source",virtual FArchiveTcpReader::~FArchiveTcpReader(void)
+107065f0,93,inline,,reviewed: compiler-generated vector deleting destructor of FArchiveTcpReader,FUN_107065f0
+10706650,245,same,002349ba,name: strings +0 -1; reviewed: checked by hand: the same as our source,virtual FTcpLink::SetLinkMode(enum ETcpLinkMode)
 10706750,17,library,,,_DllMain@12
-10706770,15,new,,,FUN_10706770
-10706780,15,new,,,FUN_10706780
-107067b0,31,new,,,FIpAddr::operator==(struct FIpAddr &)
-107067d0,32,new,,,"operator<<(class FArchive &, struct FIpAddr &)"
+10706770,15,inline,,"reviewed: an operator<< for FArchive, from our headers",FUN_10706770
+10706780,15,inline,,"reviewed: an operator<< for FArchive, from our headers",FUN_10706780
+107067b0,31,changed,,reviewed: written in the port: compares two addresses. nothing on the pc calls it,FIpAddr::operator==(struct FIpAddr &)
+107067d0,32,changed,,reviewed: written in the port: serializes an address. nothing on the pc calls it,"operator<<(class FArchive &, struct FIpAddr &)"
 107067f0,19,inline,,compiler-generated,FIpAddr::operator=(struct FIpAddr const &)
 10706810,47,inline,,compiler-generated,FSocketData::operator=(struct FSocketData const &)
-10706840,18,new,,,FArchiveTcpSocket::SetArVer(int)
+10706840,18,changed,,in our headers; reviewed: written in the port: sets the archive versions. nothing on the pc calls it,FArchiveTcpSocket::SetArVer(int)
 10706860,34,inline,,compiler-generated,FArchiveTcpSocket::FArchiveTcpSocket(struct FArchiveTcpSocket const &)
 10706890,28,inline,,compiler-generated,FArchiveTcpSocket::operator=(struct FArchiveTcpSocket const &)
-107068b0,34,new,,,FUN_107068b0
-107068e0,103,review,,"in our source, but no Xbox function matched",FArchiveTcpWriter::FArchiveTcpWriter(struct FArchiveTcpWriter const &)
+107068b0,34,inline,,reviewed: compiler-generated deleting destructor of FArchiveTcpSocket,FUN_107068b0
+107068e0,103,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated copy constructor of FArchiveTcpWriter",FArchiveTcpWriter::FArchiveTcpWriter(struct FArchiveTcpWriter const &)
 10706950,41,inline,,compiler-generated,FArchiveTcpWriter::operator=(struct FArchiveTcpWriter const &)
-10706980,34,new,,,FUN_10706980
-107069b0,40,review,,"in our source, but no Xbox function matched",FArchiveUdpReader::FArchiveUdpReader(struct FArchiveUdpReader const &)
+10706980,34,inline,,reviewed: compiler-generated deleting destructor of FArchiveTcpWriter,FUN_10706980
+107069b0,40,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated copy constructor of FArchiveUdpReader",FArchiveUdpReader::FArchiveUdpReader(struct FArchiveUdpReader const &)
 107069e0,34,inline,,compiler-generated,FArchiveUdpReader::operator=(struct FArchiveUdpReader const &)
-10706a10,34,new,,,FUN_10706a10
-10706a40,109,review,,"in our source, but no Xbox function matched",FArchiveUdpWriter::FArchiveUdpWriter(struct FArchiveUdpWriter const &)
+10706a10,34,inline,,reviewed: compiler-generated deleting destructor of FArchiveUdpReader,FUN_10706a10
+10706a40,109,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated copy constructor of FArchiveUdpWriter",FArchiveUdpWriter::FArchiveUdpWriter(struct FArchiveUdpWriter const &)
 10706ab0,53,inline,,compiler-generated,FArchiveUdpWriter::operator=(struct FArchiveUdpWriter const &)
-10706af0,34,new,,,FUN_10706af0
-10706b20,57,inline,,compiler-generated,FInternetLink::FInternetLink(class FInternetLink const &)
+10706af0,34,inline,,reviewed: compiler-generated deleting destructor of FArchiveUdpWriter,FUN_10706af0
+10706b20,57,inline,,in our headers,FInternetLink::FInternetLink(class FInternetLink const &)
 10706b60,51,inline,,compiler-generated,FInternetLink::operator=(class FInternetLink const &)
-10706ba0,83,review,,"in our source, but no Xbox function matched",FUdpLink::FUdpLink(class FUdpLink const &)
+10706ba0,83,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated copy constructor of FUdpLink",FUdpLink::FUdpLink(class FUdpLink const &)
 10706c00,71,inline,,compiler-generated,FUdpLink::operator=(class FUdpLink const &)
-10706c50,34,new,,,FUN_10706c50
-10706c80,193,review,,"in our source, but no Xbox function matched",FTcpLink::FTcpLink(class FTcpLink const &)
+10706c50,34,inline,,reviewed: compiler-generated deleting destructor of FUdpLink,FUN_10706c50
+10706c80,193,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated copy constructor of FTcpLink",FTcpLink::FTcpLink(class FTcpLink const &)
 10706d50,129,inline,,compiler-generated,FTcpLink::operator=(class FTcpLink const &)
-10706de0,34,new,,,FUN_10706de0
-10706e10,6,new,,,static AMasterServerGameStats::StaticClass(void)
-10706e20,6,new,,,static AMasterServerGameStats::StaticPackageName(void)
-10706e30,38,new,,,"static AMasterServerGameStats::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10706e60,3,new,,,"static AMasterServerGameStats::operator new(unsigned int, enum EInternal *)"
+10706de0,34,inline,,reviewed: compiler-generated deleting destructor of FTcpLink,FUN_10706de0
+10706e10,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AMasterServerGameStats::StaticClass(void)
+10706e20,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AMasterServerGameStats::StaticPackageName(void)
+10706e30,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AMasterServerGameStats::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10706e60,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AMasterServerGameStats::operator new(unsigned int, enum EInternal *)"
 10706e70,81,same,00229c06,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.17,virtual AMasterServerGameStats::~AMasterServerGameStats(void)
 10706ed0,19,inline,,compiler-generated,AMasterServerGameStats::AMasterServerGameStats(void)
 10706ef0,40,inline,,compiler-generated,AMasterServerGameStats::AMasterServerGameStats(class AMasterServerGameStats const &)
 10706f20,34,inline,,compiler-generated,AMasterServerGameStats::operator=(class AMasterServerGameStats const &)
-10706f50,34,new,,,FUN_10706f50
+10706f50,34,inline,,reviewed: DECLARE_CLASS in our headers makes it,FUN_10706f50
 10706f80,96,same,00229c06,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.12,AMasterServerGameStats::~AMasterServerGameStats
-10706fe0,6,new,,,static AInternetLink::StaticClass(void)
-10706ff0,6,new,,,static AInternetLink::StaticPackageName(void)
-10707000,38,new,,,"static AInternetLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10707030,3,new,,,"static AInternetLink::operator new(unsigned int, enum EInternal *)"
+10706fe0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AInternetLink::StaticClass(void)
+10706ff0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AInternetLink::StaticPackageName(void)
+10707000,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AInternetLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10707030,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AInternetLink::operator new(unsigned int, enum EInternal *)"
 10707040,10,same,00229bd2,name,static AInternetLink::InternalConstructor(void *)
-10707050,112,review,,"in our source, but no Xbox function matched",AInternetLink::AInternetLink(class AInternetLink const &)
+10707050,112,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated copy constructor of AInternetLink",AInternetLink::AInternetLink(class AInternetLink const &)
 107070c0,106,inline,,compiler-generated,AInternetLink::operator=(class AInternetLink const &)
-10707130,34,new,,,FUN_10707130
-10707160,113,review,00023037,calls: strings +2 -0; calls 2/0; vcalls +0x4; code 0.00,ATcpLink::Accepted(void)
+10707130,34,inline,,reviewed: DECLARE_CLASS in our headers makes it,FUN_10707130
+10707160,113,inline,,"inlined into ATcpLink::CheckConnectionQueue on the Xbox; reviewed: the script event Accepted, which our source calls by name; the matcher paired it with UStruct::IsChildOf",ATcpLink::Accepted(void)
 107071e0,113,same,0023170b,calls,ATcpLink::Opened(void)
 10707260,113,same,00231742,calls,ATcpLink::Closed(void)
 107072e0,168,inline,,inlined into ATcpLink::PollConnections on the Xbox,"ATcpLink::ReceivedBinary(int, unsigned char *)"
-10707390,6,review,,"in our source, but no Xbox function matched",static ATcpLink::StaticClass(void)
-107073a0,6,new,,,static ATcpLink::StaticPackageName(void)
-107073b0,38,new,,,"static ATcpLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-107073e0,3,new,,,"static ATcpLink::operator new(unsigned int, enum EInternal *)"
+10707390,6,inline,,"in our source, but no Xbox function matched; reviewed: DECLARE_CLASS in our headers makes it",static ATcpLink::StaticClass(void)
+107073a0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static ATcpLink::StaticPackageName(void)
+107073b0,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static ATcpLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+107073e0,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static ATcpLink::operator new(unsigned int, enum EInternal *)"
 107073f0,10,same,00229bdc,name,static ATcpLink::InternalConstructor(void *)
 10707400,6,same,00032743,vtable,virtual ATcpLink::ShouldTickInEntry(void)
-10707410,13,new,,,FUN_10707410
+10707410,13,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_10707410
 10707420,6,library,,,CORE.DLL::FString::~FString
-10707430,13,new,,,FUN_10707430
+10707430,13,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_10707430
 10707440,6,library,,,CORE.DLL::FString::~FString
 10707450,6,library,,,ENGINE.DLL::TArray<unsigned_char>::~TArray<unsigned_char>
-10707480,6,new,,,static AUdpLink::StaticClass(void)
-10707490,6,new,,,static AUdpLink::StaticPackageName(void)
-107074a0,38,new,,,"static AUdpLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-107074d0,3,new,,,"static AUdpLink::operator new(unsigned int, enum EInternal *)"
-107074e0,131,new,,,virtual AUdpLink::~AUdpLink(void)
+10707480,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AUdpLink::StaticClass(void)
+10707490,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AUdpLink::StaticPackageName(void)
+107074a0,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AUdpLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+107074d0,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AUdpLink::operator new(unsigned int, enum EInternal *)"
+107074e0,131,inline,,reviewed: DECLARE_CLASS in our headers makes it,virtual AUdpLink::~AUdpLink(void)
 10707570,10,same,00229be6,name,static AUdpLink::InternalConstructor(void *)
 10707580,154,inline,,compiler-generated,AUdpLink::AUdpLink(class AUdpLink const &)
 10707620,90,inline,,compiler-generated,AUdpLink::operator=(class AUdpLink const &)
-10707680,34,new,,,FUN_10707680
+10707680,34,inline,,reviewed: DECLARE_CLASS in our headers makes it,FUN_10707680
 107076b0,96,same,00231254,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.12,AUdpLink::~AUdpLink_deleting
-10707710,16,new,,,FUN_10707710
-10707720,9,new,,,FUN_10707720
-10707730,16,new,,,FUN_10707730
-10707740,9,new,,,FUN_10707740
-10707760,6,new,,,static AMasterServerLink::StaticClass(void)
-10707770,6,new,,,static AMasterServerLink::StaticPackageName(void)
-10707780,38,new,,,"static AMasterServerLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-107077b0,3,new,,,"static AMasterServerLink::operator new(unsigned int, enum EInternal *)"
-107077c0,108,new,,,virtual AMasterServerLink::~AMasterServerLink(void)
+10707710,16,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_10707710
+10707720,9,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_10707720
+10707730,16,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_10707730
+10707740,9,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_10707740
+10707760,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AMasterServerLink::StaticClass(void)
+10707770,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AMasterServerLink::StaticPackageName(void)
+10707780,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AMasterServerLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+107077b0,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AMasterServerLink::operator new(unsigned int, enum EInternal *)"
+107077c0,108,inline,,reviewed: DECLARE_CLASS in our headers makes it,virtual AMasterServerLink::~AMasterServerLink(void)
 10707830,5,same,00070cb0,vtable,virtual AMasterServerLink::Poll(int)
 10707840,96,same,00229c80,name,AMasterServerLink::AMasterServerLink(void)
 107078a0,200,inline,,compiler-generated,AMasterServerLink::AMasterServerLink(class AMasterServerLink const &)
 10707970,171,inline,,compiler-generated,AMasterServerLink::operator=(class AMasterServerLink const &)
-10707a20,34,new,,,FUN_10707a20
+10707a20,34,inline,,reviewed: DECLARE_CLASS in our headers makes it,FUN_10707a20
 10707a50,96,same,00229c5f,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.11,AMasterServerLink::~AMasterServerLink_deleting
-10707ab0,13,new,,,FUN_10707ab0
+10707ab0,13,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_10707ab0
 10707ac0,6,library,,,CORE.DLL::FString::~FString
-10707ad0,128,new,,,AMasterServerUplink::ConnectionFailed(int)
+10707ad0,128,inline,,reviewed: the script event ConnectionFailed; nothing in ipdrv.dll calls it,AMasterServerUplink::ConnectionFailed(int)
 10707b50,113,same,00230494,string,AMasterServerUplink::Refresh(void)
-10707bd0,6,new,,,static AMasterServerUplink::StaticClass(void)
-10707be0,6,new,,,static AMasterServerUplink::StaticPackageName(void)
-10707bf0,38,new,,,"static AMasterServerUplink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10707c20,3,new,,,"static AMasterServerUplink::operator new(unsigned int, enum EInternal *)"
-10707c30,97,new,,,virtual AMasterServerUplink::~AMasterServerUplink(void)
+10707bd0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AMasterServerUplink::StaticClass(void)
+10707be0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AMasterServerUplink::StaticPackageName(void)
+10707bf0,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AMasterServerUplink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10707c20,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AMasterServerUplink::operator new(unsigned int, enum EInternal *)"
+10707c30,97,inline,,reviewed: DECLARE_CLASS in our headers makes it,virtual AMasterServerUplink::~AMasterServerUplink(void)
 10707ca0,78,same,00229e8a,name: constructor or destructor: calls 2/2; code 0.50,AMasterServerUplink::AMasterServerUplink(void)
 10707cf0,130,inline,,compiler-generated,AMasterServerUplink::AMasterServerUplink(class AMasterServerUplink const &)
 10707d80,76,inline,,compiler-generated,AMasterServerUplink::operator=(class AMasterServerUplink const &)
-10707dd0,34,new,,,FUN_10707dd0
+10707dd0,34,inline,,reviewed: DECLARE_CLASS in our headers makes it,FUN_10707dd0
 10707e00,96,same,00229ea7,vtable: constructor or destructor: calls 2/9; vcalls -0xc -0x1c; code 0.11,AMasterServerUplink::~AMasterServerUplink_deleting
 10707e60,143,same,0022fa6f,name,"AServerQueryClient::delegateOnPingTimeout(int, unsigned char)"
-10707ef0,6,new,,,static AServerQueryClient::StaticClass(void)
-10707f00,6,new,,,static AServerQueryClient::StaticPackageName(void)
-10707f10,38,new,,,"static AServerQueryClient::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10707f40,3,new,,,"static AServerQueryClient::operator new(unsigned int, enum EInternal *)"
-10707f50,80,new,,,virtual AServerQueryClient::~AServerQueryClient(void)
+10707ef0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AServerQueryClient::StaticClass(void)
+10707f00,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AServerQueryClient::StaticPackageName(void)
+10707f10,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AServerQueryClient::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10707f40,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AServerQueryClient::operator new(unsigned int, enum EInternal *)"
+10707f50,80,inline,,reviewed: DECLARE_CLASS in our headers makes it,virtual AServerQueryClient::~AServerQueryClient(void)
 10707fa0,90,inline,,compiler-generated,AServerQueryClient::AServerQueryClient(void)
 10708000,100,inline,,compiler-generated,AServerQueryClient::AServerQueryClient(class AServerQueryClient const &)
 10708070,94,inline,,compiler-generated,AServerQueryClient::operator=(class AServerQueryClient const &)
-107080d0,34,new,,,FUN_107080d0
+107080d0,34,inline,,reviewed: DECLARE_CLASS in our headers makes it,FUN_107080d0
 10708100,96,same,00229cbd,vtable: constructor or destructor: vcalls +0xc -0x1c; code 0.12,AServerQueryClient::~AServerQueryClient_deleting
-10708160,16,new,,,FUN_10708160
-10708170,9,new,,,FUN_10708170
+10708160,16,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_10708160
+10708170,9,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_10708170
 10708180,70,inline,,compiler-generated,FQueryData::FQueryData(void)
-107081d0,78,new,,,FQueryData::~FQueryData(void)
+107081d0,78,inline,,reviewed: compiler-generated destructor of FQueryData,FQueryData::~FQueryData(void)
 10708220,89,inline,,compiler-generated,FQueryData::FQueryData(struct FQueryData const &)
 10708280,41,inline,,compiler-generated,FQueryData::operator=(struct FQueryData const &)
 107082b0,143,same,0022d9a2,name,"AMasterServerClient::delegateOnQueryFinished(unsigned char, int)"
-10708340,6,new,,,static AMasterServerClient::StaticClass(void)
-10708350,6,new,,,static AMasterServerClient::StaticPackageName(void)
-10708360,38,new,,,"static AMasterServerClient::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10708390,3,new,,,"static AMasterServerClient::operator new(unsigned int, enum EInternal *)"
-107083a0,13,new,,,FUN_107083a0
+10708340,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AMasterServerClient::StaticClass(void)
+10708350,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AMasterServerClient::StaticPackageName(void)
+10708360,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AMasterServerClient::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10708390,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AMasterServerClient::operator new(unsigned int, enum EInternal *)"
+107083a0,13,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_107083a0
 107083b0,6,library,,,ENGINE.DLL::FServerResponseLine::~FServerResponseLine
-107083c0,16,new,,,FUN_107083c0
-107083d0,9,new,,,FUN_107083d0
-10708450,34,new,,,FUN_10708450
+107083c0,16,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_107083c0
+107083d0,9,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_107083d0
+10708450,34,inline,,reviewed: compiler-generated deleting destructor of FQueryData,FUN_10708450
 10708540,10,same,00229cde,name: constructor or destructor: code 0.50,static AMasterServerGameStats::InternalConstructor(void *)
 10708550,168,inline,,inlined into ATcpLink::PollConnections on the Xbox,ATcpLink::ReceivedText(class FString const &)
 10708600,168,inline,,inlined into ATcpLink::PollConnections on the Xbox,ATcpLink::ReceivedLine(class FString const &)
-107086b0,97,new,,,virtual ATcpLink::~ATcpLink(void)
+107086b0,97,inline,,reviewed: DECLARE_CLASS in our headers makes it,virtual ATcpLink::~ATcpLink(void)
 10708720,144,inline,,compiler-generated,ATcpLink::ATcpLink(class ATcpLink const &)
 107087b0,88,inline,,compiler-generated,ATcpLink::operator=(class ATcpLink const &)
-10708810,34,new,,,FUN_10708810
+10708810,34,inline,,reviewed: DECLARE_CLASS in our headers makes it,FUN_10708810
 10708840,96,same,002323cd,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.12,ATcpLink::~ATcpLink_deleting
-107088a0,185,new,,,"AUdpLink::ReceivedText(struct FIpAddr const &, class FString const &)"
-10708960,185,new,,,"AUdpLink::ReceivedLine(struct FIpAddr const &, class FString const &)"
-10708a20,184,new,,,"AUdpLink::ReceivedBinary(struct FIpAddr const &, int, unsigned char *)"
-10708ae0,201,same,0022dbdf,string: event wrapper: calls 4/4,"AMasterServerLink::GetMasterServer(class FString &, int &)"
+107088a0,185,inline,,reviewed: a script event; our source calls it by name,"AUdpLink::ReceivedText(struct FIpAddr const &, class FString const &)"
+10708960,185,inline,,reviewed: a script event; our source calls it by name,"AUdpLink::ReceivedLine(struct FIpAddr const &, class FString const &)"
+10708a20,184,inline,,reviewed: a script event; our source calls it by name,"AUdpLink::ReceivedBinary(struct FIpAddr const &, int, unsigned char *)"
+10708ae0,201,same,0022dbdf,string: event wrapper: calls 4/4; reviewed: checked by hand: the same event call; the pc has it on AMasterServerLink,"AMasterServerLink::GetMasterServer(class FString &, int &)"
 10708bb0,10,same,00229cf2,name: constructor or destructor: calls 1/2,static AMasterServerLink::InternalConstructor(void *)
 10708bc0,10,same,00229ee9,name: constructor or destructor: calls 1/2; code 0.08,static AMasterServerUplink::InternalConstructor(void *)
-10708bd0,190,review,0022f8f3,name: calls 4/4; code 0.54,"AServerQueryClient::delegateOnReceivedPingInfo(int, unsigned char, struct FServerResponseLine const &)"
+10708bd0,190,same,0022f8f3,name: calls 4/4; code 0.54; reviewed: checked by hand: the same delegate call,"AServerQueryClient::delegateOnReceivedPingInfo(int, unsigned char, struct FServerResponseLine const &)"
 10708c90,10,same,00229cfc,name: constructor or destructor: calls 1/2; code 0.33,static AServerQueryClient::InternalConstructor(void *)
-10708ca0,43,new,,,"operator<<(class FArchive &, struct FQueryData &)"
-10708cd0,173,review,0022f148,name: calls 4/4; code 0.54,AMasterServerClient::delegateOnReceivedServer(struct FServerResponseLine const &)
-10708d80,181,review,0022ecd7,name: calls 2/2,"AMasterServerClient::delegateOnReceivedMOTDData(unsigned char, class FString const &)"
-10708e70,333,new,,,TArray::Realloc
+10708ca0,43,same,0022ebb9,"by hand: calls 0/2; vcalls -0x4 -0x5c -0x20; code 0.25; reviewed: checked by hand: our operator<< for FQueryData (0x0022ebb9), which the matcher missed","operator<<(class FArchive &, struct FQueryData &)"
+10708cd0,173,same,0022f148,name: calls 4/4; code 0.54; reviewed: checked by hand: the same delegate call,AMasterServerClient::delegateOnReceivedServer(struct FServerResponseLine const &)
+10708d80,181,same,0022ecd7,name: calls 2/2; reviewed: checked by hand: the same delegate call,"AMasterServerClient::delegateOnReceivedMOTDData(unsigned char, class FString const &)"
+10708e70,333,inline,,"reviewed: TArray::Realloc, from our headers' templates",TArray::Realloc
 10708f92,20,library,,,Catch@10708f92
 10708fa6,30,library,,,Catch@10708fa6
 10709030,204,inline,,in our headers,TArray::Remove
 107090fc,20,library,,,Catch@107090fc
 10709110,30,library,,,Catch@10709110
-10709160,88,new,,,FUN_10709160
-10709200,125,new,,,FUN_10709200
-10709280,106,new,,,FUN_10709280
-107092f0,5,new,,,FUN_107092f0
-10709310,125,new,,,FUN_10709310
-10709390,106,new,,,FUN_10709390
-10709410,34,new,,,FUN_10709410
-10709440,96,new,,,virtual AMasterServerClient::~AMasterServerClient(void)
+10709160,88,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10709160
+10709200,125,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10709200
+10709280,106,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10709280
+107092f0,5,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_107092f0
+10709310,125,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10709310
+10709390,106,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10709390
+10709410,34,inline,,reviewed: compiler-generated deleting destructor of FArchiveTcpReader,FUN_10709410
+10709440,96,inline,,reviewed: DECLARE_CLASS in our headers makes it,virtual AMasterServerClient::~AMasterServerClient(void)
 107094a0,107,inline,,compiler-generated,AMasterServerClient::AMasterServerClient(void)
-10709510,34,new,,,FUN_10709510
+10709510,34,inline,,reviewed: DECLARE_CLASS in our headers makes it,FUN_10709510
 10709540,96,same,00229d70,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.11,AMasterServerClient::~AMasterServerClient_deleting
-107095b0,149,new,,,FUN_107095b0
+107095b0,149,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_107095b0
 10709650,10,same,00229de0,name: constructor or destructor: calls 1/2; code 0.33,static AMasterServerClient::InternalConstructor(void *)
-10709660,117,new,,,FUN_10709660
+10709660,117,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10709660
 10709730,46,inline,,compiler-generated,FArchiveTcpReader::operator=(struct FArchiveTcpReader const &)
 10709760,135,inline,,compiler-generated,AMasterServerClient::operator=(class AMasterServerClient const &)
-10709840,109,review,,"in our source, but no Xbox function matched",FArchiveTcpReader::FArchiveTcpReader(struct FArchiveTcpReader const &)
+10709840,109,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated copy constructor of FArchiveTcpReader",FArchiveTcpReader::FArchiveTcpReader(struct FArchiveTcpReader const &)
 107098b0,192,inline,,compiler-generated,AMasterServerClient::AMasterServerClient(class AMasterServerClient const &)
 10709970,78,same,0022d6d6,name,virtual AServerQueryClient::Poll(int)
 107099be,20,library,,,Catch@107099be
 107099d2,29,library,,,Catch@107099d2
 107099f0,39,same,0022d6ef,name,virtual AServerQueryClient::Destroy(void)
 10709a20,38,same,0022d7a0,vtable,virtual AServerQueryClient::PostScriptDestroyed(void)
-10709a50,109,new,,,FUN_10709a50
-10709ac0,153,same,0022daca,string,FMasterServerClientLink::OnResolved
+10709a50,109,same,0022d900,"by hand; reviewed: checked by hand: the constructor of FMasterServerClientLink, the xbox's 0x0022d900, which the matcher missed",FMasterServerClientLink::FMasterServerClientLink
+10709ac0,153,same,0022daca,"string; reviewed: checked by hand: the same; both builds log it to GWarn, which our source now does too",FMasterServerClientLink::OnResolved
 10709b80,152,same,0022d7b9,name,"AMasterServerLink::execPoll(struct FFrame &, void *)"
 10709c18,20,library,,,Catch@10709c18
 10709c2c,30,library,,,Catch@10709c2c
-10709c50,109,same,0022d712,name,virtual AMasterServerClient::Poll(int)
+10709c50,109,same,0022d712,name; reviewed: checked by hand: the same as our source,virtual AMasterServerClient::Poll(int)
 10709cbd,20,library,,,Catch@10709cbd
 10709cd1,29,library,,,Catch@10709cd1
 10709cf0,66,same,0022d738,name,virtual AMasterServerClient::Destroy(void)
 10709d40,65,same,0022d814,vtable,virtual AMasterServerClient::PostScriptDestroyed(void)
 10709d90,71,same,0022d834,name,"AMasterServerClient::execStop(struct FFrame &, void *)"
-10709de0,121,review,0022d870,name: strings +6 -0; calls 2/1; code 0.57,"AMasterServerClient::execLaunchAutoUpdate(struct FFrame &, void *)"
+10709de0,121,changed,0022d870,"name: strings +6 -0; calls 2/1; code 0.57; reviewed: starts Setup.exe autopatch before it quits; the xbox only quits. the port has no installer and quits, with a port: comment","AMasterServerClient::execLaunchAutoUpdate(struct FFrame &, void *)"
 10709e59,20,library,,,Catch@10709e59
 10709e6d,29,library,,,Catch@10709e6d
-10709ed0,9,new,,,FUN_10709ed0
-10709ee0,32,new,,,FUN_10709ee0
-10709f70,83,same,0022da78,string,FMasterServerClientLink::OnResolveFailed
-1070a010,34,new,,,FUN_1070a010
-1070a040,77,new,,,FUN_1070a040
+10709ed0,9,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_10709ed0
+10709ee0,32,inline,,"reviewed: copies array elements, from our headers' templates",FUN_10709ee0
+10709f70,83,same,0022da78,"string; reviewed: checked by hand: the same; both builds log it to GWarn, which our source now does too",FMasterServerClientLink::OnResolveFailed
+1070a010,34,inline,,reviewed: compiler-generated deleting destructor of FMasterServerClientLink,FUN_1070a010
+1070a040,77,inline,,reviewed: compiler-generated destructor of FMasterServerClientLink,FUN_1070a040
 1070a090,312,same,00045246,calls,TArray::Realloc
 1070a19d,20,library,,,Catch@1070a19d
 1070a1b1,30,library,,,Catch@1070a1b1
-1070a200,34,new,,,FUN_1070a200
-1070a330,88,new,,,FUN_1070a330
+1070a200,34,inline,,reviewed: compiler-generated deleting destructor of a ping record,FUN_1070a200
+1070a330,88,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070a330
 1070a430,102,same,0022f235,name,FServerQueryLink::FServerQueryLink
 1070a496,20,library,,,Catch@1070a496
 1070a4aa,30,library,,,Catch@1070a4aa
-1070a4d0,335,new,,,FUN_1070a4d0
-1070a630,167,inline,,in our headers,TArray::Remove
+1070a4d0,335,same,0022f963,"by hand; reviewed: checked by hand: FServerQueryLink::Poll, the same as our source; the matcher missed its xbox function",FServerQueryLink::Poll
+1070a630,167,same,0022fac3,calls: vcalls -0xc; reviewed: checked by hand: TArray<FServerResponseLine>::Remove from Core's headers; the xbox moves the destructor loop into a helper,TArray::Remove
 1070a6d7,20,library,,,Catch@1070a6d7
 1070a6eb,29,library,,,Catch@1070a6eb
 1070a710,378,same,0022e01b,calls,FServerQueryLink::PingServer
 1070a88a,20,library,,,Catch@1070a88a
 1070a89e,30,library,,,Catch@1070a89e
-1070a8c0,103,review,0022f210,calls: arguments; vcalls -0xc; code 0.33,FServerQueryLink::CancelPings
+1070a8c0,103,same,0022f210,calls: arguments; vcalls -0xc; code 0.33; reviewed: checked by hand: the same as our source,FServerQueryLink::CancelPings
 1070a927,20,library,,,Catch@1070a927
 1070a93b,30,library,,,Catch@1070a93b
-1070a960,147,review,0022fb20,calls: calls 2/2,AServerQueryClient::Init(void)
-1070aa00,431,review,0022fb77,name: calls 4/4,"AServerQueryClient::execPingServer(struct FFrame &, void *)"
-1070abb0,62,review,0022fcbf,name: calls 2/3; vcalls -0xc,"AServerQueryClient::execCancelPings(struct FFrame &, void *)"
-1070abf0,2984,review,0022e13b,string: calls 61/84; vcalls +0x3c -0x4 -0xc -0x5c +1 more; code 0.57,FMasterServerClientLink::OnDataReceived
-1070b7b0,250,review,0022ed4c,string: calls 4/8,WriteAutoPatchFile
-1070b8b0,51,new,,,FUN_1070b8b0
-1070b8f0,203,new,,,TArray::Serialize
+1070a960,147,same,0022fb20,calls: calls 2/2; reviewed: checked by hand: the pc's AServerQueryClient::Init is our CreatePingLink; the same,AServerQueryClient::Init(void)
+1070aa00,431,same,0022fb77,name: calls 4/4; reviewed: checked by hand: the same as our source,"AServerQueryClient::execPingServer(struct FFrame &, void *)"
+1070abb0,62,same,0022fcbf,name: calls 2/3; vcalls -0xc; reviewed: checked by hand: the same as our source,"AServerQueryClient::execCancelPings(struct FFrame &, void *)"
+1070abf0,2984,same,0022e13b,"string: calls 61/84; vcalls +0x3c -0x4 -0xc -0x5c +1 more; code 0.57; reviewed: checked by hand: the same protocol; the platform byte is GRunningOS, the windows version, where the xbox sends 0xff. the port has no windows version and keeps 0xff, with a port: comment",FMasterServerClientLink::OnDataReceived
+1070b7b0,250,same,0022ed4c,"string: calls 4/8; reviewed: checked by hand: the same file, AutoPatch.txt in the System folder",WriteAutoPatchFile
+1070b8b0,51,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070b8b0
+1070b8f0,203,inline,,"reviewed: TArray::Serialize, from our headers' templates",TArray::Serialize
 1070b9bb,20,library,,,Catch@1070b9bb
 1070b9cf,30,library,,,Catch@1070b9cf
-1070b9f0,300,new,,,TArray::Realloc
+1070b9f0,300,inline,,"reviewed: TArray::Realloc, from our headers' templates",TArray::Realloc
 1070baf0,20,library,,,Catch@1070baf0
 1070bb04,29,library,,,Catch@1070bb04
-1070bb50,332,new,,,TArray::Serialize
+1070bb50,332,inline,,"reviewed: TArray::Serialize, from our headers' templates",TArray::Serialize
 1070bc9c,20,library,,,Catch@1070bc9c
 1070bcb0,30,library,,,Catch@1070bcb0
-1070bcd0,112,new,,,AMasterServerClient::Init(void)
-1070bd40,143,review,0022fd3a,name: strings +0 -1; calls 2/4; vcalls -0xc -0x4 -0x0; code 0.31,"AMasterServerClient::execStartQuery(struct FFrame &, void *)"
-1070bdd0,1960,review,0022f279,name: calls 40/41; vcalls -0x4 -0xc -0x5c +1 more; code 0.57,FServerQueryLink::OnReceivedData
+1070bcd0,112,same,0022fcfc,by hand; reviewed: checked by hand: the pc's name for our CreateQueryLink (0x0022fcfc); the same,AMasterServerClient::Init(void)
+1070bd40,143,same,0022fd3a,name: strings +0 -1; calls 2/4; vcalls -0xc -0x4 -0x0; code 0.31; reviewed: checked by hand: the same as our source,"AMasterServerClient::execStartQuery(struct FFrame &, void *)"
+1070bdd0,1960,same,0022f279,name: calls 40/41; vcalls -0x4 -0xc -0x5c +1 more; code 0.57; reviewed: checked by hand: the same parsing; the xbox inlines its array code,FServerQueryLink::OnReceivedData
 1070c589,23,library,,,Catch@1070c589
 1070c5a0,30,library,,,Catch@1070c5a0
 1070c5c0,312,same,0015654b,calls,TArray::Realloc
 1070c6cd,20,library,,,Catch@1070c6cd
 1070c6e1,30,library,,,Catch@1070c6e1
-1070c730,333,new,,,TArray::Realloc
+1070c730,333,inline,,"reviewed: TArray::Realloc, from our headers' templates",TArray::Realloc
 1070c852,20,library,,,Catch@1070c852
 1070c866,30,library,,,Catch@1070c866
-1070c8b0,142,same,0022db82,calls,TArray::Remove
+1070c8b0,142,inline,0022db82,"calls; reviewed: TArray::Remove, from our headers' templates",TArray::Remove
 1070c93e,20,library,,,Catch@1070c93e
 1070c952,29,library,,,Catch@1070c952
-1070c970,42,same,00229d10,calls,FUN_1070c970
+1070c970,42,inline,00229d10,"calls; reviewed: destroys a range of FKeyValuePair, from our headers' templates",FUN_1070c970
 1070c9a0,147,inline,,in our headers,TArray::Remove
 1070ca33,20,library,,,Catch@1070ca33
 1070ca47,30,library,,,Catch@1070ca47
-1070ca70,47,new,,,FUN_1070ca70
-1070cab0,89,new,,,FUN_1070cab0
-1070cb10,66,new,,,FUN_1070cb10
-1070cb60,106,new,,,FUN_1070cb60
-1070cbd0,97,new,,,FUN_1070cbd0
-1070cc40,102,new,,,FUN_1070cc40
-1070ccb0,106,new,,,FUN_1070ccb0
-1070cd20,97,new,,,FUN_1070cd20
-1070cd90,106,new,,,FUN_1070cd90
-1070ce00,34,new,,,FUN_1070ce00
-1070ce30,76,new,,,FUN_1070ce30
-1070ce80,6,new,,,static UTcpipConnection::StaticClass(void)
-1070ce90,6,new,,,static UTcpipConnection::StaticPackageName(void)
-1070cea0,38,new,,,"static UTcpipConnection::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-1070ced0,3,new,,,"static UTcpipConnection::operator new(unsigned int, enum EInternal *)"
-1070cee0,95,new,,,virtual UTcpipConnection::~UTcpipConnection(void)
+1070ca70,47,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070ca70
+1070cab0,89,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070cab0
+1070cb10,66,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070cb10
+1070cb60,106,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070cb60
+1070cbd0,97,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070cbd0
+1070cc40,102,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070cc40
+1070ccb0,106,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070ccb0
+1070cd20,97,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070cd20
+1070cd90,106,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070cd90
+1070ce00,34,inline,,reviewed: compiler-generated deleting destructor of FServerQueryLink,FUN_1070ce00
+1070ce30,76,inline,,reviewed: compiler-generated destructor of FServerQueryLink,FUN_1070ce30
+1070ce80,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UTcpipConnection::StaticClass(void)
+1070ce90,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UTcpipConnection::StaticPackageName(void)
+1070cea0,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UTcpipConnection::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+1070ced0,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UTcpipConnection::operator new(unsigned int, enum EInternal *)"
+1070cee0,95,inline,,reviewed: DECLARE_CLASS in our headers makes it,virtual UTcpipConnection::~UTcpipConnection(void)
 1070cf40,33,same,0022c2d3,name,UTcpipConnection::UTcpipConnection(void)
-1070cf70,124,review,,"in our source, but no Xbox function matched",UTcpipConnection::UTcpipConnection(class UTcpipConnection const &)
+1070cf70,124,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated copy constructor of UTcpipConnection",UTcpipConnection::UTcpipConnection(class UTcpipConnection const &)
 1070cff0,104,inline,,compiler-generated,UTcpipConnection::operator=(class UTcpipConnection const &)
-1070d060,34,new,,,FUN_1070d060
-1070d090,6,new,,,static UTcpNetDriver::StaticClass(void)
-1070d0a0,6,new,,,static UTcpNetDriver::StaticPackageName(void)
-1070d0b0,38,new,,,"static UTcpNetDriver::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-1070d0e0,3,new,,,"static UTcpNetDriver::operator new(unsigned int, enum EInternal *)"
-1070d0f0,88,new,,,virtual UTcpNetDriver::~UTcpNetDriver(void)
+1070d060,34,inline,,reviewed: DECLARE_CLASS in our headers makes it,FUN_1070d060
+1070d090,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UTcpNetDriver::StaticClass(void)
+1070d0a0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UTcpNetDriver::StaticPackageName(void)
+1070d0b0,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UTcpNetDriver::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+1070d0e0,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UTcpNetDriver::operator new(unsigned int, enum EInternal *)"
+1070d0f0,88,inline,,reviewed: DECLARE_CLASS in our headers makes it,virtual UTcpNetDriver::~UTcpNetDriver(void)
 1070d150,26,same,0022bc96,name: constructor or destructor: code 0.33,UTcpNetDriver::UTcpNetDriver(void)
 1070d170,129,inline,,compiler-generated,UTcpNetDriver::UTcpNetDriver(class UTcpNetDriver const &)
 1070d200,116,inline,,compiler-generated,UTcpNetDriver::operator=(class UTcpNetDriver const &)
-1070d280,34,new,,,FUN_1070d280
-1070d2b0,16,inline,,compiler-generated,GameSpyMgr::GameSpyMgr(void)
-1070d2c0,123,new,,,"GameSpyMgr::GameSpyMgr(class UEngine *, int)"
-1070d340,10,new,,,GameSpyMgr::GetLocalID(void)
-1070d350,19,new,,,"GameSpyMgr::SetUplinkCB(void (__cdecl *)(int, bool, void *), void *)"
-1070d370,98,inline,,compiler-generated,GameSpyMgr::GameSpyMgr(class GameSpyMgr const &)
+1070d280,34,inline,,reviewed: DECLARE_CLASS in our headers makes it,FUN_1070d280
+1070d2b0,16,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated default constructor of GameSpyMgr, from gamespymgr.dll's header; nothing calls it",GameSpyMgr::GameSpyMgr(void)
+1070d2c0,123,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: the GameSpy manager's constructor, inlined from gamespymgr.dll; a stand-in in our source","GameSpyMgr::GameSpyMgr(class UEngine *, int)"
+1070d340,10,changed,,in our headers; reviewed: written in the port: inlined from gamespymgr.dll; in our stand-in,GameSpyMgr::GetLocalID(void)
+1070d350,19,changed,,in our headers; reviewed: written in the port: inlined from gamespymgr.dll; in our stand-in,"GameSpyMgr::SetUplinkCB(void (__cdecl *)(int, bool, void *), void *)"
+1070d370,98,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated copy constructor of GameSpyMgr, from gamespymgr.dll's header",GameSpyMgr::GameSpyMgr(class GameSpyMgr const &)
 1070d3e0,134,inline,,compiler-generated,GameSpyMgr::operator=(class GameSpyMgr const &)
 1070d470,6,library,,,GameSpyCDKeyResponseInterface::~GameSpyCDKeyResponseInterface(void)
 1070d480,11,inline,,compiler-generated,GameSpyCDKeyResponseInterface::GameSpyCDKeyResponseInterface(class GameSpyCDKeyResponseInterface const &)
 1070d490,5,inline,,compiler-generated,GameSpyCDKeyResponseInterface::operator=(class GameSpyCDKeyResponseInterface const &)
-1070d4a0,9,new,,,FUN_1070d4a0
-1070d4b0,55,review,,"in our source, but no Xbox function matched","AMasterServerUplink::execGameSpyUnRegister(struct FFrame &, void *)"
+1070d4a0,9,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_1070d4a0
+1070d4b0,55,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: ends the GameSpy registration; the xbox's was empty","AMasterServerUplink::execGameSpyUnRegister(struct FFrame &, void *)"
 1070d4f0,102,same,0022fe06,name,"AMasterServerUplink::execGameSpyThink(struct FFrame &, void *)"
-1070d560,101,same,0022fdca,name,virtual AMasterServerUplink::Poll(int)
+1070d560,101,same,0022fdca,name; reviewed: checked by hand: the same as our source,virtual AMasterServerUplink::Poll(int)
 1070d5b0,20,library,,,Catch@1070d5b0
 1070d5c4,30,library,,,Catch@1070d5c4
 1070d600,39,same,0022fe4f,vtable,virtual AMasterServerUplink::PostScriptDestroyed(void)
-1070d6c0,9,review,0003323a,calls: arguments,FUN_1070d6c0
+1070d6c0,9,inline,0003323a,"calls: arguments; reviewed: destroys a TMap pair, from our headers' templates",FUN_1070d6c0
 1070d6f0,10,same,0022cf18,name,static UTcpipConnection::InternalConstructor(void *)
 1070d760,10,same,0022c338,name: constructor or destructor: code 0.33,static UTcpNetDriver::InternalConstructor(void *)
 1070d7d0,193,same,002305a9,calls,FMasterServerUplinkLink::FindClient
 1070d87c,20,library,,,Catch@1070d87c
 1070d890,30,library,,,Catch@1070d890
-1070d8d0,34,new,,,FUN_1070d8d0
+1070d8d0,34,inline,,reviewed: compiler-generated deleting destructor of GameSpyMgr,FUN_1070d8d0
 1070d940,125,same,0022ff12,calls,FUN_1070d940
-1070d9d0,52,new,,,FUN_1070d9d0
-1070da10,34,new,,,FUN_1070da10
-1070da40,82,same,0022fde3,name,virtual AMasterServerUplink::Destroy(void)
+1070d9d0,52,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070d9d0
+1070da10,34,inline,,reviewed: compiler-generated deleting destructor of a TMap pair,FUN_1070da10
+1070da40,82,changed,0022fde3,name; reviewed: also deletes the GameSpy manager,virtual AMasterServerUplink::Destroy(void)
 1070daa0,156,inline,,in our headers,TArray::Remove
 1070db3c,20,library,,,Catch@1070db3c
 1070db50,30,library,,,Catch@1070db50
-1070db70,93,new,,,FUN_1070db70
-1070dbd0,15,new,,,FUN_1070dbd0
-1070dbe0,44,same,000b18ee,calls,FUN_1070dbe0
-1070dc10,364,new,,,FMasterServerUplinkLink::ClientAuthFailed
+1070db70,93,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070db70
+1070dbd0,15,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070dbd0
+1070dbe0,44,inline,000b18ee,"calls; reviewed: destroys a range of TMap pairs, from our headers' templates",FUN_1070dbe0
+1070dc10,364,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: disconnects a client whose cd key did not pass",FMasterServerUplinkLink::ClientAuthFailed
 1070dd7c,20,library,,,Catch@1070dd7c
 1070dd90,30,library,,,Catch@1070dd90
-1070ddb0,88,new,,,FUN_1070ddb0
-1070de10,379,new,,,FUN_1070de10
-1070df90,203,review,,"in our source, but no Xbox function matched","AMasterServerUplink::execGameSpyRegister(struct FFrame &, void *)"
-1070e060,73,new,,,FUN_1070e060
-1070e0b0,99,new,,,FUN_1070e0b0
+1070ddb0,88,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070ddb0
+1070de10,379,changed,,reviewed: written in the port: the GameSpy manager's callback for a key check,FUN_1070de10
+1070df90,203,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: makes the GameSpy manager and registers the server; the xbox's was empty","AMasterServerUplink::execGameSpyRegister(struct FFrame &, void *)"
+1070e060,73,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070e060
+1070e0b0,99,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070e0b0
 1070e120,140,same,0022ff50,calls,FMasterServerUplinkLink::FMasterServerUplinkLink
-1070e1b0,34,new,,,FUN_1070e1b0
-1070e1e0,97,new,,,FUN_1070e1e0
+1070e1b0,34,inline,,reviewed: compiler-generated deleting destructor of FMasterServerUplinkLink,FUN_1070e1b0
+1070e1e0,97,inline,,reviewed: compiler-generated destructor of FMasterServerUplinkLink,FUN_1070e1e0
 1070e250,141,same,0022ffd8,name,"AMasterServerUplink::execReconnect(struct FFrame &, void *)"
 1070e2e0,208,same,0023002d,name,"AMasterServerUplink::execLogStatLine(struct FFrame &, void *)"
 1070e3b0,78,same,002300b2,name,FMasterServerUplinkLink::Poll
 1070e3fe,20,library,,,Catch@1070e3fe
 1070e412,30,library,,,Catch@1070e412
-1070e440,474,review,002300c8,calls: calls 7/5; code 0.53,FMasterServerUplinkLink::CheckOutstandingChallenges
+1070e440,474,changed,002300c8,calls: calls 7/5; code 0.53; reviewed: also hands each cd key response to the GameSpy manager,FMasterServerUplinkLink::CheckOutstandingChallenges
 1070e609,20,library,,,Catch@1070e609
 1070e61d,30,library,,,Catch@1070e61d
-1070e650,68,new,,,FUN_1070e650
-1070e6a0,738,review,0023029f,calls: strings +1 -0; calls 18/16; vcalls +0x8 +0x0 -0xc,FMasterServerUplinkLink::CheckRefresh
+1070e650,68,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070e650
+1070e6a0,738,changed,0023029f,calls: strings +1 -0; calls 18/16; vcalls +0x8 +0x0 -0xc; reviewed: also gives each client a GameSpy id and releases the keys of clients that left,FMasterServerUplinkLink::CheckRefresh
 1070e978,20,library,,,Catch@1070e978
 1070e98c,30,library,,,Catch@1070e98c
 1070e9c0,69,same,00230228,calls,FUN_1070e9c0
-1070ea10,277,review,002304e1,string: calls 7/7,FMasterServerUplinkLink::ChallengeClient
+1070ea10,277,same,002304e1,"string: calls 7/7; reviewed: checked by hand: the same as our ValidateClient, now under the pc's name",FMasterServerUplinkLink::ChallengeClient
 1070eb25,20,library,,,Catch@1070eb25
 1070eb39,30,library,,,Catch@1070eb39
-1070eb60,46,review,00230696,calls: arguments; vcalls +0x8 -0xc,FUN_1070eb60
-1070eb90,333,same,002306bb,calls,TArray::Realloc
+1070eb60,46,inline,00230696,"calls: arguments; vcalls +0x8 -0xc; reviewed: TMap<UNetConnection*, FUplinkAuthState> code, from our headers' templates",FUN_1070eb60
+1070eb90,333,inline,002306bb,"calls; reviewed: TMap<UNetConnection*, FUplinkAuthState> code, from our headers' templates",TArray::Realloc
 1070ecb2,20,library,,,Catch@1070ecb2
 1070ecc6,30,library,,,Catch@1070ecc6
-1070ed10,123,review,00230957,calls: calls 2/2,FUN_1070ed10
-1070ed90,138,review,002309c5,calls: calls 3/3,FUN_1070ed90
-1070ee20,46,review,00230a4b,calls: calls 1/1,FUN_1070ee20
-1070ee50,105,review,0022fe68,calls: calls 3/0; arguments; vcalls -0x8,FUN_1070ee50
-1070eec0,48,new,,,FUN_1070eec0
-1070eef0,97,new,,,FUN_1070eef0
-1070ef60,106,new,,,FUN_1070ef60
+1070ed10,123,inline,00230957,"calls: calls 2/2; reviewed: TMap<UNetConnection*, FUplinkAuthState> code, from our headers' templates",FUN_1070ed10
+1070ed90,138,inline,002309c5,"calls: calls 3/3; reviewed: TMap<UNetConnection*, FUplinkAuthState> code, from our headers' templates",FUN_1070ed90
+1070ee20,46,inline,00230a4b,"calls: calls 1/1; reviewed: TMap<UNetConnection*, FUplinkAuthState> code, from our headers' templates",FUN_1070ee20
+1070ee50,105,inline,0022fe68,"calls: calls 3/0; arguments; vcalls -0x8; reviewed: TMap<UNetConnection*, FUplinkAuthState> code, from our headers' templates",FUN_1070ee50
+1070eec0,48,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070eec0
+1070eef0,97,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070eef0
+1070ef60,106,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070ef60
 1070efd0,171,inline,,in our headers,TArray::Remove
 1070f07b,20,library,,,Catch@1070f07b
 1070f08f,30,library,,,Catch@1070f08f
@@ -548,7 +548,7 @@ address,size,status,xbox,how,name
 1070f100,101,same,002317df,name,virtual ATcpLink::PostScriptDestroyed(void)
 1070f165,20,library,,,Catch@1070f165
 1070f179,30,library,,,Catch@1070f179
-1070f1a0,503,review,00231dd2,name: strings +0 -7; calls 7/7; vcalls -0x0 -0xc; code 0.42,"ATcpLink::execBindPort(struct FFrame &, void *)"
+1070f1a0,503,changed,00231dd2,"name: strings +0 -7; calls 7/7; vcalls -0x0 -0xc; code 0.42; reviewed: binds the address getlocalbindaddr gives, where the xbox bound any under system link","ATcpLink::execBindPort(struct FFrame &, void *)"
 1070f397,20,library,,,Catch@1070f397
 1070f3ab,75,library,,,Catch@1070f3ab
 1070f400,290,same,00231806,name,"ATcpLink::execIsConnected(struct FFrame &, void *)"
@@ -566,7 +566,7 @@ address,size,status,xbox,how,name
 1070f9b0,173,same,0023194c,name,"ATcpLink::execClose(struct FFrame &, void *)"
 1070fa3a,20,library,,,Catch@1070fa3a
 1070fa4e,75,library,,,Catch@1070fa4e
-1070fac0,240,review,002319ae,name: vcalls -0x0,ATcpLink::ShutdownConnection(void)
+1070fac0,240,same,002319ae,name: vcalls -0x0; reviewed: checked by hand: the same as our source,ATcpLink::ShutdownConnection(void)
 1070fbb0,20,library,,,Catch@1070fbb0
 1070fbc4,30,library,,,Catch@1070fbc4
 1070fbf0,406,same,0023252e,name,"ATcpLink::execReadText(struct FFrame &, void *)"
@@ -584,7 +584,7 @@ address,size,status,xbox,how,name
 10710290,396,same,00231a45,name,"ATcpLink::execReadBinary(struct FFrame &, void *)"
 1071041c,20,library,,,Catch@1071041c
 10710430,76,library,,,Catch@10710430
-107104b0,710,review,00231b58,name: strings +0 -2; calls 5/2; vcalls -0x4,ATcpLink::CheckConnectionQueue(void)
+107104b0,710,same,00231b58,name; reviewed: checked by hand: the same as our source; the xbox inlines its array code,ATcpLink::CheckConnectionQueue(void)
 10710776,20,library,,,Catch@10710776
 1071078a,29,library,,,Catch@1071078a
 107107b0,557,same,00232722,name,ATcpLink::PollConnections(void)
@@ -593,79 +593,79 @@ address,size,status,xbox,how,name
 10710a10,386,same,002328e9,name,"virtual ATcpLink::Tick(float, enum ELevelTick)"
 10710b92,20,library,,,Catch@10710b92
 10710ba6,30,library,,,Catch@10710ba6
-10710c00,63,review,0022b125,name: code 0.00,virtual UTcpipConnection::Destroy(void)
+10710c00,63,same,0022b125,name: code 0.00; reviewed: checked by hand: only UNetConnection::Destroy; the xbox also unregistered the system link address. our source already does only that,virtual UTcpipConnection::Destroy(void)
 10710c3f,20,library,,,Catch@10710c3f
 10710c53,30,library,,,Catch@10710c53
 10710c80,22,same,0022b145,calls,UTcpipConnection::AjaxSocket(void)
-10710ca0,105,review,0022ba2e,name: code 0.00,virtual UTcpipConnection::LowLevelGetRemoteAddress(void)
+10710ca0,105,same,0022ba2e,name: code 0.00; reviewed: checked by hand: the same as our source,virtual UTcpipConnection::LowLevelGetRemoteAddress(void)
 10710d09,20,library,,,Catch@10710d09
 10710d1d,30,library,,,Catch@10710d1d
-10710d40,7,new,,,virtual UTcpipConnection::LowLevelGetRemoteAddressUInt(void)
-10710d50,248,review,0022c472,name: calls 3/3; code 0.50,virtual UTcpipConnection::LowLevelDescribe(void)
+10710d40,7,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: the remote address as a number, for the GameSpy key check",virtual UTcpipConnection::LowLevelGetRemoteAddressUInt(void)
+10710d50,248,same,0022c472,name: calls 3/3; code 0.50; reviewed: checked by hand: the same as our source,virtual UTcpipConnection::LowLevelDescribe(void)
 10710e48,20,library,,,Catch@10710e48
 10710e5c,30,library,,,Catch@10710e5c
-10710e80,57,review,0022cf39,name: strings +0 -11; calls 2/15; vcalls -0x0 -0xc,"virtual UTcpNetDriver::Exec(char const *, class FOutputDevice &)"
-10710ec0,1,review,0022ce95,name: strings +0 -3; calls 0/3; vcalls -0x0 -0xc; code 0.00,virtual UTcpNetDriver::PreServerTravel(void)
+10710e80,57,changed,0022cf39,name: strings +0 -11; calls 2/15; vcalls -0x0 -0xc; reviewed: takes RETRY_XNET and does nothing; the xbox redid the system link address,"virtual UTcpNetDriver::Exec(char const *, class FOutputDevice &)"
+10710ec0,1,changed,0022ce95,name: strings +0 -3; calls 0/3; vcalls -0x0 -0xc; code 0.00; reviewed: empty; the xbox kept the system link host key for the next map,virtual UTcpNetDriver::PreServerTravel(void)
 10710ed0,87,same,0022ba5a,name,virtual UTcpNetDriver::LowLevelGetNetworkNumber(void)
 10710f27,20,library,,,Catch@10710f27
 10710f3b,29,library,,,Catch@10710f3b
-10710f60,150,review,0022b4f5,name: strings +0 -1; calls 2/1,virtual UTcpNetDriver::LowLevelDestroy(void)
+10710f60,150,changed,0022b4f5,name: strings +0 -1; calls 2/1; reviewed: only closes the socket; the xbox also gave back its port and session keys,virtual UTcpNetDriver::LowLevelDestroy(void)
 10710ff6,20,library,,,Catch@10710ff6
 1071100a,29,library,,,Catch@1071100a
-10711030,4,new,,,UTcpNetDriver::GetServerConnection(void)
-10711040,345,review,0022b228,name: strings +0 -4; calls 8/21,UTcpNetDriver::StaticConstructor(void)
+10711030,4,inline,,in our headers; reviewed: an accessor nothing on the pc calls; written in our header,UTcpNetDriver::GetServerConnection(void)
+10711040,345,changed,0022b228,name: strings +0 -4; calls 8/21; reviewed: only the four Client properties; the xbox also had the stored host key ones,UTcpNetDriver::StaticConstructor(void)
 10711199,20,library,,,Catch@10711199
 107111ad,30,library,,,Catch@107111ad
-107111d0,269,review,0022c222,name: calls 8/6,"BytesToString(unsigned char const *, int, class FString &)"
+107111d0,269,same,0022c222,name: calls 8/6; reviewed: checked by hand: the same text; the pc gives it through an argument. nothing on the pc calls it,"BytesToString(unsigned char const *, int, class FString &)"
 107112dd,20,library,,,Catch@107112dd
 107112f1,30,library,,,Catch@107112f1
 10711310,404,same,0022b5b3,name,"StringToBytes(unsigned char *, int, class FString const &)"
 107114a4,20,library,,,Catch@107114a4
 107114b8,30,library,,,Catch@107114b8
-107114f0,17,new,,,FUN_107114f0
-10711540,377,review,0022c342,name: calls 4/6; vcalls -0xc,"UTcpipConnection::UTcpipConnection(unsigned int, class UNetDriver *, struct sockaddr_in, enum EConnectionState, int, class FURL const &)"
+107114f0,17,inline,,"reviewed: copies array elements, from our headers' templates",FUN_107114f0
+10711540,377,changed,0022c342,"name: calls 4/6; vcalls -0xc; reviewed: PacketOverhead 0x20, where the xbox's secure packets had 0x30","UTcpipConnection::UTcpipConnection(unsigned int, class UNetDriver *, struct sockaddr_in, enum EConnectionState, int, class FURL const &)"
 107116b9,20,library,,,Catch@107116b9
 107116cd,30,library,,,Catch@107116cd
-107116f0,1160,review,0022b6f7,name: strings +1 -0,"virtual UTcpipConnection::LowLevelSend(void *, int)"
+107116f0,1160,changed,0022b6f7,name: strings +1 -0; reviewed: an unreachable host is logged and closes the connection; the xbox let it pass in silence,"virtual UTcpipConnection::LowLevelSend(void *, int)"
 10711acc,20,library,,,Catch@10711acc
 10711ae0,30,library,,,Catch@10711ae0
-10711be0,759,review,0022bd1b,name: strings +0 -6; calls 16/17; code 0.56,"UTcpNetDriver::InitBase(int, class FNetworkNotify *, class FURL &, class FString &)"
+10711be0,759,changed,0022bd1b,name: strings +0 -6; calls 16/17; code 0.56; reviewed: binds getlocalbindaddr's address and lets clients take any port; the xbox gave clients ports from 2000 and bound any under system link,"UTcpNetDriver::InitBase(int, class FNetworkNotify *, class FURL &, class FString &)"
 10711ed7,20,library,,,Catch@10711ed7
 10711eeb,30,library,,,Catch@10711eeb
-10711f10,101,new,,,UTcpNetDriver::GetSocketData(void)
+10711f10,101,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: the socket's address and port. nothing on the pc calls it",UTcpNetDriver::GetSocketData(void)
 10711f80,300,same,001709ed,calls,TArray::Realloc
 10712080,20,library,,,Catch@10712080
 10712094,29,library,,,Catch@10712094
-10712150,328,review,0022c527,name: strings +0 -11; calls 5/15; vcalls -0x0 -0xc; code 0.46,"virtual UTcpNetDriver::InitConnect(class FNetworkNotify *, class FURL &, class FString &)"
+10712150,328,changed,0022c527,name: strings +0 -11; calls 5/15; vcalls -0x0 -0xc; code 0.46; reviewed: no system link key; the xbox decoded the host's session key from the url,"virtual UTcpNetDriver::InitConnect(class FNetworkNotify *, class FURL &, class FString &)"
 10712298,20,library,,,Catch@10712298
 107122ac,29,library,,,Catch@107122ac
-107122d0,222,review,0022c79d,name: strings +0 -13; calls 4/9; code 0.32,"virtual UTcpNetDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)"
+107122d0,222,changed,0022c79d,name: strings +0 -13; calls 4/9; code 0.32; reviewed: no system link key; the xbox registered a host key,"virtual UTcpNetDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)"
 107123ae,20,library,,,Catch@107123ae
 107123c2,30,library,,,Catch@107123c2
-10712420,62,new,,,FUN_10712420
-10712460,1476,review,0022c9a0,name: calls 18/18,virtual UTcpNetDriver::TickDispatch(float)
+10712420,62,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10712420
+10712460,1476,same,0022c9a0,name: calls 18/18; reviewed: checked by hand: the same as our source,virtual UTcpNetDriver::TickDispatch(float)
 10712a2a,20,library,,,Catch@10712a2a
 10712a3e,29,library,,,Catch@10712a3e
-10712a90,19,new,,,FUN_10712a90
-10712ab0,34,new,,,FUN_10712ab0
-10712ae0,81,new,,,FUN_10712ae0
-10712b70,19,new,,,FUN_10712b70
-10712b90,34,new,,,FUN_10712b90
-10712bc0,81,new,,,FUN_10712bc0
-10712c20,541,review,0022d1aa,name: calls 10/11; vcalls +0x0; code 0.40,UDecompressCommandlet::Main
+10712a90,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for UCompressCommandlet,FUN_10712a90
+10712ab0,34,inline,,reviewed: compiler-generated deleting destructor of UCompressCommandlet,FUN_10712ab0
+10712ae0,81,inline,,reviewed: compiler-generated destructor of UCompressCommandlet,FUN_10712ae0
+10712b70,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for UDecompressCommandlet,FUN_10712b70
+10712b90,34,inline,,reviewed: compiler-generated deleting destructor of UDecompressCommandlet,FUN_10712b90
+10712bc0,81,inline,,reviewed: compiler-generated destructor of UDecompressCommandlet,FUN_10712bc0
+10712c20,541,same,0022d1aa,"name: calls 10/11; vcalls +0x0; code 0.40; reviewed: checked by hand: the same; its last message goes to GWarn on both, which our source now does too",UDecompressCommandlet::Main
 10712e3d,20,library,,,Catch@10712e3d
 10712e51,30,library,,,Catch@10712e51
-10712f00,124,new,,,FUN_10712f00
-10712f80,100,new,,,FUN_10712f80
-10713000,105,new,,,FUN_10713000
-107130a0,908,review,0022d3b0,name: calls 14/23,UCompressCommandlet::Main
+10712f00,124,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10712f00
+10712f80,100,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10712f80
+10713000,105,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10713000
+107130a0,908,same,0022d3b0,"name: calls 14/23; reviewed: checked by hand: the same; its last message goes to GWarn on both, which our source now does too",UCompressCommandlet::Main
 1071342c,20,library,,,Catch@1071342c
 10713440,30,library,,,Catch@10713440
 10713460,114,same,00231242,calls,AUdpLink::AUdpLink(void)
 107134e0,84,same,00230a7a,name,virtual AUdpLink::PostScriptDestroyed(void)
 10713534,20,library,,,Catch@10713534
 10713548,30,library,,,Catch@10713548
-10713570,538,review,00230d7f,name: strings +0 -7; calls 7/7; vcalls -0x0 -0xc; code 0.42,"AUdpLink::execBindPort(struct FFrame &, void *)"
+10713570,538,changed,00230d7f,"name: strings +0 -7; calls 7/7; vcalls -0x0 -0xc; code 0.42; reviewed: binds the address getlocalbindaddr gives, where the xbox bound any under system link","AUdpLink::execBindPort(struct FFrame &, void *)"
 1071378a,20,library,,,Catch@1071378a
 1071379e,30,library,,,Catch@1071379e
 107137c0,327,same,002310f5,name,"AUdpLink::execSendText(struct FFrame &, void *)"
@@ -680,28 +680,28 @@ address,size,status,xbox,how,name
 10713d30,479,same,00230b9e,name,"AUdpLink::execReadBinary(struct FFrame &, void *)"
 10713f0f,20,library,,,Catch@10713f0f
 10713f23,76,library,,,Catch@10713f23
-10713f70,101,new,,,AUdpLink::GetSocketData(void)
-10713fe0,432,review,0023150a,name: strings +0 -2; calls 6/9; code 0.56,"virtual AUdpLink::Tick(float, enum ELevelTick)"
+10713f70,101,inline,,reviewed: an accessor nothing on the pc calls; FSocketData::UpdateFromSocket in our source does its work,AUdpLink::GetSocketData(void)
+10713fe0,432,changed,0023150a,"name: strings +0 -2; calls 6/9; code 0.56; reviewed: leaves LocalXSessionID, LocalXExchangeKey and LocalXHostAddr empty; the xbox filled them with its system link key","virtual AUdpLink::Tick(float, enum ELevelTick)"
 10714190,20,library,,,Catch@10714190
 107141a4,30,library,,,Catch@107141a4
-107141d0,523,review,00234a6b,string: code 0.58,SocketError
-107144b0,35,new,,,FUN_107144b0
+107141d0,523,changed,00234a6b,string: code 0.58; reviewed: also names the startup and name lookup errors (WSASYSNOTREADY to WSANO_DATA),SocketError
+107144b0,35,same,00234d1f,"by hand; reviewed: checked by hand: our AddressesMatch (0x00234d1f), which the matcher missed",AddressesMatch
 107144e0,25,same,00234d40,calls,AddressesMatchIp
-10714520,26,new,,,FUN_10714520
-10714540,9,review,00234d7d,calls: arguments; code 0.00,SetNonBlocking
-10714550,3,new,,,IpString
-10714560,227,review,00234e4c,name: floats -2.0; calls 4/5; code 0.50,IpString
+10714520,26,same,00234d57,"by hand; reviewed: checked by hand: our IpSetBytes (0x00234d57), which the matcher missed",IpSetBytes
+10714540,9,inline,,"inlined into AInternetLink::Tick on the Xbox; reviewed: stores an address, inlined on the xbox; the matcher paired it with SetNonBlocking",FUN_10714540
+10714550,3,same,00234d7a,by hand; reviewed: checked by hand: our IpSetInt (0x00234d7a); the matcher named it IpString,IpString
+10714560,227,same,00234e4c,name: floats -2.0; calls 4/5; code 0.50; reviewed: checked by hand: the same as our source,IpString
 10714643,20,library,,,Catch@10714643
 10714657,30,library,,,Catch@10714657
-10714680,31,new,,,FUN_10714680
-107146a0,34,new,,,FUN_107146a0
+10714680,31,same,00234d7d,"by hand; reviewed: checked by hand: our SetNonBlocking (0x00234d7d), which the matcher missed",SetNonBlocking
+107146a0,34,same,00234d9e,"by hand; reviewed: checked by hand: our SetSocketReuseAddr (0x00234d9e), which the matcher missed",SetSocketReuseAddr
 107146d0,45,same,00234dc1,alike,SetSocketLinger
 10714700,3,same,00070cad,calls,AActor::GetPlayerPawn
 10714710,55,same,00234ed4,name,FSocketData::GetString(int)
 10714750,37,same,00234ded,calls,FIpAddr::FIpAddr(struct sockaddr_in)
-10714780,71,inline,,inlined into FMasterServerClientLink::OnResolved on the Xbox,FIpAddr::GetString(int)
-107147d0,76,same,00234e10,name,FIpAddr::GetSockAddr(void)
-10714900,273,review,00234a65,name: strings +3 -0; floats +2.0; calls 4/0; vcalls +0xc +0x0; code 0.00,InitSockets
+10714780,71,inline,,"inlined into FMasterServerClientLink::OnResolved on the Xbox; reviewed: FIpAddr::GetString, our IpAddrString; the matcher paired it with FString::Caps",FIpAddr::GetString(int)
+107147d0,76,same,00234e10,name; reviewed: checked by hand: the pc's FIpAddr::GetSockAddr is our GetSockAddr; the same,FIpAddr::GetSockAddr(void)
+10714900,273,changed,00234a65,name: strings +3 -0; floats +2.0; calls 4/0; vcalls +0xc +0x0; code 0.00; reviewed: starts winsock and sets the network state to 1; the xbox only reported whether its network stack started,InitSockets
 10714a11,20,library,,,Catch@10714a11
 10714a25,30,library,,,Catch@10714a25
 10714b52,6,library,,,FUN_10714b52
@@ -887,20 +887,20 @@ address,size,status,xbox,how,name
 10715560,61,library,,,__chkstk
 107155af,47,library,,,__ArrayUnwind
 1071560d,72,library,,,`eh_vector_destructor_iterator'
-10715655,24,new,,,FUN_10715655
-10715670,117,review,0002d8fc,calls: vcalls -0xc; code 0.00,FString::~FString
+10715655,24,library,,reviewed: c runtime: array unwinding,FUN_10715655
+10715670,117,library,,inlined into FTcpLink::ReceivePendingData on the Xbox; reviewed: c runtime: _ftol2; the matcher paired it with FString::~FString,FUN_10715670
 107156e5,74,library,,,`eh_vector_constructor_iterator'
-1071572f,24,new,,,FUN_1071572f
+1071572f,24,library,,reviewed: c runtime: array unwinding,FUN_1071572f
 10715747,78,library,,,`eh_vector_copy_constructor_iterator'
-10715795,24,new,,,FUN_10715795
+10715795,24,library,,reviewed: c runtime: array unwinding,FUN_10715795
 107157ba,190,library,,,__CRT_INIT@12
-10715878,208,new,,,entry
+10715878,208,library,,reviewed: c runtime: the dll's entry point,entry
 1071595c,6,library,,,MSVCR71.DLL::type_info::~type_info
 10715962,6,library,,,MSVCR71.DLL::__dllonexit
 10715970,59,library,,,__SEH_prolog
 107159ab,17,library,,,__SEH_epilog
 107159c8,6,library,,,MSVCR71.DLL::initterm
-107159ce,61,new,,,__RTC_Initialize
+107159ce,61,library,,reviewed: c runtime,__RTC_Initialize
 10715aa0,9,library,,,Unwind@10715aa0
 10715ad0,9,library,,,Unwind@10715ad0
 10715ad9,9,library,,,Unwind@10715ad9
@@ -1194,16 +1194,16 @@ address,size,status,xbox,how,name
 10717332,9,library,,,Unwind@10717332
 1071733b,26,library,,,Unwind@1071733b
 10717360,9,library,,,Unwind@10717360
-10717380,135,same,002d09cf,string,FUN_10717380
-10717420,136,same,002d05ec,string,FUN_10717420
-107174c0,136,same,002d0656,string,FUN_107174c0
-10717580,134,same,002d06d5,string,FUN_10717580
-10717640,134,same,002d0754,string,FUN_10717640
-10717700,136,same,002d07d3,string,FUN_10717700
-107177c0,134,same,002d0852,string,FUN_107177c0
-10717880,134,same,002d08d1,string,FUN_10717880
-10717940,134,same,002d0950,string,FUN_10717940
-10717a00,136,review,002d0a3a,string: code 0.50,FUN_10717a00
-10717aa0,135,review,002d0aa5,string: code 0.50,FUN_10717aa0
-10717b40,136,same,002d0b10,string,FUN_10717b40
-10717be0,136,same,002d0b7b,string,FUN_10717be0
+10717380,135,same,002d09cf,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of HTTPDownload; same class size and flags as the xbox,FUN_10717380
+10717420,136,same,002d05ec,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of MasterServerGameStats; same class size and flags as the xbox,FUN_10717420
+107174c0,136,same,002d0656,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of InternetLink; same class size and flags as the xbox,FUN_107174c0
+10717580,134,same,002d06d5,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of TcpLink; same class size and flags as the xbox,FUN_10717580
+10717640,134,same,002d0754,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UdpLink; same class size and flags as the xbox,FUN_10717640
+10717700,136,same,002d07d3,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of MasterServerLink; same class size and flags as the xbox,FUN_10717700
+107177c0,134,same,002d0852,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of MasterServerUplink; same class size and flags as the xbox,FUN_107177c0
+10717880,134,same,002d08d1,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ServerQueryClient; same class size and flags as the xbox,FUN_10717880
+10717940,134,same,002d0950,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of MasterServerClient; same class size and flags as the xbox,FUN_10717940
+10717a00,136,same,002d0a3a,"string: code 0.50; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of TcpipConnection; the same flags, and the size is 4 less, as the engine's connection is",FUN_10717a00
+10717aa0,135,same,002d0aa5,"string: code 0.50; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of TcpNetDriver; the same flags, and 0xb8 bytes without the xbox's system link members",FUN_10717aa0
+10717b40,136,same,002d0b10,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of CompressCommandlet; same class size and flags as the xbox,FUN_10717b40
+10717be0,136,same,002d0b7b,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of DecompressCommandlet; same class size and flags as the xbox,FUN_10717be0
