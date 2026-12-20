@@ -60,3 +60,18 @@ jobs:
           cmake --install build --prefix dist --component aiwha
           ls -l dist dist/game
           "$(command -v python || command -v python3)" dist/install.py --help
+      # the windows release folder, to run where there is no windows compiler. it holds only the port's own files.
+      - name: Upload the release folder
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: aiwha-${{ matrix.name }}
+          path: dist
+          if-no-files-found: error
+      - name: Upload the debug symbols
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: aiwha-${{ matrix.name }}-pdb
+          path: build/src/Launch/aiwha.pdb
+          if-no-files-found: warn
