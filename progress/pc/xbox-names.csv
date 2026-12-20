@@ -254,6 +254,7 @@ xbox,xbox_name,pc_name
 0007bc4e,AProjector::UpdateAttachment,AProjector::Update(void)
 0007be24,"operator<<(FArchive&, TArray<FMeshAnimNotify>&)",TArray::Serialize
 0007d13c,UClient::IsLostLinkMenuOpen,UClient::WarningLostLink(void)
+0007d1cf,,UClient::PostEditChange(void)
 0007d4db,MstBridgeBuffersCreate,KBatchContextCreate
 0007dd91,KShouldCollide,ActorsShouldCollide
 0007dfab,McdBatchBuild,KBatchFlatten
@@ -342,7 +343,7 @@ xbox,xbox_name,pc_name
 0009a60f,UState::UState_Native,"UState::UState(enum ENativeConstructor, int, char const *, char const *, unsigned long, class UState *)"
 0009a6ea,thunk_FUN_0009a6f8 (ghidra text),UState::FindStruct(class FName) const
 0009a732,UClass::FindNative,"UClass::FindNativeFunc(char const *, int)"
-0009a85b,UClass::UClass_Native,"UClass::UClass(enum EStaticConstructor, unsigned long, unsigned long, class FGuid, char const *, char const *, char const *, unsigned long, void (__fastcall *)(void *), void (__thiscall UObject::*)(void))"
+0009a85b,UClass::UClass_Native,"UClass::UClass(enum ENativeConstructor, unsigned long, unsigned long, class UClass *, class UClass *, class FGuid, char const *, char const *, char const *, unsigned long, void (__fastcall *)(void *), void (__thiscall UObject::*)(void))"
 0009a919,UClass::IsDefaultsClass,UClass::IsDefaultsOverride(void) const
 0009b0a5,"operator<<(FArchive&, TArray<FDependency>&)",TArray::Serialize
 0009caee,,TArray::Realloc
@@ -420,6 +421,7 @@ xbox,xbox_name,pc_name
 000c33c0,ULinker::GetExportClassName,ULinkerLoad::GetExportClassName(int)
 000c35d1,,FPackageFileSummary::FPackageFileSummary(void)
 000c3cf9,"operator<<(FArchive&, FPackageFileSummary&)",FPackageFileSummary::Serialize(class FArchive &)
+000c5184,TableCos,FGlobalMath::CosFloat(float)
 000c6d12,TArray_FParticle::Realloc,TArray::Realloc
 000c6e11,TArray_FParticle::Remove,TArray::Remove
 000c88e2,UMovieTexture::InitializeMovie,UMovieTexture::InitMovie(void)
@@ -744,6 +746,7 @@ xbox,xbox_name,pc_name
 00181eb9,APlayerController::eventUpdateName,APlayerController::UpdateName(class FString const &)
 00181fd2,FProfileManager::Apply,"UProfileManager::LoadProfileConfig(int, int)"
 00182375,FProfileManager::Verify,UProfileManager::VerifyProfile(class FString const &)
+001825cf,FProfileManager::Save,UProfileManager::UpdateProfile(int)
 001826cb,FProfileManager::Delete,"UProfileManager::DeleteProfile(int, int, int)"
 0018279f,FProfileManager::GetCurrentProfileName,UProfileManager::GetCurrentPlayerName(void)
 001829ca,FProfileManager::GetIniName,"UProfileManager::GetProfileFilename(class FString const &, int)"
@@ -806,6 +809,7 @@ xbox,xbox_name,pc_name
 0020731b,,"UGOAL_PlayAnim::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 00207874,ACTBot::SetTetherTarget,ACTBot::ChangeSquadTether(class AActor *)
 00207a33,ACTBot::GetOffsetLocation,ACTBot::GetModifiedDestination(class ANavigationPoint *) const
+00207ab7,ACTBot::MoveWithinRangeOf,"ACTBot::MaintainDistance(class AActor const *, float, float, bool)"
 00209038,ACTBot::CanPerceive,ACTBot::CanSeeOrHear(class APawn *)
 0020927f,ACTBot::InsidePreventTether,ACTBot::AllowedByPreventTether(class AActor *)
 0020a420,ACTBot::PickCombatRole,ACTBot::DetermineStackRole(void)
@@ -881,7 +885,6 @@ xbox,xbox_name,pc_name
 002330c1,AInternetLink::eventResolved,AInternetLink::Resolved(struct FIpAddr const &)
 00234521,,TArray<unsigned char>::~TArray<unsigned char>(void)
 0023466a,,TArray::Serialize
-00234d7a,IpSetInt,IpString
 00234ded,FIpAddr::MakeIpAddr,FIpAddr::FIpAddr(struct sockaddr_in)
 0023afa1,AMenuBase::RemapFont,"AMenuBase::ApplyFontMappings(class UFont *&, float &, float &)"
 0023c1cc,AMenuBase::eventInit,AMenu::Init(class FString const &)

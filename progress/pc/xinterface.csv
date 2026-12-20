@@ -9,23 +9,23 @@ address,size,status,xbox,how,name
 107011b0,109,same,0023e276,name,"AMenuBase::execGetAppTime(struct FFrame &, void *)"
 1070121d,20,library,,,Catch@1070121d
 10701231,30,library,,,Catch@10701231
-10701250,18,new,,,FUN_10701250
-107012b0,81,new,,,FUN_107012b0
-10701310,97,new,,,FUN_10701310
-10701380,107,inline,,"reviewed: checked by hand: CastChecked<UStructProperty>, misnamed by the export match; the xbox inlines it",FUN_10701380
-107013f0,107,new,,,FUN_107013f0
-10701460,52,new,,,FUN_10701460
+10701250,18,unused,,nothing reaches it,FUN_10701250
+107012b0,81,unused,,nothing reaches it,FUN_107012b0
+10701310,97,unused,,nothing reaches it,FUN_10701310
+10701380,107,inline,,"nothing reaches it; reviewed: checked by hand: CastChecked<UStructProperty>, misnamed by the export match; the xbox inlines it",FUN_10701380
+107013f0,107,unused,,nothing reaches it,FUN_107013f0
+10701460,52,unused,,nothing reaches it,FUN_10701460
 107014a0,511,same,,"reviewed: checked by hand: our CenterArrayOf, the xbox's 0023dfac, with the loop unrolled",FUN_107014a0
 107016a0,511,same,,"reviewed: checked by hand: our CenterArrayOf, the xbox's 0023e024, with the loop unrolled",FUN_107016a0
 107018a0,511,same,,"reviewed: checked by hand: our CenterArrayOf, the xbox's 0023e09c, with the loop unrolled",FUN_107018a0
 10701aa0,437,same,,"reviewed: checked by hand: our CenterArrayOf, the xbox's 0023e114, with the loop unrolled",FUN_10701aa0
 10701c60,440,same,,"reviewed: checked by hand: our CenterArrayOf, the xbox's 0023e17c, with the loop unrolled",FUN_10701c60
-10701e20,52,new,,,FUN_10701e20
+10701e20,52,unused,,nothing reaches it,FUN_10701e20
 10701e90,170,same,0023f270,name: calls 2/2; reviewed: checked by hand: the differences are build differences,AMenuBase::RetrieveLocalizedKeyName(int)
 10701f40,108,same,00023768,calls,TFieldIterator<UProperty>::TFieldIterator
-10701fc0,86,new,,,FUN_10701fc0
+10701fc0,86,unused,,nothing reaches it,FUN_10701fc0
 10702020,121,inline,,inlined into AMenuBase::PostScriptDestroyed on the Xbox,FUN_10702020
-107020a0,105,new,,,FUN_107020a0
+107020a0,105,unused,,nothing reaches it,FUN_107020a0
 10702110,186,same,0023e2a3,alike,AMenuBase::FitBorderBoxOf_MenuButtonEnum
 107021d0,186,inline,,inlined into AMenuBase::execFitBorderBox on the Xbox,FUN_107021d0
 10702290,186,same,0023e40d,alike,AMenuBase::FitBorderBoxOf_MenuButtonText
@@ -71,7 +71,7 @@ address,size,status,xbox,how,name
 10703b30,196,same,00243939,calls; reviewed: checked by hand: the differences are build differences,AMenuBase::FillInDefaultProperties(struct FMenuDecoText *)
 10703bf4,20,library,,,Catch@10703bf4
 10703c08,29,library,,,Catch@10703c08
-10703c30,52,new,,,FUN_10703c30
+10703c30,52,unused,,nothing reaches it,FUN_10703c30
 10703c90,230,same,002439a9,name; reviewed: checked by hand: the differences are build differences,AMenuBase::FillInDefaultProperties(struct FMenuSprite *)
 10703d76,20,library,,,Catch@10703d76
 10703d8a,29,library,,,Catch@10703d8a
@@ -137,6 +137,7 @@ address,size,status,xbox,how,name
 10705fe0,338,same,0023a3fe,name,"AMenuBase::DrawMenuProgressBar(class UCanvas *, struct FMenuProgressBar *, struct FRenderBounds &)"
 10706132,20,library,,,Catch@10706132
 10706146,30,library,,,Catch@10706146
+107061a0,17,new,,,FUN_107061a0
 10706200,172,same,0023b348,name,"AMenuBase::execLayoutMenuDecoText(struct FFrame &, void *)"
 107062ac,20,library,,,Catch@107062ac
 107062c0,30,library,,,Catch@107062c0
@@ -144,15 +145,15 @@ address,size,status,xbox,how,name
 10706300,572,same,0023a51a,name,AMenuBase::UpdatePageUpDownAreas(struct FMenuScrollBar *)
 1070653c,20,library,,,Catch@1070653c
 10706550,30,library,,,Catch@10706550
-10706620,38,new,,,FUN_10706620
-10706650,106,new,,,FUN_10706650
-107066c0,52,new,,,FUN_107066c0
+10706620,38,unused,,nothing reaches it,FUN_10706620
+10706650,106,unused,,nothing reaches it,FUN_10706650
+107066c0,52,unused,,nothing reaches it,FUN_107066c0
 10706710,184,same,0023c36e,name: calls 1/1; reviewed: checked by hand: compiler-generated member-wise copy,FMenuText::operator=(struct FMenuText const &)
 107067d0,188,same,0023c3f9,name: calls 1/1; reviewed: checked by hand: compiler-generated member-wise copy,FMenuActiveWidget::operator=(struct FMenuActiveWidget const &)
 10706890,69,same,0023cdd4,name,FMenuButton::operator=(struct FMenuButton const &)
 107068e0,105,same,0023d1f0,name: calls 3/3; code 0.15; reviewed: checked by hand: compiler-generated member-wise copy,FMenuButtonText::operator=(struct FMenuButtonText const &)
-107069b0,52,new,,,FUN_107069b0
-10706a00,52,new,,,FUN_10706a00
+107069b0,52,unused,,nothing reaches it,FUN_107069b0
+10706a00,52,unused,,nothing reaches it,FUN_10706a00
 10706a40,1031,same,0023a9ca,name,"AMenuBase::DrawMenuSpriteStretched(class UCanvas *, struct FMenuSprite *, struct AMenuBase::FSpriteLayoutInfo &)"
 10706e47,20,library,,,Catch@10706e47
 10706e5b,30,library,,,Catch@10706e5b
@@ -233,7 +234,7 @@ address,size,status,xbox,how,name
 1070a02a,20,library,,,Catch@1070a02a
 1070a03e,29,library,,,Catch@1070a03e
 1070a060,171,same,0023bd78,alike,FUN_1070a060
-1070a110,119,new,,,FUN_1070a110
+1070a110,119,unused,,nothing reaches it,FUN_1070a110
 1070a190,853,same,0023ce15,name; reviewed: checked by hand: the differences are build differences,"AMenuBase::DrawMenuWidgetBase(class UCanvas *, struct FMenuWidgetBase *, enum EName)"
 1070a4d0,20,library,,,Catch@1070a4d0
 1070a4e4,30,library,,,Catch@1070a4e4
@@ -259,7 +260,7 @@ address,size,status,xbox,how,name
 1070b5e0,127,same,002400a7,name,"AMenuBase::DispatchCallback(class FName, class FName, class FName, int)"
 1070b65f,20,library,,,Catch@1070b65f
 1070b673,30,library,,,Catch@1070b673
-1070b6a0,13,new,,,FUN_1070b6a0
+1070b6a0,13,unused,,nothing reaches it,FUN_1070b6a0
 1070b6b0,6,library,,,CORE.DLL::FString::~FString
 1070b7c0,146,same,002400de,name,"AMenuBase::DeSelectCheckbox(struct FMenuCheckBox *, class FName, struct FMenuCheckBox const *)"
 1070b852,20,library,,,Catch@1070b852
@@ -287,7 +288,7 @@ address,size,status,xbox,how,name
 1070c26d,30,library,,,Catch@1070c26d
 1070c2c0,113,same,0023fb65,calls,AMenuBase::OnFocusChange(void)
 1070c340,113,same,0023fbb9,calls,AMenuBase::OnSelectionChange(void)
-1070c3c0,56,new,,,"TBox<float>::Test(float, float) const"
+1070c3c0,56,unused,,nothing reaches it,"TBox<float>::Test(float, float) const"
 1070c430,162,same,00240e91,name: calls 2/2; reviewed: checked by hand: the differences are build differences,"AMenuBase::DispatchCallback(class FName, class FName, class FName, class FString const &)"
 1070c4d2,20,library,,,Catch@1070c4d2
 1070c4e6,29,library,,,Catch@1070c4e6
@@ -432,7 +433,7 @@ address,size,status,xbox,how,name
 107113a0,484,same,0023f527,name: calls 3/2; code 0.55; reviewed: checked by hand: the differences are build differences,AMenuBase::TickHelpText(float)
 10711584,20,library,,,Catch@10711584
 10711598,30,library,,,Catch@10711598
-107115d0,52,new,,,FUN_107115d0
+107115d0,52,unused,,nothing reaches it,FUN_107115d0
 10711610,187,same,0023f360,name: calls 2/2; vcalls -0x8 -0x4; code 0.56; reviewed: checked by hand: the differences are build differences,AMenuBase::LayoutMenuDecoText(struct FMenuDecoText *)
 107116cb,20,library,,,Catch@107116cb
 107116df,30,library,,,Catch@107116df
@@ -443,7 +444,7 @@ address,size,status,xbox,how,name
 10711ce8,20,library,,,Catch@10711ce8
 10711cfc,30,library,,,Catch@10711cfc
 10711d30,113,same,002431cf,calls,AMenuBase::StopBackgroundMovie(void)
-10711db0,6,new,,,static AMenuBase::StaticClass(void)
+10711db0,6,unused,,nothing reaches it,static AMenuBase::StaticClass(void)
 10711dc0,209,same,00243223,name,"AMenuBase::PlaySound(class USound *, float, float)"
 10711e7e,20,library,,,Catch@10711e7e
 10711e92,29,library,,,Catch@10711e92
@@ -467,22 +468,22 @@ address,size,status,xbox,how,name
 107127ff,29,library,,,Catch@107127ff
 10712820,261,same,00242e90,calls,"CalcPivotCoords(enum EDrawPivot, float &, float &, float, float)"
 10712950,21,same,00242fae,calls; reviewed: checked by hand: the differences are build differences,"MemoryIsZero(void const *, unsigned int)"
-10712970,29,new,,,FUN_10712970
-107129b0,52,new,,,FUN_107129b0
-10712a50,17,new,,,FUN_10712a50
+10712970,29,unused,,nothing reaches it,FUN_10712970
+107129b0,52,unused,,nothing reaches it,FUN_107129b0
+10712a50,17,unused,,nothing reaches it,FUN_10712a50
 10712a80,74,inline,,inlined into APreCacheGame::execCachePackageList on the Xbox,FUN_10712a80
 10712ad0,300,inline,,inlined into APreCacheGame::execCachePackageList on the Xbox,TArray::Realloc
 10712bd0,20,library,,,Catch@10712bd0
 10712be4,29,library,,,Catch@10712be4
-10712c70,26,new,,,FUN_10712c70
+10712c70,26,unused,,nothing reaches it,FUN_10712c70
 10712d10,428,same,00242fc1,name,"APreCacheGame::execCachePackageList(struct FFrame &, void *)"
 10712ebc,20,library,,,Catch@10712ebc
 10712ed0,30,library,,,Catch@10712ed0
 10712ef0,17,library,,,_DllMain@12
-10712fc0,6,new,,,static APreCacheGame::StaticClass(void)
-10712fd0,6,new,,,static APreCacheGame::StaticPackageName(void)
-10712fe0,38,new,,,"static APreCacheGame::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10713010,3,new,,,"static APreCacheGame::operator new(unsigned int, enum EInternal *)"
+10712fc0,6,unused,,nothing reaches it,static APreCacheGame::StaticClass(void)
+10712fd0,6,unused,,nothing reaches it,static APreCacheGame::StaticPackageName(void)
+10712fe0,38,unused,,nothing reaches it,"static APreCacheGame::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10713010,3,unused,,nothing reaches it,"static APreCacheGame::operator new(unsigned int, enum EInternal *)"
 10713020,3,inline,,compiler-generated,FMenuWidgetBase::FMenuWidgetBase(void)
 10713030,41,inline,,compiler-generated,FMenuWidgetBase::operator=(struct FMenuWidgetBase const &)
 10713060,16,inline,,compiler-generated,FMenuMovie::FMenuMovie(void)
@@ -496,7 +497,7 @@ address,size,status,xbox,how,name
 10713210,9,new,,,FMenuDecoText::~FMenuDecoText(void)
 10713220,196,inline,,compiler-generated,FMenuDecoText::FMenuDecoText(struct FMenuDecoText const &)
 107132f0,196,inline,,compiler-generated,FMenuDecoText::operator=(struct FMenuDecoText const &)
-107133c0,35,new,,,TBox<float>::operator=(struct TBox<float> const &)
+107133c0,35,unused,,nothing reaches it,TBox<float>::operator=(struct TBox<float> const &)
 107133f0,47,inline,,compiler-generated,FRenderBounds::operator=(struct FRenderBounds const &)
 10713420,16,inline,,compiler-generated,FMenuActiveWidget::FMenuActiveWidget(void)
 10713430,9,new,,,FMenuActiveWidget::~FMenuActiveWidget(void)
@@ -532,7 +533,7 @@ address,size,status,xbox,how,name
 10714020,159,inline,,compiler-generated,FMenuBindingBox::FMenuBindingBox(struct FMenuBindingBox const &)
 107140c0,111,inline,,compiler-generated,FMenuBindingBox::operator=(struct FMenuBindingBox const &)
 10714130,16,inline,,compiler-generated,FMenuLayer::FMenuLayer(void)
-10714140,9,new,,,FMenuLayer::~FMenuLayer(void)
+10714140,9,unused,,nothing reaches it,FMenuLayer::~FMenuLayer(void)
 10714150,66,inline,,compiler-generated,FMenuLayer::FMenuLayer(struct FMenuLayer const &)
 107141a0,66,inline,,compiler-generated,FMenuLayer::operator=(struct FMenuLayer const &)
 107141f0,12,inline,,compiler-generated,FMenuScrollBar::FMenuScrollBar(void)
@@ -546,7 +547,7 @@ address,size,status,xbox,how,name
 10714410,3,inline,,compiler-generated,FMenuScrollArea::FMenuScrollArea(void)
 10714420,22,inline,,compiler-generated,FMenuScrollArea::operator=(struct FMenuScrollArea const &)
 10714440,41,inline,,compiler-generated,FFontMapping::operator=(struct FFontMapping const &)
-10714470,113,new,,,AMenuBase::StartBackgroundMovie(void)
+10714470,113,unused,,nothing reaches it,AMenuBase::StartBackgroundMovie(void)
 107144f0,122,same,00239d08,name,"AMenuBase::execDrawMenu(struct FFrame &, void *)"
 10714570,113,same,00061080,name,virtual AMenuBase::PostEditChange(void)
 107145f0,198,same,00239da0,name: calls 2/1; reviewed: checked by hand: the differences are build differences,"AMenuBase::execOverlayMenu(struct FFrame &, void *)"
@@ -554,66 +555,66 @@ address,size,status,xbox,how,name
 10714790,198,same,00239ed2,name: calls 2/1; reviewed: checked by hand: the differences are build differences,"AMenuBase::execCallMenu(struct FFrame &, void *)"
 10714860,51,same,00239d73,name,"AMenuBase::execCloseMenu(struct FFrame &, void *)"
 107148a0,168,same,00239f6b,name: calls 2/2; reviewed: checked by hand: the differences are build differences,"AMenuBase::execRetrieveLocalizedKeyName(struct FFrame &, void *)"
-10714950,6,new,,,static AMenuBase::StaticPackageName(void)
-10714960,38,new,,,"static AMenuBase::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10714990,3,new,,,"static AMenuBase::operator new(unsigned int, enum EInternal *)"
-107149a0,6,new,,,static AMenuTemplate::StaticClass(void)
-107149b0,6,new,,,static AMenuTemplate::StaticPackageName(void)
-107149c0,38,new,,,"static AMenuTemplate::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-107149f0,3,new,,,"static AMenuTemplate::operator new(unsigned int, enum EInternal *)"
-10714a00,6,new,,,static AMenuTemplateTitled::StaticClass(void)
-10714a10,6,new,,,static AMenuTemplateTitled::StaticPackageName(void)
-10714a20,38,new,,,"static AMenuTemplateTitled::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10714a50,3,new,,,"static AMenuTemplateTitled::operator new(unsigned int, enum EInternal *)"
-10714a60,6,new,,,static AMenuTemplateTitledA::StaticClass(void)
-10714a70,6,new,,,static AMenuTemplateTitledA::StaticPackageName(void)
-10714a80,38,new,,,"static AMenuTemplateTitledA::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10714ab0,3,new,,,"static AMenuTemplateTitledA::operator new(unsigned int, enum EInternal *)"
-10714ac0,6,new,,,static AMenuTemplateTitledB::StaticClass(void)
-10714ad0,6,new,,,static AMenuTemplateTitledB::StaticPackageName(void)
-10714ae0,38,new,,,"static AMenuTemplateTitledB::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10714b10,3,new,,,"static AMenuTemplateTitledB::operator new(unsigned int, enum EInternal *)"
-10714b20,6,new,,,static AMenuTemplateTitledBA::StaticClass(void)
-10714b30,6,new,,,static AMenuTemplateTitledBA::StaticPackageName(void)
-10714b40,38,new,,,"static AMenuTemplateTitledBA::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10714b70,3,new,,,"static AMenuTemplateTitledBA::operator new(unsigned int, enum EInternal *)"
-10714b80,6,new,,,static AMenuTemplateTitledBXA::StaticClass(void)
-10714b90,6,new,,,static AMenuTemplateTitledBXA::StaticPackageName(void)
-10714ba0,38,new,,,"static AMenuTemplateTitledBXA::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10714bd0,3,new,,,"static AMenuTemplateTitledBXA::operator new(unsigned int, enum EInternal *)"
+10714950,6,unused,,nothing reaches it,static AMenuBase::StaticPackageName(void)
+10714960,38,unused,,nothing reaches it,"static AMenuBase::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10714990,3,unused,,nothing reaches it,"static AMenuBase::operator new(unsigned int, enum EInternal *)"
+107149a0,6,unused,,nothing reaches it,static AMenuTemplate::StaticClass(void)
+107149b0,6,unused,,nothing reaches it,static AMenuTemplate::StaticPackageName(void)
+107149c0,38,unused,,nothing reaches it,"static AMenuTemplate::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+107149f0,3,unused,,nothing reaches it,"static AMenuTemplate::operator new(unsigned int, enum EInternal *)"
+10714a00,6,unused,,nothing reaches it,static AMenuTemplateTitled::StaticClass(void)
+10714a10,6,unused,,nothing reaches it,static AMenuTemplateTitled::StaticPackageName(void)
+10714a20,38,unused,,nothing reaches it,"static AMenuTemplateTitled::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10714a50,3,unused,,nothing reaches it,"static AMenuTemplateTitled::operator new(unsigned int, enum EInternal *)"
+10714a60,6,unused,,nothing reaches it,static AMenuTemplateTitledA::StaticClass(void)
+10714a70,6,unused,,nothing reaches it,static AMenuTemplateTitledA::StaticPackageName(void)
+10714a80,38,unused,,nothing reaches it,"static AMenuTemplateTitledA::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10714ab0,3,unused,,nothing reaches it,"static AMenuTemplateTitledA::operator new(unsigned int, enum EInternal *)"
+10714ac0,6,unused,,nothing reaches it,static AMenuTemplateTitledB::StaticClass(void)
+10714ad0,6,unused,,nothing reaches it,static AMenuTemplateTitledB::StaticPackageName(void)
+10714ae0,38,unused,,nothing reaches it,"static AMenuTemplateTitledB::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10714b10,3,unused,,nothing reaches it,"static AMenuTemplateTitledB::operator new(unsigned int, enum EInternal *)"
+10714b20,6,unused,,nothing reaches it,static AMenuTemplateTitledBA::StaticClass(void)
+10714b30,6,unused,,nothing reaches it,static AMenuTemplateTitledBA::StaticPackageName(void)
+10714b40,38,unused,,nothing reaches it,"static AMenuTemplateTitledBA::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10714b70,3,unused,,nothing reaches it,"static AMenuTemplateTitledBA::operator new(unsigned int, enum EInternal *)"
+10714b80,6,unused,,nothing reaches it,static AMenuTemplateTitledBXA::StaticClass(void)
+10714b90,6,unused,,nothing reaches it,static AMenuTemplateTitledBXA::StaticPackageName(void)
+10714ba0,38,unused,,nothing reaches it,"static AMenuTemplateTitledBXA::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10714bd0,3,unused,,nothing reaches it,"static AMenuTemplateTitledBXA::operator new(unsigned int, enum EInternal *)"
 10714be0,13,inline,,compiler-generated,FKeyLayout::FKeyLayout(void)
 10714bf0,6,library,,,FKeyLayout::~FKeyLayout(void)
 10714c00,40,inline,,compiler-generated,FKeyLayout::FKeyLayout(struct FKeyLayout const &)
 10714c30,40,inline,,compiler-generated,FKeyLayout::operator=(struct FKeyLayout const &)
-10714c60,6,new,,,static AMenuVirtualKeyboard::StaticClass(void)
-10714c70,6,new,,,static AMenuVirtualKeyboard::StaticPackageName(void)
-10714c80,38,new,,,"static AMenuVirtualKeyboard::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10714cb0,3,new,,,"static AMenuVirtualKeyboard::operator new(unsigned int, enum EInternal *)"
-10714cc0,6,new,,,static AMenuTemplateTitledBX::StaticClass(void)
-10714cd0,6,new,,,static AMenuTemplateTitledBX::StaticPackageName(void)
-10714ce0,38,new,,,"static AMenuTemplateTitledBX::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10714d10,3,new,,,"static AMenuTemplateTitledBX::operator new(unsigned int, enum EInternal *)"
-10714da0,35,new,,,FUN_10714da0
-10714dd0,34,new,,,FUN_10714dd0
-10714f40,19,new,,,FUN_10714f40
-10714f60,35,new,,,FUN_10714f60
-10715100,51,new,,,FUN_10715100
-10715150,51,new,,,FUN_10715150
-10715190,51,new,,,FUN_10715190
-10715200,47,new,,,FUN_10715200
-10715230,302,new,,,TArray::Realloc
+10714c60,6,unused,,nothing reaches it,static AMenuVirtualKeyboard::StaticClass(void)
+10714c70,6,unused,,nothing reaches it,static AMenuVirtualKeyboard::StaticPackageName(void)
+10714c80,38,unused,,nothing reaches it,"static AMenuVirtualKeyboard::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10714cb0,3,unused,,nothing reaches it,"static AMenuVirtualKeyboard::operator new(unsigned int, enum EInternal *)"
+10714cc0,6,unused,,nothing reaches it,static AMenuTemplateTitledBX::StaticClass(void)
+10714cd0,6,unused,,nothing reaches it,static AMenuTemplateTitledBX::StaticPackageName(void)
+10714ce0,38,unused,,nothing reaches it,"static AMenuTemplateTitledBX::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10714d10,3,unused,,nothing reaches it,"static AMenuTemplateTitledBX::operator new(unsigned int, enum EInternal *)"
+10714da0,35,unused,,nothing reaches it,FUN_10714da0
+10714dd0,34,unused,,nothing reaches it,FUN_10714dd0
+10714f40,19,unused,,nothing reaches it,FUN_10714f40
+10714f60,35,unused,,nothing reaches it,FUN_10714f60
+10715100,51,unused,,nothing reaches it,FUN_10715100
+10715150,51,unused,,nothing reaches it,FUN_10715150
+10715190,51,unused,,nothing reaches it,FUN_10715190
+10715200,47,unused,,nothing reaches it,FUN_10715200
+10715230,302,unused,,nothing reaches it,TArray::Realloc
 10715332,20,library,,,Catch@10715332
 10715346,29,library,,,Catch@10715346
-10715390,337,new,,,TArray::Realloc
+10715390,337,unused,,nothing reaches it,TArray::Realloc
 107154b6,20,library,,,Catch@107154b6
 107154ca,30,library,,,Catch@107154ca
-10715520,333,new,,,TArray::Realloc
+10715520,333,unused,,nothing reaches it,TArray::Realloc
 10715642,20,library,,,Catch@10715642
 10715656,30,library,,,Catch@10715656
-107156a0,333,new,,,TArray::Realloc
+107156a0,333,unused,,nothing reaches it,TArray::Realloc
 107157c2,20,library,,,Catch@107157c2
 107157d6,30,library,,,Catch@107157d6
-10715870,60,new,,,FUN_10715870
+10715870,60,unused,,nothing reaches it,FUN_10715870
 107158d0,137,inline,,in our headers,TArray::Remove
 10715959,20,library,,,Catch@10715959
 1071596d,30,library,,,Catch@1071596d
@@ -630,73 +631,73 @@ address,size,status,xbox,how,name
 10715d22,20,library,,,Catch@10715d22
 10715d36,29,library,,,Catch@10715d36
 10715d90,51,new,,,FUN_10715d90
-10715dd0,51,new,,,FUN_10715dd0
+10715dd0,51,unused,,nothing reaches it,FUN_10715dd0
 10715e10,51,new,,,FUN_10715e10
 10715e50,89,new,,,FUN_10715e50
 10715ec0,91,new,,,FUN_10715ec0
-10715f40,78,new,,,FUN_10715f40
-10715f90,124,new,,,FUN_10715f90
-10716010,76,new,,,FUN_10716010
-10716060,78,new,,,FUN_10716060
-107160b0,78,new,,,FUN_107160b0
-10716100,100,new,,,FUN_10716100
-10716170,100,new,,,FUN_10716170
-107161e0,108,new,,,FUN_107161e0
-10716250,106,new,,,FUN_10716250
-107162c0,106,new,,,FUN_107162c0
+10715f40,78,unused,,nothing reaches it,FUN_10715f40
+10715f90,124,unused,,nothing reaches it,FUN_10715f90
+10716010,76,unused,,nothing reaches it,FUN_10716010
+10716060,78,unused,,nothing reaches it,FUN_10716060
+107160b0,78,unused,,nothing reaches it,FUN_107160b0
+10716100,100,unused,,nothing reaches it,FUN_10716100
+10716170,100,unused,,nothing reaches it,FUN_10716170
+107161e0,108,unused,,nothing reaches it,FUN_107161e0
+10716250,106,unused,,nothing reaches it,FUN_10716250
+107162c0,106,unused,,nothing reaches it,FUN_107162c0
 10716330,5,new,,,FUN_10716330
 10716340,165,same,00239ffb,name: constructor or destructor: calls 3/1; arguments,virtual APreCacheGame::~APreCacheGame(void)
 107163f0,19,same,00239fe9,name: constructor or destructor: calls 1/2; code 0.33,APreCacheGame::APreCacheGame(void)
-10716410,34,new,,,FUN_10716410
+10716410,34,unused,,nothing reaches it,FUN_10716410
 10716440,96,same,00239ffb,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.20,APreCacheGame::~APreCacheGame (compiler generated)
 107164a0,12,inline,,compiler-generated,FMenuButtonEnum::FMenuButtonEnum(void)
 107164b0,79,new,,,FMenuButtonEnum::~FMenuButtonEnum(void)
 10716510,3,inline,,compiler-generated,FMenuActor::FMenuActor(void)
-10716520,53,new,,,FMenuActor::~FMenuActor(void)
+10716520,53,unused,,nothing reaches it,FMenuActor::~FMenuActor(void)
 107165c0,10,same,0023a075,name: constructor or destructor: calls 1/3; code 0.33,static APreCacheGame::InternalConstructor(void *)
 107165d0,15,inline,,compiler-generated,FMenuStringList::FMenuStringList(void)
 107165e0,80,new,,,FMenuStringList::~FMenuStringList(void)
 10716630,534,same,000610e0,name: constructor or destructor: calls 8/1; arguments; vcalls +0xc +0x1c; code 0.04,virtual AMenuBase::~AMenuBase(void)
 10716850,584,same,00061101,calls: constructor or destructor: calls 10/0; code 0.13,AMenuBase::AMenuBase(void)
-10716aa0,34,new,,,FUN_10716aa0
+10716aa0,34,unused,,nothing reaches it,FUN_10716aa0
 10716ad0,96,same,000610e0,vtable: constructor or destructor: calls 2/1; code 0.33,AMenuBase::~AMenuBase (compiler generated)
 10716b30,511,same,0006131c,name: constructor or destructor: calls 13/1; arguments; vcalls +0xc +0x1c; code 0.04,virtual AMenuTemplate::~AMenuTemplate(void)
 10716d30,805,same,0006130a,calls: constructor or destructor: calls 21/1; code 0.04,AMenuTemplate::AMenuTemplate(void)
-10717060,34,new,,,FUN_10717060
+10717060,34,unused,,nothing reaches it,FUN_10717060
 10717090,96,same,0006131c,vtable: constructor or destructor: calls 2/1; code 0.33,AMenuTemplate::~AMenuTemplate (compiler generated)
 107170f0,233,same,00061411,name: constructor or destructor: calls 2/1; arguments,virtual AMenuTemplateTitled::~AMenuTemplateTitled(void)
 107171e0,334,same,000613ff,calls: constructor or destructor: calls 1/1; code 0.20,AMenuTemplateTitled::AMenuTemplateTitled(void)
-10717330,34,new,,,FUN_10717330
+10717330,34,unused,,nothing reaches it,FUN_10717330
 10717360,96,same,00061411,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.54,AMenuTemplateTitled::~AMenuTemplateTitled (compiler generated)
 107173c0,113,same,0023a091,name: constructor or destructor: calls 3/1; arguments,virtual AMenuTemplateTitledA::~AMenuTemplateTitledA(void)
 10717440,143,same,0023a07f,calls: constructor or destructor: calls 2/1; code 0.25,AMenuTemplateTitledA::AMenuTemplateTitledA(void)
-107174d0,34,new,,,FUN_107174d0
+107174d0,34,unused,,nothing reaches it,FUN_107174d0
 10717500,96,same,0023a091,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.33,AMenuTemplateTitledA::~AMenuTemplateTitledA (compiler generated)
 10717560,113,same,0006149d,name: constructor or destructor: calls 3/1; arguments,virtual AMenuTemplateTitledB::~AMenuTemplateTitledB(void)
 107175e0,143,same,0006148b,calls: constructor or destructor: calls 2/1; code 0.25,AMenuTemplateTitledB::AMenuTemplateTitledB(void)
-10717670,34,new,,,FUN_10717670
+10717670,34,unused,,nothing reaches it,FUN_10717670
 107176a0,96,same,0006149d,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.33,AMenuTemplateTitledB::~AMenuTemplateTitledB (compiler generated)
 10717700,113,same,00061529,name: constructor or destructor: calls 3/1; arguments,virtual AMenuTemplateTitledBA::~AMenuTemplateTitledBA(void)
 10717780,131,same,00061517,calls: constructor or destructor: calls 2/1; code 0.25,AMenuTemplateTitledBA::AMenuTemplateTitledBA(void)
-10717810,34,new,,,FUN_10717810
+10717810,34,unused,,nothing reaches it,FUN_10717810
 10717840,96,same,00061529,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.33,AMenuTemplateTitledBA::~AMenuTemplateTitledBA (compiler generated)
 107178a0,113,same,0023a176,name: constructor or destructor: calls 3/1; arguments,virtual AMenuTemplateTitledBXA::~AMenuTemplateTitledBXA(void)
 10717920,131,same,0023a164,calls: constructor or destructor: calls 2/1; code 0.25,AMenuTemplateTitledBXA::AMenuTemplateTitledBXA(void)
-107179b0,34,new,,,FUN_107179b0
+107179b0,34,unused,,nothing reaches it,FUN_107179b0
 107179e0,96,same,0023a176,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.33,AMenuTemplateTitledBXA::~AMenuTemplateTitledBXA (compiler generated)
 10717a40,186,same,0023a201,name: constructor or destructor: calls 2/1; arguments,virtual AMenuVirtualKeyboard::~AMenuVirtualKeyboard(void)
 10717b00,226,same,0023a197,name: constructor or destructor: calls 1/1; code 0.50,AMenuVirtualKeyboard::AMenuVirtualKeyboard(void)
-10717bf0,34,new,,,FUN_10717bf0
+10717bf0,34,unused,,nothing reaches it,FUN_10717bf0
 10717c20,96,same,0023a201,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.54,AMenuVirtualKeyboard::~AMenuVirtualKeyboard (compiler generated)
 10717c80,113,same,0023a2d1,name: constructor or destructor: calls 3/1; arguments,virtual AMenuTemplateTitledBX::~AMenuTemplateTitledBX(void)
 10717d00,131,same,0023a2bf,calls: constructor or destructor: calls 2/1; code 0.25,AMenuTemplateTitledBX::AMenuTemplateTitledBX(void)
-10717d90,34,new,,,FUN_10717d90
+10717d90,34,unused,,nothing reaches it,FUN_10717d90
 10717dc0,96,same,0023a2d1,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.33,AMenuTemplateTitledBX::~AMenuTemplateTitledBX (compiler generated)
-10717e20,92,new,,,FUN_10717e20
-10717e80,105,new,,,FUN_10717e80
-10717ef0,108,new,,,FUN_10717ef0
-10717f60,126,new,,,FUN_10717f60
-10717fe0,126,new,,,FUN_10717fe0
+10717e20,92,unused,,nothing reaches it,FUN_10717e20
+10717e80,105,unused,,nothing reaches it,FUN_10717e80
+10717ef0,108,unused,,nothing reaches it,FUN_10717ef0
+10717f60,126,unused,,nothing reaches it,FUN_10717f60
+10717fe0,126,unused,,nothing reaches it,FUN_10717fe0
 10718060,10,same,0023a34b,name,static AMenuBase::InternalConstructor(void *)
 10718070,10,same,0023a355,name: constructor or destructor: calls 1/1; code 0.00,static AMenuTemplate::InternalConstructor(void *)
 10718080,10,same,0023a35f,name: constructor or destructor: calls 1/1; code 0.00,static AMenuTemplateTitled::InternalConstructor(void *)
@@ -1212,13 +1213,27 @@ address,size,status,xbox,how,name
 1071cd16,15,library,,,Unwind@1071cd16
 1071cd30,8,library,,,Unwind@1071cd30
 1071cd38,14,library,,,Unwind@1071cd38
+1071cd50,136,same,002d0cbc,string,FUN_1071cd50
+1071cde0,11,new,,,FUN_1071cde0
+1071cdf0,21,new,,,FUN_1071cdf0
 1071ce10,136,same,002d0d3b,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071ce10
+1071cea0,11,new,,,FUN_1071cea0
+1071ceb0,21,new,,,FUN_1071ceb0
 1071ced0,134,same,002d0dba,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071ced0
+1071cf60,11,new,,,FUN_1071cf60
 1071cf70,134,same,002d0e25,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071cf70
+1071d000,11,new,,,FUN_1071d000
 1071d010,134,same,002d0e90,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d010
+1071d0a0,11,new,,,FUN_1071d0a0
 1071d0b0,134,same,002d0efb,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d0b0
+1071d140,11,new,,,FUN_1071d140
 1071d150,134,same,002d0f66,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d150
+1071d1e0,11,new,,,FUN_1071d1e0
 1071d1f0,134,same,002d0fd1,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d1f0
+1071d280,11,new,,,FUN_1071d280
 1071d290,134,same,002d103c,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d290
+1071d320,11,new,,,FUN_1071d320
+1071d330,21,new,,,FUN_1071d330
 1071d350,134,same,002d10bb,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d350
+1071d3e0,11,new,,,FUN_1071d3e0
 1071d3f0,11,new,,,FUN_1071d3f0

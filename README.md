@@ -52,24 +52,24 @@ To update the figure, run `python3 tools/progress.py --readme`.
 The PC ledger compares every function of the PC release with the Xbox executable, to find what the port has to do differently for the PC version. [docs/pc-ledger.md](docs/pc-ledger.md) describes the statuses and how functions are matched and compared.
 
 <!-- pc-ledger -->
-| Binary | Same | Review | Changed | New | Inline | Replaced | Library |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `core.dll` | 1,008 | 294 | 4 | 1,131 | 458 | 0 | 1,710 |
-| `engine.dll` | 4,678 | 803 | 9 | 5,215 | 1,914 | 0 | 9,607 |
-| `ctgame.dll` | 1,105 | 2 | 1 | 55 | 949 | 0 | 545 |
-| `ctmarkers.dll` | 78 | 5 | 0 | 0 | 106 | 0 | 199 |
-| `gameplay.dll` | 32 | 0 | 3 | 0 | 84 | 0 | 211 |
-| `ipdrv.dll` | 191 | 0 | 43 | 0 | 257 | 0 | 717 |
-| `xgame.dll` | 65 | 0 | 3 | 0 | 91 | 0 | 264 |
-| `xinterface.dll` | 208 | 2 | 11 | 134 | 95 | 0 | 773 |
-| `SWRepublicCommando.exe` | 44 | 0 | 1 | 118 | 17 | 0 | 1,142 |
-| `d3ddrv.dll` | 0 | 0 | 0 | 0 | 0 | 1,148 | 668 |
-| `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 1,344 | 602 |
-| `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 133 | 166 |
-| `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 255 | 99 |
-| **Total** | **7,409** | **1,106** | **75** | **6,653** | **3,971** | **2,880** | **16,703** |
+| Binary | Same | Review | Changed | New | Unused | Inline | Replaced | Library |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `core.dll` | 1,073 | 279 | 4 | 647 | 704 | 481 | 0 | 1,710 |
+| `engine.dll` | 4,691 | 749 | 9 | 2,208 | 3,694 | 1,986 | 0 | 9,625 |
+| `ctgame.dll` | 1,115 | 2 | 1 | 132 | 54 | 949 | 0 | 545 |
+| `ctmarkers.dll` | 80 | 3 | 0 | 11 | 0 | 106 | 0 | 207 |
+| `gameplay.dll` | 38 | 0 | 3 | 10 | 0 | 84 | 0 | 211 |
+| `ipdrv.dll` | 194 | 0 | 43 | 22 | 0 | 257 | 0 | 729 |
+| `xgame.dll` | 65 | 0 | 3 | 9 | 0 | 91 | 0 | 264 |
+| `xinterface.dll` | 209 | 2 | 11 | 43 | 105 | 95 | 0 | 773 |
+| `SWRepublicCommando.exe` | 44 | 0 | 1 | 90 | 28 | 17 | 0 | 1,142 |
+| `d3ddrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,222 | 681 |
+| `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,741 | 614 |
+| `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 140 | 182 |
+| `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 255 | 99 |
+| **Total** | **7,509** | **1,035** | **75** | **3,172** | **4,585** | **4,066** | **3,358** | **16,782** |
 
-By size, the game binaries' code is same 43.1%, inline 11.0%, review 22.2%, changed 0.8%, new 23.0%. 7,581 of the Xbox executable's 12,356 game functions (70.3% of its bytes) have a PC counterpart.
+By size, the game binaries' code is same 42.9%, inline 11.3%, review 21.5%, changed 0.7%, new 10.9%, unused 12.7%. 7,683 of the Xbox executable's 12,356 game functions (70.7% of its bytes) have a PC counterpart.
 <!-- /pc-ledger -->
 
 `same` is an automatic judgement and can be wrong. `review` rows are waiting for a person to look at them. Most are differences in how the two builds were compiled, not in what the code does.

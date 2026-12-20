@@ -12,7 +12,10 @@ tools/pc_functions.sh. Writes progress/pc/<binary>.csv, one row per function:
   status    same      it does what its Xbox counterpart does: our source stands
             review    it has a counterpart, but the code differs in a way that may matter
             changed   reviewed: it really differs, and our source needs the PC behaviour
-            new       nothing on the Xbox matches it, and our source does not have it
+            new       nothing on the Xbox matches it, our source does not have it, and the
+                      game reaches it: still to write
+            unused    as new, but nothing the game runs reaches it (only the editor, the
+                      binaries the port replaces, or nothing at all)
             inline    a function from our headers, or a member the compiler generates
                       (copy constructor, operator=), that the Xbox build always inlined
             replaced  in a binary the port replaces (renderer, window, audio, GameSpy)
@@ -36,6 +39,7 @@ import csv
 import difflib
 import os
 import re
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -222,6 +226,22 @@ class Binary:
                     self.size[t] = 0
                     self.ranges[t] = []
                     self.gname[t] = f"FUN_{t:08x}"
+        # functions only pointers in data reach, such as the methods of classes whose vtables
+        # are not exported (the move modes): a relocated pointer from outside .text to code no
+        # function Ghidra found covers. The builds start functions on 16 bytes; what is not
+        # aligned is an exception handler's unwind code
+        spans = sorted((lo, hi) for rs in self.ranges.values() for lo, hi in rs)
+        los = [lo for lo, _ in spans]
+        for site in self.reloc_sites():
+            t = self.image.u32(site)
+            if self.text[0] <= site < self.text[1] or not self.text[0] <= t < self.text[1] or t % 16 or \
+                    t in self.size:
+                continue
+            k = bisect.bisect_right(los, t) - 1
+            if k < 0 or not spans[k][0] <= t <= spans[k][1]:
+                self.size[t] = 0
+                self.ranges[t] = []
+                self.gname[t] = f"FUN_{t:08x}"
         self.starts = set(self.size)
         self._sorted = sorted(self.starts)
         self._feat = {}
@@ -241,6 +261,13 @@ class Binary:
                 break
             out.append(t)
         return out
+
+    def reloc_sites(self):
+        """Addresses of every pointer the loader relocates, or none for an image without them."""
+        try:
+            return [self.pe.image_base + rva for rva in self.pe.base_relocs()]
+        except (ValueError, IndexError, struct.error):
+            return []
 
     def bounds(self, a):
         ranges = self.ranges.get(a)
@@ -267,7 +294,8 @@ class Binary:
         if a in self._guard:
             return self._guard[a]
         self._guard[a] = None
-        code = self.image.read(a, 24)
+        # within the function's own bytes: a tiny function would otherwise find the next one's
+        code = self.image.read(a, min(24, self.size.get(a) or 24))
         k = code.find(b"\x6a\xff\x68")  # push -1 / push handler
         if k < 0:
             return None
@@ -338,9 +366,11 @@ class Ledger:
             b.demangled = dem
         # who exports what, so a call through an import resolves to its function
         self.exporter = {}
+        self.exporter_by_name = {}
         for b in self.bins.values():
             for m, a in b.by_mangled.items():
                 self.exporter[(b.name.lower(), m)] = (b.name, a)
+                self.exporter_by_name[m] = (b.name, a)
         self.match = {}   # (binary, address) -> (xbox address, how)
         self.inlined = {}  # (binary, address) -> the xbox function it is inlined into
         self.xmatched = collections.defaultdict(set)
@@ -425,7 +455,9 @@ class Ledger:
                 if n and not n.startswith(("FUN_", "thunk_")):
                     groups[name_key(n)].append(a)
             for key, pcs in groups.items():
-                xs = [x for x in self.xbox.by_key.get(key, []) if self.xbox.ordinary(x)]
+                # an Xbox function paired by hand is taken
+                xs = [x for x in self.xbox.by_key.get(key, []) if self.xbox.ordinary(x) and
+                      not any(self.match[k][1] == "by hand" for k in self.xmatched.get(x, ()))]
                 if not xs:
                     continue
                 if len(pcs) == 1 and len(xs) == 1:
@@ -594,6 +626,108 @@ class Ledger:
                 pass
         self.find_inlined()
 
+    # --- what the PC uses ----------------------------------------------------------------
+
+    def reach(self):
+        """Which PC functions the game can reach. A function is reached from a root (an
+        entry point, a pointer in data such as a vtable, a native table or a static
+        initializer list, an exported native, or an import by another binary) through
+        calls and through pointers in code. Sets self.reached, the game's functions reached
+        without the editor's classes, and self.editor and self.replaced_only, those reached
+        only from the editor's classes or only from the binaries the port replaces."""
+        edges = collections.defaultdict(set)
+        roots, editor_roots, replaced_roots = set(), set(), set()
+        for b in self.bins.values():
+            base, starts = b.pe.image_base, b._sorted
+
+            def owner(va):
+                k = bisect.bisect_right(starts, va) - 1
+                return starts[k] if k >= 0 else None
+
+            editor_sites = set()
+            for cls in b.vtables:
+                if EDITOR_CLASS.search(cls):
+                    editor_sites.update(b.vtables[cls] + 4 * k for k in range(len(b.vtable(cls))))
+            sites = b.reloc_sites()
+            for site in sites:
+                t = b.image.u32(site)
+                if t not in b.starts:
+                    continue
+                if b.text[0] <= site < b.text[1]:
+                    o = owner(site)
+                    if o is not None and o != t:
+                        edges[(b.name, o)].add((b.name, t))
+                        continue
+                editor = site in editor_sites or EDITOR_VIRTUAL.search(b.name_of(t) or "")
+                (editor_roots if editor else replaced_roots if b.role == "replaced" else roots).add((b.name, t))
+            if b.pe.entry_rva:
+                roots.add((b.name, base + b.pe.entry_rva))
+            for a, names in b.exports.items():
+                if any("exec" in n for n in names) and a in b.starts:
+                    roots.add((b.name, a))
+            if b.role == "replaced":
+                # the binaries the port replaces are not walked: what they import counts as theirs
+                for imp in b.pe.imports():
+                    r = imp.name and self.exporter.get((imp.dll.lower(), imp.name))
+                    if r:
+                        replaced_roots.add(r)
+                continue
+            for a in starts:
+                f = b.features(a)
+                for c in list(f.calls) + [("imp", n, None) for n in f.regcalls]:
+                    if isinstance(c, tuple) and c[2] is None:
+                        r = self.exporter_by_name.get(c[1])
+                    else:
+                        r = self.resolve(b, c)
+                    if r and r[1] in self.bins[r[0]].starts and r != (b.name, a):
+                        edges[(b.name, a)].add(r)
+                if not sites:
+                    # no relocations (the unpacked exe): pointers in code show as constants
+                    for v in f.imms:
+                        if isinstance(v, int) and v in b.starts and v != a:
+                            edges[(b.name, a)].add((b.name, v))
+            if not sites:
+                for sec in b.pe.sections:
+                    if b.text[0] <= base + sec.va < b.text[1]:
+                        continue
+                    data = b.pe.read(sec.va, sec.raw_size)
+                    for k in range(0, len(data) - 3, 4):
+                        t = int.from_bytes(data[k:k + 4], "little")
+                        if t in b.starts:
+                            roots.add((b.name, t))
+
+        def closure(start):
+            seen, todo = set(start), list(start)
+            while todo:
+                for c in edges.get(todo.pop(), ()):
+                    if c not in seen:
+                        seen.add(c)
+                        todo.append(c)
+            return seen
+        self.reached = closure(roots)
+        self.editor = closure(roots | editor_roots) - self.reached
+        self.replaced_only = closure(roots | replaced_roots) - self.reached - self.editor
+
+    def registers_class(self, b, a):
+        """Whether the function is the static constructor IMPLEMENT_CLASS makes: it constructs
+        the class's UClass."""
+        for c in b.features(a).calls:
+            r = self.resolve(b, c)
+            if r and UCLASS_CONSTRUCTOR in self.bins[r[0]].exports.get(r[1], ()):
+                return True
+        return False
+
+    def use(self, b, a):
+        """None if the game reaches the function, else ("unused", why)."""
+        key = (b.name, a)
+        if not hasattr(self, "reached") or key in self.reached:
+            return None
+        if key in self.editor:
+            return "unused", "only the editor reaches it (its classes, or virtuals such as PostEditChange)"
+        if key in self.replaced_only:
+            return "unused", "only the binaries the port replaces reach it"
+        return "unused", "nothing reaches it"
+
     # --- judging a match ----------------------------------------------------------------
 
     def expand_pc(self, b, a, depth=2):
@@ -733,8 +867,14 @@ def event_wrapper(f):
             for i in imps) and not f.vcalls
 
 
-REGISTER_CLASS = {"??0UClass@@QAE@W4ENativeConstructor@@KKPAV0@1VFGuid@@PBD33KP6IXPAX@ZP8UObject@@AEXXZ@Z",
-                  "??0FGuid@@QAE@KKKK@Z"}
+# classes only the editor and its commandlets use
+EDITOR_CLASS = re.compile(r"^UEditor|Commandlet$|Factory$|Exporter$|BrushBuilder$")
+# virtual functions only the editor calls
+EDITOR_VIRTUAL = re.compile(r"::(PreEditChange|PostEditChange|PostEditMove|PreEditUndo|PostEditUndo|CheckForErrors|"
+                            r"RenderEditorInfo|RenderEditorSelected)(\(|$)")
+
+UCLASS_CONSTRUCTOR = "??0UClass@@QAE@W4ENativeConstructor@@KKPAV0@1VFGuid@@PBD33KP6IXPAX@ZP8UObject@@AEXXZ@Z"
+REGISTER_CLASS = {UCLASS_CONSTRUCTOR, "??0FGuid@@QAE@KKKK@Z"}
 CLASS_CONSTRUCTOR = (0x100, 0xE0)  # offset of UClass::ClassConstructor on the PC and the Xbox
 SMALL = 64  # bytes: callees this small are compared as if inlined,
 INLINE = 256  # and callees this small too, when the other build has no copy of them
@@ -889,8 +1029,12 @@ def write(ledger):
             elif (b.name, a) in ledger.inlined:
                 xa = ledger.inlined[(b.name, a)]
                 status, how = "inline", f"inlined into {ledger.xbox.name.get(xa, f'{xa:08x}')} on the Xbox"
+            elif ledger.registers_class(b, a):
+                status, how = "inline", "made by IMPLEMENT_CLASS"
             else:
                 status, how = unmatched(name, source)
+                if status == "new":
+                    status, how = ledger.use(b, a) or (status, how)
             if (b.name, a) in reviewed:
                 status, note = reviewed[(b.name, a)]
                 how = f"{how}; reviewed: {note}" if how else f"reviewed: {note}"
@@ -906,7 +1050,7 @@ def write(ledger):
     return totals
 
 
-STATUSES = ["same", "review", "changed", "new", "inline", "replaced", "library"]
+STATUSES = ["same", "review", "changed", "new", "unused", "inline", "replaced", "library"]
 
 
 def boilerplate(name):
@@ -923,12 +1067,19 @@ def unmatched(name, source):
     m = re.fullmatch(r"(?:.*::)?(\w+)::(\w+|operator=)\((.*)\)(?: const)?", re.sub(r"^(virtual |static )", "", name))
     if source.get(key) == "h":
         return "inline", "in our headers"
-    if m and source.get(key) != "cpp":
+    if m:
+        # our source's names carry no parameters, so a class that defines one constructor
+        # must not make the compiler's others look like ours: a default constructor, copy
+        # constructor or assignment is the compiler's unless our source defines that one
         cls, fn, args = m.groups()
         bare = srcindex.strip_templates(cls)
-        copy = re.fullmatch(rf"(class |struct )?{re.escape(cls)} const ?&", args)
-        if fn == cls and (args in ("void", "") or copy) or fn == "operator=" and copy or \
-                fn == "~" + cls or bare in GENERATED_NAMES:
+        copy = re.fullmatch(rf"(class |struct )?{re.escape(cls)} const ?&", args) and fn in (cls, "operator=")
+        default = fn == cls and args in ("void", "")
+        own = source.get(key + ("(copy)" if copy else "()" if default else ""))
+        if (copy or default) and own == "h":
+            return "inline", "in our headers"
+        if (copy or default) and own != "cpp" or \
+                source.get(key) != "cpp" and (fn == "~" + cls or bare in GENERATED_NAMES):
             return "inline", "compiler-generated"
     if "deleting destructor" in name:
         return "inline", "compiler-generated"
@@ -950,8 +1101,9 @@ def summary(ledger, totals):
         if ledger.bins[name].role == "game":
             grand_bytes.update(sizes)
     lines.append("| **Total** | " + " | ".join(f"**{grand[s]:,}**" for s in STATUSES) + " |")
-    game = sum(grand_bytes[s] for s in ("same", "review", "changed", "new", "inline"))
-    share = ", ".join(f"{s} {100 * grand_bytes[s] / game:.1f}%" for s in ("same", "inline", "review", "changed", "new"))
+    game = sum(grand_bytes[s] for s in ("same", "review", "changed", "new", "unused", "inline"))
+    share = ", ".join(f"{s} {100 * grand_bytes[s] / game:.1f}%"
+                      for s in ("same", "inline", "review", "changed", "new", "unused"))
     xs = [x for x in ledger.xbox.size if ledger.xbox.ordinary(x)]
     found = [x for x in xs if ledger.xmatched.get(x) or x in ledger.inlined.values()]
     xbytes = sum(ledger.xbox.size[x] for x in xs)
@@ -992,6 +1144,7 @@ def main():
     args = sys.argv[1:]
     ledger = Ledger()
     ledger.run()
+    ledger.reach()
     if "--show" in args:
         specs = [s for s in args[args.index("--show") + 1:] if not s.startswith("--")]
         if not specs:
