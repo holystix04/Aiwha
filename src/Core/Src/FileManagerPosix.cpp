@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <condition_variable>
 #include <mutex>
 #include <thread>
@@ -68,12 +69,15 @@ namespace
     }
 
 #if !defined(_WIN32) && !defined(__APPLE__)
-    // the names in a folder by their lower case spelling, read again when the folder changes
+    // the names in a folder by their lower case spelling, read again when the folder changes. the host stamps a folder's
+    // changes with a coarse clock, so one changed in the same tick as it was read keeps its time: a listing read while
+    // the folder's time is that recent is read again each time.
     const std::string* FindName(const std::string& Folder, const std::string& Name, std::string& Found)
     {
         struct FFolder
         {
             fs::file_time_type Time;
+            bool Recent;
             std::unordered_map<std::string, std::string> Names;
         };
         static std::mutex Lock;
@@ -86,9 +90,9 @@ namespace
             return nullptr;
         std::lock_guard<std::mutex> Guard(Lock);
         auto Cached = Folders.find(Place);
-        if (Cached == Folders.end() || Cached->second.Time != Time)
+        if (Cached == Folders.end() || Cached->second.Time != Time || Cached->second.Recent)
         {
-            FFolder Listing = {Time, {}};
+            FFolder Listing = {Time, fs::file_time_type::clock::now() - Time < std::chrono::seconds(2), {}};
             for (fs::directory_iterator It(Place, Error), End; !Error && It != End; It.increment(Error))
             {
                 const std::string Entry = It->path().filename().string();
