@@ -175,32 +175,35 @@ command saves nothing.
 
 ## PC-only engine code
 
-These `engine.dll` functions are `new` in the ledger (no Xbox counterpart, not in our source) and belong to the
-renderer. What each changes on screen has not been worked out yet:
+These `engine.dll` functions have no Xbox counterpart and belong to the PC's renderer. The ones the `engine.dll`
+review (PR #25) recorded as `replaced` point here; the rest are still `new` in the ledger. The last column says
+which of the port's code does that job. It does not say the two do it the same way, which has only been compared
+where this document says so.
 
 | Function (`engine.dll`) | Bytes | What the port uses instead |
 |---|---:|---|
-| `FDirectionalLightMapSceneNode::FDirectionalLightMapSceneNode` (`10465580`), `GetViewFrustum` (`104679d0`) | 9,229 + 1,463 | Nothing known |
-| `FPointLightMapSceneNode::FPointLightMapSceneNode` (`10462b80`), `GetViewFrustum` (`10464f80`) | 9,155 + 1,256 | Nothing known |
-| `ATerrainInfo::Render` (`10543500`), `ATerrainInfo::UpdateDecorations` (`1053fd10`) | 7,334 + 3,479 | The Xbox's `RenderTerrain` and `RenderTerrainDecoLayers` (`src/Engine/Src/UnRenderLevel.cpp`), `ATerrainInfo::GenerateDecorations` (`UnTerrain.cpp`) |
-| `SetupSurfaceLightMap` (`10469bb0`) | 3,436 | Nothing known |
-| `AFluidSurfaceInfo::FillVertexBuffer` (`10408d10`), `Render` (`1040bdd0`), `RebuildClampedBitmap` (`10409d20`) | 3,413 + 1,282 + 1,238 | The Xbox's `RenderFluidSurfaceActor` and `FFluidSurfaceVertexStream` (`UnRenderLevel.cpp`) |
+| `FPointLightMapSceneNode` (`10462b80`, `GetViewFrustum` `10464f80`), `FDirectionalLightMapSceneNode` (`10465580`, `104679d0`), `FLightMapSceneNode` (`10462290`, `FilterActor` `104629a0`, `Render` `104629d0`), `CalculateLeafLights` (`10469090`), `CalculateSurfaceLights` (`10469160`), `CalculateNodeLights` (`10469450`), `CreateLightMapTexture` (`10469a80`), `SetupSurfaceLightMap` (`10469bb0`) | 25,000 | Nothing, and the game needs nothing: they are the editor's BSP lighting build, reached only from `UModel::Illuminate` (`1046a960`, editor-only, PR #25). The game draws the light maps built into its maps |
+| `ATerrainInfo::Render` (`10543500`), `ATerrainInfo::UpdateDecorations` (`1053fd10`) | 10,813 | The Xbox's `RenderTerrain` and `RenderTerrainDecoLayers` (`src/Engine/Src/UnRenderLevel.cpp`), `ATerrainInfo::GenerateDecorations` (`UnTerrain.cpp`) |
+| `AFluidSurfaceInfo::Render` (`1040bdd0`), `FillVertexBuffer` (`10408d10`), `SimpleFillVertexBuffer` (`10408b30`), `FillIndexBuffer` (`10407fe0`), `SimpleFillIndexBuffer` (`10407fa0`), `RebuildClampedBitmap` (`10409d20`) | 7,309 | The Xbox's `RenderFluidSurfaceActor` and `FFluidSurfaceVertexStream` (`UnRenderLevel.cpp`) |
 | `UFrameFX::SetPannerInfo` (`104116b0`) | 2,607 | The panners set up in `UpdateFrameFX` (`UnRender.cpp`) |
-| `FBspDrawList::Render` (`104b7ca0`), `FBspLightVertexStream::GetStreamData` (`104b60e0`) | 2,259 + 1,072 | The Xbox's BSP drawing in `UnRenderLevel.cpp` |
-| `UCubemapManager::GetEnvLightmap` (`1032f3a0`) | 1,402 | `UCubemapManager::GetEnvmap` (`UnCubemap.cpp`) |
+| `UFrameFX::CreateRenderTarget` (`104122e0`), `UFrameFX::SetWorkingTarget` (`10412100`) | 301 | The Xbox's `UpdateFrameTarget` and `SetFrameTarget` (`UnRender.cpp`). They differ: see the gaps |
+| `FFrameGrid::FillVertexBuffer` (`103a7d30`), `FillIndexBuffer` (`103a7630`) | 3,258 | The Xbox's distortion grid, `FDistortionGrid` (`UnRender.cpp`) |
+| `FBspDrawList::Render` (`104b7ca0`), `FBspLightVertexStream::GetStreamData` (`104b60e0`) | 3,331 | The Xbox's BSP drawing in `UnRenderLevel.cpp`, with its own BSP vertex (see the gaps) |
 | `RenderBatchedStaticMesh` (`104c1b10`) | 1,394 | The Xbox's `RenderStaticMeshBatches` (`UnRenderLevel.cpp`) |
+| `UCubemapManager::GetEnvLightmap` (`1032f3a0`), `AActor::GetActorRenderData` (`1032eb30`) | 1,527 | `UCubemapManager::GetEnvmap` (`UnCubemap.cpp`) |
+| `FVertexPool` (`1032ef20` and its stream functions `1032d300` to `1032d360`) | 179 | The port's render interface keeps dynamic vertices in its own buffers (`SetDynamicStream`) |
+| Vertex stream classes the PC's driver reads directly: `TVertexStream<FStaticMeshUV>` and `<FStaticMeshUVRaw>`, `FStaticMeshUVRawStream`, `TVertexStream<FLineVertex>`, `FAnimMeshVertexStream`, `FStaticMeshBatchVertexStream::GetRawStreamData` (`1032d7c0` to `1032fad0`, `10358bc0`, `1035a390` to `10363b00`, `103b0600` to `103b42f0`) | 400 | Our source's streams (`FStaticMeshUVStream`, `FSkinVertexStream` and the others), which the port's render interface reads through `GetStreamData` and `GetRawStreamData` |
+| `FRenderInterface::SetTransform`, `GetTransform`, `ShowAlpa` (`10356330` to `10356370`), `URenderDevice::TakeScreenshot` (`103565d0`), `UNullRenderDevice::StaticConstructor` and `Exec` (`103ad020`, `103ad0d0`), `FMovie::RenderToNative` (`1046bed0`) | 218 | `FPortRenderInterface` and `UPortRenderDevice`; our `UNullRenderDevice` (`UnNullDrv.cpp`); the port's movie player. `TakeScreenshot` is empty in the port (see the gaps) |
 
 Every function of `d3ddrv.dll` is replaced by `UPortRenderDevice` and `FPortRenderInterface`
-(`src/Port/Common/UnPortRenderDevice.cpp`) and the OpenGL backend (`src/Port/OpenGL`). The "instead" column says
-which of the port's functions does that job; it does not say they do it the same way, which has not been compared.
-
-The port draws terrain, water, BSP and static meshes with the Xbox's code for them. The light map scene nodes look
-like the PC's way of rendering light maps or projected light into textures; they are the largest unknown here.
+(`src/Port/Common/UnPortRenderDevice.cpp`) and the OpenGL backend (`src/Port/OpenGL`), compared feature by feature
+in the sections above.
 
 ## Gaps, most visible first
 
-1. **PC-only engine render code** (the table above): not read yet. The light map scene nodes and the terrain,
-   fluid surface and BSP draw functions may change what those surfaces look like on the PC.
+1. **PC-only engine render code** (the table above): not read yet. The terrain, fluid surface, BSP and batched
+   static mesh drawing may change what those surfaces look like on the PC. The light map scene nodes are the
+   editor's and need nothing.
 2. **No multisampling** for the FSAA option, and no `CopyBackBufferToTarget`, which the frame effects use when FSAA
    is on. The graphics menu offers only NONE (PR #19).
 3. **Terrain in one layer a pass**, and render caps of pixel shader version 0 and one terrain layer where the PC
@@ -211,24 +214,34 @@ like the PC's way of rendering light maps or projected light into textures; they
 5. **Fog colour of plain modulate passes**: white in the port; not confirmed on the PC.
 6. **Screenshots**: `TakeScreenshot` and `ReadPixels` do nothing.
 7. **`SetCubeRenderTarget`** is missing; only matters if PC engine code renders cubemaps at run time.
-8. **Texel addressing of render targets** (above). It works while the frame effects are the Xbox's; when the PC's
-   `UFrameFX` and `UHelmet` are ported, the renderer and the effects should move to the PC's 0 to 1 coordinates
-   together, and the shadow blur's adaptation should go.
-9. **Mesh push buffers.** The PC compiles no push buffers for skeletal and static meshes (`engine.dll`
-   `10512860` and `105260a0` for the compiles, `104fde20` and `105216d0` for the frees, recorded as `changed` by
-   the `engine.dll` review). The port's push buffer is its own copy of a section's indices, made at load from the
-   same index buffer and read back by its renderer (`FPortRenderInterface::SetupPushPasses`), so it draws the same
-   triangles on the PC's data. It stays, marked `port:` where it is compiled, until the PC's mesh drawing
-   (`USkeletalMeshInstance::Render`, `1050eaa0`, and `RenderStaticMesh`, `104c3510`, both `review` rows) is ported
-   and the renderer draws sections from their index buffers.
-10. **Lazy mips.** The PC's `SerializeMips` (`engine.dll` `10550400`) leaves every mip lazy, so a mip is read from
+8. **Texel addressing of render targets, and the frame effects' targets** (above). It works while the frame
+   effects are the Xbox's. The PC's `UFrameFX::CreateRenderTarget` (`104122e0`) makes each target the viewport's
+   size times the effect's scale, in format 5 with multisampling when the frame effects have FSAA, and pushes
+   state `0x80000000` to clear it; the Xbox's, which the port runs, takes the client's windowed size, format `0xd`
+   (a linear texture, which is what the renderer keys its texel addressing on) and `0x8000000e`. When the PC's
+   `UFrameFX` and `UHelmet` are ported, the targets, the renderer and the effects should move to the PC's 0 to 1
+   coordinates together, and the shadow blur's adaptation should go. Motion blur's targets already follow the PC
+   (the viewport's size, PR #25); no frame with motion blur has been looked at yet.
+9. **The BSP vertex.** The PC's is `0x28` bytes and keeps the surface's plane normal as a float vector, where ours
+   keeps a packed normal (`UModel::BuildRenderData`, `104605e0`, PR #25). The light map coordinates match. Only
+   lighting that reads the BSP's normals would differ, which is not known to happen in the game's materials.
+10. **Mesh push buffers.** The PC compiles no push buffers for skeletal and static meshes (`engine.dll`
+    `10512860` and `105260a0` for the compiles, `104fde20` and `105216d0` for the frees, recorded as `changed` by
+    the `engine.dll` review). The port's push buffer is its own copy of a section's indices, made at load from the
+    same index buffer and read back by its renderer (`FPortRenderInterface::SetupPushPasses`), so it draws the same
+    triangles on the PC's data. It stays, marked `port:` where it is compiled, until the PC's mesh drawing
+    (`USkeletalMeshInstance::Render`, `1050eaa0`, and `RenderStaticMesh`, `104c3510`, both `review` rows) is ported
+    and the renderer draws sections from their index buffers.
+11. **Lazy mips.** The PC's `SerializeMips` (`engine.dll` `10550400`) leaves every mip lazy, so a mip is read from
     its package when it is first used, and that needs the package's loader. The PC's `UGameEngine::Draw` keeps the
     loaders: at the end of a frame (`0x1041b6e1`) it resets only the package that `LoadMap` noted (`0x1041eab1`,
     a level saved inside another package, the same condition as in our `LoadMap`), once, and forgets it. Ours
     resets every loader after every frame, as the Xbox does. The right port is both together: `Draw` resetting only
     that package, then `SerializeMips` as the PC's. Not done here, because `UGameEngine::Draw` is a `review` row the
-    `engine.dll` reviewer has yet to read; the texture detail setting should be checked after it.
-11. Settings that do not apply to OpenGL or that the release leaves off, in the table above.
+    `engine.dll` reviewer has yet to read; the texture detail setting should be checked after it. Fonts already
+    leave their textures' mips as the textures' own `Serialize` loads them, as on the PC (PR #25); while that is the
+    Xbox's `SerializeMips` they are loaded at once, so the two agree, but the per-frame reset has to go first.
+12. Settings that do not apply to OpenGL or that the release leaves off, in the table above.
 
 ## Checked
 
