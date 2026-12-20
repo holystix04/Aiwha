@@ -631,8 +631,9 @@ class Ledger:
         if ps != qs:
             # counted, not quoted: the ledger is committed, and the strings are the game's
             diffs.append(f"strings +{sum((ps - qs).values())} -{sum((qs - ps).values())}")
-        if p["floats"] != q["floats"]:
-            diffs.append(f"floats {_delta(p['floats'], q['floats'], str)}")
+        pf, qf = float_values(p["floats"] + p["loaded"]), float_values(q["floats"] + q["loaded"])
+        if pf != qf:
+            diffs.append(f"floats {_delta(pf, qf, str)}")
         known = collections.Counter(c for c in pleft if not isinstance(c, tuple))
         unknown = sum(1 for c in pleft if isinstance(c, tuple))
         xc = collections.Counter(xleft)
@@ -650,7 +651,7 @@ class Ledger:
 
 SMALL = 64  # bytes: callees this small are compared as if inlined,
 INLINE = 256  # and callees this small too, when the other build has no copy of them
-COMPARED = ("strings", "floats", "vcalls", "fields", "imms")
+COMPARED = ("strings", "floats", "loaded", "vcalls", "fields", "imms")
 
 
 def _aligned(pcs, xs):
@@ -688,6 +689,13 @@ def fingerprint(f):
     if sum(len(p) for p in parts[:5]) + parts[5] < 6:
         return None
     return parts
+
+
+def float_values(counter):
+    """The float constants a function uses, without how often it loads each one: one build
+    keeps a constant in a register where the other loads it again. 0.0 and -0.0 are left
+    out, since the builds make them without a constant (xorps, fldz, fchs) as often as with."""
+    return collections.Counter({v: 1 for v in counter if v != 0.0})
 
 
 def strings(counter):
@@ -765,8 +773,11 @@ def write(ledger):
                 xa, how = ledger.match[(b.name, a)]
                 x = f"{xa:08x}"
                 status, diff = ledger.compare(b, a, xa)
-                if status == "review" and boilerplate(name) and \
-                        not any(d.startswith(("strings", "floats")) for d in diff.split("; ")):
+                # an unexported PC function has no name of its own, so a pair the name or vtable
+                # passes found goes by the Xbox function's name
+                trusted = how in ("name", "vtable")
+                if status == "review" and (boilerplate(name) or trusted and boilerplate(ledger.xbox.name.get(xa, ""))) \
+                        and not any(d.startswith(("strings", "floats")) for d in diff.split("; ")):
                     # destructors and the constructors DECLARE_CLASS makes are mostly code the
                     # compiler writes (member cleanup, vtable setup), which the builds lay out
                     # differently; they are judged on their strings and constants alone

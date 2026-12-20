@@ -141,17 +141,27 @@ The builds differ in ways that affect these features, and the comparison allows 
 - **Code generation.** Some constructs compile differently in the two builds:
   - `lea r, [x*8]` versus `shl r, 3`;
   - a byte test versus a dword test of the same flag;
-  - a float pushed as an immediate versus one loaded from memory;
+  - a float pushed as an immediate versus one loaded from memory, by an x87 or an SSE
+    instruction, or made with `fld1`;
   - a field reached through a pointer the code moved first.
 
   Each of these is normalised.
+- **Registers.** One build keeps a float constant in a register where the other loads it
+  again, so floats are compared by which values appear, not how often. `0.0` and `-0.0`
+  are left out, since both builds often make them without a constant (`xorps`, `fldz`,
+  `fchs`).
 - **Assertions.** Strings that name source files come only from the PC build's
   assertions, so they are ignored.
 
 A pair is `same` when its strings, floats, calls, virtual calls and argument bytes all
 agree, and at least 60% of its field offsets and constants do. Destructors and the
 constructors `DECLARE_CLASS` makes are judged on their strings and floats alone, since
-most of their code is written by the compiler.
+most of their code is written by the compiler. An unexported destructor has no name on
+the PC, so when the name or vtable pass found the pair, the Xbox function's name decides.
+
+Floats loaded by SSE instructions or `fld1` are used only to judge a pair, not to find
+one. Used to find pairs too, they cost three correct ones between near-twins such as
+`UHelmet::DrawDetonateText` and `DrawReviveText`.
 
 ### How far `same` can be trusted
 

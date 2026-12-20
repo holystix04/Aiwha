@@ -3,7 +3,7 @@ address,size,status,xbox,how,name
 10001130,6,new,,,static AExplosiveCharge::StaticClass(void)
 100011b0,95,new,,,FUN_100011b0
 10001220,159,same,0022908a,name,virtual AMarkerDemolitionNative::FinishMarker(void)
-10001320,1161,review,00227c7b,name: floats +1.0; calls 20/23; code 0.55,virtual AMarkerDemolitionNative::Update(void)
+10001320,1161,review,00227c7b,name: calls 20/23; code 0.55,virtual AMarkerDemolitionNative::Update(void)
 100017c0,35,new,,,FUN_100017c0
 100017f0,35,new,,,FUN_100017f0
 10001820,35,new,,,FUN_10001820
@@ -17,32 +17,32 @@ address,size,status,xbox,how,name
 10001c00,35,new,,,FUN_10001c00
 10001c30,35,new,,,FUN_10001c30
 10001c60,143,same,00228541,name,virtual AMarkerDisarmTrapNative::FinishMarker(void)
-10001cf0,1124,review,0022821f,name: floats +1.0; calls 21/21; code 0.57,virtual AMarkerDisarmTrapNative::Update(void)
+10001cf0,1124,review,0022821f,name: calls 21/21; code 0.57,virtual AMarkerDisarmTrapNative::Update(void)
 10002160,56,review,002285b9,name: strings +0 -1; floats +0.95,virtual AMarkerDoorBreachNative::Initiate(class APawn *)
-100021a0,1310,review,002285ed,name: floats +1.0 -2.0,virtual AMarkerDoorBreachNative::Update(void)
+100021a0,1310,review,002285ed,name: floats -2.0,virtual AMarkerDoorBreachNative::Update(void)
 100026c0,35,new,,,FUN_100026c0
-100026f0,178,review,00228a00,name: floats +1.0,"virtual AMarkerDoorBreachNative::ParticipantResume(class APawn *, class UGoalObject *)"
+100026f0,178,same,00228a00,name,"virtual AMarkerDoorBreachNative::ParticipantResume(class APawn *, class UGoalObject *)"
 100027b0,70,same,00227c45,vtable,virtual AMarkerHackDoorNative::OnCancel(class APawn *)
 10002800,159,same,0022908a,vtable,virtual AMarkerHackDoorNative::FinishMarker(void)
-100028a0,1037,review,00228a8f,name: floats +1.0; code 0.54,virtual AMarkerHackDoorNative::Update(void)
+100028a0,1037,review,00228a8f,name: code 0.54,virtual AMarkerHackDoorNative::Update(void)
 10002cc0,70,same,00227c45,vtable,virtual AMarkerHackTerminalNative::OnCancel(class APawn *)
 10002d10,159,same,0022908a,vtable,virtual AMarkerHackTerminalNative::FinishMarker(void)
-10002db0,1155,review,00228d60,name: floats +1.0; calls 19/22,virtual AMarkerHackTerminalNative::Update(void)
-10003250,507,review,0022910e,name: floats +1.0,virtual AMarkerSetProximityMineNative::Update(void)
+10002db0,1155,review,00228d60,name: calls 19/22,virtual AMarkerHackTerminalNative::Update(void)
+10003250,507,same,0022910e,name,virtual AMarkerSetProximityMineNative::Update(void)
 10003460,52,new,,,FUN_10003460
-100034b0,373,review,00229395,name: floats +1.0,virtual AMarkerTriggerLoop::Update(void)
+100034b0,373,same,00229395,name,virtual AMarkerTriggerLoop::Update(void)
 10003630,51,same,0002d8fc,calls,FString::~FString
-10003670,270,review,00229272,name: floats +0.0,virtual AMarkerTriggerLoop::CanInitiateFor(class APawn *)
+10003670,270,same,00229272,name,virtual AMarkerTriggerLoop::CanInitiateFor(class APawn *)
 10003780,227,same,002294bf,name,virtual AMarkerTriggerLoop::FinishMarker(void)
 10003870,38,same,00229580,name,virtual AMarkerTurretNative::Initiate(class APawn *)
 100038a0,48,same,0022959e,name,virtual AMarkerTurretNative::FinishMarker(void)
-100038d0,405,review,00229618,name: floats +1.0,virtual AMarkerTurretNative::Update(void)
+100038d0,405,same,00229618,name,virtual AMarkerTurretNative::Update(void)
 10003a70,48,same,0022974e,name,virtual AMarkerWeapon::FinishMarker(void)
 10003aa0,52,new,,,FUN_10003aa0
 10003ae0,6,new,,,static AMarkerWeapon::StaticClass(void)
 10003af0,6,new,,,static UStateMarkerAttack::StaticClass(void)
 10003b00,93,same,0022977c,name,virtual AMarkerWeapon::Initiate(class APawn *)
-10003b60,1366,review,002297d1,name: floats +1.0,virtual AMarkerWeapon::Update(void)
+10003b60,1366,same,002297d1,name,virtual AMarkerWeapon::Update(void)
 100040c0,35,new,,,FUN_100040c0
 100040f0,17,library,,,_DllMain@12
 10004180,6,new,,,static AExplosiveCharge::StaticPackageName(void)
@@ -83,7 +83,7 @@ address,size,status,xbox,how,name
 10004900,76,inline,,compiler-generated,AMarkerDoorBreachNative::AMarkerDoorBreachNative(class AMarkerDoorBreachNative const &)
 10004950,70,inline,,compiler-generated,AMarkerDoorBreachNative::operator=(class AMarkerDoorBreachNative const &)
 100049a0,34,new,,,FUN_100049a0
-100049d0,96,review,00226b8f,vtable: calls 2/1; vcalls -0xc -0x1c; code 0.04,AMarkerDoorBreachNative::~AMarkerDoorBreachNative (compiler generated)
+100049d0,96,same,00226b8f,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.04,AMarkerDoorBreachNative::~AMarkerDoorBreachNative (compiler generated)
 10004a30,6,new,,,static AMarkerHackDoorNative::StaticClass(void)
 10004a40,6,new,,,static AMarkerHackDoorNative::StaticPackageName(void)
 10004a50,38,new,,,"static AMarkerHackDoorNative::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -93,7 +93,7 @@ address,size,status,xbox,how,name
 10004b10,26,inline,,compiler-generated,AMarkerHackDoorNative::AMarkerHackDoorNative(class AMarkerHackDoorNative const &)
 10004b30,20,inline,,compiler-generated,AMarkerHackDoorNative::operator=(class AMarkerHackDoorNative const &)
 10004b50,34,new,,,FUN_10004b50
-10004b80,96,review,00226bbd,vtable: calls 2/1; vcalls -0xc -0x1c; code 0.04,AMarkerHackDoorNative::~AMarkerHackDoorNative (compiler generated)
+10004b80,96,same,00226bbd,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.04,AMarkerHackDoorNative::~AMarkerHackDoorNative (compiler generated)
 10004be0,6,new,,,static AMarkerHackTerminalNative::StaticClass(void)
 10004bf0,6,new,,,static AMarkerHackTerminalNative::StaticPackageName(void)
 10004c00,38,new,,,"static AMarkerHackTerminalNative::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -113,7 +113,7 @@ address,size,status,xbox,how,name
 10004e70,52,inline,,compiler-generated,AMarkerSetProximityMineNative::AMarkerSetProximityMineNative(class AMarkerSetProximityMineNative const &)
 10004eb0,46,inline,,compiler-generated,AMarkerSetProximityMineNative::operator=(class AMarkerSetProximityMineNative const &)
 10004ee0,34,new,,,FUN_10004ee0
-10004f10,96,review,00226c19,vtable: calls 2/1; vcalls -0xc -0x1c; code 0.04,AMarkerSetProximityMineNative::~AMarkerSetProximityMineNative (compiler generated)
+10004f10,96,same,00226c19,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.04,AMarkerSetProximityMineNative::~AMarkerSetProximityMineNative (compiler generated)
 10004f70,6,new,,,static AMarkerTriggerLoop::StaticClass(void)
 10004f80,6,new,,,static AMarkerTriggerLoop::StaticPackageName(void)
 10004f90,38,new,,,"static AMarkerTriggerLoop::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -174,11 +174,11 @@ address,size,status,xbox,how,name
 10005ca0,379,review,00226e53,name: strings +1 -0,virtual UStateMarkerAttack::OnActivate(void)
 10005e40,655,review,00227030,name: strings +4 -0; calls 5/5; vcalls +0x4,UStateMarkerAttack::SelectWeapon(void)
 100060d0,20,review,0022720c,name: calls 2/2,UStateMarkerAttack::ChooseEnemy(void)
-100060f0,1804,review,002276da,name: strings +2 -2; floats +1.0; calls 27/34,virtual UStateMarkerAttack::UpdateSelf(float)
+100060f0,1804,review,002276da,name: strings +2 -2; floats -3.05185e-05; calls 27/34,virtual UStateMarkerAttack::UpdateSelf(float)
 10006800,35,new,,,FUN_10006800
 10006830,35,new,,,FUN_10006830
 10006860,35,new,,,FUN_10006860
-10006890,1395,review,00227315,name: floats +1.0; calls 20/28; vcalls +0x1e0 +0x94; code 0.51,virtual UStateMarkerAttack::ProcessStimulus(class UStimulus *)
+10006890,1395,review,00227315,name: calls 20/28; vcalls +0x1e0 +0x94; code 0.51,virtual UStateMarkerAttack::ProcessStimulus(class UStimulus *)
 10006e24,6,library,,,FUN_10006e24
 10006e2a,6,library,,,FUN_10006e2a
 10006e30,6,library,,,FUN_10006e30

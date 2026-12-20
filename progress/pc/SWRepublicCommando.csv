@@ -131,7 +131,7 @@ address,size,status,xbox,how,name
 10906cf3,12,library,,,Catch@10906cf3
 10906d8c,20,library,,,Catch@10906d8c
 10906da0,30,library,,,Catch@10906da0
-10906dc0,127,review,00014b7f,name: floats -4294970000.0 -0.001 -0.0; calls 3/2; arguments; vcalls -0x80; code 0.00,MainLoop
+10906dc0,127,review,00014b7f,name: floats -4294970000.0 -0.001; calls 3/2; arguments; vcalls -0x80; code 0.00,MainLoop
 10906e3f,20,library,,,Catch@10906e3f
 10906e53,30,library,,,Catch@10906e53
 10906e80,99,review,00015c0b,calls: calls 1/1; vcalls -0xc,FUN_10906e80
@@ -181,7 +181,7 @@ address,size,status,xbox,how,name
 10907a05,30,library,,,Catch@10907a05
 10907a30,52,new,,,FUN_10907a30
 10907a70,15,review,,"in our source, but no Xbox function matched",FConfigFile::Write
-10907a80,812,review,00013c10,name: strings +0 -2; floats -2.0; calls 21/26; vcalls +0x8 -0xc -0x44,FConfigFile::Write
+10907a80,812,review,00013c10,name: strings +0 -2; calls 21/26; vcalls +0x8 -0xc -0x44,FConfigFile::Write
 10907dac,20,library,,,Catch@10907dac
 10907dc0,30,library,,,Catch@10907dc0
 10907de0,52,review,000162b7,calls: code 0.38,thunk_FUN_000162c4 (ghidra text)
@@ -212,7 +212,7 @@ address,size,status,xbox,how,name
 10908ff0,85,same,000144a8,name,FConfigCacheIni::UnloadFile
 10909045,20,library,,,Catch@10909045
 10909059,30,library,,,Catch@10909059
-10909080,820,review,0001415f,name: floats -2.0; calls 23/23; vcalls -0xc -0x8,FConfigCacheIni::Find
+10909080,820,review,0001415f,name: calls 23/23; vcalls -0xc -0x8,FConfigCacheIni::Find
 109093b4,20,library,,,Catch@109093b4
 109093c8,30,library,,,Catch@109093c8
 109093f0,201,same,00015ecf,calls,TMap::Find_FString

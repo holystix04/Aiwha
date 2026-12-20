@@ -1,14 +1,14 @@
 address,size,status,xbox,how,name
 10001000,74,same,00201e55,calls,ACTMarker::SetMarkerNoGoalPriority(float)
 10001050,188,review,00201e9a,name: calls 1/4,ACTMarker::MakeObsolete(void)
-10001110,109,review,00201f11,name: floats +1.0,virtual ACTMarker::Initiate(class APawn *)
+10001110,109,same,00201f11,name,virtual ACTMarker::Initiate(class APawn *)
 10001180,125,review,00201fc7,name: calls 1/2; code 0.35,virtual ACTMarker::UnderwayCallback(void)
 10001200,239,review,0020203b,name: strings +1 -0,virtual ACTMarker::FailMarker(class APawn *)
 100012f0,74,same,00201f7a,name,virtual ACTMarker::RemoveParticipant(int)
 10001340,185,same,00202273,name,"ACTMarker::execMemberKilled(struct FFrame &, void *)"
 10001400,92,review,00202463,name: strings +2 -3; calls 2/4; vcalls -0x0; code 0.18,virtual ACTMarker::DebugOutputSelf(class FOutputDevice &)
 10001460,18,new,,,FUN_10001460
-10001480,6,new,,,static ACTBot::StaticClass(void)
+10001480,6,inline,,inlined into AMarkerTriggerLoop::CanInitiateFor on the Xbox,static ACTBot::StaticClass(void)
 10001490,6,new,,,static ACTSquadNative::StaticClass(void)
 100014a0,6,new,,,static UStancePreviousOrder::StaticClass(void)
 100014b0,6,review,,"in our source, but no Xbox function matched",static UStateMarker::StaticClass(void)
@@ -42,7 +42,7 @@ address,size,status,xbox,how,name
 10002290,3,same,00070cad,vtable,virtual UGoalQueue::IsGoal(void) const
 100022a0,4,new,,,UGoalQueue::Front(void)
 100022b0,19,inline,,inlined into UGoalQueue::InternalConstructor (compiler generated) on the Xbox,UGoalQueue::UGoalQueue(void)
-100022d0,93,review,001ffaa9,vtable: calls 2/1; vcalls +0xc -0x1c; code 0.25,UGoalQueue::~UGoalQueue (compiler generated)
+100022d0,93,same,001ffaa9,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UGoalQueue::~UGoalQueue (compiler generated)
 10002330,80,same,001ffb22,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.20,virtual UGoalObject::~UGoalObject(void)
 10002380,42,same,001ffae0,name,UGoalObject::UGoalObject(void)
 100023b0,3,same,00070cad,vtable,virtual UGoalObject::GetSubject(void) const
@@ -54,12 +54,12 @@ address,size,status,xbox,how,name
 10002460,1,same,00052bf0,vtable,virtual UGoalObject::OnActivate(void)
 10002470,8,same,002164d4,name,virtual UGoalObject::PreUpdate(float)
 10002480,8,same,0021724e,name,virtual UGoalObject::UpdateSelf(float)
-10002490,93,review,001ffb22,vtable: calls 2/2; vcalls -0x1c; code 0.10,UGoalObject::~UGoalObject (compiler generated)
+10002490,93,same,001ffb22,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UGoalObject::~UGoalObject (compiler generated)
 100024f0,6,new,,,static UGOAL_HealOther::StaticClass(void)
 10002500,38,new,,,"static UGOAL_HealOther::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10002530,80,same,001ffddf,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_HealOther::~UGOAL_HealOther(void)
 10002580,51,same,002026dd,name,UGOAL_HealOther::UGOAL_HealOther(class APawn *)
-100025c0,93,review,001ffddf,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_HealOther::~UGOAL_HealOther (compiler generated)
+100025c0,93,same,001ffddf,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_HealOther::~UGOAL_HealOther (compiler generated)
 10002620,6,new,,,static UStanceEngageTarget::StaticClass(void)
 10002630,6,new,,,static UStanceFormUp::StaticClass(void)
 10002640,6,new,,,static UStanceSearchAndDestroy::StaticClass(void)
@@ -78,7 +78,7 @@ address,size,status,xbox,how,name
 10002c20,70,same,00202ab5,name,ACTSquadNative::SetupSearchAndDestroyIcon(void)
 10002c70,14,same,00203997,name,ACTSquadNative::GetIncapacitatedMember(void)
 10002c80,15,new,,,ACTSquadNative::GetViableMemberExcluding(class APawn *)
-10002c90,686,review,002034c7,name: floats -10000000000.0; calls 5/6; vcalls -0x1e4 -0x228; code 0.58,ACTSquadNative::DetermineBattleStatus(void)
+10002c90,686,review,002034c7,name: calls 5/6; vcalls -0x1e4 -0x228; code 0.58,ACTSquadNative::DetermineBattleStatus(void)
 10002f40,72,same,00202af3,name,virtual ACTSquadNative::GetFutureObjective(void)
 10002f90,108,same,00203848,name,ACTSquadNative::SetupNextTrigger(void)
 10003010,316,same,00203c2a,name,ACTSquadNative::FindObjectivePoints(void)
@@ -131,8 +131,8 @@ address,size,status,xbox,how,name
 10005120,186,review,002040cb,name: calls 3/2; vcalls +0x94 +0x0; code 0.33,"ACTSquadNative::RemoveAssignmentsByOwner(class UObject *, class APawn *)"
 100051e0,159,review,002040f3,name: calls 3/1; vcalls +0x94 +0x0; code 0.26,virtual ACTSquadNative::RemoveAssignmentsByMember(class APawn *)
 10005320,15,inline,,inlined into ACTSquadNative::execCancelAllOrders on the Xbox,ACTSquadNative::CancelAllOrders(class APawn *)
-10005330,1163,review,00204338,name: floats +1.0,"ACTSquadNative::ChangeStance(class UClass *, bool, class AActor *)"
-100057d0,417,review,0020483b,name: floats +1.0,ACTSquadNative::GoalDeletionCallback(class UGoalObject *)
+10005330,1163,same,00204338,name,"ACTSquadNative::ChangeStance(class UClass *, bool, class AActor *)"
+100057d0,417,same,0020483b,name,ACTSquadNative::GoalDeletionCallback(class UGoalObject *)
 10005980,466,same,00204aaf,name,ACTSquadNative::PrepareObjective(void)
 10005b60,15,same,0020432a,calls,ACTSquadNative::PostMarkerCleanup(class ASquadMarker *)
 10005b70,208,same,00204cd3,name,"virtual ACTSquadNative::InitiateMarker(class ASquadMarker *, class APawn *)"
@@ -150,7 +150,7 @@ address,size,status,xbox,how,name
 100064b0,146,same,00204a2d,name,"ACTSquadNative::AddSquadGoal(class APawn *, float, class UGoalObject *, class UObject *, bool, bool)"
 10006550,993,review,0020569e,name: vcalls +0x1e0,ACTSquadNative::Update(float)
 10006940,147,same,00204c4b,name,"ACTSquadNative::AddMarkerGoal(class APawn *, float, class UGoalObject *, class ASquadMarker *, bool)"
-100069e0,324,review,00204db5,name: floats -1.0,ACTSquadNative::ReviveOrder(class APawn *)
+100069e0,324,same,00204db5,name,ACTSquadNative::ReviveOrder(class APawn *)
 10006b30,99,same,00205a59,name,"ACTSquadNative::execUpdate(struct FFrame &, void *)"
 10006ba0,182,same,00204f91,name,"ACTSquadNative::execMemberKilled(struct FFrame &, void *)"
 10006c70,41,same,00225239,name,"ACTMarker::AddMarkerGoal(class APawn *, float, class UGoalObject *)"
@@ -159,10 +159,10 @@ address,size,status,xbox,how,name
 10006ce0,80,review,001ffcf5,name: strings +1 -0; calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_GetBacta::~UGOAL_GetBacta(void)
 10006d30,51,review,00220992,calls: strings +1 -0,UGOAL_GetBacta::UGOAL_GetBacta(class ABactaDispenser *)
 10006d70,93,review,001ffcf5,vtable: strings +1 -0; calls 2/2; vcalls -0x1c; code 0.08,UGOAL_GetBacta::~UGOAL_GetBacta (compiler generated)
-10006de0,147,review,002252dd,name: strings +1 -0; floats +1.0,virtual AMarkerGetBactaNative::Update(void)
+10006de0,147,review,002252dd,name: strings +1 -0,virtual AMarkerGetBactaNative::Update(void)
 10006e80,294,review,00225265,name: code 0.44,"virtual AMarkerGetBactaNative::SortParticipants(int, int)"
 10006fb0,113,same,00225350,name,virtual AMarkerReviveOther::CompleteMarker(void)
-10007030,216,review,00225385,name: floats +1.0,virtual AMarkerReviveOther::Update(void)
+10007030,216,same,00225385,name,virtual AMarkerReviveOther::Update(void)
 10007110,3,new,,,FUN_10007110
 10007120,3,new,,,FUN_10007120
 10007130,3,new,,,FUN_10007130
@@ -178,7 +178,7 @@ address,size,status,xbox,how,name
 100074c0,32,new,,,FUN_100074c0
 100074f0,73,same,002258a3,alike,FMoveModeAmbush::Update
 10007540,57,same,002258e7,alike,FMoveModeCorner::Begin
-10007610,76,new,,,FUN_10007610
+10007610,76,inline,,inlined into UGOAL_FollowLink::UpdateSelf on the Xbox,FUN_10007610
 10007660,52,same,00207042,name,ACTBot::SetPawnIdle(enum EIdleState)
 100076a0,57,new,,,"ACTBot::MaintainDistance(class FVector const &, float, float)"
 100076e0,22,same,0020706f,name,ACTBot::GetReservedCombatNode(void) const
@@ -186,18 +186,18 @@ address,size,status,xbox,how,name
 10007710,11,review,0022721f,calls: strings +0 -3; floats -10000000000.0; calls 0/9; vcalls -0x4; code 0.01,UGoalQueue::IsEmpty(void) const
 10007720,62,same,00201d88,name,UGoalObject::Update(float)
 10007760,6,new,,,static UGOAL_ChangeAimTurn::StaticClass(void)
-10007770,38,new,,,"static UGOAL_ChangeAimTurn::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10007770,38,inline,,inlined into ACTBot::GetLookDirectorGestures on the Xbox,"static UGOAL_ChangeAimTurn::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 100077a0,80,same,001ffb43,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_ChangeAimTurn::~UGOAL_ChangeAimTurn(void)
-100077f0,165,new,,,"UGOAL_ChangeAimTurn::UGOAL_ChangeAimTurn(class AActor *, int, int, int, int)"
+100077f0,165,inline,,inlined into ACTBot::GetLookDirectorGestures on the Xbox,"UGOAL_ChangeAimTurn::UGOAL_ChangeAimTurn(class AActor *, int, int, int, int)"
 100078a0,3,same,000afd8f,vtable,virtual UGOAL_ChangeAimTurn::IsLatent(void) const
-100078b0,93,review,001ffb43,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_ChangeAimTurn::~UGOAL_ChangeAimTurn (compiler generated)
+100078b0,93,same,001ffb43,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_ChangeAimTurn::~UGOAL_ChangeAimTurn (compiler generated)
 10007910,3,inline,,compiler-generated,FPhysicsData::FPhysicsData(void)
 10007920,6,new,,,static UGOAL_ChangePhysics::StaticClass(void)
 10007930,38,new,,,"static UGOAL_ChangePhysics::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10007960,80,same,0020076a,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_ChangePhysics::~UGOAL_ChangePhysics(void)
 100079b0,58,same,00208232,name,UGOAL_ChangePhysics::UGOAL_ChangePhysics(enum EIdleState)
 100079f0,3,same,000afd8f,vtable,virtual UGOAL_ChangePhysics::IsLatent(void) const
-10007a00,93,review,0020076a,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_ChangePhysics::~UGOAL_ChangePhysics (compiler generated)
+10007a00,93,same,0020076a,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_ChangePhysics::~UGOAL_ChangePhysics (compiler generated)
 10007a60,6,new,,,static UGOAL_FinishingMove::StaticClass(void)
 10007a70,38,new,,,"static UGOAL_FinishingMove::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10007aa0,80,review,001ffc2d,name: strings +1 -0; calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_FinishingMove::~UGOAL_FinishingMove(void)
@@ -208,14 +208,14 @@ address,size,status,xbox,how,name
 10007bd0,80,same,001ffc71,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.11,virtual UGOAL_Follow::~UGOAL_Follow(void)
 10007c20,98,same,00207238,name,"UGOAL_Follow::UGOAL_Follow(class AActor *, float, int)"
 10007c90,4,same,0007054e,vtable,virtual UGOAL_Follow::GetSubject(void) const
-10007ca0,93,review,001ffc71,vtable: calls 2/2; vcalls +0xc -0x1c; code 0.14,UGOAL_Follow::~UGOAL_Follow (compiler generated)
+10007ca0,93,same,001ffc71,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UGOAL_Follow::~UGOAL_Follow (compiler generated)
 10007d00,6,new,,,static UGOAL_MeleeAttack::StaticClass(void)
 10007d10,38,new,,,"static UGOAL_MeleeAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10007d40,80,same,001ffe97,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_MeleeAttack::~UGOAL_MeleeAttack(void)
 10007d90,69,new,,,"UGOAL_MeleeAttack::UGOAL_MeleeAttack(class AActor *, int, float)"
-10007de0,93,review,001ffe97,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_MeleeAttack::~UGOAL_MeleeAttack (compiler generated)
+10007de0,93,same,001ffe97,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_MeleeAttack::~UGOAL_MeleeAttack (compiler generated)
 10007e40,6,new,,,static UGOAL_Sleep::StaticClass(void)
-10007e50,38,inline,,inlined into UGOAL_GotoCautious::UpdateSelf on the Xbox,"static UGOAL_Sleep::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10007e50,38,inline,,inlined into ACTBot::GetLookDirectorGestures on the Xbox,"static UGOAL_Sleep::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10007e80,6,new,,,static UGOAL_ThrowGrenade::StaticClass(void)
 10007e90,38,inline,,inlined into FMoveModeStack::Update on the Xbox,"static UGOAL_ThrowGrenade::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10007ec0,80,new,,,virtual UGOAL_ThrowGrenade::~UGOAL_ThrowGrenade(void)
@@ -226,10 +226,10 @@ address,size,status,xbox,how,name
 10007fd0,38,inline,,inlined into FMoveModeStack::Update on the Xbox,"static UGOAL_TurnTo::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10008000,80,same,0020002d,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_TurnTo::~UGOAL_TurnTo(void)
 10008050,128,same,00207492,calls,"UGOAL_TurnTo::UGOAL_TurnTo(class AActor *, bool)"
-100080d0,93,review,0020002d,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_TurnTo::~UGOAL_TurnTo (compiler generated)
+100080d0,93,same,0020002d,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_TurnTo::~UGOAL_TurnTo (compiler generated)
 10008140,6,same,00217999,string,FMoveModeFollow::GetName
 10008150,6,new,,,FUN_10008150
-10008190,84,same,002257cf,alike,FMoveModeKeepDistance::Update
+10008190,84,review,002257cf,alike: floats +1.0,FMoveModeKeepDistance::Update
 10008210,1252,review,00225b27,alike: vcalls -0xb0; code 0.59,FMoveModeDodgeLR::Begin
 10008700,133,review,00225f8e,alike: calls 5/4; code 0.51,FMoveModeFollow::Activate
 10008790,69,new,,,FUN_10008790
@@ -254,7 +254,7 @@ address,size,status,xbox,how,name
 10009ca0,62,same,00206a61,name,ACTBot::Crouch(bool)
 10009ce0,89,same,00206a9d,name,ACTBot::Stop(void)
 10009d40,47,same,00206ada,name,ACTBot::FullStop(void)
-10009d70,309,review,00207ab7,calls: calls 0/1; arguments; vcalls +0x1e8; code 0.15,"ACTBot::MaintainDistance(class FVector const &, class FVector const &, float, float, bool)"
+10009d70,309,review,00207ab7,calls: floats +3.0 +0.5; calls 0/1; arguments; vcalls +0x1e8; code 0.15,"ACTBot::MaintainDistance(class FVector const &, class FVector const &, float, float, bool)"
 10009eb0,63,same,00206c0a,name,ACTBot::SetDesiredSpeed(float)
 10009ef0,27,new,,,ACTBot::AllowedToFire(void) const
 10009f10,33,same,00206c4e,name,ACTBot::ClearEnemyInfo(void)
@@ -262,7 +262,7 @@ address,size,status,xbox,how,name
 10009f90,13,same,00206cbb,name,ACTBot::SuggestEnemy(class AActor *)
 10009fa0,61,new,,,ACTBot::SuggestCombatPosition(class ACoverPoint *)
 10009fe0,22,same,00206cc8,name,ACTBot::GetReservedCover(void) const
-1000a000,45,review,00207c89,name: floats +1.0; code 0.40,ACTBot::MaxAimError(void)
+1000a000,45,review,00207c89,name: code 0.40,ACTBot::MaxAimError(void)
 1000a030,114,review,00207ca4,name: arguments,ACTBot::Run(bool)
 1000a0b0,204,same,00207d57,name,ACTBot::PauseShooting(int)
 1000a180,133,same,00207de3,name,virtual ACTBot::WeaponFired(void)
@@ -283,17 +283,17 @@ address,size,status,xbox,how,name
 1000ac20,80,same,001ffbcd,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_Crouch::~UGOAL_Crouch(void)
 1000ac70,68,new,,,UGOAL_Crouch::UGOAL_Crouch(bool)
 1000acc0,3,same,000afd8f,vtable,virtual UGOAL_Crouch::IsLatent(void) const
-1000acd0,93,review,001ffbcd,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_Crouch::~UGOAL_Crouch (compiler generated)
+1000acd0,93,same,001ffbcd,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_Crouch::~UGOAL_Crouch (compiler generated)
 1000ad30,6,new,,,static UGOAL_FollowLink::StaticClass(void)
 1000ad40,38,new,,,"static UGOAL_FollowLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-1000ad70,6,new,,,static UGOAL_Goto::StaticClass(void)
-1000ad80,38,new,,,"static UGOAL_Goto::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+1000ad70,6,inline,,inlined into AMarkerDoorBreachNative::ParticipantResume on the Xbox,static UGOAL_Goto::StaticClass(void)
+1000ad80,38,inline,,inlined into UStateIdleSquad::UpdateSelf on the Xbox,"static UGOAL_Goto::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1000adb0,6,new,,,static UGOAL_GotoPointBlind::StaticClass(void)
-1000adc0,38,new,,,"static UGOAL_GotoPointBlind::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+1000adc0,38,inline,,inlined into AMarkerWeapon::Update on the Xbox,"static UGOAL_GotoPointBlind::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1000adf0,80,same,001ffd83,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_GotoPointBlind::~UGOAL_GotoPointBlind(void)
-1000ae40,108,new,,,"UGOAL_GotoPointBlind::UGOAL_GotoPointBlind(class FVector const &, float, int)"
+1000ae40,108,inline,,inlined into AMarkerWeapon::Update on the Xbox,"UGOAL_GotoPointBlind::UGOAL_GotoPointBlind(class FVector const &, float, int)"
 1000aeb0,3,same,00047d0a,vtable,virtual UGOAL_GotoPointBlind::IsLatent(void) const
-1000aec0,93,review,001ffd83,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_GotoPointBlind::~UGOAL_GotoPointBlind (compiler generated)
+1000aec0,93,same,001ffd83,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_GotoPointBlind::~UGOAL_GotoPointBlind (compiler generated)
 1000af20,6,new,,,static UGOAL_PlayAnim::StaticClass(void)
 1000af30,38,same,0020731b,calls,"static UGOAL_PlayAnim::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1000af60,6,new,,,static UGOAL_PlaySound::StaticClass(void)
@@ -301,25 +301,25 @@ address,size,status,xbox,how,name
 1000afa0,80,same,001fff28,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_PlaySound::~UGOAL_PlaySound(void)
 1000aff0,103,same,0020735b,name,"UGOAL_PlaySound::UGOAL_PlaySound(enum EPawnAudioEvent, float, bool)"
 1000b060,7,same,001fff21,name,virtual UGOAL_PlaySound::IsLatent(void) const
-1000b070,93,review,001fff28,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_PlaySound::~UGOAL_PlaySound (compiler generated)
+1000b070,93,same,001fff28,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_PlaySound::~UGOAL_PlaySound (compiler generated)
 1000b0d0,6,new,,,static UGOAL_Shoot::StaticClass(void)
 1000b0e0,38,new,,,"static UGOAL_Shoot::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1000b110,80,same,001fff56,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_Shoot::~UGOAL_Shoot(void)
 1000b160,60,same,002073c6,name,UGOAL_Shoot::UGOAL_Shoot(enum UGOAL_Shoot::EShootDirective)
 1000b1a0,62,review,00226e2d,name: arguments,"UGOAL_Shoot::UGOAL_Shoot(float, int)"
-1000b1e0,93,review,001fff56,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_Shoot::~UGOAL_Shoot (compiler generated)
+1000b1e0,93,same,001fff56,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_Shoot::~UGOAL_Shoot (compiler generated)
 1000b240,58,review,001fffb2,name: arguments,"UGOAL_ThrowGrenade::UGOAL_ThrowGrenade(class UClass *, class FName)"
 1000b280,6,new,,,static UGOAL_WaitForLanding::StaticClass(void)
 1000b290,38,new,,,"static UGOAL_WaitForLanding::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1000b2c0,80,same,002000b7,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_WaitForLanding::~UGOAL_WaitForLanding(void)
 1000b310,42,inline,,compiler-generated,UGOAL_WaitForLanding::UGOAL_WaitForLanding(void)
 1000b340,3,same,00047d0a,vtable,virtual UGOAL_WaitForLanding::IsLatent(void) const
-1000b350,93,review,002000b7,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_WaitForLanding::~UGOAL_WaitForLanding (compiler generated)
+1000b350,93,same,002000b7,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_WaitForLanding::~UGOAL_WaitForLanding (compiler generated)
 1000b3b0,6,new,,,static ULocalSituation::StaticClass(void)
 1000b3c0,38,new,,,"static ULocalSituation::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1000b3f0,81,same,00200141,name: constructor or destructor: arguments; vcalls -0xc,virtual ULocalSituation::~ULocalSituation(void)
 1000b450,19,inline,,inlined into ULocalSituation::InternalConstructor (compiler generated) on the Xbox,ULocalSituation::ULocalSituation(void)
-1000b470,93,review,00200141,vtable: calls 2/1; vcalls +0xc -0x1c; code 0.25,ULocalSituation::~ULocalSituation (compiler generated)
+1000b470,93,same,00200141,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,ULocalSituation::~ULocalSituation (compiler generated)
 1000b4d0,6,new,,,static UStateObject::StaticClass(void)
 1000b4e0,32,same,002074fc,name,UStateObject::Setup(class ACTBot *)
 1000b500,8,new,,,UStateObject::Activate(void)
@@ -337,7 +337,7 @@ address,size,status,xbox,how,name
 1000baf0,46,same,00207848,name,ACTBot::ResetTether(void)
 1000bb20,128,review,00207874,calls: vcalls +0x90,ACTBot::ChangeSquadTether(class AActor *)
 1000bba0,410,same,002078b3,name,ACTBot::FindLocalActorOfInterest(void)
-1000bd40,909,review,00209317,name: floats +1.0,ACTBot::GetLookDirectorGestures(void)
+1000bd40,909,same,00209317,name,ACTBot::GetLookDirectorGestures(void)
 1000c0d0,135,same,00207a33,calls,ACTBot::GetModifiedDestination(class ANavigationPoint *) const
 1000c160,382,review,002095e3,name: calls 2/2; code 0.55,"ACTBot::GenerateGoalsFromPath(class TArray<class UReachSpec *> const &, class UGoalQueue *, float, float)"
 1000c2f0,496,new,,,ACTBot::GetLocalDirectionToNextObjective(void) const
@@ -360,13 +360,13 @@ address,size,status,xbox,how,name
 1000d780,293,review,0020bb84,name: calls 3/6; code 0.57,"ACTBot::DoCornerReturn(enum EDirection, class UGoalQueue *)"
 1000d8b0,137,same,0020bc4e,calls,"ACTBot::DoCornerAndShoot(enum EDirection, class UGoalQueue *)"
 1000d940,690,new,,,"ACTBot::DoStepAndShoot(enum EDirection, bool, class UGoalQueue *)"
-1000dc00,436,review,0020bcbd,name: floats -10000000000.0; calls 4/13; arguments,"ACTBot::DoStep(enum EDirection, class UGoalQueue *)"
+1000dc00,436,review,0020bcbd,name: calls 4/13; arguments,"ACTBot::DoStep(enum EDirection, class UGoalQueue *)"
 1000ddc0,175,new,,,FUN_1000ddc0
 1000df10,399,review,0020beca,alike: calls 4/7,"ACTBot::DoLeanAndShoot(enum EDirection, class UGoalQueue *)"
 1000e1b0,348,review,0020bfee,name: calls 5/8,"ACTBot::DoMeleeAttack(class AActor *, class UGoalQueue *)"
 1000e310,434,review,0020c0f4,name: calls 3/10,ACTBot::DoThrowGrenade(class UGoalQueue *)
-1000e4d0,1231,review,0020c242,name: floats +10.0; code 0.53,"ACTBot::DoBumpResponse(class UStimulus *, class UGoalQueue *)"
-1000e9a0,1632,review,0020c625,name: floats +10000000000.0; calls 18/14,"ACTBot::DoStandingDodge(class APawn *, class UGoalQueue *)"
+1000e4d0,1231,review,0020c242,name: code 0.53,"ACTBot::DoBumpResponse(class UStimulus *, class UGoalQueue *)"
+1000e9a0,1632,review,0020c625,name: calls 18/14,"ACTBot::DoStandingDodge(class APawn *, class UGoalQueue *)"
 1000f010,1456,review,0020caa4,name: calls 11/9,"ACTBot::DoFlyingDodge(class APawn *, class UGoalQueue *)"
 1000f5c0,504,review,0020cef2,name: calls 4/8,"ACTBot::execAddScriptedGotoGoal(struct FFrame &, void *)"
 1000f7c0,735,review,0020d07c,name: calls 5/13,"ACTBot::execAddScriptedShootGoal(struct FFrame &, void *)"
@@ -389,7 +389,7 @@ address,size,status,xbox,how,name
 100104d0,137,inline,,in our headers,TArray::Remove
 10010559,20,library,,,Catch@10010559
 1001056d,30,library,,,Catch@1001056d
-100105b0,1742,review,00208276,name: floats +1.0,"ACTBot::execAdjustAim(struct FFrame &, void *)"
+100105b0,1742,same,00208276,name,"ACTBot::execAdjustAim(struct FFrame &, void *)"
 10010c7e,26,library,,,Catch@10010c7e
 10010c98,30,library,,,Catch@10010c98
 10010cc0,1785,same,0020881d,name,"ACTBot::FindLegalMoveDirectionAway(class FVector const &, class FVector &, float)"
@@ -399,19 +399,19 @@ address,size,status,xbox,how,name
 10011bb0,274,same,00209151,name,ACTBot::PreventTetherDistSqr(class AActor *)
 10011cd0,54,same,0020924f,name,"ACTBot::OutsidePreventTether(class AActor *, float)"
 10011d10,195,same,0020927f,calls,ACTBot::AllowedByPreventTether(class AActor *)
-10011de0,241,review,0020967f,name: floats +0.0 -1e+20; code 0.45,"ACTBot::GeneratePathingGoals(class ANavigationPoint *, class ANavigationPoint *, class UGoalQueue *, bool)"
+10011de0,241,review,0020967f,name: floats -1e+20; code 0.45,"ACTBot::GeneratePathingGoals(class ANavigationPoint *, class ANavigationPoint *, class UGoalQueue *, bool)"
 10011ee0,1066,review,0020970b,name: vcalls +0x88,"ACTBot::FindBestCoverpoint(class FVector const &, class FVector const &, float, int, int, int, int, int)"
 10012310,1327,review,00209ad3,name: vcalls +0x88,"ACTBot::FindSquadCoverOrCombat(class FVector const &, class FVector const &, class TArray<class ANavigationPoint *> const &, float, int, int, int, int, int)"
-10012840,606,review,00209f97,name: floats -768.0,"ACTBot::FindBestIdleCover(class FVector const &, float, int, int)"
+10012840,606,same,00209f97,name,"ACTBot::FindBestIdleCover(class FVector const &, float, int, int)"
 10012aa0,95,same,0020a1ac,calls,ACTBot::CombatPointCost
 10012b00,190,new,,,FUN_10012b00
 10012bc0,202,same,0020a204,alike,ACTBot::IdleCombatPointCost
 10012c90,355,same,0020a2ce,name,"ACTBot::FindClosestBactaDispenser(class FVector const &, float)"
 10012e00,463,same,0020a495,name,"ACTBot::FindNearestNavNode(class FVector const &, class UClass *, float, int, int, int)"
 10012fd0,397,new,,,ACTBot::SelectBestWeapon(void)
-10013160,345,review,0020d6f3,calls: calls 1/1; vcalls -0x1e4; code 0.00,ACTBot::GetBestEnemy(void)
+10013160,345,review,0020d6f3,calls: floats +0.5 +62500.0; calls 1/1; vcalls -0x1e4; code 0.00,ACTBot::GetBestEnemy(void)
 100132c0,72,same,0020a80f,name,ACTBot::EnableBotCombat(bool)
-10013310,2053,review,0020aa07,name: floats +0.0 -30.0 -0.0174533; vcalls +0x1e0,"virtual ACTBot::SafeToShoot(class AActor *, class FVector const &)"
+10013310,2053,review,0020aa07,name: vcalls +0x1e0,"virtual ACTBot::SafeToShoot(class AActor *, class FVector const &)"
 10013b15,29,library,,,Catch@10013b15
 10013b32,29,library,,,Catch@10013b32
 10013b50,885,review,0020b195,name: vcalls -0xe4,"ACTBot::CanStep(enum EDirection, class ACoverPoint *)"
@@ -422,8 +422,8 @@ address,size,status,xbox,how,name
 100146a0,23,new,,,ACTBot::SetBestEnemy(void)
 100146c0,73,review,0020ebe4,name: code 0.58,ACTBot::ClearUnprocessedStimuli(void)
 10014710,163,same,0020ec20,name,ACTBot::CacheStrongestStimulus(void)
-100147c0,308,review,0020f294,calls: floats --1.0; vcalls +0xb0,ACTBot::MakeDecision(void)
-10014900,1863,review,0020dbb2,name: strings +0 -1; calls 8/18,ACTBot::AddNextAutoIdleSequence(void)
+100147c0,308,review,0020f294,calls: vcalls +0xb0,ACTBot::MakeDecision(void)
+10014900,1863,review,0020dbb2,name: strings +0 -1; floats +0.7; calls 8/18,ACTBot::AddNextAutoIdleSequence(void)
 10015050,1114,review,0020e164,name: calls 7/20,ACTBot::UpdateGestures(float)
 100154b0,33,same,0020e475,name,"ACTBot::FindClosestCombatPoint(class FVector const &, class FVector const &, float, int)"
 100154e0,62,new,,,"ACTBot::FindSquadCombatPoint(class FVector const &, class FVector const &)"
@@ -432,7 +432,7 @@ address,size,status,xbox,how,name
 100158d0,735,review,0020e732,name: calls 8/11; code 0.42,ACTBot::DoReload(class UGoalQueue *)
 10015c40,594,review,0020f3ba,name: strings +1 -0; calls 9/10; vcalls +0x4; code 0.52,ACTBot::PostDiedOrIncapacitatedCleanup(void)
 10015ea0,288,same,0020f536,name,virtual ACTBot::Destroy(void)
-10015fc0,1869,review,0020ecb9,name: strings +1 -0; floats +10000000000.0; calls 23/21,ACTBot::ProcessStimulus(class UStimulus *)
+10015fc0,1869,review,0020ecb9,name: strings +1 -0; calls 23/21,ACTBot::ProcessStimulus(class UStimulus *)
 10016740,698,review,0020fb6b,name: calls 12/11,ACTBot::Update(float)
 10016a00,62,new,,,FUN_10016a00
 10016a40,62,new,,,FUN_10016a40
@@ -479,7 +479,7 @@ address,size,status,xbox,how,name
 100181f0,113,inline,,compiler-generated,AActivateDoor::AActivateDoor(class AActivateDoor const &)
 10018270,107,inline,,compiler-generated,AActivateDoor::operator=(class AActivateDoor const &)
 100182e0,34,new,,,FUN_100182e0
-10018310,96,review,00201524,vtable: calls 2/2; vcalls -0xc -0x1c; code 0.03,AActivateDoor::~AActivateDoor (compiler generated)
+10018310,96,same,00201524,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.03,AActivateDoor::~AActivateDoor (compiler generated)
 10018370,51,same,001ff5d0,name,"AActivateTrap::execIncrementRadiusTrapReferences(struct FFrame &, void *)"
 100183b0,51,same,001ff5fd,name,"AActivateTrap::execDecrementRadiusTrapReferences(struct FFrame &, void *)"
 100183f0,6,new,,,static AActivateTrap::StaticClass(void)
@@ -491,7 +491,7 @@ address,size,status,xbox,how,name
 10018530,243,inline,,compiler-generated,AActivateTrap::AActivateTrap(class AActivateTrap const &)
 10018630,237,inline,,compiler-generated,AActivateTrap::operator=(class AActivateTrap const &)
 10018720,34,new,,,FUN_10018720
-10018750,96,review,00201552,vtable: calls 2/2; vcalls -0xc -0x1c; code 0.03,AActivateTrap::~AActivateTrap (compiler generated)
+10018750,96,same,00201552,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.03,AActivateTrap::~AActivateTrap (compiler generated)
 100187b0,113,new,,,ABactaDispenser::DepleteBacta(void)
 10018830,6,new,,,static ABactaDispenser::StaticClass(void)
 10018840,6,new,,,static ABactaDispenser::StaticPackageName(void)
@@ -502,7 +502,7 @@ address,size,status,xbox,how,name
 10018970,168,inline,,compiler-generated,ABactaDispenser::ABactaDispenser(class ABactaDispenser const &)
 10018a20,162,inline,,compiler-generated,ABactaDispenser::operator=(class ABactaDispenser const &)
 10018ad0,34,new,,,FUN_10018ad0
-10018b00,96,review,00201589,vtable: calls 2/2; vcalls -0xc -0x1c; code 0.03,ABactaDispenser::~ABactaDispenser (compiler generated)
+10018b00,96,same,00201589,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.03,ABactaDispenser::~ABactaDispenser (compiler generated)
 10018b60,6,new,,,static AHackTerminal::StaticClass(void)
 10018b70,6,new,,,static AHackTerminal::StaticPackageName(void)
 10018b80,38,new,,,"static AHackTerminal::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -512,8 +512,8 @@ address,size,status,xbox,how,name
 10018ca0,120,inline,,compiler-generated,AHackTerminal::AHackTerminal(class AHackTerminal const &)
 10018d20,114,inline,,compiler-generated,AHackTerminal::operator=(class AHackTerminal const &)
 10018da0,34,new,,,FUN_10018da0
-10018dd0,96,review,002015b7,vtable: calls 2/2; vcalls -0xc -0x1c; code 0.03,AHackTerminal::~AHackTerminal (compiler generated)
-10018e30,57,review,001ff62a,name: floats +1.0,"ACTBot::execMaxAimError(struct FFrame &, void *)"
+10018dd0,96,same,002015b7,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.03,AHackTerminal::~AHackTerminal (compiler generated)
+10018e30,57,same,001ff62a,name,"ACTBot::execMaxAimError(struct FFrame &, void *)"
 10018e70,166,same,001ff65d,name,"ACTBot::execEnableState(struct FFrame &, void *)"
 10018f20,88,same,001ff6e9,name,"ACTBot::execSuggestEnemy(struct FFrame &, void *)"
 10018f80,88,same,001ff737,name,"ACTBot::execSetScriptingPriority(struct FFrame &, void *)"
@@ -537,7 +537,7 @@ address,size,status,xbox,how,name
 10019260,192,inline,,compiler-generated,ACTPlayer::ACTPlayer(class ACTPlayer const &)
 10019320,186,inline,,compiler-generated,ACTPlayer::operator=(class ACTPlayer const &)
 100193e0,34,new,,,FUN_100193e0
-10019410,96,review,002016aa,vtable: calls 2/1; vcalls +0xc -0x1c; code 0.25,ACTPlayer::~ACTPlayer (compiler generated)
+10019410,96,same,002016aa,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,ACTPlayer::~ACTPlayer (compiler generated)
 10019470,6,new,,,static AFactory::StaticClass(void)
 10019480,6,new,,,static AFactory::StaticPackageName(void)
 10019490,38,new,,,"static AFactory::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -555,7 +555,7 @@ address,size,status,xbox,how,name
 10019610,26,inline,,compiler-generated,ACTGameInfo::ACTGameInfo(class ACTGameInfo const &)
 10019630,20,inline,,compiler-generated,ACTGameInfo::operator=(class ACTGameInfo const &)
 10019650,34,new,,,FUN_10019650
-10019680,96,review,002016d8,vtable: calls 2/1; vcalls +0xc -0x1c; code 0.25,ACTGameInfo::~ACTGameInfo (compiler generated)
+10019680,96,same,002016d8,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,ACTGameInfo::~ACTGameInfo (compiler generated)
 100196e0,47,inline,,compiler-generated,FSquadAssignment::operator=(struct FSquadAssignment const &)
 10019710,88,same,001ff7bc,name,"ACTSquadNative::execUpdateVoice(struct FFrame &, void *)"
 10019770,88,same,001ff80e,name,"ACTSquadNative::execReviveOrder(struct FFrame &, void *)"
@@ -580,7 +580,7 @@ address,size,status,xbox,how,name
 10019bc0,79,inline,,compiler-generated,ACTTeamInfo::ACTTeamInfo(class ACTTeamInfo const &)
 10019c10,262,inline,,compiler-generated,ACTTeamInfo::operator=(class ACTTeamInfo const &)
 10019d20,34,new,,,FUN_10019d20
-10019d50,96,review,002010fc,vtable: calls 2/2; vcalls -0x1c; code 0.08,ACTTeamInfo::~ACTTeamInfo (compiler generated)
+10019d50,96,same,002010fc,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,ACTTeamInfo::~ACTTeamInfo (compiler generated)
 10019db0,6,new,,,static ASpawnPoint::StaticPackageName(void)
 10019dc0,38,new,,,"static ASpawnPoint::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10019df0,3,new,,,"static ASpawnPoint::operator new(unsigned int, enum EInternal *)"
@@ -597,7 +597,7 @@ address,size,status,xbox,how,name
 10019f90,26,inline,,compiler-generated,ACTMarker::ACTMarker(class ACTMarker const &)
 10019fb0,20,inline,,compiler-generated,ACTMarker::operator=(class ACTMarker const &)
 10019fd0,34,new,,,FUN_10019fd0
-1001a000,96,review,00201495,vtable: calls 2/1; vcalls +0xc -0x1c; code 0.25,ACTMarker::~ACTMarker (compiler generated)
+1001a000,96,same,00201495,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,ACTMarker::~ACTMarker (compiler generated)
 1001a060,6,new,,,static AMarkerGetBactaNative::StaticClass(void)
 1001a070,6,new,,,static AMarkerGetBactaNative::StaticPackageName(void)
 1001a080,38,new,,,"static AMarkerGetBactaNative::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -608,7 +608,7 @@ address,size,status,xbox,how,name
 1001a150,26,inline,,compiler-generated,AMarkerGetBactaNative::AMarkerGetBactaNative(class AMarkerGetBactaNative const &)
 1001a170,20,inline,,compiler-generated,AMarkerGetBactaNative::operator=(class AMarkerGetBactaNative const &)
 1001a190,34,new,,,FUN_1001a190
-1001a1c0,96,review,002014c8,vtable: calls 2/1; vcalls -0xc -0x1c; code 0.04,AMarkerGetBactaNative::~AMarkerGetBactaNative (compiler generated)
+1001a1c0,96,same,002014c8,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.04,AMarkerGetBactaNative::~AMarkerGetBactaNative (compiler generated)
 1001a220,6,new,,,static AMarkerReviveOther::StaticPackageName(void)
 1001a230,38,new,,,"static AMarkerReviveOther::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1001a260,3,new,,,"static AMarkerReviveOther::operator new(unsigned int, enum EInternal *)"
@@ -617,7 +617,7 @@ address,size,status,xbox,how,name
 1001a2e0,40,inline,,compiler-generated,AMarkerReviveOther::AMarkerReviveOther(class AMarkerReviveOther const &)
 1001a310,34,inline,,compiler-generated,AMarkerReviveOther::operator=(class AMarkerReviveOther const &)
 1001a340,34,new,,,FUN_1001a340
-1001a370,96,review,002014f6,vtable: calls 2/1; vcalls -0xc -0x1c; code 0.04,AMarkerReviveOther::~AMarkerReviveOther (compiler generated)
+1001a370,96,same,002014f6,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.04,AMarkerReviveOther::~AMarkerReviveOther (compiler generated)
 1001a3d0,6,new,,,static ACTPawn::StaticPackageName(void)
 1001a3e0,38,new,,,"static ACTPawn::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1001a410,3,new,,,"static ACTPawn::operator new(unsigned int, enum EInternal *)"
@@ -626,8 +626,8 @@ address,size,status,xbox,how,name
 1001a4e0,119,inline,,compiler-generated,ACTPawn::ACTPawn(class ACTPawn const &)
 1001a560,65,inline,,compiler-generated,ACTPawn::operator=(class ACTPawn const &)
 1001a5b0,34,new,,,FUN_1001a5b0
-1001a5e0,96,review,0020116c,vtable: calls 2/1; vcalls +0xc -0x1c; code 0.58,ACTPawn::~ACTPawn (compiler generated)
-1001a640,6,new,,,static AKnockoverProp::StaticClass(void)
+1001a5e0,96,same,0020116c,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.58,ACTPawn::~ACTPawn (compiler generated)
+1001a640,6,inline,,inlined into AMarkerWeapon::Update on the Xbox,static AKnockoverProp::StaticClass(void)
 1001a650,6,new,,,static AKnockoverProp::StaticPackageName(void)
 1001a660,38,new,,,"static AKnockoverProp::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1001a690,3,new,,,"static AKnockoverProp::operator new(unsigned int, enum EInternal *)"
@@ -636,7 +636,7 @@ address,size,status,xbox,how,name
 1001a720,65,inline,,compiler-generated,AKnockoverProp::AKnockoverProp(class AKnockoverProp const &)
 1001a770,59,inline,,compiler-generated,AKnockoverProp::operator=(class AKnockoverProp const &)
 1001a7b0,34,new,,,FUN_1001a7b0
-1001a7e0,96,review,002011ae,vtable: calls 2/2; vcalls -0xc -0x1c; code 0.03,AKnockoverProp::~AKnockoverProp (compiler generated)
+1001a7e0,96,same,002011ae,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.03,AKnockoverProp::~AKnockoverProp (compiler generated)
 1001a840,6,new,,,static UCTDamageType::StaticClass(void)
 1001a850,6,new,,,static UCTDamageType::StaticPackageName(void)
 1001a860,38,new,,,"static UCTDamageType::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -646,7 +646,7 @@ address,size,status,xbox,how,name
 1001a920,26,inline,,compiler-generated,UCTDamageType::UCTDamageType(class UCTDamageType const &)
 1001a940,20,inline,,compiler-generated,UCTDamageType::operator=(class UCTDamageType const &)
 1001a960,34,new,,,FUN_1001a960
-1001a990,93,review,00200d0b,vtable: calls 2/5; vcalls -0xc -0x1c; code 0.06,UCTDamageType::~UCTDamageType (compiler generated)
+1001a990,93,same,00200d0b,vtable: constructor or destructor: calls 2/5; vcalls -0xc -0x1c; code 0.06,UCTDamageType::~UCTDamageType (compiler generated)
 1001a9f0,6,new,,,static UCTDamageMelee::StaticClass(void)
 1001aa00,6,new,,,static UCTDamageMelee::StaticPackageName(void)
 1001aa10,38,new,,,"static UCTDamageMelee::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -656,7 +656,7 @@ address,size,status,xbox,how,name
 1001aac0,26,inline,,compiler-generated,UCTDamageMelee::UCTDamageMelee(class UCTDamageMelee const &)
 1001aae0,20,inline,,compiler-generated,UCTDamageMelee::operator=(class UCTDamageMelee const &)
 1001ab00,34,new,,,FUN_1001ab00
-1001ab30,93,review,002011dc,vtable: calls 2/5; vcalls -0xc -0x1c; code 0.06,UCTDamageMelee::~UCTDamageMelee (compiler generated)
+1001ab30,93,same,002011dc,vtable: constructor or destructor: calls 2/5; vcalls -0xc -0x1c; code 0.06,UCTDamageMelee::~UCTDamageMelee (compiler generated)
 1001ab90,19,inline,,compiler-generated,FFootstepSoundInfo::operator=(struct FFootstepSoundInfo const &)
 1001abb0,6,new,,,static UFootstepInfo::StaticClass(void)
 1001abc0,6,new,,,static UFootstepInfo::StaticPackageName(void)
@@ -703,7 +703,7 @@ address,size,status,xbox,how,name
 1001b430,39,review,00220957,name: calls 1/0; code 0.33,UGOAL_ChangeWeapon::UGOAL_ChangeWeapon(class UGOAL_ChangeWeapon const &)
 1001b460,33,inline,,compiler-generated,UGOAL_ChangeWeapon::operator=(class UGOAL_ChangeWeapon const &)
 1001b490,34,new,,,FUN_1001b490
-1001b4c0,93,review,001ffb71,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_ChangeWeapon::~UGOAL_ChangeWeapon (compiler generated)
+1001b4c0,93,same,001ffb71,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_ChangeWeapon::~UGOAL_ChangeWeapon (compiler generated)
 1001b520,6,new,,,static UGOAL_CheckCorpse::StaticClass(void)
 1001b530,6,new,,,static UGOAL_CheckCorpse::StaticPackageName(void)
 1001b540,38,new,,,"static UGOAL_CheckCorpse::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -714,7 +714,7 @@ address,size,status,xbox,how,name
 1001b650,51,inline,,compiler-generated,UGOAL_CheckCorpse::UGOAL_CheckCorpse(class UGOAL_CheckCorpse const &)
 1001b690,45,inline,,compiler-generated,UGOAL_CheckCorpse::operator=(class UGOAL_CheckCorpse const &)
 1001b6c0,34,new,,,FUN_1001b6c0
-1001b6f0,93,review,001ffb9f,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_CheckCorpse::~UGOAL_CheckCorpse (compiler generated)
+1001b6f0,93,same,001ffb9f,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_CheckCorpse::~UGOAL_CheckCorpse (compiler generated)
 1001b750,6,new,,,static UGOAL_Crouch::StaticPackageName(void)
 1001b760,3,new,,,"static UGOAL_Crouch::operator new(unsigned int, enum EInternal *)"
 1001b770,42,inline,,inlined into UGOAL_Crouch::InternalConstructor (compiler generated) on the Xbox,UGOAL_Crouch::UGOAL_Crouch(void)
@@ -732,7 +732,7 @@ address,size,status,xbox,how,name
 1001b960,69,inline,,compiler-generated,UGOAL_ExecuteMarker::UGOAL_ExecuteMarker(class UGOAL_ExecuteMarker const &)
 1001b9b0,63,inline,,compiler-generated,UGOAL_ExecuteMarker::operator=(class UGOAL_ExecuteMarker const &)
 1001b9f0,34,new,,,FUN_1001b9f0
-1001ba20,93,review,001ffbff,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_ExecuteMarker::~UGOAL_ExecuteMarker (compiler generated)
+1001ba20,93,same,001ffbff,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_ExecuteMarker::~UGOAL_ExecuteMarker (compiler generated)
 1001ba80,6,new,,,static UGOAL_FinishingMove::StaticPackageName(void)
 1001ba90,3,new,,,"static UGOAL_FinishingMove::operator new(unsigned int, enum EInternal *)"
 1001baa0,42,inline,,compiler-generated,UGOAL_FinishingMove::UGOAL_FinishingMove(void)
@@ -756,7 +756,7 @@ address,size,status,xbox,how,name
 1001bfd0,25,review,002232e1,name: arguments; code 0.08,UGOAL_SquadFollow::UGOAL_SquadFollow(class UGOAL_SquadFollow const &)
 1001bff0,19,inline,,compiler-generated,UGOAL_SquadFollow::operator=(class UGOAL_SquadFollow const &)
 1001c010,34,new,,,FUN_1001c010
-1001c040,93,review,001ffc92,vtable: calls 2/2; vcalls +0xc -0x1c; code 0.10,UGOAL_SquadFollow::~UGOAL_SquadFollow (compiler generated)
+1001c040,93,same,001ffc92,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UGOAL_SquadFollow::~UGOAL_SquadFollow (compiler generated)
 1001c0a0,6,new,,,static UGOAL_FollowLink::StaticPackageName(void)
 1001c0b0,3,new,,,"static UGOAL_FollowLink::operator new(unsigned int, enum EInternal *)"
 1001c0c0,80,same,001ffcc7,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_FollowLink::~UGOAL_FollowLink(void)
@@ -766,7 +766,7 @@ address,size,status,xbox,how,name
 1001c160,141,inline,,compiler-generated,UGOAL_FollowLink::UGOAL_FollowLink(class UGOAL_FollowLink const &)
 1001c1f0,135,inline,,compiler-generated,UGOAL_FollowLink::operator=(class UGOAL_FollowLink const &)
 1001c280,34,new,,,FUN_1001c280
-1001c2b0,93,review,001ffcc7,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_FollowLink::~UGOAL_FollowLink (compiler generated)
+1001c2b0,93,same,001ffcc7,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_FollowLink::~UGOAL_FollowLink (compiler generated)
 1001c310,6,new,,,static UGOAL_GetBacta::StaticPackageName(void)
 1001c320,3,new,,,"static UGOAL_GetBacta::operator new(unsigned int, enum EInternal *)"
 1001c330,42,inline,,compiler-generated,UGOAL_GetBacta::UGOAL_GetBacta(void)
@@ -785,7 +785,7 @@ address,size,status,xbox,how,name
 1001c530,39,inline,,compiler-generated,UGOAL_GoThroughDoor::UGOAL_GoThroughDoor(class UGOAL_GoThroughDoor const &)
 1001c560,33,inline,,compiler-generated,UGOAL_GoThroughDoor::operator=(class UGOAL_GoThroughDoor const &)
 1001c590,34,new,,,FUN_1001c590
-1001c5c0,93,review,001ffd27,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_GoThroughDoor::~UGOAL_GoThroughDoor (compiler generated)
+1001c5c0,93,same,001ffd27,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_GoThroughDoor::~UGOAL_GoThroughDoor (compiler generated)
 1001c620,6,new,,,static UGOAL_Goto::StaticPackageName(void)
 1001c630,3,new,,,"static UGOAL_Goto::operator new(unsigned int, enum EInternal *)"
 1001c640,80,same,001ffd55,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_Goto::~UGOAL_Goto(void)
@@ -795,7 +795,7 @@ address,size,status,xbox,how,name
 1001c6e0,128,inline,,compiler-generated,UGOAL_Goto::UGOAL_Goto(class UGOAL_Goto const &)
 1001c760,122,inline,,compiler-generated,UGOAL_Goto::operator=(class UGOAL_Goto const &)
 1001c7e0,34,new,,,FUN_1001c7e0
-1001c810,93,review,001ffd55,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_Goto::~UGOAL_Goto (compiler generated)
+1001c810,93,same,001ffd55,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_Goto::~UGOAL_Goto (compiler generated)
 1001c870,6,new,,,static UGOAL_GotoCautious::StaticClass(void)
 1001c880,6,new,,,static UGOAL_GotoCautious::StaticPackageName(void)
 1001c890,38,new,,,"static UGOAL_GotoCautious::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -819,7 +819,7 @@ address,size,status,xbox,how,name
 1001cb10,110,inline,,compiler-generated,UGOAL_GotoSpecial::UGOAL_GotoSpecial(class UGOAL_GotoSpecial const &)
 1001cb80,104,inline,,compiler-generated,UGOAL_GotoSpecial::operator=(class UGOAL_GotoSpecial const &)
 1001cbf0,34,new,,,FUN_1001cbf0
-1001cc20,93,review,001ffdb1,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_GotoSpecial::~UGOAL_GotoSpecial (compiler generated)
+1001cc20,93,same,001ffdb1,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_GotoSpecial::~UGOAL_GotoSpecial (compiler generated)
 1001cc80,6,new,,,static UGOAL_HealOther::StaticPackageName(void)
 1001cc90,3,new,,,"static UGOAL_HealOther::operator new(unsigned int, enum EInternal *)"
 1001cca0,42,inline,,inlined into UGOAL_HealOther::InternalConstructor (compiler generated) on the Xbox,UGOAL_HealOther::UGOAL_HealOther(void)
@@ -839,7 +839,7 @@ address,size,status,xbox,how,name
 1001cf10,93,inline,,compiler-generated,UGOAL_JumpTo::UGOAL_JumpTo(class UGOAL_JumpTo const &)
 1001cf70,87,inline,,compiler-generated,UGOAL_JumpTo::operator=(class UGOAL_JumpTo const &)
 1001cfd0,34,new,,,FUN_1001cfd0
-1001d000,93,review,001ffe0d,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_JumpTo::~UGOAL_JumpTo (compiler generated)
+1001d000,93,same,001ffe0d,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_JumpTo::~UGOAL_JumpTo (compiler generated)
 1001d060,6,new,,,static UGOAL_LaunchMissiles::StaticClass(void)
 1001d070,6,new,,,static UGOAL_LaunchMissiles::StaticPackageName(void)
 1001d080,38,new,,,"static UGOAL_LaunchMissiles::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -850,7 +850,7 @@ address,size,status,xbox,how,name
 1001d150,25,inline,,compiler-generated,UGOAL_LaunchMissiles::UGOAL_LaunchMissiles(class UGOAL_LaunchMissiles const &)
 1001d170,19,inline,,compiler-generated,UGOAL_LaunchMissiles::operator=(class UGOAL_LaunchMissiles const &)
 1001d190,34,new,,,FUN_1001d190
-1001d1c0,93,review,001ffe3b,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_LaunchMissiles::~UGOAL_LaunchMissiles (compiler generated)
+1001d1c0,93,same,001ffe3b,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_LaunchMissiles::~UGOAL_LaunchMissiles (compiler generated)
 1001d220,6,new,,,static UGOAL_ManTurret::StaticClass(void)
 1001d230,6,new,,,static UGOAL_ManTurret::StaticPackageName(void)
 1001d240,38,new,,,"static UGOAL_ManTurret::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -861,7 +861,7 @@ address,size,status,xbox,how,name
 1001d350,78,inline,,compiler-generated,UGOAL_ManTurret::UGOAL_ManTurret(class UGOAL_ManTurret const &)
 1001d3a0,72,inline,,compiler-generated,UGOAL_ManTurret::operator=(class UGOAL_ManTurret const &)
 1001d3f0,34,new,,,FUN_1001d3f0
-1001d420,93,review,001ffe69,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_ManTurret::~UGOAL_ManTurret (compiler generated)
+1001d420,93,same,001ffe69,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_ManTurret::~UGOAL_ManTurret (compiler generated)
 1001d480,6,new,,,static UGOAL_MeleeAttack::StaticPackageName(void)
 1001d490,3,new,,,"static UGOAL_MeleeAttack::operator new(unsigned int, enum EInternal *)"
 1001d4a0,42,inline,,inlined into UGOAL_MeleeAttack::InternalConstructor (compiler generated) on the Xbox,UGOAL_MeleeAttack::UGOAL_MeleeAttack(void)
@@ -879,7 +879,7 @@ address,size,status,xbox,how,name
 1001d7d0,127,review,00213dd5,name: calls 1/0; arguments; code 0.30,UGOAL_MoveAndRotate::UGOAL_MoveAndRotate(class UGOAL_MoveAndRotate const &)
 1001d850,121,inline,,compiler-generated,UGOAL_MoveAndRotate::operator=(class UGOAL_MoveAndRotate const &)
 1001d8d0,34,new,,,FUN_1001d8d0
-1001d900,93,review,001ffec5,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_MoveAndRotate::~UGOAL_MoveAndRotate (compiler generated)
+1001d900,93,same,001ffec5,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_MoveAndRotate::~UGOAL_MoveAndRotate (compiler generated)
 1001d960,6,new,,,static UGOAL_PlayAnim::StaticPackageName(void)
 1001d970,3,new,,,"static UGOAL_PlayAnim::operator new(unsigned int, enum EInternal *)"
 1001d980,80,same,001ffef3,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UGOAL_PlayAnim::~UGOAL_PlayAnim(void)
@@ -887,7 +887,7 @@ address,size,status,xbox,how,name
 1001da00,96,inline,,compiler-generated,UGOAL_PlayAnim::UGOAL_PlayAnim(class UGOAL_PlayAnim const &)
 1001da60,90,inline,,compiler-generated,UGOAL_PlayAnim::operator=(class UGOAL_PlayAnim const &)
 1001dac0,34,new,,,FUN_1001dac0
-1001daf0,93,review,001ffef3,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_PlayAnim::~UGOAL_PlayAnim (compiler generated)
+1001daf0,93,same,001ffef3,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_PlayAnim::~UGOAL_PlayAnim (compiler generated)
 1001db50,6,new,,,static UGOAL_PlaySound::StaticPackageName(void)
 1001db60,3,new,,,"static UGOAL_PlaySound::operator new(unsigned int, enum EInternal *)"
 1001db70,78,new,,,"UGOAL_PlaySound::UGOAL_PlaySound(class USound *, bool)"
@@ -911,7 +911,7 @@ address,size,status,xbox,how,name
 1001df30,33,review,00217140,name: calls 1/0; code 0.36,UGOAL_Sleep::UGOAL_Sleep(class UGOAL_Sleep const &)
 1001df60,27,inline,,compiler-generated,UGOAL_Sleep::operator=(class UGOAL_Sleep const &)
 1001df80,34,new,,,FUN_1001df80
-1001dfb0,93,review,001fff84,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_Sleep::~UGOAL_Sleep (compiler generated)
+1001dfb0,93,same,001fff84,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_Sleep::~UGOAL_Sleep (compiler generated)
 1001e010,6,new,,,static UGOAL_ThrowGrenade::StaticPackageName(void)
 1001e020,3,new,,,"static UGOAL_ThrowGrenade::operator new(unsigned int, enum EInternal *)"
 1001e030,39,review,00207450,name: calls 1/0; arguments; code 0.37,UGOAL_ThrowGrenade::UGOAL_ThrowGrenade(class UGOAL_ThrowGrenade const &)
@@ -929,7 +929,7 @@ address,size,status,xbox,how,name
 1001e210,33,review,00213e37,name: calls 1/0; code 0.36,UGOAL_Trigger::UGOAL_Trigger(class UGOAL_Trigger const &)
 1001e240,27,inline,,compiler-generated,UGOAL_Trigger::operator=(class UGOAL_Trigger const &)
 1001e260,34,new,,,FUN_1001e260
-1001e290,93,review,001fffff,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_Trigger::~UGOAL_Trigger (compiler generated)
+1001e290,93,same,001fffff,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_Trigger::~UGOAL_Trigger (compiler generated)
 1001e2f0,6,new,,,static UGOAL_TurnTo::StaticPackageName(void)
 1001e300,3,new,,,"static UGOAL_TurnTo::operator new(unsigned int, enum EInternal *)"
 1001e310,144,new,,,"UGOAL_TurnTo::UGOAL_TurnTo(class FVector const &, bool)"
@@ -949,7 +949,7 @@ address,size,status,xbox,how,name
 1001e6c0,33,inline,,compiler-generated,UGOAL_UseActor::UGOAL_UseActor(class UGOAL_UseActor const &)
 1001e6f0,27,inline,,compiler-generated,UGOAL_UseActor::operator=(class UGOAL_UseActor const &)
 1001e710,34,new,,,FUN_1001e710
-1001e740,93,review,0020005b,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_UseActor::~UGOAL_UseActor (compiler generated)
+1001e740,93,same,0020005b,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_UseActor::~UGOAL_UseActor (compiler generated)
 1001e7a0,6,new,,,static UGOAL_WaitForEvent::StaticClass(void)
 1001e7b0,6,new,,,static UGOAL_WaitForEvent::StaticPackageName(void)
 1001e7c0,38,new,,,"static UGOAL_WaitForEvent::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -960,7 +960,7 @@ address,size,status,xbox,how,name
 1001e890,51,inline,,compiler-generated,UGOAL_WaitForEvent::UGOAL_WaitForEvent(class UGOAL_WaitForEvent const &)
 1001e8d0,45,inline,,compiler-generated,UGOAL_WaitForEvent::operator=(class UGOAL_WaitForEvent const &)
 1001e900,34,new,,,FUN_1001e900
-1001e930,93,review,00200089,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_WaitForEvent::~UGOAL_WaitForEvent (compiler generated)
+1001e930,93,same,00200089,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_WaitForEvent::~UGOAL_WaitForEvent (compiler generated)
 1001e990,6,new,,,static UGOAL_WaitForLanding::StaticPackageName(void)
 1001e9a0,3,new,,,"static UGOAL_WaitForLanding::operator new(unsigned int, enum EInternal *)"
 1001e9b0,25,inline,,compiler-generated,UGOAL_WaitForLanding::UGOAL_WaitForLanding(class UGOAL_WaitForLanding const &)
@@ -977,7 +977,7 @@ address,size,status,xbox,how,name
 1001eb20,39,review,002174e3,name: calls 1/0; arguments; code 0.37,UGOAL_WaitForScriptState::UGOAL_WaitForScriptState(class UGOAL_WaitForScriptState const &)
 1001eb50,33,inline,,compiler-generated,UGOAL_WaitForScriptState::operator=(class UGOAL_WaitForScriptState const &)
 1001eb80,34,new,,,FUN_1001eb80
-1001ebb0,93,review,002000e5,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_WaitForScriptState::~UGOAL_WaitForScriptState (compiler generated)
+1001ebb0,93,same,002000e5,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_WaitForScriptState::~UGOAL_WaitForScriptState (compiler generated)
 1001ec10,6,new,,,static UGOAL_WaitUntilNear::StaticClass(void)
 1001ec20,6,new,,,static UGOAL_WaitUntilNear::StaticPackageName(void)
 1001ec30,38,new,,,"static UGOAL_WaitUntilNear::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -988,7 +988,7 @@ address,size,status,xbox,how,name
 1001ed00,39,review,0021756e,name: calls 1/0; arguments; code 0.37,UGOAL_WaitUntilNear::UGOAL_WaitUntilNear(class UGOAL_WaitUntilNear const &)
 1001ed30,33,inline,,compiler-generated,UGOAL_WaitUntilNear::operator=(class UGOAL_WaitUntilNear const &)
 1001ed60,34,new,,,FUN_1001ed60
-1001ed90,93,review,00200113,vtable: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_WaitUntilNear::~UGOAL_WaitUntilNear (compiler generated)
+1001ed90,93,same,00200113,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UGOAL_WaitUntilNear::~UGOAL_WaitUntilNear (compiler generated)
 1001edf0,3,inline,,compiler-generated,FIdleAnimInfo::FIdleAnimInfo(void)
 1001ee00,19,inline,,compiler-generated,FIdleAnimInfo::operator=(struct FIdleAnimInfo const &)
 1001ee20,6,new,,,static UIdleInfo::StaticClass(void)
@@ -1009,7 +1009,7 @@ address,size,status,xbox,how,name
 1001f040,70,inline,,compiler-generated,UACTION_MoveToPoint::UACTION_MoveToPoint(class UACTION_MoveToPoint const &)
 1001f090,64,inline,,compiler-generated,UACTION_MoveToPoint::operator=(class UACTION_MoveToPoint const &)
 1001f0d0,34,new,,,FUN_1001f0d0
-1001f100,93,review,00200da0,vtable: calls 2/4; vcalls -0xc -0x1c; code 0.06,UACTION_MoveToPoint::~UACTION_MoveToPoint (compiler generated)
+1001f100,93,same,00200da0,vtable: constructor or destructor: calls 2/4; vcalls -0xc -0x1c; code 0.06,UACTION_MoveToPoint::~UACTION_MoveToPoint (compiler generated)
 1001f160,6,new,,,static UStanceDefault::StaticClass(void)
 1001f170,6,new,,,static UStanceDefault::StaticPackageName(void)
 1001f180,38,new,,,"static UStanceDefault::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1019,7 +1019,7 @@ address,size,status,xbox,how,name
 1001f240,26,inline,,compiler-generated,UStanceDefault::UStanceDefault(class UStanceDefault const &)
 1001f260,20,inline,,compiler-generated,UStanceDefault::operator=(class UStanceDefault const &)
 1001f280,34,new,,,FUN_1001f280
-1001f2b0,96,review,00200dce,vtable: calls 2/1; vcalls -0xc -0x1c; code 0.07,UStanceDefault::~UStanceDefault (compiler generated)
+1001f2b0,96,same,00200dce,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,UStanceDefault::~UStanceDefault (compiler generated)
 1001f310,6,new,,,static UStanceEngageTarget::StaticPackageName(void)
 1001f320,38,new,,,"static UStanceEngageTarget::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1001f350,3,new,,,"static UStanceEngageTarget::operator new(unsigned int, enum EInternal *)"
@@ -1028,7 +1028,7 @@ address,size,status,xbox,how,name
 1001f3e0,26,inline,,compiler-generated,UStanceEngageTarget::UStanceEngageTarget(class UStanceEngageTarget const &)
 1001f400,20,inline,,compiler-generated,UStanceEngageTarget::operator=(class UStanceEngageTarget const &)
 1001f420,34,new,,,FUN_1001f420
-1001f450,96,review,00200dfc,vtable: calls 2/1; vcalls -0xc -0x1c; code 0.07,UStanceEngageTarget::~UStanceEngageTarget (compiler generated)
+1001f450,96,same,00200dfc,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,UStanceEngageTarget::~UStanceEngageTarget (compiler generated)
 1001f4b0,6,new,,,static UStanceFormUp::StaticPackageName(void)
 1001f4c0,38,new,,,"static UStanceFormUp::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1001f4f0,3,new,,,"static UStanceFormUp::operator new(unsigned int, enum EInternal *)"
@@ -1037,7 +1037,7 @@ address,size,status,xbox,how,name
 1001f580,26,inline,,compiler-generated,UStanceFormUp::UStanceFormUp(class UStanceFormUp const &)
 1001f5a0,20,inline,,compiler-generated,UStanceFormUp::operator=(class UStanceFormUp const &)
 1001f5c0,34,new,,,FUN_1001f5c0
-1001f5f0,96,review,00200e40,vtable: calls 2/3; vcalls -0xc -0x1c; code 0.08,UStanceFormUp::~UStanceFormUp (compiler generated)
+1001f5f0,96,same,00200e40,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.08,UStanceFormUp::~UStanceFormUp (compiler generated)
 1001f650,6,new,,,static UStanceFormUpTight::StaticClass(void)
 1001f660,6,new,,,static UStanceFormUpTight::StaticPackageName(void)
 1001f670,38,new,,,"static UStanceFormUpTight::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1047,7 +1047,7 @@ address,size,status,xbox,how,name
 1001f720,26,inline,,compiler-generated,UStanceFormUpTight::UStanceFormUpTight(class UStanceFormUpTight const &)
 1001f740,20,inline,,compiler-generated,UStanceFormUpTight::operator=(class UStanceFormUpTight const &)
 1001f760,34,new,,,FUN_1001f760
-1001f790,96,review,00200e61,vtable: calls 2/3; vcalls -0xc -0x1c; code 0.07,UStanceFormUpTight::~UStanceFormUpTight (compiler generated)
+1001f790,96,same,00200e61,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.07,UStanceFormUpTight::~UStanceFormUpTight (compiler generated)
 1001f7f0,6,new,,,static UStanceHold::StaticClass(void)
 1001f800,6,new,,,static UStanceHold::StaticPackageName(void)
 1001f810,38,new,,,"static UStanceHold::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1057,7 +1057,7 @@ address,size,status,xbox,how,name
 1001f8d0,26,inline,,compiler-generated,UStanceHold::UStanceHold(class UStanceHold const &)
 1001f8f0,20,inline,,compiler-generated,UStanceHold::operator=(class UStanceHold const &)
 1001f910,34,new,,,FUN_1001f910
-1001f940,96,review,00200ea5,vtable: calls 2/3; vcalls -0xc -0x1c; code 0.08,UStanceHold::~UStanceHold (compiler generated)
+1001f940,96,same,00200ea5,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.08,UStanceHold::~UStanceHold (compiler generated)
 1001f9a0,6,new,,,static UStanceHoldLoose::StaticClass(void)
 1001f9b0,6,new,,,static UStanceHoldLoose::StaticPackageName(void)
 1001f9c0,38,new,,,"static UStanceHoldLoose::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1067,7 +1067,7 @@ address,size,status,xbox,how,name
 1001fa70,26,inline,,compiler-generated,UStanceHoldLoose::UStanceHoldLoose(class UStanceHoldLoose const &)
 1001fa90,20,inline,,compiler-generated,UStanceHoldLoose::operator=(class UStanceHoldLoose const &)
 1001fab0,34,new,,,FUN_1001fab0
-1001fae0,96,review,00200ec6,vtable: calls 2/3; vcalls -0xc -0x1c; code 0.07,UStanceHoldLoose::~UStanceHoldLoose (compiler generated)
+1001fae0,96,same,00200ec6,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.07,UStanceHoldLoose::~UStanceHoldLoose (compiler generated)
 1001fb40,6,new,,,static UStancePreviousOrder::StaticPackageName(void)
 1001fb50,38,new,,,"static UStancePreviousOrder::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1001fb80,3,new,,,"static UStancePreviousOrder::operator new(unsigned int, enum EInternal *)"
@@ -1076,7 +1076,7 @@ address,size,status,xbox,how,name
 1001fc10,26,inline,,compiler-generated,UStancePreviousOrder::UStancePreviousOrder(class UStancePreviousOrder const &)
 1001fc30,20,inline,,compiler-generated,UStancePreviousOrder::operator=(class UStancePreviousOrder const &)
 1001fc50,34,new,,,FUN_1001fc50
-1001fc80,96,review,00200ef4,vtable: calls 2/1; vcalls -0xc -0x1c; code 0.07,UStancePreviousOrder::~UStancePreviousOrder (compiler generated)
+1001fc80,96,same,00200ef4,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,UStancePreviousOrder::~UStancePreviousOrder (compiler generated)
 1001fce0,6,new,,,static UStanceSearchAndDestroy::StaticPackageName(void)
 1001fcf0,38,new,,,"static UStanceSearchAndDestroy::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1001fd20,3,new,,,"static UStanceSearchAndDestroy::operator new(unsigned int, enum EInternal *)"
@@ -1085,7 +1085,7 @@ address,size,status,xbox,how,name
 1001fdb0,26,inline,,compiler-generated,UStanceSearchAndDestroy::UStanceSearchAndDestroy(class UStanceSearchAndDestroy const &)
 1001fdd0,20,inline,,compiler-generated,UStanceSearchAndDestroy::operator=(class UStanceSearchAndDestroy const &)
 1001fdf0,34,new,,,FUN_1001fdf0
-1001fe20,96,review,00200f22,vtable: calls 2/1; vcalls -0xc -0x1c; code 0.07,UStanceSearchAndDestroy::~UStanceSearchAndDestroy (compiler generated)
+1001fe20,96,same,00200f22,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,UStanceSearchAndDestroy::~UStanceSearchAndDestroy (compiler generated)
 1001fe80,6,new,,,static UStanceSecurePosition::StaticPackageName(void)
 1001fe90,38,new,,,"static UStanceSecurePosition::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1001fec0,3,new,,,"static UStanceSecurePosition::operator new(unsigned int, enum EInternal *)"
@@ -1094,7 +1094,7 @@ address,size,status,xbox,how,name
 1001ff50,26,inline,,compiler-generated,UStanceSecurePosition::UStanceSecurePosition(class UStanceSecurePosition const &)
 1001ff70,20,inline,,compiler-generated,UStanceSecurePosition::operator=(class UStanceSecurePosition const &)
 1001ff90,34,new,,,FUN_1001ff90
-1001ffc0,96,review,00200f50,vtable: calls 2/1; vcalls -0xc -0x1c; code 0.07,UStanceSecurePosition::~UStanceSecurePosition (compiler generated)
+1001ffc0,96,same,00200f50,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,UStanceSecurePosition::~UStanceSecurePosition (compiler generated)
 10020020,6,new,,,static UStateObject::StaticPackageName(void)
 10020030,38,new,,,"static UStateObject::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10020060,3,new,,,"static UStateObject::operator new(unsigned int, enum EInternal *)"
@@ -1121,7 +1121,7 @@ address,size,status,xbox,how,name
 10020250,56,inline,,compiler-generated,UStateObject::UStateObject(class UStateObject const &)
 10020290,50,inline,,compiler-generated,UStateObject::operator=(class UStateObject const &)
 100202d0,34,new,,,FUN_100202d0
-10020300,93,review,002001af,vtable: calls 2/1; vcalls +0xc -0x1c; code 0.25,UStateObject::~UStateObject (compiler generated)
+10020300,93,same,002001af,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UStateObject::~UStateObject (compiler generated)
 10020360,6,new,,,static UStateAbstractAttack::StaticClass(void)
 10020370,6,new,,,static UStateAbstractAttack::StaticPackageName(void)
 10020380,38,new,,,"static UStateAbstractAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1133,7 +1133,7 @@ address,size,status,xbox,how,name
 10020470,271,inline,,compiler-generated,UStateAbstractAttack::UStateAbstractAttack(class UStateAbstractAttack const &)
 10020580,259,inline,,compiler-generated,UStateAbstractAttack::operator=(class UStateAbstractAttack const &)
 10020690,34,new,,,FUN_10020690
-100206c0,93,review,002001e6,vtable: calls 2/2; vcalls -0x1c; code 0.10,UStateAbstractAttack::~UStateAbstractAttack (compiler generated)
+100206c0,93,same,002001e6,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UStateAbstractAttack::~UStateAbstractAttack (compiler generated)
 10020720,6,new,,,static UStateAttack::StaticClass(void)
 10020730,6,new,,,static UStateAttack::StaticPackageName(void)
 10020740,38,new,,,"static UStateAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1144,7 +1144,7 @@ address,size,status,xbox,how,name
 10020820,25,inline,,compiler-generated,UStateAttack::UStateAttack(class UStateAttack const &)
 10020840,19,inline,,compiler-generated,UStateAttack::operator=(class UStateAttack const &)
 10020860,34,new,,,FUN_10020860
-10020890,93,review,00200207,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateAttack::~UStateAttack (compiler generated)
+10020890,93,same,00200207,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateAttack::~UStateAttack (compiler generated)
 100208f0,6,new,,,static UStateBattleDroidAttack::StaticClass(void)
 10020900,6,new,,,static UStateBattleDroidAttack::StaticPackageName(void)
 10020910,38,new,,,"static UStateBattleDroidAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1154,7 +1154,7 @@ address,size,status,xbox,how,name
 100209c0,57,inline,,compiler-generated,UStateBattleDroidAttack::UStateBattleDroidAttack(class UStateBattleDroidAttack const &)
 10020a00,51,inline,,compiler-generated,UStateBattleDroidAttack::operator=(class UStateBattleDroidAttack const &)
 10020a40,34,new,,,FUN_10020a40
-10020a70,96,review,00200235,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateBattleDroidAttack::~UStateBattleDroidAttack (compiler generated)
+10020a70,96,same,00200235,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateBattleDroidAttack::~UStateBattleDroidAttack (compiler generated)
 10020ad0,6,new,,,static UStateBerserk::StaticClass(void)
 10020ae0,6,new,,,static UStateBerserk::StaticPackageName(void)
 10020af0,38,new,,,"static UStateBerserk::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1164,7 +1164,7 @@ address,size,status,xbox,how,name
 10020ba0,57,inline,,compiler-generated,UStateBerserk::UStateBerserk(class UStateBerserk const &)
 10020be0,51,inline,,compiler-generated,UStateBerserk::operator=(class UStateBerserk const &)
 10020c20,34,new,,,FUN_10020c20
-10020c50,96,review,00200263,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateBerserk::~UStateBerserk (compiler generated)
+10020c50,96,same,00200263,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateBerserk::~UStateBerserk (compiler generated)
 10020cb0,6,new,,,static UStateDroidekaAttack::StaticClass(void)
 10020cc0,6,new,,,static UStateDroidekaAttack::StaticPackageName(void)
 10020cd0,38,new,,,"static UStateDroidekaAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1174,7 +1174,7 @@ address,size,status,xbox,how,name
 10020d80,25,inline,,compiler-generated,UStateDroidekaAttack::UStateDroidekaAttack(class UStateDroidekaAttack const &)
 10020da0,19,inline,,compiler-generated,UStateDroidekaAttack::operator=(class UStateDroidekaAttack const &)
 10020dc0,34,new,,,FUN_10020dc0
-10020df0,93,review,00200291,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateDroidekaAttack::~UStateDroidekaAttack (compiler generated)
+10020df0,93,same,00200291,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateDroidekaAttack::~UStateDroidekaAttack (compiler generated)
 10020e50,6,new,,,static UStateDroneAttack::StaticClass(void)
 10020e60,6,new,,,static UStateDroneAttack::StaticPackageName(void)
 10020e70,38,new,,,"static UStateDroneAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1184,7 +1184,7 @@ address,size,status,xbox,how,name
 10020f20,60,inline,,compiler-generated,UStateDroneAttack::UStateDroneAttack(class UStateDroneAttack const &)
 10020f60,54,inline,,compiler-generated,UStateDroneAttack::operator=(class UStateDroneAttack const &)
 10020fa0,34,new,,,FUN_10020fa0
-10020fd0,96,review,002002bf,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateDroneAttack::~UStateDroneAttack (compiler generated)
+10020fd0,96,same,002002bf,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateDroneAttack::~UStateDroneAttack (compiler generated)
 10021030,6,new,,,static UStateFlyingAttack::StaticClass(void)
 10021040,6,new,,,static UStateFlyingAttack::StaticPackageName(void)
 10021050,38,new,,,"static UStateFlyingAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1194,7 +1194,7 @@ address,size,status,xbox,how,name
 10021100,155,inline,,compiler-generated,UStateFlyingAttack::UStateFlyingAttack(class UStateFlyingAttack const &)
 100211a0,149,inline,,compiler-generated,UStateFlyingAttack::operator=(class UStateFlyingAttack const &)
 10021240,34,new,,,FUN_10021240
-10021270,96,review,002002ed,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateFlyingAttack::~UStateFlyingAttack (compiler generated)
+10021270,96,same,002002ed,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateFlyingAttack::~UStateFlyingAttack (compiler generated)
 100212d0,6,new,,,static UStateGeonosianWarriorAttack::StaticClass(void)
 100212e0,6,new,,,static UStateGeonosianWarriorAttack::StaticPackageName(void)
 100212f0,38,new,,,"static UStateGeonosianWarriorAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1204,7 +1204,7 @@ address,size,status,xbox,how,name
 100213a0,129,inline,,compiler-generated,UStateGeonosianWarriorAttack::UStateGeonosianWarriorAttack(class UStateGeonosianWarriorAttack const &)
 10021430,123,inline,,compiler-generated,UStateGeonosianWarriorAttack::operator=(class UStateGeonosianWarriorAttack const &)
 100214b0,34,new,,,FUN_100214b0
-100214e0,96,review,0020031b,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateGeonosianWarriorAttack::~UStateGeonosianWarriorAttack (compiler generated)
+100214e0,96,same,0020031b,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateGeonosianWarriorAttack::~UStateGeonosianWarriorAttack (compiler generated)
 10021540,6,new,,,static UStateHeavyAttack::StaticClass(void)
 10021550,6,new,,,static UStateHeavyAttack::StaticPackageName(void)
 10021560,38,new,,,"static UStateHeavyAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1214,7 +1214,7 @@ address,size,status,xbox,how,name
 10021610,120,inline,,compiler-generated,UStateHeavyAttack::UStateHeavyAttack(class UStateHeavyAttack const &)
 10021690,114,inline,,compiler-generated,UStateHeavyAttack::operator=(class UStateHeavyAttack const &)
 10021710,34,new,,,FUN_10021710
-10021740,96,review,00200349,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateHeavyAttack::~UStateHeavyAttack (compiler generated)
+10021740,96,same,00200349,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateHeavyAttack::~UStateHeavyAttack (compiler generated)
 100217a0,6,new,,,static UStateSimpleAttack::StaticClass(void)
 100217b0,6,new,,,static UStateSimpleAttack::StaticPackageName(void)
 100217c0,38,new,,,"static UStateSimpleAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1224,7 +1224,7 @@ address,size,status,xbox,how,name
 10021870,25,inline,,compiler-generated,UStateSimpleAttack::UStateSimpleAttack(class UStateSimpleAttack const &)
 10021890,19,inline,,compiler-generated,UStateSimpleAttack::operator=(class UStateSimpleAttack const &)
 100218b0,34,new,,,FUN_100218b0
-100218e0,93,review,00200377,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateSimpleAttack::~UStateSimpleAttack (compiler generated)
+100218e0,93,same,00200377,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateSimpleAttack::~UStateSimpleAttack (compiler generated)
 10021940,6,new,,,static UStateSpiderDroidAttack::StaticClass(void)
 10021950,6,new,,,static UStateSpiderDroidAttack::StaticPackageName(void)
 10021960,38,new,,,"static UStateSpiderDroidAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1234,7 +1234,7 @@ address,size,status,xbox,how,name
 10021a40,191,inline,,compiler-generated,UStateSpiderDroidAttack::UStateSpiderDroidAttack(class UStateSpiderDroidAttack const &)
 10021b00,187,inline,,compiler-generated,UStateSpiderDroidAttack::operator=(class UStateSpiderDroidAttack const &)
 10021bc0,34,new,,,FUN_10021bc0
-10021bf0,96,review,002003a5,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateSpiderDroidAttack::~UStateSpiderDroidAttack (compiler generated)
+10021bf0,96,same,002003a5,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateSpiderDroidAttack::~UStateSpiderDroidAttack (compiler generated)
 10021c50,6,new,,,static UStateSquadAttack::StaticClass(void)
 10021c60,6,new,,,static UStateSquadAttack::StaticPackageName(void)
 10021c70,38,new,,,"static UStateSquadAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1250,7 +1250,7 @@ address,size,status,xbox,how,name
 10021de0,25,inline,,compiler-generated,UStateStationaryAttack::UStateStationaryAttack(class UStateStationaryAttack const &)
 10021e00,19,inline,,compiler-generated,UStateStationaryAttack::operator=(class UStateStationaryAttack const &)
 10021e20,34,new,,,FUN_10021e20
-10021e50,93,review,002003d3,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateStationaryAttack::~UStateStationaryAttack (compiler generated)
+10021e50,93,same,002003d3,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateStationaryAttack::~UStateStationaryAttack (compiler generated)
 10021eb0,6,new,,,static UStateTrandoshanAttack::StaticClass(void)
 10021ec0,6,new,,,static UStateTrandoshanAttack::StaticPackageName(void)
 10021ed0,38,new,,,"static UStateTrandoshanAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1260,8 +1260,8 @@ address,size,status,xbox,how,name
 10021fb0,144,inline,,compiler-generated,UStateTrandoshanAttack::UStateTrandoshanAttack(class UStateTrandoshanAttack const &)
 10022040,138,inline,,compiler-generated,UStateTrandoshanAttack::operator=(class UStateTrandoshanAttack const &)
 100220d0,34,new,,,FUN_100220d0
-10022100,96,review,00200401,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateTrandoshanAttack::~UStateTrandoshanAttack (compiler generated)
-10022160,6,new,,,static UStateTurretAttack::StaticClass(void)
+10022100,96,same,00200401,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateTrandoshanAttack::~UStateTrandoshanAttack (compiler generated)
+10022160,6,inline,,inlined into AMarkerTurretNative::Update on the Xbox,static UStateTurretAttack::StaticClass(void)
 10022170,6,new,,,static UStateTurretAttack::StaticPackageName(void)
 10022180,38,new,,,"static UStateTurretAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 100221b0,3,new,,,"static UStateTurretAttack::operator new(unsigned int, enum EInternal *)"
@@ -1270,7 +1270,7 @@ address,size,status,xbox,how,name
 10022230,84,inline,,compiler-generated,UStateTurretAttack::UStateTurretAttack(class UStateTurretAttack const &)
 10022290,78,inline,,compiler-generated,UStateTurretAttack::operator=(class UStateTurretAttack const &)
 100222e0,34,new,,,FUN_100222e0
-10022310,96,review,0020042f,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateTurretAttack::~UStateTurretAttack (compiler generated)
+10022310,96,same,0020042f,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateTurretAttack::~UStateTurretAttack (compiler generated)
 10022370,6,new,,,static UStateWookieeAttack::StaticClass(void)
 10022380,6,new,,,static UStateWookieeAttack::StaticPackageName(void)
 10022390,38,new,,,"static UStateWookieeAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1280,7 +1280,7 @@ address,size,status,xbox,how,name
 10022440,25,inline,,compiler-generated,UStateWookieeAttack::UStateWookieeAttack(class UStateWookieeAttack const &)
 10022460,19,inline,,compiler-generated,UStateWookieeAttack::operator=(class UStateWookieeAttack const &)
 10022480,34,new,,,FUN_10022480
-100224b0,93,review,0020045d,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateWookieeAttack::~UStateWookieeAttack (compiler generated)
+100224b0,93,same,0020045d,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateWookieeAttack::~UStateWookieeAttack (compiler generated)
 10022510,6,new,,,static UStateDispensing::StaticClass(void)
 10022520,6,new,,,static UStateDispensing::StaticPackageName(void)
 10022530,38,new,,,"static UStateDispensing::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1291,7 +1291,7 @@ address,size,status,xbox,how,name
 10022610,62,inline,,compiler-generated,UStateDispensing::UStateDispensing(class UStateDispensing const &)
 10022650,50,inline,,compiler-generated,UStateDispensing::operator=(class UStateDispensing const &)
 10022690,34,new,,,FUN_10022690
-100226c0,93,review,0020048b,vtable: calls 2/1; vcalls -0x1c; code 0.08,UStateDispensing::~UStateDispensing (compiler generated)
+100226c0,93,same,0020048b,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UStateDispensing::~UStateDispensing (compiler generated)
 10022720,6,new,,,static UStateFreakOut::StaticClass(void)
 10022730,6,new,,,static UStateFreakOut::StaticPackageName(void)
 10022740,38,new,,,"static UStateFreakOut::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1301,7 +1301,7 @@ address,size,status,xbox,how,name
 100227f0,86,inline,,compiler-generated,UStateFreakOut::UStateFreakOut(class UStateFreakOut const &)
 10022850,74,inline,,compiler-generated,UStateFreakOut::operator=(class UStateFreakOut const &)
 100228a0,34,new,,,FUN_100228a0
-100228d0,93,review,002004b9,vtable: calls 2/1; vcalls -0x1c; code 0.08,UStateFreakOut::~UStateFreakOut (compiler generated)
+100228d0,93,same,002004b9,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UStateFreakOut::~UStateFreakOut (compiler generated)
 10022930,6,new,,,static UStateIdle::StaticClass(void)
 10022940,6,new,,,static UStateIdle::StaticPackageName(void)
 10022950,38,new,,,"static UStateIdle::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1311,7 +1311,7 @@ address,size,status,xbox,how,name
 100229f0,68,inline,,compiler-generated,UStateIdle::UStateIdle(class UStateIdle const &)
 10022a40,56,inline,,compiler-generated,UStateIdle::operator=(class UStateIdle const &)
 10022a80,34,new,,,FUN_10022a80
-10022ab0,93,review,002206be,vtable: calls 2/1; vcalls -0x1c; code 0.08,UStateIdle::~UStateIdle (compiler generated)
+10022ab0,93,same,002206be,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UStateIdle::~UStateIdle (compiler generated)
 10022b10,6,new,,,static UStateIdleSquad::StaticClass(void)
 10022b20,6,new,,,static UStateIdleSquad::StaticPackageName(void)
 10022b30,38,new,,,"static UStateIdleSquad::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1321,7 +1321,7 @@ address,size,status,xbox,how,name
 10022be0,98,inline,,compiler-generated,UStateIdleSquad::UStateIdleSquad(class UStateIdleSquad const &)
 10022c50,86,inline,,compiler-generated,UStateIdleSquad::operator=(class UStateIdleSquad const &)
 10022cb0,34,new,,,FUN_10022cb0
-10022ce0,93,review,002004f1,vtable: calls 2/1; vcalls -0x1c; code 0.08,UStateIdleSquad::~UStateIdleSquad (compiler generated)
+10022ce0,93,same,002004f1,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UStateIdleSquad::~UStateIdleSquad (compiler generated)
 10022d40,6,new,,,static UStateInvestigate::StaticClass(void)
 10022d50,6,new,,,static UStateInvestigate::StaticPackageName(void)
 10022d60,38,new,,,"static UStateInvestigate::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1331,7 +1331,7 @@ address,size,status,xbox,how,name
 10022e10,92,inline,,compiler-generated,UStateInvestigate::UStateInvestigate(class UStateInvestigate const &)
 10022e70,80,inline,,compiler-generated,UStateInvestigate::operator=(class UStateInvestigate const &)
 10022ec0,34,new,,,FUN_10022ec0
-10022ef0,93,review,0020051f,vtable: calls 2/1; vcalls -0x1c; code 0.08,UStateInvestigate::~UStateInvestigate (compiler generated)
+10022ef0,93,same,0020051f,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UStateInvestigate::~UStateInvestigate (compiler generated)
 10022f50,6,new,,,static UStateMarker::StaticPackageName(void)
 10022f60,38,new,,,"static UStateMarker::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10022f90,3,new,,,"static UStateMarker::operator new(unsigned int, enum EInternal *)"
@@ -1340,7 +1340,7 @@ address,size,status,xbox,how,name
 10023010,68,inline,,compiler-generated,UStateMarker::UStateMarker(class UStateMarker const &)
 10023060,56,inline,,compiler-generated,UStateMarker::operator=(class UStateMarker const &)
 100230a0,34,new,,,FUN_100230a0
-100230d0,93,review,0020054d,vtable: calls 2/1; vcalls -0x1c; code 0.08,UStateMarker::~UStateMarker (compiler generated)
+100230d0,93,same,0020054d,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UStateMarker::~UStateMarker (compiler generated)
 10023130,6,new,,,static UStatePatrol::StaticClass(void)
 10023140,6,new,,,static UStatePatrol::StaticPackageName(void)
 10023150,38,new,,,"static UStatePatrol::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1350,7 +1350,7 @@ address,size,status,xbox,how,name
 10023200,104,inline,,compiler-generated,UStatePatrol::UStatePatrol(class UStatePatrol const &)
 10023270,92,inline,,compiler-generated,UStatePatrol::operator=(class UStatePatrol const &)
 100232d0,34,new,,,FUN_100232d0
-10023300,93,review,0020057b,vtable: calls 2/1; vcalls -0x1c; code 0.08,UStatePatrol::~UStatePatrol (compiler generated)
+10023300,93,same,0020057b,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UStatePatrol::~UStatePatrol (compiler generated)
 10023360,6,new,,,static UStateRetreat::StaticClass(void)
 10023370,6,new,,,static UStateRetreat::StaticPackageName(void)
 10023380,38,new,,,"static UStateRetreat::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1360,7 +1360,7 @@ address,size,status,xbox,how,name
 10023460,92,inline,,compiler-generated,UStateRetreat::UStateRetreat(class UStateRetreat const &)
 100234c0,80,inline,,compiler-generated,UStateRetreat::operator=(class UStateRetreat const &)
 10023510,34,new,,,FUN_10023510
-10023540,93,review,002005a9,vtable: calls 2/1; vcalls -0x1c; code 0.08,UStateRetreat::~UStateRetreat (compiler generated)
+10023540,93,same,002005a9,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UStateRetreat::~UStateRetreat (compiler generated)
 100235a0,6,new,,,static UStateScriptWrapper::StaticPackageName(void)
 100235b0,38,new,,,"static UStateScriptWrapper::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 100235e0,3,new,,,"static UStateScriptWrapper::operator new(unsigned int, enum EInternal *)"
@@ -1369,7 +1369,7 @@ address,size,status,xbox,how,name
 10023660,74,inline,,compiler-generated,UStateScriptWrapper::UStateScriptWrapper(class UStateScriptWrapper const &)
 100236b0,62,inline,,compiler-generated,UStateScriptWrapper::operator=(class UStateScriptWrapper const &)
 100236f0,34,new,,,FUN_100236f0
-10023720,93,review,002005d7,vtable: calls 2/1; vcalls -0x1c; code 0.08,UStateScriptWrapper::~UStateScriptWrapper (compiler generated)
+10023720,93,same,002005d7,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UStateScriptWrapper::~UStateScriptWrapper (compiler generated)
 10023780,6,new,,,static UStateShutdown::StaticClass(void)
 10023790,6,new,,,static UStateShutdown::StaticPackageName(void)
 100237a0,38,new,,,"static UStateShutdown::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1380,7 +1380,7 @@ address,size,status,xbox,how,name
 10023880,92,inline,,compiler-generated,UStateShutdown::UStateShutdown(class UStateShutdown const &)
 100238e0,80,inline,,compiler-generated,UStateShutdown::operator=(class UStateShutdown const &)
 10023930,34,new,,,FUN_10023930
-10023960,93,review,0020061b,vtable: calls 2/2; vcalls -0x1c; code 0.10,UStateShutdown::~UStateShutdown (compiler generated)
+10023960,93,same,0020061b,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UStateShutdown::~UStateShutdown (compiler generated)
 100239c0,6,new,,,static UStateAsleep::StaticClass(void)
 100239d0,6,new,,,static UStateAsleep::StaticPackageName(void)
 100239e0,38,new,,,"static UStateAsleep::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1390,7 +1390,7 @@ address,size,status,xbox,how,name
 10023a90,25,inline,,compiler-generated,UStateAsleep::UStateAsleep(class UStateAsleep const &)
 10023ab0,19,inline,,compiler-generated,UStateAsleep::operator=(class UStateAsleep const &)
 10023ad0,34,new,,,FUN_10023ad0
-10023b00,93,review,0020063c,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStateAsleep::~UStateAsleep (compiler generated)
+10023b00,93,same,0020063c,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStateAsleep::~UStateAsleep (compiler generated)
 10023b60,6,new,,,static UStatePerched::StaticClass(void)
 10023b70,6,new,,,static UStatePerched::StaticPackageName(void)
 10023b80,38,new,,,"static UStatePerched::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1400,7 +1400,7 @@ address,size,status,xbox,how,name
 10023c30,51,inline,,compiler-generated,UStatePerched::UStatePerched(class UStatePerched const &)
 10023c70,45,inline,,compiler-generated,UStatePerched::operator=(class UStatePerched const &)
 10023ca0,34,new,,,FUN_10023ca0
-10023cd0,93,review,0020066a,vtable: calls 2/2; vcalls -0x1c; code 0.08,UStatePerched::~UStatePerched (compiler generated)
+10023cd0,93,same,0020066a,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStatePerched::~UStatePerched (compiler generated)
 10023d30,6,new,,,static UStateSquad::StaticPackageName(void)
 10023d40,38,new,,,"static UStateSquad::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10023d70,3,new,,,"static UStateSquad::operator new(unsigned int, enum EInternal *)"
@@ -1409,7 +1409,7 @@ address,size,status,xbox,how,name
 10023df0,68,inline,,compiler-generated,UStateSquad::UStateSquad(class UStateSquad const &)
 10023e40,56,inline,,compiler-generated,UStateSquad::operator=(class UStateSquad const &)
 10023e80,34,new,,,FUN_10023e80
-10023eb0,93,review,00200698,vtable: calls 2/1; vcalls -0x1c; code 0.08,UStateSquad::~UStateSquad (compiler generated)
+10023eb0,93,same,00200698,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UStateSquad::~UStateSquad (compiler generated)
 10023f10,6,new,,,static UStateTether::StaticPackageName(void)
 10023f20,38,new,,,"static UStateTether::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10023f50,3,new,,,"static UStateTether::operator new(unsigned int, enum EInternal *)"
@@ -1419,7 +1419,7 @@ address,size,status,xbox,how,name
 10024000,68,inline,,compiler-generated,UStateTether::UStateTether(class UStateTether const &)
 10024050,56,inline,,compiler-generated,UStateTether::operator=(class UStateTether const &)
 10024090,34,new,,,FUN_10024090
-100240c0,93,review,002006dc,vtable: calls 2/1; vcalls -0x1c; code 0.08,UStateTether::~UStateTether (compiler generated)
+100240c0,93,same,002006dc,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UStateTether::~UStateTether (compiler generated)
 10024120,6,new,,,static UStateWander::StaticClass(void)
 10024130,6,new,,,static UStateWander::StaticPackageName(void)
 10024140,38,new,,,"static UStateWander::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1429,7 +1429,7 @@ address,size,status,xbox,how,name
 100241f0,62,inline,,compiler-generated,UStateWander::UStateWander(class UStateWander const &)
 10024230,50,inline,,compiler-generated,UStateWander::operator=(class UStateWander const &)
 10024270,34,new,,,FUN_10024270
-100242a0,93,review,0020070a,vtable: calls 2/1; vcalls -0x1c; code 0.08,UStateWander::~UStateWander (compiler generated)
+100242a0,93,same,0020070a,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UStateWander::~UStateWander (compiler generated)
 10024620,17,new,,,FUN_10024620
 10024640,32,new,,,FUN_10024640
 10024660,17,new,,,FUN_10024660
@@ -1582,15 +1582,15 @@ address,size,status,xbox,how,name
 100260c0,51,new,,,FUN_100260c0
 10026100,149,same,0020112a,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.23,virtual ASpawnPoint::~ASpawnPoint(void)
 100261a0,34,new,,,FUN_100261a0
-100261d0,96,review,0020112a,vtable: calls 2/2; vcalls -0xc -0x1c; code 0.06,ASpawnPoint::~ASpawnPoint (compiler generated)
+100261d0,96,same,0020112a,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.06,ASpawnPoint::~ASpawnPoint (compiler generated)
 10026230,51,new,,,FUN_10026230
 10026270,133,same,0020120a,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.17,virtual UGOAL_GotoCautious::~UGOAL_GotoCautious(void)
 10026300,34,new,,,FUN_10026300
-10026330,93,review,0020120a,vtable: calls 2/2; vcalls +0xc -0x1c; code 0.18,UGOAL_GotoCautious::~UGOAL_GotoCautious (compiler generated)
+10026330,93,same,0020120a,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.18,UGOAL_GotoCautious::~UGOAL_GotoCautious (compiler generated)
 10026390,51,new,,,FUN_10026390
 100263d0,142,same,00201350,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.17,virtual UStateSquadAttack::~UStateSquadAttack(void)
 10026460,34,new,,,FUN_10026460
-10026490,96,review,00201350,vtable: calls 2/2; vcalls +0xc -0x1c; code 0.18,UStateSquadAttack::~UStateSquadAttack (compiler generated)
+10026490,96,same,00201350,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.18,UStateSquadAttack::~UStateSquadAttack (compiler generated)
 10026580,78,new,,,FUN_10026580
 100265d0,78,new,,,FUN_100265d0
 10026620,78,new,,,FUN_10026620
@@ -1612,19 +1612,19 @@ address,size,status,xbox,how,name
 10026c40,279,same,00200ff1,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.20,virtual ACTBot::~ACTBot(void)
 10026d60,19,inline,,compiler-generated,ACTBot::ACTBot(void)
 10026d80,34,new,,,FUN_10026d80
-10026db0,96,review,00200ff1,vtable: calls 2/2; vcalls -0xc -0x1c; code 0.04,ACTBot::~ACTBot (compiler generated)
+10026db0,96,same,00200ff1,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.04,ACTBot::~ACTBot (compiler generated)
 10026e10,218,same,00201075,name: constructor or destructor: arguments; vcalls -0xc; code 0.42,virtual AFactory::~AFactory(void)
 10026ef0,19,inline,,compiler-generated,AFactory::AFactory(void)
 10026f10,34,new,,,FUN_10026f10
-10026f40,96,review,00201075,vtable: calls 2/1; vcalls +0xc -0x1c; code 0.25,AFactory::~AFactory (compiler generated)
+10026f40,96,same,00201075,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AFactory::~AFactory (compiler generated)
 10026fa0,148,same,00201096,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.24,virtual APawnFactory::~APawnFactory(void)
 10027040,19,inline,,compiler-generated,APawnFactory::APawnFactory(void)
 10027060,34,new,,,FUN_10027060
-10027090,96,review,00201096,vtable: calls 2/4; vcalls -0xc -0x1c; code 0.05,APawnFactory::~APawnFactory (compiler generated)
+10027090,96,same,00201096,vtable: constructor or destructor: calls 2/4; vcalls -0xc -0x1c; code 0.05,APawnFactory::~APawnFactory (compiler generated)
 100270f0,149,same,00201706,name: constructor or destructor: arguments; vcalls -0xc; code 0.52,virtual ACTSquadNative::~ACTSquadNative(void)
 10027190,19,inline,,compiler-generated,ACTSquadNative::ACTSquadNative(void)
 100271b0,34,new,,,FUN_100271b0
-100271e0,96,review,00201706,vtable: calls 2/1; vcalls +0xc -0x1c; code 0.25,ACTSquadNative::~ACTSquadNative (compiler generated)
+100271e0,96,same,00201706,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,ACTSquadNative::~ACTSquadNative (compiler generated)
 10027240,19,inline,,compiler-generated,ASpawnPoint::ASpawnPoint(void)
 10027260,3,inline,,compiler-generated,FFootstepSoundMap::FFootstepSoundMap(void)
 10027270,51,new,,,FFootstepSoundMap::~FFootstepSoundMap(void)
@@ -1632,7 +1632,7 @@ address,size,status,xbox,how,name
 100272e0,134,same,00201249,name: constructor or destructor: arguments; vcalls -0xc; code 0.52,virtual UIdleInfo::~UIdleInfo(void)
 10027370,19,inline,,inlined into UIdleInfo::InternalConstructor (compiler generated) on the Xbox,UIdleInfo::UIdleInfo(void)
 10027390,34,new,,,FUN_10027390
-100273c0,93,review,00201249,vtable: calls 2/1; vcalls +0xc -0x1c; code 0.25,UIdleInfo::~UIdleInfo (compiler generated)
+100273c0,93,same,00201249,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UIdleInfo::~UIdleInfo (compiler generated)
 10027420,19,inline,,inlined into UStateSquadAttack::InternalConstructor (compiler generated) on the Xbox,UStateSquadAttack::UStateSquadAttack(void)
 10027440,34,new,,,FUN_10027440
 10027500,10,same,0020138f,name: constructor or destructor: calls 1/0,static ACTBot::InternalConstructor(void *)
@@ -1679,7 +1679,7 @@ address,size,status,xbox,how,name
 100299f0,94,same,00201784,name: constructor or destructor: calls 3/2; arguments; vcalls -0xc,virtual UFootstepInfo::~UFootstepInfo(void)
 10029a50,19,inline,,inlined into UFootstepInfo::InternalConstructor (compiler generated) on the Xbox,UFootstepInfo::UFootstepInfo(void)
 10029a70,34,new,,,FUN_10029a70
-10029aa0,93,review,00201784,vtable: calls 2/2; vcalls -0xc -0x1c; code 0.14,UFootstepInfo::~UFootstepInfo (compiler generated)
+10029aa0,93,same,00201784,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.14,UFootstepInfo::~UFootstepInfo (compiler generated)
 10029b00,103,inline,,compiler-generated,UIdleInfo::UIdleInfo(class UIdleInfo const &)
 10029b70,135,new,,,FUN_10029b70
 10029c00,10,same,002017c3,name,static UFootstepInfo::InternalConstructor(void *)
@@ -1693,7 +1693,7 @@ address,size,status,xbox,how,name
 10029e30,52,new,,,FUN_10029e30
 10029ea0,52,new,,,FUN_10029ea0
 10029f10,2631,review,00205b47,name: vcalls +0xc0 +0x1e0,ACTPlayer::SelectTargetType(void)
-1002a970,579,review,00206349,name: calls 2/3; code 0.57,"ACTPlayer::execAssignSquadMembers(struct FFrame &, void *)"
+1002a970,579,review,00206349,name: floats -1e+20; calls 2/3; code 0.57,"ACTPlayer::execAssignSquadMembers(struct FFrame &, void *)"
 1002abc0,236,same,00206518,name,"ACTPawn::DetermineFootstepSound(unsigned char, unsigned char, class USound *) const"
 1002acb0,65,same,002065dc,name,"virtual ACTPawn::PlayFootstepSound(unsigned char, unsigned char, class USound *)"
 1002ad00,46,same,00206617,name,"virtual ACTPawn::PlayOwnedFootstepSound(unsigned char, unsigned char, class USound *)"
@@ -1707,7 +1707,7 @@ address,size,status,xbox,how,name
 1002b3c0,49,same,00210af4,name,virtual UGOAL_CheckCorpse::Destroy(void)
 1002b400,4,same,001ffbfb,vtable,virtual UGOAL_CheckCorpse::GetSubject(void) const
 1002b410,31,same,00210d22,name,virtual UGOAL_CheckCorpse::UpdateSelf(float)
-1002b430,534,review,00210b8d,name: floats +1.0; calls 5/12,virtual UGOAL_CheckCorpse::OnActivate(void)
+1002b430,534,review,00210b8d,name: calls 5/12,virtual UGOAL_CheckCorpse::OnActivate(void)
 1002b650,53,same,00210b65,name,virtual UGOAL_CheckCorpse::Deactivate(void)
 1002b690,20,same,00210d3d,name,virtual UGOAL_Crouch::OnActivate(void)
 1002b6b0,8,same,0021724e,vtable,virtual UGOAL_Crouch::UpdateSelf(float)
@@ -1725,12 +1725,12 @@ address,size,status,xbox,how,name
 1002c940,173,review,002119ab,alike: code 0.54,UGOAL_Follow::GetDesiredFuturePosition(void)
 1002c9f0,306,same,00211a37,alike,UGOAL_Follow::ShouldMove(void)
 1002cb30,142,same,00211b67,name,virtual UGOAL_Follow::PreUpdate(float)
-1002cbc0,2520,review,00211bed,name: floats +0.0; vcalls +0xc,virtual UGOAL_Follow::UpdateSelf(float)
+1002cbc0,2520,review,00211bed,name: vcalls +0xc,virtual UGOAL_Follow::UpdateSelf(float)
 1002d5a0,312,same,0021257b,name,virtual UGOAL_FollowLink::DebugDraw(class FLineBatcher &)
 1002d6f0,103,same,0021253e,name,"UGOAL_FollowLink::UGOAL_FollowLink(class UReachSpec *, bool)"
 1002d760,1271,review,00212690,name: calls 7/10,virtual UGOAL_FollowLink::OnActivate(void)
 1002dc60,227,same,00212ab7,name,virtual UGOAL_FollowLink::Deactivate(void)
-1002dd50,1570,review,00212b90,name: floats +1.0,virtual UGOAL_FollowLink::UpdateSelf(float)
+1002dd50,1570,same,00212b90,name,virtual UGOAL_FollowLink::UpdateSelf(float)
 1002e380,147,same,00213127,name,virtual UGOAL_GetBacta::OnActivate(void)
 1002e420,40,same,0021364b,name,"virtual UGOAL_GetBacta::ModifySquadActionInfo(int &, int &, class FString &)"
 1002e450,4,same,001ffd23,name,virtual UGOAL_GetBacta::GetSubject(void) const
@@ -1743,15 +1743,15 @@ address,size,status,xbox,how,name
 1002ea50,17,same,0021738b,name,virtual UGOAL_GoThroughDoor::PreUpdate(float)
 1002ea70,8,same,0021724e,vtable,virtual UGOAL_GoThroughDoor::UpdateSelf(float)
 1002ea80,158,review,00213681,name: calls 2/4,virtual UGOAL_GoThroughDoor::Replan(void)
-1002eb20,252,review,002136ed,name: floats +0.0,virtual UGOAL_Goto::Replan(void)
+1002eb20,252,same,002136ed,name,virtual UGOAL_Goto::Replan(void)
 1002ec20,8,same,002137d0,name,virtual UGOAL_Goto::OnActivate(void)
 1002ec30,137,same,00213811,name,"UGOAL_Goto::UGOAL_Goto(class ANavigationPoint *, float)"
 1002ecc0,146,same,0021385c,name,"UGOAL_Goto::UGOAL_Goto(class ANavigationPoint *, bool)"
 1002ed60,118,same,002138b6,name,"UGOAL_Goto::UGOAL_Goto(class FVector const &, float)"
 1002ede0,43,same,00224064,name,virtual UGOAL_Goto::Deactivate(void)
 1002ee10,155,same,002138f5,name,virtual UGOAL_Goto::PreUpdate(float)
-1002eeb0,737,review,00213980,name: floats +1.0,virtual UGOAL_Goto::UpdateSelf(float)
-1002f1d0,202,review,00223fc8,alike: floats -768.0,UGOAL_GotoCautious::CoverLinkCost
+1002eeb0,737,same,00213980,name,virtual UGOAL_Goto::UpdateSelf(float)
+1002f1d0,202,same,00223fc8,alike,UGOAL_GotoCautious::CoverLinkCost
 1002f2d0,8,same,002137d0,vtable,virtual UGOAL_GotoCautious::OnActivate(void)
 1002f320,17,new,,,FUN_1002f320
 1002f380,198,new,,,FUN_1002f380
@@ -1775,7 +1775,7 @@ address,size,status,xbox,how,name
 1002fde0,455,new,,,FUN_1002fde0
 1002ffb0,575,review,00224461,alike: calls 8/9; vcalls -0x8 -0x4; code 0.34,UGOAL_GotoCautious::SearchCoverWeighted
 100301f0,492,new,,,FUN_100301f0
-100303e0,446,review,00224789,name: floats -768.0,virtual UGOAL_GotoCautious::Replan(void)
+100303e0,446,same,00224789,name,virtual UGOAL_GotoCautious::Replan(void)
 100305a0,122,same,00213c4e,name,virtual UGOAL_GotoPointBlind::PreUpdate(float)
 10030620,142,review,00213bd5,name: code 0.56,virtual UGOAL_GotoPointBlind::UpdateSelf(float)
 100306b0,263,same,00213cbd,name,virtual UGOAL_GotoPointBlind::OnActivate(void)
@@ -1791,7 +1791,7 @@ address,size,status,xbox,how,name
 100317c0,98,same,0021482c,name,virtual UGOAL_HealOther::Destroy(void)
 10031830,40,same,002150b6,name,"virtual UGOAL_HealOther::ModifySquadActionInfo(int &, int &, class FString &)"
 10031860,4,same,001ffbfb,name,virtual UGOAL_HealOther::GetSubject(void) const
-10031870,215,review,0021498b,name: floats +2.0; vcalls +0x1e0,virtual UGOAL_HealOther::PreUpdate(float)
+10031870,215,review,0021498b,name: vcalls +0x1e0,virtual UGOAL_HealOther::PreUpdate(float)
 10031950,237,same,00214b00,name,virtual UGOAL_HealOther::Replan(void)
 10031a40,256,same,00214bdd,name,virtual UGOAL_HealOther::Deactivate(void)
 10031b40,1311,review,00214cd4,name: calls 15/25,virtual UGOAL_HealOther::UpdateSelf(float)
@@ -1897,7 +1897,7 @@ address,size,status,xbox,how,name
 10036fe0,11,same,0021a5e3,vtable,virtual UStateBerserk::OnShutdown(void)
 10036ff0,8,same,000c8eb5,vtable,virtual UStateBerserk::UpdatePre(float)
 10037000,15,review,00070cb0,vtable: code 0.00,virtual UStateBerserk::ProcessStimulus(class UStimulus *)
-10037010,527,review,0021896a,name: floats +1.0; calls 10/16,virtual UStateBerserk::UpdateSelf(float)
+10037010,527,review,0021896a,name: calls 10/16,virtual UStateBerserk::UpdateSelf(float)
 10037220,229,same,00218834,name,"virtual UStateBerserk::EstimateUtility(class ACTBot *, class ULocalSituation const *)"
 10037310,747,review,00218b02,name: calls 7/12,virtual UStateBerserk::OnActivate(void)
 10037600,1,same,00052bf0,vtable,virtual UStateDispensing::OnSetup(void)
@@ -1911,7 +1911,7 @@ address,size,status,xbox,how,name
 100376a0,11,same,0021a5e3,vtable,virtual UStateDroidekaAttack::OnShutdown(void)
 100376b0,8,same,000c8eb5,vtable,virtual UStateDroidekaAttack::UpdatePre(float)
 100376c0,124,review,00218d54,name: calls 4/5; code 0.54,virtual UStateDroidekaAttack::OnActivate(void)
-10037740,281,review,00218d94,name: floats +1.0; calls 5/11,virtual UStateDroidekaAttack::UpdateSelf(float)
+10037740,281,review,00218d94,name: calls 5/11,virtual UStateDroidekaAttack::UpdateSelf(float)
 10037860,1,same,00052bf0,vtable,virtual UStateDroneAttack::OnSetup(void)
 10037870,11,same,0021a5e3,vtable,virtual UStateDroneAttack::OnShutdown(void)
 10037880,8,same,000c8eb5,vtable,virtual UStateDroneAttack::UpdatePre(float)
@@ -1923,7 +1923,7 @@ address,size,status,xbox,how,name
 100383b0,108,same,00219759,name,virtual UStateFlyingAttack::OnShutdown(void)
 10038420,90,new,,,FUN_10038420
 10038480,581,same,002197a6,name,virtual UStateFlyingAttack::ProcessStimulus(class UStimulus *)
-100386d0,4030,review,00219962,name: floats +10000.0 -3.0; calls 48/62,virtual UStateFlyingAttack::UpdateSelf(float)
+100386d0,4030,review,00219962,name: calls 48/62,virtual UStateFlyingAttack::UpdateSelf(float)
 10039690,1,same,00052bf0,vtable,virtual UStateFreakOut::OnSetup(void)
 100396a0,189,same,00220565,name,virtual UStateFreakOut::OnActivate(void)
 10039760,6,same,00032743,vtable,virtual UStateFreakOut::OnShutdown(void)
@@ -1935,7 +1935,7 @@ address,size,status,xbox,how,name
 10039850,8,same,000c8eb5,vtable,virtual UStateGeonosianWarriorAttack::UpdatePre(float)
 10039860,307,review,0021a5ec,name: calls 7/8,virtual UStateGeonosianWarriorAttack::OnActivate(void)
 100399a0,1331,review,0021a6c4,name: calls 15/29,UStateGeonosianWarriorAttack::DoDefensiveJump(void)
-10039ee0,2131,review,0021ab00,name: calls 37/41,virtual UStateGeonosianWarriorAttack::UpdateSelf(float)
+10039ee0,2131,review,0021ab00,name: floats +100.0; calls 37/41,virtual UStateGeonosianWarriorAttack::UpdateSelf(float)
 1003a740,439,review,0021b1e2,name: vcalls +0x1e0,virtual UStateGeonosianWarriorAttack::ProcessStimulus(class UStimulus *)
 1003a920,1,same,00052bf0,vtable,virtual UStateHeavyAttack::OnSetup(void)
 1003a930,71,review,0021b4bb,name: code 0.54,virtual UStateHeavyAttack::OnShutdown(void)
@@ -1950,7 +1950,7 @@ address,size,status,xbox,how,name
 1003c480,27,same,002206a4,name,UStateIdle::UStateIdle(void)
 1003c4d0,137,same,002206ec,calls,UStateIdle::CalculateNextIdle(void)
 1003c560,58,same,00220778,name,virtual UStateIdle::OnActivate(void)
-1003c5a0,553,review,00220791,name: code 0.41,virtual UStateIdle::UpdateSelf(float)
+1003c5a0,553,review,00220791,name: floats +1000.0; code 0.41,virtual UStateIdle::UpdateSelf(float)
 1003c7d0,1,same,00052bf0,vtable,virtual UStateIdleSquad::OnSetup(void)
 1003c7e0,109,same,002208cb,alike,UStateIdleSquad::GetValidBacta(void)
 1003c850,5,same,00226dc7,vtable,virtual UStateIdleSquad::OnResume(void)
@@ -1961,17 +1961,17 @@ address,size,status,xbox,how,name
 1003cac0,42,same,002211d6,name,virtual UStateIdleSquad::DebugOutputSelf(class FOutputDevice &)
 1003caf0,364,same,00220ba8,alike,UStateIdleSquad::LookForCover(void)
 1003cc60,970,review,00220ced,name: strings +1 -0; calls 9/14,virtual UStateIdleSquad::OnActivate(void)
-1003d030,608,review,00220fd8,name: floats +1.0,virtual UStateIdleSquad::UpdateSelf(float)
+1003d030,608,same,00220fd8,name,virtual UStateIdleSquad::UpdateSelf(float)
 1003d290,1,same,00052bf0,vtable,virtual UStateInvestigate::OnSetup(void)
 1003d2a0,32,same,0022125a,name,virtual UStateInvestigate::Destroy(void)
 1003d2c0,30,same,0022127f,name,virtual UStateInvestigate::FixupSubObjectPointers(void)
 1003d2e0,47,same,0022129d,name,virtual UStateInvestigate::OnResume(void)
 1003d310,89,same,002212cd,name,virtual UStateInvestigate::OnShutdown(void)
 1003d370,44,same,00221ca7,name,virtual UStateInvestigate::DebugOutputSelf(class FOutputDevice &)
-1003d3a0,178,review,00221325,name: floats +0.0,"virtual UStateInvestigate::EstimateUtility(class ACTBot *, class ULocalSituation const *)"
-1003d460,2650,review,002213c5,calls: floats +2.0; calls 51/50,UStateInvestigate::AddStimulusGoals(void)
+1003d3a0,178,same,00221325,name,"virtual UStateInvestigate::EstimateUtility(class ACTBot *, class ULocalSituation const *)"
+1003d460,2650,review,002213c5,calls: calls 51/50,UStateInvestigate::AddStimulusGoals(void)
 1003df00,67,same,00221c62,name,virtual UStateInvestigate::UpdateSelf(float)
-1003df50,534,review,00221ce3,name: floats +0.0; vcalls +0x1e0,virtual UStateInvestigate::OnActivate(void)
+1003df50,534,review,00221ce3,name: vcalls +0x1e0,virtual UStateInvestigate::OnActivate(void)
 1003e170,1,review,00221f7b,name: calls 0/1; code 0.00,virtual UStateMarker::OnSetup(void)
 1003e180,32,same,00221e66,name,virtual UStateMarker::Destroy(void)
 1003e1a0,71,review,00221fb5,vtable: calls 1/1; code 0.44,"virtual UStateMarker::ModifySquadActionInfo(int &, int &, class FString &)"
@@ -2024,7 +2024,7 @@ address,size,status,xbox,how,name
 1003fff0,25,same,0021ccdd,name,virtual UStateSpiderDroidAttack::OnShutdown(void)
 10040010,393,review,0021ccf4,name: calls 7/9,virtual UStateSpiderDroidAttack::OnActivate(void)
 100401a0,1286,same,0021d79d,name,virtual UStateSpiderDroidAttack::ProcessStimulus(class UStimulus *)
-100406b0,3232,review,0021cdf9,vtable: strings +1 -0; floats +10000000000.0 +1.5 +0.5; calls 36/7; arguments; vcalls +0x94 +0x4; code 0.09,virtual UStateSpiderDroidAttack::UpdateSelf(float)
+100406b0,3232,review,0021cdf9,vtable: strings +1 -0; floats +10000000000.0 +1.5 +0.5 +1 more; calls 36/7; arguments; vcalls +0x94 +0x4; code 0.09,virtual UStateSpiderDroidAttack::UpdateSelf(float)
 10041350,216,same,0021dbe2,name,virtual UStateSpiderDroidAttack::UpdatePre(float)
 10041430,1,review,00223255,name: calls 0/1; code 0.00,virtual UStateSquad::OnSetup(void)
 10041440,30,same,00223224,name,virtual UStateSquad::OnActivate(void)
@@ -2044,21 +2044,21 @@ address,size,status,xbox,how,name
 10042070,8,same,000c8eb5,vtable,virtual UStateStationaryAttack::UpdatePre(float)
 10042080,363,review,0021dca6,name: calls 5/6,virtual UStateStationaryAttack::OnActivate(void)
 100421f0,27,same,0021dd9c,name,virtual UStateStationaryAttack::OnShutdown(void)
-10042210,2074,review,0021ddb5,name: strings +1 -0; floats +10000000000.0 +2.0 +0.5; calls 40/11; arguments; vcalls +0x4 +0x94; code 0.18,virtual UStateStationaryAttack::UpdateSelf(float)
+10042210,2074,review,0021ddb5,name: strings +1 -0; floats +2.0 +0.5 +0.2 +1 more; calls 40/11; arguments; vcalls +0x4 +0x94; code 0.18,virtual UStateStationaryAttack::UpdateSelf(float)
 10042a30,16,same,002232b3,name,virtual UStateTether::OnShutdown(void)
-10042a40,705,review,00223368,name: floats +1.0; calls 9/11,virtual UStateTether::OnActivate(void)
-10042d10,675,review,0022357f,name: floats +1.0; calls 12/13,UStateTether::Plan(void)
+10042a40,705,review,00223368,name: calls 9/11,virtual UStateTether::OnActivate(void)
+10042d10,675,review,0022357f,name: calls 12/13,UStateTether::Plan(void)
 10042fc0,62,same,002237c7,name,virtual UStateTether::Replan(void)
 10043000,8,same,002237f6,name,virtual UStateTether::UpdateSelf(float)
 10043010,38,same,0022332a,calls,ASquad::TetherLowCheck
-10043070,868,review,002237fe,name: floats +0.0,"virtual UStateTether::EstimateUtility(class ACTBot *, class ULocalSituation const *)"
+10043070,868,same,002237fe,name,"virtual UStateTether::EstimateUtility(class ACTBot *, class ULocalSituation const *)"
 100433e0,1,same,00052bf0,vtable,virtual UStateTrandoshanAttack::OnSetup(void)
 100433f0,8,same,000c8eb5,vtable,virtual UStateTrandoshanAttack::UpdatePre(float)
 10043400,579,review,0021e578,name: calls 8/11,virtual UStateTrandoshanAttack::OnActivate(void)
 10043650,43,same,0021e47d,name,virtual UStateTrandoshanAttack::OnShutdown(void)
 10043680,87,same,0021e4a6,name,virtual UStateTrandoshanAttack::ProcessStimulus(class UStimulus *)
 100436e0,155,same,0021e4e9,name,virtual UStateTrandoshanAttack::OnResume(void)
-10043780,5959,review,0021e730,name: calls 91/92; vcalls -0xe4,virtual UStateTrandoshanAttack::UpdateSelf(float)
+10043780,5959,review,0021e730,name: floats +100.0; calls 91/92; vcalls -0xe4,virtual UStateTrandoshanAttack::UpdateSelf(float)
 10044f00,1,same,00052bf0,vtable,virtual UStateTurretAttack::OnSetup(void)
 10044f10,71,review,00221fb5,name: calls 1/1; code 0.44,"virtual UStateTurretAttack::ModifySquadActionInfo(int &, int &, class FString &)"
 10044f60,8,same,000c8eb5,vtable,virtual UStateTurretAttack::UpdatePre(float)
@@ -2316,7 +2316,7 @@ address,size,status,xbox,how,name
 10046c7e,6,library,,,MSVCR71.DLL::_CxxThrowException
 10046c8a,6,library,,,MSVCR71.DLL::_CIacos
 10046c90,6,library,,,MSVCR71.DLL::_CIasin
-10046c98,117,new,,,FUN_10046c98
+10046c98,117,inline,,inlined into ACTBot::execAdjustAim on the Xbox,FUN_10046c98
 10046d0d,38,library,,,__onexit
 10046d33,18,library,,,_atexit
 10046d45,190,library,,,__CRT_INIT@12
