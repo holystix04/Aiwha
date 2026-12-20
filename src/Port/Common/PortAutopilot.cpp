@@ -462,6 +462,38 @@ struct FAutopilot
         return false;
     }
 
+    // what the objective tracker points at, or the squad marker that works it: a door the squad breaches or slices is
+    // opened through its marker, not by using the door
+    AActor* TrackerActor()
+    {
+        if (!PC->Helmet || !PC->Helmet->bShowObjectiveTracker || !PC->Helmet->ObjectiveActor)
+            return nullptr;
+        AActor* Marked = PC->Helmet->ObjectiveActor;
+        if (Is(Marked, "SquadMarker"))
+            return Marked;
+        AActor* Best = nullptr;
+        FLOAT BestDist = 800.f;
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            AActor* Actor = Level->Actors[i];
+            if (!Actor || Actor->bDeleteMe || !Is(Actor, "SquadMarker") || Done.count(Actor) || BoolOf(Actor, TEXT("bComplete")) == 1 || BoolOf(Actor, TEXT("bFailed")) == 1)
+                continue;
+            UArrayProperty* Prop = FindField<UArrayProperty>(Actor->GetClass(), TEXT("Actors"));
+            const FArray* List = Prop ? reinterpret_cast<const FArray*>(reinterpret_cast<BYTE*>(Actor) + Prop->Offset) : nullptr;
+            bool bLists = false;
+            for (INT j = 0; List && j < List->Num(); j++)
+                bLists |= static_cast<AActor* const*>(List->GetData())[j] == Marked;
+            // a marker beside a door works that door; beside anything else it may be for something else
+            const FLOAT Dist = bLists ? 0.f : Is(Marked, "ActivateDoor") ? (Actor->Location - Marked->Location).Size() : 1e10f;
+            if (Dist < BestDist)
+            {
+                BestDist = Dist;
+                Best = Actor;
+            }
+        }
+        return Best ? Best : Marked;
+    }
+
     std::string LastWants;
 
     void ChooseGoal()
@@ -476,8 +508,8 @@ struct FAutopilot
             GLog->Logf(TEXT("AT: drive wants %d: %s"), (INT)Goals.size(), Wants.substr(0, 900).c_str());
         }
         // the objective tracker's thing, once close, is finished before anything else
-        if (Goal.Kind != FGoal::None && Goal.Why == "objective tracker" && PC->Helmet && PC->Helmet->bShowObjectiveTracker && Goal.Target == PC->Helmet->ObjectiveActor &&
-            !Done.count(Goal.Target) && (Goal.Target->Location - Player->Location).Size() < 600.f)
+        if (Goal.Kind != FGoal::None && Goal.Why == "objective tracker" && Goal.Target == TrackerActor() && !Done.count(Goal.Target) &&
+            (Goal.Target->Location - Player->Location).Size() < 600.f)
             return;
         // the current goal is kept while it is still wanted, so the player does not swing between two
         for (const FGoal& G : Goals)
@@ -513,16 +545,15 @@ struct FAutopilot
         }
         // the objective tracker itself, when nothing the scripts want is on the way to it
         static FGoal Tracker;
-        if (bDest && PC->Helmet && PC->Helmet->bShowObjectiveTracker && PC->Helmet->ObjectiveActor && Direct > 400.f && (!Best || BestCost > Direct * 1.5f) &&
-            !Done.count(PC->Helmet->ObjectiveActor) && !Given.count(std::string("near ") + PC->Helmet->ObjectiveActor->GetName()) &&
-            !Given.count(std::string("use ") + PC->Helmet->ObjectiveActor->GetName()))
+        AActor* Marked = TrackerActor();
+        const bool bUse = Marked && (Is(Marked, "UseTrigger") || Is(Marked, "SquadMarker") || (Is(Marked, "ActivateItem") && BoolOf(Marked, TEXT("bIsUsable"))));
+        if (bDest && Marked && (Direct > 400.f || bUse) && (!Best || BestCost > Direct * 1.5f) && !Done.count(Marked) &&
+            !Given.count(std::string("near ") + Marked->GetName()) && !Given.count(std::string("use ") + Marked->GetName()))
         {
             // already heading there: its timers go on, or no fallback would ever come
-            if (Goal.Target == PC->Helmet->ObjectiveActor && Goal.Why == "objective tracker")
+            if (Goal.Target == Marked && Goal.Why == "objective tracker")
                 return;
             // what the player works with its hands (a charge to plant, a panel to slice) is used, the rest is gone to
-            AActor* Marked = PC->Helmet->ObjectiveActor;
-            const bool bUse = Is(Marked, "UseTrigger") || Is(Marked, "SquadMarker") || (Is(Marked, "ActivateItem") && BoolOf(Marked, TEXT("bIsUsable")));
             Tracker = {bUse ? FGoal::Use : FGoal::Near, Marked, NAME_None, "objective tracker"};
             Best = &Tracker;
             BestCost = Direct;
