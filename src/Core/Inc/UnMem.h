@@ -97,8 +97,8 @@ void appRandInit(INT Seed);
 void appSRandInit(INT Seed);
 // 0x0003ae29. the seeded generator, 0 up to 1.
 FLOAT appSRand();
-// port: the xbox crt's rand() state. newlib's rand() looks up per thread state through a kernel library call on
-// the vita for every roll, and particles roll about thirty times each
+// port: the xbox crt's rand() state. kept here so every host rolls the same numbers, and cheaply: particles roll
+// about thirty times each
 extern DWORD GRandSeed;
 // the xbox crt's rand(): 0 to 32767
 inline INT appRand()

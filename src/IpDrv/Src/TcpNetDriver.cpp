@@ -1,9 +1,5 @@
 #include <cstdio>
 #include <cstring>
-#include <arpa/inet.h>
-#include <cerrno>
-#include <sys/socket.h>
-#include <unistd.h>
 
 #include "IpDrvClasses.h"
 #include "UnNetBunch.h"
@@ -272,8 +268,8 @@ void UTcpNetDriver::LowLevelDestroy()
 {
     if (Socket)
     {
-        if (close(Socket))
-            GLog->Logf(NAME_Exit, TEXT("WinSock closesocket error (%i)"), errno);
+        if (closesocket(Socket))
+            GLog->Logf(NAME_Exit, TEXT("WinSock closesocket error (%i)"), WSAGetLastError());
         Socket = 0;
         GLog->Logf(NAME_Exit, TEXT("WinSock shut down"));
     }
@@ -368,11 +364,11 @@ void UTcpNetDriver::TickDispatch(FLOAT DeltaTime)
         const INT Size = static_cast<INT>(recvfrom(Socket, Data, sizeof(Data), 0, reinterpret_cast<sockaddr*>(&FromAddr), &FromSize));
         if (Size == SOCKET_ERROR)
         {
-            const INT Code = errno;
-            if (Code == EWOULDBLOCK)
+            const INT Code = WSAGetLastError();
+            if (Code == WSAEWOULDBLOCK)
                 return;
             // winsock's connection reset is an icmp port unreachable; posix reports it as connection refused
-            if (Code != ECONNRESET && Code != ECONNREFUSED)
+            if (Code != WSAECONNRESET && Code != WSAECONNREFUSED)
             {
                 static UBOOL FirstError = 1;
                 if (FirstError)
@@ -469,13 +465,13 @@ UBOOL UTcpNetDriver::InitBase(UBOOL Connect, FNetworkNotify* InNotify, FURL& URL
     if (Socket == INVALID_SOCKET)
     {
         Socket = 0;
-        Error = FString::Printf(TEXT("WinSock: socket failed (%i)"), errno);
+        Error = FString::Printf(TEXT("WinSock: socket failed (%i)"), WSAGetLastError());
         return 0;
     }
     INT TrueValue = 1;
     if (setsockopt(Socket, SOL_SOCKET, SO_BROADCAST, &TrueValue, sizeof(TrueValue)))
     {
-        Error = FString::Printf(TEXT("%s: setsockopt SO_BROADCAST failed (%i)"), SOCKET_API, errno);
+        Error = FString::Printf(TEXT("%s: setsockopt SO_BROADCAST failed (%i)"), SOCKET_API, WSAGetLastError());
         return 0;
     }
     if (!SetSocketReuseAddr(Socket))
@@ -553,12 +549,12 @@ UBOOL UTcpNetDriver::InitBase(UBOOL Connect, FNetworkNotify* InNotify, FURL& URL
     }
     if (!BoundPort)
     {
-        Error = FString::Printf(TEXT("%s: binding to port %i failed (%i)"), SOCKET_API, AttemptPort, errno);
+        Error = FString::Printf(TEXT("%s: binding to port %i failed (%i)"), SOCKET_API, AttemptPort, WSAGetLastError());
         return 0;
     }
     if (!SetNonBlocking(Socket))
     {
-        Error = FString::Printf(TEXT("%s: SetNonBlocking failed (%i)"), SOCKET_API, errno);
+        Error = FString::Printf(TEXT("%s: SetNonBlocking failed (%i)"), SOCKET_API, WSAGetLastError());
         return 0;
     }
     return 1;
@@ -607,7 +603,7 @@ FString UTcpipConnection::LowLevelDescribe()
         StateName = TEXT("Open");
     else if (State == USOCK_Closed)
         StateName = TEXT("Closed");
-    return FString::Printf(TEXT("%s %s state: %s, error: %d"), *URL.Host, *IpString(RemoteAddr.sin_addr, ntohs(RemoteAddr.sin_port)), StateName, errno);
+    return FString::Printf(TEXT("%s %s state: %s, error: %d"), *URL.Host, *IpString(RemoteAddr.sin_addr, ntohs(RemoteAddr.sin_port)), StateName, WSAGetLastError());
 }
 
 // 0x0022ba2e
@@ -653,7 +649,7 @@ void UTcpipConnection::LowLevelSend(void* Data, INT Count)
     // the xbox charges the send to SendCycles
     if (sendto(Socket, Data, Count, 0, reinterpret_cast<sockaddr*>(&RemoteAddr), sizeof(RemoteAddr)) != -1)
         return;
-    const INT Code = errno;
+    const INT Code = WSAGetLastError();
     switch (Code)
     {
     case ENETDOWN:

@@ -146,7 +146,7 @@ void BuildMenuBar()
     NSApp.mainMenu = Bar;
 }
 
-// dev aid: DELTASQUAD_PAD_SEQ="a@5-5.2,ly+@10-14" holds a control between two times in seconds. a "1:" prefix
+// dev aid: AIWHA_PAD_SEQ="a@5-5.2,ly+@10-14" holds a control between two times in seconds. a "1:" prefix
 // sends it to pad 1 instead of pad 0, and a pad named this way counts as connected.
 struct FSeqItem
 {
@@ -159,7 +159,7 @@ const std::vector<FSeqItem>& PadSequence()
 {
     static const std::vector<FSeqItem> Items = [] {
         std::vector<FSeqItem> Out;
-        const char* Text = getenv("DELTASQUAD_PAD_SEQ");
+        const char* Text = getenv("AIWHA_PAD_SEQ");
         std::string Rest = Text ? Text : "";
         while (!Rest.empty())
         {
@@ -233,7 +233,7 @@ bool port::QuitRequested()
 
 const char* port::IniName()
 {
-    return "MacPort.ini";
+    return "Aiwha.ini";
 }
 
 const char* port::SettingsName()
@@ -257,12 +257,10 @@ const char* port::ButtonIconFolder()
     return nullptr;
 }
 
-void port::PinWorkerThread() {}
-
-// DELTASQUAD_FIXED_STEP holds the step in seconds
+// AIWHA_FIXED_STEP holds the step in seconds
 float port::FixedStep()
 {
-    const char* Step = getenv("DELTASQUAD_FIXED_STEP");
+    const char* Step = getenv("AIWHA_FIXED_STEP");
     return Step ? static_cast<float>(atof(Step)) : 0.f;
 }
 
@@ -281,10 +279,10 @@ bool port::LookResponse(float stickX, float stickY, float seconds, float& lookX,
     return false;
 }
 
-// dev aid: DELTASQUAD_AIM_ASSIST=1 tries the vita's aim help on the mac
+// dev aid: AIWHA_AIM_ASSIST=1 turns on the controller aim help
 bool port::AimAssist(float& coneScale, float& slowdown, float& pullRate, float& pullDegrees)
 {
-    if (!getenv("DELTASQUAD_AIM_ASSIST"))
+    if (!getenv("AIWHA_AIM_ASSIST"))
         return false;
     coneScale = 3.f;
     slowdown = 0.4f;
@@ -352,11 +350,11 @@ void port::ReadMouse(MouseState* State)
         *State = GMouse;
         GMouse.Wheel = 0;
     }
-    // dev aid: DELTASQUAD_MOUSE_SEQ="0.5,0.4@30-31,0.5,0.4:l@31-31.2" puts the pointer at x,y of the image between two
+    // dev aid: AIWHA_MOUSE_SEQ="0.5,0.4@30-31,0.5,0.4:l@31-31.2" puts the pointer at x,y of the image between two
     // times, holding l, r or m when named
     static const std::vector<std::pair<std::string, std::pair<double, double>>> Items = [] {
         std::vector<std::pair<std::string, std::pair<double, double>>> Out;
-        const char* Text = getenv("DELTASQUAD_MOUSE_SEQ");
+        const char* Text = getenv("AIWHA_MOUSE_SEQ");
         std::string Rest = Text ? Text : "";
         while (!Rest.empty())
         {
@@ -384,8 +382,6 @@ void port::ReadMouse(MouseState* State)
             State->Buttons |= Body[Colon + 1] == 'l' ? MOUSE_Left : Body[Colon + 1] == 'r' ? MOUSE_Right : MOUSE_Middle;
     }
 }
-
-void port::SetMenuOpen(bool Open) {}
 
 bool port::PadConnected(int Index)
 {

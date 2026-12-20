@@ -44,8 +44,6 @@ struct PadState
 // pads 0 to 3. pad 0 always exists, since the keyboard is part of it.
 void ReadPad(int index, PadState* state);
 bool PadConnected(int index);
-// whether a menu is open; the vita leaves its rear touch pad out of the pad then
-void SetMenuOpen(bool open);
 
 // bits of MouseState::Buttons
 enum MouseButton
@@ -98,9 +96,6 @@ bool AimAssist(float& coneScale, float& slowdown, float& pullRate, float& pullDe
 bool LookResponse(float stickX, float stickY, float seconds, float& lookX, float& lookY);
 // the console name on-screen text shows in place of "Xbox"; null keeps the xbox's text
 const char* ConsoleName();
-
-// called first on a helper thread (the audio stream loader) to keep it off the game thread's core
-void PinWorkerThread();
 
 // a dev option: seconds every frame steps the game by, for runs that draw the same frames; 0 for real time
 float FixedStep();

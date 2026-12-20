@@ -1,5 +1,7 @@
 #include "ScriptLexer.h"
 
+#include "Core.h"
+
 #include <cctype>
 #include <cstdlib>
 #include <cstring>
@@ -12,7 +14,7 @@ bool FToken::Is(const char* Symbol) const
 
 bool FToken::IsWord(const char* Word) const
 {
-    return Type == ETokenType::Identifier && !strcasecmp(Text.c_str(), Word);
+    return Type == ETokenType::Identifier && !appStricmp(Text.c_str(), Word);
 }
 
 std::vector<FToken> TokenizeScript(const std::string& Source, std::string& Error)

@@ -1,4 +1,4 @@
-#include <alloca.h>
+#include <vector>
 #include <cstring>
 
 #include "Core.h"
@@ -57,9 +57,9 @@ FArchive& operator<<(FArchive& Ar, FNameEntry& Entry)
         else
         {
             // too long to fit, keep the first NAME_SIZE - 1 characters
-            TCHAR* Long = static_cast<TCHAR*>(alloca(Length));
-            Ar.Serialize(Long, Length);
-            memcpy(Entry.Name, Long, NAME_SIZE - 1);
+            std::vector<TCHAR> Long(Length);
+            Ar.Serialize(Long.data(), Length);
+            memcpy(Entry.Name, Long.data(), NAME_SIZE - 1);
             Entry.Name[NAME_SIZE - 1] = 0;
         }
     }

@@ -1,6 +1,6 @@
-#include <alloca.h>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <vector>
 
@@ -16,6 +16,13 @@ namespace
 {
     INT Failures = 0;
     UBOOL HaveGame = 0;
+
+    // a file below the folder AIWHA_GAME_DIR names, the one that holds System. tests that need the game skip without it.
+    FString GamePath(const TCHAR* Name)
+    {
+        const char* Dir = getenv("AIWHA_GAME_DIR");
+        return FString(Dir ? Dir : "game") + Name;
+    }
 
     void Check(bool Condition, const char* What)
     {
@@ -115,7 +122,8 @@ namespace
     // needs the game files; skipped when game/System/Core.u is missing
     void TestLinkerTables()
     {
-        const TCHAR* Filename = DELTASQUAD_GAME_DIR "/System/Core.u";
+        const FString Path = GamePath(TEXT("/System/Core.u"));
+        const TCHAR* Filename = *Path;
         if (GFileManager->FileSize(Filename) < 0)
         {
             printf("skipped linker tables: no %s\n", Filename);
@@ -241,12 +249,18 @@ namespace
             return;
         }
         UObject* Hello = UObject::StaticConstructObject(HelloClass);
-        UFunction* Main = Hello->FindFunctionChecked(FName(TEXT("Main"), FNAME_Add));
+        UFunction* Main = Hello->FindFunction(FName(TEXT("Main"), FNAME_Add));
+        if (!Main)
+        {
+            // the class itself is native, so it exists without its package
+            printf("skipped running script: no HelloWorldCommandlet.Main\n");
+            return;
+        }
         Check(Main->Script.Num() > 0 && !(Main->FunctionFlags & FUNC_Native), "HelloWorldCommandlet.Main is script");
 
         // parameters: string Parms, then the int return value
-        BYTE* Parms = static_cast<BYTE*>(alloca(Main->ParmsSize));
-        memset(Parms, 0, Main->ParmsSize);
+        std::vector<QWORD> ParmsMemory(Main->ParmsSize / sizeof(QWORD) + 1);
+        BYTE* Parms = reinterpret_cast<BYTE*>(ParmsMemory.data());
         UProperty* ParmsProp = Main->PropertyLink;
         new (Parms + ParmsProp->Offset) FString(TEXT("-test"));
         *reinterpret_cast<INT*>(Parms + Main->ReturnValueOffset) = 123;
@@ -267,8 +281,9 @@ namespace
     // needs the game files; skipped when game/System/System.ini is missing
     void TestConfig()
     {
-        const TCHAR* SystemIni = DELTASQUAD_GAME_DIR "/System/System.ini";
-        const TCHAR* UserIni = DELTASQUAD_GAME_DIR "/System/User.ini";
+        const FString SystemPath = GamePath(TEXT("/System/System.ini")), UserPath = GamePath(TEXT("/System/User.ini"));
+        const TCHAR* SystemIni = *SystemPath;
+        const TCHAR* UserIni = *UserPath;
         if (GFileManager->FileSize(SystemIni) < 0)
         {
             printf("skipped config: no %s\n", SystemIni);
@@ -289,13 +304,15 @@ namespace
         if (Sec)
             Sec->MultiFind(FName(TEXT("Paths"), FNAME_Add), Paths);
         Check(Paths.Num() >= 10, "System.ini has the package paths");
-        Check(Paths.Num() && !appStricmp(*Paths.Last(), TEXT("..\\System\\*.u")), "first path is System");
+        // the xbox names the folder, the pc starts in it
+        Check(Paths.Num() && (!appStricmp(*Paths.Last(), TEXT("..\\System\\*.u")) || !appStricmp(*Paths.Last(), TEXT("*.u"))),
+            "first path is System");
 
-        Config->SetInt(TEXT("DeltaSquadTest"), TEXT("Value"), 42, TEXT("System"));
+        Config->SetInt(TEXT("AiwhaTest"), TEXT("Value"), 42, TEXT("System"));
         INT Value = 0;
-        Check(Config->GetInt(TEXT("DeltaSquadTest"), TEXT("Value"), Value, TEXT("System")) && Value == 42, "set and get an int");
+        Check(Config->GetInt(TEXT("AiwhaTest"), TEXT("Value"), Value, TEXT("System")) && Value == 42, "set and get an int");
         UBOOL Missing = 1;
-        Check(!Config->GetBool(TEXT("DeltaSquadTest"), TEXT("Nope"), Missing, TEXT("System")) && Missing, "missing key leaves the value");
+        Check(!Config->GetBool(TEXT("AiwhaTest"), TEXT("Nope"), Missing, TEXT("System")) && Missing, "missing key leaves the value");
 
         // nothing is written: the system ini directory is still <INVALID>
         Config->Flush(1, nullptr, nullptr);
@@ -430,8 +447,11 @@ namespace
         if (!HaveGame)
             return;
         FURL::StaticInit();
+        // 1000 on the xbox, 7777 on the pc
+        INT Port = 0;
+        Check(GConfig->GetInt(TEXT("URL"), TEXT("Port"), Port, TEXT("System")), "System.ini has the port");
         FURL Map(nullptr, TEXT("Entry"), TRAVEL_Absolute);
-        Check(Map.Valid && Map.Map == TEXT("Entry") && Map.Port == 1000, "a map name is a valid url");
+        Check(Map.Valid && Map.Map == TEXT("Entry") && Map.Port == Port, "a map name is a valid url");
         FURL Remote(nullptr, TEXT("10.0.0.2:7777/Hangar?Name=Bob#Start"), TRAVEL_Absolute);
         Check(Remote.Valid && Remote.Host == TEXT("10.0.0.2") && Remote.Port == 7777 && Remote.Map == TEXT("Hangar"), "host, port and map");
         Check(appStricmp(Remote.GetOption(TEXT("Name="), TEXT("")), TEXT("Bob")) == 0 && Remote.Portal == TEXT("Start"), "options and portal");
@@ -439,6 +459,28 @@ namespace
         Check(!Spaced.Valid, "an option with a space is invalid");
         FURL Slash(nullptr, TEXT("/Entry"), TRAVEL_Absolute);
         Check(!Slash.Valid, "a single slash is invalid");
+    }
+
+    // the engine destroys an array and goes on using its memory as an empty one, and fills an object's memory before
+    // constructing it. the standard lets a compiler drop both, so the build has to stop it.
+    struct FFilled
+    {
+        INT Value;
+        FFilled() {}
+    };
+
+    void TestLifetimes()
+    {
+        alignas(TArray<INT>) BYTE Memory[sizeof(TArray<INT>)];
+        TArray<INT>* Array = new (Memory) TArray<INT>;
+        Array->AddItem(1);
+        Array->~TArray<INT>();
+        const BYTE Zero[sizeof(Memory)] = {};
+        Check(memcmp(Memory, Zero, sizeof(Memory)) == 0, "a destroyed array's memory is an empty array");
+
+        alignas(FFilled) BYTE Filled[sizeof(FFilled)];
+        memset(Filled, 0x5a, sizeof(Filled));
+        Check((new (Filled) FFilled)->Value == 0x5a5a5a5a, "memory filled before construction is kept");
     }
 
     void TestExit()
@@ -456,11 +498,11 @@ int main()
 
     // with the game files, appInit reads the game's own ini files from its System directory
     TCHAR CmdLine[1024] = TEXT("");
-    HaveGame = GFileManager->FileSize(DELTASQUAD_GAME_DIR "/System/System.ini") >= 0;
+    HaveGame = GFileManager->FileSize(*GamePath(TEXT("/System/System.ini"))) >= 0;
     if (HaveGame)
     {
-        appSetBaseDir(DELTASQUAD_GAME_DIR "/System/");
-        appSprintf(CmdLine, TEXT("INI=\"%s/System/System.ini\" USERINI=\"%s/System/User.ini\""), DELTASQUAD_GAME_DIR, DELTASQUAD_GAME_DIR);
+        appSetBaseDir(*GamePath(TEXT("/System/")));
+        appSprintf(CmdLine, TEXT("INI=\"%s\" USERINI=\"%s\""), *GamePath(TEXT("/System/System.ini")), *GamePath(TEXT("/System/User.ini")));
     }
     appInit(CmdLine, GLog, GError, GWarn, CreateConfigCacheIni, 0);
 
@@ -478,6 +520,7 @@ int main()
     TestLoadEngine();
     TestLoadGamePackages();
     TestURL();
+    TestLifetimes();
     TestExit();
 
     printf(Failures ? "%d test(s) failed\n" : "all tests passed\n", Failures);

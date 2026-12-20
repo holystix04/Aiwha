@@ -93,8 +93,7 @@ namespace
 {
     // port: every 30 s, how many times a frame the level is drawn and gathered, and the dynamic actors each gather walks
     INT GPortLevelRenders = 0, GPortGathers = 0, GPortGatherActors = 0, GPortGatherLights = 0, GPortChildRenders = 0;
-    // visible actors filed for drawing, and those the xbox's occlusion queries could have hidden (the vita answers
-    // every query with visible)
+    // visible actors filed for drawing, and those the xbox's occlusion queries could have hidden
     INT GPortFiledActors = 0, GPortQueryableActors = 0;
     // bsp nodes the walks visited
     INT GPortBspNodes = 0;
@@ -6533,7 +6532,7 @@ static FVector BoneOrigin(const FMatrix& M)
 // 0x0045b800, the bone matrices the skinner works with
 // port: the bones as the 3x4 part the pose uses. the xbox transforms each vertex by every bone with a full 4x4 and
 // sums the weighted results; blending the bones first and transforming once gives the same pose up to float rounding
-// with far less work, which the vita's cpu needs (skinning was a fifth of a frame).
+// with far less work.
 struct alignas(16) FBone34
 {
     FLOAT M[4][4]; // the rows padded to four for neon

@@ -192,7 +192,6 @@ private:
 
     void Work()
     {
-        port::PinWorkerThread();
         for (;;)
         {
             if (bUseSound && Decoder.HasAudio() && !bWorkerPaused)

@@ -370,7 +370,7 @@ namespace
             (*Count)++;
         else
             Calls.Set(Key, 1);
-        // the clock is a system call on the vita
+        // reading the clock can be a system call
         if ((++Seen & 1023) != 0)
             return;
         const DOUBLE Now = appSeconds();

@@ -8,7 +8,6 @@
 #include <mutex>
 #include <string>
 #include <thread>
-#include <pthread.h>
 #include <cstdint>
 #include "PortProfile.h"
 
@@ -46,17 +45,11 @@ struct FStack
 FStack GStacks[PT_Count];
 std::atomic<bool> GStarted{false};
 
-// a number for the calling thread from one register read: thread_local here was a library call and an atomic
-// exchange per zone, which cost more than the small zones measured
+// a number for the calling thread
 inline uintptr_t ThreadKey()
 {
-#if defined(__arm__)
-    uintptr_t Key;
-    asm volatile("mrc p15, 0, %0, c13, c0, 3" : "=r"(Key));
-    return Key;
-#else
-    return reinterpret_cast<uintptr_t>(pthread_self());
-#endif
+    static thread_local const char Key = 0;
+    return reinterpret_cast<uintptr_t>(&Key);
 }
 // the named threads other than the game thread, whose zones go to their own stacks
 std::atomic<uintptr_t> GKeys[PT_Count];
@@ -288,11 +281,7 @@ void PortProfileThread(EPortProfileThread Thread)
 
 void (*GPortProfileThreadHook)() = nullptr;
 
-#if defined(__vita__)
-bool GPortProfileOn = false;
-#else
-bool GPortProfileOn = getenv("DELTASQUAD_PROFILE") != nullptr;
-#endif
+bool GPortProfileOn = getenv("AIWHA_PROFILE") != nullptr;
 
 void PortZoneEnterOn(EPortZone Zone, int TagA, int TagB)
 {

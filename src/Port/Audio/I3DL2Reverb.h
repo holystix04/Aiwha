@@ -24,7 +24,7 @@ public:
     void Process(const float* Send, float* Out, int Frames);
 
 private:
-    // a ring of samples. the vita's cpu has no integer divide, so the ring wraps by comparison: a modulo per read and
+    // a ring of samples. the ring wraps by comparison: a modulo per read and
     // write was a library call each, over thirty per sample
     struct FDelay
     {

@@ -4,15 +4,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <fcntl.h>
+#include <filesystem>
 #include <new>
-#ifdef __vita__
-#include <psp2/io/fcntl.h>
-#else
-#include <sys/mman.h>
-#endif
-#include <sys/stat.h>
-#include <unistd.h>
 #include <vector>
 
 namespace
@@ -1196,45 +1189,27 @@ FXmvMovie::~FXmvMovie() { Close(); }
 bool FXmvMovie::Open(const char* Path, int64_t Offset, int64_t Size)
 {
     Close();
-#ifdef __vita__
-    // the vita has no mmap, so the movie is read whole. newlib's off_t is 32 bit, and a disc image holds movies past
-    // 2 GB, so the read goes through sceIoPread's 64 bit offset.
-    const SceUID F = sceIoOpen(Path, SCE_O_RDONLY, 0);
-    if (F < 0)
+    FILE* F = fopen(Path, "rb");
+    if (!F)
         return false;
+    std::error_code Error;
     if (Size < 0)
-        Size = sceIoLseek(F, 0, SCE_SEEK_END);
-    uint8_t* Mapped = Size > 0 ? new (std::nothrow) uint8_t[Size] : nullptr;
-    const bool bRead = Mapped && sceIoPread(F, Mapped, static_cast<SceSize>(Size), static_cast<SceOff>(Offset)) == Size;
-    sceIoClose(F);
-    if (!bRead)
-    {
-        delete[] Mapped;
-        return false;
-    }
-    const uint8_t* Start = Mapped;
+        Size = static_cast<int64_t>(std::filesystem::file_size(Path, Error));
+#if defined(_WIN32)
+    bool bRead = !Error && _fseeki64(F, Offset, SEEK_SET) == 0;
 #else
-    const int F = open(Path, O_RDONLY);
-    if (F < 0)
-        return false;
-    if (Size < 0)
-    {
-        struct stat Info;
-        fstat(F, &Info);
-        Size = Info.st_size;
-    }
-    // a mapping starts on a page, so it begins at the page holding Offset
-    const int64_t Page = sysconf(_SC_PAGESIZE);
-    const int64_t Lead = Offset % Page;
-    void* Mapped = mmap(nullptr, Size + Lead, PROT_READ, MAP_PRIVATE, F, Offset - Lead);
-    close(F);
-    if (Mapped == MAP_FAILED)
-        return false;
-    const uint8_t* Start = static_cast<const uint8_t*>(Mapped) + Lead;
-    MapLead = Lead;
+    bool bRead = !Error && fseeko(F, Offset, SEEK_SET) == 0;
 #endif
+    if (bRead)
+    {
+        Bytes.resize(static_cast<size_t>(Size));
+        bRead = fread(Bytes.data(), 1, Bytes.size(), F) == Bytes.size();
+    }
+    fclose(F);
+    if (!bRead)
+        return false;
     FImpl& M = *Impl;
-    M.File = Start;
+    M.File = Bytes.data();
     M.FileSize = Size;
     if (M.FileSize < 0x40 || memcmp(M.File + 12, "xobX", 4) != 0)
     {
@@ -1260,13 +1235,7 @@ bool FXmvMovie::Open(const char* Path, int64_t Offset, int64_t Size)
 void FXmvMovie::Close()
 {
     FImpl& M = *Impl;
-#ifdef __vita__
-    delete[] M.File;
-#else
-    if (M.File)
-        munmap(const_cast<uint8_t*>(M.File) - MapLead, M.FileSize + MapLead);
-    MapLead = 0;
-#endif
+    Bytes = std::vector<uint8_t>();
     M.File = nullptr;
 }
 

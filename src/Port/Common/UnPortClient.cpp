@@ -119,7 +119,7 @@ public:
     const TCHAR* GetLocalizedKeyName(BYTE Key) override;
 };
 
-// as 0x0023828b, except a pad key the host names itself (the vita's L, R, START...) takes that name
+// as 0x0023828b, except a pad key the host names itself takes that name
 const TCHAR* UPortViewport::GetLocalizedKeyName(BYTE Key)
 {
     TCHAR* Result = appStaticString1024();
@@ -205,12 +205,12 @@ UBOOL UPortClient::UpdateMovie()
 void RunAutoTest(UEngine* Engine, UViewport* Viewport);
 void RunAiTrace(UViewport* Viewport);
 
-// dev aid: DELTASQUAD_EXEC_SEQ="SAVEGAME a@20,OPEN ?load=a@40" runs console commands at times in seconds
+// dev aid: AIWHA_EXEC_SEQ="SAVEGAME a@20,OPEN ?load=a@40" runs console commands at times in seconds
 static void RunExecSequence(UEngine* Engine)
 {
     static const std::vector<std::pair<double, std::string>> Items = [] {
         std::vector<std::pair<double, std::string>> Out;
-        const char* Text = getenv("DELTASQUAD_EXEC_SEQ");
+        const char* Text = getenv("AIWHA_EXEC_SEQ");
         std::string Rest = Text ? Text : "";
         while (!Rest.empty())
         {
@@ -484,7 +484,7 @@ static FString DefaultResolutionText()
     return FString::Printf(TEXT("%d X %d"), X, Y);
 }
 
-// the host's own size leads its aspect's list when the table lacks it (the vita's 960 x 544)
+// the host's own size leads its aspect's list when the table lacks it
 static FString VideoResolutions(const FString& Aspect)
 {
     FString List;
@@ -548,11 +548,6 @@ void UPortClient::LoadVideoSettings()
 {
     FrameLimit = appAtoi(*ReadVideoSetting(TEXT("FrameLimit"), TEXT("0")));
     port::gfx::SetFramesAhead(appAtoi(*ReadVideoSetting(TEXT("FramesAhead"), TEXT("1"))));
-#ifdef __vita__
-    // the vita has no video options menu and always runs without vsync
-    port::gfx::SetVSync(false);
-    return;
-#endif
     port::gfx::SetVSync(ReadVideoSetting(TEXT("VSync"), TEXT("ON")) == TEXT("ON"));
     if (ReadVideoSetting(TEXT("DisplayMode"), TEXT("WINDOWED")) == TEXT("FULLSCREEN"))
         port::gfx::SetFullscreen(true);
@@ -691,11 +686,7 @@ UBOOL UPortClient::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
         // whether the options menu offers video options at all
         if (ParseCommand(&Str, TEXT("AVAILABLE")))
         {
-#ifdef __vita__
-            Ar.Log(TEXT("0"));
-#else
             Ar.Log(TEXT("1"));
-#endif
             return 1;
         }
         // whether the game options menu offers the frames ahead setting
@@ -1149,8 +1140,6 @@ void UPortViewport::UpdateMouse(UPortClient::FPad* State, FLOAT DeltaSeconds)
 // a pad that was just let go (marked as its index minus 5) must release every button before it claims again.
 void UPortViewport::UpdateInput(UBOOL Reset, FLOAT DeltaSeconds)
 {
-    // port: rear touches are easy to make by holding the vita, so menus (and the intro skip) ignore them
-    port::SetMenuOpen(Console && Console->CurMenu);
     if (!Input->Viewport || !Actor || !Actor->PlayerInput)
         return;
     UPortClient* Client = static_cast<UPortClient*>(GetOuter());

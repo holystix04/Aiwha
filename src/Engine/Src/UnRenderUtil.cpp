@@ -88,7 +88,7 @@ void FCanvasUtil::PortBuildBlocks()
                 const FLOAT Overlap = Min(A.Y2, B.Y2) - Max(A.Y1, B.Y1);
                 const FLOAT Gap = Max(B.X1 - A.X2, A.X1 - B.X2);
                 // pieces of very different heights (a button beside a panel's frame) are not one row. a quarter let the
-                // mission screen's start button join the picture panel's edge at the vita's scale.
+                // mission screen's start button join the picture panel's edge at some scales.
                 if (Overlap >= Min(HA, HB) * 0.5f && Gap <= Max(HA, HB) * 3.f && Min(HA, HB) >= Max(HA, HB) * 0.5f)
                     Parent[Root(i)] = Root(j);
             }

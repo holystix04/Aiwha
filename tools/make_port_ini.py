@@ -1,19 +1,14 @@
 #!/usr/bin/env python3
-"""Writes game/System/<Port>Port.ini: the game's System.ini with the values in src/Port/<Port>/<Port>Port.ini replaced.
+"""Writes Aiwha.ini into a System folder: the game's System.ini with the values in src/Port/Aiwha.ini replaced.
 
-usage: make_port_ini.py [--port Mac|Vita] [System folder]. the port is Mac when not given.
+usage: make_port_ini.py [System folder]
 """
 import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-args = sys.argv[1:]
-PORT = "Mac"
-if args[:1] == ["--port"]:
-    PORT = args[1]
-    args = args[2:]
-SYSTEM = pathlib.Path(args[0]) if args else ROOT / "game" / "System"
-INI = PORT + "Port.ini"
+SYSTEM = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "game" / "System"
+INI = "Aiwha.ini"
 
 
 def section_of(line):
@@ -25,7 +20,7 @@ overrides = {}
 # Key+=Value lines go in ahead of the game's own lines for that key, so the port's search paths come first
 inserts = {}
 section = None
-for line in (ROOT / "src" / "Port" / PORT / INI).read_text().splitlines():
+for line in (ROOT / "src" / "Port" / INI).read_text().splitlines():
     if line.startswith(";") or not line.strip():
         continue
     if section_of(line) is not None:

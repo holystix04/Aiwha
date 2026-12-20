@@ -53,7 +53,11 @@ DWORD appStrihash(const TCHAR* Str)
 
 INT appStricmp(const TCHAR* A, const TCHAR* B)
 {
+#if defined(_WIN32)
+    return _stricmp(A, B);
+#else
     return strcasecmp(A, B);
+#endif
 }
 
 INT appStrcmp(const TCHAR* A, const TCHAR* B)

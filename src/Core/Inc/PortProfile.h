@@ -130,8 +130,8 @@ enum EPortProfileThread { PT_Game, PT_Render, PT_Worker, PT_Count };
 // names the calling thread's stack; call before its first zone
 void PortProfileThread(EPortProfileThread Thread);
 
-// the profiler and the engine's 30 second counters. off unless ux0:data/deltasquad/profile exists (the DELTASQUAD_PROFILE
-// variable on a desktop); set before the game thread starts and never changed.
+// the profiler and the engine's 30 second counters. off unless the AIWHA_PROFILE
+// variable is set; read before the game thread starts and never changed.
 extern bool GPortProfileOn;
 
 void PortZoneEnterOn(EPortZone Zone, int TagA, int TagB);

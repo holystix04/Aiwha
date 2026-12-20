@@ -1,4 +1,4 @@
-// dev aid: DELTASQUAD_AI_TRACE=<seconds between lines> logs "AI:" lines for every ai controller: where its pawn moves,
+// dev aid: AIWHA_AI_TRACE=<seconds between lines> logs "AI:" lines for every ai controller: where its pawn moves,
 // faces and wants to face, its focus, move target, state and first goals.
 #include "EngineClasses.h"
 #include "UnEngineGlobals.h"
@@ -107,8 +107,8 @@ FLOAT PoseHeight(USkeletalMeshInstance* Skel)
 void DumpProperties(UObject* O)
 {
     BYTE* Defaults = O->GetClass()->Defaults.GetData();
-    // DELTASQUAD_AI_TRACE_DUMPALL: every property, defaults too, each element of a fixed array
-    static const bool bAll = getenv("DELTASQUAD_AI_TRACE_DUMPALL") != nullptr;
+    // AIWHA_AI_TRACE_DUMPALL: every property, defaults too, each element of a fixed array
+    static const bool bAll = getenv("AIWHA_AI_TRACE_DUMPALL") != nullptr;
     for (TFieldIterator<UProperty> It(O->GetClass()); It; ++It)
     {
         UProperty* P = *It;
@@ -173,7 +173,7 @@ void WatchAdvisors(ALevelInfo* Info)
     }
 }
 
-// port: every 5 s, where each squad member's shadow projector is against its pawn, for shadows left behind on the vita
+// port: every 5 s, where each squad member's shadow projector is against its pawn, for shadows left behind
 void WatchShadows(ALevelInfo* Info, ULevel* Level)
 {
     static FLOAT Next = 0.f;
@@ -365,7 +365,7 @@ void RunAiTrace(UViewport* Viewport)
         return;
     if (GPortProfileOn)
         WatchIdleMates(Info);
-    static const char* Text = getenv("DELTASQUAD_AI_TRACE");
+    static const char* Text = getenv("AIWHA_AI_TRACE");
     if (!Text)
         return;
     // walks every actor and writes lines to the card, so only with the trace on
@@ -377,8 +377,8 @@ void RunAiTrace(UViewport* Viewport)
     if (Now < Next && Now + 1.f > Next)
         return;
     Next = Now + static_cast<FLOAT>(atof(Text));
-    // DELTASQUAD_AI_TRACE_DUMP=<actor name>: once, its class's script fields and the actor's and controller's properties
-    static const char* DumpName = getenv("DELTASQUAD_AI_TRACE_DUMP");
+    // AIWHA_AI_TRACE_DUMP=<actor name>: once, its class's script fields and the actor's and controller's properties
+    static const char* DumpName = getenv("AIWHA_AI_TRACE_DUMP");
     static bool bDumped = false;
     if (DumpName && !bDumped && Now > 2.f)
     {
@@ -409,8 +409,8 @@ void RunAiTrace(UViewport* Viewport)
             }
         }
     }
-    // DELTASQUAD_AI_TRACE_DUMPCLASS=<text>: once, the properties (and actions) of every actor whose class name holds it
-    static const char* DumpClass = getenv("DELTASQUAD_AI_TRACE_DUMPCLASS");
+    // AIWHA_AI_TRACE_DUMPCLASS=<text>: once, the properties (and actions) of every actor whose class name holds it
+    static const char* DumpClass = getenv("AIWHA_AI_TRACE_DUMPCLASS");
     static bool bClassDumped = false;
     if (DumpClass && !bClassDumped && Now > 2.f)
     {
@@ -425,8 +425,8 @@ void RunAiTrace(UViewport* Viewport)
             DumpProperties(A);
         }
     }
-    // DELTASQUAD_AI_TRACE_WHY=<pawn name>: why each other pawn is or isn't an enemy candidate for it
-    static const char* WhyName = getenv("DELTASQUAD_AI_TRACE_WHY");
+    // AIWHA_AI_TRACE_WHY=<pawn name>: why each other pawn is or isn't an enemy candidate for it
+    static const char* WhyName = getenv("AIWHA_AI_TRACE_WHY");
     if (WhyName)
     {
         APawn* Me = nullptr;
@@ -448,8 +448,8 @@ void RunAiTrace(UViewport* Viewport)
                     Info->Game ? Info->Game->bBlindEnemies : -1);
             }
     }
-    // DELTASQUAD_MARKER_TEST=<marker>,<seconds>: once, the player orders the squad onto that marker (ExecuteMarker)
-    static const char* MarkerTest = getenv("DELTASQUAD_MARKER_TEST");
+    // AIWHA_MARKER_TEST=<marker>,<seconds>: once, the player orders the squad onto that marker (ExecuteMarker)
+    static const char* MarkerTest = getenv("AIWHA_MARKER_TEST");
     static bool bMarkerDone = false;
     if (MarkerTest && !bMarkerDone && Viewport->Actor->Pawn)
     {
@@ -471,8 +471,8 @@ void RunAiTrace(UViewport* Viewport)
             }
         }
     }
-    // DELTASQUAD_ANIM_CHECK=<anim,anim,...>: once, whether each pawn with a skeletal mesh finds those sequences
-    static const char* AnimCheck = getenv("DELTASQUAD_ANIM_CHECK");
+    // AIWHA_ANIM_CHECK=<anim,anim,...>: once, whether each pawn with a skeletal mesh finds those sequences
+    static const char* AnimCheck = getenv("AIWHA_ANIM_CHECK");
     static bool bAnimChecked = false;
     if (AnimCheck && !bAnimChecked && Now > 2.f)
     {
@@ -490,8 +490,8 @@ void RunAiTrace(UViewport* Viewport)
             GLog->Logf(TEXT("ANIM: %s (%s) mesh %s: %s"), P->GetName(), P->GetClass()->GetName(), P->Mesh->GetName(), *Found);
         }
     }
-    // actors whose class names match DELTASQUAD_AI_TRACE_CLASS, every line
-    static const char* Match = getenv("DELTASQUAD_AI_TRACE_CLASS");
+    // actors whose class names match AIWHA_AI_TRACE_CLASS, every line
+    static const char* Match = getenv("AIWHA_AI_TRACE_CLASS");
     if (Match)
     {
         const FString Want(Match);
@@ -511,8 +511,8 @@ void RunAiTrace(UViewport* Viewport)
                 AP ? NameOf(AP->Controller) : TEXT("-"), AP ? AP->Health : 0.f, AP ? (INT)AP->TeamIndex : -1);
         }
     }
-    // DELTASQUAD_AIM_TEST=<yaw units, default 546>: aims that far off the nearest enemy and logs where the script's AdjustAim sends the shot
-    static const char* AimTest = getenv("DELTASQUAD_AIM_TEST");
+    // AIWHA_AIM_TEST=<yaw units, default 546>: aims that far off the nearest enemy and logs where the script's AdjustAim sends the shot
+    static const char* AimTest = getenv("AIWHA_AIM_TEST");
     APlayerController* TestPC = Viewport->Actor;
     if (AimTest && TestPC && TestPC->Pawn && TestPC->Pawn->Weapon)
     {

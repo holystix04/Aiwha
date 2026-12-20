@@ -10,7 +10,7 @@
 #include "ScriptCompiler.h"
 #include "ScriptDisasm.h"
 
-#include <dirent.h>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -104,15 +104,12 @@ bool ReadFile(const std::string& Path, std::string& Text)
 std::vector<std::string> ListFiles(const std::string& Dir, const char* Ext)
 {
     std::vector<std::string> Out;
-    if (DIR* D = opendir(Dir.c_str()))
+    std::error_code Error;
+    for (const auto& Entry : std::filesystem::directory_iterator(Dir, Error))
     {
-        while (dirent* E = readdir(D))
-        {
-            const std::string Name = E->d_name;
-            if (Name.size() > strlen(Ext) && !Name.compare(Name.size() - strlen(Ext), strlen(Ext), Ext))
-                Out.push_back(Name);
-        }
-        closedir(D);
+        const std::string Name = Entry.path().filename().string();
+        if (Name.size() > strlen(Ext) && !Name.compare(Name.size() - strlen(Ext), strlen(Ext), Ext))
+            Out.push_back(Name);
     }
     std::sort(Out.begin(), Out.end());
     return Out;
@@ -121,14 +118,12 @@ std::vector<std::string> ListFiles(const std::string& Dir, const char* Ext)
 std::vector<std::string> ListDirs(const std::string& Dir)
 {
     std::vector<std::string> Out;
-    if (DIR* D = opendir(Dir.c_str()))
+    std::error_code Error;
+    for (const auto& Entry : std::filesystem::directory_iterator(Dir, Error))
     {
-        while (dirent* E = readdir(D))
-        {
-            if (E->d_type == DT_DIR && E->d_name[0] != '.')
-                Out.push_back(E->d_name);
-        }
-        closedir(D);
+        const std::string Name = Entry.path().filename().string();
+        if (Entry.is_directory(Error) && Name[0] != '.')
+            Out.push_back(Name);
     }
     std::sort(Out.begin(), Out.end());
     return Out;

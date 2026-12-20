@@ -436,7 +436,7 @@ double GClearDepthValue;
 
 bool NoPresent()
 {
-    static const bool Value = getenv("DELTASQUAD_NOPRESENT") != nullptr;
+    static const bool Value = getenv("AIWHA_NOPRESENT") != nullptr;
     return Value;
 }
 
@@ -590,12 +590,12 @@ void EnsureEncoder()
     GEncoder = [GCommands renderCommandEncoderWithDescriptor:Pass];
 }
 
-// dev aid: DELTASQUAD_DUMP_DIR writes every 30th frame as a ppm, or every DELTASQUAD_DUMP_EVERY, or on request
+// dev aid: AIWHA_DUMP_DIR writes every 30th frame as a ppm, or every AIWHA_DUMP_EVERY, or on request
 void DumpFrame()
 {
-    static const char* Dir = getenv("DELTASQUAD_DUMP_DIR");
+    static const char* Dir = getenv("AIWHA_DUMP_DIR");
     static int Frame = 0;
-    static const int Every = getenv("DELTASQUAD_DUMP_EVERY") ? atoi(getenv("DELTASQUAD_DUMP_EVERY")) : 30;
+    static const int Every = getenv("AIWHA_DUMP_EVERY") ? atoi(getenv("AIWHA_DUMP_EVERY")) : 30;
     int Index = Frame++;
     if (!Dir || !GBackBuffer || (Index % Every && !GMetalDumpRequest))
         return;

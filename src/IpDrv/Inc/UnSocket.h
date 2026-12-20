@@ -1,17 +1,6 @@
 #pragma once
 
-// port: posix sockets stand in for the xbox's winsock. the calls keep their winsock names and meaning.
-#include <netinet/in.h>
-#include <cerrno>
-
-#include "Core.h"
-
-typedef INT SOCKET;
-enum
-{
-    INVALID_SOCKET = -1,
-    SOCKET_ERROR   = -1,
-};
+#include "PortSocket.h"
 
 // the name both drivers log for the socket layer
 #define SOCKET_API TEXT("WinSock")
@@ -23,7 +12,7 @@ const TCHAR* SocketError(INT Code = -1);
 
 inline UBOOL WouldBlock(INT Code)
 {
-    return Code == EWOULDBLOCK || Code == EAGAIN || Code == EINPROGRESS;
+    return Code == WSAEWOULDBLOCK || Code == WSAEINPROGRESS;
 }
 // 0x00234d7d
 UBOOL SetNonBlocking(SOCKET Socket);

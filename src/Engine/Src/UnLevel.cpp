@@ -1063,7 +1063,7 @@ namespace
         else
             Calls.Set(Key, 1);
         Physics.Set(Key, Actor->Physics);
-        // the clock is a system call on the vita, so it is read every 256 moves
+        // reading the clock can be a system call, so it is read every 256 moves
         static INT Moves = 0;
         if ((++Moves & 255) != 0)
             return;

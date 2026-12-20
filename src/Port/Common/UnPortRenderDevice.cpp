@@ -8,6 +8,7 @@
 #include "PortGfx.h"
 #include "PortApp.h"
 
+#include <climits>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -222,7 +223,7 @@ FBaseTexture* PortButtonIcon(UBitmapMaterial* Bitmap)
             Icon = Cached->second;
         else
         {
-            // through the file manager, which finds the vita's pictures in its package
+            // through the file manager, as every file is
             const INT FileBytes = GFileManager->FileSize(Path.c_str());
             if (FArchive* File = FileBytes >= 8 ? GFileManager->CreateFileReader(Path.c_str(), 0, GWarn) : nullptr)
             {
@@ -1169,9 +1170,9 @@ public:
         UViewport* Viewport = LockedViewportOf(Device);
         if (Material && Viewport && Viewport->Actor)
             Material->CheckFallback()->PreSetMaterial(Viewport->Actor->Level->TimeSeconds);
-        // dev aid: DELTASQUAD_MAT_LOG=<level seconds> logs every material set in the first frame past that time
+        // dev aid: AIWHA_MAT_LOG=<level seconds> logs every material set in the first frame past that time
         {
-            static const char* MatLog = getenv("DELTASQUAD_MAT_LOG");
+            static const char* MatLog = getenv("AIWHA_MAT_LOG");
             static INT MatFrame = -1;
             if (MatLog && Material && (MatFrame == FrameIndex || (MatFrame < 0 && GFlattenTime >= atof(MatLog))))
             {
@@ -1338,7 +1339,7 @@ public:
     static constexpr INT MaxLights = 16;
     bool Logging()
     {
-        static const char* LogFrame = getenv("DELTASQUAD_GPU_LOG");
+        static const char* LogFrame = getenv("AIWHA_GPU_LOG");
         return LogFrame && !bLogged && FrameIndex >= atoi(LogFrame) - 1;
     }
     bool bLogged = false;
@@ -1451,7 +1452,7 @@ private:
     port::gfx::Stream HwDirectStreams[port::gfx::MaxStreams];
     INT HwDirectStreamCount = 0, HwDirectFirst = 0;
     bool HwStreamInputs(INT First);
-    // inputs built from kept streams only depend on these, so they are built once (a fifth of a frame on the vita)
+    // inputs built from kept streams only depend on these, so they are built once
     struct FHwInputsKey
     {
         UHardwareShader* Shader;
@@ -1947,7 +1948,7 @@ FCachedHwProgram& FPortRenderInterface::GetHwProgram(UHardwareShader* Shader)
         if (!Program)
             Program = port::gfx::CreateHwProgram(*Shader->VertexShaderText, *Shader->PixelShaderText, MacroText, CubeStages, ColorInputs);
     }
-    if (getenv("DELTASQUAD_TEX_LOG"))
+    if (getenv("AIWHA_TEX_LOG"))
         fprintf(stderr, "hwshader %s %s\n", Shader->GetName(), !Program ? "stand-in" : bUsedXbox ? "translated xbox" : (bXboxVertex || bXboxPixel) ? "translated pc, xbox failed" : "translated");
     Cached.Revision = Shader->VertexShader->GetRevision();
     Cached.Program = Program;
@@ -2070,7 +2071,7 @@ void FPortRenderInterface::BuildHwInputs(INT First, INT Count)
             View.Data = CachedStream(View.Source);
     }
     // each register reads from the first stream that has its component; found once, then copied in one loop per
-    // register (the per vertex search and switch was a fifth of a frame on the vita)
+    // register
     const INT Step = HwInputsPerVertex * 4;
     for (INT Register = 0; Register < HwInputsPerVertex; Register++)
     {
@@ -2841,7 +2842,7 @@ void* FPortRenderInterface::ResolveTexture(FBaseTexture* Base, bool& ClampU, boo
             Cached.Handle = nullptr;
             return nullptr;
         }
-        static const char* TexLog = getenv("DELTASQUAD_TEX_LOG");
+        static const char* TexLog = getenv("AIWHA_TEX_LOG");
         if (TexLog && Level == 0)
         {
             UTexture* Named = Source->GetUTexture();
@@ -3172,7 +3173,7 @@ void FPortRenderInterface::SubmitFixed(EPrimitiveType Type, INT NumPrimitives, p
     else
         G.VertexCount = Count;
 
-    // dev aid: DELTASQUAD_GPU_LOG=n logs every draw of the first frame after n that draws anything
+    // dev aid: AIWHA_GPU_LOG=n logs every draw of the first frame after n that draws anything
     if (Logging())
         fprintf(stderr, "draw type %d prims %d count %d indexed %d tex %p blend %d depth %d/%d cull %d m0 %.3f m5 %.3f m14 %.3f target %p view %d %d %d %d\n",
             static_cast<int>(Type), NumPrimitives, Count, G.IndexData != nullptr, Draw.Texture, static_cast<int>(Draw.BlendMode), Draw.DepthTest,

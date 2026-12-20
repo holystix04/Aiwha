@@ -38,5 +38,5 @@ public:
 private:
     struct FImpl;
     std::unique_ptr<FImpl> Impl;
-    int64_t MapLead = 0; // the bytes mapped ahead of the movie, to start the mapping on a page
+    std::vector<uint8_t> Bytes; // the whole movie
 };

@@ -1,83 +1,95 @@
 #include <cstring>
-#include <cerrno>
-#include <fcntl.h>
-#ifdef __vita__
-#include <psp2/net/netctl.h>
-#include <arpa/inet.h>
-#else
-#include <ifaddrs.h>
-#include <net/if.h>
-#endif
-#include <sys/socket.h>
 
 #include "UnSocket.h"
 
+#if defined(_WIN32)
+// the crt has posix names too, with other values
+#define SOCKET_CODE(Name) WSA##Name
+#else
+#include <ifaddrs.h>
+#include <net/if.h>
+#define SOCKET_CODE(Name) Name
+#endif
+
 UBOOL InitSockets(FString& Error)
 {
-    // port: posix sockets need no start up
+#if defined(_WIN32)
+    WSADATA Data;
+    static const INT Code = WSAStartup(MAKEWORD(2, 2), &Data);
+    if (Code != 0)
+    {
+        Error = FString::Printf(TEXT("WSAStartup failed (%s)"), SocketError(Code));
+        return 0;
+    }
+#endif
     return 1;
 }
 
 const TCHAR* SocketError(INT Code)
 {
     if (Code == -1)
-        Code = errno;
+        Code = WSAGetLastError();
     switch (Code)
     {
     case 0:               return TEXT("WSANO_ERROR");
-    case EINTR:           return TEXT("WSAEINTR");
-    case EBADF:           return TEXT("WSAEBADF");
-    case EACCES:          return TEXT("WSAEACCES");
-    case EFAULT:          return TEXT("WSAEFAULT");
-    case EINVAL:          return TEXT("WSAEINVAL");
-    case EMFILE:          return TEXT("WSAEMFILE");
-    case EWOULDBLOCK:     return TEXT("WSAEWOULDBLOCK");
-    case EINPROGRESS:     return TEXT("WSAEINPROGRESS");
-    case EALREADY:        return TEXT("WSAEALREADY");
-    case ENOTSOCK:        return TEXT("WSAENOTSOCK");
-    case EDESTADDRREQ:    return TEXT("WSAEDESTADDRREQ");
-    case EMSGSIZE:        return TEXT("WSAEMSGSIZE");
-    case EPROTOTYPE:      return TEXT("WSAEPROTOTYPE");
-    case ENOPROTOOPT:     return TEXT("WSAENOPROTOOPT");
-    case EPROTONOSUPPORT: return TEXT("WSAEPROTONOSUPPORT");
-    case ESOCKTNOSUPPORT: return TEXT("WSAESOCKTNOSUPPORT");
-    case EOPNOTSUPP:      return TEXT("WSAEOPNOTSUPP");
-    case EPFNOSUPPORT:    return TEXT("WSAEPFNOSUPPORT");
-    case EAFNOSUPPORT:    return TEXT("WSAEAFNOSUPPORT");
-    case EADDRINUSE:      return TEXT("WSAEADDRINUSE");
-    case EADDRNOTAVAIL:   return TEXT("WSAEADDRNOTAVAIL");
-    case ENETDOWN:        return TEXT("WSAENETDOWN");
-    case ENETUNREACH:     return TEXT("WSAENETUNREACH");
-    case ENETRESET:       return TEXT("WSAENETRESET");
-    case ECONNABORTED:    return TEXT("WSAECONNABORTED");
-    case ECONNRESET:      return TEXT("WSAECONNRESET");
-    case ENOBUFS:         return TEXT("WSAENOBUFS");
-    case EISCONN:         return TEXT("WSAEISCONN");
-    case ENOTCONN:        return TEXT("WSAENOTCONN");
-    case ESHUTDOWN:       return TEXT("WSAESHUTDOWN");
-    case ETOOMANYREFS:    return TEXT("WSAETOOMANYREFS");
-    case ETIMEDOUT:       return TEXT("WSAETIMEDOUT");
-    case ECONNREFUSED:    return TEXT("WSAECONNREFUSED");
-    case ELOOP:           return TEXT("WSAELOOP");
-    case ENAMETOOLONG:    return TEXT("WSAENAMETOOLONG");
-    case EHOSTDOWN:       return TEXT("WSAEHOSTDOWN");
-    case EHOSTUNREACH:    return TEXT("WSAEHOSTUNREACH");
-    case ENOTEMPTY:       return TEXT("WSAENOTEMPTY");
-#ifdef EPROCLIM
-    case EPROCLIM:        return TEXT("WSAEPROCLIM");
+    case SOCKET_CODE(EINTR):           return TEXT("WSAEINTR");
+    case SOCKET_CODE(EBADF):           return TEXT("WSAEBADF");
+    case SOCKET_CODE(EACCES):          return TEXT("WSAEACCES");
+    case SOCKET_CODE(EFAULT):          return TEXT("WSAEFAULT");
+    case SOCKET_CODE(EINVAL):          return TEXT("WSAEINVAL");
+    case SOCKET_CODE(EMFILE):          return TEXT("WSAEMFILE");
+    case SOCKET_CODE(EWOULDBLOCK):     return TEXT("WSAEWOULDBLOCK");
+    case SOCKET_CODE(EINPROGRESS):     return TEXT("WSAEINPROGRESS");
+    case SOCKET_CODE(EALREADY):        return TEXT("WSAEALREADY");
+    case SOCKET_CODE(ENOTSOCK):        return TEXT("WSAENOTSOCK");
+    case SOCKET_CODE(EDESTADDRREQ):    return TEXT("WSAEDESTADDRREQ");
+    case SOCKET_CODE(EMSGSIZE):        return TEXT("WSAEMSGSIZE");
+    case SOCKET_CODE(EPROTOTYPE):      return TEXT("WSAEPROTOTYPE");
+    case SOCKET_CODE(ENOPROTOOPT):     return TEXT("WSAENOPROTOOPT");
+    case SOCKET_CODE(EPROTONOSUPPORT): return TEXT("WSAEPROTONOSUPPORT");
+    case SOCKET_CODE(ESOCKTNOSUPPORT): return TEXT("WSAESOCKTNOSUPPORT");
+    case SOCKET_CODE(EOPNOTSUPP):      return TEXT("WSAEOPNOTSUPP");
+    case SOCKET_CODE(EPFNOSUPPORT):    return TEXT("WSAEPFNOSUPPORT");
+    case SOCKET_CODE(EAFNOSUPPORT):    return TEXT("WSAEAFNOSUPPORT");
+    case SOCKET_CODE(EADDRINUSE):      return TEXT("WSAEADDRINUSE");
+    case SOCKET_CODE(EADDRNOTAVAIL):   return TEXT("WSAEADDRNOTAVAIL");
+    case SOCKET_CODE(ENETDOWN):        return TEXT("WSAENETDOWN");
+    case SOCKET_CODE(ENETUNREACH):     return TEXT("WSAENETUNREACH");
+    case SOCKET_CODE(ENETRESET):       return TEXT("WSAENETRESET");
+    case SOCKET_CODE(ECONNABORTED):    return TEXT("WSAECONNABORTED");
+    case SOCKET_CODE(ECONNRESET):      return TEXT("WSAECONNRESET");
+    case SOCKET_CODE(ENOBUFS):         return TEXT("WSAENOBUFS");
+    case SOCKET_CODE(EISCONN):         return TEXT("WSAEISCONN");
+    case SOCKET_CODE(ENOTCONN):        return TEXT("WSAENOTCONN");
+    case SOCKET_CODE(ESHUTDOWN):       return TEXT("WSAESHUTDOWN");
+    case SOCKET_CODE(ETOOMANYREFS):    return TEXT("WSAETOOMANYREFS");
+    case SOCKET_CODE(ETIMEDOUT):       return TEXT("WSAETIMEDOUT");
+    case SOCKET_CODE(ECONNREFUSED):    return TEXT("WSAECONNREFUSED");
+    case SOCKET_CODE(ELOOP):           return TEXT("WSAELOOP");
+    case SOCKET_CODE(ENAMETOOLONG):    return TEXT("WSAENAMETOOLONG");
+    case SOCKET_CODE(EHOSTDOWN):       return TEXT("WSAEHOSTDOWN");
+    case SOCKET_CODE(EHOSTUNREACH):    return TEXT("WSAEHOSTUNREACH");
+    case SOCKET_CODE(ENOTEMPTY):       return TEXT("WSAENOTEMPTY");
+#if defined(EPROCLIM) || defined(_WIN32)
+    case SOCKET_CODE(EPROCLIM):        return TEXT("WSAEPROCLIM");
 #endif
-    case EUSERS:          return TEXT("WSAEUSERS");
-    case EDQUOT:          return TEXT("WSAEDQUOT");
-    case ESTALE:          return TEXT("WSAESTALE");
-    case EREMOTE:         return TEXT("WSAEREMOTE");
+    case SOCKET_CODE(EUSERS):          return TEXT("WSAEUSERS");
+    case SOCKET_CODE(EDQUOT):          return TEXT("WSAEDQUOT");
+    case SOCKET_CODE(ESTALE):          return TEXT("WSAESTALE");
+    case SOCKET_CODE(EREMOTE):         return TEXT("WSAEREMOTE");
     default:              return TEXT("WSA_Unknown");
     }
 }
 
 UBOOL SetNonBlocking(SOCKET Socket)
 {
+#if defined(_WIN32)
+    u_long On = 1;
+    return ioctlsocket(Socket, FIONBIO, &On) == 0;
+#else
     const INT Flags = fcntl(Socket, F_GETFL, 0);
     return Flags != -1 && fcntl(Socket, F_SETFL, Flags | O_NONBLOCK) == 0;
+#endif
 }
 
 UBOOL SetSocketReuseAddr(SOCKET Socket, UBOOL ReUse)
@@ -129,12 +141,15 @@ in_addr GetTitleAddr()
 {
     in_addr Result;
     Result.s_addr = 0;
-#ifdef __vita__
-    // the vita names its address through netctl
-    SceNetCtlInfo Info;
-    if (sceNetCtlInetGetInfo(SCE_NETCTL_INFO_GET_IP_ADDRESS, &Info) == 0)
-        inet_pton(AF_INET, Info.ip_address, &Result);
-    return Result;
+#if defined(_WIN32)
+    char Name[256];
+    addrinfo Hints = {}, *List = nullptr;
+    Hints.ai_family = AF_INET;
+    if (gethostname(Name, sizeof(Name)) != 0 || getaddrinfo(Name, nullptr, &Hints, &List) != 0)
+        return Result;
+    if (List)
+        Result = reinterpret_cast<sockaddr_in*>(List->ai_addr)->sin_addr;
+    freeaddrinfo(List);
 #else
     ifaddrs* List = nullptr;
     if (getifaddrs(&List) != 0)
@@ -148,8 +163,8 @@ in_addr GetTitleAddr()
         }
     }
     freeifaddrs(List);
-    return Result;
 #endif
+    return Result;
 }
 
 UBOOL SetSocketLinger(SOCKET Socket)

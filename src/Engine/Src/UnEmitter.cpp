@@ -701,7 +701,7 @@ namespace
             (*Tick)++;
         else
             Ticks.Set(Key, 1);
-        // the clock is a system call on the vita, so it is read every 256 calls
+        // reading the clock can be a system call, so it is read every 256 calls
         static INT Calls = 0;
         if ((++Calls & 255) != 0)
             return;

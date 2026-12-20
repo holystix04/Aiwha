@@ -1,4 +1,4 @@
-// dev aid: DELTASQUAD_AUTOTEST=<seconds per level> plays the running map with cheats and logs "AT:" lines.
+// dev aid: AIWHA_AUTOTEST=<seconds per level> plays the running map with cheats and logs "AT:" lines.
 // it runs weapon and squad commands, tours the path network, completes scripted waits and kills enemies.
 #include "EngineClasses.h"
 #include "UnEngineGlobals.h"
@@ -8,7 +8,7 @@
 #include <set>
 #include <string>
 #include <vector>
-#include <unistd.h>
+#include <random>
 
 bool GMetalDumpRequest = false;
 
@@ -532,7 +532,7 @@ struct FAutoTest
     {
         static std::vector<std::string> Names = [] {
             std::vector<std::string> Out;
-            const char* Text = getenv("DELTASQUAD_AUTOTEST_MENUS");
+            const char* Text = getenv("AIWHA_AUTOTEST_MENUS");
             std::string Rest = Text ? Text : "";
             while (!Rest.empty())
             {
@@ -714,7 +714,7 @@ struct FAutoTest
         APlayerController* PC = Viewport->Actor;
         const double Now = appSeconds();
         const double Age = Now - LevelStart;
-        static const char* const TeamMode = getenv("DELTASQUAD_AUTOTEST_MODE");
+        static const char* const TeamMode = getenv("AIWHA_AUTOTEST_MODE");
         if (PC && TeamMode && (!strcmp(TeamMode, "teamhost") || !strcmp(TeamMode, "teamclient")))
         {
             RunTeam(Engine, Viewport, PC, !strcmp(TeamMode, "teamhost"), Now, Age);
@@ -732,7 +732,7 @@ struct FAutoTest
             Exec(Viewport, "Fire");
         }
         // the campaign ends on Entry, which has no pawn to reach the timeout below
-        static const char* const TravelLimit = getenv("DELTASQUAD_AUTOTEST_TRAVELS");
+        static const char* const TravelLimit = getenv("AIWHA_AUTOTEST_TRAVELS");
         if (TravelLimit && Travels >= atoi(TravelLimit) && LevelName == "Entry" && Age >= 10.0 && !bFinished)
         {
             bFinished = true;
@@ -748,13 +748,13 @@ struct FAutoTest
         {
             bCheats = true;
             PC->ProcessEvent(PC->FindFunctionChecked(FName(TEXT("AddCheats"), FNAME_Intrinsic)), nullptr);
-            if (!getenv("DELTASQUAD_AUTOTEST_MORTAL"))
+            if (!getenv("AIWHA_AUTOTEST_MORTAL"))
                 Exec(Viewport, "TheMatulaakLives");
             Exec(Viewport, "AllWeapons");
             Exec(Viewport, "Loaded");
             Collect();
         }
-        static const std::string Mode = getenv("DELTASQUAD_AUTOTEST_MODE") ? getenv("DELTASQUAD_AUTOTEST_MODE") : "";
+        static const std::string Mode = getenv("AIWHA_AUTOTEST_MODE") ? getenv("AIWHA_AUTOTEST_MODE") : "";
         if (Mode == "dump")
         {
             if (!ModeStep++)
@@ -779,7 +779,7 @@ struct FAutoTest
                 const char* What = Script[ModeStep++].What;
                 if (What[0] == '=')
                     LogSquad(What + 1, PC->Pawn);
-                else if (What[0] == '$' && getenv("DELTASQUAD_AUTOTEST_NOTP"))
+                else if (What[0] == '$' && getenv("AIWHA_AUTOTEST_NOTP"))
                     continue;
                 else if (What[0] == '$')
                 {
@@ -811,7 +811,7 @@ struct FAutoTest
         if (Mode == "movie")
         {
             if (Age >= 14.0 && !ModeStep++)
-                Exec(Viewport, std::string("PlayMovie 0 1 0 0 ") + getenv("DELTASQUAD_AUTOTEST_MENUS"));
+                Exec(Viewport, std::string("PlayMovie 0 1 0 0 ") + getenv("AIWHA_AUTOTEST_MENUS"));
             if (Age >= LevelSeconds)
                 Engine->Exec(TEXT("EXIT"), *GLog);
             return;
@@ -858,13 +858,13 @@ struct FAutoTest
             return;
         }
         CheckFall(PC->Pawn);
-        // stress for saves during play: DELTASQUAD_AUTOTEST_SAVEEVERY=<seconds>
-        static const char* const SaveEvery = getenv("DELTASQUAD_AUTOTEST_SAVEEVERY");
+        // stress for saves during play: AIWHA_AUTOTEST_SAVEEVERY=<seconds>
+        static const char* const SaveEvery = getenv("AIWHA_AUTOTEST_SAVEEVERY");
         if (SaveEvery && Now >= NextSave)
         {
             NextSave = Now + atof(SaveEvery);
             char Command_[64];
-            snprintf(Command_, sizeof(Command_), "SaveGame atstress%d", (INT)getpid());
+            snprintf(Command_, sizeof(Command_), "SaveGame atstress%d", static_cast<INT>(std::random_device()() & 0xffff));
             GLog->Logf(TEXT("AT: stress save"));
             Engine->Exec(Command_, *GLog);
         }
@@ -874,7 +874,7 @@ struct FAutoTest
             CheckPawns();
             ReportEndPath();
         }
-        static const char* const MaxTravels = getenv("DELTASQUAD_AUTOTEST_TRAVELS");
+        static const char* const MaxTravels = getenv("AIWHA_AUTOTEST_TRAVELS");
         if (Age >= LevelSeconds || (MaxTravels && Travels >= atoi(MaxTravels) && Age >= 40.0))
         {
             if (!bFinished)
@@ -983,7 +983,7 @@ struct FAutoTest
             PC->Pawn->Velocity = FVector(WalkDir.X * 440.f, WalkDir.Y * 440.f, PC->Pawn->Velocity.Z);
             PC->Pawn->Acceleration = WalkDir * 2048.f;
         }
-        static const bool bExitFirst = getenv("DELTASQUAD_AUTOTEST_EXITFIRST") != nullptr;
+        static const bool bExitFirst = getenv("AIWHA_AUTOTEST_EXITFIRST") != nullptr;
         if (Now >= NextExit && ((Tour >= Stops.size() && Marker >= Markers.size()) || (bExitFirst && Age >= 20.0)))
         {
             NextExit = Now + 10.0;
@@ -1050,7 +1050,7 @@ struct FAutoTest
 
 void RunAutoTest(UEngine* Engine, UViewport* Viewport)
 {
-    static const char* Text = getenv("DELTASQUAD_AUTOTEST");
+    static const char* Text = getenv("AIWHA_AUTOTEST");
     if (!Text || !Viewport)
         return;
     static FAutoTest Test = [] {

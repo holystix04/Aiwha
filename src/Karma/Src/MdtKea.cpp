@@ -5,7 +5,11 @@
 #include <vector>
 
 #include <fcntl.h>
+#if defined(_WIN32)
+#include <io.h>
+#else
 #include <unistd.h>
+#endif
 
 #include "Core.h"
 #include "Karma.h"
@@ -20,7 +24,7 @@
 
 namespace
 {
-    // port: the 4x4 block kernels on the vita's neon, one lane per output and each lane's products and sums in the
+    // port: the 4x4 block kernels on neon, one lane per output and each lane's products and sums in the
     // order of the scalar code (vmla rounds between the multiply and the add, as the scalar code does). only results
     // within a hair of zero change, as neon flushes denormals.
 #if defined(__ARM_NEON__)

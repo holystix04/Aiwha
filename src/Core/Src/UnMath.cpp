@@ -238,7 +238,7 @@ FMatrix FMatrix::operator*(const FMatrix& Other) const
 {
     FMatrix Result;
 #if defined(__ARM_NEON__)
-    // port: four rows of four at once on the vita, summed in the same order as below; neon flushes denormals, which
+    // port: four rows of four at once, summed in the same order as below; neon flushes denormals, which
     // only changes results that are already within a hair of zero
     const float32x4_t B0 = vld1q_f32(Other.M[0]), B1 = vld1q_f32(Other.M[1]), B2 = vld1q_f32(Other.M[2]), B3 = vld1q_f32(Other.M[3]);
     for (INT i = 0; i < 4; i++)

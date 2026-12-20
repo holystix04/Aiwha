@@ -1,37 +1,36 @@
 // port code: replaces the xbox file manager. not part of the decompilation.
 
 #include <algorithm>
-#ifdef __vita__
-extern "C" void VitaPinWorker(const char* Name);
-#endif
 #include <cctype>
 #include <condition_variable>
 #include <mutex>
 #include <thread>
 #include <cstdio>
-#include <cerrno>
 #include <cstring>
-#include <dirent.h>
+#include <filesystem>
 #include <new>
 #include <cstdlib>
 #include <sys/stat.h>
-#include <sys/statvfs.h>
-#include <unistd.h>
 #include <string>
 #include <unordered_map>
 #include <vector>
-#ifdef __vita__
-#include <malloc.h>
-#include <psp2/io/devctl.h>
-#include <psp2/io/fcntl.h>
-#endif
 
 #include "Core.h"
 
 FFileManager* GFileManager;
 
+namespace fs = std::filesystem;
+
 namespace
 {
+#if defined(_WIN32)
+    int SeekFile(FILE* File, SQWORD Offset) { return _fseeki64(File, Offset, SEEK_SET); }
+    SQWORD TellFile(FILE* File) { return _ftelli64(File); }
+#else
+    int SeekFile(FILE* File, SQWORD Offset) { return fseeko(File, Offset, SEEK_SET); }
+    SQWORD TellFile(FILE* File) { return ftello(File); }
+#endif
+
     void Exchange(FString& A, FString& B)
     {
         FString Temp(A);
@@ -71,9 +70,28 @@ namespace
 
     void MakeDirectoryTree(const std::string& Path)
     {
-        for (size_t Slash = Path.find('/', 1); Slash != std::string::npos; Slash = Path.find('/', Slash + 1))
-            mkdir(Path.substr(0, Slash).c_str(), 0755);
-        mkdir(Path.c_str(), 0755);
+        std::error_code Error;
+        fs::create_directories(Path, Error);
+    }
+
+    // where the host keeps a user's files, without a trailing slash
+    std::string UserFolder()
+    {
+#if defined(_WIN32)
+        const char* Local = getenv("LOCALAPPDATA");
+        return Local ? Local : "";
+#else
+        const char* Home = getenv("HOME");
+#if defined(__APPLE__)
+        return Home ? std::string(Home) + "/Library/Application Support" : "";
+#else
+        // a relative XDG_DATA_HOME is invalid and ignored
+        const char* Data = getenv("XDG_DATA_HOME");
+        if (Data && *Data == '/')
+            return Data;
+        return Home ? std::string(Home) + "/.local/share" : "";
+#endif
+#endif
     }
 
     // host folder for an xbox drive, with a trailing slash. empty means relative to the working directory.
@@ -92,26 +110,103 @@ namespace
         }
         if (Drive == 'T' || Drive == 'U' || Drive == 'Z')
         {
-#ifdef __vita__
-            // beside the game's folders on the memory card
-            const std::string Root = std::string("ux0:data/deltasquad/") + Drive;
-#else
-            const char* Home = getenv("HOME");
-            if (!Home)
+            const std::string User = UserFolder();
+            if (User.empty())
                 return std::string();
-            const std::string Root = std::string(Home) + "/Library/Application Support/deltasquad/" + Drive;
-#endif
+            const std::string Root = User + "/aiwha/" + Drive;
             MakeDirectoryTree(Root);
             return Root + "/";
         }
         return std::string();
     }
 
-    // xbox drive paths: D: is the game folder, T:/U:/Z: live in the per-user folder
+    std::string LowerText(std::string Text)
+    {
+        for (char& C : Text)
+            C = static_cast<char>(tolower(static_cast<unsigned char>(C)));
+        return Text;
+    }
+
+#if !defined(_WIN32) && !defined(__APPLE__)
+    // the names in a folder by their lower case spelling, read again when the folder changes
+    const std::string* FindName(const std::string& Folder, const std::string& Name, std::string& Found)
+    {
+        struct FFolder
+        {
+            fs::file_time_type Time;
+            std::unordered_map<std::string, std::string> Names;
+        };
+        static std::mutex Lock;
+        static std::unordered_map<std::string, FFolder> Folders;
+
+        const std::string Place = Folder.empty() ? "." : Folder;
+        std::error_code Error;
+        const fs::file_time_type Time = fs::last_write_time(Place, Error);
+        if (Error)
+            return nullptr;
+        std::lock_guard<std::mutex> Guard(Lock);
+        auto Cached = Folders.find(Place);
+        if (Cached == Folders.end() || Cached->second.Time != Time)
+        {
+            FFolder Listing = {Time, {}};
+            for (fs::directory_iterator It(Place, Error), End; !Error && It != End; It.increment(Error))
+            {
+                const std::string Entry = It->path().filename().string();
+                // of names that differ only by case the first in order is used, whatever order the host lists them in
+                auto Added = Listing.Names.emplace(LowerText(Entry), Entry);
+                if (!Added.second && Entry < Added.first->second)
+                    Added.first->second = Entry;
+            }
+            Cached = Folders.insert_or_assign(Place, std::move(Listing)).first;
+        }
+        auto Match = Cached->second.Names.find(LowerText(Name));
+        if (Match == Cached->second.Names.end())
+            return nullptr;
+        Found = Match->second;
+        return &Found;
+    }
+
+    // the engine's file systems ignore case and the game relies on it, so a path takes the spelling found on disk.
+    // the part that does not exist yet stays as given.
+    std::string OnDiskCase(const std::string& Path)
+    {
+        std::error_code Error;
+        if (Path.empty() || fs::exists(Path, Error))
+            return Path;
+        std::string Result = Path[0] == '/' ? "/" : "";
+        size_t Start = Result.size();
+        while (Start < Path.size())
+        {
+            size_t End = Path.find('/', Start);
+            if (End == std::string::npos)
+                End = Path.size();
+            const std::string Part = Path.substr(Start, End - Start);
+            if (!Part.empty())
+            {
+                std::string Found;
+                if (fs::exists(Result + Part, Error))
+                    Result += Part;
+                else if (FindName(Result, Part, Found))
+                    Result += Found;
+                else
+                    return Result + Path.substr(Start);
+            }
+            if (End < Path.size())
+                Result += '/';
+            Start = End + 1;
+        }
+        return Result;
+    }
+#else
+    const std::string& OnDiskCase(const std::string& Path) { return Path; }
+#endif
+
+    // xbox drive paths: D: is the game folder, T:/U:/Z: live in the per-user folder. they are always written with a
+    // backslash, so a windows host's own absolute paths are given with a slash (C:/Games).
     std::string ToHostPath(const TCHAR* Filename)
     {
         std::string Path(Filename);
-        if (Path.size() >= 2 && Path[1] == ':')
+        if (Path.size() >= 2 && Path[1] == ':' && (Path.size() == 2 || Path[2] != '/'))
         {
             const std::string Root = DriveRoot(Path[0]);
             Path.erase(0, 2);
@@ -126,14 +221,7 @@ namespace
             if (Ch == '\\')
                 Ch = '/';
         }
-        return Path;
-    }
-
-    std::string LowerText(std::string Text)
-    {
-        for (char& C : Text)
-            C = static_cast<char>(tolower(static_cast<unsigned char>(C)));
-        return Text;
+        return OnDiskCase(Path);
     }
 
     // the folder holding the game's folders (the D: drive), with a trailing slash: the parent of the base directory
@@ -152,14 +240,9 @@ namespace
         std::string Full = Path;
         if (Path.find(':') == std::string::npos && (Path.empty() || Path[0] != '/'))
         {
-            char Cwd[512];
-            if (getcwd(Cwd, sizeof(Cwd)))
-                Full = std::string(Cwd) + "/" + Path;
+            std::error_code Error;
+            Full = fs::current_path(Error).generic_string() + "/" + Path;
         }
-        // the vita's getcwd writes "ux0:/data" where its paths elsewhere read "ux0:data"
-        const size_t Device = Full.find(':');
-        if (Device != std::string::npos && Device + 1 < Full.size() && Full[Device + 1] == '/')
-            Full.erase(Device + 1, 1);
         std::vector<std::string> Parts;
         size_t Start = 0;
         while (Start <= Full.size())
@@ -243,61 +326,43 @@ namespace
         std::string ImagePath;
         std::unordered_map<std::string, FEntry> Entries;
         std::unordered_map<std::string, std::vector<std::string>> Children;
-#ifdef __vita__
-        SceUID File = -1;
-#else
         FILE* File = nullptr;
-#endif
 
         bool ReadAt(void* Dest, INT Length, SQWORD Offset)
         {
-#ifdef __vita__
-            return sceIoPread(File, Dest, Length, Offset) == Length;
-#else
-            return fseeko(File, Offset, SEEK_SET) == 0 && fread(Dest, 1, Length, File) == static_cast<size_t>(Length);
-#endif
+            return SeekFile(File, Offset) == 0 && fread(Dest, 1, Length, File) == static_cast<size_t>(Length);
         }
 
         void Load()
         {
             const std::string Root = GameRoot();
-            DIR* Dir = opendir(Root.empty() ? "." : Root.c_str());
-            if (!Dir)
+            std::error_code Error;
+            fs::directory_iterator It(Root.empty() ? "." : Root, Error);
+            if (Error)
             {
                 if (GLog)
                     GLog->Logf(TEXT("Disc image: game folder %s could not be opened"), Root.c_str());
                 return;
             }
             std::string Candidate;
-            while (dirent* Entry = readdir(Dir))
+            for (const fs::directory_iterator End; !Error && It != End; It.increment(Error))
             {
-                const std::string Name = Entry->d_name;
+                const std::string Name = It->path().filename().string();
                 if (Name.size() > 4 && LowerText(Name.substr(Name.size() - 4)) == ".iso" && Name[0] != '.')
                 {
                     Candidate = Root + Name;
                     break;
                 }
             }
-            closedir(Dir);
             if (Candidate.empty())
             {
                 if (GLog)
                     GLog->Logf(TEXT("Disc image: no .iso in %s, only loose files are used"), Root.c_str());
                 return;
             }
-#ifdef __vita__
-            File = sceIoOpen(Candidate.c_str(), SCE_O_RDONLY, 0);
-            if (File < 0)
-            {
-                if (GLog)
-                    GLog->Logf(TEXT("Disc image: %s could not be opened (0x%08x)"), Candidate.c_str(), static_cast<unsigned>(File));
-                return;
-            }
-#else
             File = fopen(Candidate.c_str(), "rb");
             if (!File)
                 return;
-#endif
             for (SQWORD Partition : Partitions)
             {
                 BYTE Volume[28];
@@ -312,13 +377,8 @@ namespace
                     GLog->Logf(TEXT("Disc image: %s, %i entries"), Candidate.c_str(), static_cast<INT>(Entries.size()));
                 break;
             }
-#ifdef __vita__
-            sceIoClose(File);
-            File = -1;
-#else
             fclose(File);
             File = nullptr;
-#endif
             if (ImagePath.empty() && GLog)
                 GLog->Logf(TEXT("Disc image: %s is not an xbox disc"), Candidate.c_str());
         }
@@ -373,13 +433,6 @@ namespace
     };
     constexpr SQWORD FDiscImage::Partitions[];
 
-#ifdef __vita__
-    // the port's own files packed in the vpk (System/VitaPort.ini, PortSystem), found after loose files
-    std::string PackagedPath(const std::string& Relative)
-    {
-        return "app0:" + Relative;
-    }
-#endif
 
     // a file's bytes, or with Base a file inside the disc image starting at that offset
     class FArchiveFileReaderPosix : public FArchive
@@ -404,14 +457,8 @@ namespace
                 GError->Logf(TEXT("ReadFile failed: %i bytes at %i of %i"), Length, Tell(), Size);
             }
         }
-#ifdef __vita__
-        // the vita reads through FArchiveFileReaderVita; this one never holds a disc file there
-        INT Tell() override { return static_cast<INT>(ftell(File)); }
-        void Seek(INT Pos) override { fseek(File, Pos, SEEK_SET); }
-#else
-        INT Tell() override { return static_cast<INT>(ftello(File) - Base); }
-        void Seek(INT Pos) override { fseeko(File, Base + Pos, SEEK_SET); }
-#endif
+        INT Tell() override { return static_cast<INT>(TellFile(File) - Base); }
+        void Seek(INT Pos) override { SeekFile(File, Base + Pos); }
         INT TotalSize() override { return Size; }
 
     private:
@@ -420,150 +467,6 @@ namespace
         SQWORD Base;
     };
 
-#ifdef __vita__
-    // the vita allows 50 open files to a process while the game keeps every package's file open, and its c library
-    // reads slowly through stdio. so each reader opens its file only while it is among the most recently used, and
-    // reads with sceIoPread through its own buffer at 512 byte offsets, as the system reads fastest.
-    class FArchiveFileReaderVita : public FArchive
-    {
-    public:
-        // with Base, the file is inside the disc image at Path, starting at that offset
-        FArchiveFileReaderVita(const std::string& InPath, SceUID InFile, INT InSize, SQWORD InBase = 0)
-            : Path(InPath)
-            , File(InFile)
-            , Size(InSize)
-            , Base(InBase)
-        {
-            ArIsLoading = true;
-            ArIsPersistent = true;
-            Opened(this);
-        }
-        ~FArchiveFileReaderVita() override
-        {
-            CloseFile();
-            free(Buffer);
-        }
-
-        void Serialize(void* V, INT Length) override
-        {
-            BYTE* Dest = static_cast<BYTE*>(V);
-            while (Length > 0)
-            {
-                if (Pos >= BufferStart && Pos < BufferStart + BufferCount)
-                {
-                    const INT Count = Min(Length, BufferStart + BufferCount - Pos);
-                    memcpy(Dest, Buffer + (Pos - BufferStart), Count);
-                    Dest += Count;
-                    Pos += Count;
-                    Length -= Count;
-                }
-                else if (Length >= BufferSize)
-                {
-                    // a large read goes straight to its destination
-                    if (!Read(Dest, Length, Pos))
-                        return;
-                    Pos += Length;
-                    Length = 0;
-                }
-                else
-                {
-                    if (!Buffer)
-                        Buffer = static_cast<BYTE*>(memalign(64, BufferSize));
-                    BufferStart = Pos & ~511;
-                    BufferCount = Min(BufferSize, Size - BufferStart);
-                    if (BufferCount <= 0 || !Read(Buffer, BufferCount, BufferStart))
-                    {
-                        BufferCount = 0;
-                        return;
-                    }
-                }
-            }
-        }
-        INT Tell() override { return Pos; }
-        INT TotalSize() override { return Size; }
-        void Seek(INT InPos) override { Pos = InPos; }
-
-    private:
-        static constexpr INT BufferSize = 64 * 1024;
-        static constexpr INT MaxOpen = 24;
-        // what a read returns on a file opened before a suspend
-        static constexpr unsigned StaleHandle = 0x80010013;
-
-        std::string Path;
-        SceUID File;
-        INT Size;
-        SQWORD Base;
-        INT Pos = 0;
-        BYTE* Buffer = nullptr;
-        INT BufferStart = 0;
-        INT BufferCount = 0;
-        DWORD LastUse = 0;
-
-        static FArchiveFileReaderVita* OpenReaders[MaxOpen];
-        static DWORD UseCount;
-
-        bool Read(void* Dest, INT Length, INT Offset)
-        {
-            if (File < 0)
-            {
-                File = sceIoOpen(Path.c_str(), SCE_O_RDONLY, 0);
-                if (File < 0)
-                    GError->Logf(TEXT("ReadFile failed: could not open %s again (0x%08x)"), Path.c_str(), static_cast<DWORD>(File));
-                Opened(this);
-            }
-            LastUse = ++UseCount;
-            int Got = sceIoPread(File, Dest, Length, Base + Offset);
-            if (Got == static_cast<int>(StaleHandle))
-            {
-                // a suspend leaves every open file under ux0:data unusable, so the file is opened again
-                sceIoClose(File);
-                File = sceIoOpen(Path.c_str(), SCE_O_RDONLY, 0);
-                Got = File >= 0 ? sceIoPread(File, Dest, Length, Base + Offset) : -1;
-            }
-            if (Got != Length)
-            {
-                ArIsError = true;
-                GError->Logf(TEXT("ReadFile failed: %i bytes at %i of %i"), Length, Offset, Size);
-                return false;
-            }
-            return true;
-        }
-
-        void CloseFile()
-        {
-            if (File >= 0)
-                sceIoClose(File);
-            File = -1;
-            for (FArchiveFileReaderVita*& Reader : OpenReaders)
-            {
-                if (Reader == this)
-                    Reader = nullptr;
-            }
-        }
-
-        // takes a free slot for a newly opened reader, closing the least recently used one when none is free
-        static void Opened(FArchiveFileReaderVita* Reader)
-        {
-            FArchiveFileReaderVita** Slot = nullptr;
-            for (FArchiveFileReaderVita*& Open : OpenReaders)
-            {
-                if (!Open)
-                {
-                    Slot = &Open;
-                    break;
-                }
-                if (!Slot || Open->LastUse < (*Slot)->LastUse)
-                    Slot = &Open;
-            }
-            if (*Slot)
-                (*Slot)->CloseFile();
-            *Slot = Reader;
-            Reader->LastUse = ++UseCount;
-        }
-    };
-    FArchiveFileReaderVita* FArchiveFileReaderVita::OpenReaders[MaxOpen];
-    DWORD FArchiveFileReaderVita::UseCount = 0;
-#endif
 
     // files a writer thread is still putting on disk. anything that opens, sizes, moves or deletes one of them waits
     // for it first; a folder listing or delete waits for all of them.
@@ -590,8 +493,7 @@ namespace
     } GWritesAtExit;
 
     // writes collect in memory and reach the file on Flush, at close, or past 4 MB. a package save serializes in small
-    // pieces and asks Tell and Seek all the time; on the vita each of those was a call into the memory card, and a
-    // checkpoint save took four seconds.
+    // pieces and asks Tell and Seek all the time.
     class FArchiveFileWriterPosix : public FArchive
     {
     public:
@@ -604,7 +506,7 @@ namespace
             fseek(File, 0, SEEK_END);
             Pos = BufferStart = static_cast<INT>(ftell(File));
         }
-        // what is still in memory goes to the file on a thread of its own, so a save does not wait for the card
+        // what is still in memory goes to the file on a thread of its own, so a save does not wait for the disk
         ~FArchiveFileWriterPosix() override
         {
             KeepBuffer();
@@ -618,10 +520,6 @@ namespace
                 GWritingPaths.push_back(Path);
             }
             std::thread([File = File, Path = Path, Spans = std::move(Kept)]() {
-#ifdef __vita__
-                // off the game thread's core
-                VitaPinWorker(nullptr);
-#endif
                 for (const auto& Span : Spans)
                     if (fseek(File, Span.first, SEEK_SET) == 0)
                         fwrite(Span.second.data(), Span.second.size(), 1, File);
@@ -705,41 +603,6 @@ namespace
     public:
         FArchive* CreateFileReader(const TCHAR* Filename, DWORD ReadFlags, FOutputDevice* Error) override
         {
-#ifdef __vita__
-            // the system's own open does not know the c library's working directory
-            std::string Path = ToHostPath(Filename);
-            WaitForWrite(Path);
-            if (Path.find(':') == std::string::npos)
-            {
-                char Cwd[512];
-                if (getcwd(Cwd, sizeof(Cwd)))
-                    Path = std::string(Cwd) + "/" + Path;
-            }
-            SceUID Handle = sceIoOpen(Path.c_str(), SCE_O_RDONLY, 0);
-            std::string Relative;
-            if (Handle < 0 && GameRelative(Path, Relative))
-            {
-                // the port's packaged files, then the disc
-                Path = PackagedPath(Relative);
-                Handle = sceIoOpen(Path.c_str(), SCE_O_RDONLY, 0);
-                const FDiscImage& Disc = FDiscImage::Get();
-                const FDiscImage::FEntry* Entry = Handle < 0 && Disc.IsOpen() ? Disc.Find(Relative) : nullptr;
-                if (Entry && !Entry->Directory)
-                {
-                    Handle = sceIoOpen(Disc.Path().c_str(), SCE_O_RDONLY, 0);
-                    if (Handle >= 0)
-                        return new FArchiveFileReaderVita(Disc.Path(), Handle, Entry->Size, Entry->Offset);
-                }
-            }
-            if (Handle < 0)
-            {
-                if (ReadFlags & FILEREAD_NoFail)
-                    GError->Logf(TEXT("Failed to read file: %s"), Filename);
-                return nullptr;
-            }
-            const INT HandleSize = static_cast<INT>(sceIoLseek(Handle, 0, SCE_SEEK_END));
-            return new FArchiveFileReaderVita(Path, Handle, HandleSize);
-#else
             const std::string Path = ToHostPath(Filename);
             WaitForWrite(Path);
             FILE* File = fopen(Path.c_str(), "rb");
@@ -764,7 +627,6 @@ namespace
             const INT Size = static_cast<INT>(ftell(File));
             fseek(File, 0, SEEK_SET);
             return new FArchiveFileReaderPosix(File, Size);
-#endif
         }
 
         FArchive* CreateFileWriter(const TCHAR* Filename, DWORD WriteFlags, FOutputDevice* Error) override
@@ -791,9 +653,6 @@ namespace
             std::string Relative;
             if (!File && GameRelative(Path, Relative))
             {
-#ifdef __vita__
-                File = fopen(PackagedPath(Relative).c_str(), "rb");
-#endif
                 const FDiscImage& Disc = FDiscImage::Get();
                 const FDiscImage::FEntry* Entry = !File && Disc.IsOpen() ? Disc.Find(Relative) : nullptr;
                 if (Entry && !Entry->Directory)
@@ -810,21 +669,9 @@ namespace
         SQWORD GetDiskFreeSpace(const TCHAR* Path) override
         {
             const std::string HostPath = ToHostPath(Path);
-#ifdef __vita__
-            // newlib has no statvfs here: it answered 0 free, so the config cache never wrote a profile's User.ini
-            // and every profile read as damaged on the next boot. the device behind the path answers instead.
-            SceIoDevInfo Info = {};
-            const size_t Colon = HostPath.find(':');
-            const std::string Device = Colon == std::string::npos ? std::string("ux0:") : HostPath.substr(0, Colon + 1);
-            if (sceIoDevctl(Device.c_str(), 0x3001, nullptr, 0, &Info, sizeof(Info)) < 0)
-                return 0;
-            return static_cast<SQWORD>(Info.free_size);
-#else
-            struct statvfs Stats;
-            if (statvfs(HostPath.c_str(), &Stats) != 0)
-                return 0;
-            return static_cast<SQWORD>(Stats.f_bavail) * static_cast<SQWORD>(Stats.f_frsize);
-#endif
+            std::error_code Error;
+            const fs::space_info Space = fs::space(HostPath.empty() ? "." : HostPath, Error);
+            return Error ? 0 : static_cast<SQWORD>(Space.available);
         }
 
         UBOOL Move(const TCHAR* Dest, const TCHAR* Src, UBOOL Replace, UBOOL EvenIfReadOnly, UBOOL Attributes) override
@@ -832,10 +679,11 @@ namespace
             const std::string HostDest = ToHostPath(Dest);
             WaitForWrite(HostDest);
             WaitForWrite(ToHostPath(Src));
-            struct stat Info;
-            if (!Replace && stat(HostDest.c_str(), &Info) == 0)
+            std::error_code Error;
+            if (!Replace && fs::exists(HostDest, Error))
                 return 0;
-            return rename(ToHostPath(Src).c_str(), HostDest.c_str()) == 0;
+            fs::rename(ToHostPath(Src), HostDest, Error);
+            return !Error;
         }
 
         UBOOL DeleteDirectory(const TCHAR* Path) override
@@ -844,7 +692,8 @@ namespace
             std::string HostPath = ToHostPath(Path);
             while (!HostPath.empty() && HostPath.back() == '/')
                 HostPath.pop_back();
-            return rmdir(HostPath.c_str()) == 0;
+            std::error_code Error;
+            return fs::is_directory(HostPath, Error) && fs::remove(HostPath, Error);
         }
 
         UBOOL MakeDirectory(const TCHAR* Path, UBOOL Tree) override
@@ -854,9 +703,12 @@ namespace
                 HostPath.pop_back();
             if (HostPath.empty() || HostPath == ".")
                 return 1;
+            std::error_code Error;
             if (Tree)
-                MakeDirectoryTree(HostPath);
-            return mkdir(HostPath.c_str(), 0755) == 0 || errno == EEXIST;
+                fs::create_directories(HostPath, Error);
+            else
+                fs::create_directory(HostPath, Error);
+            return fs::exists(HostPath, Error);
         }
 
         QWORD GetFileTime(const TCHAR* Filename) override
@@ -868,19 +720,24 @@ namespace
 
         FString GetDefaultDirectory() override
         {
-            char Buffer[1024];
-            return getcwd(Buffer, sizeof(Buffer)) ? FString(Buffer) : FString();
+            std::error_code Error;
+            return FString(fs::current_path(Error).generic_string().c_str());
         }
 
         UBOOL Delete(const TCHAR* Filename, UBOOL RequireExists, UBOOL EvenReadOnly) override
         {
             WaitForWrite(ToHostPath(Filename));
-            return unlink(ToHostPath(Filename).c_str()) == 0 || !RequireExists;
+            const std::string Path = ToHostPath(Filename);
+            std::error_code Error;
+            return (!fs::is_directory(Path, Error) && fs::remove(Path, Error)) || !RequireExists;
         }
 
         UBOOL SetDefaultDirectory(const TCHAR* Path) override
         {
-            return !*Path || chdir(ToHostPath(Path).c_str()) == 0;
+            std::error_code Error;
+            if (*Path)
+                fs::current_path(ToHostPath(Path), Error);
+            return !Error;
         }
 
         // the names, without the folder, of the files or folders matching the wildcard. the xbox file system
@@ -892,17 +749,10 @@ namespace
             const std::string HostPath = ToHostPath(Wildcard);
             const size_t Slash = HostPath.rfind('/');
             const std::string Folder = Slash == std::string::npos ? std::string(".") : HostPath.substr(0, Slash);
-            // matched without case, by lowering both sides
-            const auto Lower = [](std::string Text)
-            {
-                for (char& C : Text)
-                    C = static_cast<char>(tolower(static_cast<unsigned char>(C)));
-                return Text;
-            };
-            const std::string Pattern = Lower(Slash == std::string::npos ? HostPath : HostPath.substr(Slash + 1));
+            const std::string Pattern = LowerText(Slash == std::string::npos ? HostPath : HostPath.substr(Slash + 1));
             const auto Add = [&](const std::string& Name, bool IsDirectory)
             {
-                if (!WildcardMatch(Pattern.c_str(), Lower(Name).c_str()) || !((IsDirectory && Directories) || (!IsDirectory && Files)))
+                if (!WildcardMatch(Pattern.c_str(), LowerText(Name).c_str()) || !((IsDirectory && Directories) || (!IsDirectory && Files)))
                     return;
                 // a loose file hides the packaged or disc file of the same name
                 for (INT i = 0; i < Result.Num(); i++)
@@ -914,18 +764,14 @@ namespace
             };
             const auto AddFolder = [&](const std::string& Path)
             {
-                DIR* Dir = opendir(Path.c_str());
-                if (!Dir)
-                    return;
-                while (dirent* Entry = readdir(Dir))
+                std::error_code Error;
+                for (fs::directory_iterator It(Path.empty() ? "/" : Path, Error), End; !Error && It != End; It.increment(Error))
                 {
-                    if (!strcmp(Entry->d_name, ".") || !strcmp(Entry->d_name, ".."))
-                        continue;
-                    struct stat Info;
-                    if (stat((Path + "/" + Entry->d_name).c_str(), &Info) == 0)
-                        Add(Entry->d_name, S_ISDIR(Info.st_mode));
+                    std::error_code Broken;
+                    const fs::file_status Status = It->status(Broken);
+                    if (!Broken)
+                        Add(It->path().filename().string(), fs::is_directory(Status));
                 }
-                closedir(Dir);
             };
             AddFolder(Folder);
             std::string Relative;
@@ -934,9 +780,6 @@ namespace
                 Relative = Relative.substr(0, Relative.size() - 1);
                 if (!Relative.empty() && Relative.back() == '/')
                     Relative.pop_back();
-#ifdef __vita__
-                AddFolder(PackagedPath(Relative));
-#endif
                 const FDiscImage& Disc = FDiscImage::Get();
                 if (const std::vector<std::string>* Names = Disc.IsOpen() ? Disc.List(Relative) : nullptr)
                 {
@@ -962,18 +805,14 @@ UBOOL appPortLocateFile(const TCHAR* Filename, FString& HostPath, SQWORD& Offset
     std::vector<std::string> Candidates = {Path};
     std::string Relative;
     const bool bInGame = GameRelative(Path, Relative);
-#ifdef __vita__
-    if (bInGame)
-        Candidates.push_back(PackagedPath(Relative));
-#endif
     for (const std::string& Candidate : Candidates)
     {
-        struct stat Info;
-        if (stat(Candidate.c_str(), &Info) == 0 && !S_ISDIR(Info.st_mode))
+        std::error_code Error;
+        if (fs::is_regular_file(Candidate, Error))
         {
             HostPath = Candidate.c_str();
             Offset = 0;
-            Size = static_cast<INT>(Info.st_size);
+            Size = static_cast<INT>(fs::file_size(Candidate, Error));
             return 1;
         }
     }

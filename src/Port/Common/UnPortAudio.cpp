@@ -16,20 +16,14 @@
 #include <condition_variable>
 #include <cstdint>
 #include <cstring>
-#include <fcntl.h>
 #include <list>
 #include <memory>
 #include <mutex>
 #include <string>
-#include <sys/stat.h>
 #include <thread>
-#include <unistd.h>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
-#ifdef __vita__
-#include <psp2/io/fcntl.h>
-#endif
 
 static const int OutputRate = 44100;
 // the port's distance and direction cues, in unreal units (100 a metre)
@@ -50,18 +44,19 @@ static const size_t WaveCacheBytes = 24 * 1024 * 1024;
 static const uint32_t StreamChunkBytes = 64 * 1024;
 static const uint32_t StreamChunks = 4;
 
-// a file read at offsets from any thread
 // a file read at offsets from any thread. it may be loose or a stretch of the disc image, so reads add Base.
 struct FBankFile
 {
     uint64_t Base = 0;
     int32_t Size = 0;
-#ifdef __vita__
-    SceUID File = -1;
+
+    FBankFile() = default;
+    FBankFile(const FBankFile&) = delete;
+    FBankFile& operator=(const FBankFile&) = delete;
     ~FBankFile()
     {
-        if (File >= 0)
-            sceIoClose(File);
+        if (File)
+            fclose(File);
     }
     bool Open(const std::string& Path)
     {
@@ -72,37 +67,23 @@ struct FBankFile
             return false;
         Base = static_cast<uint64_t>(Offset);
         Size = Bytes;
-        File = sceIoOpen(*HostPath, SCE_O_RDONLY, 0);
-        return File >= 0;
+        File = fopen(*HostPath, "rb");
+        return File != nullptr;
     }
     bool ReadAt(uint64_t Offset, void* Out, uint32_t Bytes) const
     {
-        return sceIoPread(File, Out, Bytes, static_cast<SceOff>(Base + Offset)) == static_cast<int>(Bytes);
-    }
+        std::lock_guard<std::mutex> Guard(Lock);
+#if defined(_WIN32)
+        const bool bThere = _fseeki64(File, static_cast<int64_t>(Base + Offset), SEEK_SET) == 0;
 #else
-    int File = -1;
-    ~FBankFile()
-    {
-        if (File >= 0)
-            close(File);
-    }
-    bool Open(const std::string& Path)
-    {
-        FString HostPath;
-        SQWORD Offset = 0;
-        INT Bytes = 0;
-        if (!appPortLocateFile(Path.c_str(), HostPath, Offset, Bytes))
-            return false;
-        Base = static_cast<uint64_t>(Offset);
-        Size = Bytes;
-        File = open(*HostPath, O_RDONLY);
-        return File >= 0;
-    }
-    bool ReadAt(uint64_t Offset, void* Out, uint32_t Bytes) const
-    {
-        return pread(File, Out, Bytes, static_cast<off_t>(Base + Offset)) == static_cast<ssize_t>(Bytes);
-    }
+        const bool bThere = fseeko(File, static_cast<off_t>(Base + Offset), SEEK_SET) == 0;
 #endif
+        return bThere && fread(Out, 1, Bytes, File) == Bytes;
+    }
+
+private:
+    FILE* File = nullptr;
+    mutable std::mutex Lock; // a seek and its read belong together
 };
 
 static bool ReadWholeFile(const std::string& Path, std::vector<uint8_t>& Out)
@@ -347,7 +328,7 @@ struct FStreamLoader
 
     void Start()
     {
-        Thread = std::thread([this] { port::PinWorkerThread(); Run(); });
+        Thread = std::thread([this] { Run(); });
     }
 
     void Stop()
@@ -415,7 +396,7 @@ struct FMixVoice
     uint32_t Block = 0;
     uint64_t Played = 0; // blocks decoded since play started, the stream's count
     // the play position in the decoded block, 32.32 fixed point: double arithmetic per sample per voice was most of
-    // the audio thread on the vita
+    // the audio thread on a slow cpu
     uint64_t Position = 0;
     // the next block's first sample per channel, read once a block
     int NextFirst[2] = {};
