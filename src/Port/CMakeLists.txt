@@ -4,6 +4,7 @@ add_library(PortDrv STATIC
     Common/GameThread.cpp
     Common/UnPortClient.cpp
     Common/PortAutoTest.cpp
+    Common/PortAutopilot.cpp
     Common/PortAiTrace.cpp
     Common/PortSave.cpp
     Common/PortVideo.cpp

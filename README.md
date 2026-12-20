@@ -236,6 +236,21 @@ tools/smoke_maps.py --seconds 120 -j 2
 - The results go to `build/smoke`: `report.md` and `report.json` list for each map whether it loaded, how the run ended (with the backtrace of a crash, or the message of a fatal error or failed assertion), its script warnings and errors, grouped and counted, and the files the port refused to write into the game's folders. `index.html` shows every map's frames. Each map's folder has its whole log.
 - The exit status is 0 when every map ran its time or left for its next map.
 
+To play maps through to their ends instead of standing at their starts:
+
+```
+tools/smoke_maps.py --drive geo_01a geo_01b   # each map on its own, played to its end
+tools/smoke_maps.py --campaign                # the whole campaign in one run, from pro to the menus
+tools/smoke_maps.py --campaign geo_01a        # from geo_01a on
+tools/smoke_maps.py --drive --save-check 120 geo_03a
+```
+
+- `--drive` turns on the port's autopilot, `AIWHA_AUTOPILOT` in `src/Port/Common/PortAutopilot.cpp`. It gives the player god mode and plays with the movement, fire and use keys: it walks the level's path network, found with the engine's own path search, towards the helmet's objective tracker and what the level's scripts are waiting for (a trigger to walk into, something to use, an enemy to kill, a squad member to come near), shoots what the game calls the player's enemies, and lets the squad fight. The map then ends by its own trigger, as it does for a player.
+- When that is not enough it falls back, in this order: it puts the player beside a goal it makes no headway towards, kills the enemies a script waits for, causes the awaited event with the `CauseEvent` cheat, and when `--seconds` of game time (900 with `--drive`) have gone, ends the map with the level-skip cheat (`Darman`). The report lists each fallback a map needed, and "skipped to" for a map the cheat ended.
+- `--campaign` plays every map in one run, each from the travel the map before it ended with, so the player's health, items and squad come along as they would for a player, until the menus' map (Entry) is reached after the epilogue. The report has one row per map.
+- `--save-check <s>` quick-saves each map `s` seconds after it starts, loads that save 20 seconds later and compares the player's state before and after.
+- The report also lists the saves each map wrote, such as its checkpoints.
+
 The frames are pictures of the game. Look at them, and never commit them.
 
 ## Code requirements

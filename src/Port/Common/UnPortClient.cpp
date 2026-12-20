@@ -348,6 +348,18 @@ UBOOL UPortClient::UpdateMovie()
 
 void RunAutoTest(UEngine* Engine, UViewport* Viewport);
 void RunAiTrace(UViewport* Viewport);
+
+// dev aid: the keys AIWHA_AUTOPILOT holds down (PortAutopilot.cpp). They reach the game as key events, as typing would,
+// and the check below that lets go of keys the keyboard no longer holds leaves them alone.
+static bool GAutopilotKeys[256];
+
+void PortAutopilotKey(UEngine* Engine, UViewport* Viewport, INT Key, UBOOL bDown)
+{
+    if (Key < 0 || Key >= 256)
+        return;
+    GAutopilotKeys[Key] = bDown != 0;
+    Engine->InputEvent(Viewport, Key, bDown ? 1 : 5, 0.f);
+}
 void PortSaveStateCommand(UEngine* Engine, const char* Command);
 
 // dev aid: AIWHA_EXEC_SEQ="SAVEGAME a@20,OPEN ?load=a@40" runs console commands at times in seconds.
@@ -1315,7 +1327,7 @@ void UPortViewport::UpdatePCInput(UBOOL Reset, FLOAT DeltaSeconds)
         if (Key == 0x01 || Key == 0x02 || Key == 0x04 || (Key >= 0xc1 && Key <= 0xc5))
             continue;
         const int Held = port::KeyHeld(Key);
-        if (Held < 0)
+        if (Held < 0 || GAutopilotKeys[Key])
             continue;
         if (Input->KeyDown(Key))
         {

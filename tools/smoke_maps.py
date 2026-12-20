@@ -23,6 +23,15 @@ frames. Everything is written under --out (build/smoke):
     <map>/log.txt              the run's whole log
     <map>/*.png                its frames, and sheet.png with all of them side by side
 
+With --drive the port's autopilot (AIWHA_AUTOPILOT, src/Port/Common/PortAutopilot.cpp) plays each map to its end
+in place of a person: god mode, then it walks the level's path network with the movement keys towards what the
+level's scripts wait for, uses what has to be used and shoots the enemies, so the map ends by its own trigger. It
+falls back to putting the player beside its goal, killing the enemies a script waits for, causing the awaited event,
+and last, when --seconds of game time have gone, to the level-skip cheat; the report says which were needed. With
+--campaign the maps are played in one run from the first one named (default pro), each from the travel the one
+before ended with, until the menus' map is reached (or the map --until names). --save-check <s> quick-saves each map s seconds in and loads that
+save 20 s later, and the report compares the player's state before and after.
+
 The frames are pictures of the game: look at them, never commit them.
 """
 
@@ -154,8 +163,9 @@ SCRIPT_WARNING = re.compile(r"^ScriptWarning: (\S+) \S+ \((Function \S+)\) (.*)$
 
 
 def parse_log(text, exe, timed_out):
-    result = {"loaded": False, "end": None, "left_for": None, "fatal": [], "backtrace": [], "menus": [], "status": [],
-              "script_warnings": {}, "warnings": {}, "errors": {}, "refused_writes": {}, "storms": [], "presses": 0}
+    result = {"loaded": False, "end": None, "left_for": None, "how": None, "fatal": [], "backtrace": [], "menus": [], "status": [],
+              "script_warnings": {}, "warnings": {}, "errors": {}, "refused_writes": {}, "storms": [], "presses": 0,
+              "fallbacks": [], "saves": [], "states": {}, "goals": 0, "steps": None}
     script, warnings, errors, refused = Counter(), Counter(), Counter(), Counter()
     lines = text.split("\n")
     crash_at = None
@@ -184,12 +194,34 @@ def parse_log(text, exe, timed_out):
             elif body.startswith("left "):
                 result["end"] = "left"
                 result["left_for"] = fields.get("for")
+                result["how"] = fields.get("how")
             elif body.startswith("menu ") and body.split()[1] != "none":
                 result["menus"].append(body.split()[1])
             elif body.startswith("enter "):
                 result["presses"] += 1
             elif body.startswith("status "):
                 result["status"].append(fields)
+            elif body.startswith("quicksave refused"):
+                result["states"]["refused"] = {}
+            elif body.startswith("saved "):
+                result["saves"].append(body.split()[1] + " at " + fields.get("t", "?") + " s")
+        elif " AT: drive " in line:
+            body = line.split(" AT: drive ", 1)[1]
+            if body.startswith("fallback "):
+                result["fallbacks"].append(re.sub(r" map=\S+", "", body[len("fallback "):]))
+            elif body.startswith("goal ") and not body.startswith("goal none"):
+                result["goals"] += 1
+            elif body.startswith("summary "):
+                result["steps"] = int(re.search(r"steps=(\d+)", body).group(1))
+        elif line.startswith("Log: SaveState: smoke-"):
+            label, rest = line[len("Log: SaveState: smoke-"):].split(" ", 1)
+            state = dict(re.findall(r"(\w+)=(\S+)", rest.split(" items=")[0]))
+            items = re.search(r"items=\[([^]]*)\]", rest)
+            squad = re.search(r"squad=\[([^]]*)\]", rest)
+            state["items"] = items.group(1) if items else ""
+            state["squad"] = squad.group(1) if squad else ""
+            # the last state of a map is what it hands on
+            result["states"]["last" if label == "play" else label] = state
     # the backtrace a killed run prints is only the display or the kill, not a fault
     if crash_at is not None and not timed_out:
         frames = []
@@ -208,7 +240,89 @@ def parse_log(text, exe, timed_out):
     return result
 
 
-def run_map(name, args, slots, lock):
+def split_segments(text):
+    """A campaign run's log, cut where each map starts: [(map, text)], the first part also holding what came before."""
+    parts = re.split(r"(?m)^(?=.* AT: smoke start map=)", text)
+    out = []
+    for part in parts:
+        match = re.search(r" AT: smoke start map=(\S+)", part)
+        if match:
+            out.append([match.group(1).lower(), part])
+        elif out:
+            out[-1][1] += part
+        else:
+            out.append([None, part])
+    if len(out) > 1 and out[0][0] is None:
+        out[1][1] = out[0][1] + out[1][1]
+        out.pop(0)
+    return [tuple(item) for item in out]
+
+
+def judge(result, code, timed_out, last):
+    """The verdict for one map of a run; a crash, a hang or the exit code belong to the run's last map only."""
+    if last and timed_out:
+        return "hung" if result["loaded"] else "never loaded"
+    if result["fatal"]:
+        return "fatal error"
+    if result["backtrace"] or (last and code < 0):
+        return "crash"
+    if not result["loaded"]:
+        return "never loaded"
+    if result["end"] == "left":
+        if result["how"] == "skip":
+            return "skipped to " + (result["left_for"] or "?")
+        return "left for " + (result["left_for"] or "?")
+    if result["end"] == "done" and (code == 0 or not last):
+        return "ran"
+    return f"stopped (exit {code})"
+
+
+def save_check(result):
+    """Compares the player's state when the quick save was made with its state after the quick load."""
+    saved, loaded = result["states"].get("saved"), result["states"].get("loaded")
+    if "refused" in result["states"]:
+        return "quick save refused by the game"
+    if not saved:
+        return None
+    if not loaded:
+        return "saved, not loaded back"
+    try:
+        a = [float(v) for v in saved["pos"].split(",")]
+        b = [float(v) for v in loaded["pos"].split(",")]
+        moved = sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
+    except (KeyError, ValueError):
+        return "loaded, state unreadable"
+    same = moved < 64 and saved.get("health") == loaded.get("health") and saved.get("map") == loaded.get("map")
+    return ("loads back" if same else "loads back different") + f" (moved {moved:.0f}, health {saved.get('health')} -> {loaded.get('health')})"
+
+
+def describe_state(state):
+    squad = [member.split("@")[0] for member in state.get("squad", "").split() if member]
+    items = [item for item in state.get("items", "").split() if item]
+    return f"health {state.get('health', '?')}, shields {state.get('shields', '?')}, {len(items)} items, squad {', '.join(squad) or 'none'}"
+
+
+def carry(before, after):
+    """What the player arrived with, beside what the map before handed on."""
+    arrived = after["states"].get("arrived")
+    if not arrived:
+        return None
+    text = "arrived with " + describe_state(arrived)
+    handed = before["states"].get("last") if before else None
+    if handed:
+        lost = [item.split(":")[0] for item in handed.get("items", "").split() if item.split(":")[0] not in arrived.get("items", "")]
+        squad_before = len([m for m in handed.get("squad", "").split() if m])
+        squad_after = len([m for m in arrived.get("squad", "").split() if m])
+        if lost:
+            text += "; lost " + ", ".join(lost)
+        if squad_before != squad_after:
+            text += f"; squad {squad_before} -> {squad_after}"
+    return text
+
+
+def run_game(label, map_arg, args, slots, env_extra, timeout):
+    """One run of the port in a run copy of its own; returns the folder with its log, the log, the exit code and
+    whether it hung."""
     slot = slots.get()
     try:
         system = make_slot(args.run_root / f"slot{slot}", args.data)
@@ -217,7 +331,7 @@ def run_map(name, args, slots, lock):
         user = args.run_root / f"user{slot}"
         shutil.rmtree(user, ignore_errors=True)
         user.mkdir(parents=True)
-        folder = args.out / name
+        folder = args.out / label
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir(parents=True)
         env = dict(os.environ)
@@ -227,7 +341,15 @@ def run_map(name, args, slots, lock):
             # the sound runs as it would, into no device
             "ALSOFT_DRIVERS": "null",
         })
-        command = [str(args.exe), f"BASEDIR={system}/", f"USERDIR={user}/"] + ([] if name == "entry" else [name + ".ctm"])
+        if args.drive:
+            env["AIWHA_AUTOPILOT"] = "1"
+        if args.drive or args.save_check:
+            # a profile of the run's own, so its checkpoints and saves are written as a player's are
+            env["AIWHA_SMOKE_PROFILE"] = "smoke"
+        if args.save_check:
+            env["AIWHA_SMOKE_SAVECHECK"] = str(args.save_check)
+        env.update(env_extra)
+        command = [str(args.exe), f"BASEDIR={system}/", f"USERDIR={user}/"] + ([] if map_arg == "entry" else [map_arg + ".ctm"])
         if args.video == "xvfb":
             env["SDL_VIDEO_DRIVER"] = "x11"
             command = ["xvfb-run", "-a", "-s", "-screen 0 1280x960x24"] + command
@@ -235,44 +357,85 @@ def run_map(name, args, slots, lock):
             env["SDL_VIDEO_DRIVER"] = "offscreen"
             for key in ("DISPLAY", "WAYLAND_DISPLAY"):
                 env.pop(key, None)
-        started = time.time()
         timed_out = False
         with open(folder / "log.txt", "wb") as log:
             process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, cwd=folder,
                                        start_new_session=True, preexec_fn=lambda: os.nice(5))
             try:
-                code = process.wait(timeout=args.timeout)
+                code = process.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
                 timed_out = True
                 os.killpg(process.pid, signal.SIGKILL)
                 code = process.wait()
-        text = (folder / "log.txt").read_text(errors="replace")
-        result = parse_log(text, args.exe, timed_out)
-        result.update({"map": name, "exit": code, "timed_out": timed_out, "wall": round(time.time() - started, 1),
-                       "frames": convert_frames(folder)})
-        if timed_out:
-            verdict = "hung" if result["loaded"] else "never loaded"
-        elif result["fatal"]:
-            verdict = "fatal error"
-        elif code < 0 or result["backtrace"]:
-            verdict = "crash"
-        elif not result["loaded"]:
-            verdict = "never loaded"
-        elif result["end"] == "left":
-            verdict = "left for " + (result["left_for"] or "?")
-        elif result["end"] == "done" and code == 0:
-            verdict = "ran"
-        else:
-            verdict = f"stopped (exit {code})"
-        result["verdict"] = verdict
-        result["ok"] = verdict == "ran" or verdict.startswith("left for")
-        with lock:
-            last = result["status"][-1] if result["status"] else {}
-            print(f"{name:16} {verdict:22} {result['wall']:6.0f}s  script warnings {sum(result['script_warnings'].values()):5}"
-                  f"  state {last.get('state', '-')}", flush=True)
-        return result
+        return folder, (folder / "log.txt").read_text(errors="replace"), code, timed_out
     finally:
         slots.put(slot)
+
+
+def frames_by_segment(folder, segments):
+    """Converts the run's frames and gives each map its own: the dumps come in the order the log asked for them."""
+    names = convert_frames(folder)
+    out, at = [], 0
+    for _, text in segments:
+        count = len(re.findall(r" AT: smoke shot ", text))
+        out.append(names[at:at + count])
+        at += count
+    if out and at < len(names):
+        out[-1] += names[at:]
+    return out
+
+
+def finish(result, name, code, timed_out, wall, frames, last):
+    result.update({"map": name, "exit": code, "timed_out": timed_out and last, "wall": wall, "frames": frames})
+    result["verdict"] = judge(result, code, timed_out, last)
+    result["ok"] = result["verdict"] == "ran" or result["verdict"].startswith(("left for", "skipped to"))
+    result["save_check"] = save_check(result)
+    return result
+
+
+def print_result(result, lock):
+    with lock:
+        last = result["status"][-1] if result["status"] else {}
+        extra = ""
+        if result["fallbacks"]:
+            extra += "  fallbacks " + ", ".join(f"{count}x {kind}" for kind, count in Counter(f.split()[0] for f in result["fallbacks"]).items())
+        if result["saves"]:
+            extra += f"  saves {len(result['saves'])}"
+        if result["save_check"]:
+            extra += "  " + result["save_check"]
+        print(f"{result['map']:16} {result['verdict']:22} {result['wall']:6.0f}s  script warnings {sum(result['script_warnings'].values()):5}"
+              f"  state {last.get('state', '-')}{extra}", flush=True)
+
+
+def run_map(name, args, slots, lock):
+    started = time.time()
+    folder, text, code, timed_out = run_game(name, name, args, slots, {}, args.timeout)
+    result = parse_log(text, args.exe, timed_out)
+    result = finish(result, name, code, timed_out, round(time.time() - started, 1), convert_frames(folder), True)
+    print_result(result, lock)
+    return result
+
+
+def run_campaign(start, args, slots, lock):
+    """The maps in one run from the start map on, each from the one before's travel, until the menus' map."""
+    started = time.time()
+    follow = {"AIWHA_SMOKE_FOLLOW": "1"}
+    if args.until:
+        follow["AIWHA_SMOKE_UNTIL"] = args.until.lower()
+    folder, text, code, timed_out = run_game("campaign", start, args, slots, follow, args.timeout)
+    segments = split_segments(text)
+    frames = frames_by_segment(folder, segments)
+    results = []
+    for index, ((name, part), shots) in enumerate(zip(segments, frames)):
+        last = index == len(segments) - 1
+        result = parse_log(part, args.exe, timed_out and last)
+        wall = re.search(r" AT: smoke (?:left|done) .*real=([\d.]+)", part)
+        result = finish(result, name or start, code, timed_out, float(wall.group(1)) if wall else 0.0, [f"../campaign/{n}" for n in shots], last)
+        result["carry"] = carry(results[-1] if results else None, result)
+        print_result(result, lock)
+        results.append(result)
+    print(f"campaign run: {round(time.time() - started)} s, exit {code}{' (hung)' if timed_out else ''}, log {folder / 'log.txt'}", flush=True)
+    return results
 
 
 def top(counts, limit):
@@ -286,24 +449,39 @@ def top(counts, limit):
 def write_reports(results, args):
     (args.out / "report.json").write_text(json.dumps(results, indent=1))
     good = sum(result["ok"] for result in results)
+    how = ("driven by the autopilot" if args.drive else "standing where the map starts") + (", as one campaign run" if args.campaign else "")
     lines = [f"# Smoke run: {good} of {len(results)} maps ran", "",
-             f"{args.seconds:g} s of game time each, video `{args.video}`.", "",
-             "| Map | Result | Game s | Wall s | Fps | Script warnings | Storms | Refused writes | Last state | Menus |",
-             "|---|---|---:|---:|---:|---:|---:|---:|---|---|"]
+             f"{args.seconds:g} s of game time each, {how}, video `{args.video}`.", "",
+             "| Map | Result | Game s | Wall s | Fps | Script warnings | Storms | Refused writes | Last state | Menus |"
+             + (" Fallbacks | Saves written | Save check |" if args.drive or args.save_check else ""),
+             "|---|---|---:|---:|---:|---:|---:|---:|---|---|" + ("---|---:|---|" if args.drive or args.save_check else "")]
     for result in results:
         last = result["status"][-1] if result["status"] else {}
         fps = [float(status["fps"]) for status in result["status"] if "fps" in status]
-        lines.append(f"| `{result['map']}` | {result['verdict']} | {last.get('t', '-')} | {result['wall']:.0f} | {min(fps) if fps else 0:.0f} |"
-                     f" {sum(result['script_warnings'].values())} | {len(result['storms'])} | {sum(result['refused_writes'].values())} |"
-                     f" {last.get('state', '-')} |"
-                     f" {', '.join(dict.fromkeys(result['menus'])) or '-'} |")
+        row = (f"| `{result['map']}` | {result['verdict']} | {last.get('t', '-')} | {result['wall']:.0f} | {min(fps) if fps else 0:.0f} |"
+               f" {sum(result['script_warnings'].values())} | {len(result['storms'])} | {sum(result['refused_writes'].values())} |"
+               f" {last.get('state', '-')} |"
+               f" {', '.join(dict.fromkeys(result['menus'])) or '-'} |")
+        if args.drive or args.save_check:
+            kinds = Counter(f.split()[0] for f in result["fallbacks"])
+            if result.get("carry"):
+                result.setdefault("notes", []).append(result["carry"])
+            row += (f" {', '.join(f'{count}x {kind}' for kind, count in kinds.items()) or 'none'} | {len(result['saves'])} |"
+                    f" {result['save_check'] or '-'} |")
+        lines.append(row)
     for result in results:
         if not (result["fatal"] or result["backtrace"] or result["script_warnings"] or result["warnings"] or result["errors"]
-                or result["refused_writes"] or not result["ok"]):
+                or result["refused_writes"] or not result["ok"] or result["fallbacks"] or result["saves"] or result.get("carry")):
             continue
         lines += ["", f"## {result['map']}: {result['verdict']}", ""]
         if result["status"]:
             lines.append("- last status: " + " ".join(f"{key}={value}" for key, value in result["status"][-1].items()))
+        for text in result.get("notes", []):
+            lines.append(f"- {text}")
+        for text in result["fallbacks"]:
+            lines.append(f"- fallback: {text}")
+        for text in result["saves"]:
+            lines.append(f"- saved: {text}")
         for text in result["fatal"]:
             lines.append(f"- fatal: {text}")
         if result["backtrace"]:
@@ -325,7 +503,9 @@ def write_reports(results, args):
         detail = [f"fatal: {text}" for text in result["fatal"]] + result["backtrace"][:24] + top(result["script_warnings"], 6)
         if detail:
             page.append("<pre>" + html.escape("\n".join(detail)) + "</pre>")
-        if result["frames"]:
+        if result["frames"] and args.campaign:
+            page.append("".join(f"<img src='{result['map']}/{name}' style='max-width:32%;display:inline-block'>" for name in result["frames"]))
+        elif result["frames"]:
             page.append(f"<img src='{result['map']}/sheet.png'>")
     (args.out / "index.html").write_text("\n".join(page) + "\n")
 
@@ -344,18 +524,34 @@ def main():
     parser.add_argument("--video", choices=("offscreen", "xvfb"), default="offscreen",
                         help="offscreen draws on the graphics card with no display; xvfb draws in software under Xvfb, slowly")
     parser.add_argument("--top", type=int, default=12, help="kinds of warning listed per map in report.md")
+    parser.add_argument("--drive", action="store_true",
+                        help="the autopilot plays each map to its end; --seconds is then the game time before the level skip")
+    parser.add_argument("--campaign", action="store_true",
+                        help="play the maps in one run, each from the travel of the one before, from the first map named (default pro) "
+                             "until the menus' map; implies --drive")
+    parser.add_argument("--until", metavar="MAP", help="with --campaign, stop when this map starts")
+    parser.add_argument("--save-check", type=float, metavar="SECONDS",
+                        help="quick-save each map this long after it starts, load it 20 s later and compare the player's state")
     args = parser.parse_args()
+    args.drive = args.drive or args.campaign
+    if args.drive and not any(arg.startswith("--seconds") for arg in sys.argv[1:]):
+        args.seconds = 900
     args.exe, args.out, args.data = args.exe.resolve(), args.out.resolve(), args.data.resolve()
     if not args.exe.exists():
         sys.exit(f"{args.exe} is missing: build the port first")
     if not (args.data / "Maps").is_dir():
         sys.exit(f"{args.data} has no Maps folder: run tools/setup_env.py or give --data")
-    if args.shots is None:
+    if args.shots is None and args.drive:
+        # a driven map ends when it is played, so its frames are taken along the way
+        args.shots = ",".join(f"{t:g}" for t in [2] + list(range(45, int(args.seconds), 45)))
+    elif args.shots is None:
         args.shots = ",".join(f"{t:g}" for t in (2, args.seconds / 2, max(args.seconds - 2, 3)))
     if args.timeout is None:
         args.timeout = args.seconds * 4 + 180
+        if args.campaign:
+            args.timeout *= 60
     available = {path.stem.lower() for path in (args.data / "Maps").iterdir() if path.suffix.lower() == ".ctm"}
-    maps = [name.lower().removesuffix(".ctm") for name in args.maps] or campaign_maps(args.data / "Maps")
+    maps = [name.lower().removesuffix(".ctm") for name in args.maps] or (["pro"] if args.campaign else campaign_maps(args.data / "Maps"))
     unknown = [name for name in maps if name not in available]
     if unknown:
         sys.exit(f"no such map: {', '.join(unknown)}")
@@ -366,6 +562,14 @@ def main():
         slots.put(slot)
     lock = threading.Lock()
     print(f"{len(maps)} maps, {jobs} at a time, {args.seconds:g} s of game time each, into {args.out}", flush=True)
+    if args.campaign:
+        print(f"one campaign run from {maps[0]}, into {args.out}", flush=True)
+        results = run_campaign(maps[0], args, slots, lock)
+        write_reports(results, args)
+        good = sum(result["ok"] for result in results)
+        print(f"{good} of {len(results)} maps ran. report: {args.out / 'report.md'}, frames: {args.out / 'index.html'}")
+        end = (args.until or "entry").lower()
+        return 0 if good == len(results) and results and results[-1]["map"] == end else 1
     with ThreadPoolExecutor(jobs) as pool:
         results = list(pool.map(lambda name: run_map(name, args, slots, lock), maps))
     write_reports(results, args)
