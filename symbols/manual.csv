@@ -3406,7 +3406,7 @@ address,class,name
 001792f7,,FindPlayerPawn
 00179328,,IMuseSetOverlaySound
 00179348,,UpdatePlayerDownLoop
-001793a9,AEngineBattleVolume,eventIsInVolume
+001793a9,AActor,eventIsInVolume
 001793f7,AEngineBattleVolume,eventAreFactoriesExhausted
 0017943c,,ScheduleOverlay
 001794ec,,ResetBattleTimer

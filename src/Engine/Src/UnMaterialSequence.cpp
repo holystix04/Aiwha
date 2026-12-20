@@ -29,9 +29,11 @@ void UMaterialSequence::PreSetMaterial(FLOAT TimeSeconds)
         }
         LastTime = TimeSeconds;
 
+        // both builds take whole loops off rounding down (cvtss2si with the round-down mode), so the
+        // time left stays in [0, TotalTime]
         if (Loop && 0.f < TotalTime && TotalTime < CurrentTime)
         {
-            CurrentTime -= appRound(CurrentTime / TotalTime) * TotalTime;
+            CurrentTime -= appFloor(CurrentTime / TotalTime) * TotalTime;
             while (TotalTime < CurrentTime)
                 CurrentTime -= TotalTime;
         }

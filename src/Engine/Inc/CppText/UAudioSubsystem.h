@@ -7,6 +7,9 @@
     UI3DL2Listener* CurrentEffect;                  // 0x50
     FVector ListenerLocation;                       // 0x54
     DWORD DebugFlags;                               // 0x60, toggled by the SHOW commands
+    // pc: the ALAudio config ImpactNumChannelThreshold. at or under this many free voices Update drops queued impact
+    // sounds. no shipped ini sets it.
+    INT ImpactNumChannelThreshold;                  // 0x64
     FLOAT MusicVolume;                              // 0x68
     FLOAT SoundVolume;                              // 0x6c
     FLOAT VoiceVolume;                              // 0x70

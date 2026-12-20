@@ -55,7 +55,8 @@
     // 0x00052bf0
     virtual void PreServerTravel() {}
 
-    // 0x00052d76. 2 while hosting or joining a system link game.
+    // 0x00052d76. 2 while hosting or joining a system link game on the xbox. on the pc only
+    // ipdrv's InitSockets sets it (to 1), so its == 2 branches never run there either.
     static INT GetNetworkState() { return NetworkState; }
     // the pc's 0x105679a0. its InitSockets sets 1 once the sockets are up.
     static void SetNetworkState(INT InState) { NetworkState = InState; }

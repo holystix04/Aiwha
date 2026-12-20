@@ -3299,9 +3299,11 @@ namespace
             else if (Brush->IsAVolume())
                 Color = Engine->C_VolumeBrush;
         }
+        // both builds scale the bytes by 1/255 as a float multiply, which rounds differently from dividing by 255
+        const FLOAT ByteScale = 0.003921568859368563f;
         if (!Brush->bSelected || !(Viewport->Actor->ShowFlags & 0x20000))
-            Color = FColor(FPlane(Color.R / 255.f * 0.5f, Color.G / 255.f * 0.5f, Color.B / 255.f * 0.5f, Color.A / 255.f * 0.5f));
-        const FColor Bright(FPlane(Color.R / 255.f * 1.2f, Color.G / 255.f * 1.2f, Color.B / 255.f * 1.2f, Color.A / 255.f * 1.2f));
+            Color = FColor(FPlane(Color.R * ByteScale * 0.5f, Color.G * ByteScale * 0.5f, Color.B * ByteScale * 0.5f, Color.A * ByteScale * 0.5f));
+        const FColor Bright(FPlane(Color.R * ByteScale * 1.2f, Color.G * ByteScale * 1.2f, Color.B * ByteScale * 1.2f, Color.A * ByteScale * 1.2f));
 
         const FMatrix LocalToWorld = Brush->LocalToWorld();
         RI->SetTransform(TT_LocalToWorld, LocalToWorld);
@@ -3971,10 +3973,14 @@ namespace
         FLOAT TintScale = Fade;
         if (ShieldHit == VisionShader)
         {
-            // already in use by the vision pass, so blend toward half strength instead of fading
-            const FColor Half(static_cast<BYTE>(appRound(Shield.B * 0.5f)), static_cast<BYTE>(appRound(Shield.G * 0.5f)),
-                static_cast<BYTE>(appRound(Shield.R * 0.5f)), Shield.A);
-            Tint = LerpColor(Shield, Half, Fade);
+            // already in use by the vision pass, so blend toward half strength instead of fading. both builds (pc
+            // engine 0x104142a0, xbox 0x00145e73) blend from the actor's enhanced vision colour, or the shield colour
+            // when that is black, and truncate the halves; ours blended from the shield colour and rounded
+            const FColor Vision = Actor->EnhancedVisionColor;
+            const FColor From = Vision.B + Vision.G + Vision.R ? Vision : Shield;
+            const FColor Half(static_cast<BYTE>(static_cast<INT>(Shield.B * 0.5f)), static_cast<BYTE>(static_cast<INT>(Shield.G * 0.5f)),
+                static_cast<BYTE>(static_cast<INT>(Shield.R * 0.5f)), Shield.A);
+            Tint = LerpColor(From, Half, Fade);
             TintScale = 1.f;
         }
         const FLOAT ToUnit = 1.f / 255.f;
@@ -8052,8 +8058,9 @@ void UModel::AttachProjector(INT iNode, FProjectorRenderInfo* Info, const FPlane
         Vertex.Position = Points[Verts[Node.iVertPool + Node.NumVertices - 1 - i].pVertex];
 
         FLOAT Facing = 1.f;
+        // both builds negate the direction and sum z, then y, then x
         if (!(Info->Flags & 16))
-            Facing = Max(0.f - (Direction | FVector(Node.Plane.X, Node.Plane.Y, Node.Plane.Z)), 0.f);
+            Facing = Max(Node.Plane.Z * (0.f - Direction.Z) + Node.Plane.Y * (0.f - Direction.Y) + Node.Plane.X * (0.f - Direction.X), 0.f);
         FLOAT Fade = 1.f;
         if (Info->Flags & 4)
             Fade = Clamp(1.f - ((Vertex.Position - Projector->Location) | Direction) * InvTrace, 0.f, 1.f);
@@ -8067,17 +8074,16 @@ void UModel::AttachProjector(INT iNode, FProjectorRenderInfo* Info, const FPlane
 
     if (Record->BaseMaterial)
     {
+        // both builds scale the axes by the material's size first, then sum z, then y, then x
         const FVector Base = Points[Surf.pBase];
-        const FVector AxisU = Vectors[Surf.vTextureU];
-        const FVector AxisV = Vectors[Surf.vTextureV];
-        const FLOAT ScaleU = 1.f / static_cast<UMaterial*>(Record->BaseMaterial)->MaterialUSize();
-        const FLOAT ScaleV = 1.f / static_cast<UMaterial*>(Record->BaseMaterial)->MaterialVSize();
+        const FVector AxisU = Vectors[Surf.vTextureU] / static_cast<FLOAT>(static_cast<UMaterial*>(Record->BaseMaterial)->MaterialUSize());
+        const FVector AxisV = Vectors[Surf.vTextureV] / static_cast<FLOAT>(static_cast<UMaterial*>(Record->BaseMaterial)->MaterialVSize());
         Record->BaseUVs.AddZeroed(Record->Vertices.Num());
         for (INT i = 0; i < Record->Vertices.Num(); i++)
         {
             const FVector Offset = Record->Vertices[i].Position - Base;
-            Record->BaseUVs[i].U = (Offset | AxisU) * ScaleU;
-            Record->BaseUVs[i].V = (Offset | AxisV) * ScaleV;
+            Record->BaseUVs[i].U = Offset.Z * AxisU.Z + Offset.Y * AxisU.Y + Offset.X * AxisU.X;
+            Record->BaseUVs[i].V = Offset.Z * AxisV.Z + Offset.Y * AxisV.Y + Offset.X * AxisV.X;
         }
     }
 
@@ -8087,8 +8093,13 @@ void UModel::AttachProjector(INT iNode, FProjectorRenderInfo* Info, const FPlane
         {
             TArray<FLOAT> Dists;
             Dists.AddZeroed(Record->Vertices.Num());
+            // both builds sum z, then y, then x here
+            const FPlane& Plane = Planes[iPlane];
             for (INT i = 0; i < Record->Vertices.Num(); i++)
-                Dists[i] = PlaneDot(Planes[iPlane], Record->Vertices[i].Position);
+            {
+                const FVector& P = Record->Vertices[i].Position;
+                Dists[i] = Plane.Z * P.Z + Plane.Y * P.Y + Plane.X * P.X - Plane.W;
+            }
 
             for (INT i = 0; i < Record->Vertices.Num(); i++)
             {

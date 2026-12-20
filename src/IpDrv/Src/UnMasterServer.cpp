@@ -896,7 +896,7 @@ void FMasterServerUplinkLink::AuthCallback(INT LocalID, bool bOk, void* Data)
         {
             if (Link->LocalIDs[i] < 0)
             {
-                Link->LocalIDs[i] = Conn->Unknown3ea8;
+                Link->LocalIDs[i] = Conn->CDKeyLocalID;
                 return;
             }
         }
@@ -940,11 +940,11 @@ void FMasterServerUplinkLink::CheckRefresh()
 
             FString Address = Conn->LowLevelGetRemoteAddress();
             FUplinkAuthState* Found = AuthStates.Find(Conn);
-            if (Found && Conn->Unknown3ea8 >= 0)
+            if (Found && Conn->CDKeyLocalID >= 0)
             {
                 // the pc writes past the array with more than 0x80 clients
                 if (NumActive < MAX_LOCAL_IDS)
-                    Active[NumActive++] = Conn->Unknown3ea8;
+                    Active[NumActive++] = Conn->CDKeyLocalID;
                 NewStates.Set(Conn, *Found);
                 continue;
             }
@@ -955,7 +955,7 @@ void FMasterServerUplinkLink::CheckRefresh()
             if (GGameSpy)
             {
                 State.ChallengeNum = GGameSpy->GetLocalID();
-                Conn->Unknown3ea8 = State.ChallengeNum;
+                Conn->CDKeyLocalID = State.ChallengeNum;
             }
             TCHAR Challenge[9];
             for (INT j = 0; j < 8; j++)

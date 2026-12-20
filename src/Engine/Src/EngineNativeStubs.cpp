@@ -2,9 +2,3 @@
 // natives that are hand-written elsewhere in Src/ are left out; rerun after writing one.
 
 #include "EngineClasses.h"
-
-// not in the xbox native table
-void UGameEngine::execGetLocalizedKeyName(FFrame& Stack, RESULT_DECL)
-{
-    NOT_DECOMPILED(none);
-}

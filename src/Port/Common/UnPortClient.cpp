@@ -204,7 +204,6 @@ public:
     UBOOL IsFullscreen() override;
     void ResizeViewport(DWORD BlitFlags, INT NewX, INT NewY, INT NewFullscreen) override;
     void OpenWindow(DWORD ParentWindow, UBOOL Temporary, INT NewX, INT NewY, INT OpenX, INT OpenY) override;
-    void Serialize(const TCHAR* Data, EName MsgType) override { GLog->Serialize(Data, MsgType); }
     void UpdateInput(UBOOL Reset, FLOAT DeltaSeconds) override;
     void SetMouseCapture(UBOOL Capture, UBOOL Clip, UBOOL FocusOnly) override;
     void IgnoreInput(bool Ignore) override { bIgnoreInput = Ignore; }

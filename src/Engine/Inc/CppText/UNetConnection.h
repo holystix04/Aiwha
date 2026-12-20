@@ -110,7 +110,7 @@
     };
     TArray<FDelayedPacket> Delayed; // 0x3e9c
     // pc: the xbox's flag for RETRY_CONNECTION (0x3ea4) is gone, so the pc's connection is 4 bytes smaller
-    INT         Unknown3ea8;      // 0x3ea8, pc 0x3ea4: the GameSpy CD key id, -1 until one is given (pc engine 0x10572ff0)
+    INT         CDKeyLocalID;     // 0x3ea8, pc 0x3ea4: the GameSpy local id of this client's cd key check, -1 until the uplink gives one (pc engine 0x10572ff0)
 
     // 0x0005754f
     UNetConnection();

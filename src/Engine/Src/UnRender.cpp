@@ -1811,6 +1811,14 @@ namespace
         SetFrameTarget(RI, Dest);
         RI->SetViewport(0, 0, Dest->Width, Dest->Height);
         const BYTE Keep = static_cast<BYTE>(-FX->Blur - 1);
+        // both builds fade the tile's alpha from opaque to Keep over the second after LastFrameTime (pc engine
+        // 0x10412d80, xbox 0x001448fa); ours used Keep as it is
+        FLOAT Fade = 1.f - (Viewport->Actor->Level->TimeSeconds - FX->LastFrameTime);
+        if (0.f > Fade)
+            Fade = 0.f;
+        else if (!(1.f > Fade))
+            Fade = 1.f;
+        const BYTE TileAlpha = static_cast<BYTE>(static_cast<INT>(static_cast<FLOAT>(Keep) * Fade + (1.f - Fade) * 255.f));
         const FLOAT X1 = Viewport->Unknown88;
         const FLOAT Y1 = Viewport->Unknown8C;
         const FLOAT X2 = Dest->Width + Viewport->Unknown88;
@@ -1837,7 +1845,7 @@ namespace
             static FCanvasUtil Canvas(WorkW, WorkH, RI);
             Canvas.SetupCanvas(WorkW, WorkH, RI);
             Canvas.DrawTile(X1, Y1, X2, Y2, WorkW * 0.f, WorkH * 0.f, WorkW * SourceW, WorkH * SourceH, 0.f, Fallback,
-                FColor(255, 255, 255, Keep));
+                FColor(255, 255, 255, TileAlpha));
             Canvas.Flush();
             return;
         }
@@ -1858,7 +1866,7 @@ namespace
 
         static FCanvasUtil Canvas(static_cast<FLOAT>(Dest->Width), static_cast<FLOAT>(Dest->Height), RI);
         Canvas.SetupCanvas(static_cast<FLOAT>(Dest->Width), static_cast<FLOAT>(Dest->Height), RI);
-        Canvas.DrawTile(X1, Y1, X2, Y2, 0.f, 0.f, SourceW, SourceH, 0.f, Shader, FColor(255, 255, 255, Keep));
+        Canvas.DrawTile(X1, Y1, X2, Y2, 0.f, 0.f, SourceW, SourceH, 0.f, Shader, FColor(255, 255, 255, TileAlpha));
         Canvas.Flush();
     }
 
@@ -1998,6 +2006,14 @@ namespace
             Keep = static_cast<BYTE>(Keep - Player->Blur);
         if (FX->VisionMode && FX->VisionMode->MotionBlur)
             Keep = static_cast<BYTE>(Keep - FX->VisionMode->MotionBlur);
+        // both builds fade the canvas tile's alpha from opaque to Keep over the second after LastFrameTime (pc
+        // engine 0x10413690, xbox 0x0014526c); ours used Keep as it is
+        FLOAT Fade = 1.f - (Viewport->Actor->Level->TimeSeconds - FX->LastFrameTime);
+        if (0.f > Fade)
+            Fade = 0.f;
+        else if (!(1.f > Fade))
+            Fade = 1.f;
+        const BYTE TileAlpha = static_cast<BYTE>(static_cast<INT>(static_cast<FLOAT>(Keep) * Fade + (1.f - Fade) * 255.f));
 
         const FLOAT X1 = Viewport->Unknown88;
         const FLOAT Y1 = Viewport->Unknown8C;
@@ -2107,7 +2123,7 @@ namespace
         {
             static FCanvasUtil Canvas(static_cast<FLOAT>(WorkW), static_cast<FLOAT>(WorkH), RI);
             Canvas.SetupCanvas(static_cast<FLOAT>(WorkW), static_cast<FLOAT>(WorkH), RI);
-            Canvas.DrawTile(X1, Y1, X2, Y2, U1, V1, U2, V2, 0.f, Material, FColor(255, 255, 255, Keep));
+            Canvas.DrawTile(X1, Y1, X2, Y2, U1, V1, U2, V2, 0.f, Material, FColor(255, 255, 255, TileAlpha));
             Canvas.Flush();
         }
 
@@ -2271,7 +2287,12 @@ namespace
             }
             else
             {
-                Whole = static_cast<INT>(Current / static_cast<FLOAT>(Maximum));
+                // both builds count the clips left, rounded: the ammo less the shots fired from this clip (unless it is
+                // empty or the weapon is index 2), plus half a clip, over the clip size, in x87
+                INT Left = Count;
+                if (Left > 0 && Weapon->WeaponIndex != 2)
+                    Left += 1 - Current;
+                Whole = static_cast<INT>((Maximum * 0.5 + Left) / Maximum);
                 Fill = 1.f - static_cast<FLOAT>(Current) / static_cast<FLOAT>(Maximum);
             }
         }
@@ -2315,13 +2336,18 @@ namespace
         if (Weapon->WeaponIndex == 8 && Weapon->Charge > 0.f)
             Count = static_cast<INT>(Count - Weapon->Charge * 3.f);
 
-        const FLOAT DigitBase = 0.181818f;
-        const FLOAT DigitStep = 0.090909f;
+        // 2/11 and 1/11 as floats, as both builds have them
+        const FLOAT DigitBase = 0.181818187f;
+        const FLOAT DigitStep = 0.0909090936f;
         Ammo = Weapon->AmmoType;
         SetPannerOffsetU(Ammo->PannerDigit1, (Count % 10) * DigitStep + DigitBase);
         SetPannerOffsetU(Ammo->PannerDigit10, ((Count / 10) % 10) * DigitStep + DigitBase);
         SetPannerOffsetU(Ammo->PannerDigit100, (Count / 100) * DigitStep + DigitBase);
-        SetPannerOffsetU(Ammo->PannerCharge, Spin * -0.5f);
+        // pc (engine 0x1042a910): an offset of 0 is set as 0.000001 instead. the xbox's (0x000cd620) sets 0.
+        FLOAT ChargeOffset = Spin * -0.5f;
+        if (ChargeOffset == 0.f)
+            ChargeOffset = 0.000001f;
+        SetPannerOffsetU(Ammo->PannerCharge, ChargeOffset);
 
         UTexPanner2D* Clip = Ammo->PannerClip;
         if (Ammo->bIsRecharge || !Clip)
@@ -2551,23 +2577,24 @@ namespace
             return;
         }
         struct FSegment { FLOAT Limit, X, Y, U1, V1, U2, V2; };
+        // the limits are twelfths as floats, as both builds have them
         const FSegment Segments[] =
         {
-            { 0.0833333f, CX - HW, CY - HH * 3.f, 0.25f, 0.f, 0.5f, 0.25f },
-            { 0.166667f, CX - HW * 3.f, CY - HH * 3.f, 0.f, 0.f, 0.25f, 0.25f },
-            { 0.166667f, CX - HW, CY - HH, 0.25f, 0.25f, 0.5f, 0.5f },
+            { 0.0833333358f, CX - HW, CY - HH * 3.f, 0.25f, 0.f, 0.5f, 0.25f },
+            { 0.166666672f, CX - HW * 3.f, CY - HH * 3.f, 0.f, 0.f, 0.25f, 0.25f },
+            { 0.166666672f, CX - HW, CY - HH, 0.25f, 0.25f, 0.5f, 0.5f },
             { 0.25f, CX - HW * 3.f, CY - HH, 0.f, 0.25f, 0.25f, 0.5f },
-            { 0.333333f, CX - HW * 3.f, CY + HH, 0.f, 0.5f, 0.25f, 0.75f },
-            { 0.416667f, CX - HW * 3.f, HH * 3.f + CY, 0.f, 0.75f, 0.25f, 1.f },
-            { 0.416667f, CX - HW, CY + HH, 0.25f, 0.5f, 0.5f, 0.75f },
+            { 0.333333343f, CX - HW * 3.f, CY + HH, 0.f, 0.5f, 0.25f, 0.75f },
+            { 0.416666687f, CX - HW * 3.f, HH * 3.f + CY, 0.f, 0.75f, 0.25f, 1.f },
+            { 0.416666687f, CX - HW, CY + HH, 0.25f, 0.5f, 0.5f, 0.75f },
             { 0.5f, CX - HW, HH * 3.f + CY, 0.25f, 0.75f, 0.5f, 1.f },
-            { 0.583333f, CX + HW, HH * 3.f + CY, 0.5f, 0.75f, 0.75f, 1.f },
-            { 0.666667f, HW * 3.f + CX, HH * 3.f + CY, 0.75f, 0.75f, 1.f, 1.f },
-            { 0.666667f, CX + HW, CY + HH, 0.5f, 0.5f, 0.75f, 0.75f },
+            { 0.583333373f, CX + HW, HH * 3.f + CY, 0.5f, 0.75f, 0.75f, 1.f },
+            { 0.666666687f, HW * 3.f + CX, HH * 3.f + CY, 0.75f, 0.75f, 1.f, 1.f },
+            { 0.666666687f, CX + HW, CY + HH, 0.5f, 0.5f, 0.75f, 0.75f },
             { 0.75f, HW * 3.f + CX, CY + HH, 0.75f, 0.5f, 1.f, 0.75f },
-            { 0.833333f, HW * 3.f + CX, CY - HH, 0.75f, 0.25f, 1.f, 0.5f },
-            { 0.916667f, HW * 3.f + CX, CY - HH * 3.f, 0.75f, 0.f, 1.f, 0.25f },
-            { 0.916667f, CX + HW, CY - HH, 0.5f, 0.25f, 0.75f, 0.5f },
+            { 0.833333373f, HW * 3.f + CX, CY - HH, 0.75f, 0.25f, 1.f, 0.5f },
+            { 0.916666687f, HW * 3.f + CX, CY - HH * 3.f, 0.75f, 0.f, 1.f, 0.25f },
+            { 0.916666687f, CX + HW, CY - HH, 0.5f, 0.25f, 0.75f, 0.5f },
             { 1.f, CX + HW, CY - HH * 3.f, 0.5f, 0.f, 0.75f, 0.25f },
         };
         for (const FSegment& S : Segments)
@@ -2646,13 +2673,15 @@ namespace
             {
                 const FLOAT Alpha = Elapsed < Helmet->PromptFadeInTime ? Elapsed / Helmet->PromptFadeInTime * 220.f : 220.f;
                 Canvas->DrawColor = FColor(0x40, 0xc8, 0xc8, static_cast<BYTE>(static_cast<INT>(Alpha)));
-                Canvas->WrappedPrintf(Helmet->Orbit15Font, ScaleX * 0.8f, ScaleY * 0.8f, 0, TEXT("%s"), *Helmet->SubtitleText);
+                // both builds scale by the double 0.8
+                Canvas->WrappedPrintf(Helmet->Orbit15Font, static_cast<FLOAT>(ScaleX * 0.8), static_cast<FLOAT>(ScaleY * 0.8), 0, TEXT("%s"), *Helmet->SubtitleText);
                 Helmet->LastSubtitleText = Helmet->SubtitleText;
                 return 1;
             }
-            Helmet->LastSubtitleText = TEXT("");
+            Helmet->SubtitleText = TEXT("");
         }
-        Helmet->SubtitleText = TEXT("");
+        // both builds forget the last line whenever none is shown
+        Helmet->LastSubtitleText = TEXT("");
         return 0;
     }
 }
@@ -3138,7 +3167,7 @@ namespace
                 if (Elapsed < Helmet->PromptFadeInTime)
                     Alpha = Elapsed / Helmet->PromptFadeInTime * 220.f;
                 else if (Helmet->GenericPromptFlash)
-                    Alpha = static_cast<FLOAT>((sin(Now * 10.f) + 1.0) * 128.0);
+                    Alpha = static_cast<FLOAT>((sin(Now * 10.0) + 1.0) * 128.0);
                 else
                     Alpha = 220.f;
                 FColor Color = ArgbColor(0xa4c8d0 | (static_cast<DWORD>(static_cast<INT>(Alpha)) << 24));
@@ -3266,13 +3295,14 @@ namespace
         Canvas->CurY = ScaleY * (bVisorLayout ? 365.f : 400.f);
         const FLOAT Glow = Helmet->StanceGlowTime * 85.f;
         Canvas->DrawColor = bEngaging ? ArgbColor(0xc0ff8080) : ArgbColor(0xa4c8d0 | (static_cast<DWORD>(static_cast<INT>(Glow)) << 24));
+        // both builds pass the stance and health texts as the format
         if (Squad->SquadMembers.Num() > 1)
-            Canvas->WrappedPrintf(Helmet->Orbit8Font, ScaleX, ScaleY, 0, TEXT("%s"), *Text);
+            Canvas->WrappedPrintf(Helmet->Orbit8Font, ScaleX, ScaleY, 0, *Text, 0);
         if (bEngaging)
         {
             Canvas->CurX = ScaleX * (bVisorLayout ? 65.f : 75.f);
             Canvas->CurY = ScaleY * (bVisorLayout ? 345.f : 380.f);
-            Canvas->WrappedPrintf(Helmet->Orbit8Font, ScaleX, ScaleY, 0, TEXT("%s"), *Helmet->EngageTargetHealthText);
+            Canvas->WrappedPrintf(Helmet->Orbit8Font, ScaleX, ScaleY, 0, *Helmet->EngageTargetHealthText, 0);
         }
         return 1;
     }
@@ -3711,7 +3741,13 @@ namespace
         const UBOOL bHasSaves = Viewport->Actor->CachedNumSaves > 0;
         const INT LastItem = (bHasSaves ? 1 : 0) + 1;
 
-        if (!Viewport->Input->KeyDown(0xd0))
+        // pc (engine 0x1042f2c0): the up and down arrows (0x26, 0x28) and enter (0x0d), KeyDown inlined. the xbox's
+        // (0x000ce8be) reads the dpad (0xd0, 0xd1) and a (200). port: the pad's keys still work, for a controller.
+        UInput* Input = Viewport->Input;
+        const UBOOL bUp = Input->KeyDown(0x26) || Input->KeyDown(0xd0);
+        const UBOOL bDown = Input->KeyDown(0x28) || Input->KeyDown(0xd1);
+        const UBOOL bSelect = Input->KeyDown(0x0d) || Input->KeyDown(200);
+        if (!bUp)
         {
             bUpHeld = 0;
         }
@@ -3722,7 +3758,7 @@ namespace
             HelmetPlaySound(HUD, HUD->IncapMenuChange, 0);
             bUpHeld = 1;
         }
-        if (!Viewport->Input->KeyDown(0xd1))
+        if (!bDown)
         {
             bDownHeld = 0;
         }
@@ -3733,7 +3769,7 @@ namespace
             HelmetPlaySound(HUD, HUD->IncapMenuChange, 0);
             bDownHeld = 1;
         }
-        if (!Viewport->Input->KeyDown(200))
+        if (!bSelect)
         {
             bSelectHeld = 0;
         }
@@ -3781,7 +3817,7 @@ namespace
             DWORD TextBits = bSelected ? 0xc0000000 : 0x5cffffff;
             if (ChosenItem == Item)
             {
-                const DWORD Alpha = static_cast<BYTE>(static_cast<INT>((sin(Time * 10.f) + 1.0) * 128.0));
+                const DWORD Alpha = static_cast<BYTE>(static_cast<INT>((sin(Time * 10.0) + 1.0) * 128.0));
                 TileBits = (TileBits & 0xffffff) | (Alpha << 24);
                 TextBits = (TextBits & 0xffffff) | (Alpha << 24);
             }
@@ -3920,8 +3956,8 @@ static void DrawHelmetStatus(UHelmet* Helmet, UViewport* Viewport)
 
     UMaterial* Icons = Helmet->CloneVisorIcons;
     UMaterial* MPIcons = Helmet->MPVisorIcons;
-    const auto SinAlpha = [&](FLOAT Freq) { return static_cast<BYTE>(static_cast<INT>(sin(Time * Freq) * 200.0 + 55.0)); };
-    const auto PulseAlpha = [&](FLOAT Freq) { return static_cast<BYTE>(static_cast<INT>((sin(Time * Freq) + 1.0) * 128.0)); };
+    const auto SinAlpha = [&](FLOAT Freq) { return static_cast<BYTE>(static_cast<INT>(sin(Time * static_cast<DOUBLE>(Freq)) * 200.0 + 55.0)); };
+    const auto PulseAlpha = [&](FLOAT Freq) { return static_cast<BYTE>(static_cast<INT>((sin(Time * static_cast<DOUBLE>(Freq)) + 1.0) * 128.0)); };
     const auto WithAlpha = [](DWORD Rgb, BYTE Alpha) { return ArgbColor((Rgb & 0xffffff) | (static_cast<DWORD>(Alpha) << 24)); };
     const auto DrawCenteredText = [&](const FString& Text, FLOAT Y, FColor Color)
     {
@@ -4004,7 +4040,8 @@ static void DrawHelmetStatus(UHelmet* Helmet, UViewport* Viewport)
     FColor HealthColor = ArgbColor(HealthRgb);
     if (Helmet->HealthFlashTime > 0.f)
     {
-        const BYTE Flash = static_cast<BYTE>(static_cast<INT>(Helmet->HealthFlashTime / Helmet->HealthFlashDuration * -15.0f));
+        // both builds work this out in x87, unrounded
+        const BYTE Flash = static_cast<BYTE>(static_cast<INT>(static_cast<DOUBLE>(Helmet->HealthFlashTime) / Helmet->HealthFlashDuration * -15.0));
         HealthColor = AddColors(HealthColor, FColor(Flash, Flash, Flash, 0));
     }
     if (Helmet->bBlinkHealth)
@@ -4060,7 +4097,7 @@ static void DrawHelmetStatus(UHelmet* Helmet, UViewport* Viewport)
         if (Empty == 0.f && Health < 1.f)
             Empty = 7.17391300201416f;
         const FLOAT SplitU = (Empty * 0.6969696879386902f + 68.0f) * 0.00390625f;
-        const BYTE BackAlpha = Helmet->bBlinkHealth ? static_cast<BYTE>(static_cast<INT>((sin(Time * 5.f) + 1.0) * 100.0)) : 200;
+        const BYTE BackAlpha = Helmet->bBlinkHealth ? static_cast<BYTE>(static_cast<INT>((sin(Time * 5.0) + 1.0) * 100.0)) : 200;
         Util->SetIconColor(WithAlpha(0x646464, BackAlpha));
         if (Empty > 0.f)
             Util->DrawIcon(Icons, static_cast<FLOAT>(BarX + 8), static_cast<FLOAT>(BarY + 0x24), Empty, 21.0f, 0.265625f, 0.9609375f, SplitU, 0.982421875f);
@@ -4103,8 +4140,10 @@ static void DrawHelmetStatus(UHelmet* Helmet, UViewport* Viewport)
         {
             if (Pawn->HealthLevel < 2)
             {
-                const FLOAT Sine = static_cast<FLOAT>(sin(GUnknown462110 * 2.5f));
-                HealthColor.A = static_cast<BYTE>(static_cast<INT>(Sine * Sine * 105.0 + 150.0));
+                // pc (engine 0x10430b60): the sine of the angle rounded to a float times the sine of the unrounded
+                // angle, in x87. the xbox's (0x000d1672) squares the sine of the unrounded angle.
+                const FLOAT Angle = GUnknown462110 * 2.5f;
+                HealthColor.A = static_cast<BYTE>(static_cast<INT>(sin(Angle) * sin(GUnknown462110 * 2.5) * 105.0 + 150.0));
             }
             else
                 HealthColor.A = 0xa5;
@@ -4168,7 +4207,8 @@ static void DrawHelmetStatus(UHelmet* Helmet, UViewport* Viewport)
     }
     if (Helmet->ShieldFlashTime > 0.f && Shield <= Helmet->LastShield)
     {
-        const BYTE Flash = static_cast<BYTE>(-1 - static_cast<INT>(Helmet->ShieldFlashTime / Helmet->ShieldFlashDuration * 155.f));
+        // both builds work this out in x87, unrounded
+        const BYTE Flash = static_cast<BYTE>(-1 - static_cast<INT>(static_cast<DOUBLE>(Helmet->ShieldFlashTime) / Helmet->ShieldFlashDuration * 155.0));
         ShieldColor.B = Flash;
         ShieldColor.G = Flash;
     }
@@ -4303,13 +4343,13 @@ static void DrawHelmetStatus(UHelmet* Helmet, UViewport* Viewport)
             {
                 if (SlotHidden(Index))
                     continue;
-                Alpha = static_cast<FLOAT>(sin(Time * 5.f) * 200.0 + 55.0);
+                Alpha = static_cast<FLOAT>(sin(Time * 5.0) * 200.0 + 55.0);
             }
             if (Helmet->bBlinkSquad)
             {
                 Helmet->ElapsedSquadBlinkTime += DeltaTime;
                 if (Helmet->ElapsedSquadBlinkTime <= Helmet->SquadBlinkTime)
-                    Alpha = static_cast<FLOAT>(sin(Time * 5.f) * 200.0 + 55.0);
+                    Alpha = static_cast<FLOAT>(sin(Time * 5.0) * 200.0 + 55.0);
                 else
                     Helmet->bBlinkSquad = 0;
             }
@@ -4317,7 +4357,7 @@ static void DrawHelmetStatus(UHelmet* Helmet, UViewport* Viewport)
             FLOAT V2 = 0.7734375f;
             if (Owner->Target == Member || (Owner->TargetMarker && Member->SquadMarker == Owner->TargetMarker))
             {
-                Util->SetIconColor(WithAlpha(0xffffff, static_cast<BYTE>(static_cast<INT>(sin(Time * 10.f) * 10.0 + 240.0))));
+                Util->SetIconColor(WithAlpha(0xffffff, static_cast<BYTE>(static_cast<INT>(sin(Time * 10.0) * 10.0 + 240.0))));
                 V1 = 0.78125f;
                 V2 = 0.861328125f;
             }
@@ -4341,7 +4381,7 @@ static void DrawHelmetStatus(UHelmet* Helmet, UViewport* Viewport)
                 {
                     if (SlotHidden(Index))
                         continue;
-                    Alpha = static_cast<FLOAT>(sin(Time * 5.f) * 200.0 + 55.0);
+                    Alpha = static_cast<FLOAT>(sin(Time * 5.0) * 200.0 + 55.0);
                 }
             }
             else if (bInitSequence)
@@ -4349,7 +4389,7 @@ static void DrawHelmetStatus(UHelmet* Helmet, UViewport* Viewport)
                 continue;
             }
             if (Helmet->bBlinkSquad)
-                Alpha = static_cast<FLOAT>(sin(Time * 5.f) * 200.0 + 55.0);
+                Alpha = static_cast<FLOAT>(sin(Time * 5.0) * 200.0 + 55.0);
             if (!Member)
                 continue;
             const BYTE IconAlpha = static_cast<BYTE>(static_cast<INT>(Alpha));
@@ -4513,7 +4553,8 @@ static void DrawHelmetStatus(UHelmet* Helmet, UViewport* Viewport)
 
         Util->SetIconColor(WithAlpha(0xffffff, Helmet->bBlinkGrenade ? SinAlpha(5.f) : 0xff));
         if (!bVisor)
-            Util->DrawIcon(Icons, 691.0f, bSplit ? 459.0f : 509.0f, 40.0f, 40.0f, U1, V1, U2, V2);
+            // both builds move the icon left to 671 in split screen
+            Util->DrawIcon(Icons, bSplit ? 671.0f : 691.0f, bSplit ? 459.0f : 509.0f, 40.0f, 40.0f, U1, V1, U2, V2);
         else
             Util->DrawIcon(Icons, 690.0f, static_cast<FLOAT>(SquadBaseY + 0x12), 26.0f, 26.0f, U1, V1, U2, V2);
 
@@ -4528,8 +4569,9 @@ static void DrawHelmetStatus(UHelmet* Helmet, UViewport* Viewport)
             Util->DrawString(static_cast<INT>(ScaleX * 703.0f), static_cast<INT>(static_cast<FLOAT>(SquadBaseY - 2) * ScaleY), *CountText, Helmet->Orbit15Font,
                 CountColor, ScaleX, ScaleY, true);
         else
+            // both builds scale by the double 1.47, in x87
             Util->DrawString(static_cast<INT>(ScaleX * (bSplit ? 694.0f : 714.0f)), static_cast<INT>(ScaleY * (bSplit ? 439.0f : 489.0f)), *CountText,
-                Helmet->Orbit15Font, CountColor, ScaleX * 1.47f, ScaleY * 1.47f, true);
+                Helmet->Orbit15Font, CountColor, static_cast<FLOAT>(ScaleX * 1.47), static_cast<FLOAT>(ScaleY * 1.47), true);
     }
 
     // multiplayer game type icon
@@ -4753,7 +4795,7 @@ static void DrawHelmetStatus(UHelmet* Helmet, UViewport* Viewport)
             {
                 Helmet->ElapsedSquadCommandPromptBlinkTime += DeltaTime;
                 if (Helmet->ElapsedSquadCommandPromptBlinkTime <= Helmet->SquadCommandPromptBlinkTime)
-                    Alpha = static_cast<FLOAT>(sin(Time * 2.5f) * 200.0 + 55.0);
+                    Alpha = static_cast<FLOAT>(sin(Time * 2.5) * 200.0 + 55.0);
                 else
                     Helmet->bBlinkSquadCommandPrompt = 0;
             }
@@ -4783,7 +4825,7 @@ static void DrawHelmetStatus(UHelmet* Helmet, UViewport* Viewport)
             {
                 FLOAT Value = Alpha;
                 if (Helmet->SelectedSquadCommand == Command)
-                    Value = sin(Time * 30.f) < 0.0 ? 255.f : 128.f;
+                    Value = sin(Time * 30.0) < 0.0 ? 255.f : 128.f;
                 Canvas->DrawColor = WithAlpha(0xa4c8d0, static_cast<BYTE>(static_cast<INT>(Value)));
                 Canvas->WrappedPrintf(Helmet->Orbit8Font, ScaleX, ScaleY, 1, TEXT("%s"), *Text);
             };
@@ -5319,7 +5361,9 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
                     const UBOOL bOldBlockZero = Actor->bBlockZeroExtentTraces;
                     Actor->bBlockZeroExtentTraces = 0;
                     FCheckResult Hit;
-                    XLevel->SingleLineCheck(Hit, Pawn, MarkerPos - Dir * 32.f, PawnEye, 0x286);
+                    // both builds trace pawns too (0x20087), so a marker behind another pawn is hidden; the objective
+                    // trace below is the one that uses 0x286
+                    XLevel->SingleLineCheck(Hit, Pawn, MarkerPos - Dir * 32.f, PawnEye, 0x20087);
                     bVisible = !Hit.Actor || (Hit.Actor->SquadMarker && Hit.Actor->SquadMarker == Marker);
                     Actor->bBlockZeroExtentTraces = bOldBlockZero;
                     if (Slot >= 0)
@@ -5366,7 +5410,9 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
                     Size = 1.f;
                     if (MarkerNearSquared < DistSquared)
                     {
-                        const FLOAT Scaled = (2700.f - (appSqrt(DistSquared) - 300.f)) * 0.00037037f * 0.875f + 0.125f;
+                        // pc (engine 0x10435f60): divides by the range 3000 - 300 in single precision. the xbox's
+                        // (0x000d660e) multiplies by a stored 1/2700 in x87 precision.
+                        const FLOAT Scaled = ((3000.f - 300.f) - (appSqrt(DistSquared) - 300.f)) / (3000.f - 300.f) * (1.f - 0.125f) + 0.125f;
                         Size = Scaled < 0.125f ? 0.125f : (1.f < Scaled ? 1.f : Scaled);
                     }
                 }
@@ -5448,7 +5494,8 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
         const FLOAT Since = Time - Pawn->LastHitLocalTime;
         const FLOAT HitAlpha = 215.f - Since * 426.f;
         const BYTE FullAlpha = static_cast<BYTE>(static_cast<INT>(HitAlpha));
-        const INT Tier = 0.5f - Since <= 0.333333f ? (0.5f - Since <= 0.166667f ? 2 : 1) : 0;
+        // both builds compare against the floats nearest 1/3 and 1/6
+        const INT Tier = 0.5f - Since <= 0.333333343f ? (0.5f - Since <= 0.166666672f ? 2 : 1) : 0;
         const AActor* Facing = (Pawn->IsA(APawn::StaticClass()) && Pawn->Controller) ? static_cast<AActor*>(Pawn->Controller) : Pawn;
         const FRotator ToHit = (Pawn->LastHitBy->Location - Pawn->Location).Rotation();
         INT EyeYaw = Facing->Rotation.Yaw % 0xffff;
@@ -5511,7 +5558,9 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
         }
         const FVector ToObjective = (Helmet->ObjectivePosition - PawnEye).SafeNormal();
 
-        UBOOL bArrow = (FacingRot.Vector() | ToObjective) < MarkerCone;
+        // both builds test the cone against the view's rotation (the viewport's controller, +0x144), as the markers do;
+        // the pawn's facing only turns the arrow
+        UBOOL bArrow = (Viewport->Actor->Rotation.Vector() | ToObjective) < MarkerCone;
         if (!bArrow)
         {
             FCachedObjectiveVisInfo& Vis = Helmet->mCachedObjectiveVisInfo;
@@ -5560,7 +5609,8 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
                 Helmet->TexObjectiveRing, ArgbColor(0xffc8f0ff));
 
             const FLOAT Distance = (Helmet->ObjectivePosition - Pawn->Location).Size();
-            const FString Text = FString::Printf(TEXT("%.1f"), Distance * 0.01f);
+            // both builds pass the product in double precision
+            const FString Text = FString::Printf(TEXT("%.1f"), static_cast<DOUBLE>(Distance) * static_cast<DOUBLE>(0.01f));
             FLOAT DrawX = TextX;
             FLOAT DrawY = TextY;
             if (Owner->myHUD && Owner->myHUD->GameTypeMaterial)
@@ -5599,7 +5649,8 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
             UMaterial* Sheet = Helmet->LargeVisorIcons;
             const FLOAT InvW = 1.f / Sheet->MaterialUSize();
             const FLOAT InvH = 1.f / Sheet->MaterialVSize();
-            const INT Alpha = static_cast<INT>(sin(Time * 2.5f) * 200.0 + 55.0);
+            // both builds keep the pulse as a byte, and take the faint copies' quarter of that byte
+            const BYTE Alpha = static_cast<BYTE>(static_cast<INT>(sin(Time * 2.5f) * 200.0 + 55.0));
             FLOAT Angle = 24575.f;
             Util->PortOnScreen([&]()
             {
@@ -5685,8 +5736,14 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
             Util->SetIconColor(TargetColor(Fraction));
             if (Item->DurationRemaining > 0.f)
             {
-                const FString Text = FString::Printf(TEXT("%02i:%02i"), static_cast<INT>(Item->DurationRemaining) / 60, static_cast<INT>(Item->DurationRemaining) % 60);
-                Util->DrawString(static_cast<INT>(ScaleX * 400.f), static_cast<INT>(ScaleY * 240.f), *Text, Helmet->Orbit15Font, ArgbColor(0xffc8f0ff), ScaleX * 0.8f, ScaleY * 0.8f, true);
+                // both builds round the seconds and never show :00, as the marker countdown below does, and scale the
+                // text by a double 0.8
+                INT Seconds = static_cast<INT>(Item->DurationRemaining + 0.5f) % 60;
+                if (Seconds == 0)
+                    Seconds = 1;
+                const FString Text = FString::Printf(TEXT("%02i:%02i"), static_cast<INT>(Item->DurationRemaining) / 60, Seconds);
+                Util->DrawString(static_cast<INT>(ScaleX * 400.f), static_cast<INT>(ScaleY * 240.f), *Text, Helmet->Orbit15Font, ArgbColor(0xffc8f0ff),
+                    static_cast<FLOAT>(ScaleX * 0.8), static_cast<FLOAT>(ScaleY * 0.8), true);
             }
         }
         FLOAT U1, V1, U2, V2;
@@ -5795,7 +5852,7 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
         Util->SetIconColor(ArgbColor(ColorBitsNow));
         FLOAT Size = 98.f;
         if (Owner->TargetDuration < 0.3f)
-            Size = (1.f - Owner->TargetDuration * 3.33333f) * 400.f + 98.f;
+            Size = (1.f - Owner->TargetDuration * 3.33333325f) * 400.f + 98.f; // both builds: the float nearest 10/3
         Util->DrawRotatedIcon(0.f, Helmet->TexMarkerArrows, 400.f, 300.f, Size, Size, 0.f, 0.f, 1.f, 1.f, 1.f, 1.f);
         if (Owner->TargetMarker)
         {
@@ -5807,7 +5864,9 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
                     if (Seconds == 0)
                         Seconds = 1;
                     const FString Text = FString::Printf(TEXT("%02i:%02i"), static_cast<INT>(Item->DurationRemaining) / 60, Seconds);
-                    Util->DrawString(static_cast<INT>(ScaleX * 400.f), static_cast<INT>(ScaleY * 240.f), *Text, Helmet->Orbit15Font, ArgbColor(ColorBitsNow), ScaleX * 0.8f, ScaleY * 0.8f, true);
+                    // both builds scale the text by a double 0.8
+                    Util->DrawString(static_cast<INT>(ScaleX * 400.f), static_cast<INT>(ScaleY * 240.f), *Text, Helmet->Orbit15Font, ArgbColor(ColorBitsNow),
+                        static_cast<FLOAT>(ScaleX * 0.8), static_cast<FLOAT>(ScaleY * 0.8), true);
                 }
             }
         }
@@ -5816,6 +5875,7 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
     if (bReticle)
     {
         UMaterial* Reticle = nullptr;
+        FColor ReticleColor = ArgbColor(ColorBitsNow);
         if (AWeapon* Weapon = Pawn->Weapon)
         {
             Reticle = Weapon->Reticle;
@@ -5833,8 +5893,11 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
             }
             else if (bRocket)
             {
-                FColor LockColor = ArgbColor(ColorBitsNow);
-                LockColor.A = static_cast<BYTE>(LockColor.A >> 1);
+                // both builds draw the lock in the reticle colour at half its alpha; a held lock turns it red at the
+                // reticle's own alpha, and the weapon's reticle below keeps the lock's colour
+                const BYTE ReticleAlpha = ReticleColor.A;
+                FColor LockColor = ReticleColor;
+                LockColor.A = static_cast<BYTE>(ReticleAlpha >> 1);
                 FLOAT Scale = 2.f;
                 if (CallScript<UBOOL>(Weapon, TEXT("IsSecondaryTargetLocked")))
                 {
@@ -5843,7 +5906,8 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
                 }
                 else if (CallScript<UBOOL>(Weapon, TEXT("IsTargetLocked")))
                 {
-                    LockColor = ArgbColor(0x6eff8282);
+                    LockColor = ArgbColor(0xdcff8282);
+                    LockColor.A = ReticleAlpha;
                     Scale = 1.25f;
                 }
                 else if (CallScript<UBOOL>(Weapon, TEXT("IsTargeting")))
@@ -5854,6 +5918,8 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
                 }
                 Util->SetIconColor(LockColor);
                 Util->DrawRotatedIcon(0.f, CallScript<UMaterial*>(Weapon, TEXT("GetLockReticle")), 400.f, 300.f, 0.f, 0.f, 0.f, 0.f, 1.f, 1.f, Scale, Scale);
+                LockColor.A = ReticleAlpha;
+                ReticleColor = LockColor;
             }
             else if (bMissile)
             {
@@ -5872,7 +5938,7 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
         }
         if (bReticle && Reticle)
         {
-            Util->SetIconColor(ArgbColor(ColorBitsNow));
+            Util->SetIconColor(ReticleColor);
             Util->DrawRotatedIcon(0.f, Reticle, 400.f, 300.f, 0.f, 0.f, 0.f, 0.f, 1.f, 1.f, 1.f, 1.f);
         }
     }
@@ -7088,7 +7154,8 @@ void FEngineStats::Render(UViewport* Viewport, UEngine* Engine)
             AActor* Actor = Level->Actors[Index];
             if (Actor && Actor->IsA(APawn::StaticClass()) && !Actor->bDeleteMe)
             {
-                Canvas->WrappedPrintf(Canvas->SmallFont, 2, TEXT("%s"), Actor->GetName());
+                // both builds list each pawn by its class's name
+                Canvas->WrappedPrintf(Canvas->SmallFont, 2, TEXT("%s"), Actor->GetClass()->GetName());
                 Pawns++;
             }
         }

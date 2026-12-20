@@ -15,6 +15,7 @@ xbox,xbox_name,pc_name
 00012d6a,,FFileManagerWindows::CreateFileReader
 00012e91,XboxCreateFileWriter,FFileManagerWindows::CreateFileWriter
 000144ca,FConfigCacheIni::UnloadLocalizedFiles,FConfigCacheIni::UnloadInts
+00015a3f,,"TArray<char>::TArray<char>(class TArray<char> const &, bool)"
 00015a5f,,"TArray<char>::Realloc(int, int)"
 00016161,,TArray::Realloc
 0001678d,,TArray::Remove
@@ -228,7 +229,6 @@ xbox,xbox_name,pc_name
 00060192,FStatRecord::ToString,FStatRecord::StatText(void) const
 00060409,FStats::SaveStatsHeader,FStats::SaveStatHeader(class FArchive &)
 00060551,FStats::SaveStatsRow,FStats::SaveStatData(class FArchive &)
-00061cb9,FRotationMatrix,UViewport::IsWire(void)
 0006695a,,TArray::Realloc
 00066f4f,operator<<_TArray_FStaticMeshProjectorRenderInfoPtr,TArray::Serialize
 000670a0,operator<<_TArray_FSelectedTerrainVertex,TArray::Serialize
@@ -253,6 +253,7 @@ xbox,xbox_name,pc_name
 000757c0,UGameEngine::eventPotentialSubtitledSoundPlayed,"UGameEngine::PotentialSubtitledSoundPlayed(class FString const &, float, class AActor *, int)"
 000768a0,AProjector::RenderEditorSelected_inlined,AProjector::RenderWireframe(class FRenderInterface *)
 00077a1b,AProjector::FillParticleProjector,"AProjector::UpdateParticleMaterial(class UParticleMaterial *, int)"
+0007a87d,AddProjectorMultiMaterialEntry,FProjectorRenderInfo::UpdateMultiMaterial
 0007ad2d,FStaticMeshProjectorBuilder::Build,FTriangleClipper::FTriangleClipper
 0007bc4e,AProjector::UpdateAttachment,AProjector::Update(void)
 0007be24,"operator<<(FArchive&, TArray<FMeshAnimNotify>&)",TArray::Serialize
@@ -276,6 +277,7 @@ xbox,xbox_name,pc_name
 000811a2,KDrawGeometry,KGeometryDraw
 0008140c,KDrawConstraint,KConstraintDraw
 000827f8,KGetActorModels,GetModels
+00082889,McdBatchTestBucket,KBatchIntersectBucket
 00082a82,McdBatchTestAll,KBatchTest
 00082ad2,McdBatchIntersect,KBatchIntersectEach
 00082bbd,KIsAwake,AActor::KIsAwake(void)
@@ -366,7 +368,6 @@ xbox,xbox_name,pc_name
 000a2bdf,thunk_FUN_000a28dc (ghidra text),AFluidSurfaceInfo::Spawned(void)
 000a3c35,,UEngine::StaticConstructor(void)
 000a3c77,,FStatGraph::~FStatGraph(void)
-000a3f9f,,FTempLineBatcher::operator=(class FTempLineBatcher const &)
 000a40e4,,FTempLineBatcher::~FTempLineBatcher(void)
 000a4215,,FStats::operator=(class FStats const &)
 000a5df1,ALevelInfo::DestroyRegionConnections,ALevelInfo::CleanupRegions(void)
@@ -400,6 +401,7 @@ xbox,xbox_name,pc_name
 000ae5ed,"operator<<(FArchive&, TArray<FLightMap>&)",TArray::Serialize
 000ae8fe,"operator<<(FArchive&, TArray<FLightMapTexture>&)",TArray::Serialize
 000af666,APlayerController::eventPlayerCalcView,"APlayerController::PlayerCalcView(class AActor *&, class FVector &, class FRotator &)"
+000af873,,"UViewport::Serialize(char const *, enum EName)"
 000afaad,UInteractionMaster::eventAddInteraction,"UInteractionMaster::AddInteraction(class FString const &, class UPlayer *)"
 000b122c,UCubemapManager::SetActor,"UCubemapManager::SetCurrentActor(class AActor *, class TList<class FDynamicLight *> *)"
 000b1243,UCubemapManager::SetView,"UCubemapManager::SetCamera(class FVector const &, class FRotator const &)"
@@ -584,7 +586,6 @@ xbox,xbox_name,pc_name
 00113708,APawn::eventModifyVelocity,"APawn::ModifyVelocity(float, class FVector const &)"
 001169a6,AActor::performPhysicsDispatch,AMover::performPhysics(float)
 0011b59a,,AShadowProjector::GetProjTexture(void)
-0011b5ca,FShadowRenderInterface::PopState,"UViewport::Serialize(char const *, enum EName)"
 0011bdde,UShadowBitmapMaterial::ClearShadowTarget,"UShadowBitmapMaterial::ClearShadowBitmap(class FRenderTarget *, class FRenderInterface *, class FColor)"
 0011bf59,UShadowBitmapMaterial::BlurShadow,"UShadowBitmapMaterial::BlurTarget(class UViewport *, class FRenderInterface *, class FAuxRenderTarget *, class FAuxRenderTarget *)"
 0011d29a,UVisionModeDistort::GetVisionShader,"UVisionModeDistort::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)"
@@ -726,6 +727,7 @@ xbox,xbox_name,pc_name
 00161cef,FLightTables,FLightingTables::FLightingTables
 00162031,BuildShadowMask,SmoothLightBitmap
 001621cf,LightMapBrightness,Illuminate
+00165980,MeFModelGetUseFastSpin,CallPreConstraintStep
 001661e0,FStaticLODModel::ClearRenderData,LODModelErase
 00166eb1,FStaticLODModel::BuildSkinData,CreateSkinningStream
 001675b5,USkeletalMesh::ConvertLegacyData,USkeletalMesh::ReconstructRawMesh(void)

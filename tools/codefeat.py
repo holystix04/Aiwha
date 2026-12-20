@@ -295,7 +295,8 @@ def _collect(img, f, ordered, entry, bounds, starts):
                     continue
                 if narrow is not None:
                     v = (v & (0xFF if ops[0].size == 1 else 0xFFFF)) << (8 * narrow)
-                fv = _as_float(v)
+                # a bitwise operand is a mask, such as TArray's 0xC0000000, which reads as -2.0
+                fv = None if m in ("and", "or", "xor", "test") else _as_float(v)
                 if fv is not None:
                     # a float passed or stored as an immediate, where the other build may load it
                     f.floats[fv] += 1

@@ -16,15 +16,19 @@ FEngineStats GEngineStats;
 // ---------------------------------------------------------------------------------------------- engine stats
 
 // 0x00168b27
+// pc (engine 0x103fa7c0): budgets out of 128 MB, with 48 MB of textures, 2 MB of sound and 40 MB of rendering, and
+// the audio and executable budgets left as they were. the xbox's split 64 MB, with 12 MB of textures, 1 MB of sound,
+// 8 MB of rendering, 4 MB of audio and 6 MB of executable.
 void FEngineMemStats::InitMemBudgets()
 {
-    static const INT Budgets[13] = { 0xc00000, 0x200000, 0x300000, 0x500000, 0x200000, 0x200000, 0x200000, 0x100000, 0x200000, 0x100000, 0x200000, 0, 0x200000 };
-    static const INT Budgets2[8] = { 0x800000, 0x400000, 0x200000, 0, 0, 0x600000, 0x400000, 0 };
-    TotalMemory = 0x4000000;
+    static const INT Budgets[13] = { 0x3000000, 0x200000, 0x300000, 0x500000, 0x200000, 0x200000, 0x200000, 0x100000, 0x200000, 0x200000, 0x200000, 0, 0x200000 };
+    static const INT Budgets2[8] = { 0x2800000, 0, 0x200000, 0, 0, 0, 0x400000, 0 };
+    TotalMemory = 0x8000000;
     for (INT i = 0; i < 13; i++)
         Unknown38[i] = { Budgets[i], 0, 0, 0 };
     for (INT i = 0; i < 8; i++)
-        Unknown118[i] = { Budgets2[i], 0, 0, 0 };
+        if (i != EM_Audio && i != EM_Executable)
+            Unknown118[i] = { Budgets2[i], 0, 0, 0 };
     Unknown19C = { 0x100000, 0, 0, 0 };
     Unknown1AC = 0x100000;
     UpdateMemTotals();
@@ -506,8 +510,9 @@ void UGameEngine::Init()
     if (Client)
     {
         // the entry level, and a controller for the loading screens at its loading view
+        // both builds load the entry map directly (slot 0x100), not through Browse
         FString Error;
-        if (!Browse(FURL(TEXT("Entry")), nullptr, Error))
+        if (!LoadMap(FURL(TEXT("Entry")), nullptr, nullptr, Error, 0))
             GError->Logf(LocalizeError(TEXT("FailedBrowse"), TEXT("Engine")), TEXT("Entry"), *Error);
         if (!LevelLoadingController)
         {
@@ -551,8 +556,9 @@ void UGameEngine::Init()
         FString Error;
         if (!GLevel->SpawnPlayActor(Viewport, 2 /* ROLE_SimulatedProxy */, DefaultURL, Error))
             GError->Logf(TEXT("%s"), *Error);
+        // both builds start the audio on the viewport here (slot 0x8c)
         if (Audio)
-            Audio->SetViewport(Viewport);
+            Audio->Start(Viewport);
         Viewport->Input->Init(Viewport);
         Viewport->OpenWindow(0, 0, -1, -1, -1, -1);
         GLevel->DetailChange(Viewport->RenDev->SuperHighDetailActors ? 2 : Viewport->RenDev->HighDetailActors != 0);
@@ -562,6 +568,8 @@ void UGameEngine::Init()
     static FName NAME_InitLevelLoadingInfo(TEXT("InitLevelLoadingInfo"), FNAME_Intrinsic);
     ProcessEvent(FindFunctionChecked(NAME_InitLevelLoadingInfo), nullptr);
     GLog->Logf(NAME_Init, TEXT("Game engine init time: %f seconds total, %f app"), appSeconds(), appSeconds());
+    // both builds log the file manager's stats here, and reset them
+    GLog->Logf(TEXT("Game init load stats: %s"), *GFileManager->GetFileStats(1).Describe());
     GEngineStats.Init();
 
     // with linear saving on, the entry map is saved for linear loading the first time
@@ -573,9 +581,6 @@ void UGameEngine::Init()
         PortJoinParticles();
         UObject::SavePackage(GEntry->GetOuter(), nullptr, 0, *EntryPath, GWarn, GLevel->GetLinker(), 0x20, 0);
         UObject::LoadPackage(GEntry->GetOuter(), nullptr, 0);
-        for (INT i = 0; i < GObjObjects.Num(); i++)
-            if (GObjObjects[i])
-                GObjObjects[i]->SetFlags(0x8000000);
     }
 
     for (INT i = 0; i < GObjObjects.Num(); i++)
@@ -642,9 +647,6 @@ void UGameEngine::SetProgress(const TCHAR* Str1, const TCHAR* Str2, FLOAT Second
     Actor->eventSetProgressMessage(1, Str2, FColor(255, 255, 255, 255));
     Actor->eventSetProgressTime(Seconds);
 }
-
-// 0x004ab454, set while the audio subsystem restarts around a level load
-extern UBOOL GIMuseBlockStart;
 
 // 0x0011f0ff
 static void SpawnViewportActors(UClient* Client, ULevel* Level, const FURL& URL)
@@ -1109,9 +1111,11 @@ void UGameEngine::Tick(FLOAT DeltaSeconds)
         }
     }
 
-    // the xbox also ticks an object at 0x00459600 here; nothing ever sets it
+    // the xbox also ticks an object at 0x00459600 here; nothing ever sets it. the pc's is GWindowManager, set only
+    // by the editor's windows.
     GStats.Tick();
-    CurrentTickRate = 1.f / (static_cast<FLOAT>(FStatRecord::Main().Pad1) * static_cast<FLOAT>(GSecondsPerCycle));
+    // both builds work in double: the cycle count times the double GSecondsPerCycle, rounded to a float at the end
+    CurrentTickRate = static_cast<FLOAT>(1.0 / (static_cast<DOUBLE>(FStatRecord::Main().Pad1) * GSecondsPerCycle));
 
     if (Viewport && Viewport->Input->Replay.Ar && !Viewport->Input->Replay.bRecording)
     {
@@ -1120,7 +1124,8 @@ void UGameEngine::Tick(FLOAT DeltaSeconds)
             InputEvent(Viewport, Event[1], Event[0], *reinterpret_cast<FLOAT*>(&Event[2]));
     }
 
-    // a pad pulled out brings up the disconnect menu, unless a menu that can't be interrupted is up
+    // a pad pulled out brings up the disconnect menu, unless a menu that can't be interrupted is up.
+    // pc (engine 0x10420d90): has none of this; the port's CheckPad is always true, so it never runs.
     if (Client)
     {
         static const TCHAR* const Uninterruptible[] = { TEXT("MenuMatchMakingQuery"), TEXT("MenuWarningTransition"), TEXT("MenuLoadingProfile"),
@@ -1260,13 +1265,21 @@ UBOOL UGameEngine::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
                 Defaults->DisconnectMenuArgs = TEXT("");
                 Defaults->SaveConfig();
             }
-            // closes the control channels of both server connections
+            // closes the control channels of both server connections. both builds then delete a pending level
+            // whose connection had a control channel.
             if (GLevel && GLevel->NetDriver && GLevel->NetDriver->ServerConnection)
                 CloseServerConnection(GLevel->NetDriver);
-            if (GPendingLevel)
+            if (GPendingLevel && GPendingLevel->NetDriver && GPendingLevel->NetDriver->ServerConnection
+                && GPendingLevel->NetDriver->ServerConnection->Channels[0])
+            {
                 CloseServerConnection(GPendingLevel->NetDriver);
+                delete GPendingLevel;
+                GPendingLevel = nullptr;
+            }
             Client->Exec(TEXT("XLIVE DISCONNECT"), *GLog);
             SetClientTravel(Client->Viewports[0], *URL, 0, TRAVEL_Absolute);
+            // both builds clear the entry level's travel url
+            GEntry->GetLevelInfo()->NextURL = TEXT("");
         }
         else if (!Browse(FURL(&LastURL, TEXT("?closed?Menu=XInterfaceCommon.MenuConnectionFailed"), TRAVEL_Absolute), nullptr, Error) && Error != TEXT(""))
             Ar.Logf(TEXT("Disconnect failed: %s"), *Error);
@@ -1461,8 +1474,9 @@ void UGameEngine::LoadLoadingHints()
         const FString Title = Localize(TEXT("Hints"), *TitleKey, TEXT("Hints"), nullptr, 1);
         const FString Text = Localize(TEXT("Hints"), *TextKey, TEXT("Hints"), nullptr, 1);
         const FString Pic = Localize(TEXT("Hints"), *PicKey, TEXT("Hints"), nullptr, 1);
-        const INT PicIndex = appAtoi(*Pic);
-        if (Title == TEXT(""))
+        // both builds read the index with strtol in base 0 and stop at the first hint without text, not title
+        const INT PicIndex = static_cast<INT>(strtol(*Pic, nullptr, 0));
+        if (Text == TEXT(""))
             break;
         FLoadingHint* Hint = new (&LoadingHints[LoadingHints.Add(1)]) FLoadingHint();
         Hint->Title = Title;
@@ -1610,12 +1624,30 @@ void UGameEngine::UnloadCurrentMap()
                 KTermActorKarma(GLevel->Actors[i]);
         GEngineMem.Exit();
         GLevel = nullptr;
-        // skeletal meshes drop their render data here on the xbox (0x00050b88), which the port does not have
         // port: the backend's jobs (skinning reads meshes) finish before anything is freed, and the model collision
         // caches let go of the models
         if (GPortParticleWait)
             GPortParticleWait();
         PortFlushOwnedModels();
+        // both builds drop from every skeletal mesh the animations linked with a zero flag that were not loaded
+        // with the game (RF_Marked, set at the end of Init), so the collection below frees them (after the
+        // port's jobs have finished, as skinning reads the linkups): PurgeNonCoreAnims,
+        // the xbox's 0x00050b88 and the pc's 0x10512a70. a linkup without an animation goes too, as on loading.
+        for (INT o = 0; o < GObjObjects.Num(); o++)
+        {
+            USkeletalMesh* Mesh = Cast<USkeletalMesh>(GObjObjects[o]);
+            if (!Mesh)
+                continue;
+            TArray<FMeshAnimLinkup>& Linkups = Mesh->AnimLinkups;
+            for (INT i = 0; i < Linkups.Num(); i++)
+            {
+                if (!Linkups[i].Unknown0 && (!Linkups[i].Anim || !(Linkups[i].Anim->GetFlags() & RF_Marked)))
+                {
+                    Linkups.Remove(i, 1);
+                    i--;
+                }
+            }
+        }
         UObject::CollectGarbage(0xc000000);
         GLog->Logf(TEXT("FName Current Count: %d"), FName::GetNumNames());
         // the xbox also compacts both allocators twice here when leaving a real level
@@ -1642,11 +1674,12 @@ namespace
         }
     };
 
-    // written by LoadMap when the level's objects are moved to another package; nothing reads it yet
+    // written by LoadMap when the level's objects are moved to another package (the pc's 0x107ac1c8); Draw resets
+    // its loaders and clears it
     UObject* Unknown47EE40;
 }
 
-// 0x00124114. the client's loading screen, demo and network travel parts are not decompiled yet.
+// 0x00124114. checked against the pc (engine 0x1041de70) in full.
 ULevel* UGameEngine::LoadMap(const FURL& URL, UPendingLevel* Pending, const TMap<FString, FString>* TravelInfo, FString& Error, UBOOL Unknown)
 {
     // the xbox logs its allocator's peak use here; the port's allocator keeps none
@@ -1690,21 +1723,24 @@ ULevel* UGameEngine::LoadMap(const FURL& URL, UPendingLevel* Pending, const TMap
     GIsLoadingLevel = 1;
     UPackageMap* PendingMap = Pending ? Pending->GetDriver()->ServerConnection->PackageMap : nullptr;
 
-    // check every file the level needs exists before unloading the current one
+    // check every file the level needs exists before unloading the current one. both builds look for the level in
+    // the first package of a pending level's package map, and anywhere otherwise.
+    UObject* LevelOuter = nullptr;
     UObject::BeginLoad(TEXT("level verify"));
     if (Pending && PendingMap->List.Num())
     {
+        LevelOuter = PendingMap->List[0].Parent;
         INT First = 0;
         if (GSys->bLinearSave)
         {
-            ULinkerLoad* Linker = GetPackageLinker(PendingMap->List[0].Parent, nullptr, 0x9a, nullptr, nullptr);
+            ULinkerLoad* Linker = GetPackageLinker(LevelOuter, nullptr, 0x9a, nullptr, nullptr);
             if (Linker && !(Linker->Summary.PackageFlags & 0x20))
                 First = 1;
         }
         for (INT Index = First; Index < PendingMap->List.Num(); Index++)
             PendingMap->List[Index].GetLinker(0x10);
     }
-    UObject::StaticLoadObject(ULevel::StaticClass(), nullptr, TEXT("MyLevel"), *URL.Map, LOAD_Unknown2 | LOAD_Throw | LOAD_Verify, nullptr);
+    UObject::StaticLoadObject(ULevel::StaticClass(), LevelOuter, TEXT("MyLevel"), *URL.Map, LOAD_Unknown2 | LOAD_Throw | LOAD_Verify, nullptr);
     UObject::EndLoad();
     if (Unknown && Client && Client->Viewports.Num() && !bEntry)
     {
@@ -1716,13 +1752,16 @@ ULevel* UGameEngine::LoadMap(const FURL& URL, UPendingLevel* Pending, const TMap
     GWarn->BeginSlowTask(TEXT("Loading level"), 1);
     GLog->Logf(NAME_Log, TEXT("LoadMap: %s %s"), *URL.String(), appTimestamp(1, 1));
     Error = TEXT("");
+    // pc (engine 0x1041e936): the script's runaway counts start again here. the xbox calls an empty stub
+    // (0x52bf0) here and again after the players spawn; the pc has only this one.
+    GInitRunaway();
     const INT SavedHubStackLevel = GLevel ? GLevel->GetLevelInfo()->HubStackLevel : 0;
     UnloadCurrentMap();
     GLog->Logf(TEXT("Pre load memory watermark: %d"), 0);
 
     GWarn->SetProgressRange(0.05f, 0.65f);
     FLoadTimer Timer;
-    GLevel = Cast<ULevel>(UObject::StaticLoadObject(ULevel::StaticClass(), nullptr, TEXT("MyLevel"), *URL.Map, LOAD_NoFail, nullptr));
+    GLevel = Cast<ULevel>(UObject::StaticLoadObject(ULevel::StaticClass(), LevelOuter, TEXT("MyLevel"), *URL.Map, LOAD_NoFail, nullptr));
     GLog->Logf(TEXT("%s load time: %s"), *URL.Map, *Timer.Lap());
 
     if (GLevel->Unknown2C && GLevel->Unknown2C != GLevel->GetOuter())
@@ -1901,14 +1940,15 @@ ULevel* UGameEngine::LoadMap(const FURL& URL, UPendingLevel* Pending, const TMap
 
     if (GLevel->IsServer() && !Info->Game)
     {
+        // both builds load the game class within the pending level's package map, when there is one
         UClass* GameClass = nullptr;
         if (GameParam[0])
-            GameClass = UObject::StaticLoadClass(AGameInfo::StaticClass(), nullptr, GameParam, nullptr, LOAD_NoFail, nullptr);
+            GameClass = UObject::StaticLoadClass(AGameInfo::StaticClass(), nullptr, GameParam, nullptr, LOAD_NoFail, PendingMap);
         if (!GameClass && Info->DefaultGameType.Len() > 0)
-            GameClass = UObject::StaticLoadClass(AGameInfo::StaticClass(), nullptr, *Info->DefaultGameType, nullptr, LOAD_NoFail, nullptr);
+            GameClass = UObject::StaticLoadClass(AGameInfo::StaticClass(), nullptr, *Info->DefaultGameType, nullptr, LOAD_NoFail, PendingMap);
         if (!GameClass)
             GameClass = UObject::StaticLoadClass(AGameInfo::StaticClass(), nullptr,
-                Client ? TEXT("ini:Engine.Engine.DefaultGame") : TEXT("ini:Engine.Engine.DefaultServerGame"), nullptr, LOAD_NoFail, nullptr);
+                Client ? TEXT("ini:Engine.Engine.DefaultGame") : TEXT("ini:Engine.Engine.DefaultServerGame"), nullptr, LOAD_NoFail, PendingMap);
         if (!GameClass)
             GameClass = AGameInfo::StaticClass();
         GLog->Logf(NAME_Log, TEXT("Game class is '%s'"), GameClass->GetName());
@@ -2091,12 +2131,9 @@ ULevel* UGameEngine::LoadMap(const FURL& URL, UPendingLevel* Pending, const TMap
         Info->GRI = Info->Game->GameReplicationInfo;
     if (Client)
     {
-        if (Audio && !GLevel->IsDedicatedServer() && Client->Viewports.Num())
-        {
-            GIMuseBlockStart = 1;
-            Audio->UAudioSubsystem::Start(Client->Viewports[0]);
-            GIMuseBlockStart = 0;
-        }
+        // pc (engine 0x1041de70): the audio starts once, after the players spawn. the xbox's (0x00124114) also starts
+        // the base audio on the first viewport before they spawn, then stops it with a null viewport just before the
+        // real start, both with iMUSE's level start blocked (0x004ab454).
         SpawnViewportActors(Client, GLevel->IsServer() ? GLevel : GEntry, URL);
         for (INT i = 0; i < Client->Viewports.Num(); i++)
         {
@@ -2107,9 +2144,6 @@ ULevel* UGameEngine::LoadMap(const FURL& URL, UPendingLevel* Pending, const TMap
         }
         if (Audio && !GLevel->IsDedicatedServer() && Client->Viewports.Num())
         {
-            GIMuseBlockStart = 1;
-            Audio->UAudioSubsystem::Start(nullptr);
-            GIMuseBlockStart = 0;
             Audio->Start(Client->Viewports[0]);
             GLog->Logf(TEXT(" %s init audio start time: %s"), *URL.Map, *Timer.Lap());
         }
@@ -2247,6 +2281,14 @@ FString UGameEngine::GetLocalizedKeyName(BYTE Key)
     return FString(Client->Viewports[0]->GetLocalizedKeyName(Key));
 }
 
+// pc (engine 0x103120c0): the native for GetLocalizedKeyName, the key's name in the viewport's language. the xbox has no such native.
+void UGameEngine::execGetLocalizedKeyName(FFrame& Stack, RESULT_DECL)
+{
+    P_GET_BYTE(Key);
+    P_FINISH;
+    *static_cast<FString*>(Result) = GetLocalizedKeyName(Key);
+}
+
 void UGameEngine::SetClientTravel(UPlayer* Viewport, const TCHAR* NextURL, UBOOL bItems, BYTE TravelType)
 {
     UViewport* TravelViewport = CastChecked<UViewport>(Viewport);
@@ -2258,7 +2300,9 @@ void UGameEngine::SetClientTravel(UPlayer* Viewport, const TCHAR* NextURL, UBOOL
 void UGameEngine::GetNewLoadingHint(FString& Title, FString& Text, INT& PicIndex)
 {
     const INT Num = LoadingHints.Num();
-    INT Index = static_cast<INT>(appFrand() * Num + 0.5f);
+    // both builds draw from the seeded generator (appSRand, 0x0003ae29), times the count plus a half in x87
+    // precision, truncated
+    INT Index = static_cast<INT>(static_cast<DOUBLE>(appSRand()) * Num + 0.5);
     if (Index < 0)
         Index = 0;
     else if (Index >= Num)
@@ -2472,7 +2516,8 @@ void UGameEngine::Draw(UViewport* Viewport, UBOOL Blit, BYTE* HitData, INT* HitS
     }
     else
     {
-        GLog->Logf(TEXT("Precaching: %s"), Viewport->Actor->GetPathName());
+        // both builds name the level info here, not the player
+        GLog->Logf(TEXT("Precaching: %s"), Viewport->Actor->Level->GetPathName());
         Viewport->RenDev->PrecacheOnFlip = 0;
         FLoadTimer Timer;
         Viewport->Actor->Level->ProcessEvent(Viewport->Actor->Level->FindFunctionChecked(FName(TEXT("FillPrecacheMaterialsArray"), FNAME_Intrinsic)), nullptr);
@@ -2516,13 +2561,8 @@ void UGameEngine::Draw(UViewport* Viewport, UBOOL Blit, BYTE* HitData, INT* HitS
         const INT SavedUnknown8C = Viewport->Unknown8C;
         Viewport->Unknown88 = 0;
         Viewport->Unknown8C = 0;
-        // port: a single view keeps its own size, the window's. the client's sizes are the ones the graphics menu
-        // has picked, which apply only when its apply sets the mode, and the full screen one can differ.
-        if (Client->Viewports.Num() > 1)
-        {
-            Viewport->SizeX = Client->WindowedViewportX;
-            Viewport->SizeY = Client->WindowedViewportY;
-        }
+        // pc (engine 0x10419230): the view keeps its own size. the xbox's (0x0011f6ab) sets it to the client's
+        // windowed size (0xa0, 0xa4) first.
         Viewport->Canvas->Update();
         bLocked = Viewport->Lock(HitData, HitSize);
         if (bLocked)
@@ -2548,11 +2588,17 @@ void UGameEngine::Draw(UViewport* Viewport, UBOOL Blit, BYTE* HitData, INT* HitS
     LevelAction = SavedLevelAction;
     // the frame itself is presented at the start of the next draw (FramePresentPending)
     Viewport->RenDev->RenderMovie(Viewport);
-    if (GLevel && GLevel != GEntry)
-        UObject::ResetLoaders(nullptr, 0, 0);
+    // pc (engine 0x10419230): resets only the loaders of the package LoadMap moved the level's objects out of, once.
+    // the xbox's (0x0011f6ab) resets every loader on every frame.
+    if (GLevel && GLevel != GEntry && Unknown47EE40)
+    {
+        UObject::ResetLoaders(Unknown47EE40, 0, 0);
+        Unknown47EE40 = nullptr;
+    }
     if (bAutoSaveStats && bPrecached)
     {
-        const FString Label(TEXT("Precached"));
+        // both builds label it LOAD
+        const FString Label(TEXT("LOAD"));
         const FString MapName(GLevel->GetOutermostPackage()->GetName());
         GEngineStats.SaveMem(MapName, Label);
     }
