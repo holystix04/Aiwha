@@ -569,8 +569,6 @@ UPendingLevel::UPendingLevel(UEngine* InEngine, const FURL& InURL)
 UNetPendingLevel::UNetPendingLevel(UEngine* InEngine, const FURL& InURL)
     : UPendingLevel(InEngine, InURL)
 {
-    RetryPending = 0;
-    RetriesLeft = 5;
     Error = TEXT("");
 
     NetDriver = nullptr;
@@ -658,42 +656,8 @@ void UNetPendingLevel::Tick(FLOAT DeltaTime)
         NetDriver->TickDispatch(DeltaTime);
         NetDriver->TickFlush();
     }
-
-    if (!RetryPending)
-        return;
-    if (RetriesLeft < 1)
-    {
-        Error = LocalizeError(TEXT("ConnectionFailed"), TEXT("Engine"));
-        if (Engine->Client)
-            Engine->Client->DialogMenu(FString(TEXT("XInterfaceCommon.MenuConnectionFailed")), FString(TEXT("")), nullptr, 0);
-        return;
-    }
-
-    RetriesLeft--;
-    delete NetDriver;
-    NetDriver = nullptr;
-    UClass* DriverClass = StaticLoadClass(UNetDriver::StaticClass(), nullptr, TEXT("ini:Engine.Engine.NetworkDevice"), nullptr, LOAD_NoFail, nullptr);
-    NetDriver = static_cast<UNetDriver*>(StaticConstructObject(DriverClass, GetTransientPackage(), NAME_None, 0, nullptr, GError, nullptr));
-    if (NetDriver->InitConnect(this, URL, Error))
-    {
-        UNetConnection* Connection = NetDriver->ServerConnection;
-        if (Unknown84)
-        {
-            Connection->Logf(TEXT("GETMAPFILE"));
-            Unknown84 = 0;
-        }
-        else
-        {
-            Connection->Logf(TEXT("HELLO REVISION=0 MINVER=%i VER=%i"), ENGINE_MIN_NET_VERSION, ENGINE_VERSION);
-            Connection->FlushNet();
-        }
-        RetryPending = 0;
-    }
-    else
-    {
-        delete NetDriver;
-        NetDriver = nullptr;
-    }
+    // pc (engine 0x10567fa0): no more. the xbox then made a new net driver and connected again, up to five
+    // times, when the connection asked for it with RETRY_CONNECTION; the pc has no retry.
 }
 
 // 0x00058064
@@ -913,10 +877,7 @@ void UNetPendingLevel::NotifyReceivedText(UNetConnection* Connection, const TCHA
         Connection->ReceiveFile();
         Success = 1;
     }
-    else if (ParseCommand(&Text, TEXT("RETRY_CONNECTION")))
-    {
-        RetryPending = 1;
-    }
+    // pc (engine 0x105738b0): there is no RETRY_CONNECTION; the xbox's asked Tick to connect again
 }
 
 // 0x0005530f
@@ -4386,8 +4347,7 @@ UNetConnection::UNetConnection(UNetDriver* InDriver, const FURL& InURL)
     , Out(0)
     , InPacketId(INDEX_NONE)
     , OutAckPacketId(INDEX_NONE)
-    , SentRetry(0)
-    , Unknown3EA8(INDEX_NONE)
+    , Unknown3ea8(INDEX_NONE)
 {
     Parse(appCmdLine(), TEXT("PktLoss="), PktLoss);
     Parse(appCmdLine(), TEXT("PktOrder="), PktOrder);
@@ -4570,11 +4530,8 @@ void UNetConnection::Tick()
             State = USOCK_Closed;
     }
 
-    if ((State == USOCK_Pending || !Actor) && !SentRetry && Driver->ServerConnection && Elapsed > 15.0f)
-    {
-        SentRetry = 1;
-        Driver->Notify->NotifyReceivedText(this, TEXT("RETRY_CONNECTION"));
-    }
+    // pc (engine 0x10571df0): a client whose connection is still pending after 15 seconds is not retried; the xbox
+    // sent itself RETRY_CONNECTION once
 
     PurgeAcks();
     if (TimeSensitive || Driver->Time - LastSendTime > Driver->KeepAliveTime)

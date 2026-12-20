@@ -775,7 +775,8 @@ void USkeletalMesh::Serialize(FArchive& Ar)
     }
     if (Ar.Ver() >= 120)
         Ar << Unknown124;
-    if (Ar.Ver() > 133)
+    // from version 133 in both builds (pc engine 0x10514080)
+    if (Ar.Ver() >= 133)
     {
         Ar << KarmaProps;
         if (Ar.Ver() < 138)

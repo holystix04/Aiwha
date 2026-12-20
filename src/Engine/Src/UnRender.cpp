@@ -154,16 +154,14 @@ void FCameraSceneNode::UpdateMatrices()
 
     if (!IsOrtho(Viewport))
     {
-        FLOAT FovY = ViewFOV * 0.0087266462f;
-        FLOAT FovX = FovY;
+        // pc (engine 0x104a64a0): one field of view for both axes, and the near and far planes from
+        // NEAR_CLIPPING_PLANE and FAR_CLIPPING_PLANE (10 and 65536). the xbox scaled each axis by the render
+        // target's share of a 640x480 full-screen viewport when a client flag was set; the pc has no such step.
+        const FLOAT FovX = ViewFOV * 0.0087266462f;
+        const FLOAT FovY = FovX;
         const FLOAT Width = static_cast<FLOAT>(RenderTarget->GetWidth());
         const FLOAT Height = static_cast<FLOAT>(RenderTarget->GetHeight());
         UClient* Client = Cast<UClient>(Viewport->GetOuter());
-        if (Client && Client->UnknownB0 && !Unknown1E4)
-        {
-            FovX = (Width / ((Width / Client->FullscreenViewportX) * 640.f)) * FovY;
-            FovY = (Height / ((Height / Client->FullscreenViewportY) * 480.f)) * FovY;
-        }
         // port: a screen wider than the xbox's 4:3 keeps the 4:3 view's height and shows more at the sides.
         // a split view keeps the share of that height the xbox gave it. the helmet (Unknown1E4) stays the xbox's
         // 4:3 view stretched across the screen.
@@ -1011,11 +1009,32 @@ UBOOL FLevelSceneNode::FilterActor(AActor* Actor)
     return 1;
 }
 
+// pc (engine 0x103dea20): UViewport::IsWire. a view drawn as wireframe: one of the wire, polygon or zone modes,
+// or a level with no bsp, unless the mode is one of the lit or textured ones. the xbox's (0x00070cad) returns 0.
+static UBOOL ViewportIsWire(UViewport* Viewport)
+{
+    APlayerController* Actor = Viewport->Actor;
+    if (!Actor)
+        return 0;
+    const INT RendMap = Actor->RendMap;
+    if (Actor->XLevel->Model->Nodes.Num() && RendMap != 13 && RendMap != 14 && RendMap != 15 && RendMap != 1)
+        return 0;
+    switch (RendMap)
+    {
+    case 0x10: case 0x12: case 0x13: case 0x14: case 0x15: case 0x1a: case 0x1e: case 0x1f: case 0x22: case 0x23:
+        return 0;
+    default:
+        return 1;
+    }
+}
+
 UBOOL FLevelSceneNode::FilterProjector(AProjector* Projector)
 {
     if (!Projector)
         return 1;
-    if (Projector->IsPendingKill())
+    // the viewport's IsWire in both builds (pc engine 0x104a6400, xbox 0x00138b02), not the projector's
+    // IsPendingKill
+    if (ViewportIsWire(Viewport))
         return 0;
     UBOOL bOwnerChecked;
     return !HiddenFromView(this, Projector, bOwnerChecked);

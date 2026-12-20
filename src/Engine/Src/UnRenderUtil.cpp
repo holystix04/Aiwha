@@ -756,9 +756,10 @@ void FCanvasUtil::GetStreamData(void* Dest)
 // 0x00156506. the render device frees what it made for the target.
 FAuxRenderTarget::~FAuxRenderTarget()
 {
+    // the engine's render device, in both builds (pc engine 0x104c7630), not the first viewport's
     UClient* Client = UTexture::__Client;
-    if (Client && Client->Viewports.GetData() && Client->Viewports.GetData()[0]->RenDev && CacheId)
-        Client->Viewports.GetData()[0]->RenDev->FlushResource(CacheId);
+    if (Client && Client->Engine && Client->Engine->GRenDev && CacheId)
+        Client->Engine->GRenDev->FlushResource(CacheId);
 }
 
 // 0x00156445

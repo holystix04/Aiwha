@@ -122,7 +122,8 @@ xbox,xbox_name,pc_name
 0003b629,FMallocXbox::helper3b629,FCriticalSection::FCriticalSection(void)
 0003b6ab,appComputerNameXbox,appComputerName(void)
 0003ba97,,USubsystem::USubsystem(void)
-0003f021,,URenderResource::Serialize(class FArchive &)
+0003ef5d,,URenderResource::Serialize(class FArchive &)
+0003f021,,UVertexStreamBase::Serialize(class FArchive &)
 0003f061,,"operator<<(class FArchive &, struct FSkinVertex &)"
 0003f0fe,,TArray::Serialize
 0003f1c7,,UVertexBuffer::GetDataSize(void)
