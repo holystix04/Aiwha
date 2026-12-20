@@ -1447,6 +1447,29 @@ public:
     UBOOL Init() override
     {
         GConfig->GetBool(GetClass()->GetPathName(), TEXT("UseVSync"), UseVSync);
+        // the pc device's filtering settings (d3ddrv.dll, 0x40d0, 0x4138, 0x4140 and 0x413c of its render device),
+        // which its SetRes (0x10018c90) puts on every texture stage. Aiwha.ini has them from System.ini's
+        // [D3DDrv.D3DRenderDevice]; port: the values here are used only when the section lacks them.
+        {
+            UBOOL UseTrilinear = 1;
+            INT LevelOfAnisotropy = 1;
+            FLOAT DefaultTexMipBias = 0.f, DetailTexMipBias = 0.f;
+            GConfig->GetBool(GetClass()->GetPathName(), TEXT("UseTrilinear"), UseTrilinear);
+            GConfig->GetInt(GetClass()->GetPathName(), TEXT("LevelOfAnisotropy"), LevelOfAnisotropy);
+            GConfig->GetFloat(GetClass()->GetPathName(), TEXT("DefaultTexMipBias"), DefaultTexMipBias);
+            GConfig->GetFloat(GetClass()->GetPathName(), TEXT("DetailTexMipBias"), DetailTexMipBias);
+            port::gfx::Sampling Sampling;
+            Sampling.Trilinear = UseTrilinear != 0;
+            Sampling.Anisotropy = LevelOfAnisotropy;
+            Sampling.DefaultBias = DefaultTexMipBias;
+            Sampling.DetailBias = DetailTexMipBias;
+            port::gfx::SetSampling(Sampling);
+            // ReduceMouseLag (0x40fc): the pc kept the cpu at most one frame ahead of the gpu
+            UBOOL ReduceMouseLag = 1;
+            GConfig->GetBool(GetClass()->GetPathName(), TEXT("ReduceMouseLag"), ReduceMouseLag);
+            if (port::gfx::FramesAheadAvailable())
+                port::gfx::SetFramesAhead(ReduceMouseLag ? 1 : 2);
+        }
         // the device takes texbem, so distort vision modes use their full shaders as on the xbox
         Unknown60 = 1;
         // particle updates may run on the backend's worker during the tick

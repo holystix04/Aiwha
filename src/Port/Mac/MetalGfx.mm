@@ -697,6 +697,7 @@ void port::gfx::ReleaseFreed() {}
 
 // port: the unsupported mac backend shows the frame as drawn
 void port::gfx::SetGamma(float) {}
+void port::gfx::SetSampling(const Sampling&) {}
 
 void port::gfx::SetVSync(bool vsync)
 {

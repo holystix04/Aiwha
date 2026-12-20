@@ -35,7 +35,7 @@ namespace {
 // every gl function the backend calls, loaded from the context. inside this namespace the names below hide the
 // prototypes, so the code reads as plain gl.
 #define AIWHA_GL_FUNCTIONS(X) \
-    X(glGetString) X(glGetStringi) X(glGetIntegerv) X(glGetError) X(glEnable) X(glDisable) X(glViewport) X(glScissor) \
+    X(glGetString) X(glGetStringi) X(glGetIntegerv) X(glGetFloatv) X(glGetError) X(glEnable) X(glDisable) X(glViewport) X(glScissor) \
     X(glClear) X(glClearColor) X(glClearDepthf) X(glClearStencil) X(glColorMask) X(glDepthMask) X(glDepthFunc) \
     X(glStencilFunc) X(glStencilOp) X(glStencilMask) X(glCullFace) X(glFrontFace) X(glPolygonOffset) X(glBlendFunc) \
     X(glPixelStorei) X(glFlush) X(glFinish) X(glDrawArrays) X(glDrawElements) X(glDrawElementsBaseVertex) X(glClipControl) \
@@ -522,7 +522,9 @@ SDL_GLContext GContext;
 
 GLuint GFixedProgram;
 GLuint GFixedVao, GHwVao;
-GLuint GSamplers[4]; // bit 0 clamps u, bit 1 clamps v
+GLuint GSamplers[8]; // bit 0 clamps u, bit 1 clamps v, bit 2 takes the detail texture bias
+constexpr int SamplerDetail = 4;
+Sampling GSampling;
 GLint GUniformAlign = 256;
 
 FTarget GBack;              // the frame the game draws, shown scaled in the window
@@ -1000,6 +1002,32 @@ void MakeEmptyTextures()
 
 }
 
+// the samplers as GSampling says, after pc d3ddrv's SetRes (0x10018c90): linear minification and magnification, or
+// anisotropic when LevelOfAnisotropy is above 1 (held to what the card takes); the linear mip filter when
+// UseTrilinear is set, the nearest mip otherwise; and the mip lod bias, DetailTexMipBias for detail stages
+// (0x10010360) and DefaultTexMipBias for every other (0x1001ed70)
+void ApplySampling()
+{
+    GLfloat MaxAnisotropy = 1.f;
+    glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY, &MaxAnisotropy);
+    float Anisotropy = static_cast<float>(GSampling.Anisotropy);
+    // dev aid: AIWHA_ANISOTROPY overrides LevelOfAnisotropy
+    if (const char* Text = getenv("AIWHA_ANISOTROPY"))
+        Anisotropy = static_cast<float>(atoi(Text));
+    Anisotropy = Anisotropy < 1.f ? 1.f : (Anisotropy > MaxAnisotropy ? MaxAnisotropy : Anisotropy);
+    for (int i = 0; i < 8; i++)
+    {
+        glSamplerParameteri(GSamplers[i], GL_TEXTURE_MIN_FILTER, GSampling.Trilinear ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR_MIPMAP_NEAREST);
+        glSamplerParameteri(GSamplers[i], GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glSamplerParameteri(GSamplers[i], GL_TEXTURE_WRAP_S, (i & 1) ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+        glSamplerParameteri(GSamplers[i], GL_TEXTURE_WRAP_T, (i & 2) ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+        // a driver without anisotropic filtering reports no maximum, and the parameter would be an error
+        if (MaxAnisotropy > 1.f)
+            glSamplerParameterf(GSamplers[i], GL_TEXTURE_MAX_ANISOTROPY, Anisotropy);
+        glSamplerParameterf(GSamplers[i], GL_TEXTURE_LOD_BIAS, (i & SamplerDetail) ? GSampling.DetailBias : GSampling.DefaultBias);
+    }
+}
+
 void Open(int width, int height)
 {
     GWindow = sdl::OpenWindow(width, height);
@@ -1045,19 +1073,8 @@ void Open(int width, int height)
     glSamplerParameteri(GGammaSampler, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glSamplerParameteri(GGammaSampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-    GLint Anisotropy = 0;
-    if (const char* Text = getenv("AIWHA_ANISOTROPY"))
-        Anisotropy = atoi(Text);
-    glCreateSamplers(4, GSamplers);
-    for (int i = 0; i < 4; i++)
-    {
-        glSamplerParameteri(GSamplers[i], GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-        glSamplerParameteri(GSamplers[i], GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glSamplerParameteri(GSamplers[i], GL_TEXTURE_WRAP_S, (i & 1) ? GL_CLAMP_TO_EDGE : GL_REPEAT);
-        glSamplerParameteri(GSamplers[i], GL_TEXTURE_WRAP_T, (i & 2) ? GL_CLAMP_TO_EDGE : GL_REPEAT);
-        if (Anisotropy > 1)
-            glSamplerParameterf(GSamplers[i], GL_TEXTURE_MAX_ANISOTROPY, static_cast<float>(Anisotropy));
-    }
+    glCreateSamplers(8, GSamplers);
+    ApplySampling();
 
     glCreateBuffers(1, &GRing);
     const GLbitfield Flags = GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT;
@@ -1113,8 +1130,18 @@ void SetVSync(bool vsync)
 
 void SetGamma(float gamma) { GGamma = gamma > 0.f ? gamma : 1.f; }
 
-bool FramesAheadAvailable() { return false; }
-void SetFramesAhead(int) {}
+void SetSampling(const Sampling& sampling)
+{
+    GSampling = sampling;
+    if (GReady)
+        ApplySampling();
+}
+
+// the pc's ReduceMouseLag (d3ddrv 0x10016e80 and 0x100154c0): with one frame ahead, a frame starts only once the gpu
+// has finished the one before it, as the pc waited at Lock for the event it issued at the last Unlock
+int GFramesAhead = 2;
+bool FramesAheadAvailable() { return true; }
+void SetFramesAhead(int frames) { GFramesAhead = frames < 1 ? 1 : frames; }
 void ReleaseFreed() {}
 
 void BeginFrame()
@@ -1127,6 +1154,11 @@ void BeginFrame()
         glClientWaitSync(Fence, GL_SYNC_FLUSH_COMMANDS_BIT, ~GLuint64(0));
         glDeleteSync(Fence);
         GRingFences[GRingPart] = nullptr;
+    }
+    if (GFramesAhead == 1)
+    {
+        if (GLsync Last = GRingFences[(GRingPart + RingParts - 1) % RingParts])
+            glClientWaitSync(Last, GL_SYNC_FLUSH_COMMANDS_BIT, ~GLuint64(0));
     }
     GRingHead = 0;
     GLastWorkOffset = -1;
@@ -1470,6 +1502,7 @@ void Draw(const DrawState& state, const Geometry& geometry)
     Samplers[UnitGradient] = GSamplers[3];
     Textures[UnitEnv] = TextureName(state.EnvTexture);
     Textures[UnitDetail] = TextureName(state.Detail);
+    Samplers[UnitDetail] = GSamplers[SamplerDetail];
     Textures[UnitOpacity] = TextureName(state.Opacity);
     Textures[state.DiffuseEnvCube ? UnitDiffuseEnvCube : UnitDiffuseEnv] = TextureName(state.DiffuseEnv);
     Samplers[UnitDiffuseEnv] = Samplers[UnitDiffuseEnvCube] = GSamplers[3];

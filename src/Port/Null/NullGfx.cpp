@@ -26,6 +26,7 @@ void SetFullscreen(bool fullscreen) { bFullscreen = fullscreen; }
 bool IsFullscreen() { return bFullscreen; }
 void SetVSync(bool) {}
 void SetGamma(float) {}
+void SetSampling(const Sampling&) {}
 bool FramesAheadAvailable() { return false; }
 void SetFramesAhead(int) {}
 void ReleaseFreed() {}

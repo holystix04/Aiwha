@@ -939,7 +939,10 @@ void UStaticMesh::PostLoad()
 
     // InternalVersion < 9 called an empty function here (0x00052bf0)
 
-    // 5 is the xbox triangle list
+    // 5 is the xbox triangle list. port: the pc (engine 0x105260a0) compiles no push buffer here. the port's is its
+    // own copy of the section's indices, which its renderer reads back (FPortRenderInterface::SetupPushPasses), so it
+    // draws the same triangles as the index buffer. it can go once the pc's mesh drawing (RenderStaticMesh,
+    // 0x104c3510) is ported and the renderer draws from the index buffer.
     for (INT i = 0; i < Sections.Num(); i++)
     {
         FStaticMeshSection& Section = Sections[i];

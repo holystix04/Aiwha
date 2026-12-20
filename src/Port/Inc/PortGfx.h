@@ -192,6 +192,17 @@ void SetVSync(bool vsync);
 // the client's gamma (0.5 to 2.5, 1 leaves the frame as drawn): each channel is raised to 1 / gamma as the frame is
 // shown, never on the display itself
 void SetGamma(float gamma);
+// texture filtering as the pc's render device set it on every stage (d3ddrv.dll's SetRes, 0x10018c90, from
+// [D3DDrv.D3DRenderDevice]): linear filtering, anisotropic above 1, mips blended (trilinear) or the nearest one, and a
+// mip lod bias, DetailBias on detail texture stages and DefaultBias on every other. a backend may set it before Open.
+struct Sampling
+{
+    bool Trilinear = true;
+    int Anisotropy = 1;
+    float DefaultBias = 0.f;
+    float DetailBias = 0.f;
+};
+void SetSampling(const Sampling& sampling);
 // how many frames the game may be ahead of the screen, where the backend lets it choose: 1 for the least input lag,
 // 2 so the game builds the next frame while the gpu draws the last (more frames a second, one frame more lag)
 bool FramesAheadAvailable();
