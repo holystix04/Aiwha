@@ -317,6 +317,9 @@ void port::SetMouseCapture(bool) {}
 // no clipboard yet, as no keyboard
 void port::SetClipboardText(const char*) {}
 std::string port::ClipboardText() { return std::string(); }
+// port: no message box or opener on this host yet; the log stands in and nothing opens
+bool port::ShowMessage(int, const char*) { return true; }
+bool port::OpenURL(const char*) { return false; }
 bool port::HasFocus(int* changes)
 {
     if (changes)

@@ -254,11 +254,23 @@ public:
     static void SetLanguage(const TCHAR* LanguageExt);
     static void ResetLoaders(UObject* Pkg, UBOOL DynamicOnly, UBOOL ForceLazyLoad);
     static void PurgeGarbage(UBOOL OnlyFlagged = 0);
+    // pc (core 0x10153530): does nothing on the pc, so names live until exit; LoadMap calls it
+    static void PurgeFNames() {}
+    // pc (core 0x10104ef0): the most object slots in use at once
+    static INT GetHighWatermark();
+    // pc (core 0x10154a20): once, gives every object its ShutdownAfterError after a critical error
+    static void StaticShutdownAfterError();
     // 0x00025946. marks what the root set and KeepFlags objects reach, then purges the rest.
     static void CollectGarbage(DWORD KeepFlags, UBOOL bOnlyFlagged = 0);
     static void SerializeObjectTables(FArchive& Ar);
     static void ExportProperties(FOutputDevice& Out, UClass* ObjectClass, BYTE* Object, INT Indent, UClass* DiffClass, BYTE* Diff);
     void ParseParms(const TCHAR* Parms);
+    // pc (core 0x10157700, 0x10157d50, 0x10158380): the property of that exact class named Name (ignoring
+    // case) anywhere in this object's class chain. the array finder gives the array and its element size,
+    // the others the value. false when there is none.
+    UBOOL FindArrayProperty(FString Name, FArray** Array, INT* ElementSize);
+    UBOOL FindFloatProperty(FString Name, FLOAT* Value);
+    UBOOL FindFNameProperty(FString Name, FName* Value);
     // 0x00029bea. allocator, object and name debugging commands, GET and SET.
     static UBOOL StaticExec(const TCHAR* Cmd, FOutputDevice& Ar);
     // 0x00028fea. sets the property in the class's defaults and saves its config; Immediate also sets it in

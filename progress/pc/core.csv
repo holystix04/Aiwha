@@ -12,7 +12,7 @@ address,size,status,xbox,how,name
 10101130,23,inline,,reviewed: an empty or trivial default virtual from the pc's headers; ours declares only what the game calls,"virtual FThrowOut::Serialize(char const *, enum EName)"
 10101150,3,inline,,reviewed: an empty or trivial default virtual from the pc's headers; ours declares only what the game calls,"virtual FNullOutError::Serialize(char const *, enum EName)"
 10101170,29,unused,,nothing reaches it,FUN_10101170
-101011f0,1,new,,,virtual FOutputDevice::Flush(void)
+101011f0,1,inline,,"in our headers; reviewed: in our headers now: FOutputDevice::Flush, the empty default the pc's output devices share",virtual FOutputDevice::Flush(void)
 10101200,9,inline,,inlined into APlayerController::execConsoleCommand on the Xbox,FOutputDevice::FOutputDevice(void)
 10101210,11,inline,,compiler-generated,FOutputDevice::FOutputDevice(class FOutputDevice const &)
 10101220,5,inline,,compiler-generated,FOutputDevice::operator=(class FOutputDevice const &)
@@ -37,7 +37,7 @@ address,size,status,xbox,how,name
 101013c0,4,same,0003af1f,name,virtual FMalloc::DecrementWatermark(void)
 101013d0,3,inline,,reviewed: an empty or trivial default virtual from the pc's headers; ours declares only what the game calls,virtual FMalloc::SetAuxMalloc(class FMalloc *)
 101013e0,3,inline,,reviewed: an empty or trivial default virtual from the pc's headers; ours declares only what the game calls,"virtual FMalloc::LockMem(void *, unsigned long, bool)"
-101013f0,64,new,,,"FMalloc::AddStat(struct FMemCount &, void *, unsigned long, int)"
+101013f0,64,new,,"reviewed: not written: ours has no FMalloc (port: the system allocator), so there is no class to hang it on. on the pc karma's memory hooks (engine KMemCreate 0x105779e0, KMemDestroy, KMemResize, KInitGameKarma) count their bytes through it","FMalloc::AddStat(struct FMemCount &, void *, unsigned long, int)"
 10101430,1,inline,,reviewed: an empty or trivial default virtual from the pc's headers; ours declares only what the game calls,virtual FMalloc::Tick(void)
 10101440,27,inline,,compiler-generated,FMalloc::FMalloc(class FMalloc const &)
 10101460,21,inline,,compiler-generated,FMalloc::operator=(class FMalloc const &)
@@ -45,17 +45,17 @@ address,size,status,xbox,how,name
 10101490,11,inline,,compiler-generated,FExec::FExec(class FExec const &)
 101014a0,5,inline,,compiler-generated,FExec::operator=(class FExec const &)
 101014b0,3,inline,,reviewed: an empty or trivial default virtual from the pc's headers; ours declares only what the game calls,virtual FNotifyHook::NotifyDestroy(void *)
-101014c0,3,new,,,virtual FNotifyHook::NotifyPreChange(void *)
-101014d0,3,new,,,virtual FNotifyHook::NotifyPostChange(void *)
-101014e0,3,new,,,"virtual FNotifyHook::NotifyExec(void *, char const *)"
+101014c0,3,inline,,"reviewed: an empty default virtual of FNotifyHook, the editor's property-window hook; ours does not declare the class, as for NotifyDestroy",virtual FNotifyHook::NotifyPreChange(void *)
+101014d0,3,inline,,"reviewed: an empty default virtual of FNotifyHook, the editor's property-window hook; ours does not declare the class, as for NotifyDestroy",virtual FNotifyHook::NotifyPostChange(void *)
+101014e0,3,inline,,"reviewed: an empty default virtual of FNotifyHook, the editor's property-window hook; ours does not declare the class, as for NotifyDestroy","virtual FNotifyHook::NotifyExec(void *, char const *)"
 101014f0,9,inline,,compiler-generated,FNotifyHook::FNotifyHook(void)
 10101500,11,inline,,compiler-generated,FNotifyHook::FNotifyHook(class FNotifyHook const &)
 10101510,5,inline,,compiler-generated,FNotifyHook::operator=(class FNotifyHook const &)
 10101520,3,inline,,in our headers,"virtual FFeedbackContext::SetProgressRange(float, float)"
-10101530,1,new,,,virtual FFeedbackContext::MapCheck_Show(void)
-10101540,1,new,,,virtual FFeedbackContext::MapCheck_ShowConditionally(void)
-10101550,1,new,,,virtual FFeedbackContext::MapCheck_Hide(void)
-10101560,1,new,,,virtual FFeedbackContext::MapCheck_Clear(void)
+10101530,1,inline,,"in our headers; reviewed: in our headers now: the editor's map check window, empty in the game's feedback devices",virtual FFeedbackContext::MapCheck_Show(void)
+10101540,1,inline,,"in our headers; reviewed: in our headers now: the editor's map check window, empty in the game's feedback devices",virtual FFeedbackContext::MapCheck_ShowConditionally(void)
+10101550,1,inline,,"in our headers; reviewed: in our headers now: the editor's map check window, empty in the game's feedback devices",virtual FFeedbackContext::MapCheck_Hide(void)
+10101560,1,inline,,"in our headers; reviewed: in our headers now: the editor's map check window, empty in the game's feedback devices",virtual FFeedbackContext::MapCheck_Clear(void)
 10101570,3,inline,,in our headers,"virtual FFeedbackContext::MapCheck_Add(int, void *, char const *)"
 10101580,17,inline,,compiler-generated,FFeedbackContext::FFeedbackContext(void)
 101015a0,27,inline,,compiler-generated,FFeedbackContext::FFeedbackContext(class FFeedbackContext const &)
@@ -81,8 +81,8 @@ address,size,status,xbox,how,name
 10101760,3,inline,,in our headers,virtual FArchive::Preload(class UObject *)
 10101770,3,inline,,in our headers,"virtual FArchive::CountBytes(void *, unsigned long)"
 10101780,3,inline,,in our headers,"virtual FArchive::CountBytes(char, struct FMemCount const &)"
-10101790,5,new,,,virtual FArchive::operator<<(class FName &)
-101017a0,5,new,,,virtual FArchive::operator<<(class UObject *&)
+10101790,5,inline,,"reviewed: FArchive's empty operator<< for names, already in our headers",virtual FArchive::operator<<(class FName &)
+101017a0,5,inline,,"reviewed: FArchive's empty operator<< for objects, already in our headers",virtual FArchive::operator<<(class UObject *&)
 101017b0,5,inline,,in our headers,virtual FArchive::MapName(class FName *)
 101017c0,5,inline,,in our headers,virtual FArchive::MapObject(class UObject *)
 101017d0,4,inline,,in our headers,virtual FArchive::Tell(void)
@@ -125,12 +125,12 @@ address,size,status,xbox,how,name
 10101b70,13,inline,,compiler-generated,FCompactIndex::operator=(class FCompactIndex const &)
 10101ba0,17,inline,,reviewed: frees memory through GMalloc; appFree in our headers,FUN_10101ba0
 10101c10,9,inline,,inlined into UCanvas::execWrapStringToArray on the Xbox,FString::operator[](int)
-10101c20,9,new,,,FString::operator[](int) const
+10101c20,9,inline,,in our headers; reviewed: in our headers now: FString::operator[],FString::operator[](int) const
 10101c30,3,inline,,in our headers,FString::GetCharArray(void)
 10101c40,102,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated member-wise copy; the xbox inlines it",FBufferReader::FBufferReader(class TArray<unsigned char> const &)
 10101cb0,4,same,00052a97,name,virtual FBufferReader::Tell(void)
 10101cc0,10,same,00052a9b,name,virtual FBufferReader::Seek(int)
-10101cd0,7,inline,,compiler-generated,virtual FBufferReader::~FBufferReader(void)
+10101cd0,7,inline,,"compiler-generated; reviewed: FBufferReader's destructor, which the compiler writes; ours has the class in the engine (UnPendingLevel.cpp)",virtual FBufferReader::~FBufferReader(void)
 10101ce0,39,same,00052aa5,name,FBufferReader::FBufferReader(class FBufferReader const &)
 10101d10,33,unused,,nothing reaches it,FUN_10101d10
 10101d40,90,inline,,reviewed: compiler-generated vector deleting destructor,FUN_10101d40
@@ -269,7 +269,7 @@ address,size,status,xbox,how,name
 10103990,31,same,0003bb36,alike,FUN_10103990
 101039b0,53,inline,,"reviewed: an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it",FUN_101039b0
 101039f0,33,unused,,nothing reaches it,FUN_101039f0
-10103a20,10,new,,,FString::Empty(void)
+10103a20,10,inline,,in our headers; reviewed: in our headers now: FString::Empty,FString::Empty(void)
 10103a30,17,unused,,nothing reaches it,FString::Shrink(void)
 10103a50,124,same,00011282,name: calls 3/3; vcalls -0x8 -0x4; reviewed: same calls; the builds inline different FString and TArray helpers,FString::operator+=(char const *)
 10103ad0,38,same,000112f5,name: calls 2/1; arguments; reviewed: same calls; the builds inline different FString and TArray helpers,FString::operator+=(class FString const &)
@@ -338,7 +338,7 @@ address,size,status,xbox,how,name
 10104c80,15,unused,,nothing reaches it,FName::operator<(class FName const &) const
 10104c90,3,inline,,compiler-generated; reviewed: checked by hand: in our headers; the xbox inlines it everywhere,FName::FName(void)
 10104ca0,6,inline,,in our headers,static FName::GetInitialized(void)
-10104cb0,6,new,,,static FName::GetHighWatermark(void)
+10104cb0,6,inline,,"in our headers; reviewed: in our headers now: FName::GetHighWatermark, the MaxNamesUsed ours already kept",static FName::GetHighWatermark(void)
 10104cc0,13,inline,,compiler-generated,FName::operator=(class FName const &)
 10104cd0,3,inline,,inlined into UFileChannel::ReceivedBunch on the Xbox,FGuid::FGuid(void)
 10104ce0,32,inline,,inlined into 002cd48e on the Xbox,"FGuid::FGuid(unsigned long, unsigned long, unsigned long, unsigned long)"
@@ -359,7 +359,7 @@ address,size,status,xbox,how,name
 10104ec0,3,same,0002ff87,name: code 0.00; reviewed: same calls and fields up to inlining; the builds compile it differently,virtual UObject::IsPendingKill(void)
 10104ed0,1,same,00052bf0,vtable,virtual UObject::PreEditUndo(void)
 10104ee0,1,same,00052bf0,vtable,virtual UObject::PostEditUndo(void)
-10104ef0,6,new,,,static UObject::GetHighWatermark(void)
+10104ef0,6,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: UObject::GetHighWatermark, the GObjMaxIndex ours already kept",static UObject::GetHighWatermark(void)
 10104f00,5,same,00022c5c,name,virtual UObject::DebugOutput(class FOutputDevice &)
 10104f10,3,same,0005ec28,vtable,virtual UObject::DebugOutputSelf(class FOutputDevice &)
 10104f20,23,same,00022c61,name,"virtual UObject::DebugWindowSizeGet(int &, int &) const"
@@ -376,7 +376,7 @@ address,size,status,xbox,how,name
 10104ff0,4,inline,,in our headers,UObject::GetLinkerIndex(void)
 10105000,4,inline,,inlined into UGOAL_WaitForScriptState::UpdateSelf on the Xbox,UObject::GetStateFrame(void)
 10105010,66,inline,,"in our source, but no Xbox function matched; reviewed: checked by hand: in our headers; the xbox inlines it everywhere","virtual FArchiveCountMem::CountBytes(void *, unsigned long)"
-10105060,7,new,,,virtual FArchiveCountMem::GetResourceObject(void)
+10105060,7,inline,,"reviewed: FArchiveCountMem's object getter; ours counts memory with its own FArchiveCountMem in UnObj.cpp, which nothing asks for the object",virtual FArchiveCountMem::GetResourceObject(void)
 10105070,7,same,00022fc3,name,virtual FArchiveCountMem::~FArchiveCountMem(void)
 10105080,86,inline,,compiler-generated; reviewed: compiler-generated member-wise copy; the xbox inlines it,FArchiveCountMem::FArchiveCountMem(class FArchiveCountMem const &)
 101050e0,80,inline,,compiler-generated,FArchiveCountMem::operator=(class FArchiveCountMem const &)
@@ -405,7 +405,7 @@ address,size,status,xbox,how,name
 10105510,35,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStruct::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10105540,3,inline,,made by DECLARE_CLASS,"static UStruct::operator new(unsigned int, enum EInternal *)"
 10105550,4,same,0002697b,name,virtual UStruct::GetPropertiesSize(void)
-10105560,10,new,,,UStruct::SetPropertiesSize(int)
+10105560,10,inline,,in our headers; reviewed: in our headers now: UStruct::SetPropertiesSize,UStruct::SetPropertiesSize(int)
 10105570,4,unused,,nothing reaches it,UStruct::GetPropertiesAlign(void)
 10105580,4,inline,,inlined into AMenuBase::IsMenuClass on the Xbox,UStruct::GetSuperStruct(void) const
 10105590,6,inline,,"in our source, but no Xbox function matched; reviewed: StaticClass from DECLARE_CLASS in our headers; the xbox inlines it",static UFunction::StaticClass(void)
@@ -459,10 +459,10 @@ address,size,status,xbox,how,name
 10105a90,3,inline,,made by DECLARE_CLASS,"static USubsystem::operator new(unsigned int, enum EInternal *)"
 10105aa0,86,same,0003b1f2,calls,virtual USubsystem::~USubsystem(void)
 10105b00,32,same,0003ba97,calls,USubsystem::USubsystem(void)
-10105b20,3,new,,,virtual USubsystem::ActorDestroyedCallback(class UObject *)
-10105b30,1,new,,,virtual USubsystem::CleanupLevel(void)
-10105b40,3,new,,,virtual USubsystem::Tick(float)
-10105b50,3,new,,,virtual USubsystem::GetMemory(void) const
+10105b20,3,inline,,in our headers; reviewed: in our headers now: USubsystem's empty ActorDestroyedCallback slot,virtual USubsystem::ActorDestroyedCallback(class UObject *)
+10105b30,1,inline,,in our headers; reviewed: in our headers now: USubsystem's empty CleanupLevel slot,virtual USubsystem::CleanupLevel(void)
+10105b40,3,inline,,"in our headers; reviewed: in our headers now: USubsystem's empty Tick slot, which UEngine::Tick overrides",virtual USubsystem::Tick(float)
+10105b50,3,inline,,"in our headers; reviewed: in our headers now: USubsystem's GetMemory slot, 0 by default",virtual USubsystem::GetMemory(void) const
 10105b60,39,inline,,compiler-generated,USubsystem::USubsystem(class USubsystem const &)
 10105b90,19,inline,,compiler-generated,USubsystem::operator=(class USubsystem const &)
 10105bb0,33,unused,,nothing reaches it,FUN_10105bb0
@@ -506,7 +506,7 @@ address,size,status,xbox,how,name
 10106420,19,unused,,nothing reaches it,FUN_10106420
 10106570,31,inline,,"in our source, but no Xbox function matched; reviewed: checked by hand: in our headers; the xbox inlines it everywhere",FName::FName(enum EName)
 10106590,102,inline,,inlined into APawn::UpdateMovementAnimation on the Xbox,"FName::FName(class FString const &, enum EFindName)"
-10106600,27,new,,,static FName::SafeString(enum EName)
+10106600,27,inline,,in our headers; reviewed: in our headers now: FName::SafeString,static FName::SafeString(enum EName)
 10106620,34,same,00035b25,name: code 0.50; reviewed: same calls and fields up to inlining; the builds compile it differently,static FName::SafeSuppressed(enum EName)
 10106650,12,inline,,in our headers,static FName::GetMaxNames(void)
 10106660,9,inline,,in our headers,static FName::GetEntry(int)
@@ -748,7 +748,7 @@ address,size,status,xbox,how,name
 1010b420,3,inline,,made by DECLARE_CLASS,"static UFloatProperty::operator new(unsigned int, enum EInternal *)"
 1010b430,79,same,00052dfe,name: constructor or destructor: arguments; vcalls -0xc,virtual UFloatProperty::~UFloatProperty(void)
 1010b480,18,same,000b3e73,name,UFloatProperty::UFloatProperty(void)
-1010b4a0,39,new,,,"UFloatProperty::UFloatProperty(enum ECppProperty, int, char const *, unsigned long)"
+1010b4a0,39,inline,,"reviewed: ours builds native float properties through UProperty's (Offset, Category, Flags) constructor; the pc's tag argument only picks the overload","UFloatProperty::UFloatProperty(enum ECppProperty, int, char const *, unsigned long)"
 1010b4d0,6,same,0003b049,vtable,virtual UFloatProperty::GetElementSize(void) const
 1010b4e0,25,inline,,compiler-generated,UFloatProperty::UFloatProperty(class UFloatProperty const &)
 1010b500,77,inline,,compiler-generated,UFloatProperty::operator=(class UFloatProperty const &)
@@ -784,7 +784,7 @@ address,size,status,xbox,how,name
 1010ba60,3,inline,,made by DECLARE_CLASS,"static UNameProperty::operator new(unsigned int, enum EInternal *)"
 1010ba70,79,same,0003b06e,name,virtual UNameProperty::~UNameProperty(void)
 1010bac0,18,same,0003b037,name,UNameProperty::UNameProperty(void)
-1010bae0,39,new,,,"UNameProperty::UNameProperty(enum ECppProperty, int, char const *, unsigned long)"
+1010bae0,39,inline,,"reviewed: ours builds native name properties through UProperty's (Offset, Category, Flags) constructor; the pc's tag argument only picks the overload","UNameProperty::UNameProperty(enum ECppProperty, int, char const *, unsigned long)"
 1010bb10,6,same,0003b049,vtable,virtual UNameProperty::GetElementSize(void) const
 1010bb20,25,inline,,compiler-generated,UNameProperty::UNameProperty(class UNameProperty const &)
 1010bb40,77,inline,,compiler-generated,UNameProperty::operator=(class UNameProperty const &)
@@ -808,7 +808,7 @@ address,size,status,xbox,how,name
 1010be80,3,inline,,made by DECLARE_CLASS,"static UArrayProperty::operator new(unsigned int, enum EInternal *)"
 1010be90,79,same,0003b1ba,name,virtual UArrayProperty::~UArrayProperty(void)
 1010bee0,18,same,000b3f05,name,UArrayProperty::UArrayProperty(void)
-1010bf00,39,new,,,"UArrayProperty::UArrayProperty(enum ECppProperty, int, char const *, unsigned long)"
+1010bf00,39,inline,,"reviewed: ours builds native array properties through UProperty's (Offset, Category, Flags) constructor; the pc's tag argument only picks the overload","UArrayProperty::UArrayProperty(enum ECppProperty, int, char const *, unsigned long)"
 1010bf30,6,same,0003b195,vtable,virtual UArrayProperty::GetElementSize(void) const
 1010bf40,33,inline,,compiler-generated,UArrayProperty::UArrayProperty(class UArrayProperty const &)
 1010bf70,83,inline,,compiler-generated,UArrayProperty::operator=(class UArrayProperty const &)
@@ -997,7 +997,7 @@ address,size,status,xbox,how,name
 101100a0,6,library,,,appAtoi(char const *)
 101100b0,16,same,0003ad79,name,appAtof(char const *)
 101100c0,19,same,0003ad88,calls,"appStrtoi(char const *, char **, int)"
-101100e0,19,new,,,"appStrncmp(char const *, char const *, int)"
+101100e0,19,changed,,reviewed: written in the port: appStrncmp,"appStrncmp(char const *, char const *, int)"
 10110100,19,same,0003adaa,name,"appStrnicmp(char const *, char const *, int)"
 10110120,24,same,0003adbb,calls,"appQsort(void *, int, int, int (__cdecl *)(void const *, void const *))"
 10110140,39,unused,,nothing reaches it,FUN_10110140
@@ -1006,7 +1006,7 @@ address,size,status,xbox,how,name
 10110250,103,same,0003ae29,name,appSRand(void)
 101102c0,80,same,0003ae89,name,appCeil(float)
 10110310,63,unused,,nothing reaches it,appCeilFast16(float)
-10110350,103,new,,,"appStrncat(char *, char const *, int)"
+10110350,103,changed,,"reviewed: written in the port: appStrncat, which appUnwindf uses","appStrncat(char *, char const *, int)"
 101103b7,20,library,,,Catch@101103b7
 101103cb,29,library,,,Catch@101103cb
 101103f0,30,same,0003aed4,name,"appSprintf(char *, char const *, ...)"
@@ -1056,7 +1056,7 @@ address,size,status,xbox,how,name
 10111270,102,same,000566b0,calls,FBitReader::FBitReader(struct FBitReader const &)
 101112e0,10,unused,,nothing reaches it,FBitReader::`default ctor closure'(void)
 101112f0,14,unused,,nothing reaches it,FStatRecord::ActualStat(void)
-10111300,4,inline,,inlined into FStatRecord::DrawStatTree on the Xbox,FStatRecord::bChildrenShown(void) const
+10111300,4,inline,,"inlined into FStatRecord::DrawStatTree on the Xbox; reviewed: in our headers now: FStatRecord::bChildrenShown, the ChildrenShown ours already had",FStatRecord::bChildrenShown(void) const
 10111310,15,unused,,nothing reaches it,FStatRecord::operator+=(unsigned long)
 10111320,15,unused,,nothing reaches it,FStatRecord::operator-=(unsigned long)
 10111330,6,unused,,nothing reaches it,FStatRecord::operator++(int)
@@ -1080,7 +1080,7 @@ address,size,status,xbox,how,name
 10111470,95,same,001832d5,name,FMemCache::Unhash(unsigned __int64)
 101114d0,1,unused,,nothing reaches it,FMemCache::ConditionalCheckState(void)
 101114e0,22,unused,,nothing reaches it,FMemCache::FCacheItem::operator=(class FMemCache::FCacheItem const &)
-10111500,131,inline,,compiler-generated,FMemCache::~FMemCache(void)
+10111500,131,inline,,"compiler-generated; reviewed: FMemCache's destructor, which the compiler writes from its members",FMemCache::~FMemCache(void)
 10111590,22,inline,,compiler-generated,FMemCache::operator=(class FMemCache const &)
 101115b0,174,same,00183329,string,FMemCache::FMemCache(void)
 10111660,30,same,001833be,name,FMemCache::MergeWithNext(class FMemCache::FCacheItem *)
@@ -1102,7 +1102,7 @@ address,size,status,xbox,how,name
 10111cb0,67,unused,,nothing reaches it,FClock::Stop(struct FStatRecord &)
 10111d00,67,unused,,nothing reaches it,FClock::Restart(unsigned long &)
 10111d50,83,unused,,nothing reaches it,"FClock::Restart(struct FStatRecord &, int)"
-10111db0,65,inline,,compiler-generated,FClock::~FClock(void)
+10111db0,65,new,,"compiler-generated; reviewed: not written: FClock, the scoped cycle timer some core functions hold while they run (its only callers are their unwind funclets); ours times those stats elsewhere or not at all, and which functions hold one still needs finding",FClock::~FClock(void)
 10111e00,76,unused,,nothing reaches it,FClock::Start(unsigned long &)
 10111e50,171,same,000a493e,name,"FMemCache::Get(unsigned __int64, class FMemCache::FCacheItem *&, int)"
 10111f00,331,same,0018375c,name,"FMemCache::Init(int, int, void *, int)"
@@ -1113,7 +1113,7 @@ address,size,status,xbox,how,name
 1011210b,29,library,,,Catch@1011210b
 10112130,78,unused,,nothing reaches it,FClock::FClock(unsigned long &)
 10112180,94,unused,,nothing reaches it,"FClock::FClock(struct FStatRecord &, int)"
-101121e0,51,inline,,compiler-generated,FStats::~FStats(void)
+101121e0,51,inline,,"compiler-generated; reviewed: FStats's destructor, which the compiler writes: it frees the frame history array",FStats::~FStats(void)
 10112220,824,same,001838dd,name,"FMemCache::Create(unsigned __int64, class FMemCache::FCacheItem *&, int, int, int)"
 10112558,20,library,,,Catch@10112558
 1011256c,29,library,,,Catch@1011256c
@@ -1237,20 +1237,20 @@ address,size,status,xbox,how,name
 101148c0,68,inline,,inlined into UCanvas::DrawScreenActor on the Xbox,FPlane::operator-(class FPlane const &) const
 10114910,75,unused,,nothing reaches it,FPlane::operator/(float) const
 10114960,67,inline,0007ee7d,calls: arguments; code 0.00; reviewed: FPlane::operator* from our headers; the xbox pair (FBspNode::ChildOutside) is wrong,FPlane::operator*(float) const
-101149b0,68,new,,,FPlane::operator*(class FPlane const &) const
+101149b0,68,inline,,in our headers; reviewed: in our headers now: FPlane::operator*,FPlane::operator*(class FPlane const &) const
 10114a00,66,unused,,nothing reaches it,FPlane::operator+=(class FPlane const &)
 10114a50,66,same,000c50cf,name,FPlane::operator-=(class FPlane const &)
-10114aa0,65,unused,,nothing reaches it,FPlane::operator*=(float)
-10114af0,66,inline,,inlined into UCanvas::DrawTile on the Xbox,FPlane::operator*=(class FPlane const &)
+10114aa0,65,inline,,in our headers,FPlane::operator*=(float)
+10114af0,66,inline,,inlined into UCanvas::DrawTile on the Xbox; reviewed: in our headers now: FPlane::operator*=,FPlane::operator*=(class FPlane const &)
 10114b40,67,unused,,nothing reaches it,FPlane::operator/=(float)
-10114b90,17,new,,,FPlane::Serialize(class FArchive &)
+10114b90,17,inline,,"in our headers; reviewed: in our headers now: FPlane::Serialize, 16 raw bytes",FPlane::Serialize(class FArchive &)
 10114bb0,35,inline,,compiler-generated,FPlane::operator=(class FPlane const &)
 10114be0,3,inline,,inlined into AActor::execGetRenderBoundingSphere on the Xbox,FSphere::FSphere(void)
 10114bf0,27,inline,00038273,calls: arguments; code 0.00; reviewed: FSphere(int) from our headers; the xbox pair (ViewportHasDynamicLights) is wrong,FSphere::FSphere(int)
 10114c10,40,inline,,inlined into UCanvas::DrawScreenActor on the Xbox,"FSphere::FSphere(class FVector const &, float)"
 10114c40,3,unused,,nothing reaches it,FSphere::Center(void) const
 10114c50,3,unused,,nothing reaches it,FSphere::Center(void)
-10114c60,4,new,,,FSphere::Radius(void) const
+10114c60,4,inline,,in our headers; reviewed: in our headers now: FSphere::Radius,FSphere::Radius(void) const
 10114c70,17,inline,,inlined into UPrimitive::Serialize on the Xbox,FSphere::Serialize(class FArchive &)
 10114c90,35,inline,,compiler-generated,FSphere::operator=(class FSphere const &)
 10114cc0,3,inline,,compiler-generated,FScale::FScale(void)
@@ -1276,7 +1276,7 @@ address,size,status,xbox,how,name
 10115070,39,same,000dedfd,calls,FRotator::operator==(class FRotator const &) const
 101150a0,39,same,000fd46a,calls,FRotator::operator!=(class FRotator const &) const
 101150d0,37,inline,,inlined into APlayerController::UpdateRotation on the Xbox,FRotator::operator+=(class FRotator const &)
-10115100,37,new,,,FRotator::operator-=(class FRotator const &)
+10115100,37,inline,,in our headers; reviewed: in our headers now: FRotator::operator-=,FRotator::operator-=(class FRotator const &)
 10115130,30,same,0003f990,name,FRotator::IsZero(void) const
 10115150,59,unused,,nothing reaches it,"FRotator::Add(int, int, int)"
 10115190,193,unused,,nothing reaches it,"FRotator::AddBounded(int, int, int)"
@@ -1295,13 +1295,13 @@ address,size,status,xbox,how,name
 10115520,36,unused,,nothing reaches it,FRange::operator-=(class FRange const &)
 10115550,37,unused,,nothing reaches it,FRange::operator+=(float)
 10115580,37,unused,,nothing reaches it,FRange::operator-=(float)
-101155b0,37,new,,,FRange::operator*=(float)
+101155b0,37,inline,,in our headers; reviewed: in our headers now: FRange::operator*=,FRange::operator*=(float)
 101155e0,27,unused,,nothing reaches it,FRange::operator/=(float)
-10115600,36,unused,,nothing reaches it,FRange::operator*=(class FRange const &)
+10115600,36,inline,,in our headers,FRange::operator*=(class FRange const &)
 10115630,36,unused,,nothing reaches it,FRange::operator/=(class FRange const &)
 10115660,12,same,000c5111,name,FRange::GetCenter(void) const
 10115670,37,same,0007d609,name,FRange::GetRand(void) const
-101156a0,20,new,,,FRange::GetSRand(void) const
+101156a0,20,inline,,in our headers; reviewed: in our headers now: FRange::GetSRand,FRange::GetSRand(void) const
 101156c0,46,same,001366fd,name,FRange::IsZero(void) const
 101156f0,10,unused,,nothing reaches it,FRange::Component(int)
 10115700,52,unused,,nothing reaches it,FRange::Booleanize(void)
@@ -1316,13 +1316,13 @@ address,size,status,xbox,how,name
 10115940,96,unused,,nothing reaches it,FRangeVector::operator-=(class FRangeVector const &)
 101159a0,101,unused,,nothing reaches it,FRangeVector::operator+=(class FVector const &)
 10115a10,105,unused,,nothing reaches it,FRangeVector::operator-=(class FVector const &)
-10115a80,93,new,,,FRangeVector::operator*=(float)
+10115a80,93,inline,,in our headers; reviewed: in our headers now: FRangeVector::operator*=,FRangeVector::operator*=(float)
 10115ae0,59,unused,,nothing reaches it,FRangeVector::operator/=(float)
-10115b20,96,unused,,nothing reaches it,FRangeVector::operator*=(class FRangeVector const &)
+10115b20,96,inline,,in our headers,FRangeVector::operator*=(class FRangeVector const &)
 10115b80,96,unused,,nothing reaches it,FRangeVector::operator/=(class FRangeVector const &)
 10115be0,70,unused,,nothing reaches it,FRangeVector::GetCenter(void) const
 10115c30,153,same,000c5149,calls,FRangeVector::GetRand(void) const
-10115cd0,88,new,,,FRangeVector::GetSRand(void) const
+10115cd0,88,inline,,"in our headers; reviewed: in our headers now: FRangeVector::GetSRand, which rolls Y before X and Z",FRangeVector::GetSRand(void) const
 10115d30,122,unused,,nothing reaches it,FRangeVector::IsZero(void) const
 10115db0,10,unused,,nothing reaches it,FRangeVector::Component(int)
 10115dc0,17,unused,,nothing reaches it,FRangeVector::Serialize(class FArchive &)
@@ -1391,13 +1391,13 @@ address,size,status,xbox,how,name
 1011b6e0,75,unused,,nothing reaches it,FQuat::operator==(class FQuat const &) const
 1011b730,75,unused,,nothing reaches it,FQuat::operator!=(class FQuat const &) const
 1011b780,249,same,00042153,name,FQuat::Normalize(void)
-1011b880,17,new,,,FQuat::Serialize(class FArchive &)
+1011b880,17,inline,,"in our headers; reviewed: in our headers now: FQuat::Serialize, 16 raw bytes",FQuat::Serialize(class FArchive &)
 1011b8a0,35,inline,,compiler-generated,FQuat::operator=(class FQuat const &)
 1011b8d0,3,inline,,compiler-generated; reviewed: checked by hand: in our headers; the xbox inlines it everywhere,FMatrix::FMatrix(void)
 1011b8e0,122,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated member-wise copy; the xbox inlines it","FMatrix::FMatrix(class FPlane const &, class FPlane const &, class FPlane const &, class FPlane const &)"
 1011b960,123,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated member-wise copy; the xbox inlines it","FMatrix::FMatrix(class FVector const &, class FVector const &)"
 1011b9e0,19,inline,,inlined into UVertMeshInstance::GetMeshVerts on the Xbox,FMatrix::Coords(void) const
-1011ba00,19,new,,,FMatrix::SetIdentity(void)
+1011ba00,19,inline,,in our headers; reviewed: in our headers now: FMatrix::SetIdentity,FMatrix::SetIdentity(void)
 1011ba20,49,inline,,inlined into FLineBatcher::DrawSphere on the Xbox,FMatrix::Col(int) const
 1011ba60,954,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: as our source; the xbox inlines it everywhere",FMatrix::operator*(class FMatrix const &) const
 1011be20,951,unused,,nothing reaches it,FMatrix::operator*=(class FMatrix const &)
@@ -1469,7 +1469,7 @@ address,size,status,xbox,how,name
 1011e5b0,94,same,000384d5,name,FVector::GetAbsMax(void) const
 1011e610,43,unused,,nothing reaches it,FVector::GetMin(void) const
 1011e640,97,unused,,nothing reaches it,FVector::IsNearlyZero(void) const
-1011e6b0,134,new,,,FVector::GetNonParallel(void)
+1011e6b0,134,inline,,in our headers; reviewed: in our headers now: FVector::GetNonParallel,FVector::GetNonParallel(void)
 1011e740,124,unused,,nothing reaches it,FVector::BoundToCube(float)
 1011e7c0,144,unused,,nothing reaches it,"FVector::AddBounded(class FVector const &, float)"
 1011e850,80,same,0007f2f4,calls,FVector::IsUniform(void) const
@@ -1490,7 +1490,7 @@ address,size,status,xbox,how,name
 1011ef50,50,unused,,nothing reaches it,FRange::operator-(void) const
 1011ef90,30,inline,,inlined into UMeshEmitter::UpdateParticles on the Xbox,FRange::GetMax(void) const
 1011efb0,30,unused,,nothing reaches it,FRange::GetMin(void) const
-1011efd0,64,new,,,FRange::Size(void) const
+1011efd0,64,inline,,in our headers; reviewed: in our headers now: FRange::Size,FRange::Size(void) const
 1011f010,70,unused,,nothing reaches it,FRange::IsNearlyZero(void) const
 1011f060,226,unused,,nothing reaches it,FRange::GridSnap(class FRange const &)
 1011f150,215,same,000c5421,calls,FRangeVector::operator+(class FRangeVector const &) const
@@ -1506,7 +1506,7 @@ address,size,status,xbox,how,name
 1011f960,124,unused,,nothing reaches it,FRangeVector::GridSnap(class FRangeVector const &)
 1011f9e0,75,same,00038176,name: arguments; reviewed: same calls and fields up to inlining; the builds compile it differently,FBox::FBox(int)
 1011fa30,208,same,000435b6,calls,FBox::operator+=(class FVector const &)
-1011fb00,55,new,,,FBox::operator+(class FVector const &) const
+1011fb00,55,inline,,in our headers; reviewed: in our headers now: FBox::operator+ with a point,FBox::operator+(class FVector const &) const
 1011fb40,183,same,00038536,calls,FBox::operator+=(class FBox const &)
 1011fc00,55,same,000385e7,calls,FBox::operator+(class FBox const &) const
 1011fc40,559,same,000643ab,calls,FBox::TransformBy(class FCoords const &) const
@@ -1636,7 +1636,7 @@ address,size,status,xbox,how,name
 10123ee0,319,same,0009a85b,"calls: calls 1/1; code 0.57; reviewed: checked by hand: as ours; the pc inlines UState's constructor, and its UClass has more members to clear","UClass::UClass(enum ENativeConstructor, unsigned long, unsigned long, class UClass *, class UClass *, class FGuid, char const *, char const *, char const *, unsigned long, void (__fastcall *)(void *), void (__thiscall UObject::*)(void))"
 10124020,257,same,,"in our source, but no Xbox function matched; reviewed: same calls and fields up to inlining; the builds compile it differently","UClass::UClass(enum EStaticConstructor, unsigned long, unsigned long, class FGuid, char const *, char const *, char const *, unsigned long, void (__fastcall *)(void *), void (__thiscall UObject::*)(void))"
 10124130,85,same,0009a919,calls,UClass::IsDefaultsOverride(void) const
-10124190,143,new,,,UClass::IsUselessName(char const *) const
+10124190,143,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: UClass::IsUselessName",UClass::IsUselessName(char const *) const
 10124220,195,same,0009ae1e,name,"UStruct::StructCompare(void const *, void const *)"
 101242f0,25,same,0009a1ba,name: arguments; vcalls +0x88; code 0.33; reviewed: same calls and fields up to inlining; the builds compile it differently,UFunction::UFunction(class UFunction *)
 10124310,367,same,0009ae9c,name,virtual UFunction::Serialize(class FArchive &)
@@ -1727,7 +1727,7 @@ address,size,status,xbox,how,name
 10127848,8,library,,,Catch@10127848
 10127850,20,library,,,Catch@10127850
 10127864,29,library,,,Catch@10127864
-10127890,392,new,,,UStruct::FunctionMD5(void)
+10127890,392,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: UStruct::FunctionMD5; our engine's execNativePerform formats the same digest itself",UStruct::FunctionMD5(void)
 10127a30,305,same,0009c50c,name,"virtual UState::Link(class FArchive &, int)"
 10127b4e,20,library,,,Catch@10127b4e
 10127b62,29,library,,,Catch@10127b62
@@ -1745,7 +1745,7 @@ address,size,status,xbox,how,name
 10128170,3,inline,,in our headers,FFieldNetCache::FFieldNetCache(void)
 10128180,25,inline,,in our headers,"FFieldNetCache::FFieldNetCache(class UField *, int, int)"
 101281a0,29,inline,,compiler-generated,FFieldNetCache::operator=(class FFieldNetCache const &)
-101281c0,4,new,,,FClassNetCache::GetRepConditionCount(void)
+101281c0,4,inline,,reviewed: FClassNetCache's getter; ours reads RepConditionCount directly,FClassNetCache::GetRepConditionCount(void)
 101281d0,18,unused,,nothing reaches it,FPackageInfo::Serialize(class FArchive &)
 101281f0,6,inline,,inlined into 002c97a2 on the Xbox,static UPackageMap::StaticClass(void)
 10128200,6,inline,,made by DECLARE_CLASS,static UPackageMap::StaticPackageName(void)
@@ -2352,7 +2352,7 @@ address,size,status,xbox,how,name
 1013f1e0,127,library,,,Catch@1013f1e0
 1013f28a,20,library,,,Catch@1013f28a
 1013f29e,29,library,,,Catch@1013f29e
-1013f2c0,54,new,,,virtual ULinkerLoad::LinksToCode(void)
+1013f2c0,54,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: ULinkerLoad::LinksToCode, with ULinker's own slot",virtual ULinkerLoad::LinksToCode(void)
 1013f300,25,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_1013f300
 1013f390,299,inline,,an instance of our TArray template; reviewed: from our headers' templates,TArray::Realloc
 1013f48f,20,library,,,Catch@1013f48f
@@ -2411,7 +2411,7 @@ address,size,status,xbox,how,name
 101415e0,2131,unused,,nothing reaches it,"ULinker::GetExportFullName(int, char const *)"
 10141e6c,20,library,,,Catch@10141e6c
 10141e80,29,library,,,Catch@10141e80
-10141ea0,395,new,,,ULinker::QuickMD5(void)
+10141ea0,395,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: ULinker::QuickMD5; our engine's execNativePerform formats the same digest itself",ULinker::QuickMD5(void)
 10142040,1765,same,000c43c1,name: strings +1 -1; calls 26/28; reviewed: checked by hand: as ours; the extra strings are its localized errors' section names,"ULinkerLoad::ULinkerLoad(class UObject *, char const *, unsigned long)"
 101422fd,20,library,,,Catch@101422fd
 10142311,11,library,,,Catch@10142311
@@ -2505,7 +2505,7 @@ address,size,status,xbox,how,name
 101487a0,6,unused,,nothing reaches it,appIsPureAnsi(char const *)
 101487b0,44,same,00034f62,name,appStaticString1024(void)
 101487e0,45,same,00034f8e,calls,appItoa(int)
-10148810,174,new,,,"appStrPrefix(char const *, char const *)"
+10148810,174,changed,,reviewed: written in the port: appStrPrefix; our xgame's LoadDecoText has its own prefix check,"appStrPrefix(char const *, char const *)"
 101488c0,121,unused,,nothing reaches it,"appMemswap(void *, void *, unsigned long)"
 10148940,52,unused,,nothing reaches it,"appMemCrc(void const *, int, unsigned long)"
 10148980,55,unused,,nothing reaches it,appStrCrc(char const *)
@@ -2541,7 +2541,7 @@ address,size,status,xbox,how,name
 101495a0,2279,same,00035d31,name,"appMD5Transform(unsigned long *, unsigned char *)"
 10149e90,177,same,00036831,"calls: strings +1 -0; floats +1.0 +1000.0; vcalls +0xc +0x0; code 0.17; reviewed: checked by hand: waits for the file streaming thread and frees its table, as the xbox; the port has no such thread",static FFileStream::Destroy(void)
 10149f50,27,inline,,compiler-generated,FFileStats::FFileStats(void)
-10149f70,125,new,,,"appUnwindf(char const *, ...)"
+10149f70,125,changed,,reviewed: written in the port: appUnwindf,"appUnwindf(char const *, ...)"
 10149ff0,75,inline,,compiler-generated,FEngineSystemsUpdate::FEngineSystemsUpdate(void)
 1014a040,49,inline,,compiler-generated; reviewed: compiler-generated destructor,FEngineSystemsUpdate::~FEngineSystemsUpdate(void)
 1014a080,145,same,00036933,calls,FEngineSystemsUpdate::UpdateSystems(void)
@@ -2572,7 +2572,7 @@ address,size,status,xbox,how,name
 1014a950,119,same,0003537d,name,"Parse(char const *, char const *, class FName &)"
 1014a9c7,20,library,,,Catch@1014a9c7
 1014a9db,28,library,,,Catch@1014a9db
-1014aa00,121,new,,,"Parse(char const *, char const *, unsigned long &)"
+1014aa00,121,changed,,reviewed: written in the port: Parse with a DWORD,"Parse(char const *, char const *, unsigned long &)"
 1014aa79,20,library,,,Catch@1014aa79
 1014aa8d,29,library,,,Catch@1014aa8d
 1014aab0,135,same,000353e4,"by hand; reviewed: checked by hand: as ours, Parse(BYTE&) at the xbox 0x000353e4, which the ledger left unpaired","Parse(char const *, char const *, unsigned char &)"
@@ -2687,8 +2687,8 @@ address,size,status,xbox,how,name
 1014e310,3219,same,00037888,"name: calls 50/53; code 0.55; reviewed: checked by hand: as ours, which already refuses names ending in .dll; the xbox looked in D:\System\","appFindPackageFile(char const *, class FGuid const *, char *)"
 1014eff5,20,library,,,Catch@1014eff5
 1014f009,29,library,,,Catch@1014f009
-1014f030,533,new,,,"FString::Substitute(class FString const &, class FString const &) const"
-1014f250,433,inline,,inlined into FString::ReplaceMark_INT on the Xbox,FString::Substitute(class FString const &) const
+1014f030,533,same,,reviewed: our FString::Replace: the first match replaced,"FString::Substitute(class FString const &, class FString const &) const"
+1014f250,433,same,,inlined into FString::ReplaceMark_INT on the Xbox; reviewed: our FString::ReplaceMark (xbox 0x00037e7f): the first percent sign replaced,FString::Substitute(class FString const &) const
 1014f410,138,same,00037fa3,calls; reviewed: checked by hand: FString::ReplaceMark with a number as ours,FString::ReplaceMark_INT
 1014f4a0,675,same,00037ffb,name: code 0.57; reviewed: same calls and fields up to inlining; the builds compile it differently,FFileStats::Describe(void) const
 1014f7d0,119,same,00092593,name,static FName::DisplayHash(class FOutputDevice &)
@@ -2698,7 +2698,7 @@ address,size,status,xbox,how,name
 1014f8fe,20,library,,,Catch@1014f8fe
 1014f912,28,library,,,Catch@1014f912
 1014f9d0,17,unused,,nothing reaches it,FUN_1014f9d0
-1014fa30,29,new,,,static FName::GetNameCount(void)
+1014fa30,29,same,,reviewed: our FName::GetNumNames (xbox 0x00092621),static FName::GetNameCount(void)
 1014fa50,269,same,0009263c,calls,FNameEntry::Serialize(class FArchive &)
 1014fb5d,20,library,,,Catch@1014fb5d
 1014fb71,29,library,,,Catch@1014fb71
@@ -2738,7 +2738,7 @@ address,size,status,xbox,how,name
 10153450,3,inline,,made by DECLARE_CLASS,"static UBitArray2D::operator new(unsigned int, enum EInternal *)"
 10153510,9,same,00022c53,name,UObject::UObject(void)
 10153520,1,inline,,in our headers,UObject::StaticConstructor(void)
-10153530,1,new,,,static UObject::PurgeFNames(void)
+10153530,1,inline,,"in our headers; reviewed: in our headers now: UObject::PurgeFNames, which does nothing on the pc",static UObject::PurgeFNames(void)
 10153540,1,same,00052bf0,vtable,virtual UObject::ShutdownAfterError(void)
 10153550,16,same,00022c78,name,virtual UObject::IsRuntimeStatic(void)
 10153560,12,same,00022cb1,name,UObject::ConditionalRegister(void)
@@ -2788,10 +2788,10 @@ address,size,status,xbox,how,name
 101548a0,29,same,00023172,name: code 0.20; reviewed: same calls and fields up to inlining; the builds compile it differently,virtual UObject::IsDefaultValue(struct FPropertyInstance const &)
 101548c0,77,same,00022d33,name; reviewed: same calls and fields up to inlining; the builds compile it differently,"UObject::FindFunction(class FName, int)"
 10154910,37,same,000231b1,name: code 0.33; reviewed: same calls and fields up to inlining; the builds compile it differently,UObject::FindState(class FName)
-10154940,163,new,,,LoadLocalizedProp
+10154940,163,inline,,"reviewed: our LoadLocalizedStruct does each property's step itself: a struct goes round again, a localized property imports its text",LoadLocalizedProp
 101549e3,20,library,,,Catch@101549e3
 101549f7,29,library,,,Catch@101549f7
-10154a20,169,new,,,static UObject::StaticShutdownAfterError(void)
+10154a20,169,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: UObject::StaticShutdownAfterError, which our error device now calls before it exits",static UObject::StaticShutdownAfterError(void)
 10154ab8,31,library,,,Catch@10154ab8
 10154ad7,20,library,,,Catch@10154ad7
 10154aeb,29,library,,,Catch@10154aeb
@@ -2880,13 +2880,13 @@ address,size,status,xbox,how,name
 10157640,140,same,000248c3,name,"UObject::InitClassDefaultObject(class UClass *, int)"
 101576cc,20,library,,,Catch@101576cc
 101576e0,28,library,,,Catch@101576e0
-10157700,546,new,,,"UObject::FindArrayProperty(class FString, class FArray **, int *)"
+10157700,546,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: UObject::FindArrayProperty","UObject::FindArrayProperty(class FString, class FArray **, int *)"
 10157930,521,unused,,nothing reaches it,"UObject::FindObjectProperty(class FString, class UObject **)"
 10157b40,521,unused,,nothing reaches it,"UObject::FindStructProperty(class FString, class UStruct **)"
-10157d50,524,new,,,"UObject::FindFloatProperty(class FString, float *)"
+10157d50,524,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: UObject::FindFloatProperty","UObject::FindFloatProperty(class FString, float *)"
 10157f60,524,unused,,nothing reaches it,"UObject::FindIntProperty(class FString, int *)"
 10158170,524,unused,,nothing reaches it,"UObject::FindBoolProperty(class FString, int *)"
-10158380,524,new,,,"UObject::FindFNameProperty(class FString, class FName *)"
+10158380,524,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: UObject::FindFNameProperty","UObject::FindFNameProperty(class FString, class FName *)"
 10158590,196,same,00024918,string,FArchiveShowReferences<<Obj
 10158654,20,library,,,Catch@10158654
 10158668,29,library,,,Catch@10158668
@@ -3066,7 +3066,7 @@ address,size,status,xbox,how,name
 1015cc30,79,same,00026e8f,name,virtual UBitMatrix::~UBitMatrix(void)
 1015cc80,23,same,00026e57,name,UBitMatrix::UBitMatrix(void)
 1015cca0,38,unused,,nothing reaches it,UBitMatrix::UBitMatrix(unsigned long)
-1015ccd0,82,new,,,virtual UBitMatrix::Serialize(class FArchive &)
+1015ccd0,82,same,,"reviewed: our UBitArray2D::Serialize: the bits, then the column count as a compact index",virtual UBitMatrix::Serialize(class FArchive &)
 1015cd22,20,library,,,Catch@1015cd22
 1015cd36,53,library,,,Catch@1015cd36
 1015cd70,45,inline,,compiler-generated,UBitMatrix::operator=(class UBitMatrix const &)
@@ -3493,7 +3493,7 @@ address,size,status,xbox,how,name
 10169512,20,library,,,Catch@10169512
 10169526,52,library,,,Catch@10169526
 10169560,17,same,000b60af,name: calls 1/1; code 0.00; reviewed: same calls and fields up to inlining; the builds compile it differently,"virtual UStrProperty::CopySingleValue(void *, void *, class UObject *) const"
-101695b0,38,inline,,compiler-generated,FStatRecord::~FStatRecord(void)
+101695b0,38,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: FStatRecord's destructor leaves its parent's list",FStatRecord::~FStatRecord(void)
 101695e0,78,same,0005fb36,name,FStatRecord::AddChild(struct FStatRecord *)
 10169630,121,same,0005fb7a,name,"FStatRecord::FindStat(char const *, bool)"
 101696b0,133,same,0005fbe1,name,FStatRecord::UpdateAverage(float)
@@ -3541,21 +3541,21 @@ address,size,status,xbox,how,name
 1016b750,8,unused,,only the binaries the port replaces reach it,appFreeDllHandle(void *)
 1016b760,9,unused,,only the binaries the port replaces reach it,"appGetDllExport(void *, char const *)"
 1016b770,81,unused,,nothing reaches it,"appDebugMessagef(char const *, ...)"
-1016b7d0,218,new,,,"appMsgf(int, char const *, ...)"
+1016b7d0,218,changed,,"reviewed: written in the port: appMsgf, through the host's message box (port:), the log without one","appMsgf(int, char const *, ...)"
 1016b8aa,20,library,,,Catch@1016b8aa
 1016b8be,28,library,,,Catch@1016b8be
 1016b8e0,147,unused,,nothing reaches it,appGetLastError(void)
 1016b973,20,library,,,Catch@1016b973
 1016b987,29,library,,,Catch@1016b987
 1016b9b0,6,library,,,appDebugBreak(void)
-1016b9c0,114,new,,,appIsDebuggerPresent(void)
+1016b9c0,114,changed,,reviewed: written in the port: appIsDebuggerPresent (port: the system's own check),appIsDebuggerPresent(void)
 1016ba40,98,same,0003b4da,name,appSeconds(void)
-1016bab0,48,new,,,appSecondsSlow(void)
+1016bab0,48,changed,,reviewed: written in the port: appSecondsSlow (port: a steady millisecond clock),appSecondsSlow(void)
 1016bae0,90,changed,0003b535,"calls: floats +1e-07; reviewed: the process's cpu time from GetProcessTimes, where the xbox gives appSeconds; written in Core.cpp from the host's process clock",appProcessSeconds(void)
 1016bb40,25,same,0003b53a,name: arguments; code 0.00; reviewed: port: Sleep for the time in whole milliseconds; the port sleeps through the host for the same time,appSleep(float)
 1016bb60,108,same,0003b552,name,"appSystemTime(int &, int &, int &, int &, int &, int &, int &, int &)"
 1016bbd0,40,unused,,nothing reaches it,appSystemTime64(void)
-1016bc00,145,new,,,"appTime64ToLocalTime(__int64, int &, int &, int &, int &, int &, int &, int &, int &)"
+1016bc00,145,same,,"reviewed: our appFileTimeToLocal (xbox 0x0003b5af); port: file times are seconds since 1970, not windows file times","appTime64ToLocalTime(__int64, int &, int &, int &, int &, int &, int &, int &, int &)"
 1016bca0,239,unused,,nothing reaches it,"appCreateProc(char const *, char const *)"
 1016bd8f,20,library,,,Catch@1016bd8f
 1016bda3,28,library,,,Catch@1016bda3
@@ -3567,10 +3567,10 @@ address,size,status,xbox,how,name
 1016bed0,82,same,00035a7c,calls: constructor or destructor: arguments,FCriticalSection::~FCriticalSection(void)
 1016bf22,20,library,,,Catch@1016bf22
 1016bf36,29,library,,,Catch@1016bf36
-1016bf60,10,new,,,FCriticalSection::Lock(void)
-1016bf70,10,new,,,FCriticalSection::Unlock(void)
-1016bf80,24,unused,,only the binaries the port replaces reach it,FScopeCriticalSection::FScopeCriticalSection(class FCriticalSection *)
-1016bfa0,12,inline,,compiler-generated,FScopeCriticalSection::~FScopeCriticalSection(void)
+1016bf60,10,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: FCriticalSection::Lock (port: a standard mutex)",FCriticalSection::Lock(void)
+1016bf70,10,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: FCriticalSection::Unlock (port: a standard mutex)",FCriticalSection::Unlock(void)
+1016bf80,24,inline,,in our headers,FScopeCriticalSection::FScopeCriticalSection(class FCriticalSection *)
+1016bfa0,12,inline,,in our headers; reviewed: in our headers now: FScopeCriticalSection's destructor,FScopeCriticalSection::~FScopeCriticalSection(void)
 1016bfb0,124,unused,,nothing reaches it,"FFileStream::Read(int, int)"
 1016c030,97,unused,,nothing reaches it,"FFileStream::Create(int, char const *)"
 1016c0a0,94,unused,,nothing reaches it,FFileStream::Destroy(int)
@@ -3580,7 +3580,7 @@ address,size,status,xbox,how,name
 1016c1e7,28,library,,,Catch@1016c1e7
 1016c210,172,changed,0003b6ab,"calls: strings +0 -1; code 0.00; reviewed: the computer's name with only letters and digits kept; written in Core.cpp, the name from the host",appComputerName(void)
 1016c2c0,172,same,,"reviewed: port: in our source (Core.cpp), the user name from the host",appUserName(void)
-1016c370,209,new,,,appPackage(void)
+1016c370,209,changed,,reviewed: written in the port: appPackage (port: the path the process was started from),appPackage(void)
 1016c441,20,library,,,Catch@1016c441
 1016c455,28,library,,,Catch@1016c455
 1016c480,83,same,,reviewed: port: cpuid for appPlatformInit's cpu detection; the port asks the host,FUN_1016c480
@@ -3702,8 +3702,8 @@ address,size,status,xbox,how,name
 101705a0,184,same,,"reviewed: port: part of the windows file manager, allocator or error output; the port does this with the host",FMallocWindows::DumpAllocsBySize
 10170658,20,library,,,Catch@10170658
 1017066c,29,library,,,Catch@1017066c
-101706c0,594,new,,,"EdLoadErrorf(int, char const *, ...)"
-10170920,197,new,,,"appLaunchURL(char const *, char const *, class FString *)"
+101706c0,594,unused,,reviewed: only reached with GIsEditor set: VerifyImport's and GetPackageLinker's failure paths call it for the editor's load error list,"EdLoadErrorf(int, char const *, ...)"
+10170920,197,changed,,"reviewed: written in the port: appLaunchURL, through the host's opener (port:); nothing opens without one","appLaunchURL(char const *, char const *, class FString *)"
 101709e5,20,library,,,Catch@101709e5
 101709f9,28,library,,,Catch@101709f9
 10170a60,39,same,0003deaa,name,USystem::USystem(void)
@@ -3754,7 +3754,7 @@ address,size,status,xbox,how,name
 1017379d,20,library,,,Catch@1017379d
 101737b1,28,library,,,Catch@101737b1
 101737d0,1366,changed,0003e8a8,"name: strings +5 -1; calls 34/31; vcalls +0x0; code 0.56; reviewed: RELAUNCH starts the exe again with the arguments, and MEMSTAT and MEMINFO print windows' memory; already in our source, which closes the game for RELAUNCH and leaves out the memory commands","virtual USystem::Exec(char const *, class FOutputDevice &)"
-10173d30,1551,new,,,appCleanFileCache(void)
+10173d30,1551,changed,,reviewed: written in the port: appCleanFileCache,appCleanFileCache(void)
 1017436d,17,library,,,Catch@1017436d
 1017437e,7,library,,,Catch@1017437e
 10174385,17,library,,,Catch@10174385

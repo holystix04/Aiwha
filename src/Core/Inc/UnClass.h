@@ -120,6 +120,10 @@ public:
     virtual const TCHAR* GetNameCPP();
 
     UBOOL IsChildOf(const UStruct* SomeBase) const;
+    // pc (core 0x10105560)
+    void SetPropertiesSize(INT Size) { PropertiesSize = Size; }
+    // pc (core 0x10127890): ScriptMD5 as 32 lowercase hex digits, for the server's script checks
+    FString FunctionMD5() const;
     // whether two values of this struct match property by property
     UBOOL StructCompare(const void* A, const void* B);
 
@@ -273,6 +277,9 @@ public:
     void PostLoad() override;
     UBOOL IsDefaultValue(const FPropertyInstance& Property) override;
     UClass* GetSuperClass() const { return static_cast<UClass*>(SuperField); }
+    // pc (core 0x10124190): whether Name is this class's name followed by a number, a name the engine
+    // made up rather than one a designer gave
+    UBOOL IsUselessName(const TCHAR* Name) const;
     UObject* GetDefaultObject() const { return reinterpret_cast<UObject*>(DefaultsClass->Defaults.GetData()); }
 
     DWORD              ClassFlags;

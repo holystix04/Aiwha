@@ -805,6 +805,48 @@ void port::SetClipboardText(const char* text)
     SDL_RunOnMainThread([](void* Arg) { SDL_SetClipboardText(static_cast<const char*>(Arg)); }, const_cast<char*>(text), true);
 }
 
+// message boxes belong to the main thread too
+bool port::ShowMessage(int type, const char* text)
+{
+    struct FAsk
+    {
+        int Type;
+        const char* Text;
+        bool Answer;
+    } Ask = {type, text, true};
+    SDL_RunOnMainThread([](void* Arg) {
+        FAsk& A = *static_cast<FAsk*>(Arg);
+        const SDL_MessageBoxButtonData OkButtons[] = {
+            {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "OK"},
+        };
+        const SDL_MessageBoxButtonData YesNo[] = {
+            {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Yes"},
+            {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "No"},
+        };
+        const SDL_MessageBoxButtonData OkCancel[] = {
+            {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "OK"},
+            {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Cancel"},
+        };
+        SDL_MessageBoxData Data = {};
+        Data.flags = SDL_MESSAGEBOX_INFORMATION;
+        Data.window = GWindow;
+        Data.title = "Message";
+        Data.message = A.Text;
+        Data.buttons = A.Type == 1 ? YesNo : A.Type == 2 ? OkCancel : OkButtons;
+        Data.numbuttons = A.Type == 1 || A.Type == 2 ? 2 : 1;
+        int Button = 1;
+        // with no display the box fails, and the answer stays OK or Yes
+        if (SDL_ShowMessageBox(&Data, &Button))
+            A.Answer = Button == 1;
+    }, &Ask, true);
+    return Ask.Answer;
+}
+
+bool port::OpenURL(const char* url)
+{
+    return SDL_OpenURL(url);
+}
+
 std::string port::ClipboardText()
 {
     std::string Text;

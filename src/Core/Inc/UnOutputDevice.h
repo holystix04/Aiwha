@@ -11,6 +11,8 @@ class FOutputDevice
 public:
     virtual ~FOutputDevice() = default;
     virtual void Serialize(const TCHAR* Text, EName Event) = 0;
+    // pc (core 0x101011f0): does nothing unless a device buffers its text
+    virtual void Flush() {}
 
     void Log(const TCHAR* Text);
     void Logf(const TCHAR* Fmt, ...);
@@ -39,6 +41,12 @@ public:
     // xbox slot 0x1c. narrows the part of the loading bar that the following updates fill; a negative Start
     // continues from the current end. its real name is not known.
     virtual void SetProgressRange(FLOAT Start, FLOAT End) {}
+    // pc (core 0x10101530, 0x10101540, 0x10101550, 0x10101560): the editor's map check window; the game's
+    // devices do nothing
+    virtual void MapCheck_Show() {}
+    virtual void MapCheck_ShowConditionally() {}
+    virtual void MapCheck_Hide() {}
+    virtual void MapCheck_Clear() {}
     // xbox slot 0x30, CT's name. adds a line to the editor's map check list; Type 0 is an error.
     virtual void MapCheck_Add(INT Type, void* Actor, const TCHAR* Message) {}
 };

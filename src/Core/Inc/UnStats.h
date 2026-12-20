@@ -25,6 +25,13 @@ struct FStatRecord
     FStatRecord(const TCHAR* InTag, FStatRecord* InParent);
     // 0x0005fdbb. the parent is found by tag anywhere under Main.
     FStatRecord(const TCHAR* InTag, const TCHAR* ParentTag);
+    // pc (core 0x101695b0): leaves its parent's list of children
+    ~FStatRecord();
+    FStatRecord(const FStatRecord&) = delete;
+    FStatRecord& operator=(const FStatRecord&) = delete;
+
+    // pc (core 0x10111300)
+    bool bChildrenShown() const { return ChildrenShown; }
 
     // 0x0005fb36. a child with the same tag as an existing one goes under that one, with an empty tag.
     void AddChild(FStatRecord* Child);

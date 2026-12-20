@@ -36,6 +36,17 @@ static void CopyToHostClipboard(const TCHAR* Str)
     port::SetClipboardText(Utf8.c_str());
 }
 
+// pc (core 0x1016b7d0, 0x10170920): the windows message box and ShellExecute, through the host
+static UBOOL AskHost(INT Type, const TCHAR* Text)
+{
+    return port::ShowMessage(Type, Text);
+}
+
+static UBOOL OpenOnHost(const TCHAR* URL, const TCHAR* Parms)
+{
+    return port::OpenURL(URL);
+}
+
 static FString PasteFromHostClipboard()
 {
     const std::string Utf8 = port::ClipboardText();
@@ -117,6 +128,8 @@ public:
         Engine = InEngine;
         GClipboardCopyHook = CopyToHostClipboard;
         GClipboardPasteHook = PasteFromHostClipboard;
+        GMessageBoxHook = AskHost;
+        GLaunchURLHook = OpenOnHost;
 
         const TCHAR* Section = TEXT("PortDrv.PortClient");
         if (!GConfig->GetFloat(Section, TEXT("MouseXMultiplier"), MouseXMultiplier) || MouseXMultiplier == 0.f)

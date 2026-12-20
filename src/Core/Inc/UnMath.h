@@ -60,6 +60,15 @@ struct FVector
     }
     // 0x00133a41
     FRotator Rotation() const;
+    // pc (core 0x1011e6b0): an axis well away from this direction
+    FVector GetNonParallel() const
+    {
+        if (fabsf(X) > 0.57f)
+            return FVector(0.f, 1.f, 0.f);
+        if (fabsf(Y) <= 0.57f)
+            return FVector(1.f, 0.f, 0.f);
+        return FVector(0.f, 0.f, 1.f);
+    }
     // 0x001352b7. two unit axes at right angles to this unit vector.
     void FindBestAxisVectors(FVector& Axis1, FVector& Axis2) const;
 };
@@ -85,6 +94,14 @@ struct FRotator
         Roll = static_cast<INT>(Roll * Scale);
         return *this;
     }
+    // pc (core 0x10115100)
+    FRotator& operator-=(const FRotator& R)
+    {
+        Pitch -= R.Pitch;
+        Yaw -= R.Yaw;
+        Roll -= R.Roll;
+        return *this;
+    }
     UBOOL operator==(const FRotator& R) const { return Pitch == R.Pitch && Yaw == R.Yaw && Roll == R.Roll; }
     UBOOL operator!=(const FRotator& R) const { return Pitch != R.Pitch || Yaw != R.Yaw || Roll != R.Roll; }
 
@@ -101,6 +118,21 @@ struct FPlane : public FVector
     FPlane() = default;
     constexpr FPlane(const FVector& V, FLOAT InW) : FVector(V), W(InW) {}
     constexpr FPlane(FLOAT InX, FLOAT InY, FLOAT InZ, FLOAT InW) : FVector(InX, InY, InZ), W(InW) {}
+
+    // the vector's scaling stays visible beside these
+    using FVector::operator*;
+    // pc (core 0x101149b0, 0x10114af0): component by component, colours mostly
+    FPlane operator*(const FPlane& V) const { return FPlane(X * V.X, Y * V.Y, Z * V.Z, W * V.W); }
+    FPlane& operator*=(const FPlane& V)
+    {
+        X *= V.X;
+        Y *= V.Y;
+        Z *= V.Z;
+        W *= V.W;
+        return *this;
+    }
+    // pc (core 0x10114b90): 16 raw bytes
+    void Serialize(FArchive& Ar) { Ar.Serialize(&X, 4 * sizeof(FLOAT)); }
 };
 
 // a centre and a radius
@@ -110,6 +142,8 @@ struct FSphere : public FPlane
     constexpr FSphere(const FVector& V, FLOAT InW) : FPlane(V, InW) {}
     // 0x00136196. centred on the points' box, reaching a little past the furthest point.
     FSphere(const FVector* Points, INT Count);
+    // pc (core 0x10114c60)
+    FLOAT Radius() const { return W; }
 };
 
 // a bounding box; IsValid is 0 for an empty box
@@ -154,6 +188,8 @@ struct FBox
         return !(Min.X > Other.Max.X || Other.Min.X > Max.X || Min.Y > Other.Max.Y || Other.Min.Y > Max.Y
             || Min.Z > Other.Max.Z || Other.Min.Z > Max.Z);
     }
+    // pc (core 0x1011fb00): a copy grown to hold Other
+    FBox operator+(const FVector& Other) const { return FBox(*this) += Other; }
     // 0x000435b6. grows the box to hold Other.
     FBox& operator+=(const FVector& Other)
     {
@@ -234,6 +270,17 @@ struct FRange
     // 0x0007d609 (name invented)
     // port: an empty range is its value without a roll; the roll only costs a rand() call there
     FLOAT GetRand() const { return Min == Max ? Max : (Min - Max) * appRand() * (1.f / 32767.f) + Max; }
+    // pc (core 0x101156a0): as GetRand, rolled with appSRand
+    FLOAT GetSRand() const { return (Min - Max) * appSRand() + Max; }
+    // pc (core 0x1011efd0): the distance between the ends, whichever is larger
+    FLOAT Size() const { return (Min > Max ? Min : Max) - (Min < Max ? Min : Max); }
+    // pc (core 0x101155b0)
+    FRange& operator*=(FLOAT Scale)
+    {
+        Min *= Scale;
+        Max *= Scale;
+        return *this;
+    }
 };
 
 struct FRangeVector
@@ -241,6 +288,22 @@ struct FRangeVector
     FRange X;
     FRange Y;
     FRange Z;
+
+    // pc (core 0x10115cd0): Y is rolled first, then X, then Z
+    FVector GetSRand() const
+    {
+        const FLOAT RY = Y.GetSRand();
+        const FLOAT RX = X.GetSRand();
+        return FVector(RX, RY, Z.GetSRand());
+    }
+    // pc (core 0x10115a80)
+    FRangeVector& operator*=(FLOAT Scale)
+    {
+        X *= Scale;
+        Y *= Scale;
+        Z *= Scale;
+        return *this;
+    }
 };
 
 // a colour in the order the hardware stores it
@@ -339,6 +402,8 @@ struct FMatrix
     FMatrix() = default;
     FMatrix(const FPlane& InX, const FPlane& InY, const FPlane& InZ, const FPlane& InW);
 
+    // pc (core 0x1011ba00)
+    void SetIdentity() { *this = Identity; }
     // 0x00133d79. the identity when the matrix is singular.
     FMatrix Inverse() const;
     // 0x00135e47
@@ -462,6 +527,9 @@ struct FQuat
 
     // at 0x00432230 on the xbox
     static const FQuat Identity;
+
+    // pc (core 0x1011b880): 16 raw bytes
+    void Serialize(FArchive& Ar) { Ar.Serialize(&X, 4 * sizeof(FLOAT)); }
 };
 
 // copied as 16 raw bytes

@@ -9,6 +9,12 @@ class USubsystem : public UObject, public FExec
     DECLARE_CLASS(USubsystem, UObject, CLASS_Abstract | CLASS_Transient, UObject)
 public:
     UBOOL Exec(const TCHAR* Cmd, FOutputDevice& Ar) override { return 0; }
+    // pc (core 0x10105b20, 0x10105b30, 0x10105b40, 0x10105b50): the pc's subsystems share these slots;
+    // the base versions do nothing
+    virtual void ActorDestroyedCallback(UObject* Actor) {}
+    virtual void CleanupLevel() {}
+    virtual void Tick(FLOAT DeltaTime) {}
+    virtual DWORD GetMemory() const { return 0; }
 };
 
 class ULanguage : public UObject
