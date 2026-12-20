@@ -135,7 +135,7 @@ class Xbox:
                 if line.startswith("#") or not line.strip():
                     continue
                 a, n = line.split(None, 1)
-                n = n.strip()
+                n = n.strip().removesuffix(" (xbox only)")
                 if not n.startswith("FUN_"):
                     self.name[int(a, 16)] = n
         self.platform = progress.load_platform()

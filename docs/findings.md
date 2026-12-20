@@ -180,7 +180,8 @@ Ghidra's first pass missed about 15% of the code (functions reached only through
 - Xbox drive paths `T:\`, `U:\` and `Z:\` (title data, saves, scratch such as `Z:\Out\`) map to `~/Library/Application Support/deltasquad/<letter>/` on macOS, never into the game files.
 - `D:\` (the disc) maps to the parent of the base directory, so it is an absolute path and does not depend on the working directory.
 - The network driver uses POSIX sockets in place of the Xbox's Winsock. The calls and messages keep their Winsock names.
-- Pending: the game reads `Z:\Movies\Menu_BG.xmv` after copying it there from the disc. The port has to do that copy once the movie code is decompiled.
+- Only the PC version's files are played. The Xbox disc reader, `.xmv` movies, sound banks, controller menus and memory allocators were removed after commit `3b9eb02`. The notes on them here are for comparing with the PC version.
+- Hardware shaders use the PC's texts (`VertexShaderText` and `PixelShaderText`), the only ones `d3ddrv.dll` assembles. The files hold Xbox texts as well.
 
 ## Generated native classes
 

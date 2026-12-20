@@ -2,7 +2,7 @@
 
 Aiwha is a native port of *Star Wars: Republic Commando* for Linux and Windows, built from a decompilation of the game. It is meant to play the Steam release, installed beside the original without changing it.
 
-It continues [Delta Squad](https://github.com/ianfrombailey/deltasquad) by ianfrombailey, which decompiled the original Xbox version and made it playable on macOS.
+It continues [Delta Squad](https://github.com/ianfrombailey/deltasquad) by ianfrombailey, which decompiled the original Xbox version and made it playable on macOS. That decompilation is where Aiwha's source started. It is kept as a reference for working out the PC version, whose code is largely the same. Aiwha does not play the Xbox version's files.
 
 > [!IMPORTANT]
 > This repository contains no game files. You need your own copy of the game.
@@ -14,7 +14,7 @@ It continues [Delta Squad](https://github.com/ianfrombailey/deltasquad) by ianfr
 - The whole game builds with GCC and Clang on Linux, and with MSVC and clang-cl on Windows. The Windows builds have not been run on the game's files yet.
 - On Linux it loads the Steam release's packages, opens a window with SDL3 and draws with OpenGL 4.5. It reaches the PC start menu and the profile menu, and it plays the first level.
 - The PC version plays with its own keyboard and mouse controls and its own menus, which have a mouse pointer and take typing. A controller can play as well.
-- The PC version's sound plays through OpenAL Soft, as the PC's `ALAudio.dll` played it. Its music streams from the `Music` folder through libvorbis, and the zones' reverb and the occlusion the PC asked of EAX come from OpenAL's effects extension instead. The Xbox version's sound banks still play through the port's own mixer.
+- The PC version's sound plays through OpenAL Soft, as the PC's `ALAudio.dll` played it. Its music streams from the `Music` folder through libvorbis, and the zones' reverb and the occlusion the PC asked of EAX come from OpenAL's effects extension instead.
 - The PC's movies, such as the intros and the menu background, play through FFmpeg with their sound. A build without FFmpeg runs without them.
 
 Next are the rest of the PC version's differences from the Xbox version, found with the ledger, then the campaign and saves. The macOS backend in `src/Port/Mac` is kept as a working example of the renderer and is not supported.
@@ -25,7 +25,7 @@ Next are the rest of the PC version's differences from the Xbox version, found w
 **100.00%** decompiled (2,694,583 / 2,694,583 bytes, 12,356 / 12,356 functions)
 <!-- /progress -->
 
-This counts the Xbox executable. What the PC version does differently is being worked out with the PC ledger below. The code is meant to behave like the original; its machine code does not match.
+This counts the Xbox executable, which the source was first written from. What the PC version does differently is being worked out with the PC ledger below. The code is meant to behave like the original; its machine code does not match.
 
 The figure is weighted by function size. It leaves out the C runtime ranges and the 299 Xbox platform functions in `progress/platform.csv` (Direct3D renderer, Xbox audio, Xbox client and viewport, and parts of Xbox Live). The roots of that list are in `progress/platform-roots.txt`, and `tools/platform.sh` expands them.
 
@@ -33,25 +33,26 @@ The 100% does not mean all of the code is hand-written. Each row in `progress/do
 
 | Kind | Bytes | Share | Label in `done.txt` |
 |---|---|---|---|
-| C++ in `src/` | 2,144,213 | 79.6% | none |
+| C++ in `src/` | 2,125,588 | 78.9% | none |
+| Xbox-only C++, since removed from `src/` | 18,625 | 0.7% | `(xbox only)` |
 | Ghidra's decompiler output, compiled as C | 513,283 | 19.0% | `(ghidra text)` |
 | Compiler-generated code with no source to write | 37,087 | 1.4% | `(compiler generated)` |
 
 - The Ghidra text is in `src/TextRows`. It covers Xbox libraries above address `0x240000` (Direct3D, Xbox Live, C and C++ runtime, a voice library, static initializers) and small functions of 400 bytes or less below it. It builds, nothing links it, and it has not been read. Functions the game really needs from it still have to be written as C++.
 - The C++ total includes 55 zlib functions written from the public zlib 1.1.3 source.
-- Some Xbox-only code is written but is not called by the ports: `src/XboxDrv`, `src/Launch/Src/XboxMain.cpp` and the Xbox allocators in `src/Core`. The ports replace the Xbox client, renderer, audio and movie player with their own in `src/Port`.
+- The removed code is the Xbox's entry point, file packing, memory allocators, movie player, client and viewport, which the port replaces. Commit `3b9eb02` is the last one with it.
 
 To update the figure, run `python3 tools/progress.py --readme`.
 
 ### The PC version
 
-The source comes from the Xbox version. The PC ledger compares every function of the PC release with the Xbox executable, to find what the port has to do differently for the PC version. [docs/pc-ledger.md](docs/pc-ledger.md) describes the statuses and how functions are matched and compared.
+The PC ledger compares every function of the PC release with the Xbox executable, to find what the port has to do differently for the PC version. [docs/pc-ledger.md](docs/pc-ledger.md) describes the statuses and how functions are matched and compared.
 
 <!-- pc-ledger -->
 | Binary | Same | Review | Changed | New | Inline | Replaced | Library |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `core.dll` | 890 | 421 | 1 | 1,137 | 446 | 0 | 1,710 |
-| `engine.dll` | 3,598 | 1,882 | 0 | 5,391 | 1,749 | 0 | 9,606 |
+| `core.dll` | 890 | 420 | 1 | 1,150 | 434 | 0 | 1,710 |
+| `engine.dll` | 3,598 | 1,881 | 1 | 5,391 | 1,749 | 0 | 9,606 |
 | `ctgame.dll` | 706 | 414 | 0 | 689 | 306 | 0 | 542 |
 | `ctmarkers.dll` | 27 | 59 | 0 | 76 | 30 | 0 | 196 |
 | `gameplay.dll` | 24 | 11 | 0 | 67 | 26 | 0 | 202 |
@@ -63,7 +64,7 @@ The source comes from the Xbox version. The PC ledger compares every function of
 | `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 1,344 | 602 |
 | `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 133 | 166 |
 | `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 255 | 99 |
-| **Total** | **5,523** | **3,062** | **9** | **7,901** | **2,745** | **2,880** | **16,677** |
+| **Total** | **5,523** | **3,060** | **10** | **7,914** | **2,733** | **2,880** | **16,677** |
 
 By size, the game binaries' code is same 26.0%, inline 9.3%, review 39.5%, changed 0.1%, new 25.2%. 7,566 of the Xbox executable's 12,356 game functions (69.9% of its bytes) have a PC counterpart.
 <!-- /pc-ledger -->
@@ -92,7 +93,7 @@ tools/setup_env.py --steam "<Steam library>/steamapps/common/Star Wars Republic 
 
 This copies both releases' files into `~/.cache/aiwha`, read-only, and checks every file against `config/data.sha256`. It only reads the folders you give it and leaves your saves alone. Run it without arguments to check a machine. The analysis tools need [Ghidra](https://ghidra-sre.org) and Wine as well.
 
-With that in place, `ctest` also runs the tests on each release's files. The game has to have been set up before CMake runs.
+The disc image is only for comparing the PC version's code with the Xbox executable. `ctest` also runs tests on the Steam release's files once they are set up. The game has to have been set up before CMake runs.
 
 ### Running it
 
@@ -107,15 +108,13 @@ This starts at the PC version's start menu. Name a map, such as `GEO_01A.ctm`, t
 
 The PC version's controls are its own: the keys bound in its `User.ini`, which its controls menu changes. While you play, the mouse is held by the window; in the menus it is let go. Alt+Enter switches between a window and full screen. Controllers are read through SDL3 as well, but none has been tried yet.
 
-With the Xbox version's files, the keyboard is a controller: Space, Q, E and R are A, B, X and Y. Enter is Start and Escape is Back. WASD moves, the arrow keys look, F fires, G is the left trigger and I, J, K and L are the D-pad.
-
-The Xbox version's saves and settings go to `~/.local/share/aiwha` on Linux and `%LOCALAPPDATA%\aiwha` on Windows. For now the PC version keeps its settings in the copy's `System` folder and its profiles and saves in `GameData/Save`, as the PC game does; the campaign and saves step moves them. `AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
+Profiles and saves go to `GameData/Save`, as the PC game's do. Settings changed in the game go to `~/.local/share/aiwha` on Linux and `%LOCALAPPDATA%\aiwha` on Windows. `AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
 
 ## Code requirements
 
-- The code must not depend on pointer size. Script bytecode stores object and name references as 4-byte indices. The Xbox allocators in `src/Core/Src/FMallocXbox.cpp` are an exception, and the port does not use them.
+- The code must not depend on pointer size. Script bytecode stores object and name references as 4-byte indices.
 - Open game files through the file manager. It finds them whatever the case of their names.
-- Mark what differs from the original with a `port:` comment.
+- The PC version is what the port has to match. Comments give a function's address in the Xbox executable, or say it is the PC's. Mark what differs from the original with a `port:` comment.
 - Never commit game files, or anything that contains parts of them. Leaked engine source must not be used.
 
 ## Repository layout
@@ -124,7 +123,6 @@ The Xbox version's saves and settings go to `~/.local/share/aiwha` on Linux and 
 |---|---|
 | `src/` | C++, one directory per Unreal module |
 | `src/Port` | The port: what the engine needs from the host, and the hosts' backends |
-| `src/XboxDrv` | Xbox client, viewport and movie player, not used by the port |
 | `src/TextRows` | Ghidra decompiler output compiled as C, not linked |
 | `config/` | Hashes of the game files and the Python packages the tools need |
 | `docs/` | Findings on the engine, classes and file formats |

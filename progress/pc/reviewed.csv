@@ -15,3 +15,4 @@ xinterface.dll,1070bd50,same,checked by hand
 xinterface.dll,1070b970,same,checked by hand
 xinterface.dll,1070ba30,same,checked by hand
 xinterface.dll,107103b0,same,"checked by hand: our execHandleInputSelect does the same"
+engine.dll,1042bcd0,changed,"draws one line; the xbox adds a second about not turning off the console"

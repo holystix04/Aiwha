@@ -1,4 +1,5 @@
 # functions decompiled into src/ that compile. one per line: address, then the function name.
+# (xbox only): its code was removed from src/ with the port's xbox support; commit 3b9eb02 is the last with it.
 # example: 0002d8fc  UObject::ProcessEvent
 000925d3  AllocateNameEntry
 00092593  FName::DisplayHash
@@ -10772,67 +10773,67 @@
 002d29df  FUN_002d29df (ghidra text)
 002d29e9  FUN_002d29e9 (ghidra text)
 000353e4  Parse
-0003b272  FFixedPoolAlloc::FFixedPoolAlloc
-0003b2ae  FMallocXB::~FMallocXB
-0003b302  FMallocXB::Init
-0003b32c  FMallocXB::SetAuxMalloc
-0003b339  FMallocXB::GetUsedBytes
-0003b363  FMallocXBContiguous::~FMallocXBContiguous
-0003b3ac  FMallocXBContiguous::LockMem
-0003b3f3  FMallocXBContiguous::Realloc
-0003b417  FMallocXBContiguous::GetAllocationSize
-0003b44c  FMallocXBContiguous::GetUsedBytes
-0003b453  FMallocXBContiguous::Init
-0003b794  TAllocProfile::Dump0x10000
-0003b8c8  TAllocProfile::Dump5000
-0003b9fc  TAllocProfile::Reset0x10000
-0003ba4d  TAllocProfile::Reset5000
-0003bab7  FFixedPoolAlloc::FixedPageWeight
-0003bb55  FMallocXB::FMallocXB
-0003bbde  FMallocXB::GetAllocationSize
-0003bc28  FMallocXB::DumpAllocs
-0003bc73  FMallocXB::DumpAllocProfile
-0003bc85  FMallocXBContiguous::FMallocXBContiguous
-0003bcff  FMallocXBContiguous::GetStats
-0003be28  FMallocXBContiguous::Compact
-0003c339  FMallocXBContiguous::DumpAllocProfile
-0003c5c3  TAllocProfile::TAllocProfile0x10000
-0003c607  TAllocProfile::TAllocProfile5000
-0003c64b  TAllocProfile::Add5000
-0003c765  FFixedPoolAlloc::Dump
-0003c8a1  FMallocXB::Malloc
-0003c929  TAllocProfile::Add0x10000
-0003ca43  TAllocProfile::RecordAdd
-0003ca5b  FFixedPoolAlloc::Malloc
-0003ca9c  FFixedPoolAlloc::AllocPage
-0003cb4d  FFixedPoolAlloc::Claim
-0003cbc0  FMallocXB::Free
-0003cc1c  TAllocProfile::Remove0x10000
-0003ccbe  FFixedPoolAlloc::Free
-0003cd1e  FFixedPoolAlloc::FreePage
-0003cd84  FMallocXB::Realloc
-0003cf06  FMallocXB::GetStats
-0003cfbc  FFixedPoolAlloc::GetStats
-0003d082  FMallocXB::DumpAllocsBySize
-0003d0f9  FMallocXB::StartAllocProfile
-0003d169  FMallocXBContiguous::Malloc
-0003d36a  FMallocXBContiguous::AllocPoolTable
-0003d3c5  FMallocXBContiguous::Split
-0003d4f6  FMallocXBContiguous::FindFreeBlock
-0003d72c  FMallocXBContiguous::Free
-0003dc17  TAllocProfile::Remove5000
-0003dcb9  FMallocXBContiguous::StartAllocProfile
-0003af11  FMalloc::SetWatermark
-0003af1b  FMalloc::IncrementWatermark
-0003af1f  FMalloc::DecrementWatermark
-0003b629  FMallocXbox::helper3b629
-0003b646  FMallocXbox::helper3b646
-0003b655  FMallocXbox::helper3b655
-0003b65e  FMallocXbox::helper3b65e
-0003b675  FMallocXbox::helper3b675
-0003b703  FMallocXbox::helper3b703
-0003b74f  FMallocXbox::helper3b74f
-0003b78d  FMallocXbox::helper3b78d
+0003b272  FFixedPoolAlloc::FFixedPoolAlloc (xbox only)
+0003b2ae  FMallocXB::~FMallocXB (xbox only)
+0003b302  FMallocXB::Init (xbox only)
+0003b32c  FMallocXB::SetAuxMalloc (xbox only)
+0003b339  FMallocXB::GetUsedBytes (xbox only)
+0003b363  FMallocXBContiguous::~FMallocXBContiguous (xbox only)
+0003b3ac  FMallocXBContiguous::LockMem (xbox only)
+0003b3f3  FMallocXBContiguous::Realloc (xbox only)
+0003b417  FMallocXBContiguous::GetAllocationSize (xbox only)
+0003b44c  FMallocXBContiguous::GetUsedBytes (xbox only)
+0003b453  FMallocXBContiguous::Init (xbox only)
+0003b794  TAllocProfile::Dump0x10000 (xbox only)
+0003b8c8  TAllocProfile::Dump5000 (xbox only)
+0003b9fc  TAllocProfile::Reset0x10000 (xbox only)
+0003ba4d  TAllocProfile::Reset5000 (xbox only)
+0003bab7  FFixedPoolAlloc::FixedPageWeight (xbox only)
+0003bb55  FMallocXB::FMallocXB (xbox only)
+0003bbde  FMallocXB::GetAllocationSize (xbox only)
+0003bc28  FMallocXB::DumpAllocs (xbox only)
+0003bc73  FMallocXB::DumpAllocProfile (xbox only)
+0003bc85  FMallocXBContiguous::FMallocXBContiguous (xbox only)
+0003bcff  FMallocXBContiguous::GetStats (xbox only)
+0003be28  FMallocXBContiguous::Compact (xbox only)
+0003c339  FMallocXBContiguous::DumpAllocProfile (xbox only)
+0003c5c3  TAllocProfile::TAllocProfile0x10000 (xbox only)
+0003c607  TAllocProfile::TAllocProfile5000 (xbox only)
+0003c64b  TAllocProfile::Add5000 (xbox only)
+0003c765  FFixedPoolAlloc::Dump (xbox only)
+0003c8a1  FMallocXB::Malloc (xbox only)
+0003c929  TAllocProfile::Add0x10000 (xbox only)
+0003ca43  TAllocProfile::RecordAdd (xbox only)
+0003ca5b  FFixedPoolAlloc::Malloc (xbox only)
+0003ca9c  FFixedPoolAlloc::AllocPage (xbox only)
+0003cb4d  FFixedPoolAlloc::Claim (xbox only)
+0003cbc0  FMallocXB::Free (xbox only)
+0003cc1c  TAllocProfile::Remove0x10000 (xbox only)
+0003ccbe  FFixedPoolAlloc::Free (xbox only)
+0003cd1e  FFixedPoolAlloc::FreePage (xbox only)
+0003cd84  FMallocXB::Realloc (xbox only)
+0003cf06  FMallocXB::GetStats (xbox only)
+0003cfbc  FFixedPoolAlloc::GetStats (xbox only)
+0003d082  FMallocXB::DumpAllocsBySize (xbox only)
+0003d0f9  FMallocXB::StartAllocProfile (xbox only)
+0003d169  FMallocXBContiguous::Malloc (xbox only)
+0003d36a  FMallocXBContiguous::AllocPoolTable (xbox only)
+0003d3c5  FMallocXBContiguous::Split (xbox only)
+0003d4f6  FMallocXBContiguous::FindFreeBlock (xbox only)
+0003d72c  FMallocXBContiguous::Free (xbox only)
+0003dc17  TAllocProfile::Remove5000 (xbox only)
+0003dcb9  FMallocXBContiguous::StartAllocProfile (xbox only)
+0003af11  FMalloc::SetWatermark (xbox only)
+0003af1b  FMalloc::IncrementWatermark (xbox only)
+0003af1f  FMalloc::DecrementWatermark (xbox only)
+0003b629  FMallocXbox::helper3b629 (xbox only)
+0003b646  FMallocXbox::helper3b646 (xbox only)
+0003b655  FMallocXbox::helper3b655 (xbox only)
+0003b65e  FMallocXbox::helper3b65e (xbox only)
+0003b675  FMallocXbox::helper3b675 (xbox only)
+0003b703  FMallocXbox::helper3b703 (xbox only)
+0003b74f  FMallocXbox::helper3b74f (xbox only)
+0003b78d  FMallocXbox::helper3b78d (xbox only)
 00235181  UXboxClient::LayoutSplitScreen
 00022fd0  FUN_00022fd0 (compiler generated)
 0003b017  FUN_0003b017 (compiler generated)
@@ -12308,16 +12309,16 @@
 00168d85  FUN_00168d85 (compiler generated)
 001220ea  FUN_001220ea (compiler generated)
 0025e74c  CompilePushBuffer
-0003b4c9  appGetSystemErrorMessageXbox
-0003b6ab  appComputerNameXbox
-0003b6b1  appUserNameXbox
-0003b6b7  appCpuidXbox
-0003c361  appSetBaseDirXbox
-0003c37f  CompareFStrings
-0003e4f5  appLogPlatformInfoXbox_part1
-0003e522  appLogPlatformInfoXbox_part2
-0003e602  appLogPlatformInfoXbox_part3
-0003e637  appLogPlatformInfoXbox_part4
+0003b4c9  appGetSystemErrorMessageXbox (xbox only)
+0003b6ab  appComputerNameXbox (xbox only)
+0003b6b1  appUserNameXbox (xbox only)
+0003b6b7  appCpuidXbox (xbox only)
+0003c361  appSetBaseDirXbox (xbox only)
+0003c37f  CompareFStrings (xbox only)
+0003e4f5  appLogPlatformInfoXbox_part1 (xbox only)
+0003e522  appLogPlatformInfoXbox_part2 (xbox only)
+0003e602  appLogPlatformInfoXbox_part3 (xbox only)
+0003e637  appLogPlatformInfoXbox_part4 (xbox only)
 0003b0a6  FUN_0003b0a6 (compiler generated)
 0003b153  FUN_0003b153 (compiler generated)
 0003b173  FUN_0003b173 (compiler generated)
@@ -12333,36 +12334,36 @@
 0003dda2  FUN_0003dda2 (compiler generated)
 0003ddfc  FUN_0003ddfc (compiler generated)
 0003de54  FUN_0003de54 (compiler generated)
-00014eab  DeleteStaleLinearMaps
+00014eab  DeleteStaleLinearMaps (xbox only)
 0023502e  UXboxClient::SetSplitScreenDetail
-00235065  UXboxClient::CheckPad
-0023508c  UXboxClient::NewViewport
-002350b5  UXboxClient::StopMovie
-002350cc  UXboxClient::IsMoviePlaying
-002350ea  UXboxClient::PendingToBeDestroyed
-00235148  UXboxClient::Serialize
-00235c22  UXboxClient::DisassociateViewportPads
-00235c7d  UXboxClient::UpdateMovie
-00235cdd  UXboxClient::GetLastCurrent
-00235ce3  UXboxClient::SetRumbleFX
-00235d6e  UXboxClient::StopRumble
-00235e23  UXboxClient::TickRumble
-00236032  UXboxClient::UXboxClient
-0023609a  UXboxClient::GetSaveGameDiscSpaceRequired
-002360aa  UXboxClient::GetProfileDiscSpaceRequired
-002360b2  UXboxClient::GetXboxLiveDiscSpaceRequired
-002360ba  UXboxClient::GetSaveGamePadSize
-002360ee  UXboxClient::DeleteSaveAndContainer
-0023613a  UXboxClient::VerifyFile
-00236189  UXboxClient::GetFreeDiscSpace
-0023622f  UXboxClient::Init
-00236336  UXboxClient::GetPadState
-002363c1  UXboxClient::CreateSaveContainer
-0023642e  UXboxClient::GetSaveContainer
-00237a57  UXboxClient::VerifySave
-00237c47  UXboxClient::GetSavesAndContainers
-00238209  UXboxViewport::IgnoreInput
-00238cb5  UXboxViewport::IgnoringInput
+00235065  UXboxClient::CheckPad (xbox only)
+0023508c  UXboxClient::NewViewport (xbox only)
+002350b5  UXboxClient::StopMovie (xbox only)
+002350cc  UXboxClient::IsMoviePlaying (xbox only)
+002350ea  UXboxClient::PendingToBeDestroyed (xbox only)
+00235148  UXboxClient::Serialize (xbox only)
+00235c22  UXboxClient::DisassociateViewportPads (xbox only)
+00235c7d  UXboxClient::UpdateMovie (xbox only)
+00235cdd  UXboxClient::GetLastCurrent (xbox only)
+00235ce3  UXboxClient::SetRumbleFX (xbox only)
+00235d6e  UXboxClient::StopRumble (xbox only)
+00235e23  UXboxClient::TickRumble (xbox only)
+00236032  UXboxClient::UXboxClient (xbox only)
+0023609a  UXboxClient::GetSaveGameDiscSpaceRequired (xbox only)
+002360aa  UXboxClient::GetProfileDiscSpaceRequired (xbox only)
+002360b2  UXboxClient::GetXboxLiveDiscSpaceRequired (xbox only)
+002360ba  UXboxClient::GetSaveGamePadSize (xbox only)
+002360ee  UXboxClient::DeleteSaveAndContainer (xbox only)
+0023613a  UXboxClient::VerifyFile (xbox only)
+00236189  UXboxClient::GetFreeDiscSpace (xbox only)
+0023622f  UXboxClient::Init (xbox only)
+00236336  UXboxClient::GetPadState (xbox only)
+002363c1  UXboxClient::CreateSaveContainer (xbox only)
+0023642e  UXboxClient::GetSaveContainer (xbox only)
+00237a57  UXboxClient::VerifySave (xbox only)
+00237c47  UXboxClient::GetSavesAndContainers (xbox only)
+00238209  UXboxViewport::IgnoreInput (xbox only)
+00238cb5  UXboxViewport::IgnoringInput (xbox only)
 00235127  FUN_00235127 (compiler generated)
 002360c0  UXboxClient::~UXboxClient (compiler generated)
 002361d3  FUN_002361d3 (compiler generated)
@@ -12374,66 +12375,66 @@
 00237db7  FUN_00237db7 (compiler generated)
 00238cbc  UXboxViewport::~UXboxViewport (compiler generated)
 00238cdd  FUN_00238cdd (compiler generated)
-000175ed  XboxCopyFileEx
-00238d2b  FXboxMovie::Attach
-00238d78  FXboxMovie::~FXboxMovie
-00238db5  FXboxMovie::Stop
-00238e12  FXboxMovie::Update
-002390f8  FXboxMovie::Serialize
-00239138  FXboxMovie::GetVideoSize
-002391ba  FXboxMovie::Dispatch
-00239271  FXboxMovie::Create
-002392f3  FXboxMovie::Open
-00239494  FXMVPlayer::FXMVPlayer
-002394d8  FXMVPlayer::Close
-00239574  FXMVPlayer::Finish
-002396c9  FXMVPlayer::AdvanceTexture
-00239760  FXMVPlayer::AdvanceOverlay
+000175ed  XboxCopyFileEx (xbox only)
+00238d2b  FXboxMovie::Attach (xbox only)
+00238d78  FXboxMovie::~FXboxMovie (xbox only)
+00238db5  FXboxMovie::Stop (xbox only)
+00238e12  FXboxMovie::Update (xbox only)
+002390f8  FXboxMovie::Serialize (xbox only)
+00239138  FXboxMovie::GetVideoSize (xbox only)
+002391ba  FXboxMovie::Dispatch (xbox only)
+00239271  FXboxMovie::Create (xbox only)
+002392f3  FXboxMovie::Open (xbox only)
+00239494  FXMVPlayer::FXMVPlayer (xbox only)
+002394d8  FXMVPlayer::Close (xbox only)
+00239574  FXMVPlayer::Finish (xbox only)
+002396c9  FXMVPlayer::AdvanceTexture (xbox only)
+00239760  FXMVPlayer::AdvanceOverlay (xbox only)
 0023980d  FXMVPlayer::Stop
 0023981e  FXMVPlayer::TerminateImmediately
 0023982f  FXMVPlayer::EnableOverlay
-0023984b  GetNextFilePacket
-002398c4  ReadNextFilePacket
-00239946  GetNextMemoryPacket
-002399a6  ReadNextMemoryPacket
-002399e7  FXMVPlayer::~FXMVPlayer
-002399fd  FXMVPlayer::OpenFile
-00239ac9  FXMVPlayer::OpenStreaming
-00239c2f  FXMVPlayer::OpenFromMemory
+0023984b  GetNextFilePacket (xbox only)
+002398c4  ReadNextFilePacket (xbox only)
+00239946  GetNextMemoryPacket (xbox only)
+002399a6  ReadNextMemoryPacket (xbox only)
+002399e7  FXMVPlayer::~FXMVPlayer (xbox only)
+002399fd  FXMVPlayer::OpenFile (xbox only)
+00239ac9  FXMVPlayer::OpenStreaming (xbox only)
+00239c2f  FXMVPlayer::OpenFromMemory (xbox only)
 002399c5  FUN_002399c5 (compiler generated)
 00239aa8  FUN_00239aa8 (compiler generated)
 00291733  FUN_00291733 (ghidra text)
 00015281  XboxMain
-000116ea  XboxFeedbackSerialize
-000129ad  XboxFileManagerInit
-00012bd7  XboxFileManagerShutdown
-00011f2b  XboxDeleteDirectory
-00012e91  XboxCreateFileWriter
-00013122  XboxCacheFile
-00014bd3  XboxSplashPath
+000116ea  XboxFeedbackSerialize (xbox only)
+000129ad  XboxFileManagerInit (xbox only)
+00012bd7  XboxFileManagerShutdown (xbox only)
+00011f2b  XboxDeleteDirectory (xbox only)
+00012e91  XboxCreateFileWriter (xbox only)
+00013122  XboxCacheFile (xbox only)
+00014bd3  XboxSplashPath (xbox only)
 00235ae1  UXboxClient::UpdateViewports
 00237dd8  UXboxClient::ShutdownAfterError
-00237e72  UXboxClient::Destroy
-002350b0  UXboxClient::PostEditChange
-00238c8e  UXboxViewport::UXboxViewport
-00237f14  UXboxViewport::Destroy
-00237f19  UXboxViewport::ShutdownAfterError
-002381a5  UXboxViewport::ResizeViewport
-002381ed  UXboxViewport::Repaint
-00238216  UXboxViewport::SetRenderMarker
-0023824e  UXboxViewport::BeginRenderEvent
-00238286  UXboxViewport::EndRenderEvent
-0023828b  UXboxViewport::GetLocalizedKeyName
-00238d01  UXboxViewport::UpdateInput
-00238b71  UXboxViewport::OpenWindow
+00237e72  UXboxClient::Destroy (xbox only)
+002350b0  UXboxClient::PostEditChange (xbox only)
+00238c8e  UXboxViewport::UXboxViewport (xbox only)
+00237f14  UXboxViewport::Destroy (xbox only)
+00237f19  UXboxViewport::ShutdownAfterError (xbox only)
+002381a5  UXboxViewport::ResizeViewport (xbox only)
+002381ed  UXboxViewport::Repaint (xbox only)
+00238216  UXboxViewport::SetRenderMarker (xbox only)
+0023824e  UXboxViewport::BeginRenderEvent (xbox only)
+00238286  UXboxViewport::EndRenderEvent (xbox only)
+0023828b  UXboxViewport::GetLocalizedKeyName (xbox only)
+00238d01  UXboxViewport::UpdateInput (xbox only)
+00238b71  UXboxViewport::OpenWindow (xbox only)
 000afb19  UViewport::UViewport
-002365bb  UXboxClient::DialogMenu
+002365bb  UXboxClient::DialogMenu (xbox only)
 002366fe  UXboxClient::OpenNewViewport
-0023689a  UXboxClient::ShowLostLinkWarning
-00236a4e  UXboxClient::Exec
+0023689a  UXboxClient::ShowLostLinkWarning (xbox only)
+00236a4e  UXboxClient::Exec (xbox only)
 0023712e  UXboxClient::Tick
-0023787e  UXboxClient::StartMovie
-00237f1e  UXboxViewport::Exec
+0023787e  UXboxClient::StartMovie (xbox only)
+00237f1e  UXboxViewport::Exec (xbox only)
 00234f29  FUN_00234f29 (compiler generated)
 002350fc  FUN_002350fc (compiler generated)
 00236225  UXboxClient::InternalConstructor (compiler generated)
