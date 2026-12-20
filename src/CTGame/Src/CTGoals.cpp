@@ -1210,7 +1210,7 @@ void UGOAL_Shoot::OnActivate()
     if (Time < -1.f)
         Time = NumShots * P->Weapon->ShotDelay * 1.5f + 0.5f;
     if (NumShots)
-        Bot->SetShotCounter(NumShots);
+        Bot->StartShooting(NumShots);
     if (Time != -1.f)
         Bot->CurrentShootGoal = this;
 }

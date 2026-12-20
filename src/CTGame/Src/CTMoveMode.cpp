@@ -163,8 +163,10 @@ public:
         Bot->CanDodgeNow = 0;
         if (!State->InOffensiveMode)
         {
+            // on the defensive it only goes back to the cover
             Bot->EnableTurning(1, 1, 0);
             State->MoveModePosition = Cover->Location;
+            return;
         }
         // the cover's side axis
         const FVector Side(Cover->LookDir.Z * 0.f - Cover->LookDir.Y, Cover->LookDir.X - Cover->LookDir.Z * 0.f, Cover->LookDir.Y * 0.f - Cover->LookDir.X * 0.f);
@@ -543,7 +545,7 @@ void UStateAbstractAttack::DebugOutputSelf(FOutputDevice& Ar)
 
 UBOOL UStateAbstractAttack::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     Bot->InAttackState = 1;
     Bot->SetFocus(Bot->Enemy);
     Bot->SetPawnIdle(2);
@@ -572,7 +574,7 @@ FLOAT UStateAbstractAttack::EstimateUtility(ACTBot* InBot, const ULocalSituation
     APawn* P = Bot->Pawn;
     if (!P->Weapon && !P->IsA(ATurret::StaticClass()))
         return 0.f;
-    AActor* Target = InBot->PickEnemy();
+    AActor* Target = InBot->GetBestEnemy();
     if (FollowEnemyGoal && FollowEnemyGoal->FollowTarget != Target)
     {
         FollowEnemyGoal->Clear();
@@ -613,7 +615,7 @@ INT ACTBot::MoveWithinRangeOfPoint(const FVector& Dest, FLOAT MinDist, FLOAT Max
     return MoveWithinRange(Dest, FVector(0.f, 0.f, 0.f), MinDist, MaxDist, 0);
 }
 
-AActor* ACTBot::PickEnemy()
+AActor* ACTBot::GetBestEnemy()
 {
     if (Level->TimeSeconds - Situation->LastUpdateTime > 0.5f)
         Situation->Update(this, Pawn->SightRadius);
@@ -683,8 +685,12 @@ void ACTBot::DoStep(INT Dir, UBOOL bAimOnly, UGoalQueue* Queue)
     Queue->AddGoal(new(GetOuter()) UGOAL_WaitForLanding);
 }
 
+// 0x0020b9c7; the PC's is DoCornerOut, 0x1000d530
 INT ACTBot::DoCornerStep(INT Dir, UGoalQueue* Queue)
 {
+    // the PC takes no queue as the state's own, as the other maneuvers do. the Xbox does not check.
+    if (!Queue)
+        Queue = CurrentState->Goals;
     if (ACoverPoint* Cover = GetReservedCover())
     {
         Pawn->Rotation = Cover->Rotation;
@@ -795,7 +801,8 @@ UBOOL UStateAbstractAttack::PerformManeuver(INT Maneuver)
         break;
     case 0x200:
         AddGoal(new(Bot->GetOuter()) UGOAL_Follow(Enemy, Bot->Pawn->Weapon->OptimalDist, 1));
-        break;
+        // faithful: the goal is added, but both builds answer 0 for this one
+        return 0;
     case 0x1000:
         Bot->DoThrowGrenade(nullptr);
         break;
@@ -834,9 +841,9 @@ UBOOL ACTSquadNative::IsBattleRestricted()
     return Level->TimeSeconds < NextCantFireTime;
 }
 
-void ACTBot::SelectEnemy()
+void ACTBot::SetBestEnemy()
 {
-    SetEnemy(PickEnemy());
+    SetEnemy(GetBestEnemy());
 }
 
 BYTE ACTBot::PickCombatRole()
@@ -925,7 +932,9 @@ void ULocalSituation::Update(ACTBot* Bot, FLOAT Radius)
         Bot->SuggestedEnemy = nullptr;
     const FVector Origin = Bot->GrenadeTarget ? Bot->GrenadeTarget->Location : P->Location;
     LastUpdateTime = Bot->Level->TimeSeconds;
-    if (!Bot->Level->Game->bBlindAI)
+    // a blind AI gets no target at all, not even the suggested one
+    if (Bot->Level->Game->bBlindAI)
+        return;
     {
         for (AController* C = Bot->Level->ControllerList; C; C = C->nextController)
         {
@@ -954,8 +963,9 @@ void ULocalSituation::Update(ACTBot* Bot, FLOAT Radius)
                     ClosestEnemyDistSqr = DistSq;
                     BestTarget = Other;
                 }
+                // the enemy is the one the stimulus names, at the bot's place
                 if (!OldEnemies)
-                    P->PostStimulusToWorld(0x15, P->Location);
+                    Other->PostStimulusToWorld(0x15, Bot->Pawn->Location);
             }
             else if (Relation == 2)
             {

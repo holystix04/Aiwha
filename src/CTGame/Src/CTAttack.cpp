@@ -31,7 +31,7 @@ void UGOAL_ChangePhysics::OnActivate()
 
 void UStateAttack::UpdateSelf(FLOAT DeltaTime)
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
 }
 
 // ---------------------------------------------------------------------------------------------- battle droid
@@ -54,7 +54,7 @@ UBOOL UStateBattleDroidAttack::ProcessStimulus(UStimulus* Stimulus)
 
 UBOOL UStateBattleDroidAttack::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (Bot->Enemy)
     {
         Bot->InAttackState = 1;
@@ -69,7 +69,7 @@ UBOOL UStateBattleDroidAttack::OnActivate()
 
 void UStateBattleDroidAttack::UpdateSelf(FLOAT DeltaTime)
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (ENEMY_LOST())
     {
         ClearGoals();
@@ -172,7 +172,7 @@ void UStateBattleDroidAttack::UpdateSelf(FLOAT DeltaTime)
 
 UBOOL UStateDroidekaAttack::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     Bot->InAttackState = 1;
     Bot->SetFocus(Bot->Enemy);
     Bot->EnableTurning(1, 1, 0);
@@ -182,7 +182,7 @@ UBOOL UStateDroidekaAttack::OnActivate()
 
 void UStateDroidekaAttack::UpdateSelf(FLOAT DeltaTime)
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (ENEMY_LOST())
     {
         ClearGoals();
@@ -202,7 +202,7 @@ void UStateDroidekaAttack::UpdateSelf(FLOAT DeltaTime)
 
 UBOOL UStateSimpleAttack::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     Bot->InAttackState = 1;
     Bot->SetFocus(Bot->Enemy);
     Bot->SetPawnIdle(2);
@@ -370,7 +370,7 @@ UBOOL UStateFlyingAttack::ProcessStimulus(UStimulus* Stimulus)
 
 UBOOL UStateFlyingAttack::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     Bot->InAttackState = 1;
     Bot->SetPawnIdle(2);
     APawn* P = Bot->Pawn;
@@ -409,7 +409,7 @@ void UStateFlyingAttack::UpdateSelf(FLOAT DeltaTime)
     static FName NAME_ScavHeadThrow(TEXT("ScavHeadThrow"), FNAME_Intrinsic);
     static FName NAME_ChargeUp(TEXT("ChargeUp"), FNAME_Intrinsic);
 
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     APawn* Enemy = Cast<APawn>(Bot->Enemy);
     if (!Enemy || !Enemy->IsValidEnemy())
     {
@@ -504,7 +504,7 @@ void UStateFlyingAttack::UpdateSelf(FLOAT DeltaTime)
     case 2:
         Bot->CanDodgeNow = 0;
         AddGoal(new(GetOuter()) UGOAL_PlayAnim(NAME_ChargeUp, NAME_None, 0, 1e10f, 1, 3));
-        AddGoal(new(GetOuter()) UGOAL_Shoot(1.5f, -1));
+        AddGoal(new(GetOuter()) UGOAL_Shoot(3.f, -1));
         AddGoal(new(GetOuter()) UGOAL_Sleep(PostFirePauseTime));
         break;
     case 0x200:
@@ -517,7 +517,7 @@ void UStateFlyingAttack::UpdateSelf(FLOAT DeltaTime)
         AddGoal(new(GetOuter()) UGOAL_PlayAnim(NAME_ChargeUp, NAME_None, 0, 1e10f, 1, 3));
         AddGoal(new(GetOuter()) UGOAL_Shoot(-1));
         AddGoal(new(GetOuter()) UGOAL_Goto(FlyNode, 0.f));
-        const FLOAT Left = 1.5f - (FlyNode->Location - P->Location).Size() / P->AirSpeed;
+        const FLOAT Left = 3.f - (FlyNode->Location - P->Location).Size() / P->AirSpeed;
         AddGoal(new(GetOuter()) UGOAL_Sleep(Left > 0.f ? Left : 0.f));
         AddGoal(new(GetOuter()) UGOAL_Shoot(0));
         AddGoal(new(GetOuter()) UGOAL_TurnTo(Enemy, 1));
@@ -612,7 +612,7 @@ UBOOL UStateWookieeAttack::ProcessStimulus(UStimulus* Stimulus)
 
 UBOOL UStateWookieeAttack::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     Bot->InAttackState = 1;
     Bot->SetFocus(Bot->Enemy);
     Bot->SetPawnIdle(2);
@@ -634,7 +634,7 @@ UBOOL UStateWookieeAttack::OnShutdown()
 
 void UStateWookieeAttack::UpdateSelf(FLOAT DeltaTime)
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (ENEMY_LOST())
     {
         ClearGoals();
@@ -772,14 +772,14 @@ UBOOL ACTBot::CanThrowGrenadeTo(const FVector& Dest)
 
 UBOOL UStateStationaryAttack::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     Bot->InAttackState = 1;
     Bot->CanDodgeNow = 1;
     Bot->SetFocus(Bot->Enemy);
     Bot->SetPawnIdle(2);
     Bot->EnableTurning(1, 1, 0);
     ANavigationPoint* Best = nullptr;
-    FLOAT BestDist = 1e10f;
+    FLOAT BestDist = 1e20f;
     for (ANavigationPoint* Nav = Bot->Level->NavigationPointList; Nav; Nav = Nav->nextNavigationPoint)
     {
         if (!Nav->IsA(ACoverPoint::StaticClass()))
@@ -805,7 +805,7 @@ UBOOL UStateStationaryAttack::OnShutdown()
 
 void UStateStationaryAttack::UpdateSelf(FLOAT DeltaTime)
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (ENEMY_LOST())
     {
         ClearGoals();
@@ -983,7 +983,7 @@ void UStateTurretAttack::UpdateSelf(FLOAT DeltaTime)
     MountedTurret = 1;
     if (!Bot->Enemy || !Bot->Enemy->IsValidEnemy() || Bot->Level->TimeSeconds - LastSetEnemyTime > 3.f)
     {
-        Bot->SelectEnemy();
+        Bot->SetBestEnemy();
         LastSetEnemyTime = Bot->Level->TimeSeconds;
     }
     Bot->InAttackState = Bot->Enemy != nullptr;
@@ -1015,7 +1015,9 @@ UBOOL UStateGeonosianWarriorAttack::ProcessStimulus(UStimulus* Stimulus)
     if (Group == 0 || Group == 14)
     {
         APawn* Instigator = Stimulus->Instigator;
-        if (Bot->Pawn->Physics == 2 || !Bot->CanDodge() || !Instigator || Bot->Pawn->GetRelationTowards(Instigator) != 0)
+        // the dodge time and CanDodgeNow are read here, without the pawn's bCanDodge that CanDodge asks.
+        if (Bot->Pawn->Physics == 2 || !(Bot->Level->TimeSeconds > Bot->NextDodgeTime) || !Bot->CanDodgeNow
+            || !Instigator || Bot->Pawn->GetRelationTowards(Instigator) != 0)
             return 0;
         if (!((Instigator->Location - Bot->Pawn->Location).SizeSquared() < 4000000.f))
             return 0;
@@ -1030,7 +1032,7 @@ UBOOL UStateGeonosianWarriorAttack::ProcessStimulus(UStimulus* Stimulus)
 
 UBOOL UStateGeonosianWarriorAttack::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (Bot->Enemy)
     {
         Bot->InAttackState = 1;
@@ -1102,7 +1104,7 @@ void UStateGeonosianWarriorAttack::DoDefensiveJump()
 
 void UStateGeonosianWarriorAttack::UpdateSelf(FLOAT DeltaTime)
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (ENEMY_LOST())
     {
         Bot->StopShooting();
@@ -1230,7 +1232,7 @@ UBOOL UStateDroneAttack::ProcessStimulus(UStimulus* Stimulus)
 
 UBOOL UStateDroneAttack::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (Bot->Enemy)
     {
         Bot->InAttackState = 1;
@@ -1253,7 +1255,7 @@ UBOOL UStateDroneAttack::OnShutdown()
 
 void UStateDroneAttack::UpdateSelf(FLOAT DeltaTime)
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (ENEMY_LOST())
     {
         Bot->StopShooting();
@@ -1370,7 +1372,7 @@ UBOOL UStateSpiderDroidAttack::ProcessStimulus(UStimulus* Stimulus)
 
 UBOOL UStateSpiderDroidAttack::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     Bot->InAttackState = 1;
     Bot->SetFocus(Bot->Enemy);
     Bot->EnableTurning(1, 1, 0);
@@ -1419,7 +1421,7 @@ UBOOL UStateSpiderDroidAttack::UpdatePre(FLOAT DeltaTime)
 
 void UStateSpiderDroidAttack::UpdateSelf(FLOAT DeltaTime)
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (ENEMY_LOST())
     {
         ClearGoals();
@@ -1537,7 +1539,7 @@ void UStateSpiderDroidAttack::UpdateSelf(FLOAT DeltaTime)
 
 UBOOL UStateBerserk::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     AddGoal(new(GetOuter()) UGOAL_TurnTo(Bot->Enemy, 0));
     Bot->InAttackState = 1;
     Bot->SetPawnIdle(3);
@@ -1591,7 +1593,7 @@ FLOAT UStateBerserk::EstimateUtility(ACTBot* InBot, const ULocalSituation* Situa
 
 void UStateBerserk::UpdateSelf(FLOAT DeltaTime)
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (ENEMY_LOST())
     {
         ClearGoals();
@@ -1725,7 +1727,7 @@ UBOOL UStateHeavyAttack::ProcessStimulus(UStimulus* Stimulus)
 
 UBOOL UStateHeavyAttack::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (Bot->Enemy)
     {
         Bot->InAttackState = 1;
@@ -1752,7 +1754,7 @@ UBOOL UStateHeavyAttack::OnShutdown()
 
 void UStateHeavyAttack::UpdateSelf(FLOAT DeltaTime)
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (ENEMY_LOST())
     {
         ClearGoals();
@@ -1903,7 +1905,7 @@ void UStateTrandoshanAttack::OnResume()
 
 UBOOL UStateTrandoshanAttack::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (!Bot->Enemy)
         return 1;
     Bot->InAttackState = 1;
@@ -1932,7 +1934,7 @@ UBOOL UStateTrandoshanAttack::OnShutdown()
 
 void UStateTrandoshanAttack::UpdateSelf(FLOAT DeltaTime)
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     if (!Bot->Enemy || !Bot->Pawn || !Bot->Pawn->Weapon || !Bot->Enemy->IsValidEnemy())
     {
         ClearGoals();

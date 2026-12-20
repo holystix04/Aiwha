@@ -411,7 +411,7 @@ void ACTSquadNative::PlayerWentBerserk(APawn* Player)
     static FName NAME_PlayerBerserk(TEXT("PlayerBerserk"), FNAME_Intrinsic);
     if (Player != SquadLeader)
         return;
-    Player->eventTriggerEvent(NAME_PlayerBerserk, Player, Player);
+    eventTriggerEvent(NAME_PlayerBerserk, Player, Player);
     APawn* Closest = GetClosestSquadMemberTo(Player->Location, nullptr, 0, 1, 1e10f);
     if (Closest)
         AddVoiceLine(Closest, 0x66, nullptr, -1.f);
@@ -975,7 +975,7 @@ void ACTSquadNative::CompleteObjective(INT Index)
 // 0x00203d9a
 void ACTSquadNative::DebugOutputSelf(FOutputDevice& Ar)
 {
-    UObject::DebugOutputSelf(Ar);
+    AActor::DebugOutputSelf(Ar);
     Ar.Logf(TEXT("Num Assignments: %d\n"), Assignments.Num());
     Ar.Logf(TEXT("Num Objectives: %d\n"), Objectives.Num());
     if (bInBattle)

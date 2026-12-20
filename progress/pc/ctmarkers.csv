@@ -17,7 +17,7 @@ address,size,status,xbox,how,name
 10001c00,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_Crouch,FUN_10001c00
 10001c30,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_WaitUntilNear,FUN_10001c30
 10001c60,143,same,00228541,name,virtual AMarkerDisarmTrapNative::FinishMarker(void)
-10001cf0,1124,same,0022821f,name: calls 21/21; code 0.57; reviewed: checked by hand: the same stages as our source; our ResetMovement is the pc's ACTBot::DefaultStance,virtual AMarkerDisarmTrapNative::Update(void)
+10001cf0,1124,same,0022821f,"name: calls 21/21; code 0.57; reviewed: checked by hand: the same stages as our source; it calls ACTBot::DefaultStance, which our source had named ResetMovement",virtual AMarkerDisarmTrapNative::Update(void)
 10002160,56,same,002285b9,name: strings +0 -1; floats +0.95; reviewed: checked by hand: the 0.95 priority is an immediate on the pc and a constant the xbox features read as a string,virtual AMarkerDoorBreachNative::Initiate(class APawn *)
 100021a0,1310,same,002285ed,"name: floats -2.0; reviewed: checked by hand: both builds use 512, -1 and 1e10 here; the xbox's 2.0 is not in its code",virtual AMarkerDoorBreachNative::Update(void)
 100026c0,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_ChangeAimTurn,FUN_100026c0
@@ -173,8 +173,8 @@ address,size,status,xbox,how,name
 10005c70,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_ChangeWeapon,FUN_10005c70
 10005ca0,379,same,00226e53,name: strings +1 -0; reviewed: checked by hand: the same as our source; the pc's extra string is part of an address,virtual UStateMarkerAttack::OnActivate(void)
 10005e40,655,same,00227030,name: strings +2 -0; calls 5/5; vcalls +0x4; reviewed: checked by hand: the same distances (850 and 1200 units) and 5 second wait as our source,UStateMarkerAttack::SelectWeapon(void)
-100060d0,20,same,0022720c,name: calls 2/2; reviewed: checked by hand: our SelectEnemy is the pc's ACTBot::SetBestEnemy,UStateMarkerAttack::ChooseEnemy(void)
-100060f0,1804,same,002276da,name: strings +2 -2; floats -3.05185e-05; calls 27/34; reviewed: checked by hand: the pc picks one action where our source builds a mask and tests it in the same order; the xbox's extra strings and 1/32767 come from inlined calls,virtual UStateMarkerAttack::UpdateSelf(float)
+100060d0,20,same,0022720c,"name; reviewed: checked by hand: it calls ACTBot::SetBestEnemy, which our source had named SelectEnemy",UStateMarkerAttack::ChooseEnemy(void)
+100060f0,1804,same,002276da,name: strings +2 -2; floats -3.05185e-05; reviewed: checked by hand: the pc picks one action where our source builds a mask and tests it in the same order; the xbox's extra strings and 1/32767 come from inlined calls,virtual UStateMarkerAttack::UpdateSelf(float)
 10006800,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_MoveAndRotate,FUN_10006800
 10006830,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_Shoot,FUN_10006830
 10006860,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_ThrowGrenade,FUN_10006860

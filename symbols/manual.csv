@@ -3126,7 +3126,7 @@ address,class,name
 00217505,UGOAL_WaitForScriptState,UpdateSelf
 0021756e,UGOAL_WaitUntilNear,UGOAL_WaitUntilNear
 00217598,UGOAL_WaitUntilNear,UpdateSelf
-00207cf9,ACTBot,SetShotCounter
+00207cf9,ACTBot,StartShooting
 00206fa4,APawn,SetDodgeStart
 00215f41,AActor,eventUsedBy
 00216a38,UGOAL_MoveAndRotate,OnActivate
@@ -3269,8 +3269,8 @@ address,class,name
 00206afe,ACTBot,MoveWithinRange
 00207ab7,ACTBot,MoveWithinRangeOf
 00225920,ACTBot,MoveWithinRangeOfPoint
-0020a6f8,ACTBot,PickEnemy
-0020d6f3,ACTBot,SelectEnemy
+0020a6f8,ACTBot,GetBestEnemy
+0020d6f3,ACTBot,SetBestEnemy
 00206c35,ACTBot,IsSquadInCombat
 0020a420,ACTBot,PickCombatRole
 00206991,ACTBot,CanSeeOrRemember
@@ -3776,7 +3776,7 @@ address,class,name
 0020f294,ACTBot,DecideNextState
 0020f3ba,ACTBot,PostDiedOrIncapacitatedCleanup
 0020db08,ACTBot,StateChanged
-0020a624,ACTBot,ResetMovement
+0020a624,ACTBot,DefaultStance
 0020e4c9,ACTBot,UpdateCombat
 0020a84f,ACTBot,UpdateGunSafety
 0020e164,ACTBot,UpdateGestures
@@ -3850,7 +3850,7 @@ address,class,name
 00228541,AMarkerDisarmTrapNative,FinishMarker
 002281ad,AMarkerDisarmTrapNative,OnCancel
 00228031,AMarkerDisarmTrapNative,ParticipantResume
-00201e55,ACTMarker,SetParticipantsPriority
+00201e55,ACTMarker,SetMarkerNoGoalPriority
 002285ed,AMarkerDoorBreachNative,Update
 002285b9,AMarkerDoorBreachNative,Initiate
 00228a00,AMarkerDoorBreachNative,ParticipantResume

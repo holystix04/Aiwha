@@ -120,6 +120,18 @@ void UStateMarker::UpdateSelf(FLOAT DeltaTime)
         static_cast<ACTMarker*>(P->SquadMarker)->FailMarker(P);
 }
 
+// 0x00221fb5
+bool UStateMarker::ModifySquadActionInfo(INT& IconX, INT& IconY, FString& Info)
+{
+    ASquadMarker* Marker = Bot->Pawn->SquadMarker;
+    if (!Marker)
+        return 0;
+    IconX = Marker->HUDIconX;
+    IconY = Marker->HUDIconY;
+    Info = Marker->ActionString;
+    return 1;
+}
+
 UBOOL UStateSquad::OnActivate()
 {
     Bot->EnableBotCombat(1);
@@ -158,7 +170,7 @@ UBOOL UStateTether::OnShutdown()
     return 1;
 }
 
-// 0x0022357f. the point man follows the tether pawn or goes to the tether target; the others follow the point man.
+// 0x00223368. the leader signals a stance change; everyone runs and fights.
 UBOOL UStateTether::OnActivate()
 {
     static FName NAME_GestureSignalRoundUp(TEXT("GestureSignalRoundUp"), FNAME_Intrinsic);
@@ -247,7 +259,8 @@ FLOAT UStateTether::EstimateUtility(ACTBot* InBot, const ULocalSituation* Situat
     return 0.05f;
 }
 
-// 0x0022357f. the formation follows the member with movement role 3 (GetMemberWithRole, 0x000f841c).
+// 0x0022357f. the point man follows the tether pawn or goes to the tether target; the others follow the member with
+// movement role 3 in formation (GetMemberWithRole, 0x000f841c).
 void UStateTether::Plan()
 {
     ASquad* Squad = Bot->Pawn->Squad;
@@ -579,7 +592,7 @@ UBOOL UStatePerched::UpdatePre(FLOAT DeltaTime)
 // 0x0022248a
 UBOOL UStateRetreat::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     Bot->SetFocus(Bot->Enemy);
     Bot->EnableTurning(1, 1, 0);
     ANavigationPoint* Start = Bot->Pawn->GetAnchor();
@@ -1198,7 +1211,7 @@ void UStateSquadAttack::OnResume()
 void UStateSquadAttack::UpdateSelf(FLOAT DeltaTime)
 {
     AActor* OldEnemy = Bot->Enemy;
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     AActor* NewEnemy = Bot->Enemy;
     if (!NewEnemy || !NewEnemy->IsValidEnemy())
     {
@@ -1231,7 +1244,7 @@ void UStateSquadAttack::UpdateSelf(FLOAT DeltaTime)
     {
         SetMoveMode(ComputeMoveMode(~Excluded));
         ForceMoveModeDecision = 0;
-        NextMoveModeTime = Now + 1.f;
+        NextMoveModeTime = Now + 3.f;
         if (Goals->Head)
         {
             Bot->StopShooting();
@@ -1253,13 +1266,14 @@ void UStateSquadAttack::UpdateSelf(FLOAT DeltaTime)
             CurMoveMode->Update(this, DeltaTime);
     }
     // CurMoveMode is not checked again here, as on the Xbox
-    if (InOffensiveMode && !Bot->ExecutingCriticalGoal && CurMoveMode->CanShoot(this) && !Goals->Head)
-        Bot->SetShotCounter(Bot->BurstCount);
+    // a burst is started only when none is being fired.
+    if (InOffensiveMode && !Bot->bWantsToFire && CurMoveMode->CanShoot(this) && !Goals->Head)
+        Bot->StartShooting(Bot->BurstCount);
 }
 
 UBOOL UStateSquadAttack::OnActivate()
 {
-    Bot->SelectEnemy();
+    Bot->SetBestEnemy();
     Bot->CanDodgeNow = 1;
     Bot->CanReloadNow = 0;
     Bot->InAttackState = 1;

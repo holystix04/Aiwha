@@ -16,3 +16,5 @@
     FLOAT EstimateUtility(ACTBot* InBot, const ULocalSituation* Situation) override;
     // 0x00221efd. a failed marker is failed through the pawn.
     void UpdateSelf(FLOAT DeltaTime) override;
+    // 0x00221fb5, which the Xbox linker shares with UStateTurretAttack's; the PC's is 0x1003e1a0. the marker's icon and text.
+    bool ModifySquadActionInfo(INT& IconX, INT& IconY, FString& Info) override;

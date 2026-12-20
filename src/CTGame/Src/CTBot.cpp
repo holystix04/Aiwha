@@ -717,7 +717,7 @@ ANavigationPoint* ACTBot::FindSquadCoverOrCombat(const FVector& Focus, const FVe
     const UBOOL bHasStacker = Pawn->Squad && Pawn->Squad->GetMemberWithCombatRole(3);
     const FLOAT RadiusSq = Radius * Radius;
     const FLOAT PawnToFocusSq = (Pawn->Location - Focus).SizeSquared();
-    FLOAT BestScore = 1e10f;
+    FLOAT BestScore = 1e20f;
     ANavigationPoint* Best = nullptr;
     for (ANavigationPoint* Nav = Level->NavigationPointList; Nav; Nav = Nav->nextNavigationPoint)
     {
@@ -1401,7 +1401,7 @@ UBOOL ACTBot::CanJumpTo(const FVector& Dest)
 }
 
 // 0x0020a624
-void ACTBot::ResetMovement()
+void ACTBot::DefaultStance()
 {
     EnableTurning(0, 1, 0);
     Crouch(0);
@@ -1420,7 +1420,7 @@ void ACTBot::StateChanged()
     MainGoals->Clear();
     bLookDirectorEnabled = 0;
     SetGestureSuite(0);
-    ResetMovement();
+    DefaultStance();
     Stop();
     bAutoSelectRunOrWalk = 0;
     StopShooting();
@@ -1504,7 +1504,7 @@ void ACTBot::PostDiedOrIncapacitatedCleanup()
 void ACTBot::UpdateCombat(FLOAT DeltaSeconds)
 {
     if (!Enemy || !Enemy->IsValidEnemy())
-        SelectEnemy();
+        SetBestEnemy();
     if (Enemy && IsSquadInCombat())
     {
         FVector Dir = Enemy->Location - Pawn->Location;
@@ -1525,7 +1525,7 @@ void ACTBot::UpdateCombat(FLOAT DeltaSeconds)
             }
             SetFocus(Enemy);
             EnableTurning(1, 1, 0);
-            SetShotCounter(BurstCount);
+            StartShooting(BurstCount);
             return;
         }
     }
@@ -1962,7 +1962,7 @@ void ACTBot::Destroy()
 // 0x0020e959
 void ACTBot::DebugOutputSelf(FOutputDevice& Ar)
 {
-    UObject::DebugOutputSelf(Ar);
+    AActor::DebugOutputSelf(Ar);
     if (Enemy)
         Ar.Logf(TEXT("Enemy: %s\n"), Enemy->GetName());
     else

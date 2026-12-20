@@ -135,9 +135,9 @@
     // 0x0020aa07. CT's name (controller slot 0x1f0).
     UBOOL SafeToShoot(AActor* Target, const FVector& Start) override;
     // 0x0020a6f8. the squad's commanded enemy when it is valid and the situation's target is not a near pawn.
-    AActor* PickEnemy();
+    AActor* GetBestEnemy();
     // 0x0020d6f3
-    void SelectEnemy();
+    void SetBestEnemy();
     // 0x00206c35
     UBOOL IsSquadInCombat() const;
     // 0x0020a420. the bot's role around a combat node, set in the squad. 2 at the front, 3 behind.
@@ -164,14 +164,16 @@
     void DoMeleeAnim(AActor* Target, UGoalQueue* Queue);
     // 0x0020c0f4. a thrown grenade between crouched phases.
     void DoThrowGrenade(UGoalQueue* Queue);
-    // 0x00207cf9. CT's name.
-    void SetShotCounter(INT Shots)
+    // 0x00207cf9; the PC's is 0x1000cb20. a burst of Shots begins.
+    void StartShooting(INT Shots)
     {
         bWantsToFire = 1;
         NextGunSafetyCheck = 0.f;
         if (Pawn->Weapon)
             ShotCounter = Shots;
     }
+    // the PC's 0x1000aac0, which nothing in ctgame.dll calls; the Xbox has no copy.
+    void SetShotCounter(INT Shots) { ShotCounter = Shots; }
     // 0x00202674. CT's name.
     // 0x00209ad3. CT's name. the best combat or cover node within Radius of Location that covers Focus and that the pawn
     // can reach; bFarSide makes nodes past the bot's side of Focus cost more.
@@ -253,7 +255,7 @@
     // 0x0020db08. CT's name. resets what the old state left behind, before a new one runs.
     void StateChanged();
     // 0x0020a624. name invented.
-    void ResetMovement();
+    void DefaultStance();
     // 0x0020e4c9. CT's name. faces and shoots the enemy, or starts a melee.
     void UpdateCombat(FLOAT DeltaSeconds);
     // 0x0020a84f. name invented. periodic check that the shot at the enemy is clear; holds fire if not.

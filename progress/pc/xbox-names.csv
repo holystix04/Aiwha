@@ -791,7 +791,6 @@ xbox,xbox_name,pc_name
 001a5cb1,RenderBspStencilList,FBspStencilDrawList::Render
 001a6f04,IMuseInit,ImLoadChart
 001b3690,McdModelGetAngularVelocityPtr,FMemMark::~FMemMark(void)
-00201e55,ACTMarker::SetParticipantsPriority,ACTMarker::SetMarkerNoGoalPriority(float)
 00202626,ASquadMarker::eventExecuteMarker,ASquadMarker::ExecuteMarker(class APawn *)
 00202c0d,,"ACTSquadNative::FindAssignmentIndex(class UGoalObject const *, int) const"
 00202d5d,APawn::eventBleedOut,APawn::BleedOut(void)
@@ -817,14 +816,12 @@ xbox,xbox_name,pc_name
 00209038,ACTBot::CanPerceive,ACTBot::CanSeeOrHear(class APawn *)
 0020927f,ACTBot::InsidePreventTether,ACTBot::AllowedByPreventTether(class AActor *)
 0020a420,ACTBot::PickCombatRole,ACTBot::DetermineStackRole(void)
-0020a624,ACTBot::ResetMovement,ACTBot::DefaultStance(void)
 0020a84f,ACTBot::UpdateGunSafety,ACTBot::UpdateFiring(float)
 0020b107,ACTBot::StartLaunchMissiles,ACTBot::ThrowGrenade(void)
 0020b81f,ACTBot::DoDodge,"ACTBot::DoDodgeAndShoot(enum EDirection, class UGoalQueue *)"
 0020b9c7,ACTBot::DoCornerStep,"ACTBot::DoCornerOut(enum EDirection, class UGoalQueue *)"
 0020bc4e,ACTBot::DoCornerShot,"ACTBot::DoCornerAndShoot(enum EDirection, class UGoalQueue *)"
 0020beca,ACTBot::DoLean,"ACTBot::DoLeanAndShoot(enum EDirection, class UGoalQueue *)"
-0020d6f3,ACTBot::SelectEnemy,ACTBot::GetBestEnemy(void)
 0020f294,ACTBot::DecideNextState,ACTBot::MakeDecision(void)
 0021010d,AFactory::RenderEditorInfo,"AFactory::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
 002102f4,APawnFactory::RenderEditorInfo,"APawnFactory::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"

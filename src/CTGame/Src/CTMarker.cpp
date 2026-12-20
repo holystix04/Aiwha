@@ -12,7 +12,7 @@ void ACTMarker::DebugOutputSelf(FOutputDevice& Ar)
 }
 
 // 0x00201e55
-void ACTMarker::SetParticipantsPriority(FLOAT Priority)
+void ACTMarker::SetMarkerNoGoalPriority(FLOAT Priority)
 {
     for (INT i = 0; i < TotalParticipants; i++)
         if (APawn* Member = Participants[i].Member)
