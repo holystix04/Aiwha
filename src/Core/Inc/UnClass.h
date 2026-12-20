@@ -294,6 +294,9 @@ public:
     FStaticConstructor ClassStaticConstructor;
     // set to the class itself by the native constructor. tagged properties are compared against its defaults.
     UClass*            DefaultsClass;
+    // port: the property categories the editor hides, at 0xe4 on the pc. the xbox reads them and throws them away;
+    // the pc's UScriptedAction::GetDescription leaves their properties out.
+    TArray<FName>      HideCategories;
 };
 
 // a script property of a native class and the offset of the C++ member it stands for

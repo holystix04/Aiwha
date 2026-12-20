@@ -1284,10 +1284,9 @@ void UClass::Serialize(FArchive& Ar)
 {
     UState::Serialize(Ar);
 
-    // read but not kept on the xbox
+    // read but not kept on the xbox. the pc keeps all three; we keep HideCategories, which its gameplay.dll reads.
     TArray<FDependency> Dependencies;
     TArray<FName> PackageImports;
-    TArray<FName> HideCategories;
 
     if (Ar.IsLoading())
     {

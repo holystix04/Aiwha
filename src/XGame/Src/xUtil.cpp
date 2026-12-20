@@ -114,9 +114,10 @@ namespace
             const FString Base = Files[i].Left(Files[i].Len() - 3);
             FString Name = Base + UObject::GetLanguage();
             UBOOL bFound = GConfig->GetSection(TEXT("Public"), Buffer, ARRAY_COUNT(Buffer), *Name);
-            if (!bFound && appStricmp(UObject::GetLanguage(), TEXT("int")) != 0)
+            // both builds compare the language by case and swap the last three letters of the name they tried
+            if (!bFound && appStrcmp(UObject::GetLanguage(), TEXT("int")) != 0)
             {
-                Name = Base + TEXT("int");
+                Name = Name.Left(Name.Len() - 3) + TEXT("int");
                 bFound = GConfig->GetSection(TEXT("Public"), Buffer, ARRAY_COUNT(Buffer), *Name);
             }
             if (!bFound)

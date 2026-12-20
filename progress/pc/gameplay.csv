@@ -1,94 +1,94 @@
 address,size,status,xbox,how,name
-10001080,18,new,,,FUN_10001080
-100010f0,6,new,,,static AScriptedSequence::StaticClass(void)
-10001100,6,new,,,static AScriptedSequence::StaticPackageName(void)
-10001110,38,new,,,"static AScriptedSequence::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10001140,3,new,,,"static AScriptedSequence::operator new(unsigned int, enum EInternal *)"
-10001150,6,new,,,static AScriptedController::StaticClass(void)
-10001160,6,new,,,static AScriptedController::StaticPackageName(void)
-10001170,38,new,,,"static AScriptedController::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-100011a0,3,new,,,"static AScriptedController::operator new(unsigned int, enum EInternal *)"
+10001080,18,inline,,reviewed: frees memory through GMalloc; appFree in our headers,FUN_10001080
+100010f0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AScriptedSequence::StaticClass(void)
+10001100,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AScriptedSequence::StaticPackageName(void)
+10001110,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AScriptedSequence::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10001140,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AScriptedSequence::operator new(unsigned int, enum EInternal *)"
+10001150,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AScriptedController::StaticClass(void)
+10001160,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static AScriptedController::StaticPackageName(void)
+10001170,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AScriptedController::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+100011a0,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static AScriptedController::operator new(unsigned int, enum EInternal *)"
 100011b0,81,same,00200faa,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.20,virtual AScriptedController::~AScriptedController(void)
 10001210,19,same,0002ffc7,calls: constructor or destructor: calls 1/0; code 0.50,AScriptedController::AScriptedController(void)
 10001230,239,inline,,compiler-generated,AScriptedController::AScriptedController(class AScriptedController const &)
 10001320,235,inline,,compiler-generated,AScriptedController::operator=(class AScriptedController const &)
-10001410,34,new,,,FUN_10001410
+10001410,34,inline,,reviewed: compiler-generated deleting destructor of AScriptedController,FUN_10001410
 10001440,96,same,00200faa,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.15,AScriptedController::~AScriptedController (compiler generated)
-100014a0,142,new,,,UScriptedAction::InitActionFor(class AScriptedController *)
-10001530,130,new,,,UScriptedAction::GetActionActor(void)
-100015c0,6,new,,,static UScriptedAction::StaticClass(void)
-100015d0,6,new,,,static UScriptedAction::StaticPackageName(void)
-100015e0,38,new,,,"static UScriptedAction::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10001610,3,new,,,"static UScriptedAction::operator new(unsigned int, enum EInternal *)"
+100014a0,142,changed,,reviewed: written in the port: calls the script event InitActionFor. nothing in the pc's binaries calls it,UScriptedAction::InitActionFor(class AScriptedController *)
+10001530,130,changed,,reviewed: written in the port: calls the script event GetActionActor. nothing in the pc's binaries calls it,UScriptedAction::GetActionActor(void)
+100015c0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UScriptedAction::StaticClass(void)
+100015d0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UScriptedAction::StaticPackageName(void)
+100015e0,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UScriptedAction::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10001610,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UScriptedAction::operator new(unsigned int, enum EInternal *)"
 10001620,109,same,00200c9d,name: constructor or destructor: arguments; vcalls -0xc,virtual UScriptedAction::~UScriptedAction(void)
 10001690,90,same,00022c53,calls: constructor or destructor: code 0.50,UScriptedAction::UScriptedAction(void)
 100016f0,147,inline,,compiler-generated,UScriptedAction::UScriptedAction(class UScriptedAction const &)
 10001790,88,inline,,compiler-generated,UScriptedAction::operator=(class UScriptedAction const &)
-100017f0,34,new,,,FUN_100017f0
+100017f0,34,inline,,reviewed: compiler-generated deleting destructor of UScriptedAction,FUN_100017f0
 10001820,93,same,00200c9d,vtable: constructor or destructor: calls 2/1; vcalls -0x1c,UScriptedAction::~UScriptedAction (compiler generated)
-10001880,6,new,,,static UACTION_EnableAIVoice::StaticClass(void)
-10001890,6,new,,,static UACTION_EnableAIVoice::StaticPackageName(void)
-100018a0,38,new,,,"static UACTION_EnableAIVoice::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-100018d0,3,new,,,"static UACTION_EnableAIVoice::operator new(unsigned int, enum EInternal *)"
+10001880,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UACTION_EnableAIVoice::StaticClass(void)
+10001890,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UACTION_EnableAIVoice::StaticPackageName(void)
+100018a0,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UACTION_EnableAIVoice::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+100018d0,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UACTION_EnableAIVoice::operator new(unsigned int, enum EInternal *)"
 100018e0,80,same,002017d7,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c,virtual UACTION_EnableAIVoice::~UACTION_EnableAIVoice(void)
 10001930,18,inline,,inlined into UACTION_EnableAIVoice::InternalConstructor (compiler generated) on the Xbox,UACTION_EnableAIVoice::UACTION_EnableAIVoice(void)
 10001950,45,inline,,compiler-generated,UACTION_EnableAIVoice::UACTION_EnableAIVoice(class UACTION_EnableAIVoice const &)
 10001980,39,inline,,compiler-generated,UACTION_EnableAIVoice::operator=(class UACTION_EnableAIVoice const &)
-100019b0,34,new,,,FUN_100019b0
+100019b0,34,inline,,reviewed: compiler-generated deleting destructor of UACTION_EnableAIVoice,FUN_100019b0
 100019e0,93,same,002017d7,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.06,UACTION_EnableAIVoice::~UACTION_EnableAIVoice (compiler generated)
-10001a40,6,new,,,static UACTION_SetViewTarget::StaticClass(void)
-10001a50,6,new,,,static UACTION_SetViewTarget::StaticPackageName(void)
-10001a60,38,new,,,"static UACTION_SetViewTarget::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10001a90,3,new,,,"static UACTION_SetViewTarget::operator new(unsigned int, enum EInternal *)"
+10001a40,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UACTION_SetViewTarget::StaticClass(void)
+10001a50,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UACTION_SetViewTarget::StaticPackageName(void)
+10001a60,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UACTION_SetViewTarget::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10001a90,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UACTION_SetViewTarget::operator new(unsigned int, enum EInternal *)"
 10001aa0,80,same,00201805,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c,virtual UACTION_SetViewTarget::~UACTION_SetViewTarget(void)
 10001af0,18,inline,,inlined into UACTION_SetViewTarget::InternalConstructor (compiler generated) on the Xbox,UACTION_SetViewTarget::UACTION_SetViewTarget(void)
 10001b10,33,inline,,compiler-generated,UACTION_SetViewTarget::UACTION_SetViewTarget(class UACTION_SetViewTarget const &)
 10001b40,27,inline,,compiler-generated,UACTION_SetViewTarget::operator=(class UACTION_SetViewTarget const &)
-10001b60,34,new,,,FUN_10001b60
+10001b60,34,inline,,reviewed: compiler-generated deleting destructor of UACTION_SetViewTarget,FUN_10001b60
 10001b90,93,same,00201805,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.06,UACTION_SetViewTarget::~UACTION_SetViewTarget (compiler generated)
-10001bf0,6,new,,,static UACTION_TriggerEvent::StaticClass(void)
-10001c00,6,new,,,static UACTION_TriggerEvent::StaticPackageName(void)
-10001c10,38,new,,,"static UACTION_TriggerEvent::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10001c40,3,new,,,"static UACTION_TriggerEvent::operator new(unsigned int, enum EInternal *)"
+10001bf0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UACTION_TriggerEvent::StaticClass(void)
+10001c00,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UACTION_TriggerEvent::StaticPackageName(void)
+10001c10,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UACTION_TriggerEvent::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10001c40,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UACTION_TriggerEvent::operator new(unsigned int, enum EInternal *)"
 10001c50,80,same,00201833,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c,virtual UACTION_TriggerEvent::~UACTION_TriggerEvent(void)
 10001ca0,18,inline,,inlined into UACTION_TriggerEvent::InternalConstructor (compiler generated) on the Xbox,UACTION_TriggerEvent::UACTION_TriggerEvent(void)
 10001cc0,33,inline,,compiler-generated,UACTION_TriggerEvent::UACTION_TriggerEvent(class UACTION_TriggerEvent const &)
 10001cf0,27,inline,,compiler-generated,UACTION_TriggerEvent::operator=(class UACTION_TriggerEvent const &)
-10001d10,34,new,,,FUN_10001d10
+10001d10,34,inline,,reviewed: compiler-generated deleting destructor of UACTION_TriggerEvent,FUN_10001d10
 10001d40,93,same,00201833,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.06,UACTION_TriggerEvent::~UACTION_TriggerEvent (compiler generated)
-10001da0,6,new,,,static ULatentScriptedAction::StaticClass(void)
-10001db0,6,new,,,static ULatentScriptedAction::StaticPackageName(void)
-10001dc0,38,new,,,"static ULatentScriptedAction::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10001df0,3,new,,,"static ULatentScriptedAction::operator new(unsigned int, enum EInternal *)"
+10001da0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static ULatentScriptedAction::StaticClass(void)
+10001db0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static ULatentScriptedAction::StaticPackageName(void)
+10001dc0,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static ULatentScriptedAction::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10001df0,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static ULatentScriptedAction::operator new(unsigned int, enum EInternal *)"
 10001e00,80,same,00200cd4,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c,virtual ULatentScriptedAction::~ULatentScriptedAction(void)
 10001e50,18,inline,,inlined into ULatentScriptedAction::InternalConstructor (compiler generated) on the Xbox,ULatentScriptedAction::ULatentScriptedAction(void)
 10001e70,25,inline,,compiler-generated,ULatentScriptedAction::ULatentScriptedAction(class ULatentScriptedAction const &)
 10001e90,19,inline,,compiler-generated,ULatentScriptedAction::operator=(class ULatentScriptedAction const &)
-10001eb0,34,new,,,FUN_10001eb0
+10001eb0,34,inline,,reviewed: compiler-generated deleting destructor of ULatentScriptedAction,FUN_10001eb0
 10001ee0,93,same,00200cd4,vtable: constructor or destructor: calls 2/4; vcalls -0xc -0x1c; code 0.07,ULatentScriptedAction::~ULatentScriptedAction (compiler generated)
-10001f40,6,new,,,static UACTION_TeleportToPoint::StaticClass(void)
-10001f50,6,new,,,static UACTION_TeleportToPoint::StaticPackageName(void)
-10001f60,38,new,,,"static UACTION_TeleportToPoint::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10001f90,3,new,,,"static UACTION_TeleportToPoint::operator new(unsigned int, enum EInternal *)"
+10001f40,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UACTION_TeleportToPoint::StaticClass(void)
+10001f50,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UACTION_TeleportToPoint::StaticPackageName(void)
+10001f60,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UACTION_TeleportToPoint::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10001f90,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UACTION_TeleportToPoint::operator new(unsigned int, enum EInternal *)"
 10001fa0,80,same,00201861,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.03,virtual UACTION_TeleportToPoint::~UACTION_TeleportToPoint(void)
 10001ff0,18,inline,,inlined into UACTION_TeleportToPoint::InternalConstructor (compiler generated) on the Xbox,UACTION_TeleportToPoint::UACTION_TeleportToPoint(void)
 10002010,75,inline,,compiler-generated,UACTION_TeleportToPoint::UACTION_TeleportToPoint(class UACTION_TeleportToPoint const &)
 10002060,69,inline,,compiler-generated,UACTION_TeleportToPoint::operator=(class UACTION_TeleportToPoint const &)
-100020b0,34,new,,,FUN_100020b0
+100020b0,34,inline,,reviewed: compiler-generated deleting destructor of UACTION_TeleportToPoint,FUN_100020b0
 100020e0,93,same,00201861,vtable: constructor or destructor: calls 2/4; vcalls -0xc -0x1c; code 0.06,UACTION_TeleportToPoint::~UACTION_TeleportToPoint (compiler generated)
-10002140,6,new,,,static UACTION_WaitForEvent::StaticClass(void)
-10002150,6,new,,,static UACTION_WaitForEvent::StaticPackageName(void)
-10002160,38,new,,,"static UACTION_WaitForEvent::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10002190,3,new,,,"static UACTION_WaitForEvent::operator new(unsigned int, enum EInternal *)"
+10002140,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UACTION_WaitForEvent::StaticClass(void)
+10002150,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UACTION_WaitForEvent::StaticPackageName(void)
+10002160,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UACTION_WaitForEvent::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10002190,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UACTION_WaitForEvent::operator new(unsigned int, enum EInternal *)"
 100021a0,80,same,0020188f,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.03,virtual UACTION_WaitForEvent::~UACTION_WaitForEvent(void)
 100021f0,18,inline,,inlined into UACTION_WaitForEvent::InternalConstructor (compiler generated) on the Xbox,UACTION_WaitForEvent::UACTION_WaitForEvent(void)
 10002210,63,inline,,compiler-generated,UACTION_WaitForEvent::UACTION_WaitForEvent(class UACTION_WaitForEvent const &)
 10002250,57,inline,,compiler-generated,UACTION_WaitForEvent::operator=(class UACTION_WaitForEvent const &)
-10002290,34,new,,,FUN_10002290
+10002290,34,inline,,reviewed: compiler-generated deleting destructor of UACTION_WaitForEvent,FUN_10002290
 100022c0,93,same,0020188f,vtable: constructor or destructor: calls 2/4; vcalls -0xc -0x1c; code 0.06,UACTION_WaitForEvent::~UACTION_WaitForEvent (compiler generated)
 10002320,115,same,00223d17,name,"UACTION_EnableAIVoice::execInitActionFor(struct FFrame &, void *)"
-10002430,81,new,,,FUN_10002430
-10002500,17,new,,,FUN_10002500
+10002430,81,inline,,reviewed: TFieldIterator<UProperty> in our headers,FUN_10002430
+10002500,17,inline,,"reviewed: copies array elements, from our headers' templates",FUN_10002500
 10002550,10,same,002019b5,name: constructor or destructor: calls 1/0,static AScriptedController::InternalConstructor(void *)
 10002560,10,same,00201915,name: constructor or destructor: code 0.50,static UScriptedAction::InternalConstructor(void *)
 10002570,10,same,00201929,name,static UACTION_EnableAIVoice::InternalConstructor(void *)
@@ -97,28 +97,28 @@ address,size,status,xbox,how,name
 100025a0,10,same,00201965,name,static ULatentScriptedAction::InternalConstructor(void *)
 100025b0,10,same,00201979,name,static UACTION_TeleportToPoint::InternalConstructor(void *)
 100025c0,10,same,0020198d,name,static UACTION_WaitForEvent::InternalConstructor(void *)
-100025d0,480,review,00223d7a,vtable: calls 4/5; vcalls -0xc,"virtual AScriptedSequence::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
+100025d0,480,same,00223d7a,"vtable: calls 4/5; vcalls -0xc; reviewed: checked by hand: the pc's extra test casts each level actor to AActor, which always passes; editor drawing","virtual AScriptedSequence::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
 100027b0,20,library,,,Catch@100027b0
 100027c4,30,library,,,Catch@100027c4
-10002820,51,new,,,FUN_10002820
-10002860,108,new,,,FUN_10002860
-100028e0,86,new,,,FUN_100028e0
-10002940,300,new,,,TArray::Realloc
+10002820,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_10002820
+10002860,108,inline,,reviewed: TFieldIterator<UProperty> in our headers,FUN_10002860
+100028e0,86,inline,,reviewed: TFieldIterator<UProperty> in our headers,FUN_100028e0
+10002940,300,inline,,"reviewed: TArray::Realloc, from our headers' templates",TArray::Realloc
 10002a40,20,library,,,Catch@10002a40
 10002a54,29,library,,,Catch@10002a54
 10002ab0,137,inline,,in our headers,TArray::Remove
 10002b39,20,library,,,Catch@10002b39
 10002b4d,30,library,,,Catch@10002b4d
-10002b90,51,new,,,FUN_10002b90
-10002bd0,552,review,00223f0c,name: strings +1 -0; calls 6/4; vcalls +0xbc +0x8c; code 0.24,virtual UScriptedAction::GetDescription(void) const
-10002e10,78,new,,,FUN_10002e10
-10002e60,100,new,,,FUN_10002e60
+10002b90,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_10002b90
+10002bd0,552,changed,00223f0c,"name: strings +1 -0; calls 6/4; vcalls +0xbc +0x8c; code 0.24; reviewed: adds the values of the action's properties after its name, leaving out bDisabled and the class's hidden categories; the xbox stops at the name",virtual UScriptedAction::GetDescription(void) const
+10002e10,78,inline,,"reviewed: a TArray taking over another's memory, from our headers' templates",FUN_10002e10
+10002e60,100,inline,,"reviewed: TArray::SetSize, from our headers' templates",FUN_10002e60
 10002ed0,149,same,002018d3,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.23,virtual AScriptedSequence::~AScriptedSequence(void)
 10002f70,19,inline,,compiler-generated,AScriptedSequence::AScriptedSequence(void)
-10002f90,34,new,,,FUN_10002f90
+10002f90,34,inline,,reviewed: compiler-generated deleting destructor of AScriptedSequence,FUN_10002f90
 10002fc0,96,same,002018d3,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.24,AScriptedSequence::~AScriptedSequence (compiler generated)
 10003030,10,same,002019a1,name: constructor or destructor: calls 1/0,static AScriptedSequence::InternalConstructor(void *)
-10003040,92,new,,,FUN_10003040
+10003040,92,inline,,"reviewed: TArray::operator=, from our headers' templates",FUN_10003040
 100030f0,77,inline,,compiler-generated,AScriptedSequence::operator=(class AScriptedSequence const &)
 10003160,134,inline,,compiler-generated,AScriptedSequence::AScriptedSequence(class AScriptedSequence const &)
 10003210,17,library,,,_DllMain@12
@@ -283,19 +283,19 @@ address,size,status,xbox,how,name
 1000369c,6,library,,,FUN_1000369c
 100036e2,47,library,,,__ArrayUnwind
 10003740,72,library,,,`eh_vector_destructor_iterator'
-10003788,24,new,,,FUN_10003788
+10003788,24,library,,reviewed: c runtime: array unwinding,FUN_10003788
 100037fc,6,library,,,MSVCR71.DLL::_CxxThrowException
 10003802,38,library,,,__onexit
 10003828,18,library,,,_atexit
 1000383a,190,library,,,__CRT_INIT@12
-100038f8,208,new,,,entry
+100038f8,208,library,,reviewed: c runtime: the dll's entry point,entry
 100039dc,6,library,,,MSVCR71.DLL::terminate
 100039e4,59,library,,,__SEH_prolog
 10003a1f,17,library,,,__SEH_epilog
 10003a36,6,library,,,MSVCR71.DLL::type_info::~type_info
 10003a3c,6,library,,,MSVCR71.DLL::__dllonexit
 10003a48,6,library,,,MSVCR71.DLL::initterm
-10003a4e,61,new,,,__RTC_Initialize
+10003a4e,61,library,,reviewed: c runtime,__RTC_Initialize
 10003adc,6,library,,,MSVCR71.DLL::__CppXcptFilter
 10003af0,9,library,,,Unwind@10003af0
 10003b10,14,library,,,Unwind@10003b10
@@ -323,9 +323,9 @@ address,size,status,xbox,how,name
 10003d60,133,same,002cfda7,string,FUN_10003d60
 10003e00,134,same,002cfe11,string,FUN_10003e00
 10003ea0,123,same,002cfe7c,string,FUN_10003ea0
-100042e0,11,new,,,FUN_100042e0
-100042f0,11,new,,,FUN_100042f0
-10004300,11,new,,,FUN_10004300
-10004310,11,new,,,FUN_10004310
-10004320,11,new,,,FUN_10004320
-10004330,11,new,,,FUN_10004330
+100042e0,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_100042e0
+100042f0,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_100042f0
+10004300,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_10004300
+10004310,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_10004310
+10004320,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_10004320
+10004330,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_10004330

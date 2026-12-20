@@ -1,45 +1,45 @@
 address,size,status,xbox,how,name
-10701020,151,review,000b2776,name: code 0.53,UDumpGameListCommandlet::Main
+10701020,151,same,000b2776,name: code 0.53; reviewed: checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too,UDumpGameListCommandlet::Main
 107010b7,20,library,,,Catch@107010b7
 107010cb,30,library,,,Catch@107010cb
-107010f0,18,new,,,FUN_107010f0
-10701140,19,new,,,FUN_10701140
-10701160,34,new,,,FUN_10701160
-10701190,81,new,,,FUN_10701190
-10701220,223,review,000a941c,name: calls 0/4; code 0.19,UDumpMapListCommandlet::Main
+107010f0,18,inline,,reviewed: frees memory through GMalloc; appFree in our headers,FUN_107010f0
+10701140,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701140
+10701160,34,inline,,reviewed: compiler-generated deleting destructor of a dump commandlet,FUN_10701160
+10701190,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_10701190
+10701220,223,same,000a941c,"name: calls 0/4; code 0.19; reviewed: checked by hand: reads two tokens and passes them to UxUtil::GenerateMapList, which is empty on the pc too",UDumpMapListCommandlet::Main
 107012ff,20,library,,,Catch@107012ff
 10701313,30,library,,,Catch@10701313
-10701370,19,new,,,FUN_10701370
-10701390,34,new,,,FUN_10701390
-107013c0,81,new,,,FUN_107013c0
-10701450,151,review,00060aa6,name: code 0.53,UDumpMutatorListCommandlet::Main
+10701370,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701370
+10701390,34,inline,,reviewed: compiler-generated deleting destructor of a dump commandlet,FUN_10701390
+107013c0,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_107013c0
+10701450,151,same,00060aa6,name: code 0.53; reviewed: checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too,UDumpMutatorListCommandlet::Main
 107014e7,20,library,,,Catch@107014e7
 107014fb,30,library,,,Catch@107014fb
-10701550,19,new,,,FUN_10701550
-10701570,34,new,,,FUN_10701570
-107015a0,81,new,,,FUN_107015a0
-10701630,151,review,000a46d1,name: code 0.53,UDumpWeaponListCommandlet::Main
+10701550,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701550
+10701570,34,inline,,reviewed: compiler-generated deleting destructor of a dump commandlet,FUN_10701570
+107015a0,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_107015a0
+10701630,151,same,000a46d1,name: code 0.53; reviewed: checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too,UDumpWeaponListCommandlet::Main
 107016c7,20,library,,,Catch@107016c7
 107016db,30,library,,,Catch@107016db
-10701730,19,new,,,FUN_10701730
-10701750,34,new,,,FUN_10701750
-10701780,81,new,,,FUN_10701780
+10701730,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701730
+10701750,34,inline,,reviewed: compiler-generated deleting destructor of a dump commandlet,FUN_10701750
+10701780,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_10701780
 107017f0,17,library,,,_DllMain@12
-10701810,29,new,,,FUN_10701810
-10701900,6,new,,,static UDecoText::StaticClass(void)
-10701910,6,new,,,static UDecoText::StaticPackageName(void)
-10701920,38,new,,,"static UDecoText::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10701950,3,new,,,"static UDecoText::operator new(unsigned int, enum EInternal *)"
+10701810,29,inline,,"reviewed: copies array elements, from our headers' templates",FUN_10701810
+10701900,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UDecoText::StaticClass(void)
+10701910,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UDecoText::StaticPackageName(void)
+10701920,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UDecoText::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10701950,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UDecoText::operator new(unsigned int, enum EInternal *)"
 10701960,140,inline,,compiler-generated,FGameTypeRecord::FGameTypeRecord(void)
 107019f0,148,same,000414b9,calls,FGameTypeRecord::~FGameTypeRecord(void)
 10701a90,209,inline,,compiler-generated,FGameTypeRecord::FGameTypeRecord(struct FGameTypeRecord const &)
-10701b70,136,review,0015e22e,alike: calls 7/7; code 0.16,FGameTypeRecord::operator=(struct FGameTypeRecord const &)
+10701b70,136,same,0015e22e,alike: calls 7/7; code 0.16; reviewed: checked by hand: compiler-generated member-wise copy; the same members as our FGameTypeRecord,FGameTypeRecord::operator=(struct FGameTypeRecord const &)
 10701c00,112,same,00035231,calls: constructor or destructor: arguments; code 0.00,FMapRecord::FMapRecord(void)
 10701c70,120,same,000415f9,calls: constructor or destructor: arguments; vcalls -0xc,FMapRecord::~FMapRecord(void)
 10701cf0,191,inline,,compiler-generated,FMapRecord::FMapRecord(struct FMapRecord const &)
-10701db0,128,review,0015e7ed,calls: calls 5/5; code 0.29,FMapRecord::operator=(struct FMapRecord const &)
+10701db0,128,same,0015e7ed,calls: calls 5/5; code 0.29; reviewed: checked by hand: compiler-generated member-wise copy; the same members as our FMapRecord,FMapRecord::operator=(struct FMapRecord const &)
 10701e30,98,inline,,compiler-generated,FWeaponRecord::FWeaponRecord(void)
-10701ea0,106,new,,,FWeaponRecord::~FWeaponRecord(void)
+10701ea0,106,inline,,reviewed: compiler-generated destructor of FWeaponRecord,FWeaponRecord::~FWeaponRecord(void)
 10701f10,137,inline,,compiler-generated,FWeaponRecord::FWeaponRecord(struct FWeaponRecord const &)
 10701fa0,79,inline,,compiler-generated,FWeaponRecord::operator=(struct FWeaponRecord const &)
 10701ff0,126,inline,,compiler-generated,FMutatorRecord::FMutatorRecord(void)
@@ -50,29 +50,29 @@ address,size,status,xbox,how,name
 10702310,204,same,0015e0fd,calls: constructor or destructor: arguments; vcalls -0xc,FPlayerRecord::~FPlayerRecord(void)
 107023e0,269,inline,,compiler-generated,FPlayerRecord::FPlayerRecord(struct FPlayerRecord const &)
 107024f0,176,inline,,compiler-generated,FPlayerRecord::operator=(struct FPlayerRecord const &)
-107025a0,6,new,,,static UxUtil::StaticClass(void)
-107025b0,6,new,,,static UxUtil::StaticPackageName(void)
-107025c0,38,new,,,"static UxUtil::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-107025f0,3,new,,,"static UxUtil::operator new(unsigned int, enum EInternal *)"
-10702600,6,new,,,static UCacheGameTypes::StaticClass(void)
-10702610,6,new,,,static UCacheGameTypes::StaticPackageName(void)
-10702620,38,new,,,"static UCacheGameTypes::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10702650,3,new,,,"static UCacheGameTypes::operator new(unsigned int, enum EInternal *)"
-10702660,6,new,,,static UCacheMaps::StaticClass(void)
-10702670,6,new,,,static UCacheMaps::StaticPackageName(void)
-10702680,38,new,,,"static UCacheMaps::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-107026b0,3,new,,,"static UCacheMaps::operator new(unsigned int, enum EInternal *)"
-107026f0,35,new,,,FUN_107026f0
-10702720,34,new,,,FUN_10702720
-10702750,34,new,,,FUN_10702750
-10702880,19,new,,,FUN_10702880
+107025a0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UxUtil::StaticClass(void)
+107025b0,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UxUtil::StaticPackageName(void)
+107025c0,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UxUtil::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+107025f0,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UxUtil::operator new(unsigned int, enum EInternal *)"
+10702600,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UCacheGameTypes::StaticClass(void)
+10702610,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UCacheGameTypes::StaticPackageName(void)
+10702620,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UCacheGameTypes::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+10702650,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UCacheGameTypes::operator new(unsigned int, enum EInternal *)"
+10702660,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UCacheMaps::StaticClass(void)
+10702670,6,inline,,reviewed: DECLARE_CLASS in our headers makes it,static UCacheMaps::StaticPackageName(void)
+10702680,38,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UCacheMaps::operator new(unsigned int, class UObject *, class FName, unsigned long)"
+107026b0,3,inline,,reviewed: DECLARE_CLASS in our headers makes it,"static UCacheMaps::operator new(unsigned int, enum EInternal *)"
+107026f0,35,inline,,reviewed: compiler-generated deleting destructor of FString,FUN_107026f0
+10702720,34,inline,,reviewed: compiler-generated deleting destructor of FGameTypeRecord,FUN_10702720
+10702750,34,inline,,reviewed: compiler-generated deleting destructor of FMapRecord,FUN_10702750
+10702880,19,inline,,"reviewed: copies array elements, from our headers' templates",FUN_10702880
 10702a40,302,same,00016161,calls,TArray::Realloc
 10702b42,20,library,,,Catch@10702b42
 10702b56,29,library,,,Catch@10702b56
-10702ba0,332,new,,,TArray::Realloc
+10702ba0,332,inline,,"reviewed: TArray<FGameTypeRecord>::Realloc, from our headers' templates",TArray::Realloc
 10702cc1,20,library,,,Catch@10702cc1
 10702cd5,30,library,,,Catch@10702cd5
-10702d20,333,review,00084445,calls: vcalls +0x8 +0x4; code 0.13,TArray::Realloc
+10702d20,333,same,00084445,calls: vcalls +0x8 +0x4; code 0.13; reviewed: checked by hand: TArray<FMapRecord>::Realloc from the array template,TArray::Realloc
 10702e42,20,library,,,Catch@10702e42
 10702e56,30,library,,,Catch@10702e56
 10702f60,156,inline,,in our headers,TArray::Remove
@@ -84,39 +84,39 @@ address,size,status,xbox,how,name
 10703180,167,inline,,in our headers,TArray::Remove
 10703227,20,library,,,Catch@10703227
 1070323b,30,library,,,Catch@1070323b
-10703290,89,review,00015b30,calls: vcalls -0xc,FUN_10703290
-10703300,88,new,,,FUN_10703300
-10703360,88,review,00041760,calls: vcalls -0xc,FUN_10703360
-107033c0,124,new,,,FUN_107033c0
-10703440,125,new,,,FUN_10703440
-107034c0,125,new,,,FUN_107034c0
-10703540,100,new,,,FUN_10703540
-107035b0,110,new,,,FUN_107035b0
-10703620,106,new,,,FUN_10703620
-10703690,5,new,,,FUN_10703690
+10703290,89,same,00015b30,calls: vcalls -0xc; reviewed: checked by hand: TArray<FString>'s destructor from the array template,FUN_10703290
+10703300,88,inline,,"reviewed: TArray<FGameTypeRecord>'s destructor, from our headers' templates",FUN_10703300
+10703360,88,same,00041760,calls: vcalls -0xc; reviewed: checked by hand: TArray<FMapRecord>'s destructor from the array template,FUN_10703360
+107033c0,124,inline,,"reviewed: a TArray taking over another's memory, from our headers' templates",FUN_107033c0
+10703440,125,inline,,"reviewed: a TArray taking over another's memory, from our headers' templates",FUN_10703440
+107034c0,125,inline,,"reviewed: a TArray taking over another's memory, from our headers' templates",FUN_107034c0
+10703540,100,inline,,"reviewed: TArray::SetSize, from our headers' templates",FUN_10703540
+107035b0,110,inline,,"reviewed: TArray::SetSize, from our headers' templates",FUN_107035b0
+10703620,106,inline,,"reviewed: TArray::SetSize, from our headers' templates",FUN_10703620
+10703690,5,inline,,reviewed: a jump to TArray<FString>'s destructor at 10703290,FUN_10703690
 107036a0,108,same,00041639,name: constructor or destructor: calls 3/1; arguments; vcalls +0xc; code 0.48,virtual UDecoText::~UDecoText(void)
 10703710,76,same,00041627,calls,UDecoText::UDecoText(void)
-10703760,34,new,,,FUN_10703760
+10703760,34,inline,,reviewed: compiler-generated deleting destructor of UDecoText,FUN_10703760
 10703790,93,same,00041639,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.42,UDecoText::~UDecoText (compiler generated)
 107037f0,94,same,000416f4,name: constructor or destructor: calls 3/1; arguments; vcalls +0xc; code 0.40,virtual UxUtil::~UxUtil(void)
 10703850,19,same,00041715,name,UxUtil::UxUtil(void)
-10703870,34,new,,,FUN_10703870
+10703870,34,inline,,reviewed: compiler-generated deleting destructor of UxUtil,FUN_10703870
 107038a0,93,same,000416f4,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.16,UxUtil::~UxUtil (compiler generated)
-10703900,5,new,,,thunk_FUN_10703300
-10703910,5,new,,,thunk_FUN_10703360
+10703900,5,inline,,reviewed: a jump to TArray<FGameTypeRecord>'s destructor at 10703300,thunk_FUN_10703300
+10703910,5,inline,,reviewed: a jump to TArray<FMapRecord>'s destructor at 10703360,thunk_FUN_10703360
 10703970,10,same,00041799,name,static UDecoText::InternalConstructor(void *)
 10703980,10,same,000417a3,name,static UxUtil::InternalConstructor(void *)
 10703990,93,same,000417c9,name: constructor or destructor: calls 3/1; arguments; vcalls -0xc,virtual UCacheGameTypes::~UCacheGameTypes(void)
 107039f0,19,same,000417b7,name,UCacheGameTypes::UCacheGameTypes(void)
-10703a10,34,new,,,FUN_10703a10
+10703a10,34,inline,,reviewed: compiler-generated deleting destructor of UCacheGameTypes,FUN_10703a10
 10703a40,93,same,000417c9,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.16,UCacheGameTypes::~UCacheGameTypes (compiler generated)
 10703aa0,93,same,00041843,name: constructor or destructor: calls 3/1; arguments; vcalls -0xc,virtual UCacheMaps::~UCacheMaps(void)
 10703b00,19,same,00041831,name,UCacheMaps::UCacheMaps(void)
-10703b20,34,new,,,FUN_10703b20
+10703b20,34,inline,,reviewed: compiler-generated deleting destructor of UCacheMaps,FUN_10703b20
 10703b50,93,same,00041843,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.16,UCacheMaps::~UCacheMaps (compiler generated)
-10703bb0,105,new,,,FUN_10703bb0
-10703c20,105,new,,,FUN_10703c20
-10703c90,105,new,,,FUN_10703c90
+10703bb0,105,inline,,"reviewed: TArray::operator=, from our headers' templates",FUN_10703bb0
+10703c20,105,inline,,"reviewed: TArray::operator=, from our headers' templates",FUN_10703c20
+10703c90,105,inline,,"reviewed: TArray::operator=, from our headers' templates",FUN_10703c90
 10703d00,10,same,000418ab,name,static UCacheGameTypes::InternalConstructor(void *)
 10703d10,10,same,000418b5,name,static UCacheMaps::InternalConstructor(void *)
 10703e10,47,inline,,compiler-generated,UDecoText::operator=(class UDecoText const &)
@@ -128,19 +128,19 @@ address,size,status,xbox,how,name
 10704010,90,inline,,compiler-generated,UCacheGameTypes::UCacheGameTypes(class UCacheGameTypes const &)
 10704070,90,inline,,compiler-generated,UCacheMaps::UCacheMaps(class UCacheMaps const &)
 107040d0,1,same,00052bf0,vtable,virtual UxUtil::LanguageChange(void)
-107040e0,1,new,,,static UxUtil::GenerateGameList(char const *)
-107040f0,1,new,,,"static UxUtil::GenerateMapList(char const *, char const *)"
-10704100,1,new,,,static UxUtil::GenerateWeaponList(char const *)
-10704110,1,new,,,static UxUtil::GenerateMutatorList(char const *)
-10704150,1,new,,,UxUtil::GetPlayerList(void)
-10704160,1,new,,,UxUtil::SortPlayerList(void)
+107040e0,1,inline,,"reviewed: empty on the pc: the list writer behind a dump commandlet, compiled out. an empty function in our header",static UxUtil::GenerateGameList(char const *)
+107040f0,1,inline,,"reviewed: empty on the pc: the list writer behind a dump commandlet, compiled out. an empty function in our header","static UxUtil::GenerateMapList(char const *, char const *)"
+10704100,1,inline,,"reviewed: empty on the pc: the list writer behind a dump commandlet, compiled out. an empty function in our header",static UxUtil::GenerateWeaponList(char const *)
+10704110,1,inline,,"reviewed: empty on the pc: the list writer behind a dump commandlet, compiled out. an empty function in our header",static UxUtil::GenerateMutatorList(char const *)
+10704150,1,inline,,"reviewed: empty on the pc, and nothing calls it. an empty function in our header",UxUtil::GetPlayerList(void)
+10704160,1,inline,,"reviewed: empty on the pc, and nothing calls it. an empty function in our header",UxUtil::SortPlayerList(void)
 10704170,153,same,0015d875,name,"UxUtil::execCheckLoadLimits(struct FFrame &, void *)"
 10704209,20,library,,,Catch@10704209
 1070421d,30,library,,,Catch@1070421d
-10704240,131,review,,"in our source, but no Xbox function matched","UxUtil::execGetPlayerRecord(struct FFrame &, void *)"
+10704240,131,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: reads one parameter and does nothing, as our source does; the xbox folded it into 0015d8d7","UxUtil::execGetPlayerRecord(struct FFrame &, void *)"
 107042c3,20,library,,,Catch@107042c3
 107042d7,30,library,,,Catch@107042d7
-10704300,131,review,,"in our source, but no Xbox function matched","UxUtil::execGetRandPlayerRecord(struct FFrame &, void *)"
+10704300,131,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: reads one parameter and does nothing, as our source does; the xbox folded it into 0015d8d7","UxUtil::execGetRandPlayerRecord(struct FFrame &, void *)"
 10704383,20,library,,,Catch@10704383
 10704397,30,library,,,Catch@10704397
 107043c0,150,same,0015d978,name,"UxUtil::execFindPlayerRecord(struct FFrame &, void *)"
@@ -149,72 +149,72 @@ address,size,status,xbox,how,name
 10704490,131,same,0015d8d7,name,"UxUtil::execLoadPlayerRecordResources(struct FFrame &, void *)"
 10704513,20,library,,,Catch@10704513
 10704527,30,library,,,Catch@10704527
-10704550,1,new,,,UxUtil::LoadWeaponList(void)
-10704560,1,new,,,UxUtil::LoadMutatorList(void)
+10704550,1,inline,,"reviewed: empty on the pc, and nothing calls it. an empty function in our header",UxUtil::LoadWeaponList(void)
+10704560,1,inline,,"reviewed: empty on the pc, and nothing calls it. an empty function in our header",UxUtil::LoadMutatorList(void)
 10704670,111,same,0015d91c,name,"UxUtil::execGetDamagedContentCount(struct FFrame &, void *)"
 107046df,20,library,,,Catch@107046df
 107046f3,29,library,,,Catch@107046f3
-10704720,200,review,0015e2af,name: calls 2/2; code 0.47,"UxUtil::execGetDamagedContentName(struct FFrame &, void *)"
+10704720,200,same,0015e2af,name: calls 2/2; code 0.47; reviewed: checked by hand: the same as our source,"UxUtil::execGetDamagedContentName(struct FFrame &, void *)"
 107047e8,20,library,,,Catch@107047e8
 107047fc,30,library,,,Catch@107047fc
-10704820,34,new,,,FUN_10704820
-10704850,34,new,,,FUN_10704850
-10704880,89,new,,,FUN_10704880
-107048e0,89,new,,,FUN_107048e0
-10704940,89,new,,,FUN_10704940
-107049a0,102,new,,,FUN_107049a0
-10704a10,135,review,0015e0a8,name: vcalls -0xc,"UxUtil::execClearDamagedContent(struct FFrame &, void *)"
+10704820,34,inline,,reviewed: compiler-generated deleting destructor of FPlayerRecord,FUN_10704820
+10704850,34,inline,,reviewed: compiler-generated deleting destructor of FMutatorRecord,FUN_10704850
+10704880,89,inline,,"reviewed: CastChecked<UDecoText>, from our headers' templates",FUN_10704880
+107048e0,89,inline,,"reviewed: CastChecked<UCacheGameTypes>, from our headers' templates",FUN_107048e0
+10704940,89,inline,,"reviewed: CastChecked<UCacheMaps>, from our headers' templates",FUN_10704940
+107049a0,102,inline,,"reviewed: Exchange<FMapRecord>, from our headers' templates",FUN_107049a0
+10704a10,135,same,0015e0a8,"name: vcalls -0xc; reviewed: checked by hand: empties the array, as our source does; the pc calls the array code the xbox inlines","UxUtil::execClearDamagedContent(struct FFrame &, void *)"
 10704a97,20,library,,,Catch@10704a97
 10704aab,30,library,,,Catch@10704aab
-10704bf0,721,review,0015feb3,calls: calls 16/4; vcalls +0xc; code 0.05,Sort
+10704bf0,721,same,0015feb3,"calls: calls 16/4; vcalls +0xc; code 0.05; reviewed: checked by hand: Sort<FMapRecord> by long name, the template our source calls",Sort
 10704eb6,20,library,,,Catch@10704eb6
 10704eca,29,library,,,Catch@10704eca
-10705010,88,review,0015e351,calls: vcalls -0xc,FUN_10705010
-10705070,88,review,0015e38a,calls: vcalls -0xc,FUN_10705070
-10705100,65,new,,,FUN_10705100
-10705150,121,review,0015ee9d,alike: calls 3/2,FUN_10705150
+10705010,88,same,0015e351,calls: vcalls -0xc; reviewed: checked by hand: TArray<FPlayerRecord>'s destructor from the array template,FUN_10705010
+10705070,88,same,0015e38a,calls: vcalls -0xc; reviewed: checked by hand: TArray<FMutatorRecord>'s destructor from the array template,FUN_10705070
+10705100,65,inline,,"reviewed: TArray<FString>::AddItem, from our headers' templates",FUN_10705100
+10705150,121,same,0015ee9d,alike: calls 3/2; reviewed: checked by hand: TArray<FString>::AddUniqueItem from the array template,FUN_10705150
 107051d0,670,same,0015db31,calls,ParseDecoText
 1070546e,20,library,,,Catch@1070546e
 10705482,30,library,,,Catch@10705482
-107054b0,608,review,0015dd68,name: strings +0 -2; calls 6/13; vcalls +0x100 -0x10 -0xc -0x0 +1 more; code 0.12,"UxUtil::LoadDecoText(char const *, int)"
+107054b0,608,changed,0015dd68,name: strings +0 -2; calls 6/13; vcalls +0x100 -0x10 -0xc -0x0 +1 more; code 0.12; reviewed: reads the text from the language's file or the .int one only; the xbox also searches the downloaded content on T:. our source already did what the pc does,"UxUtil::LoadDecoText(char const *, int)"
 10705710,20,library,,,Catch@10705710
 10705724,29,library,,,Catch@10705724
-10705750,1065,review,0015eaca,string: calls 9/20; vcalls -0x8 -0x4; code 0.27,CacheParseLine
+10705750,1065,same,0015eaca,string: calls 9/20; vcalls -0x8 -0x4; code 0.27; reviewed: checked by hand: the same keys and defaults as our ParseMap,CacheParseLine
 10705b79,20,library,,,Catch@10705b79
 10705b8d,29,library,,,Catch@10705b8d
-10705bb0,369,review,0015e868,string: calls 4/15; vcalls -0x8 -0x4; code 0.07,CacheParseLine
+10705bb0,369,same,0015e868,string: calls 4/15; vcalls -0x8 -0x4; code 0.07; reviewed: checked by hand: the same keys as our ParseGameType,CacheParseLine
 10705d21,20,library,,,Catch@10705d21
 10705d35,29,library,,,Catch@10705d35
-10705d60,174,review,0015e9be,name: calls 1/1; vcalls -0xc,"UxUtil::execGetPlayerList(struct FFrame &, void *)"
+10705d60,174,same,0015e9be,"name: calls 1/1; vcalls -0xc; reviewed: checked by hand: reads its out parameter and does nothing, as our source does","UxUtil::execGetPlayerList(struct FFrame &, void *)"
 10705e0e,20,library,,,Catch@10705e0e
 10705e22,30,library,,,Catch@10705e22
-10705e50,174,review,0015ea44,name: calls 1/1; vcalls -0xc,"UxUtil::execGetMutatorList(struct FFrame &, void *)"
+10705e50,174,same,0015ea44,"name: calls 1/1; vcalls -0xc; reviewed: checked by hand: reads its out parameter and does nothing, as our source does","UxUtil::execGetMutatorList(struct FFrame &, void *)"
 10705efe,20,library,,,Catch@10705efe
 10705f12,30,library,,,Catch@10705f12
-10705f40,1156,review,0015ef73,calls: strings +0 -1; calls 26/29; vcalls +0xc -0x8 -0x4,CacheFileData
+10705f40,1156,same,0015ef73,"calls: strings +0 -1; calls 26/29; vcalls +0xc -0x8 -0x4; reviewed: checked by hand: our LoadRecords; both builds compare the language with strcmp, where our source ignored case",CacheFileData
 107063c4,20,library,,,Catch@107063c4
 107063d8,30,library,,,Catch@107063d8
-10706400,1154,review,0015f362,calls: strings +0 -1; calls 26/29; vcalls +0xc -0x8 -0x4,CacheFileData
+10706400,1154,same,0015f362,"calls: strings +0 -1; calls 26/29; vcalls +0xc -0x8 -0x4; reviewed: checked by hand: our LoadRecords; both builds compare the language with strcmp, where our source ignored case",CacheFileData
 10706882,20,library,,,Catch@10706882
 10706896,30,library,,,Catch@10706896
 107068c0,97,same,0015f9f0,string,UCacheGameTypes::LoadGameList
 10706930,97,same,0015fa35,string,UCacheMaps::LoadMapList
-107069a0,206,review,0015f7f5,calls: strings +5 -8; floats -2.0; calls 5/22; vcalls +0x100 -0xc -0x8 -0x4 +1 more; code 0.07,AMenuBase::CacheGet
+107069a0,206,same,0015f7f5,"calls: strings +5 -8; floats -2.0; calls 5/22; vcalls +0x100 -0xc -0x8 -0x4 +1 more; code 0.07; reviewed: checked by hand: wrongly paired: it is our CreateGameTypeCache, the xbox's 0015fa7a, and does the same",AMenuBase::CacheGet
 10706a6e,20,library,,,Catch@10706a6e
 10706a82,29,library,,,Catch@10706a82
-10706aa0,206,review,0015fb06,calls: calls 5/5; vcalls +0x100 -0xe0 -0x8 -0x4; code 0.24,AMenuBase::CacheGet
+10706aa0,206,same,0015fb06,calls: calls 5/5; vcalls +0x100 -0xe0 -0x8 -0x4; code 0.24; reviewed: checked by hand: our CreateMapCache; the pc's checked cast is not inlined,AMenuBase::CacheGet
 10706b6e,20,library,,,Catch@10706b6e
 10706b82,29,library,,,Catch@10706b82
-10706ba0,359,review,0015fbdf,name: strings +0 -2; calls 4/5; vcalls -0xc -0xe0; code 0.60,"UxUtil::execGetGameTypeList(struct FFrame &, void *)"
+10706ba0,359,same,0015fbdf,name: strings +0 -2; calls 4/5; vcalls -0xc -0xe0; code 0.60; reviewed: checked by hand: the same as our source; what is left of the pc's screenshot loading only stores null,"UxUtil::execGetGameTypeList(struct FFrame &, void *)"
 10706d0a,20,library,,,Catch@10706d0a
 10706d1e,30,library,,,Catch@10706d1e
-10706d40,448,review,0015fd2c,name: strings +0 -2; calls 3/3; vcalls -0xe0,"UxUtil::execGetGameTypeRecord(struct FFrame &, void *)"
+10706d40,448,same,0015fd2c,name: strings +0 -2; calls 3/3; vcalls -0xe0; reviewed: checked by hand: the same as our source; what is left of the pc's screenshot loading only stores null,"UxUtil::execGetGameTypeRecord(struct FFrame &, void *)"
 10706f06,20,library,,,Catch@10706f06
 10706f1a,30,library,,,Catch@10706f1a
-10706f40,792,review,00160020,name: calls 12/12; vcalls +0xc -0x8 -0x4,"UxUtil::execGetMapList(struct FFrame &, void *)"
+10706f40,792,changed,00160020,"name: calls 12/12; vcalls +0xc -0x8 -0x4; reviewed: lists the maps of the .int files only; the xbox first adds the downloaded content's paths (0015f7f5). our source already left that out, as the pc does","UxUtil::execGetMapList(struct FFrame &, void *)"
 1070725b,20,library,,,Catch@1070725b
 1070726f,30,library,,,Catch@1070726f
-10707290,465,review,001602b2,name: calls 4/4,"UxUtil::execGetMapRecord(struct FFrame &, void *)"
+10707290,465,changed,001602b2,"name: calls 4/4; reviewed: finds the map among those of the .int files only; the xbox first adds the downloaded content's paths (0015f7f5). our source already left that out, as the pc does","UxUtil::execGetMapRecord(struct FFrame &, void *)"
 10707461,20,library,,,Catch@10707461
 10707475,29,library,,,Catch@10707475
 107074b8,6,library,,,FUN_107074b8
@@ -251,17 +251,17 @@ address,size,status,xbox,how,name
 10707756,18,library,,,_atexit
 10707780,47,library,,,__ArrayUnwind
 107077de,72,library,,,`eh_vector_destructor_iterator'
-10707826,24,new,,,FUN_10707826
+10707826,24,library,,reviewed: c runtime: array unwinding,FUN_10707826
 10707850,61,library,,,__chkstk
 1070788d,190,library,,,__CRT_INIT@12
-1070794b,208,new,,,entry
+1070794b,208,library,,reviewed: c runtime: the dll's entry point,entry
 10707a30,6,library,,,MSVCR71.DLL::type_info::~type_info
 10707a36,6,library,,,MSVCR71.DLL::__dllonexit
 10707a3c,6,library,,,MSVCR71.DLL::terminate
 10707a44,59,library,,,__SEH_prolog
 10707a7f,17,library,,,__SEH_epilog
 10707a9c,6,library,,,MSVCR71.DLL::initterm
-10707aa2,61,new,,,__RTC_Initialize
+10707aa2,61,library,,reviewed: c runtime,__RTC_Initialize
 10707b30,6,library,,,MSVCR71.DLL::__CppXcptFilter
 10707b40,9,library,,,Unwind@10707b40
 10707b60,9,library,,,Unwind@10707b60
@@ -414,11 +414,11 @@ address,size,status,xbox,how,name
 107085c8,9,library,,,Unwind@107085c8
 107085d1,8,library,,,Unwind@107085d1
 107085f0,9,library,,,Unwind@107085f0
-10708610,135,review,002caed4,string: code 0.20,FUN_10708610
-107086b0,135,review,002cab81,string: code 0.20,FUN_107086b0
-10708750,135,review,002c9b7a,string: code 0.20,FUN_10708750
-107087f0,135,review,002ca977,string: code 0.20,FUN_107087f0
-10708890,133,new,,,FUN_10708890
-10708930,133,review,002c8fb5,string: code 0.20,FUN_10708930
-107089f0,131,review,002c902d,string: code 0.20,FUN_107089f0
-10708a90,131,review,002c9094,string: code 0.20,FUN_10708a90
+10708610,135,same,002caed4,string: code 0.20; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10708610
+107086b0,135,same,002cab81,string: code 0.20; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_107086b0
+10708750,135,same,002c9b7a,string: code 0.20; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10708750
+107087f0,135,same,002ca977,string: code 0.20; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_107087f0
+10708890,133,same,,"reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UDecoText, the xbox's 002c8f51, which the matcher missed; same class size and flags",FUN_10708890
+10708930,133,same,002c8fb5,string: code 0.20; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10708930
+107089f0,131,same,002c902d,string: code 0.20; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_107089f0
+10708a90,131,same,002c9094,string: code 0.20; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10708a90

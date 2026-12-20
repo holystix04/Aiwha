@@ -112,3 +112,307 @@ SWRepublicCommando.exe,10908140,same,"checked by hand: TArray or TMap code from 
 SWRepublicCommando.exe,10908160,same,"checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently"
 SWRepublicCommando.exe,10908510,same,"checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently"
 SWRepublicCommando.exe,1090b130,same,"checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently"
+ctmarkers.dll,10001130,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100011b0,inline,fills an FPlayAnim with its defaults; our PlayMarkerChannel does it in place
+ctmarkers.dll,10001320,same,"checked by hand: the same stages, cues and times as our source (which calls it IsLastStage); the pc's unused Placed name and the order of its calls are the only differences"
+ctmarkers.dll,100017c0,inline,compiler-generated deleting destructor of UGOAL_Goto
+ctmarkers.dll,100017f0,inline,compiler-generated deleting destructor of UGOAL_PlayAnim
+ctmarkers.dll,10001820,inline,compiler-generated deleting destructor of UGOAL_PlaySound
+ctmarkers.dll,10001850,inline,compiler-generated deleting destructor of UGOAL_Sleep
+ctmarkers.dll,10001880,inline,compiler-generated deleting destructor of UGOAL_WaitForScriptState
+ctmarkers.dll,10001970,inline,"Cast<AActivateTrap>, from our headers' templates"
+ctmarkers.dll,100019b0,inline,compiler-generated deleting destructor of UGOAL_ChangePhysics
+ctmarkers.dll,10001a20,same,checked by hand: the same distance test and goals as our source; the code is only laid out differently
+ctmarkers.dll,10001c00,inline,compiler-generated deleting destructor of UGOAL_Crouch
+ctmarkers.dll,10001c30,inline,compiler-generated deleting destructor of UGOAL_WaitUntilNear
+ctmarkers.dll,10001cf0,same,checked by hand: the same stages as our source; our ResetMovement is the pc's ACTBot::DefaultStance
+ctmarkers.dll,10002160,same,checked by hand: the 0.95 priority is an immediate on the pc and a constant the xbox features read as a string
+ctmarkers.dll,100021a0,same,"checked by hand: both builds use 512, -1 and 1e10 here; the xbox's 2.0 is not in its code"
+ctmarkers.dll,100026c0,inline,compiler-generated deleting destructor of UGOAL_ChangeAimTurn
+ctmarkers.dll,100028a0,same,checked by hand: the same stages as our source; the code is only laid out differently
+ctmarkers.dll,10002db0,same,checked by hand: the same stages as our source; the pc's Active name is unused
+ctmarkers.dll,10003460,inline,"Cast<ACTBot>, from our headers' templates"
+ctmarkers.dll,10003aa0,inline,"Cast<AKnockoverProp>, from our headers' templates"
+ctmarkers.dll,10003ae0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10003af0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100040c0,inline,compiler-generated deleting destructor of UGOAL_GotoPointBlind
+ctmarkers.dll,10004180,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004190,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100041c0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100041d0,same,checked by hand: compiler-generated destructor: ConditionalDestroy and the parent's destructor on both
+ctmarkers.dll,10004230,inline,"checked by hand: the constructor DECLARE_CLASS makes, wrongly paired with AActor's; the xbox inlines it"
+ctmarkers.dll,100043f0,inline,compiler-generated deleting destructor of AExplosiveCharge
+ctmarkers.dll,10004420,same,checked by hand: compiler-generated deleting destructor
+ctmarkers.dll,10004480,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004490,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100044a0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100044d0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100044e0,same,checked by hand: compiler-generated destructor: ConditionalDestroy and the parent's destructor on both
+ctmarkers.dll,100045c0,inline,compiler-generated deleting destructor of AMarkerDemolitionNative
+ctmarkers.dll,100045f0,same,checked by hand: compiler-generated deleting destructor
+ctmarkers.dll,10004650,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004660,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004670,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100046a0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100046b0,same,checked by hand: compiler-generated destructor: ConditionalDestroy and the parent's destructor on both
+ctmarkers.dll,10004790,inline,compiler-generated deleting destructor of AMarkerDisarmTrapNative
+ctmarkers.dll,100047c0,same,checked by hand: compiler-generated deleting destructor
+ctmarkers.dll,10004820,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004830,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004840,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004870,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100049a0,inline,compiler-generated deleting destructor of AMarkerDoorBreachNative
+ctmarkers.dll,10004a30,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004a40,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004a50,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004a80,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004b50,inline,compiler-generated deleting destructor of AMarkerHackDoorNative
+ctmarkers.dll,10004be0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004bf0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004c00,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004c30,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004c40,same,checked by hand: compiler-generated destructor: ConditionalDestroy and the parent's destructor on both
+ctmarkers.dll,10004d00,inline,compiler-generated deleting destructor of AMarkerHackTerminalNative
+ctmarkers.dll,10004d30,same,checked by hand: compiler-generated deleting destructor
+ctmarkers.dll,10004d90,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004da0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004db0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004de0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004ee0,inline,compiler-generated deleting destructor of AMarkerSetProximityMineNative
+ctmarkers.dll,10004f70,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004f80,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004f90,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004fc0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10004fd0,same,checked by hand: compiler-generated destructor: ConditionalDestroy and the parent's destructor on both
+ctmarkers.dll,100050d0,inline,compiler-generated deleting destructor of AMarkerTriggerLoop
+ctmarkers.dll,10005100,same,checked by hand: compiler-generated deleting destructor
+ctmarkers.dll,10005160,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10005170,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10005180,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100051b0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100051c0,same,checked by hand: compiler-generated destructor: ConditionalDestroy and the parent's destructor on both
+ctmarkers.dll,10005280,inline,compiler-generated deleting destructor of AMarkerTurretNative
+ctmarkers.dll,100052b0,same,checked by hand: compiler-generated deleting destructor
+ctmarkers.dll,10005310,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10005320,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10005350,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,10005360,same,checked by hand: compiler-generated destructor: ConditionalDestroy and the parent's destructor on both
+ctmarkers.dll,10005500,inline,compiler-generated deleting destructor of AMarkerWeapon
+ctmarkers.dll,10005530,same,checked by hand: compiler-generated deleting destructor
+ctmarkers.dll,10005590,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100055a0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100055d0,inline,DECLARE_CLASS in our headers makes it
+ctmarkers.dll,100055e0,same,checked by hand: compiler-generated destructor: ConditionalDestroy and the parent's destructor on both
+ctmarkers.dll,10005670,inline,"checked by hand: the constructor DECLARE_CLASS makes, wrongly paired with UObject's; the xbox inlines it"
+ctmarkers.dll,10005810,inline,compiler-generated deleting destructor of UStateMarkerAttack
+ctmarkers.dll,10005840,same,checked by hand: compiler-generated deleting destructor
+ctmarkers.dll,100058b0,same,checked by hand: DECLARE_CLASS's InternalConstructor
+ctmarkers.dll,100058c0,same,checked by hand: DECLARE_CLASS's InternalConstructor
+ctmarkers.dll,100058f0,same,checked by hand: DECLARE_CLASS's InternalConstructor
+ctmarkers.dll,10005910,same,checked by hand: DECLARE_CLASS's InternalConstructor
+ctmarkers.dll,10005920,same,checked by hand: DECLARE_CLASS's InternalConstructor
+ctmarkers.dll,10005930,same,checked by hand: DECLARE_CLASS's InternalConstructor
+ctmarkers.dll,10005960,same,checked by hand: the same three copies from the marker as our source
+ctmarkers.dll,100059b0,same,checked by hand: the same as our source; the xbox's extra string is its inlined StopShooting
+ctmarkers.dll,10005ab0,same,checked by hand: the same three goals and forced reload as our source
+ctmarkers.dll,10005c70,inline,compiler-generated deleting destructor of UGOAL_ChangeWeapon
+ctmarkers.dll,10005ca0,same,checked by hand: the same as our source; the pc's extra string is part of an address
+ctmarkers.dll,10005e40,same,checked by hand: the same distances (850 and 1200 units) and 5 second wait as our source
+ctmarkers.dll,100060d0,same,checked by hand: our SelectEnemy is the pc's ACTBot::SetBestEnemy
+ctmarkers.dll,100060f0,same,checked by hand: the pc picks one action where our source builds a mask and tests it in the same order; the xbox's extra strings and 1/32767 come from inlined calls
+ctmarkers.dll,10006800,inline,compiler-generated deleting destructor of UGOAL_MoveAndRotate
+ctmarkers.dll,10006830,inline,compiler-generated deleting destructor of UGOAL_Shoot
+ctmarkers.dll,10006860,inline,compiler-generated deleting destructor of UGOAL_ThrowGrenade
+ctmarkers.dll,10006890,same,checked by hand: the same answers to each stimulus as our source; the xbox inlines the goals' constructors and ForceReload
+ctmarkers.dll,100076fe,library,c runtime: array unwinding
+ctmarkers.dll,10007812,library,c runtime: the dll's entry point
+ctmarkers.dll,10007960,library,c runtime
+ctmarkers.dll,10007ce0,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+ctmarkers.dll,10007d80,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+ctmarkers.dll,10007e20,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+ctmarkers.dll,10007ec0,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+ctmarkers.dll,10007f60,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+ctmarkers.dll,10008000,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+ctmarkers.dll,100080a0,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+ctmarkers.dll,10008140,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+ctmarkers.dll,100081e0,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+ctmarkers.dll,10008280,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+ctmarkers.dll,10008320,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+gameplay.dll,10001080,inline,frees memory through GMalloc; appFree in our headers
+gameplay.dll,100010f0,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001100,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001110,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001140,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001150,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001160,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001170,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,100011a0,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001410,inline,compiler-generated deleting destructor of AScriptedController
+gameplay.dll,100014a0,changed,written in the port: calls the script event InitActionFor. nothing in the pc's binaries calls it
+gameplay.dll,10001530,changed,written in the port: calls the script event GetActionActor. nothing in the pc's binaries calls it
+gameplay.dll,100015c0,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,100015d0,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,100015e0,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001610,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,100017f0,inline,compiler-generated deleting destructor of UScriptedAction
+gameplay.dll,10001880,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001890,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,100018a0,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,100018d0,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,100019b0,inline,compiler-generated deleting destructor of UACTION_EnableAIVoice
+gameplay.dll,10001a40,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001a50,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001a60,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001a90,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001b60,inline,compiler-generated deleting destructor of UACTION_SetViewTarget
+gameplay.dll,10001bf0,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001c00,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001c10,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001c40,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001d10,inline,compiler-generated deleting destructor of UACTION_TriggerEvent
+gameplay.dll,10001da0,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001db0,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001dc0,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001df0,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001eb0,inline,compiler-generated deleting destructor of ULatentScriptedAction
+gameplay.dll,10001f40,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001f50,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001f60,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10001f90,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,100020b0,inline,compiler-generated deleting destructor of UACTION_TeleportToPoint
+gameplay.dll,10002140,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10002150,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10002160,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10002190,inline,DECLARE_CLASS in our headers makes it
+gameplay.dll,10002290,inline,compiler-generated deleting destructor of UACTION_WaitForEvent
+gameplay.dll,10002430,inline,TFieldIterator<UProperty> in our headers
+gameplay.dll,10002500,inline,"copies array elements, from our headers' templates"
+gameplay.dll,100025d0,same,"checked by hand: the pc's extra test casts each level actor to AActor, which always passes; editor drawing"
+gameplay.dll,10002820,inline,"a TArray's destructor, from our headers' templates"
+gameplay.dll,10002860,inline,TFieldIterator<UProperty> in our headers
+gameplay.dll,100028e0,inline,TFieldIterator<UProperty> in our headers
+gameplay.dll,10002940,inline,"TArray::Realloc, from our headers' templates"
+gameplay.dll,10002b90,inline,"a TArray's destructor, from our headers' templates"
+gameplay.dll,10002bd0,changed,"adds the values of the action's properties after its name, leaving out bDisabled and the class's hidden categories; the xbox stops at the name"
+gameplay.dll,10002e10,inline,"a TArray taking over another's memory, from our headers' templates"
+gameplay.dll,10002e60,inline,"TArray::SetSize, from our headers' templates"
+gameplay.dll,10002f90,inline,compiler-generated deleting destructor of AScriptedSequence
+gameplay.dll,10003040,inline,"TArray::operator=, from our headers' templates"
+gameplay.dll,10003788,library,c runtime: array unwinding
+gameplay.dll,100038f8,library,c runtime: the dll's entry point
+gameplay.dll,10003a4e,library,c runtime
+gameplay.dll,100042e0,library,compiler-generated: destroys a class object at exit
+gameplay.dll,100042f0,library,compiler-generated: destroys a class object at exit
+gameplay.dll,10004300,library,compiler-generated: destroys a class object at exit
+gameplay.dll,10004310,library,compiler-generated: destroys a class object at exit
+gameplay.dll,10004320,library,compiler-generated: destroys a class object at exit
+gameplay.dll,10004330,library,compiler-generated: destroys a class object at exit
+xgame.dll,10701020,same,checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too
+xgame.dll,107010f0,inline,frees memory through GMalloc; appFree in our headers
+xgame.dll,10701140,inline,compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet
+xgame.dll,10701160,inline,compiler-generated deleting destructor of a dump commandlet
+xgame.dll,10701190,inline,compiler-generated: a dump commandlet's destructor
+xgame.dll,10701220,same,"checked by hand: reads two tokens and passes them to UxUtil::GenerateMapList, which is empty on the pc too"
+xgame.dll,10701370,inline,compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet
+xgame.dll,10701390,inline,compiler-generated deleting destructor of a dump commandlet
+xgame.dll,107013c0,inline,compiler-generated: a dump commandlet's destructor
+xgame.dll,10701450,same,checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too
+xgame.dll,10701550,inline,compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet
+xgame.dll,10701570,inline,compiler-generated deleting destructor of a dump commandlet
+xgame.dll,107015a0,inline,compiler-generated: a dump commandlet's destructor
+xgame.dll,10701630,same,checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too
+xgame.dll,10701730,inline,compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet
+xgame.dll,10701750,inline,compiler-generated deleting destructor of a dump commandlet
+xgame.dll,10701780,inline,compiler-generated: a dump commandlet's destructor
+xgame.dll,10701810,inline,"copies array elements, from our headers' templates"
+xgame.dll,10701900,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,10701910,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,10701920,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,10701950,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,10701b70,same,checked by hand: compiler-generated member-wise copy; the same members as our FGameTypeRecord
+xgame.dll,10701db0,same,checked by hand: compiler-generated member-wise copy; the same members as our FMapRecord
+xgame.dll,10701ea0,inline,compiler-generated destructor of FWeaponRecord
+xgame.dll,107025a0,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,107025b0,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,107025c0,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,107025f0,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,10702600,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,10702610,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,10702620,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,10702650,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,10702660,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,10702670,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,10702680,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,107026b0,inline,DECLARE_CLASS in our headers makes it
+xgame.dll,107026f0,inline,compiler-generated deleting destructor of FString
+xgame.dll,10702720,inline,compiler-generated deleting destructor of FGameTypeRecord
+xgame.dll,10702750,inline,compiler-generated deleting destructor of FMapRecord
+xgame.dll,10702880,inline,"copies array elements, from our headers' templates"
+xgame.dll,10702ba0,inline,"TArray<FGameTypeRecord>::Realloc, from our headers' templates"
+xgame.dll,10702d20,same,checked by hand: TArray<FMapRecord>::Realloc from the array template
+xgame.dll,10703290,same,checked by hand: TArray<FString>'s destructor from the array template
+xgame.dll,10703300,inline,"TArray<FGameTypeRecord>'s destructor, from our headers' templates"
+xgame.dll,10703360,same,checked by hand: TArray<FMapRecord>'s destructor from the array template
+xgame.dll,107033c0,inline,"a TArray taking over another's memory, from our headers' templates"
+xgame.dll,10703440,inline,"a TArray taking over another's memory, from our headers' templates"
+xgame.dll,107034c0,inline,"a TArray taking over another's memory, from our headers' templates"
+xgame.dll,10703540,inline,"TArray::SetSize, from our headers' templates"
+xgame.dll,107035b0,inline,"TArray::SetSize, from our headers' templates"
+xgame.dll,10703620,inline,"TArray::SetSize, from our headers' templates"
+xgame.dll,10703690,inline,a jump to TArray<FString>'s destructor at 10703290
+xgame.dll,10703760,inline,compiler-generated deleting destructor of UDecoText
+xgame.dll,10703870,inline,compiler-generated deleting destructor of UxUtil
+xgame.dll,10703900,inline,a jump to TArray<FGameTypeRecord>'s destructor at 10703300
+xgame.dll,10703910,inline,a jump to TArray<FMapRecord>'s destructor at 10703360
+xgame.dll,10703a10,inline,compiler-generated deleting destructor of UCacheGameTypes
+xgame.dll,10703b20,inline,compiler-generated deleting destructor of UCacheMaps
+xgame.dll,10703bb0,inline,"TArray::operator=, from our headers' templates"
+xgame.dll,10703c20,inline,"TArray::operator=, from our headers' templates"
+xgame.dll,10703c90,inline,"TArray::operator=, from our headers' templates"
+xgame.dll,107040e0,inline,"empty on the pc: the list writer behind a dump commandlet, compiled out. an empty function in our header"
+xgame.dll,107040f0,inline,"empty on the pc: the list writer behind a dump commandlet, compiled out. an empty function in our header"
+xgame.dll,10704100,inline,"empty on the pc: the list writer behind a dump commandlet, compiled out. an empty function in our header"
+xgame.dll,10704110,inline,"empty on the pc: the list writer behind a dump commandlet, compiled out. an empty function in our header"
+xgame.dll,10704150,inline,"empty on the pc, and nothing calls it. an empty function in our header"
+xgame.dll,10704160,inline,"empty on the pc, and nothing calls it. an empty function in our header"
+xgame.dll,10704240,same,"checked by hand: reads one parameter and does nothing, as our source does; the xbox folded it into 0015d8d7"
+xgame.dll,10704300,same,"checked by hand: reads one parameter and does nothing, as our source does; the xbox folded it into 0015d8d7"
+xgame.dll,10704550,inline,"empty on the pc, and nothing calls it. an empty function in our header"
+xgame.dll,10704560,inline,"empty on the pc, and nothing calls it. an empty function in our header"
+xgame.dll,10704720,same,checked by hand: the same as our source
+xgame.dll,10704820,inline,compiler-generated deleting destructor of FPlayerRecord
+xgame.dll,10704850,inline,compiler-generated deleting destructor of FMutatorRecord
+xgame.dll,10704880,inline,"CastChecked<UDecoText>, from our headers' templates"
+xgame.dll,107048e0,inline,"CastChecked<UCacheGameTypes>, from our headers' templates"
+xgame.dll,10704940,inline,"CastChecked<UCacheMaps>, from our headers' templates"
+xgame.dll,107049a0,inline,"Exchange<FMapRecord>, from our headers' templates"
+xgame.dll,10704a10,same,"checked by hand: empties the array, as our source does; the pc calls the array code the xbox inlines"
+xgame.dll,10704bf0,same,"checked by hand: Sort<FMapRecord> by long name, the template our source calls"
+xgame.dll,10705010,same,checked by hand: TArray<FPlayerRecord>'s destructor from the array template
+xgame.dll,10705070,same,checked by hand: TArray<FMutatorRecord>'s destructor from the array template
+xgame.dll,10705100,inline,"TArray<FString>::AddItem, from our headers' templates"
+xgame.dll,10705150,same,checked by hand: TArray<FString>::AddUniqueItem from the array template
+xgame.dll,107054b0,changed,reads the text from the language's file or the .int one only; the xbox also searches the downloaded content on T:. our source already did what the pc does
+xgame.dll,10705750,same,checked by hand: the same keys and defaults as our ParseMap
+xgame.dll,10705bb0,same,checked by hand: the same keys as our ParseGameType
+xgame.dll,10705d60,same,"checked by hand: reads its out parameter and does nothing, as our source does"
+xgame.dll,10705e50,same,"checked by hand: reads its out parameter and does nothing, as our source does"
+xgame.dll,10705f40,same,"checked by hand: our LoadRecords; both builds compare the language with strcmp, where our source ignored case"
+xgame.dll,10706400,same,"checked by hand: our LoadRecords; both builds compare the language with strcmp, where our source ignored case"
+xgame.dll,107069a0,same,"checked by hand: wrongly paired: it is our CreateGameTypeCache, the xbox's 0015fa7a, and does the same"
+xgame.dll,10706aa0,same,checked by hand: our CreateMapCache; the pc's checked cast is not inlined
+xgame.dll,10706ba0,same,checked by hand: the same as our source; what is left of the pc's screenshot loading only stores null
+xgame.dll,10706d40,same,checked by hand: the same as our source; what is left of the pc's screenshot loading only stores null
+xgame.dll,10706f40,changed,"lists the maps of the .int files only; the xbox first adds the downloaded content's paths (0015f7f5). our source already left that out, as the pc does"
+xgame.dll,10707290,changed,"finds the map among those of the .int files only; the xbox first adds the downloaded content's paths (0015f7f5). our source already left that out, as the pc does"
+xgame.dll,10707826,library,c runtime: array unwinding
+xgame.dll,1070794b,library,c runtime: the dll's entry point
+xgame.dll,10707aa2,library,c runtime
+xgame.dll,10708610,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+xgame.dll,107086b0,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+xgame.dll,10708750,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+xgame.dll,107087f0,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+xgame.dll,10708890,same,"checked by hand: IMPLEMENT_CLASS static constructor of UDecoText, the xbox's 002c8f51, which the matcher missed; same class size and flags"
+xgame.dll,10708930,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+xgame.dll,107089f0,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
+xgame.dll,10708a90,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
