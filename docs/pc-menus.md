@@ -170,8 +170,7 @@ Walked in the port with scripted input on loopback; each of these opens and draw
 ## What the renderer lacks
 
 - Multisampling, for the FSAA option.
-- The render device's other ini settings are not offered in any menu and the port does not read them:
-  `UseTrilinear`, `LevelOfAnisotropy`, `DetailTexMipBias`, `DefaultTexMipBias`, `UseTripleBuffering`,
-  `ReduceMouseLag`, `DesiredRefreshRate`, `AdapterNumber`, `UsePrecaching`, `UseCubemaps`, `UseNPatches`,
-  `TesselationFactor`, `UseHardwareTL`, `UseHardwareVS`, `MaxPixelShaderVersion`.
+- The render device's other ini settings are not offered in any menu. The port reads `UseTrilinear`,
+  `LevelOfAnisotropy`, `DetailTexMipBias`, `DefaultTexMipBias` and `ReduceMouseLag`; the rest do not apply to
+  OpenGL or are off in the release. [pc-renderer.md](pc-renderer.md) lists each and what the PC did with it.
 - Brightness changes the shown frame, not the display's gamma ramp, so screenshots taken by the system show it too.
