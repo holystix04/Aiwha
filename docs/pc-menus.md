@@ -145,7 +145,7 @@ smaller than the desktop is scaled to it. The game starts full screen when the c
 
 ## Multiplayer screens
 
-Listed only, for the multiplayer work later.
+Walked in the port with scripted input on loopback; each of these opens and draws.
 
 - `CTMultiplayerPCMenu`: LAN and INTERNET (`XInterfaceGamespy.GameSpyCreateJoinLAN`, `GameSpyCreateJoinInternet`),
   CONNECT TO IP (`XInterfaceCommon.MenuPCConnectToIP`, which runs `open <address>`), CUSTOMIZE
@@ -153,10 +153,19 @@ Listed only, for the multiplayer work later.
 - The server browsers send `GAMESPY` commands to the client: `BEGIN_LAN_QUERY`, `BEGIN_INTERNET_QUERY`,
   `SET_QUERY_FILTER_STRING`, `GET_QUERY_STATUS`, `GET_QUERY_COUNT`, `GET_QUERY_RESULTS`, `SORT_QUERY_RESULTS`,
   `GET_EXT_SERVER_QUERY_RESULTS`, `GET_EXT_PLAYER_QUERY_RESULTS`. On the PC `UWindowsClient::Exec` (`11101410`) passed
-  them to its `GameSpyMgr`. The port's client has none, so the browsers find no servers.
-- `MenuCreateGame` and `MenuGameSettings` host a game with `relaunch <url>`.
-- `CTMultiplayerPausePCMenu`: resume, options (`CTGameOptionsPCMenu`), the main menu (`CTMenuMain`), and quit, which
-  asks with `MenuQuestionYesNo` and runs `exit`.
+  them to its `GameSpyMgr`; the port's client passes them to the port's own (see "How the PC game finds and joins
+  games" in [findings](findings.md)). The LAN list shows a server's name, map, game, players and ping, and its
+  details pane the players and settings; choosing a row and JOIN travels to it. The Internet list shows its
+  no-servers message, as there is no master server.
+- `MenuCreateGame` and `MenuGameSettings` host a game: BEGIN travels to the map as a listen server, which answers the
+  LAN list. With the dedicated option the menu runs `relaunch <url> -server`, which the port's `RELAUNCH` does not do
+  yet: it only quits.
+- `CTMultiplayerPausePCMenu`, opened with Escape in a game: RETURN TO GAME, ENTER SPECTATOR MODE, OPTIONS
+  (`CTGameOptionsPCMenu`), DISCONNECT and QUIT PROGRAM, the last two asking first with `MenuQuestionYesNo`. DISCONNECT
+  goes back to `CTMultiplayerPCMenu`; a host's uplink stops answering then. Closing the menu with Escape logs an
+  `Accessed None` for `CurMenu` in `Console.Menuing.KeyEvent`, which does no harm.
+- The scoreboard shows both teams' scores and each player's score and ping, with "You've won the match" or
+  "You've lost the match" at the end.
 
 ## What the renderer lacks
 
