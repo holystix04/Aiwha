@@ -14,6 +14,61 @@
 #include <vector>
 
 FMovie* NewPortMovie(const FString& Filename, UBOOL bUseSound);
+
+// the game's text is Latin-1 and the host's clipboard UTF-8. characters past Latin-1 paste as '?'.
+static void CopyToHostClipboard(const TCHAR* Str)
+{
+    std::string Utf8;
+    for (; *Str; Str++)
+    {
+        const unsigned char C = static_cast<unsigned char>(*Str);
+        if (C < 0x80)
+        {
+            Utf8 += static_cast<char>(C);
+        }
+        else
+        {
+            Utf8 += static_cast<char>(0xc0 | C >> 6);
+            Utf8 += static_cast<char>(0x80 | (C & 0x3f));
+        }
+    }
+    port::SetClipboardText(Utf8.c_str());
+}
+
+static FString PasteFromHostClipboard()
+{
+    const std::string Utf8 = port::ClipboardText();
+    std::string Latin;
+    for (size_t i = 0; i < Utf8.size();)
+    {
+        const unsigned char Lead = static_cast<unsigned char>(Utf8[i]);
+        unsigned Code = Lead;
+        size_t Len = 1;
+        if (Lead >= 0xf0)
+            Code = Lead & 0x07, Len = 4;
+        else if (Lead >= 0xe0)
+            Code = Lead & 0x0f, Len = 3;
+        else if (Lead >= 0xc0)
+            Code = Lead & 0x1f, Len = 2;
+        else if (Lead >= 0x80)
+            Code = '?';
+        for (size_t k = 1; k < Len; k++)
+        {
+            const unsigned char Next = i + k < Utf8.size() ? static_cast<unsigned char>(Utf8[i + k]) : 0;
+            if ((Next & 0xc0) != 0x80)
+            {
+                // a broken sequence stands for one unknown character
+                Code = '?';
+                Len = k;
+                break;
+            }
+            Code = Code << 6 | (Next & 0x3f);
+        }
+        Latin += Code < 0x100 ? static_cast<char>(Code) : '?';
+        i += Len;
+    }
+    return FString(Latin.c_str());
+}
 void PortDrawFullscreen(UViewport* Viewport, const BYTE* Pixels, INT Width, INT Height);
 
 class UPortClient : public UClient
@@ -53,6 +108,8 @@ public:
     void Init(UEngine* InEngine) override
     {
         Engine = InEngine;
+        GClipboardCopyHook = CopyToHostClipboard;
+        GClipboardPasteHook = PasteFromHostClipboard;
 
         const TCHAR* Section = TEXT("PortDrv.PortClient");
         if (!GConfig->GetFloat(Section, TEXT("MouseXMultiplier"), MouseXMultiplier) || MouseXMultiplier == 0.f)

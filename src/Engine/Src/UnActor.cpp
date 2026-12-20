@@ -1204,21 +1204,16 @@ APhysicsVolume* ALevelInfo::GetPhysicsVolume(const FVector& Loc, AActor* A, UBOO
     return NewVolume;
 }
 
+// pc (engine 0x10446370): never split screen. the xbox asks whether the client has more than one viewport.
 UBOOL ALevelInfo::IsSplitScreen() const
 {
-    if (!XLevel || !XLevel->Engine)
-        return 0;
-    UGameEngine* GameEngine = Cast<UGameEngine>(XLevel->Engine);
-    // port: a dedicated server has no client; the xbox reads it unchecked
-    if (!GameEngine->Client)
-        return 0;
-    return GameEngine->Client->Viewports.Num() > 1;
+    return 0;
 }
 
+// pc (engine 0x10446360): never a system link game. the xbox asks whether the last url has the LAN option.
 UBOOL ALevelInfo::IsSystemLink()
 {
-    UGameEngine* GameEngine = CastChecked<UGameEngine>(XLevel->Engine);
-    return GameEngine && GameEngine->LastURL.HasOption(TEXT("LAN"));
+    return 0;
 }
 
 void ALevelInfo::execIsSplitScreen(FFrame& Stack, RESULT_DECL)
@@ -2612,7 +2607,7 @@ void APawn::startSwimming(const FVector& OldLocation, const FVector& OldVelocity
     }
     // a slow entry sinks a little
     if (Velocity.Z > -160.f && Velocity.Z < 0.f)
-        Velocity.Z = -80.f - Velocity.Size2D() * 0.7f;
+        Velocity.Z = static_cast<FLOAT>(-80.0 - Velocity.Size2D() * 0.7);
     if (RemainingTime > 0.01f && Iterations < 8)
         physSwimming(RemainingTime, Iterations);
 }
@@ -2693,7 +2688,7 @@ void APawn::physFalling(FLOAT DeltaTime, INT Iterations)
         }
         if (Hit.Time < 1.f)
         {
-            if (Hit.Normal.Z >= 0.7f)
+            if (Hit.Normal.Z >= 0.7)
             {
                 RemainingTime += TimeTick * (1.f - Hit.Time);
                 if (!bJustTeleported && Hit.Time > 0.1f && Hit.Time * TimeTick > 0.003f)
@@ -2720,14 +2715,14 @@ void APawn::physFalling(FLOAT DeltaTime, INT Iterations)
                 XLevel->MoveActor(this, Delta, Rotation, Hit);
                 if (Hit.Time < 1.f)
                 {
-                    if (Hit.Normal.Z < 0.7f)
+                    if (Hit.Normal.Z < 0.7)
                     {
                         processHitWall(Hit.Normal, Hit.Actor, Hit.TypeOfMaterial);
                         TwoWallAdjust(Adjusted.SafeNormal(), Delta, Hit.Normal, OldHitNormal, Hit.Time);
                         // stuck between two slopes
                         const UBOOL bDitch = OldHitNormal.Z > 0.f && Hit.Normal.Z > 0.f && Delta.Z == 0.f && (OldHitNormal | Hit.Normal) < 0.f;
                         XLevel->MoveActor(this, Delta, Rotation, Hit);
-                        if (!bDitch && Hit.Normal.Z < 0.7f)
+                        if (!bDitch && Hit.Normal.Z < 0.7)
                             goto Limit;
                     }
                     processLanded(Hit.Normal, Hit.Actor, 0.f, Iterations);
@@ -3634,7 +3629,8 @@ void APawn::physFlying(FLOAT DeltaTime, INT Iterations)
     }
 
     const FVector AccelDir = Acceleration.IsZero() ? Acceleration : Acceleration.SafeNormal();
-    calcVelocity(AccelDir, DeltaTime, AirSpeed, CurrentPhysicsVolume->FluidFriction * 0.5f, 0, 0, 0);
+    // as a fluid, so the volume's friction damps the flight (both builds pass bFluid 1)
+    calcVelocity(AccelDir, DeltaTime, AirSpeed, CurrentPhysicsVolume->FluidFriction * 0.5f, 1, 0, 0);
     bJustTeleported = 0;
     const FVector OldLoc = Location;
     FLOAT OldLocZ = Location.Z;
@@ -3681,7 +3677,8 @@ void APawn::physFlying(FLOAT DeltaTime, INT Iterations)
     if (!bJustTeleported && !bNoVelocityUpdate)
         Velocity = FVector(Location.X - OldLoc.X, Location.Y - OldLoc.Y, Location.Z - OldLocZ) * (1.f / DeltaTime);
     bNoVelocityUpdate = 0;
-    if (Location != OldLoc)
+    // measured from the stepped-up height, as the velocity is
+    if (Location.X != OldLoc.X || Location.Y != OldLoc.Y || Location.Z != OldLocZ)
         UpdateSphyll();
 }
 
@@ -4184,7 +4181,7 @@ void AActor::execSetOwner(FFrame& Stack, RESULT_DECL)
 void ASquadMarker::DebugOutputSelf(FOutputDevice& Ar)
 {
     Ar.Logf(TEXT("Marker details:\n"));
-    UObject::DebugOutputSelf(Ar);
+    AActor::DebugOutputSelf(Ar);
     Ar.Logf(TEXT("Valid: %d, Active: %d, Setup: %d, Complete: %d\n"), bValidSetup, bMarkerActive, bSetupPhase, bComplete);
     Ar.Logf(TEXT("Stage: %d, Goals: %d"), MarkerStage, MarkerGoals);
 }
@@ -5419,9 +5416,10 @@ void AActor::execGetMapName(FFrame& Stack, RESULT_DECL)
         while (Maps[i].InStr(*Separator) >= 0)
             Maps[i] = Maps[i].Right(Maps[i].Len() - (Maps[i].InStr(*Separator) + 1));
 
+    // the current map is found case-sensitively, though the list was made without regard to case
     for (INT i = 0; i < Maps.Num(); i++)
     {
-        if (!appStricmp(*Maps[i], *MapName))
+        if (!appStrcmp(*Maps[i], *MapName))
         {
             INT Index = Dir + i;
             if (Index < 0)
@@ -7012,19 +7010,20 @@ void AActor::execForceFeedbackSupported(FFrame& Stack, RESULT_DECL)
     *(DWORD*)Result = GForceFeedbackAvailable;
 }
 
-// 0x000e8680. no clipboard on the xbox.
+// pc (engine 0x104e8e30): copies the text to the system clipboard. the xbox's (0x000e8680) does nothing.
 void APlayerController::execCopyToClipboard(FFrame& Stack, RESULT_DECL)
 {
     P_GET_STR(Text);
     P_FINISH;
+    appClipboardCopy(*Text);
 }
 
-// 0x000e9e06
+// pc (engine 0x104e8f10): the system clipboard's text. the xbox's (0x000e9e06) is always empty.
 void APlayerController::execPasteFromClipboard(FFrame& Stack, RESULT_DECL)
 {
     P_GET_STR(Unused);
     P_FINISH;
-    *(FString*)Result = FString(TEXT(""));
+    *(FString*)Result = appClipboardPaste();
 }
 
 // 0x000ff2a4
@@ -7814,7 +7813,7 @@ void APawn::DrawTeamBeacon(FSceneNode* Node)
         Text += FString::Printf(TEXT(" (%d)"), static_cast<INT>(Health));
 
     INT XL = 0, YL = 0;
-    Canvas->ClippedStrLen(Canvas->TinyFont, 1.f, 1.f, XL, YL, *Text);
+    Canvas->ClippedStrLen(Canvas->SmallFont, 1.f, 1.f, XL, YL, *Text);
     FPlayerNameInfo Info;
     Info.mInfo = Text;
     Info.mColor = FColor(FPlane(Color.X, Color.Y, Color.Z, Alpha));
@@ -8557,9 +8556,10 @@ UBOOL APawn::Unknown124(FLOAT LastUpdate)
     return LastUpdate != Level->TimeSeconds;
 }
 
+// pc (engine 0x1044a7a0): a pawn a local player controls. the xbox takes any pawn whose controller has bIsPlayer.
 UBOOL APawn::PlayerControlled()
 {
-    return Controller && Controller->bIsPlayer;
+    return IsLocallyControlled();
 }
 
 // 0x0047ec34

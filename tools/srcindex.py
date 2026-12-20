@@ -55,6 +55,27 @@ def _is_definition(text, k):
     return False
 
 
+def _members(out, cls, body, kind):
+    """The member functions defined in a class body, at the class's own level."""
+    # blank out nested bodies
+    flat, depth = [], 0
+    for c in body:
+        if c == "{":
+            depth += 1
+            flat.append("{" if depth == 1 else " ")
+        elif c == "}":
+            flat.append("}" if depth == 1 else " ")
+            depth -= 1
+        else:
+            flat.append(c if depth == 0 else " ")
+    flat = "".join(flat)
+    for mm in _MEMBER.finditer(flat):
+        k = flat.find("(", mm.start(1))
+        if _is_definition(flat, _close(flat, k)):
+            name = f"{cls}::{mm.group(1).replace(' ', '')}"
+            out.setdefault(name, kind)
+
+
 def index():
     """{name: 'h' or 'cpp'} of every function defined, by qualified name without template arguments."""
     out = {}
@@ -70,27 +91,12 @@ def index():
                 if out.get(name) != "cpp":
                     out[name] = kind
         for m in _CLASS.finditer(text):
-            cls = m.group(1)
             start = m.end() - 1
             end = _close(text, start, "{", "}")
-            body = text[start + 1:end - 1]
-            # only the class's own level: blank out nested bodies
-            flat, depth = [], 0
-            for c in body:
-                if c == "{":
-                    depth += 1
-                    flat.append("{" if depth == 1 else " ")
-                elif c == "}":
-                    flat.append("}" if depth == 1 else " ")
-                    depth -= 1
-                else:
-                    flat.append(c if depth == 0 else " ")
-            flat = "".join(flat)
-            for mm in _MEMBER.finditer(flat):
-                k = flat.find("(", mm.start(1))
-                if _is_definition(flat, _close(flat, k)):
-                    name = f"{cls}::{mm.group(1).replace(' ', '')}"
-                    out.setdefault(name, kind)
+            _members(out, m.group(1), text[start + 1:end - 1], kind)
+        # a CppText header is the inside of the class it is named after, which includes it
+        if path.parent.name == "CppText":
+            _members(out, path.stem, text, kind)
     return out
 
 

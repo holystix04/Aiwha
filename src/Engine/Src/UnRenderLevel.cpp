@@ -8452,7 +8452,8 @@ void AActor::RenderEditorSelected(FLevelSceneNode* SceneNode, FRenderInterface* 
     if (StaticMesh && IsAMover())
         Lines.DrawBox(Data->BoundingBox, Color);
     if (AmbientSound)
-        Lines.DrawSphere(Location, Color, AmbientSound->GetRadius(), 32);
+        // -1 sides: as many as its size on screen calls for
+        Lines.DrawSphere(Location, Color, AmbientSound->GetRadius(), -1);
     if ((SceneNode->Viewport->Actor->ShowFlags & 0x10000) && Event != NAME_None && !bHiddenEd && !bHiddenEdGroup)
     {
         for (INT i = 0; i < XLevel->Actors.Num(); i++)

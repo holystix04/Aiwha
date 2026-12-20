@@ -12,15 +12,15 @@ Xbox executable where possible. `README.md` shows the totals.
 ```
 tools/pc_functions.sh                      # once per machine, about 20 minutes
 python3 tools/pc_ledger.py --readme        # about a minute
-python3 tools/pc_ledger.py --show engine:10360ac0
+python3 tools/pc_ledger.py --show engine:10360ac0 core:10101200
 ```
 
 - `tools/pc_functions.sh` uses Ghidra to list the functions of each PC binary. It writes
   the lists to `~/.cache/aiwha/pc/functions`, and those lists are not committed. It first
   runs `tools/unpack_pc_exe.py`, since the game's exe is packed.
 - `tools/pc_ledger.py` writes the ledger and updates the table in `README.md`.
-- `--show` prints what was compared for one function, using its PC address, beside its
-  Xbox counterpart.
+- `--show` prints what was compared for a function, using its PC address, beside its
+  Xbox counterpart. Give it several to see them all from one run of the ledger.
 
 Both need the game files to be set up with `tools/setup_env.py`. They also need the
 `capstone` package that the setup installs into `~/.cache/aiwha/venv`, so run the ledger
@@ -41,6 +41,11 @@ with that environment's Python.
 To record a decision about a function, add a row to `progress/pc/reviewed.csv` with its
 binary, its address, the new status and a note. That row overrides the tools on every
 later run.
+
+Where the tools pair a function with the wrong Xbox function, or miss its counterpart,
+add a row to `progress/pc/pairs.csv` with its binary, its address, the Xbox address and a
+note. The pair is made before any pass, so the rest of the matching builds on it. An empty
+Xbox address says the function has no counterpart, and no pass will pair it.
 
 ## The game's exe
 
@@ -122,6 +127,15 @@ The two builds came from the same source with the same compiler (Visual C++ 7.1,
 
 Passes 3 to 5 repeat until nothing new is found.
 
+These passes don't pair a function whose own name rules the Xbox one out: a constructor
+or destructor with one of another class, which happens where the Xbox inlined this one
+and calls its parent's, or an Xbox function that a differently named PC function already
+has by name.
+
+An Xbox function's body is read up to the next function, not only as far as the size
+Ghidra gave it: Ghidra's size can stop at the end of a function's first chunk, as
+`UGameEngine::LoadMap`'s does about 4 KB early.
+
 ## How a pair is judged
 
 `tools/codefeat.py` reduces each function to what does not depend on how it was compiled:
@@ -154,8 +168,31 @@ The builds differ in ways that affect these features, and the comparison allows 
   other loads it again, so floats and strings are compared by which ones appear, not how
   often. `0.0` and `-0.0` are left out, since both builds often make them without a
   constant (`xorps`, `fldz`, `fchs`).
+- **Merged calls.** One build calls a virtual function from two branches where the other
+  merged the two calls into one, so virtual calls are compared by which slots are called,
+  like floats and strings, and field offsets and constants by which ones appear.
+- **Small offsets.** Offsets under 16 count only when both sides use them. Most are a small
+  struct copied field by field, which the other build copies with `movs`, or an array's
+  data and count reached through a pointer. So do "offsets" of 64 KB and more, which are a
+  global's address and never the same in the two builds. The masks `0x1FFFFFFF` and `0xE0000000` of an
+  array's packed count are ignored, since the builds also do that with shifts.
+- **Class registration.** Each `IMPLEMENT_CLASS` builds the class's empty `FGuid` on the
+  stack on the PC, where the Xbox passes a static one, so that copy is left out.
+- **`UClass` layout.** The PC's `UClass` has 0x20 more bytes before `ClassConstructor`, which
+  `StaticConstructObject` calls like a virtual function. A PC call through `+0x100` and an Xbox
+  one through `+0xE0` are taken as the same call. `UNetConnection` is 4 bytes smaller on the
+  PC and `UNetPendingLevel` 8 bytes, so their registrations stay in review.
 - **Assertions.** Strings that name source files come only from the PC build's
   assertions, so they are ignored.
+- **Tail calls.** A function that ends by jumping through a vtable slot (`jmp [reg+slot]`)
+  makes a virtual call there, so the jump counts as one.
+- **Event wrappers.** The PC keeps most `eventX` wrappers out of line, where the Xbox inlines
+  them into their callers. A PC function whose only calls are `ProcessEvent` and the `FName`
+  and `FString` code around it, and whose one string is the event's name, is `same` when the
+  Xbox function uses that same string and no other: the rest of the difference is the
+  wrapper's code, inlined on one side only.
+- **Floats that look like text.** Some float constants' bytes are printable: 0.95 is
+  `33s?`. Constants loaded by x87 or SSE instructions are read as floats before strings.
 
 A pair is `same` when its strings, floats, calls, virtual calls and argument bytes all
 agree, and at least 60% of its field offsets and constants do. Destructors and the
@@ -184,6 +221,12 @@ console's widgets instead of the PC's, and `AMenuBase::execHandleInputMouseMove`
 `HandleMouseMove` that is empty on the Xbox. Platform checks like these are worth reading
 by hand.
 
+The ledger compares the PC with the Xbox, not with our source. Reading `engine.dll`'s
+review rows by hand turned up nine functions where our source differs from both builds,
+such as `APawn::physFlying` passing `bFluid` 0 to `calcVelocity` where both pass 1, and
+`execGetMapName` finding the current map without regard to case. A row marked `same` says
+nothing about our source.
+
 `review` is deliberately broad. Most review rows are build differences the comparison
 does not model, not real changes. The column `how` says what differed, for example
 `calls 5/4` or `floats -4.0`.
@@ -198,8 +241,13 @@ renaming: matches found by calls or similarity can be wrong.
 
 ## Next
 
-- Work through `review`, starting with `ctgame.dll`, `ctmarkers.dll` and `gameplay.dll`.
-  These hold the squad and enemy behaviour.
+- Work through `review`. In `engine.dll`, `AActor`, `APawn`, the controllers, `AGameInfo`,
+  `ALevelInfo`, `AHUD` and `ASquadMarker` are done, physics included. What is left is mostly
+  unnamed helpers and templates, `UHelmet`, the audio subsystem, `UGameEngine`, `ULevel`,
+  terrain, skeletal meshes and the renderer. `ctgame.dll`, `ctmarkers.dll`, `gameplay.dll`,
+  `xgame.dll` and `xinterface.dll` are done.
+- `UProfileManager` and the save code were checked by hand with the saves work: 20 of
+  `UProfileManager`'s rows are `same`, and four are still `new`.
 - Write the `new` gameplay functions. Many large `new` functions in `engine.dll` are
   editor or build tools that the game never calls, such as `ABrush::OldBuildCoords`,
   `UStaticMesh::Build` and `UTexture::CreateMips`. Some, like `ATerrainInfo::Render`

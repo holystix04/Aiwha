@@ -53,22 +53,22 @@ The PC ledger compares every function of the PC release with the Xbox executable
 <!-- pc-ledger -->
 | Binary | Same | Review | Changed | New | Inline | Replaced | Library |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `core.dll` | 925 | 386 | 3 | 1,144 | 437 | 0 | 1,710 |
-| `engine.dll` | 3,959 | 1,532 | 1 | 5,348 | 1,780 | 0 | 9,606 |
-| `ctgame.dll` | 1,114 | 0 | 1 | 54 | 943 | 0 | 545 |
-| `ctmarkers.dll` | 84 | 0 | 0 | 0 | 105 | 0 | 199 |
-| `gameplay.dll` | 34 | 0 | 3 | 0 | 82 | 0 | 211 |
-| `ipdrv.dll` | 121 | 111 | 0 | 204 | 61 | 0 | 711 |
+| `core.dll` | 1,008 | 294 | 4 | 1,131 | 458 | 0 | 1,710 |
+| `engine.dll` | 4,678 | 803 | 9 | 5,216 | 1,913 | 0 | 9,607 |
+| `ctgame.dll` | 1,105 | 2 | 1 | 55 | 949 | 0 | 545 |
+| `ctmarkers.dll` | 78 | 5 | 0 | 0 | 106 | 0 | 199 |
+| `gameplay.dll` | 32 | 0 | 3 | 0 | 84 | 0 | 211 |
+| `ipdrv.dll` | 146 | 84 | 0 | 204 | 63 | 0 | 711 |
 | `xgame.dll` | 65 | 0 | 3 | 0 | 91 | 0 | 264 |
-| `xinterface.dll` | 210 | 0 | 11 | 134 | 95 | 0 | 773 |
-| `SWRepublicCommando.exe` | 44 | 0 | 1 | 124 | 11 | 0 | 1,142 |
+| `xinterface.dll` | 208 | 2 | 11 | 134 | 95 | 0 | 773 |
+| `SWRepublicCommando.exe` | 44 | 0 | 1 | 121 | 14 | 0 | 1,142 |
 | `d3ddrv.dll` | 0 | 0 | 0 | 0 | 0 | 1,148 | 668 |
 | `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 1,344 | 602 |
 | `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 133 | 166 |
 | `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 255 | 99 |
-| **Total** | **6,556** | **2,029** | **23** | **7,008** | **3,605** | **2,880** | **16,696** |
+| **Total** | **7,364** | **1,190** | **32** | **6,861** | **3,773** | **2,880** | **16,697** |
 
-By size, the game binaries' code is same 34.6%, inline 10.1%, review 30.8%, changed 0.3%, new 24.1%. 7,566 of the Xbox executable's 12,356 game functions (69.9% of its bytes) have a PC counterpart.
+By size, the game binaries' code is same 42.6%, inline 10.6%, review 23.0%, changed 0.4%, new 23.4%. 7,571 of the Xbox executable's 12,356 game functions (70.2% of its bytes) have a PC counterpart.
 <!-- /pc-ledger -->
 
 `same` is an automatic judgement and can be wrong. `review` rows are waiting for a person to look at them. Most are differences in how the two builds were compiled, not in what the code does.

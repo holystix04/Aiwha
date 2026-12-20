@@ -56,6 +56,10 @@ bool port::HasFocus(int* changes)
     return false;
 }
 
+// no clipboard without a host
+void port::SetClipboardText(const char*) {}
+std::string port::ClipboardText() { return std::string(); }
+
 const char* port::IniName() { return "Aiwha.ini"; }
 const char* port::SettingsName() { return "PortSettings.ini"; }
 

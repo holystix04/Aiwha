@@ -140,7 +140,8 @@ INT FPathHeap::Session = 0;
 static FLOAT SearchPath(APawn* P, ANavigationPoint* Start, ANavigationPoint* End, TArray<UReachSpec*>& Path, UBOOL bIgnoreBlocked)
 {
     static FPathHeap Heap;
-    Heap.Nodes.Empty(0x32);
+    // the caller's path starts empty; Start empties the heap
+    Path.Empty(0x32);
     if (Start == End)
         return 0.f;
     Heap.Start(End);
@@ -2268,7 +2269,7 @@ void APlayerController::execFindStairRotation(FFrame& Stack, RESULT_DECL)
     XLevel->SingleLineCheck(Hit, this, View + Dir * (Height * 2.f), View, 0x86, Extent);
     INT StairPitch = 0;
     const FLOAT Reach = Hit.Time * Height + Hit.Time * Height;
-    if (Height * 0.8f < Reach)
+    if (Height * 0.8 < Reach)
     {
         const FLOAT Drop = Height * 3.f;
         const FVector Half = View + Dir * (Reach * 0.5f);
@@ -2282,7 +2283,7 @@ void APlayerController::execFindStairRotation(FFrame& Stack, RESULT_DECL)
                 if (Height * 0.7f + 6.f < HalfFloor)
                 {
                     // the floor ahead falls away, if the way there is clear and it keeps falling
-                    const FLOAT Scaled = Reach * 0.9f;
+                    const FLOAT Scaled = static_cast<FLOAT>(Reach * 0.9);
                     FCheckResult Way(1.f);
                     XLevel->SingleLineCheck(Way, this, Pawn->Location + Dir * Scaled, Pawn->Location, 0x286, FVector(0.f, 0.f, 0.f));
                     if (Way.Time == 1.f)
@@ -2316,7 +2317,8 @@ void APlayerController::execFindStairRotation(FFrame& Stack, RESULT_DECL)
         FLOAT Blend = Rate * DeltaTime;
         if (1.f <= Blend)
             Blend = 1.f;
-        NewPitch = static_cast<INT>(std::lround((1.f - Blend) * Pitch + static_cast<FLOAT>(StairPitch) * Blend));
+        // cvtss2si on both builds: halves round to even
+        NewPitch = appRound((1.f - Blend) * Pitch + static_cast<FLOAT>(StairPitch) * Blend);
     }
     else if (Diff < 10)
     {
@@ -3017,7 +3019,9 @@ INT APawn::walkReachable(const FVector& Dest, INT reachFlags, AActor* GoalActor)
                 if (Result == TESTMOVE_Fell)
                 {
                     FVector JumpDest = Dest;
-                    JumpDest.Z = (Dest.Z - GoalActor->CollisionHeight) + CollisionHeight;
+                    // pc (engine 0x10488170): a jump with no goal actor aims at Dest itself. the xbox reads the goal's height regardless.
+                    if (GoalActor)
+                        JumpDest.Z = (Dest.Z - GoalActor->CollisionHeight) + CollisionHeight;
                     Result = FindBestJump(JumpDest);
                 }
                 else if (Result == TESTMOVE_Stopped)

@@ -1,0 +1,6 @@
+binary,address,xbox,note
+ctgame.dll,10004200,00202e91,"ACTSquadNative::ClearanceToFire; the xbox's 00206c35 is a wrapper that jumps to it"
+ctgame.dll,10008190,00225959,"FMoveModeCircleStrafe::Update, with MoveWithinRangeOfPoint inlined"
+xgame.dll,107069a0,0015fa7a,"our CreateGameTypeCache, misnamed CacheGet by its guard"
+xgame.dll,10708890,002c8f51,"UDecoText's IMPLEMENT_CLASS constructor"
+xinterface.dll,10701380,,"CastChecked<UStructProperty>, which the xbox inlines"
