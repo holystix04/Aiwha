@@ -881,16 +881,19 @@ void port::DesktopResolution(int& width, int& height)
     {
         int Width = 0, Height = 0;
     } Size;
+    // video stays up for the window that is made next. sdl 3.2 runs this from its event loop, which went on to read
+    // the x11 connection that quitting video had closed, and crashed now and then.
     SDL_RunOnMainThread([](void* Arg) {
         FSize* Out = static_cast<FSize*>(Arg);
-        if (!SDL_InitSubSystem(SDL_INIT_VIDEO))
+        static bool VideoUp = false;
+        if (!VideoUp && !SDL_InitSubSystem(SDL_INIT_VIDEO))
             return;
+        VideoUp = true;
         if (const SDL_DisplayMode* Mode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay()))
         {
             Out->Width = static_cast<int>(Mode->w * Mode->pixel_density);
             Out->Height = static_cast<int>(Mode->h * Mode->pixel_density);
         }
-        SDL_QuitSubSystem(SDL_INIT_VIDEO);
     }, &Size, true);
     width = Size.Width;
     height = Size.Height;

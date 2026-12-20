@@ -425,7 +425,72 @@ class Installing(Sandbox):
         before = tree(self.top)
         os.chmod(self.system, 0o555)
         self.addCleanup(os.chmod, self.system, 0o755)
-        self.assertRaisesRegex(install.InstallError, "cannot be written", self.install)
+        self.assertRaisesRegex(install.InstallError, "may not write to the game's folder(.|\n)*--port-dir", self.install)
+        self.assertEqual(tree(self.top), before)
+
+    def read_only_game(self):
+        for folder in sorted({path.parent for path in self.root.rglob("*")} | {self.root}, reverse=True):
+            os.chmod(folder, 0o555)
+            self.addCleanup(os.chmod, folder, 0o755)
+
+    @unittest.skipUnless(os.name == "posix", "needs links")
+    def test_port_folder(self):
+        write(self.payload / "aiwha-lib" / "libSDL3.so.0", b"a library")
+        if os.geteuid() != 0:
+            self.read_only_game()
+        before = tree(self.root)
+        port = self.top / "my games" / "Aiwha"
+        check = self.install(port_dir=port)
+        self.assertEqual(tree(self.root), before)
+        self.assertTrue(check.game_unchanged() and check.others_unchanged())
+        self.assertEqual(check.release_same, len(ORIGINALS))
+        system = port / "GameData" / "System"
+        self.assertEqual((system / "aiwha").read_bytes(), b"the port")
+        self.assertEqual((system / "aiwha-lib" / "libSDL3.so.0").read_bytes(), b"a library")
+        self.assertTrue((system / "Aiwha.ini").is_file() and not (system / "Aiwha.ini").is_symlink())
+        # the game's files are reached through links, as the port reads them: System's one by one, the rest by folder
+        for name in ("LaunchRC.exe", "GameData/Maps", "GameData/Save", "GameData/System/Core.u",
+                     "GameData/System/system.ini"):
+            self.assertTrue((port / name).is_symlink(), name)
+            self.assertEqual(os.readlink(port / name), str(self.root / name))
+        self.assertFalse((port / "GameData" / "System").is_symlink())
+        self.assertIn(str(system / "aiwha"), self.entry.read_text())
+        text = "\n".join(self.output)
+        self.assertIn("The game's folder was not written to", text)
+        self.assertIn(f"{install.quoted(system / 'aiwha.sh', 'linux')} -- %command%", text)
+
+        # named as the game, the port folder is installed again and checked against the game
+        game = install.game_at(port)
+        self.assertEqual(install.read_record(game)["linked_game"], str(self.root))
+        write(self.payload / "aiwha", b"the port, newer")
+        install.install(game, self.payload, self.manifest, home=self.home, env=self.env, platform="linux",
+                        out=self.output.append)
+        self.assertEqual((system / "aiwha").read_bytes(), b"the port, newer")
+        self.assertTrue(install.Check(game, install.read_record(game), self.manifest).game_unchanged())
+
+        check = install.uninstall(game, self.manifest, out=self.output.append)
+        self.assertFalse(port.exists())
+        self.assertTrue((self.top / "my games").is_dir())
+        self.assertFalse(self.entry.exists())
+        self.assertTrue(check.game_unchanged())
+        self.assertEqual(tree(self.root), before)
+
+    @unittest.skipUnless(os.name == "posix", "needs links")
+    def test_port_folder_must_be_new_and_outside_the_game(self):
+        before = tree(self.top)
+        self.assertRaisesRegex(install.InstallError, "outside the game's folder", self.install,
+                               port_dir=self.root / "GameData" / "Aiwha")
+        write(self.top / "full" / "notes.txt", b"mine")
+        self.assertRaisesRegex(install.InstallError, "not empty", self.install, port_dir=self.top / "full")
+        self.assertEqual(os.listdir(self.top / "full"), ["notes.txt"])
+        (self.top / "full" / "notes.txt").unlink()
+        (self.top / "full").rmdir()
+        self.assertEqual(tree(self.top), before)
+
+    @unittest.skipUnless(os.name == "posix", "needs links")
+    def test_failed_port_folder_leaves_nothing(self):
+        before = tree(self.top)
+        self.assertRaises(TypeError, self.install, port_dir=self.top / "Aiwha", version=object())
         self.assertEqual(tree(self.top), before)
 
     def test_failed_installation_leaves_nothing(self):

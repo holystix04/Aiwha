@@ -1,0 +1,144 @@
+name: release
+
+# A pushed tag v<version> builds the Linux and Windows archives, checks them, and attaches them with their SHA-256 sums
+# to a DRAFT release, with notes made from the pull requests merged since the last release. The workflow never
+# publishes: the repository's owner reads the draft and publishes it. The version is the one in CMakeLists.txt, and
+# the tag must name it.
+#
+# Run by hand (workflow_dispatch) or on a pull request that changes the release's files, it builds and checks the
+# archives and keeps them as the run's artifacts, and makes no release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - tools/release/**
+      - src/Launch/CMakeLists.txt
+      - src/Launch/Release.cmake
+      - src/Port/CMakeLists.txt
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  linux:
+    name: linux archive
+    # the oldest ubuntu lts github still runs, for the oldest glibc the archive can ask for
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      # sdl3 and openal soft are built against these headers and load the libraries at run time, as the system has
+      # them. gcc 11 rejects names the decompilation keeps, so clang 15 builds it.
+      - name: Install the build tools and headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build nasm clang-15 libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+            libxfixes-dev libxi-dev libxss-dev libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev \
+            libegl-dev libgl-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libdbus-1-dev libudev-dev
+          cmake --version
+      - name: Build, test and pack
+        env:
+          CC: clang-15
+          CXX: clang++-15
+        run: tools/release/build_linux.sh build
+      # the archive in other distributions' containers, as a desktop has them: it starts and finds its libraries
+      - name: Start it on other distributions
+        run: |
+          archive=$(ls build/aiwha-*-linux-x86_64.tar.gz)
+          for image in debian:12 fedora:42 archlinux:latest ubuntu:24.04; do
+            echo "::group::$image"
+            docker run --rm -v "$PWD/$archive:/aiwha.tar.gz:ro" "$image" sh -c '
+              tar -xzf /aiwha.tar.gz -C /tmp && cd /tmp/aiwha-*/game &&
+              if ldd ./aiwha | grep "not found"; then exit 1; fi && SDL_VIDEO_DRIVER=dummy ./aiwha --version'
+            echo "::endgroup::"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-archive
+          path: build/aiwha-*-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  windows:
+    name: windows archive
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Visual Studio's environment
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          set >> "%GITHUB_ENV%"
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DAIWHA_RELEASE=ON
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --timeout 120
+      - name: Pack
+        shell: bash
+        run: cd build && cpack --config CPackConfig.cmake
+      - name: Check
+        shell: bash
+        run: python tools/release/check_release.py build/aiwha-*-windows-x86_64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-archive
+          path: build/aiwha-*-windows-x86_64.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-pdb
+          path: build/src/Launch/aiwha.pdb
+          if-no-files-found: warn
+
+  sums:
+    name: checksums and draft release
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # only this job may write, and only to make the draft
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Compute the SHA-256 sums
+        run: |
+          cd release
+          ls -l
+          sha256sum aiwha-*.tar.gz aiwha-*.zip | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: |
+            release/aiwha-*
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+      - name: The tag names the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(sed -n 's/^project(aiwha VERSION \([0-9.]*\) .*/\1/p' CMakeLists.txt)
+          echo "CMakeLists.txt: $version, tag: $GITHUB_REF_NAME"
+          test "v$version" = "$GITHUB_REF_NAME"
+          test -f "release/aiwha-$version-linux-x86_64.tar.gz"
+          test -f "release/aiwha-$version-windows-x86_64.zip"
+      # a draft is seen only by those who may write to the repository, until it is published by hand
+      - name: Make the draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "Aiwha ${GITHUB_REF_NAME#v}" --generate-notes \
+            release/aiwha-*.tar.gz release/aiwha-*.zip release/SHA256SUMS.txt

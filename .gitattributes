@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# what windows players open: cmd.exe runs batch files with windows line endings, and old notepads show nothing else
+*.cmd text eol=crlf
+tools/release/README-windows.txt text eol=crlf

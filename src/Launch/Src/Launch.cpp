@@ -13,6 +13,11 @@
 #include "PortVideo.h"
 #include "WinHost.h"
 
+// port: the version and commit, from cmake
+#ifndef AIWHA_VERSION
+#define AIWHA_VERSION "unknown"
+#endif
+
 // the directory as a full path with a slash at its end, since the game changes its working directory to it
 static std::string FullDir(std::string Dir)
 {
@@ -189,6 +194,7 @@ static int GameMain(int argc, char** argv)
     GOutDir = (UserDir + "Out/").c_str();
 
     appInit(CmdLine, GLog, GError, GWarn, CreateConfigCacheIni, 0);
+    GLog->Logf(NAME_Init, TEXT("Aiwha %s"), AIWHA_VERSION);
     // port: [Core.System] names the same folders beside System
     GSys->SavePath = (UserDir + "Save").c_str();
     GSys->CachePath = (UserDir + "Cache").c_str();
@@ -282,6 +288,11 @@ int main(int argc, char** argv)
     // a dedicated server has no window, so it needs no event loop
     for (int i = 1; i < argc && strcmp(argv[i], "--"); i++)
     {
+        if (!strcmp(argv[i], "--version"))
+        {
+            printf("Aiwha %s\n", AIWHA_VERSION);
+            return 0;
+        }
         if (!strcmp(argv[i], "-SERVER"))
             return GameMain(argc, argv);
     }

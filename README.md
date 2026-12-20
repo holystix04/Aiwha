@@ -7,6 +7,26 @@ It continues [Delta Squad](https://github.com/ianfrombailey/deltasquad) by ianfr
 > [!IMPORTANT]
 > This repository contains no game files. You need your own copy of the game.
 
+## Playing
+
+This part is for players; the rest of this README is for developers.
+
+**What to expect.** Aiwha is not finished; 0.9 is a test release. On Linux it plays the PC menus and the first level, with sound, music and movies, and saves load back. The campaign goes on from there but has not been played through to its end. Multiplayer is still being worked on. The Windows version has only been run under Wine on Linux, never on Windows itself, and neither version has been started from the Steam client yet.
+
+**You need** the game from Steam, installed, and a graphics driver with OpenGL 4.5. On Linux, a 64-bit distribution with glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 and later) and Python 3; on Windows, 64-bit Windows 10 or 11.
+
+**Download** `aiwha-<version>-linux-x86_64.tar.gz` or `aiwha-<version>-windows-x86_64.zip` from [Releases](https://github.com/holystix04/Aiwha/releases), and unpack it anywhere. Until a release is listed there, none has been published, and the port has to be built as described under [Building](#building). `SHA256SUMS.txt` beside the archives has their hashes.
+
+**Install.** On Linux, run `./install.py install` in the unpacked folder. On Windows, double-click `install.cmd`, which runs the installer with the Python in the archive. The installer finds the game in Steam's libraries (or name it with `--game <folder>`), puts the port into the game's `GameData/System` folder, and adds Aiwha to the application menu or the Start menu. It changes none of the game's files, and the original game starts as before. If you may not write to the game's folder, `./install.py install --port-dir ~/Games/Aiwha` on Linux puts the port in a folder of your own that links to the game's files.
+
+**Start** it from the application menu or the Start menu. To start it from Steam instead, set the original game's Launch Options to the line the installer prints; clear them to play the original again. It starts full screen; Alt+Enter switches to a window.
+
+**Saves** and settings are in `~/.local/share/aiwha` on Linux and `%APPDATA%\Aiwha` on Windows. The original game's saves are left alone, and the two do not share saves.
+
+**Uninstall** with `./install.py uninstall`, or `uninstall.cmd` on Windows. It removes exactly what was installed; your saves stay until you delete their folder.
+
+**Not there yet:** a play-through of the whole campaign, multiplayer, controllers (read, but none tried), FSAA, and any run on Windows itself or from the Steam client. Each archive's `README.txt` says the same at more length.
+
 ## Status
 
 **On Linux the game plays the PC version's menus and first level, with sound, music and movies.** So far:
@@ -90,6 +110,18 @@ If SDL3, OpenAL Soft or libvorbis is not installed, add `-DAIWHA_FETCH_DEPS=ON` 
 
 On Windows, `-DAIWHA_FETCH_DEPS=ON` also downloads FFmpeg: the LGPL build of FFmpeg 8.1 made by [BtbN's FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) on 2026-11-30, checked against its hash. Its DLLs and OpenAL Soft's are copied beside `aiwha.exe`, and their licences go into the release folder's `licenses`. Both libraries are under the LGPL, which allows giving them out as separate DLLs beside the port; their source is at [ffmpeg.org](https://ffmpeg.org) (the build names its commit) and [openal-soft.org](https://openal-soft.org). The MSVC and clang-cl builds link the C and C++ runtimes in, so the release needs no Visual C++ Redistributable, only Windows 10 or later.
 
+The version is set in one place, `project(aiwha VERSION ...)` in `CMakeLists.txt`. `aiwha --version` prints it with the commit the build was configured from, the log's first lines say it, and the release archives are named after it.
+
+### Making a release
+
+A release is two archives, `aiwha-<version>-linux-x86_64.tar.gz` and `aiwha-<version>-windows-x86_64.zip`, each with the installer, the program, the libraries it needs and their licences, a `README.txt` for players, and no game files. `-DAIWHA_RELEASE=ON` builds them; `cpack --config build/CPackConfig.cmake` packs them, and `tools/release/check_release.py <archive>` checks one.
+
+- **Linux:** `tools/release/build_linux.sh build-release` builds, tests, packs and checks it. It runs on Ubuntu 22.04, the oldest LTS GitHub still runs, so the program asks for no newer glibc than 2.35. Clang 15 builds it, since GCC 11 rejects names the decompilation keeps. SDL3, OpenAL Soft and FFmpeg are shared libraries in `aiwha-lib` beside the program, which finds them through its `RPATH` (`$ORIGIN/aiwha-lib`), and libogg and libvorbis are linked in. They are brought because distributions lack SDL3 or have it too old, ship FFmpeg under several sonames and older than the port needs (5.1), or without the old codecs the movies use, and OpenAL Soft goes with them as on Windows. FFmpeg is built by `tools/release/build_ffmpeg.sh` under the LGPL with only those codecs. Everything else comes from the system: libc, libstdc++, OpenGL and the graphics driver, and what SDL3 and OpenAL Soft load when they start (X11 or Wayland, PipeWire, PulseAudio or ALSA).
+- **Windows:** the release folder from above, with Windows's embeddable Python 3.14 in `python` and `install.cmd` and `uninstall.cmd` to run the installer with it, since Windows has no Python of its own.
+- `licenses/README.txt` in each lists every library with its version, licence and where its source is.
+
+`.github/workflows/release.yml` does this for a pushed tag `v<version>`, which must match the version in `CMakeLists.txt`. It builds both archives on GitHub's machines, runs `ctest`, checks them, starts the Linux one in Debian, Fedora, Arch and Ubuntu 24.04 containers, and attaches them with `SHA256SUMS.txt` to a draft release whose notes list the pull requests merged since the last one. It never publishes the release: the repository's owner reads the draft and publishes it. Run by hand from the Actions tab, it builds and checks the archives and keeps them with the run, without a release.
+
 ## Setting up a machine for development
 
 ```
@@ -117,6 +149,18 @@ The first command makes a folder with the installer and what it installs; `cpack
 - checks that every file that was there before is unchanged, and prints how to start the port.
 
 It never overwrites or removes a file it did not install: if one is in the way, nothing is installed. `install.py verify` checks the game's files again at any time, against `config/data.sha256` and against the record. `install.py uninstall` removes exactly what was installed.
+
+The release archives hold the same folder. On Windows, `install.cmd` and `uninstall.cmd` run the installer with the Python that comes with the release.
+
+### A game folder you may not write to
+
+If the game's folder cannot be written to, the installer installs nothing and says so. Either someone who may write there (root, or an administrator) installs the port, or it goes into a folder of the user's own:
+
+```
+install.py install --port-dir ~/Games/Aiwha
+```
+
+That folder gets `GameData/System` with the port and its `Aiwha.ini`, and links to everything else: each of the game's files in `System`, and its other folders and files. The game's folder is only read. The port has to be started from there because it reads its ini from the `System` folder it starts in, and the game reads `../Movies`, `../Music` and its other folders from beside that ini, so `BASEDIR=` alone cannot point it at a folder that has no `Aiwha.ini`. `install.py install --game ~/Games/Aiwha` installs it again, with links to what the game has then, `verify` checks the game through the links, and `uninstall --game ~/Games/Aiwha` removes the folder again. On Windows, making links needs Developer Mode or an administrator, so there it is simpler to install the port as an administrator.
 
 ### Starting it
 
