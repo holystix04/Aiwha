@@ -79,6 +79,19 @@ UClass::UClass()
 {
 }
 
+// pc (core 0x10124190)
+UBOOL UClass::IsUselessName(const TCHAR* Name) const
+{
+    // the length without the trailing digits; the first character always counts
+    INT Stem = appStrlen(Name);
+    while (Stem > 1 && appIsDigit(Name[Stem - 1]))
+        Stem--;
+    if (!Name[Stem])
+        return 0;
+    const TCHAR* ClassName = GetName();
+    return Stem == appStrlen(ClassName) && !appStrnicmp(Name, ClassName, Stem);
+}
+
 // 0x0009ba6f
 void UClass::Register()
 {

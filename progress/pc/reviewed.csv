@@ -3588,3 +3588,79 @@ engine.dll,10479ed0,unused,"editor only: the editor's viewport input, camera or 
 engine.dll,1047b3a0,unused,"editor only: the editor's viewport input, camera or display"
 engine.dll,103e54d0,inline,"FString::operator+ returned by value: a compiler-made wrapper round core's operator, which our source calls directly"
 engine.dll,1044dac0,changed,"starts by resetting the script runaway counts (core GInitRunaway), where the xbox calls an empty stub; ours does as the pc since the core.dll review. the rest checked against the xbox pair"
+core.dll,101011f0,inline,"in our headers now: FOutputDevice::Flush, the empty default the pc's output devices share"
+core.dll,101013f0,new,"not written: ours has no FMalloc (port: the system allocator), so there is no class to hang it on. on the pc karma's memory hooks (engine KMemCreate 0x105779e0, KMemDestroy, KMemResize, KInitGameKarma) count their bytes through it"
+core.dll,101014c0,inline,"an empty default virtual of FNotifyHook, the editor's property-window hook; ours does not declare the class, as for NotifyDestroy"
+core.dll,101014d0,inline,"an empty default virtual of FNotifyHook, the editor's property-window hook; ours does not declare the class, as for NotifyDestroy"
+core.dll,101014e0,inline,"an empty default virtual of FNotifyHook, the editor's property-window hook; ours does not declare the class, as for NotifyDestroy"
+core.dll,10101530,inline,"in our headers now: the editor's map check window, empty in the game's feedback devices"
+core.dll,10101540,inline,"in our headers now: the editor's map check window, empty in the game's feedback devices"
+core.dll,10101550,inline,"in our headers now: the editor's map check window, empty in the game's feedback devices"
+core.dll,10101560,inline,"in our headers now: the editor's map check window, empty in the game's feedback devices"
+core.dll,10101790,inline,"FArchive's empty operator<< for names, already in our headers"
+core.dll,101017a0,inline,"FArchive's empty operator<< for objects, already in our headers"
+core.dll,10101c20,inline,in our headers now: FString::operator[]
+core.dll,10101cd0,inline,"FBufferReader's destructor, which the compiler writes; ours has the class in the engine (UnPendingLevel.cpp)"
+core.dll,10103a20,inline,in our headers now: FString::Empty
+core.dll,10104cb0,inline,"in our headers now: FName::GetHighWatermark, the MaxNamesUsed ours already kept"
+core.dll,10104ef0,changed,"written in the port: UObject::GetHighWatermark, the GObjMaxIndex ours already kept"
+core.dll,10105060,inline,"FArchiveCountMem's object getter; ours counts memory with its own FArchiveCountMem in UnObj.cpp, which nothing asks for the object"
+core.dll,10105560,inline,in our headers now: UStruct::SetPropertiesSize
+core.dll,10105b20,inline,in our headers now: USubsystem's empty ActorDestroyedCallback slot
+core.dll,10105b30,inline,in our headers now: USubsystem's empty CleanupLevel slot
+core.dll,10105b40,inline,"in our headers now: USubsystem's empty Tick slot, which UEngine::Tick overrides"
+core.dll,10105b50,inline,"in our headers now: USubsystem's GetMemory slot, 0 by default"
+core.dll,10106600,inline,in our headers now: FName::SafeString
+core.dll,1010b4a0,inline,"ours builds native float properties through UProperty's (Offset, Category, Flags) constructor; the pc's tag argument only picks the overload"
+core.dll,1010bae0,inline,"ours builds native name properties through UProperty's (Offset, Category, Flags) constructor; the pc's tag argument only picks the overload"
+core.dll,1010bf00,inline,"ours builds native array properties through UProperty's (Offset, Category, Flags) constructor; the pc's tag argument only picks the overload"
+core.dll,101100e0,changed,written in the port: appStrncmp
+core.dll,10110350,changed,"written in the port: appStrncat, which appUnwindf uses"
+core.dll,10111300,inline,"in our headers now: FStatRecord::bChildrenShown, the ChildrenShown ours already had"
+core.dll,10111500,inline,"FMemCache's destructor, which the compiler writes from its members"
+core.dll,10111db0,new,"not written: FClock, the scoped cycle timer some core functions hold while they run (its only callers are their unwind funclets); ours times those stats elsewhere or not at all, and which functions hold one still needs finding"
+core.dll,101121e0,inline,"FStats's destructor, which the compiler writes: it frees the frame history array"
+core.dll,101149b0,inline,in our headers now: FPlane::operator*
+core.dll,10114af0,inline,in our headers now: FPlane::operator*=
+core.dll,10114b90,inline,"in our headers now: FPlane::Serialize, 16 raw bytes"
+core.dll,10114c60,inline,in our headers now: FSphere::Radius
+core.dll,10115100,inline,in our headers now: FRotator::operator-=
+core.dll,101155b0,inline,in our headers now: FRange::operator*=
+core.dll,101156a0,inline,in our headers now: FRange::GetSRand
+core.dll,10115a80,inline,in our headers now: FRangeVector::operator*=
+core.dll,10115cd0,inline,"in our headers now: FRangeVector::GetSRand, which rolls Y before X and Z"
+core.dll,1011b880,inline,"in our headers now: FQuat::Serialize, 16 raw bytes"
+core.dll,1011ba00,inline,in our headers now: FMatrix::SetIdentity
+core.dll,1011e6b0,inline,in our headers now: FVector::GetNonParallel
+core.dll,1011efd0,inline,in our headers now: FRange::Size
+core.dll,1011fb00,inline,in our headers now: FBox::operator+ with a point
+core.dll,10124190,changed,written in the port: UClass::IsUselessName
+core.dll,10127890,changed,written in the port: UStruct::FunctionMD5; our engine's execNativePerform formats the same digest itself
+core.dll,101281c0,inline,FClassNetCache's getter; ours reads RepConditionCount directly
+core.dll,1013f2c0,changed,"written in the port: ULinkerLoad::LinksToCode, with ULinker's own slot"
+core.dll,10141ea0,changed,written in the port: ULinker::QuickMD5; our engine's execNativePerform formats the same digest itself
+core.dll,10148810,changed,written in the port: appStrPrefix; our xgame's LoadDecoText has its own prefix check
+core.dll,10149f70,changed,written in the port: appUnwindf
+core.dll,1014aa00,changed,written in the port: Parse with a DWORD
+core.dll,1014f030,same,our FString::Replace: the first match replaced
+core.dll,1014f250,same,our FString::ReplaceMark (xbox 0x00037e7f): the first percent sign replaced
+core.dll,1014fa30,same,our FName::GetNumNames (xbox 0x00092621)
+core.dll,10153530,inline,"in our headers now: UObject::PurgeFNames, which does nothing on the pc"
+core.dll,10154940,inline,"our LoadLocalizedStruct does each property's step itself: a struct goes round again, a localized property imports its text"
+core.dll,10154a20,changed,"written in the port: UObject::StaticShutdownAfterError, which our error device now calls before it exits"
+core.dll,10157700,changed,written in the port: UObject::FindArrayProperty
+core.dll,10157d50,changed,written in the port: UObject::FindFloatProperty
+core.dll,10158380,changed,written in the port: UObject::FindFNameProperty
+core.dll,1015ccd0,same,"our UBitArray2D::Serialize: the bits, then the column count as a compact index"
+core.dll,101695b0,changed,written in the port: FStatRecord's destructor leaves its parent's list
+core.dll,1016b7d0,changed,"written in the port: appMsgf, through the host's message box (port:), the log without one"
+core.dll,1016b9c0,changed,written in the port: appIsDebuggerPresent (port: the system's own check)
+core.dll,1016bab0,changed,written in the port: appSecondsSlow (port: a steady millisecond clock)
+core.dll,1016bc00,same,"our appFileTimeToLocal (xbox 0x0003b5af); port: file times are seconds since 1970, not windows file times"
+core.dll,1016bf60,changed,written in the port: FCriticalSection::Lock (port: a standard mutex)
+core.dll,1016bf70,changed,written in the port: FCriticalSection::Unlock (port: a standard mutex)
+core.dll,1016bfa0,inline,in our headers now: FScopeCriticalSection's destructor
+core.dll,1016c370,changed,written in the port: appPackage (port: the path the process was started from)
+core.dll,101706c0,unused,only reached with GIsEditor set: VerifyImport's and GetPackageLinker's failure paths call it for the editor's load error list
+core.dll,10170920,changed,"written in the port: appLaunchURL, through the host's opener (port:); nothing opens without one"
+core.dll,10173d30,changed,written in the port: appCleanFileCache

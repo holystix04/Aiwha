@@ -208,6 +208,10 @@ public:
 
     FName GetExportClassPackage(INT i) const;
     FName GetExportClassName(INT i) const;
+    // pc (core 0x1013ea10): whether the package holds script; a linker that loads nothing holds none
+    virtual UBOOL LinksToCode() { return 0; }
+    // pc (core 0x10141ea0): the package's md5 as 32 lowercase hex digits
+    FString QuickMD5() const;
 
     UObject*              LinkerRoot;
     FPackageFileSummary   Summary;
@@ -217,7 +221,7 @@ public:
     INT                   Success;
     FString               Filename;
     DWORD                 ContextFlags;
-    BYTE                  Unknown90[16]; // printed as hex by a helper at 0x000c4335
+    BYTE                  Unknown90[16]; // the package's md5; QuickMD5 (xbox 0x000c4335) prints it as hex
 };
 
 // writes objects to a package file
@@ -253,6 +257,8 @@ public:
 
     void Serialize(FArchive& Ar) override;
     void Destroy() override;
+    // pc (core 0x1013f2c0): an export with a super is a class, state, struct or function
+    UBOOL LinksToCode() override;
 
     void DetachExport(INT i);
     void DetachAllLazyLoaders(UBOOL Load);

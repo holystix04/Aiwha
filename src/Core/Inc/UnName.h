@@ -76,6 +76,10 @@ public:
     static INT GetNumNames();
     static FNameEntry* GetEntry(INT Index) { return Names[Index]; }
     static UBOOL GetInitialized() { return Initialized; }
+    // pc (core 0x10104cb0): the most names the table has held
+    static INT GetHighWatermark() { return MaxNamesUsed; }
+    // pc (core 0x10106600): a hardcoded name's text, safe to call before the table exists
+    static const TCHAR* SafeString(EName Index) { return Initialized ? Names[Index]->Name : TEXT("Uninitialized"); }
     // 0x00035b25
     static UBOOL SafeSuppressed(EName Event) { return Initialized && (Names[Event]->Flags & NF_Suppress); }
 

@@ -253,6 +253,65 @@ void UObject::ConditionalShutdownAfterError()
     }
 }
 
+// pc (core 0x10104ef0)
+INT UObject::GetHighWatermark()
+{
+    return GObjMaxIndex;
+}
+
+// pc (core 0x10154a20): the error handlers call this before they exit
+void UObject::StaticShutdownAfterError()
+{
+    static UBOOL Shutdown = 0;
+    if (!GObjInitialized || Shutdown)
+        return;
+    Shutdown = 1;
+    GLog->Logf(NAME_Exit, TEXT("Executing UObject::StaticShutdownAfterError"));
+    for (INT i = 0; i < GObjObjects.Num(); i++)
+        if (GObjObjects[i])
+            GObjObjects[i]->ConditionalShutdownAfterError();
+}
+
+namespace
+{
+    // pc (core 0x10157700, 0x10157d50, 0x10158380): the first property of exactly that class with the name
+    UProperty* FindNamedProperty(UObject* Object, UClass* PropertyClass, const FString& Name)
+    {
+        for (TFieldIterator<UProperty> It(Object->GetClass()); It; ++It)
+            if (It->GetClass() == PropertyClass && !appStricmp(It->GetName(), *Name))
+                return *It;
+        return nullptr;
+    }
+}
+
+UBOOL UObject::FindArrayProperty(FString Name, FArray** Array, INT* ElementSize)
+{
+    UArrayProperty* Property = static_cast<UArrayProperty*>(FindNamedProperty(this, UArrayProperty::StaticClass(), Name));
+    if (!Property)
+        return 0;
+    *Array = reinterpret_cast<FArray*>(reinterpret_cast<BYTE*>(this) + Property->Offset);
+    *ElementSize = Property->Inner->GetElementSize();
+    return 1;
+}
+
+UBOOL UObject::FindFloatProperty(FString Name, FLOAT* Value)
+{
+    UProperty* Property = FindNamedProperty(this, UFloatProperty::StaticClass(), Name);
+    if (!Property)
+        return 0;
+    *Value = *reinterpret_cast<FLOAT*>(reinterpret_cast<BYTE*>(this) + Property->Offset);
+    return 1;
+}
+
+UBOOL UObject::FindFNameProperty(FString Name, FName* Value)
+{
+    UProperty* Property = FindNamedProperty(this, UNameProperty::StaticClass(), Name);
+    if (!Property)
+        return 0;
+    *Value = *reinterpret_cast<FName*>(reinterpret_cast<BYTE*>(this) + Property->Offset);
+    return 1;
+}
+
 // 0x00023042
 UBOOL UStruct::IsChildOf(const UStruct* SomeBase) const
 {

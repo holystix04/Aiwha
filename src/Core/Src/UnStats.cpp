@@ -18,6 +18,18 @@ FStatRecord::FStatRecord(const TCHAR* InTag, const TCHAR* ParentTag)
         Parent->AddChild(this);
 }
 
+FStatRecord::~FStatRecord()
+{
+    if (!Parent)
+        return;
+    for (FStatRecord** Link = &Parent->Children; *Link; Link = &(*Link)->NextChild)
+        if (*Link == this)
+        {
+            *Link = NextChild;
+            return;
+        }
+}
+
 void FStatRecord::AddChild(FStatRecord* Child)
 {
     FStatRecord** Link = &Children;

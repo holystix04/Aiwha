@@ -33,6 +33,13 @@ inline UBOOL appIsAlnum(TCHAR Ch) { return appIsAlpha(Ch) || appIsDigit(Ch); }
 INT appAtoi(const TCHAR* Str);
 FLOAT appAtof(const TCHAR* Str);
 INT appStrnicmp(const TCHAR* A, const TCHAR* B, INT Count);
+// pc (core 0x101100e0)
+INT appStrncmp(const TCHAR* A, const TCHAR* B, INT Count);
+// pc (core 0x10110350): appends Src while the whole string stays under MaxLen characters; always terminated
+TCHAR* appStrncat(TCHAR* Dest, const TCHAR* Src, INT MaxLen);
+// pc (core 0x10148810): 0 when Str starts with Prefix, ignoring case as appToUpper does; otherwise the
+// difference of the first characters that differ
+INT appStrPrefix(const TCHAR* Str, const TCHAR* Prefix);
 const TCHAR* appStrstr(const TCHAR* String, const TCHAR* Find);
 TCHAR* appStrstr(TCHAR* String, const TCHAR* Find);
 // case-insensitive search for Find starting at a word boundary
@@ -64,6 +71,10 @@ public:
     FString& operator=(const FString& Other) { return this == &Other ? *this : (*this = *Other); }
 
     INT Len() const { return Data.Num() ? Data.Num() - 1 : 0; }
+    // pc (core 0x10101c20)
+    const TCHAR& operator[](INT i) const { return Data[i]; }
+    // pc (core 0x10103a20): frees the characters
+    void Empty() { Data.Empty(); }
     const TCHAR* operator*() const { return Data.Num() ? Data.GetData() : TEXT(""); }
 
     TArray<TCHAR>& GetCharArray() { return Data; }
@@ -125,6 +136,8 @@ UBOOL ParseParam(const TCHAR* Stream, const TCHAR* Param);
 UBOOL Parse(const TCHAR* Stream, const TCHAR* Match, TCHAR* Value, INT MaxLen);
 UBOOL Parse(const TCHAR* Stream, const TCHAR* Match, FString& Value);
 UBOOL Parse(const TCHAR* Stream, const TCHAR* Match, INT& Value);
+// pc (core 0x1014aa00): the number after Match, read as a signed decimal
+UBOOL Parse(const TCHAR* Stream, const TCHAR* Match, DWORD& Value);
 UBOOL Parse(const TCHAR* Stream, const TCHAR* Match, BYTE& Value);
 UBOOL Parse(const TCHAR* Stream, const TCHAR* Match, FLOAT& Value);
 // 0x0003537d
@@ -170,6 +183,58 @@ FString appClipboardPaste();
 // port only: the host's clipboard, which the port supplies. unset, nothing is copied and nothing pasted.
 extern void (*GClipboardCopyHook)(const TCHAR* Str);
 extern FString (*GClipboardPasteHook)();
+
+// pc (core 0x1016b7d0): asks the player. Type 0 shows OK, 1 Yes and No, 2 OK and Cancel; true for OK or Yes.
+// port: through the host's message box; with no host the text goes to the log and the answer is OK or Yes.
+UBOOL appMsgf(INT Type, const TCHAR* Fmt, ...);
+// port only: the host's message box, as appMsgf takes it
+extern UBOOL (*GMessageBoxHook)(INT Type, const TCHAR* Text);
+// pc (core 0x10170920): opens URL with the system's opener; Error, when given, gets the localized UrlFailed on a
+// failure and is emptied otherwise. port: through the host; with no host (tests) nothing opens and it counts
+// as a failure.
+void appLaunchURL(const TCHAR* URL, const TCHAR* Parms = nullptr, FString* Error = nullptr);
+// port only: the host's opener; true when the URL was handed on
+extern UBOOL (*GLaunchURLHook)(const TCHAR* URL, const TCHAR* Parms);
+// pc (core 0x1016b9c0): whether a debugger is attached
+UBOOL appIsDebuggerPresent();
+// pc (core 0x1016bab0): seconds from a millisecond clock, cheaper than appSeconds
+DOUBLE appSecondsSlow();
+// pc (core 0x1016c370): the executable's name without its directory or extension
+const TCHAR* appPackage();
+// pc (core 0x10149f70): what a catch block calls while unwinding from a critical error: adds Fmt to the error
+// history, " <- " between frames, and logs it
+void appUnwindf(const TCHAR* Fmt, ...);
+// pc (core 0x10173d30): deletes the cache's temporary files, and its files older than PurgeCacheDays
+void appCleanFileCache();
+
+// pc (core 0x1016bf60, 0x1016bf70, 0x1016bfa0): a lock. port: a standard mutex in place of windows' critical
+// section.
+class FCriticalSection
+{
+public:
+    FCriticalSection();
+    ~FCriticalSection();
+    FCriticalSection(const FCriticalSection&) = delete;
+    FCriticalSection& operator=(const FCriticalSection&) = delete;
+    void Lock();
+    void Unlock();
+
+private:
+    void* Mutex;
+};
+
+// holds a lock for its scope
+class FScopeCriticalSection
+{
+public:
+    explicit FScopeCriticalSection(FCriticalSection* InSection) : Section(InSection) { Section->Lock(); }
+    ~FScopeCriticalSection() { Section->Unlock(); }
+    FScopeCriticalSection(const FScopeCriticalSection&) = delete;
+    FScopeCriticalSection& operator=(const FScopeCriticalSection&) = delete;
+
+private:
+    FCriticalSection* Section;
+};
 
 // with everything statically linked this just returns a non-null handle, as on the xbox
 void* appGetDllHandle(const TCHAR* Filename);

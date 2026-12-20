@@ -100,6 +100,15 @@ void SetMouseCapture(bool capture);
 // the system clipboard's text, in UTF-8: replaced, and read (empty when it holds no text)
 void SetClipboardText(const char* text);
 std::string ClipboardText();
+// port: whether this run may put a message box or a browser on the desktop. no for a scripted or automated
+// run, a dedicated server, a video driver with no desktop (offscreen, dummy) and a host without one; Why says
+// which, for the log.
+bool DialogsAllowed(const char** why);
+// asks the player in a message box: type 0 OK, 1 Yes and No, 2 OK and Cancel. true for OK or Yes; a host
+// that cannot show one answers true.
+bool ShowMessage(int type, const char* text);
+// hands a URL to the system's opener; false when nothing took it
+bool OpenURL(const char* url);
 // whether the window has the keyboard focus. the count goes up every time the focus moves.
 bool HasFocus(int* changes);
 

@@ -30,6 +30,8 @@ std::atomic<bool> GGameDone{false};
 std::atomic<bool> GFullscreen{false};
 std::atomic<int> GImageWidth{640}, GImageHeight{480};
 SDL_Window* GWindow;
+// set from the command line before the game starts: a dedicated server shows no boxes
+static bool GDedicatedServer = false;
 
 bool NoPresent()
 {
@@ -567,6 +569,9 @@ int port::RunApp(int (*game)(int, char**), int argc, char** argv)
     signal(SIGILL, CrashHandler);
     signal(SIGABRT, CrashHandler);
 #endif
+    for (int i = 1; i < argc; i++)
+        if (!SDL_strcasecmp(argv[i], "-server") || !SDL_strcasecmp(argv[i], "/server"))
+            GDedicatedServer = true;
     SDL_SetAppMetadata("Aiwha", nullptr, "io.github.aiwha");
     // video starts with the first window, so a server needs no display
     if (!SDL_Init(SDL_INIT_EVENTS | SDL_INIT_GAMEPAD))
@@ -803,6 +808,82 @@ bool port::HasFocus(int* changes)
 void port::SetClipboardText(const char* text)
 {
     SDL_RunOnMainThread([](void* Arg) { SDL_SetClipboardText(static_cast<const char*>(Arg)); }, const_cast<char*>(text), true);
+}
+
+// port: sdl's message box is not bound to the video driver: with offscreen or dummy, or before there is a window,
+// it can fall back to the desktop session's own box and wait for a click, and SDL_OpenURL starts the user's browser
+// whatever the driver. so neither runs unless a person is plainly at this game's window.
+bool port::DialogsAllowed(const char** why)
+{
+    const char* Why = nullptr;
+    static const char* const Scripted[] = {"AIWHA_NO_DIALOGS", "AIWHA_AUTOTEST", "AIWHA_EXEC_SEQ", "AIWHA_KEY_SEQ", "AIWHA_DUMP_DIR"};
+    for (const char* Name : Scripted)
+        if (const char* Value = getenv(Name); Value && *Value)
+        {
+            Why = Name;
+            break;
+        }
+    if (!Why && GDedicatedServer)
+        Why = "a dedicated server";
+    if (!Why && !(SDL_WasInit(SDL_INIT_VIDEO) & SDL_INIT_VIDEO))
+        Why = "video not started";
+    if (!Why)
+    {
+        const char* Driver = SDL_GetCurrentVideoDriver();
+        if (!Driver || !strcmp(Driver, "offscreen") || !strcmp(Driver, "dummy"))
+            Why = "no desktop video driver";
+    }
+    if (!Why && !GWindow)
+        Why = "no window yet";
+    if (why)
+        *why = Why;
+    return !Why;
+}
+
+// message boxes belong to the main thread too
+bool port::ShowMessage(int type, const char* text)
+{
+    if (!DialogsAllowed(nullptr))
+        return true;
+    struct FAsk
+    {
+        int Type;
+        const char* Text;
+        bool Answer;
+    } Ask = {type, text, true};
+    SDL_RunOnMainThread([](void* Arg) {
+        FAsk& A = *static_cast<FAsk*>(Arg);
+        const SDL_MessageBoxButtonData OkButtons[] = {
+            {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "OK"},
+        };
+        const SDL_MessageBoxButtonData YesNo[] = {
+            {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Yes"},
+            {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "No"},
+        };
+        const SDL_MessageBoxButtonData OkCancel[] = {
+            {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "OK"},
+            {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Cancel"},
+        };
+        SDL_MessageBoxData Data = {};
+        Data.flags = SDL_MESSAGEBOX_INFORMATION;
+        Data.window = GWindow;
+        Data.title = "Message";
+        Data.message = A.Text;
+        Data.buttons = A.Type == 1 ? YesNo : A.Type == 2 ? OkCancel : OkButtons;
+        Data.numbuttons = A.Type == 1 || A.Type == 2 ? 2 : 1;
+        int Button = 1;
+        // with no display the box fails, and the answer stays OK or Yes
+        if (SDL_ShowMessageBox(&Data, &Button))
+            A.Answer = Button == 1;
+    }, &Ask, true);
+    return Ask.Answer;
+}
+
+bool port::OpenURL(const char* url)
+{
+    if (!DialogsAllowed(nullptr))
+        return false;
+    return SDL_OpenURL(url);
 }
 
 std::string port::ClipboardText()

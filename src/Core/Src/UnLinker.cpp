@@ -174,6 +174,39 @@ FName ULinker::GetExportClassName(INT i) const
     return FName(NAME_Class);
 }
 
+namespace
+{
+    // 16 bytes as 32 lowercase hex digits
+    FString HexDigest(const BYTE* Digest)
+    {
+        FString Result;
+        for (INT i = 0; i < 16; i++)
+            Result += FString::Printf(TEXT("%02x"), Digest[i]);
+        return Result;
+    }
+}
+
+// pc (core 0x10141ea0)
+FString ULinker::QuickMD5() const
+{
+    return HexDigest(Unknown90);
+}
+
+// pc (core 0x10127890)
+FString UStruct::FunctionMD5() const
+{
+    return HexDigest(ScriptMD5);
+}
+
+// pc (core 0x1013f2c0)
+UBOOL ULinkerLoad::LinksToCode()
+{
+    for (INT i = 0; i < ExportMap.Num(); i++)
+        if (ExportMap[i].SuperIndex)
+            return 1;
+    return 0;
+}
+
 // 0x000c43c1
 ULinkerLoad::ULinkerLoad(UObject* InParent, const TCHAR* InFilename, DWORD InLoadFlags)
     : ULinker(InParent, InFilename)

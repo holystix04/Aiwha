@@ -1,4 +1,5 @@
 #include <atomic>
+#include <mutex>
 #include <chrono>
 #include <random>
 #include <thread>
@@ -87,6 +88,9 @@ namespace
         void Serialize(const TCHAR* Text, EName Event) override
         {
             fprintf(stderr, "Critical: %s\n", Text);
+            // pc (core 0x1016cad0): the error device lets every object shut down before the process goes
+            GIsCriticalError = 1;
+            UObject::StaticShutdownAfterError();
             abort();
         }
     };
@@ -213,6 +217,142 @@ FString appClipboardPaste()
 {
     return GClipboardPasteHook ? GClipboardPasteHook() : FString(TEXT(""));
 }
+
+UBOOL (*GMessageBoxHook)(INT Type, const TCHAR* Text) = nullptr;
+UBOOL (*GLaunchURLHook)(const TCHAR* URL, const TCHAR* Parms) = nullptr;
+
+// pc (core 0x1016b7d0)
+UBOOL appMsgf(INT Type, const TCHAR* Fmt, ...)
+{
+    TCHAR Text[4096];
+    va_list Args;
+    va_start(Args, Fmt);
+    vsnprintf(Text, sizeof(Text), Fmt, Args);
+    va_end(Args);
+    if (GMessageBoxHook)
+        return GMessageBoxHook(Type, Text);
+    // port: no one to ask
+    GLog->Logf(NAME_Warning, TEXT("Message: %s"), Text);
+    return 1;
+}
+
+// pc (core 0x10170920)
+void appLaunchURL(const TCHAR* URL, const TCHAR* Parms, FString* Error)
+{
+    if (!Parms)
+        Parms = TEXT("");
+    if (appStrlen(URL) > 256)
+        GLog->Logf(NAME_Log, TEXT("LaunchURL %253.253s...%s"), URL, Parms);
+    else
+        GLog->Logf(NAME_Log, TEXT("LaunchURL %s %s"), URL, Parms);
+    // port: the host hands the URL to the system in place of ShellExecute
+    const UBOOL Opened = GLaunchURLHook && GLaunchURLHook(URL, Parms);
+    if (Error)
+        *Error = Opened ? TEXT("") : LocalizeError(TEXT("UrlFailed"), TEXT("Core"));
+}
+
+// pc (core 0x1016b9c0). port: windows asks the system; elsewhere a tracer shows in the process's status.
+UBOOL appIsDebuggerPresent()
+{
+#if defined(_WIN32)
+    return IsDebuggerPresent() != 0;
+#elif defined(__linux__)
+    FILE* Status = fopen("/proc/self/status", "r");
+    if (!Status)
+        return 0;
+    char Line[256];
+    INT TracerPid = 0;
+    while (fgets(Line, sizeof(Line), Status))
+        if (sscanf(Line, "TracerPid: %d", &TracerPid) == 1)
+            break;
+    fclose(Status);
+    return TracerPid != 0;
+#else
+    return 0;
+#endif
+}
+
+// pc (core 0x1016bab0): the pc adds up GetTickCount's milliseconds. port: a steady clock's milliseconds.
+DOUBLE appSecondsSlow()
+{
+    const auto Since = std::chrono::steady_clock::now().time_since_epoch();
+    return std::chrono::duration_cast<std::chrono::milliseconds>(Since).count() * 0.001;
+}
+
+// pc (core 0x1016c370): the pc reads the module's path. port: the path the host was started with.
+const TCHAR* appPackage()
+{
+    static TCHAR Package[256] = TEXT("");
+    if (!Package[0])
+    {
+        char Path[1024] = "";
+#if defined(_WIN32)
+        GetModuleFileNameA(nullptr, Path, sizeof(Path));
+#elif defined(__linux__)
+        const ssize_t Len = readlink("/proc/self/exe", Path, sizeof(Path) - 1);
+        Path[Len > 0 ? Len : 0] = 0;
+#endif
+        const TCHAR* Name = Path;
+        for (const TCHAR* C = Path; *C; C++)
+            if (*C == '\\' || *C == '/')
+                Name = C + 1;
+        appStrncpy(Package, Name, 256);
+        if (TCHAR* Dot = appStrchr(Package, '.'))
+            *Dot = 0;
+    }
+    return Package;
+}
+
+// pc (core 0x10149f70)
+void appUnwindf(const TCHAR* Fmt, ...)
+{
+    static INT Count = 0;
+    TCHAR Text[4096];
+    va_list Args;
+    va_start(Args, Fmt);
+    vsnprintf(Text, sizeof(Text), Fmt, Args);
+    va_end(Args);
+    GIsCriticalError = 1;
+    if (Count++)
+        appStrncat(GErrorHist, TEXT(" <- "), 4096);
+    appStrncat(GErrorHist, Text, 4096);
+    GLog->Logf(NAME_Critical, TEXT("%s"), Text);
+}
+
+// pc (core 0x10173d30)
+void appCleanFileCache()
+{
+    const TArray<FString> Temps = GFileManager->FindFiles(*(GSys->CachePath * TEXT("*.tmp")), 1, 0);
+    for (INT i = 0; i < Temps.Num(); i++)
+    {
+        const FString Temp = GSys->CachePath * *Temps[i];
+        GLog->Logf(NAME_Log, TEXT("Deleting temporary file: %s"), *Temp);
+        GFileManager->Delete(*Temp);
+    }
+    if (GSys->PurgeCacheDays)
+    {
+        // port: file times are seconds since 1970
+        const QWORD Now = static_cast<QWORD>(time(nullptr));
+        const TArray<FString> Files = GFileManager->FindFiles(*(GSys->CachePath * *(FString(TEXT("*")) + GSys->CacheExt)), 1, 0);
+        for (INT i = 0; i < Files.Num(); i++)
+        {
+            const FString File = GSys->CachePath * *Files[i];
+            const QWORD Time = GFileManager->GetFileTime(*File);
+            const INT Days = Time && Now > Time ? static_cast<INT>((Now - Time) / (60 * 60 * 24)) : 0;
+            if (Days > GSys->PurgeCacheDays)
+            {
+                GLog->Logf(NAME_Log, TEXT("Purging outdated file from cache: %s (%i days old)"), *File, Days);
+                GFileManager->Delete(*File);
+            }
+        }
+    }
+}
+
+// pc (core 0x1016bf60, 0x1016bf70)
+FCriticalSection::FCriticalSection() : Mutex(new std::recursive_mutex) {}
+FCriticalSection::~FCriticalSection() { delete static_cast<std::recursive_mutex*>(Mutex); }
+void FCriticalSection::Lock() { static_cast<std::recursive_mutex*>(Mutex)->lock(); }
+void FCriticalSection::Unlock() { static_cast<std::recursive_mutex*>(Mutex)->unlock(); }
 
 // 0x0003b552. the local date and time, as the xbox's GetLocalTime gives it.
 void appSystemTime(INT& Year, INT& Month, INT& DayOfWeek, INT& Day, INT& Hour, INT& Min, INT& Sec, INT& MSec)

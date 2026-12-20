@@ -110,6 +110,35 @@ INT appStrnicmp(const TCHAR* A, const TCHAR* B, INT Count)
     return strncasecmp(A, B, Count);
 }
 
+// pc (core 0x101100e0)
+INT appStrncmp(const TCHAR* A, const TCHAR* B, INT Count)
+{
+    return strncmp(A, B, Count);
+}
+
+// pc (core 0x10110350)
+TCHAR* appStrncat(TCHAR* Dest, const TCHAR* Src, INT MaxLen)
+{
+    const INT Used = appStrlen(Dest);
+    const INT Room = MaxLen - Used;
+    if (Room > 0)
+        appStrncpy(Dest + Used, Src, Room);
+    return Dest;
+}
+
+// pc (core 0x10148810)
+INT appStrPrefix(const TCHAR* Str, const TCHAR* Prefix)
+{
+    for (; *Prefix; Str++, Prefix++)
+    {
+        const TCHAR A = appToUpper(*Str);
+        const TCHAR B = appToUpper(*Prefix);
+        if (A != B)
+            return static_cast<signed char>(B) - static_cast<signed char>(A);
+    }
+    return 0;
+}
+
 // 0x0003acd9
 const TCHAR* appStrstr(const TCHAR* String, const TCHAR* Find)
 {
@@ -591,6 +620,16 @@ UBOOL Parse(const TCHAR* Stream, const TCHAR* Match, INT& Value)
     if (!Found)
         return 0;
     Value = appAtoi(Found + appStrlen(Match));
+    return 1;
+}
+
+// pc (core 0x1014aa00). strtol, so a number past 2^31 saturates as on the pc.
+UBOOL Parse(const TCHAR* Stream, const TCHAR* Match, DWORD& Value)
+{
+    const TCHAR* Found = appStrfind(Stream, Match);
+    if (!Found)
+        return 0;
+    Value = static_cast<DWORD>(strtol(Found + appStrlen(Match), nullptr, 10));
     return 1;
 }
 
