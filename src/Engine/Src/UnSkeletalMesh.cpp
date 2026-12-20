@@ -617,6 +617,9 @@ void USkeletalMesh::PostLoad()
                 FSkelMeshSection& Section = List[j];
                 if (Section.Unknown12)
                 {
+                    // port: the pc (engine 0x10512860) compiles no push buffer here. the port's is its own copy of
+                    // the section's indices, which its renderer reads back, so it draws the same triangles. it can
+                    // go once the pc's USkeletalMeshInstance::Render (0x1050eaa0) is ported.
                     Section.Unknown1C = CompilePushBuffer(5, Section.Unknown12 * 3, &Buffer.Indices[First], 0);
                     First += Section.Unknown12 * 3;
                 }

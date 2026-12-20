@@ -214,13 +214,20 @@ like the PC's way of rendering light maps or projected light into textures; they
 8. **Texel addressing of render targets** (above). It works while the frame effects are the Xbox's; when the PC's
    `UFrameFX` and `UHelmet` are ported, the renderer and the effects should move to the PC's 0 to 1 coordinates
    together, and the shadow blur's adaptation should go.
-9. **Mesh push buffers.** The PC has no push buffers for skeletal and static meshes (`engine.dll` `104fde20`,
-   `10512860`, `105216d0`, `105260a0`, recorded as `changed` by the `engine.dll` review), where the port's renderer
-   still draws them from the Xbox's push buffers. How they should reach the renderer on the PC has not been read.
-10. **Lazy mips.** The PC's `SerializeMips` (`engine.dll` `10550400`) leaves every mip lazy, and our
-    `UGameEngine::Draw` resets the loaders after every frame as the Xbox does, which would drop mips that were
-    never loaded. What the PC does after a frame, and so how texture loading and the texture detail setting should
-    work, has not been read.
+9. **Mesh push buffers.** The PC compiles no push buffers for skeletal and static meshes (`engine.dll`
+   `10512860` and `105260a0` for the compiles, `104fde20` and `105216d0` for the frees, recorded as `changed` by
+   the `engine.dll` review). The port's push buffer is its own copy of a section's indices, made at load from the
+   same index buffer and read back by its renderer (`FPortRenderInterface::SetupPushPasses`), so it draws the same
+   triangles on the PC's data. It stays, marked `port:` where it is compiled, until the PC's mesh drawing
+   (`USkeletalMeshInstance::Render`, `1050eaa0`, and `RenderStaticMesh`, `104c3510`, both `review` rows) is ported
+   and the renderer draws sections from their index buffers.
+10. **Lazy mips.** The PC's `SerializeMips` (`engine.dll` `10550400`) leaves every mip lazy, so a mip is read from
+    its package when it is first used, and that needs the package's loader. The PC's `UGameEngine::Draw` keeps the
+    loaders: at the end of a frame (`0x1041b6e1`) it resets only the package that `LoadMap` noted (`0x1041eab1`,
+    a level saved inside another package, the same condition as in our `LoadMap`), once, and forgets it. Ours
+    resets every loader after every frame, as the Xbox does. The right port is both together: `Draw` resetting only
+    that package, then `SerializeMips` as the PC's. Not done here, because `UGameEngine::Draw` is a `review` row the
+    `engine.dll` reviewer has yet to read; the texture detail setting should be checked after it.
 11. Settings that do not apply to OpenGL or that the release leaves off, in the table above.
 
 ## Checked
