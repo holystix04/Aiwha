@@ -61,15 +61,8 @@ void port::SetClipboardText(const char*) {}
 std::string port::ClipboardText() { return std::string(); }
 
 const char* port::IniName() { return "Aiwha.ini"; }
-const char* port::SettingsName() { return "PortSettings.ini"; }
-
-void port::DefaultResolution(int& width, int& height)
-{
-    width = 640;
-    height = 480;
-}
-
-const char* port::DefaultAspect() { return "4:3"; }
+void port::DesktopResolution(int& width, int& height) { width = height = 0; }
+const char* port::SystemLanguage() { return "EN"; }
 bool port::AimAssist(float&, float&, float&, float&) { return false; }
 
 // AIWHA_FIXED_STEP holds the step in seconds

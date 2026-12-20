@@ -15,6 +15,7 @@
 #include "XInterfaceLiveClasses.h"
 #include "FConfigCacheIni.h"
 #include "PortSave.h"
+#include "PortVideo.h"
 
 namespace
 {
@@ -748,6 +749,74 @@ namespace
         Check((new (Filled) FFilled)->Value == 0x5a5a5a5a, "memory filled before construction is kept");
     }
 
+    // the video settings' parts that need no window: SETRES's argument, the gamma ramp, the menu's sizes, the first run
+    void TestVideoSettings()
+    {
+        FPortResolution Res = PortParseResolution(TEXT("1024x768"));
+        Check(Res.X == 1024 && Res.Y == 768 && Res.Depth == 0 && Res.Mode == -1, "a size alone keeps the mode");
+        Res = PortParseResolution(TEXT("800x600x32w"));
+        Check(Res.X == 800 && Res.Y == 600 && Res.Depth == 32 && Res.Mode == 0, "a depth and w is a window");
+        Res = PortParseResolution(TEXT("640x480x16F"));
+        Check(Res.Depth == 16 && Res.Mode == 1, "a depth and f is full screen");
+        Check(PortParseResolution(TEXT("1280x720w")).Mode == -1, "a w with no depth keeps the mode, as on the pc");
+        Check(PortParseResolution(TEXT("")).X == 0, "nothing parses to no size");
+        Check(PortColorBytes(16) == 2 && PortColorBytes(32) == 4 && PortColorBytes(24) == 4 && PortColorBytes(0) == 0, "colour bytes");
+
+        Check(PortGammaRamp(0, 1.7f) == 0.f && PortGammaRamp(255, 1.7f) == 1.f, "the ramp's ends");
+        Check(std::fabs(PortGammaRamp(128, 1.f) - 128.f / 255.f) < 1e-6f, "gamma 1 is linear");
+        Check(PortGammaRamp(128, 2.f) > PortGammaRamp(128, 1.f), "a higher gamma is brighter");
+
+        TArray<FString> Items;
+        for (const TCHAR* Item : { TEXT("640x480"), TEXT("800x600"), TEXT("1024x768"), TEXT("1600x1200") })
+            Items.AddItem(FString(Item));
+        TArray<FString> Extra;
+        for (const TCHAR* Item : { TEXT("1920x1080"), TEXT("800x600"), TEXT("1280x720"), TEXT("bad"), TEXT("1920x1080") })
+            Extra.AddItem(FString(Item));
+        PortAddMenuResolutions(Items, Extra);
+        FString Joined;
+        for (INT i = 0; i < Items.Num(); i++)
+            Joined += Items[i] + TEXT(" ");
+        Check(Joined == TEXT("640x480 800x600 1024x768 1280x720 1600x1200 1920x1080 "), "menu sizes added in order of area, once");
+
+        const TArray<FString> Wide = PortExtraResolutions(1920, 1080, 1024, 768, 1920, 1080);
+        INT At;
+        Check(Wide.FindItem(FString(TEXT("1920x1080")), At) && Wide.FindItem(FString(TEXT("1366x768")), At),
+            "the desktop's and the wide sizes that fit");
+        Check(!Wide.FindItem(FString(TEXT("2560x1440")), At), "no wide size larger than the desktop");
+
+        // the first run, on an ini with the game's sections
+        const std::string Dir = MakeTestFolder();
+        const FString Ini = FString(Dir.c_str()) * TEXT("Video.ini");
+        Check(appSaveStringToFile(FString(TEXT(
+            "[VideoSettings]\r\nVideoCard=\r\n\r\n"
+            "[GraphicsQualityHighest]\r\nWindowedViewportX=1024\r\nWindowedViewportY=768\r\nFullscreenViewportX=1024\r\n"
+            "FullscreenViewportY=768\r\nBloomQuality=2\r\nShadows=True\r\n\r\n"
+            "[Client]\r\nWindowedViewportX=640\r\nWindowedViewportY=480\r\nBloomQuality=0\r\nShadows=False\r\n\r\n")), *Ini),
+            "video ini written");
+        FString Section = PortSetInitialConfiguration(*Ini, TEXT("Client"), TEXT("Some Card"), 2560, 1440);
+        FString Text;
+        INT Value = 0;
+        Check(Section == TEXT("GraphicsQualityHighest"), "the first run takes the highest section");
+        Check(GConfig->GetString(TEXT("Client"), TEXT("BloomQuality"), Text, *Ini) && Text == TEXT("2"), "its values are copied");
+        Check(GConfig->GetString(TEXT("Client"), TEXT("Shadows"), Text, *Ini) && Text == TEXT("True"), "every value");
+        Check(GConfig->GetInt(TEXT("Client"), TEXT("FullscreenViewportX"), Value, *Ini) && Value == 2560, "full screen is the desktop's");
+        Check(GConfig->GetInt(TEXT("Client"), TEXT("WindowedViewportX"), Value, *Ini) && Value == 1024, "the window keeps the section's");
+        Check(GConfig->GetString(TEXT("VideoSettings"), TEXT("DefaultConfig"), Text, *Ini) && Text == TEXT("GraphicsQualityHighest"),
+            "the section is kept for set recommended");
+        GConfig->SetString(TEXT("Client"), TEXT("BloomQuality"), TEXT("1"), *Ini);
+        Check(PortSetInitialConfiguration(*Ini, TEXT("Client"), TEXT("Some Card"), 2560, 1440).Len() == 0, "the same card is set up once");
+        Check(GConfig->GetString(TEXT("Client"), TEXT("BloomQuality"), Text, *Ini) && Text == TEXT("1"), "and the player's choice stays");
+
+        GConfig->SetString(TEXT("Other Card"), TEXT("BloomQuality"), TEXT("0"), *Ini);
+        GConfig->SetString(TEXT("Other Card"), TEXT("WindowedViewportX"), TEXT("4000"), *Ini);
+        GConfig->SetString(TEXT("Other Card"), TEXT("WindowedViewportY"), TEXT("3000"), *Ini);
+        Section = PortSetInitialConfiguration(*Ini, TEXT("Client"), TEXT("Other Card"), 1920, 1080);
+        Check(Section == TEXT("Other Card"), "a section named after the card is taken");
+        Check(GConfig->GetInt(TEXT("Client"), TEXT("WindowedViewportX"), Value, *Ini) && Value == 1920, "a window larger than the desktop is not");
+        GConfig->UnloadFile(*Ini);
+        std::filesystem::remove_all(Dir);
+    }
+
     void TestExit()
     {
         UObject::StaticExit();
@@ -793,6 +862,7 @@ int main()
     TestLoadGamePackages();
     TestURL();
     TestLifetimes();
+    TestVideoSettings();
     TestExit();
 
     printf(Failures ? "%d test(s) failed\n" : "all tests passed\n", Failures);

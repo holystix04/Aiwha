@@ -109,11 +109,12 @@ bool QuitRequested();
 // the port's ini in the System folder, written by tools/install.py or tools/make_port_ini.py
 const char* IniName();
 
-// the video settings file, kept with the changed settings, and the size the game draws at until one is saved
-const char* SettingsName();
-void DefaultResolution(int& width, int& height);
-// the aspect ratio the video options start at, as the menu names it ("4:3", "16:9")
-const char* DefaultAspect();
+// the size of the desktop the window opens on, which the first run takes for the game's own; 0 when the host has no
+// display or does not know it
+void DesktopResolution(int& width, int& height);
+// the user's language as two capital letters ("EN", "DE"), as windows' abbreviated language name began; "EN" when the
+// host has none
+const char* SystemLanguage();
 
 // aim help on top of the xbox's: auto aim cone scale, turn slowdown over enemies, and the pull towards an enemy near the
 // crosshair (share of the gap per second, cone in degrees). false keeps the xbox's

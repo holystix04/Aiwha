@@ -10,6 +10,7 @@
 #include "UnEngineGlobals.h"
 #include "UnProfile.h"
 #include "PortApp.h"
+#include "PortVideo.h"
 
 // the directory as a full path with a slash at its end, since the game changes its working directory to it
 static std::string FullDir(std::string Dir)
@@ -188,6 +189,22 @@ static int GameMain(int argc, char** argv)
     GIsServer = 1;
     GIsClient = !ParseParam(appCmdLine(), TEXT("SERVER"));
     GUseFrontEnd = !ParseParam(appCmdLine(), TEXT("NOUI"));
+
+    // as the pc's WinMain, which set up the video settings before the engine (SetInitialConfiguration, exe 0x109040b0)
+    if (GIsClient)
+    {
+        int DesktopX, DesktopY;
+        port::DesktopResolution(DesktopX, DesktopY);
+        const FString Section = PortSetInitialConfiguration(nullptr, TEXT("PortDrv.PortClient"), TEXT("Aiwha"), DesktopX, DesktopY);
+        if (Section.Len())
+        {
+            GLog->Logf(NAME_Init, TEXT("First run: video settings from %s, %ix%i"), *Section, DesktopX, DesktopY);
+            // port: the client is built into the program, so its class read its settings when it was registered,
+            // before this; it reads them again (the pc's windrv.dll was loaded after)
+            if (UObject* Client = UObject::StaticFindObject(UClass::StaticClass(), ANY_PACKAGE, TEXT("PortClient")))
+                static_cast<UClass*>(Client)->GetDefaultObject()->LoadConfig(1);
+        }
+    }
 
     UClass* EngineClass = UObject::StaticLoadClass(UGameEngine::StaticClass(), nullptr, TEXT("ini:Engine.Engine.GameEngine"), nullptr, LOAD_NoFail, nullptr);
     GEngine = static_cast<UEngine*>(UObject::StaticConstructObject(EngineClass));

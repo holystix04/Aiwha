@@ -15,6 +15,7 @@ It continues [Delta Squad](https://github.com/ianfrombailey/deltasquad) by ianfr
 - On Linux it loads the Steam release's packages, opens a window with SDL3 and draws with OpenGL 4.5. It reaches the PC start menu and the profile menu, and it plays the first level.
 - A campaign starts from the PC menus with a new profile and goes through the prologue and briefing to the first level. Checkpoints, quick saves and saves from the pause menu are written, listed in the load menu and load back, also after a restart. Going on to the next map keeps the player's health and weapons and the squad's health, within Geonosis and from Geonosis to the assault ship. Profiles keep their own settings and key bindings, and deleting one deletes its saves.
 - The PC version plays with its own keyboard and mouse controls and its own menus, which have a mouse pointer and take typing. A controller can play as well.
+- The PC's option screens work and keep their settings where the PC kept them: the screen size (with a dialog to keep or undo it), brightness, the graphics quality options, VSync, the volumes and sound options, mouse sensitivity and inversion, key bindings with their defaults, subtitles, difficulty and the other game options. The first run picks the highest graphics settings at the desktop's size. FSAA is not offered yet. [docs/pc-menus.md](docs/pc-menus.md) lists every screen and setting.
 - The PC version's sound plays through OpenAL Soft, as the PC's `ALAudio.dll` played it. Its music streams from the `Music` folder through libvorbis, and the zones' reverb and the occlusion the PC asked of EAX come from OpenAL's effects extension instead.
 - The PC's movies, such as the intros and the menu background, play through FFmpeg with their sound. A build without FFmpeg runs without them.
 - An installer puts the port beside a Steam copy of the game and leaves the game's own files and saves as they are. It has only been run on a copy of an installation so far.
@@ -144,7 +145,7 @@ build/src/Launch/aiwha BASEDIR=<copy>/GameData/System/
 
 This starts at the PC version's start menu. Name a map, such as `GEO_01A.ctm`, to start there instead, and add `-SERVER` to run it with no window.
 
-The PC version's controls are its own: the keys bound in its `User.ini`, which its controls menu changes. While you play, the mouse is held by the window; in the menus it is let go. Alt+Enter switches between a window and full screen. Controllers are read through SDL3 as well, but none has been tried yet.
+The PC version's controls are its own: the keys bound in its `User.ini`, which its controls menu changes. While you play, the mouse is held by the window; in the menus it is let go. It starts full screen, as the PC version did, unless `StartupFullscreen` is off or `-windowed` is given, and full screen covers the desktop without changing the display's mode. Alt+Enter switches between a window and full screen. Controllers are read through SDL3 as well, but none has been tried yet.
 
 `AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
 

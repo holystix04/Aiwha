@@ -2221,8 +2221,13 @@ void UGameEngine::UpdateProgress()
         const INT SavedY = Viewport->Unknown8C;
         Viewport->Unknown88 = 0;
         Viewport->Unknown8C = 0;
-        Viewport->SizeX = Client->WindowedViewportX;
-        Viewport->SizeY = Client->WindowedViewportY;
+        // port: a single view keeps its own size, the window's. the client's sizes are the ones the graphics menu
+        // has picked, which apply only when its apply sets the mode, and the full screen one can differ.
+        if (Client->Viewports.Num() > 1)
+        {
+            Viewport->SizeX = Client->WindowedViewportX;
+            Viewport->SizeY = Client->WindowedViewportY;
+        }
         // port: an unseen pass first, so the menu is re-anchored by its own blocks and not the last screen's
         Viewport->Canvas->pCanvasUtil->PortCollect([&] { Console->LoadingMenu->DrawMenu(Viewport->Canvas, 1); });
         Console->LoadingMenu->DrawMenu(Viewport->Canvas, 1);
@@ -2511,8 +2516,13 @@ void UGameEngine::Draw(UViewport* Viewport, UBOOL Blit, BYTE* HitData, INT* HitS
         const INT SavedUnknown8C = Viewport->Unknown8C;
         Viewport->Unknown88 = 0;
         Viewport->Unknown8C = 0;
-        Viewport->SizeX = Client->WindowedViewportX;
-        Viewport->SizeY = Client->WindowedViewportY;
+        // port: a single view keeps its own size, the window's. the client's sizes are the ones the graphics menu
+        // has picked, which apply only when its apply sets the mode, and the full screen one can differ.
+        if (Client->Viewports.Num() > 1)
+        {
+            Viewport->SizeX = Client->WindowedViewportX;
+            Viewport->SizeY = Client->WindowedViewportY;
+        }
         Viewport->Canvas->Update();
         bLocked = Viewport->Lock(HitData, HitSize);
         if (bLocked)
