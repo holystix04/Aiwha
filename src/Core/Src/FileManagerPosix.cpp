@@ -314,6 +314,69 @@ namespace
         INT BufferStart = 0, Pos = 0;
     };
 
+    // port: the folders the game was installed in are never changed. a write, move, delete or new folder inside one of
+    // them is refused, unless it is inside a folder named as writable. each folder is kept as it is spelled and as it
+    // resolves through links, so neither a link nor a ..\ reaches around it.
+    struct FGuardedFolder
+    {
+        std::string Spelled, Resolved;
+    };
+    std::mutex GGuardLock;
+    std::vector<FGuardedFolder> GProtectedFolders, GWritableFolders;
+
+    // a full path with forward slashes and no . or .. parts, in lower case since the game's file systems ignore case
+    std::string GuardSpelling(const fs::path& Path)
+    {
+        std::error_code Error;
+        fs::path Full = fs::absolute(Path, Error);
+        if (Error)
+            Full = Path;
+        std::string Text = LowerText(Full.lexically_normal().generic_string());
+        while (Text.size() > 1 && Text.back() == '/')
+            Text.pop_back();
+        return Text;
+    }
+
+    FGuardedFolder GuardedPath(const std::string& HostPath)
+    {
+        std::error_code Error;
+        const fs::path Resolved = fs::weakly_canonical(fs::absolute(HostPath, Error), Error);
+        return {GuardSpelling(HostPath), Error ? GuardSpelling(HostPath) : GuardSpelling(Resolved)};
+    }
+
+    bool IsInside(const std::string& Path, const std::string& Folder)
+    {
+        if (Path.compare(0, Folder.size(), Folder) != 0)
+            return false;
+        return Path.size() == Folder.size() || Path[Folder.size()] == '/' || Folder.back() == '/';
+    }
+
+    // whether the game may change this file or folder
+    bool MayWrite(const std::string& HostPath, const TCHAR* Filename)
+    {
+        std::lock_guard<std::mutex> Guard(GGuardLock);
+        if (GProtectedFolders.empty())
+            return true;
+        const FGuardedFolder Path = GuardedPath(HostPath);
+        bool Protected = false;
+        for (const FGuardedFolder& Folder : GProtectedFolders)
+        {
+            for (const std::string* Place : {&Folder.Spelled, &Folder.Resolved})
+                Protected = Protected || IsInside(Path.Spelled, *Place) || IsInside(Path.Resolved, *Place);
+        }
+        if (!Protected)
+            return true;
+        // a writable folder counts only where it really is: a link out of it stays protected
+        for (const FGuardedFolder& Folder : GWritableFolders)
+        {
+            if (IsInside(Path.Resolved, Folder.Resolved))
+                return true;
+        }
+        if (GLog)
+            GLog->Logf(TEXT("Not writing %s: the game's own folders are left as they are"), Filename);
+        return false;
+    }
+
     class FFileManagerPosix : public FFileManager
     {
     public:
@@ -340,7 +403,7 @@ namespace
                 return nullptr;
             const std::string Path = ToHostPath(Filename);
             WaitForWrite(Path);
-            FILE* File = fopen(Path.c_str(), (WriteFlags & FILEWRITE_Append) ? "ab" : "wb");
+            FILE* File = MayWrite(Path, Filename) ? fopen(Path.c_str(), (WriteFlags & FILEWRITE_Append) ? "ab" : "wb") : nullptr;
             if (!File)
             {
                 if (WriteFlags & FILEWRITE_NoFail)
@@ -377,6 +440,8 @@ namespace
             WaitForWrite(HostDest);
             WaitForWrite(ToHostPath(Src));
             std::error_code Error;
+            if (!MayWrite(HostDest, Dest) || !MayWrite(ToHostPath(Src), Src))
+                return 0;
             if (!Replace && fs::exists(HostDest, Error))
                 return 0;
             fs::rename(ToHostPath(Src), HostDest, Error);
@@ -390,7 +455,7 @@ namespace
             while (!HostPath.empty() && HostPath.back() == '/')
                 HostPath.pop_back();
             std::error_code Error;
-            return fs::is_directory(HostPath, Error) && fs::remove(HostPath, Error);
+            return fs::is_directory(HostPath, Error) && MayWrite(HostPath, Path) && fs::remove(HostPath, Error);
         }
 
         UBOOL MakeDirectory(const TCHAR* Path, UBOOL Tree) override
@@ -401,6 +466,11 @@ namespace
             if (HostPath.empty() || HostPath == ".")
                 return 1;
             std::error_code Error;
+            // a folder that is already there needs nothing written
+            if (fs::is_directory(HostPath, Error))
+                return 1;
+            if (!MayWrite(HostPath, Path))
+                return 0;
             if (Tree)
                 fs::create_directories(HostPath, Error);
             else
@@ -426,6 +496,11 @@ namespace
             WaitForWrite(ToHostPath(Filename));
             const std::string Path = ToHostPath(Filename);
             std::error_code Error;
+            // a file that is not there needs nothing deleted
+            if (!fs::exists(fs::symlink_status(Path, Error)))
+                return !RequireExists;
+            if (!MayWrite(Path, Filename))
+                return 0;
             return (!fs::is_directory(Path, Error) && fs::remove(Path, Error)) || !RequireExists;
         }
 
@@ -487,6 +562,25 @@ UBOOL appPortLocateFile(const TCHAR* Filename, FString& HostPath)
         return 0;
     HostPath = Path.c_str();
     return 1;
+}
+
+void appPortProtectFolder(const TCHAR* Folder)
+{
+    std::lock_guard<std::mutex> Guard(GGuardLock);
+    GProtectedFolders.push_back(GuardedPath(ToHostPath(Folder)));
+}
+
+void appPortWritableFolder(const TCHAR* Folder)
+{
+    std::lock_guard<std::mutex> Guard(GGuardLock);
+    GWritableFolders.push_back(GuardedPath(ToHostPath(Folder)));
+}
+
+void appPortUnprotectFolders()
+{
+    std::lock_guard<std::mutex> Guard(GGuardLock);
+    GProtectedFolders.clear();
+    GWritableFolders.clear();
 }
 
 FFileManager* CreatePosixFileManager()

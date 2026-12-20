@@ -102,10 +102,10 @@ bool HasFocus(int* changes);
 // true once the host has asked the app to quit. the game thread polls it and shuts down the normal way.
 bool QuitRequested();
 
-// the port's ini in the System folder, written by tools/make_port_ini.py
+// the port's ini in the System folder, written by tools/install.py or tools/make_port_ini.py
 const char* IniName();
 
-// the video settings file in the System folder, and the size the game draws at until one is saved
+// the video settings file, kept with the changed settings, and the size the game draws at until one is saved
 const char* SettingsName();
 void DefaultResolution(int& width, int& height);
 // the aspect ratio the video options start at, as the menu names it ("4:3", "16:9")
