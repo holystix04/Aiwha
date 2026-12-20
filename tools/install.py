@@ -831,7 +831,11 @@ def install_files(game, payload, manifest, user_dir, desktop, version, home, env
     out(f"  {launch_option(game, new_record['files'], platform)}")
     out("Clear the launch options again to play the original game.")
     out("To remove it:")
-    out(f"  {Path(sys.argv[0]).name} uninstall --game {quoted(game.root, platform)}")
+    if platform == "win32" and (HERE / "uninstall.cmd").is_file():
+        # the release's, which runs this with the python beside it
+        out(f"  {quoted(HERE / 'uninstall.cmd', platform)} --game {quoted(game.root, platform)}")
+    else:
+        out(f"  {Path(sys.argv[0]).name} uninstall --game {quoted(game.root, platform)}")
     return check
 
 
