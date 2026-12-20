@@ -14,8 +14,8 @@ address,size,status,xbox,how,name
 10001320,235,inline,,compiler-generated,AScriptedController::operator=(class AScriptedController const &)
 10001410,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AScriptedController,FUN_10001410
 10001440,96,same,00200faa,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,AScriptedController::~AScriptedController (compiler generated)
-100014a0,142,changed,,nothing reaches it; reviewed: written in the port: calls the script event InitActionFor. nothing in the pc's binaries calls it,UScriptedAction::InitActionFor(class AScriptedController *)
-10001530,130,changed,,nothing reaches it; reviewed: written in the port: calls the script event GetActionActor. nothing in the pc's binaries calls it,UScriptedAction::GetActionActor(void)
+100014a0,142,changed,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: written in the port: calls the script event InitActionFor. nothing in the pc's binaries calls it",UScriptedAction::InitActionFor(class AScriptedController *)
+10001530,130,changed,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: written in the port: calls the script event GetActionActor. nothing in the pc's binaries calls it",UScriptedAction::GetActionActor(void)
 100015c0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UScriptedAction::StaticClass(void)
 100015d0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UScriptedAction::StaticPackageName(void)
 100015e0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UScriptedAction::operator new(unsigned int, class UObject *, class FName, unsigned long)"

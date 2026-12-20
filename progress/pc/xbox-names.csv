@@ -124,6 +124,7 @@ xbox,xbox_name,pc_name
 0003b535,thunk_FUN_0003b4da (compiler generated),appProcessSeconds(void)
 0003b629,FMallocXbox::helper3b629,FCriticalSection::FCriticalSection(void)
 0003b6ab,appComputerNameXbox,appComputerName(void)
+0003b6b1,appUserNameXbox,appUserName(void)
 0003ba97,,USubsystem::USubsystem(void)
 0003ef5d,,URenderResource::Serialize(class FArchive &)
 0003f021,,UVertexStreamBase::Serialize(class FArchive &)
@@ -726,7 +727,6 @@ xbox,xbox_name,pc_name
 00161cef,FLightTables,FLightingTables::FLightingTables
 00162031,BuildShadowMask,SmoothLightBitmap
 001621cf,LightMapBrightness,Illuminate
-00165980,MeFModelGetUseFastSpin,CallPreConstraintStep
 001661e0,FStaticLODModel::ClearRenderData,LODModelErase
 00166eb1,FStaticLODModel::BuildSkinData,CreateSkinningStream
 001675b5,USkeletalMesh::ConvertLegacyData,USkeletalMesh::ReconstructRawMesh(void)

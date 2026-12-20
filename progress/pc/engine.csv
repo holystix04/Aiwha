@@ -126,7 +126,7 @@ address,size,status,xbox,how,name
 10302b60,17,unused,,nothing reaches it,FUN_10302b60
 10302bc0,32,unused,,nothing reaches it,FUN_10302bc0
 10302da0,6,inline,,inlined into ACTSquadNative::CompleteObjective on the Xbox,static APlayerController::StaticClass(void)
-10302db0,6,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: returns the class's static UClass, what IMPLEMENT_CLASS(UViewport) gives us; the xbox inlines it",static UViewport::StaticClass(void)
+10302db0,6,same,,"in our source, but no Xbox function matched; only the binaries the port replaces reach it; reviewed: checked by hand: returns the class's static UClass, what IMPLEMENT_CLASS(UViewport) gives us; the xbox inlines it",static UViewport::StaticClass(void)
 10302dc0,9,inline,,in our headers,TArray<unsigned char>::operator[](int) const
 10302dd0,8,inline,,an instance of our TArray template,TArray<unsigned char>::Unreference(void) const
 10302ea0,35,unused,,nothing reaches it,FUN_10302ea0
@@ -413,7 +413,7 @@ address,size,status,xbox,how,name
 10309700,6,inline,,made by DECLARE_CLASS,static ABlockingVolume::StaticClass(void)
 10309710,6,inline,,made by DECLARE_CLASS,static ABlockingVolume::StaticPackageName(void)
 10309720,3,inline,,made by DECLARE_CLASS,"static ABlockingVolume::operator new(unsigned int, enum EInternal *)"
-10309730,6,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: mov eax,&PrivateStaticClass; ret. the PC exports AEngineBattleVolume::StaticClass out of line, the xbox inlines it; ours is the DECLARE_CLASS inline",static AEngineBattleVolume::StaticClass(void)
+10309730,6,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: mov eax,&PrivateStaticClass; ret. the PC exports AEngineBattleVolume::StaticClass out of line, the xbox inlines it; ours is the DECLARE_CLASS inline",static AEngineBattleVolume::StaticClass(void)
 10309740,6,inline,,made by DECLARE_CLASS,static AEngineBattleVolume::StaticPackageName(void)
 10309750,3,inline,,made by DECLARE_CLASS,"static AEngineBattleVolume::operator new(unsigned int, enum EInternal *)"
 10309760,6,inline,,made by DECLARE_CLASS,static APhysicsVolume::StaticClass(void)
@@ -424,7 +424,7 @@ address,size,status,xbox,how,name
 103097b0,3,inline,,made by DECLARE_CLASS,"static ADefaultPhysicsVolume::operator new(unsigned int, enum EInternal *)"
 103097c0,82,same,0002b9fb,name,"AController::execGetFocusRotation(struct FFrame &, void *)"
 10309820,82,same,0002ba3c,name,"AController::execGetFocusLocation(struct FFrame &, void *)"
-10309880,6,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: StaticClass",static AController::StaticClass(void)
+10309880,6,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: StaticClass",static AController::StaticClass(void)
 10309890,6,inline,,made by DECLARE_CLASS,static AController::StaticPackageName(void)
 103098a0,3,inline,,made by DECLARE_CLASS,"static AController::operator new(unsigned int, enum EInternal *)"
 103098b0,6,inline,,made by DECLARE_CLASS,static AAIController::StaticClass(void)
@@ -561,7 +561,7 @@ address,size,status,xbox,how,name
 1030aa80,6,inline,,made by DECLARE_CLASS,static AKActor::StaticClass(void)
 1030aa90,6,inline,,made by DECLARE_CLASS,static AKActor::StaticPackageName(void)
 1030aaa0,3,inline,,made by DECLARE_CLASS,"static AKActor::operator new(unsigned int, enum EInternal *)"
-1030aab0,6,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: mov eax,&PrivateStaticClass; ret. the PC exports AKConstraint::StaticClass out of line, the xbox inlines it; ours is the DECLARE_CLASS inline",static AKConstraint::StaticClass(void)
+1030aab0,6,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: mov eax,&PrivateStaticClass; ret. the PC exports AKConstraint::StaticClass out of line, the xbox inlines it; ours is the DECLARE_CLASS inline",static AKConstraint::StaticClass(void)
 1030aac0,6,inline,,made by DECLARE_CLASS,static AKConstraint::StaticPackageName(void)
 1030aad0,3,inline,,made by DECLARE_CLASS,"static AKConstraint::operator new(unsigned int, enum EInternal *)"
 1030aae0,6,inline,,made by DECLARE_CLASS,static AKAngularJoint::StaticClass(void)
@@ -573,7 +573,7 @@ address,size,status,xbox,how,name
 1030ab40,6,inline,,made by DECLARE_CLASS,static AKConeLimit::StaticClass(void)
 1030ab50,6,inline,,made by DECLARE_CLASS,static AKConeLimit::StaticPackageName(void)
 1030ab60,3,inline,,made by DECLARE_CLASS,"static AKConeLimit::operator new(unsigned int, enum EInternal *)"
-1030ab70,6,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: mov eax,&PrivateStaticClass; ret. the PC exports AKFixedPathJoint::StaticClass out of line, the xbox inlines it; ours is the DECLARE_CLASS inline",static AKFixedPathJoint::StaticClass(void)
+1030ab70,6,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: mov eax,&PrivateStaticClass; ret. the PC exports AKFixedPathJoint::StaticClass out of line, the xbox inlines it; ours is the DECLARE_CLASS inline",static AKFixedPathJoint::StaticClass(void)
 1030ab80,6,inline,,made by DECLARE_CLASS,static AKFixedPathJoint::StaticPackageName(void)
 1030ab90,3,inline,,made by DECLARE_CLASS,"static AKFixedPathJoint::operator new(unsigned int, enum EInternal *)"
 1030aba0,6,inline,,made by DECLARE_CLASS,static AKHinge::StaticClass(void)
@@ -668,13 +668,13 @@ address,size,status,xbox,how,name
 1030b1b0,6,inline,,inlined into UGOAL_Follow::UpdateSelf on the Xbox,static APerch::StaticClass(void)
 1030b1c0,6,inline,,made by DECLARE_CLASS,static APerch::StaticPackageName(void)
 1030b1d0,3,inline,,made by DECLARE_CLASS,"static APerch::operator new(unsigned int, enum EInternal *)"
-1030b1e0,6,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: mov eax,&PrivateStaticClass; ret. the PC exports APlayerStart::StaticClass out of line, the xbox inlines it; ours is the DECLARE_CLASS inline",static APlayerStart::StaticClass(void)
+1030b1e0,6,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: mov eax,&PrivateStaticClass; ret. the PC exports APlayerStart::StaticClass out of line, the xbox inlines it; ours is the DECLARE_CLASS inline",static APlayerStart::StaticClass(void)
 1030b1f0,6,inline,,made by DECLARE_CLASS,static APlayerStart::StaticPackageName(void)
 1030b200,3,inline,,made by DECLARE_CLASS,"static APlayerStart::operator new(unsigned int, enum EInternal *)"
 1030b210,6,inline,,made by DECLARE_CLASS,static ASquadMarkerSpot::StaticClass(void)
 1030b220,6,inline,,made by DECLARE_CLASS,static ASquadMarkerSpot::StaticPackageName(void)
 1030b230,3,inline,,made by DECLARE_CLASS,"static ASquadMarkerSpot::operator new(unsigned int, enum EInternal *)"
-1030b240,6,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: mov eax,&PrivateStaticClass; ret. the PC exports ATeleporter::StaticClass out of line, the xbox inlines it; ours is the DECLARE_CLASS inline",static ATeleporter::StaticClass(void)
+1030b240,6,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: mov eax,&PrivateStaticClass; ret. the PC exports ATeleporter::StaticClass out of line, the xbox inlines it; ours is the DECLARE_CLASS inline",static ATeleporter::StaticClass(void)
 1030b250,6,inline,,made by DECLARE_CLASS,static ATeleporter::StaticPackageName(void)
 1030b260,3,inline,,made by DECLARE_CLASS,"static ATeleporter::operator new(unsigned int, enum EInternal *)"
 1030b270,6,inline,,made by DECLARE_CLASS,static AWarpZoneMarker::StaticClass(void)
@@ -938,7 +938,7 @@ address,size,status,xbox,how,name
 1030d5a0,80,same,0002c78f,name,virtual UKarmaParams::~UKarmaParams(void)
 1030d5f0,19,inline,,inlined into UKarmaParams::InternalConstructor (ghidra text) on the Xbox,UKarmaParams::UKarmaParams(void)
 1030d610,96,same,0002c7a5,vtable: constructor or destructor: code 0.33,UKarmaParams::~UKarmaParams_deleting
-1030d670,6,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: mov eax,&PrivateStaticClass; ret. the PC exports UKarmaParamsRBFull::StaticClass out of line, the xbox inlines it; ours is the DECLARE_CLASS inline",static UKarmaParamsRBFull::StaticClass(void)
+1030d670,6,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: mov eax,&PrivateStaticClass; ret. the PC exports UKarmaParamsRBFull::StaticClass out of line, the xbox inlines it; ours is the DECLARE_CLASS inline",static UKarmaParamsRBFull::StaticClass(void)
 1030d680,6,inline,,made by DECLARE_CLASS,static UKarmaParamsRBFull::StaticPackageName(void)
 1030d690,3,inline,,made by DECLARE_CLASS,"static UKarmaParamsRBFull::operator new(unsigned int, enum EInternal *)"
 1030d6a0,80,same,0002c7c6,name: constructor or destructor: arguments; vcalls -0xc,virtual UKarmaParamsRBFull::~UKarmaParamsRBFull(void)
@@ -2868,7 +2868,7 @@ address,size,status,xbox,how,name
 10338270,3,unused,,only the binaries the port replaces reach it,FColor::DWColor(void)
 10338280,3,unused,,nothing reaches it,FColor::DWColor(void) const
 10338290,32,inline,,inlined into ACTSquadNative::CompleteObjective on the Xbox,"FColor::FColor(unsigned char, unsigned char, unsigned char, unsigned char)"
-103382b0,11,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: stores the DWORD (mov [ecx],arg; ret 4). out-of-line FColor(DWORD) on the PC; our FColor has no DWORD constructor and builds colors from bytes, same values",FColor::FColor(unsigned long)
+103382b0,11,same,,"in our source, but no Xbox function matched; only the binaries the port replaces reach it; reviewed: checked by hand: stores the DWORD (mov [ecx],arg; ret 4). out-of-line FColor(DWORD) on the PC; our FColor has no DWORD constructor and builds colors from bytes, same values",FColor::FColor(unsigned long)
 103382c0,62,unused,,nothing reaches it,FColor::Serialize(class FArchive &)
 10338300,16,inline,,inlined into AMenuBase::FillInDefaultProperties on the Xbox,FColor::operator==(class FColor const &) const
 10338310,22,unused,,nothing reaches it,FColor::operator!=(class FColor const &) const
@@ -4518,7 +4518,7 @@ address,size,status,xbox,how,name
 10359750,6,same,00075a7f,name,virtual UAudioSubsystem::OptionsString(void) const
 10359760,23,same,00075a85,name,"virtual UAudioSubsystem::DebugWindowSizeGet(int &, int &) const"
 10359780,137,new,,,FUN_10359780
-10359810,6,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: returns the class, as our IMPLEMENT_CLASS does",static USound::StaticClass(void)
+10359810,6,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: returns the class, as our IMPLEMENT_CLASS does",static USound::StaticClass(void)
 10359820,6,inline,,made by DECLARE_CLASS,static USound::StaticPackageName(void)
 10359830,38,inline,,made by DECLARE_CLASS,"static USound::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10359860,3,inline,,made by DECLARE_CLASS,"static USound::operator new(unsigned int, enum EInternal *)"
@@ -4569,7 +4569,7 @@ address,size,status,xbox,how,name
 10359c80,58,unused,,nothing reaches it,AActor::IsStaticBrush(void) const
 10359cc0,28,unused,,nothing reaches it,AActor::IsMovingBrush(void) const
 10359ce0,31,inline,,in our headers,AActor::IsVolumeBrush(void) const
-10359d00,73,same,,"in our source, but no Xbox function matched; reviewed: checked by hand",AActor::IsEncroacher(void) const
+10359d00,73,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand",AActor::IsEncroacher(void) const
 10359d50,32,unused,,nothing reaches it,AActor::IsOwnedBy(class AActor const *) const
 10359d70,26,unused,,nothing reaches it,AActor::GetTopOwner(void)
 10359d90,38,unused,,nothing reaches it,AActor::IsInZone(class AZoneInfo const *) const
@@ -7025,12 +7025,12 @@ address,size,status,xbox,how,name
 103b0920,216,same,000eb4eb,name,FSkelAnimSeq::TranslationSpeed(void) const
 103b0a00,55,same,000eb5b5,name,FSkelAnimSeq::RotationSpeed(void) const
 103b0a40,49,unused,,nothing reaches it,FUN_103b0a40
-103b0a80,6,same,,"in our source, but no Xbox function matched; reviewed: StaticClass returns the class's private static class, as IMPLEMENT_CLASS does",static USkeletalMeshInstance::StaticClass(void)
+103b0a80,6,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: StaticClass returns the class's private static class, as IMPLEMENT_CLASS does",static USkeletalMeshInstance::StaticClass(void)
 103b0a90,6,inline,,made by DECLARE_CLASS,static USkeletalMeshInstance::StaticPackageName(void)
 103b0aa0,38,inline,,made by DECLARE_CLASS,"static USkeletalMeshInstance::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 103b0ad0,3,inline,,made by DECLARE_CLASS,"static USkeletalMeshInstance::operator new(unsigned int, enum EInternal *)"
 103b0ae0,4,unused,,nothing reaches it,USkeletalMeshInstance::GetMesh(void)
-103b0af0,6,same,,"in our source, but no Xbox function matched; reviewed: StaticClass returns the class's private static class, as IMPLEMENT_CLASS does",static USkeletalMesh::StaticClass(void)
+103b0af0,6,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: StaticClass returns the class's private static class, as IMPLEMENT_CLASS does",static USkeletalMesh::StaticClass(void)
 103b0b00,6,inline,,made by DECLARE_CLASS,static USkeletalMesh::StaticPackageName(void)
 103b0b10,38,inline,,made by DECLARE_CLASS,"static USkeletalMesh::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 103b0b40,3,inline,,made by DECLARE_CLASS,"static USkeletalMesh::operator new(unsigned int, enum EInternal *)"
@@ -7966,7 +7966,7 @@ address,size,status,xbox,how,name
 103d2a40,614,same,00071385,name,"FAbstractSource::Init(int, class AActor *, class USound *, class USound *, int, int, int, class FVector const &, float, float, float, float, float, float)"
 103d2ca6,20,library,,,Catch@103d2ca6
 103d2cba,29,library,,,Catch@103d2cba
-103d2ce0,135,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: the pc's FListener constructor, as the xbox's 0x0007156a and ours (ours also zeroes DeltaTime, which neither build sets; Init sets it)",FListener::FListener(void)
+103d2ce0,135,same,,"in our source, but no Xbox function matched; only the binaries the port replaces reach it; reviewed: checked by hand: the pc's FListener constructor, as the xbox's 0x0007156a and ours (ours also zeroes DeltaTime, which neither build sets; Init sets it)",FListener::FListener(void)
 103d2d70,198,same,00071603,name,"virtual FListener::Init(class UAudioSubsystem *, int)"
 103d2e40,80,same,0007169d,name,"UAudioSubsystem::FindActorByTag(class FName, class AActor *)"
 103d2e90,202,same,000716eb,name,"virtual UAudioSubsystem::PauseSound(class AActor *, class USound *, int)"
@@ -8095,7 +8095,7 @@ address,size,status,xbox,how,name
 103d8940,145,same,00074d57,name,virtual USound::Serialize(class FArchive &)
 103d89d1,20,library,,,Catch@103d89d1
 103d89e5,29,library,,,Catch@103d89e5
-103d8a10,593,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: the pc's default constructor (xbox 0x00075833): the same clamps (0..1, ducks 0.01..1), duck reset and voice cue flags as ours",UAudioSubsystem::UAudioSubsystem(void)
+103d8a10,593,same,,"in our source, but no Xbox function matched; only the binaries the port replaces reach it; reviewed: checked by hand: the pc's default constructor (xbox 0x00075833): the same clamps (0..1, ducks 0.01..1), duck reset and voice cue flags as ours",UAudioSubsystem::UAudioSubsystem(void)
 103d8c70,147,same,00074e71,name,virtual UAudioSubsystem::GetNewQueuedSource(void)
 103d8d03,20,library,,,Catch@103d8d03
 103d8d17,30,library,,,Catch@103d8d17
@@ -8360,8 +8360,8 @@ address,size,status,xbox,how,name
 103e2c1d,20,library,,,Catch@103e2c1d
 103e2c31,30,library,,,Catch@103e2c31
 103e2c80,34,unused,,nothing reaches it,FUN_103e2c80
-103e2d10,71,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: UObject constructor, empties Viewports (0x2c/0x30), sets UTexture::__Client; ours also clears Engine, which the allocator has already zeroed",UClient::UClient(void)
-103e2d60,456,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: GAMMA + steps 0.1 below 2.4 else wraps to 0.5, empty resets to 1.0, a number clamps to 0.5..2.5, then Engine->UpdateGamma (slot 0x94), SaveConfig, and ""Gamma %1.1f"" to the first viewport's controller; PROFILE goes to the profile manager's Exec","virtual UClient::Exec(char const *, class FOutputDevice &)"
+103e2d10,71,same,,"in our source, but no Xbox function matched; only the binaries the port replaces reach it; reviewed: checked by hand: UObject constructor, empties Viewports (0x2c/0x30), sets UTexture::__Client; ours also clears Engine, which the allocator has already zeroed",UClient::UClient(void)
+103e2d60,456,same,,"in our source, but no Xbox function matched; only the binaries the port replaces reach it; reviewed: checked by hand: GAMMA + steps 0.1 below 2.4 else wraps to 0.5, empty resets to 1.0, a number clamps to 0.5..2.5, then Engine->UpdateGamma (slot 0x94), SaveConfig, and ""Gamma %1.1f"" to the first viewport's controller; PROFILE goes to the profile manager's Exec","virtual UClient::Exec(char const *, class FOutputDevice &)"
 103e2f28,20,library,,,Catch@103e2f28
 103e2f3c,30,library,,,Catch@103e2f3c
 103e2f90,104,inline,,inlined into 0007d1cf on the Xbox,FUN_103e2f90
@@ -9106,7 +9106,7 @@ address,size,status,xbox,how,name
 103fa340,6,inline,,made by DECLARE_CLASS,static UTerrainPrimitive::StaticPackageName(void)
 103fa350,38,inline,,made by DECLARE_CLASS,"static UTerrainPrimitive::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 103fa380,3,inline,,made by DECLARE_CLASS,"static UTerrainPrimitive::operator new(unsigned int, enum EInternal *)"
-103fa390,6,same,,"in our source, but no Xbox function matched; reviewed: StaticClass returns the class's private static class, as IMPLEMENT_CLASS does",static ATerrainInfo::StaticClass(void)
+103fa390,6,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: StaticClass returns the class's private static class, as IMPLEMENT_CLASS does",static ATerrainInfo::StaticClass(void)
 103fa3a0,6,inline,,made by DECLARE_CLASS,static ATerrainInfo::StaticPackageName(void)
 103fa3b0,38,inline,,made by DECLARE_CLASS,"static ATerrainInfo::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 103fa3e0,3,inline,,made by DECLARE_CLASS,"static ATerrainInfo::operator new(unsigned int, enum EInternal *)"
@@ -10432,7 +10432,7 @@ address,size,status,xbox,how,name
 104498a0,636,same,000a860c,name: calls 8/8; reviewed: checked by hand,ALevelInfo::CalculateCostsToGoal(class ANavigationPoint *)
 10449b20,51,unused,,nothing reaches it,FUN_10449b20
 10449b60,120,same,,"in our source, but no Xbox function matched; reviewed: the ULevelBase(UEngine*, FURL) constructor, called by the UPendingLevel constructor. ours gets the same result from the default constructor and then assigns the fields","ULevelBase::ULevelBase(class UEngine *, class FURL const &)"
-10449be0,629,same,,"in our source, but no Xbox function matched; reviewed: editor-only: ULevel(UEngine*, INT) builds a new editor level with its brush. nothing in engine.dll calls it, the xbox has none, and it is not in our source","ULevel::ULevel(class UEngine *, int)"
+10449be0,629,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: editor-only: ULevel(UEngine*, INT) builds a new editor level with its brush. nothing in engine.dll calls it, the xbox has none, and it is not in our source","ULevel::ULevel(class UEngine *, int)"
 10449e55,20,library,,,Catch@10449e55
 10449e69,30,library,,,Catch@10449e69
 10449e90,1121,same,000a8815,name,virtual ULevel::BuildRenderData(void)
@@ -10893,7 +10893,7 @@ address,size,status,xbox,how,name
 10461660,1149,same,000ae9c5,name: calls 16/18; code 0.38; reviewed: checked by hand: UModel::EmptyModel,"UModel::EmptyModel(int, int)"
 10461ad3,20,library,,,Catch@10461ad3
 10461ae7,30,library,,,Catch@10461ae7
-10461b20,286,same,,"in our source, but no Xbox function matched; reviewed: editor-only: UModel(ABrush*, INT), called only from the editor ULevel constructor. the xbox has none and it is not in our source","UModel::UModel(class ABrush *, int)"
+10461b20,286,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: editor-only: UModel(ABrush*, INT), called only from the editor ULevel constructor. the xbox has none and it is not in our source","UModel::UModel(class ABrush *, int)"
 10461c3e,20,library,,,Catch@10461c3e
 10461c52,30,library,,,Catch@10461c52
 10461c80,15,unused,,nothing reaches it,FUN_10461c80
@@ -11027,7 +11027,7 @@ address,size,status,xbox,how,name
 1046bf60,39,unused,,only the binaries the port replaces reach it,"FMovie::FMovie(class FString, int)"
 1046bf90,7,inline,,in our headers,virtual FMovie::~FMovie(void)
 1046bfa0,4,new,,,virtual FMovie::IsPlaying(void)
-1046bfb0,174,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: FRoQMovie(FString, INT, INT): base field +8 from the first int, frame rate +0x10, +0x14/+0x18 cleared, opens the file (appToAnsi, 0x1061fa90); the same as the xbox 0x000c887e that our constructor comes from","FRoQMovie::FRoQMovie(class FString, int, int)"
+1046bfb0,174,same,,"in our source, but no Xbox function matched; only the binaries the port replaces reach it; reviewed: checked by hand: FRoQMovie(FString, INT, INT): base field +8 from the first int, frame rate +0x10, +0x14/+0x18 cleared, opens the file (appToAnsi, 0x1061fa90); the same as the xbox 0x000c887e that our constructor comes from","FRoQMovie::FRoQMovie(class FString, int, int)"
 1046c060,40,same,000c7da4,name,virtual FRoQMovie::~FRoQMovie(void)
 1046c090,116,same,000c7dc7,name,virtual FRoQMovie::Play(int)
 1046c110,62,same,000c7e2e,name,virtual FRoQMovie::Pause(int)
@@ -11921,7 +11921,7 @@ address,size,status,xbox,how,name
 104a32d8,20,library,,,Catch@104a32d8
 104a32ec,29,library,,,Catch@104a32ec
 104a3310,741,unused,,nothing reaches it,FRebuildTools::Init(void)
-104a3600,33,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: the inline constructor in our header; the xbox inlines it","FSceneNode::FSceneNode(class UViewport *, class FRenderTarget *)"
+104a3600,33,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: the inline constructor in our header; the xbox inlines it","FSceneNode::FSceneNode(class UViewport *, class FRenderTarget *)"
 104a3630,530,same,001371f7,calls,FSceneNode::FSceneNode(class FSceneNode *)
 104a3850,7,inline,,in our headers,virtual FSceneNode::~FSceneNode(void)
 104a3860,304,same,001373d5,name,FSceneNode::Project(class FVector const &)
@@ -12138,10 +12138,9 @@ address,size,status,xbox,how,name
 104bb4d0,486,same,00162031,alike,SmoothLightBitmap
 104bb6b6,20,library,,,Catch@104bb6b6
 104bb6ca,29,library,,,Catch@104bb6ca
-104bb6f0,1701,same,001621cf,"calls: floats -6.0 -3.5 -0.0001 +20 more; calls 3/7; arguments; reviewed: Illuminate (one light over a light map rectangle): the sunlight path, the falloff table, and every light effect with its constants match; ghidra cuts the function into pieces (104bbdc0 is the 0x12 effect) because of its exception scopes. the pc also copies the mask into a heap buffer and frees it without using it.",Illuminate
+104bb6f0,2413,same,001621cf,"calls: floats -1024.0 -0.3 -0.7 +17 more; reviewed: Illuminate (one light over a light map rectangle): the sunlight path, the falloff table, and every light effect with its constants match; ghidra cuts the function into pieces (104bbdc0 is the 0x12 effect) because of its exception scopes. the pc also copies the mask into a heap buffer and frees it without using it.",Illuminate
 104bbc79,26,library,,,Catch@104bbc79
 104bbc93,11,library,,,Catch@104bbc93
-104bbdc0,712,replaced,,reviewed: renderer: a recursive helper of the PC's Illuminate (dynamic lighting of the level); the port lights through UnRenderLevel.cpp,FUN_104bbdc0
 104bbf7b,26,library,,,Catch@104bbf7b
 104bbf95,12,library,,,Catch@104bbf95
 104bcc1b,26,library,,,Catch@104bcc1b
@@ -12183,7 +12182,7 @@ address,size,status,xbox,how,name
 104c0cbc,30,library,,,Catch@104c0cbc
 104c0cf0,128,same,0003eef4,name,FRenderResource::Serialize(class FArchive &)
 104c0d70,4,same,0003ee82,calls,FUN_104c0d70
-104c0de0,84,same,0003ef5d,"by hand; reviewed: checked by hand: UObject::Serialize then the revision dword, as the xbox's 0003ef5d (paired with UVertexStreamBase::Serialize, which calls it); our source has no URenderResource::Serialize",virtual URenderResource::Serialize(class FArchive &)
+104c0de0,84,same,0003ef5d,"by hand; reviewed: checked by hand: UObject::Serialize then the revision dword, as the xbox's 0003ef5d (paired with UVertexStreamBase::Serialize, which calls it); ours is URenderResource::Serialize in UnRenderResource.cpp",virtual URenderResource::Serialize(class FArchive &)
 104c0e34,20,library,,,Catch@104c0e34
 104c0e48,29,library,,,Catch@104c0e48
 104c0e70,107,replaced,,reviewed: renderer: the d3d vertex and pixel shader resources UHardwareShader makes; the port's HardwareShaderGlsl.cpp stands in for them,FUN_104c0e70
@@ -12474,7 +12473,7 @@ address,size,status,xbox,how,name
 104e1178,30,library,,,Catch@104e1178
 104e11a0,107,inline,,inlined into URibbonEmitter::RenderParticles on the Xbox,FUN_104e11a0
 104e1210,116,unused,,nothing reaches it,FUN_104e1210
-104e1290,104,same,00154242,calls,FUN_104e1290
+104e1290,104,inline,,inlined into URibbonEmitter::RenderParticles on the Xbox,FUN_104e1290
 104e1300,6,replaced,,reviewed: renderer: the ribbon emitter's d3d vertex stream getters; nothing in the port's renderer covers ribbon emitters' stream yet,FUN_104e1300
 104e1310,35,replaced,,reviewed: renderer: the ribbon emitter's d3d vertex stream getters; nothing in the port's renderer covers ribbon emitters' stream yet,FUN_104e1310
 104e1340,16,replaced,,reviewed: renderer: the ribbon emitter's d3d vertex stream getters; nothing in the port's renderer covers ribbon emitters' stream yet,FUN_104e1340
@@ -13435,7 +13434,7 @@ address,size,status,xbox,how,name
 1051b2c5,30,library,,,Catch@1051b2c5
 1051b2f0,107,inline,,inlined into USparkEmitter::RenderParticles on the Xbox,FUN_1051b2f0
 1051b360,5,replaced,,"reviewed: renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer",FUN_1051b360
-1051b3d0,104,same,00151302,"calls: arguments; reviewed: checked by hand: not the spark stream's constructor but a copy of the particle vertex stream base constructor (xbox 00154242, as 104e1290): zeroed, cache id of type 0xe1, revision 0. USparkEmitter::RenderParticles inlines the spark constructor; its own copy 1051b620 is unreferenced",FSparkVertexStream::FSparkVertexStream
+1051b3d0,104,same,00154242,"by hand; reviewed: checked by hand: not the spark stream's constructor but a copy of the particle vertex stream base constructor (xbox 00154242, as 104e1290): zeroed, cache id of type 0xe1, revision 0. USparkEmitter::RenderParticles inlines the spark constructor; its own copy 1051b620 is unreferenced",FUN_1051b3d0
 1051b440,6,replaced,,"reviewed: renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer",FUN_1051b440
 1051b450,35,replaced,,"reviewed: renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer",FUN_1051b450
 1051b480,16,replaced,,"reviewed: renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer",FUN_1051b480
@@ -13445,7 +13444,7 @@ address,size,status,xbox,how,name
 1051b510,206,same,0015125e,name,virtual USparkEmitter::Initialize(int)
 1051b5de,20,library,,,Catch@1051b5de
 1051b5f2,30,library,,,Catch@1051b5f2
-1051b620,34,unused,,nothing reaches it,FUN_1051b620
+1051b620,34,same,00151302,by hand,FSparkVertexStream::FSparkVertexStream
 1051b650,20,replaced,,"reviewed: renderer: FSparkVertexStream's getters, the spark emitter's d3d stream; UnParticleRender.cpp's FSparkVertexStream feeds the port's renderer",FUN_1051b650
 1051b670,662,same,00151338,alike,FSparkVertexStream::GetStreamData
 1051b910,34,inline,,reviewed: compiler-generated deleting destructor,FUN_1051b910
@@ -14199,7 +14198,7 @@ address,size,status,xbox,how,name
 1054f200,288,same,0005ed3a,name,"UTexture::ConvertDXT(int, int, int, unsigned char **)"
 1054f320,20,library,,,Catch@1054f320
 1054f334,30,library,,,Catch@1054f334
-1054f360,510,replaced,,"in our source, but no Xbox function matched; reviewed: renderer: UTexture::ConvertDXT with no arguments decompresses every mip of a DXT3 or DXT5 texture in place; only d3ddrv.dll (for cards without those formats) and the editor call it. nothing in the port's renderer covers it yet, should the OpenGL backend need it",UTexture::ConvertDXT(void)
+1054f360,510,replaced,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: renderer: UTexture::ConvertDXT with no arguments decompresses every mip of a DXT3 or DXT5 texture in place; only d3ddrv.dll (for cards without those formats) and the editor call it. nothing in the port's renderer covers it yet, should the OpenGL backend need it",UTexture::ConvertDXT(void)
 1054f54a,20,library,,,Catch@1054f54a
 1054f55e,30,library,,,Catch@1054f55e
 1054f5a0,156,same,0005ee34,name,virtual FStaticTexture::UnloadRawTextureData(int)
@@ -14320,7 +14319,7 @@ address,size,status,xbox,how,name
 1055a980,6,replaced,,"reviewed: renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer",FUN_1055a980
 1055a990,314,replaced,,"reviewed: renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer",FUN_1055a990
 1055aae0,34,inline,,reviewed: compiler-generated deleting destructor,FUN_1055aae0
-1055abd0,104,same,0015438f,"calls: arguments; reviewed: checked by hand: not the trail stream's constructor but another copy of the particle vertex stream base constructor (xbox 00154242, as 104e1290); UTrailEmitter::RenderParticles inlines the trail constructor; its own copy 1055ae30 is unreferenced",FTrailVertexStream::FTrailVertexStream
+1055abd0,104,same,00154242,"by hand; reviewed: checked by hand: not the trail stream's constructor but another copy of the particle vertex stream base constructor (xbox 00154242, as 104e1290); UTrailEmitter::RenderParticles inlines the trail constructor; its own copy 1055ae30 is unreferenced",FUN_1055abd0
 1055ac40,6,replaced,,"reviewed: renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer",FUN_1055ac40
 1055ac50,35,replaced,,"reviewed: renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer",FUN_1055ac50
 1055ac80,16,replaced,,"reviewed: renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer",FUN_1055ac80
@@ -14330,7 +14329,7 @@ address,size,status,xbox,how,name
 1055ad10,227,same,001542e1,name,virtual UTrailEmitter::Initialize(int)
 1055adf3,20,library,,,Catch@1055adf3
 1055ae07,30,library,,,Catch@1055ae07
-1055ae30,41,unused,,nothing reaches it,FUN_1055ae30
+1055ae30,41,same,0015438f,by hand,FTrailVertexStream::FTrailVertexStream
 1055ae60,10,replaced,,"reviewed: renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer",FUN_1055ae60
 1055ae70,4494,replaced,,"reviewed: renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer",FUN_1055ae70
 1055c010,34,inline,,reviewed: compiler-generated deleting destructor,FUN_1055c010
@@ -15102,7 +15101,7 @@ address,size,status,xbox,how,name
 1057562a,20,library,,,Catch@1057562a
 1057563e,29,library,,,Catch@1057563e
 105756a0,219,same,0007dc6c,alike,KGeometryInnerRadius
-10575780,125,same,00165980,"calls: arguments; vcalls +0x184; code 0.50; reviewed: checked by hand: the constraint half of KWorldStep's preKarmaStep loop (one step tag per actor), which the xbox (00089d21) and ours inline. wrongly paired with 00165980, which is the constraint user data getter (pc 10592950)",CallPreConstraintStep
+10575780,125,same,,"reviewed: checked by hand: the constraint half of KWorldStep's preKarmaStep loop (one step tag per actor), which the xbox (00089d21) and ours inline. wrongly paired with 00165980, which is the constraint user data getter (pc 10592950)",CallPreConstraintStep
 105757ea,20,library,,,Catch@105757ea
 105757fe,30,library,,,Catch@105757fe
 105759e0,135,same,0007dd1e,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,KModelBoxesOverlap
@@ -15158,7 +15157,7 @@ address,size,status,xbox,how,name
 105778d3,20,library,,,Catch@105778d3
 105778e7,29,library,,,Catch@105778e7
 10577940,119,unused,,nothing reaches it,FUN_10577940
-105779c0,21,unused,,nothing reaches it,KarmaTriListDataInit(struct _KarmaTriListData *)
+105779c0,21,inline,,in our headers,KarmaTriListDataInit(struct _KarmaTriListData *)
 105779e0,134,same,0007e6cf,name: code 0.50; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KMemCreate
 10577a66,20,library,,,Catch@10577a66
 10577a7a,30,library,,,Catch@10577a7a
@@ -15166,7 +15165,7 @@ address,size,status,xbox,how,name
 10577ad0,131,same,0007e741,name: arguments; code 0.50; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,KMemDestroy
 10577b53,20,library,,,Catch@10577b53
 10577b67,29,library,,,Catch@10577b67
-10577b90,253,same,,"reviewed: in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line",KMemResize
+10577b90,253,same,,"in our source, but no Xbox function matched; reviewed: in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line",KMemResize
 10577c8d,20,library,,,Catch@10577c8d
 10577ca1,30,library,,,Catch@10577ca1
 10577d30,50,same,,"reviewed: in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line",FUN_10577d30
@@ -15177,7 +15176,7 @@ address,size,status,xbox,how,name
 10577e70,208,same,0007e912,name,KMessageHandler
 10577f40,20,library,,,Catch@10577f40
 10577f54,30,library,,,Catch@10577f54
-10577f80,224,same,,"reviewed: in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line",KMessageHandler
+10577f80,224,same,,"in our source, but no Xbox function matched; reviewed: in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line",KMessageHandler
 10578060,20,library,,,Catch@10578060
 10578074,30,library,,,Catch@10578074
 105780a0,81,unused,,nothing reaches it,"Convert(class FMatrix *, float const (*const)[4])"
@@ -15364,7 +15363,8 @@ address,size,status,xbox,how,name
 10581933,20,library,,,Catch@10581933
 10581947,29,library,,,Catch@10581947
 10581970,193,same,00085188,name,"AActor::execKSetCOMOffset(struct FFrame &, void *)"
-10581a31,50,library,,,Catch@10581a31
+10581a31,20,library,,,Catch@10581a31
+10581a45,30,library,,,Catch@10581a45
 10581a70,272,same,0008520b,name,"AActor::execKGetCOMOffset(struct FFrame &, void *)"
 10581b80,20,library,,,Catch@10581b80
 10581b94,29,library,,,Catch@10581b94
@@ -15494,7 +15494,7 @@ address,size,status,xbox,how,name
 10587c50,160,new,,,AddPostConstraintStep
 10587cdd,20,library,,,Catch@10587cdd
 10587cf1,29,library,,,Catch@10587cf1
-10587d30,2047,same,00089d21,"calls: calls 30/32; vcalls -0x184 -0x8 -0x4; reviewed: checked by hand: the start of KWorldStep, whose body Ghidra lists apart at 10587db0; the two together make the xbox's calls and log its message",KWorldStepSafeTime
+10587d30,2047,same,00089d21,"calls: calls 30/30; vcalls -0x8 -0x4; reviewed: checked by hand: the start of KWorldStep, whose body Ghidra lists apart at 10587db0; the two together make the xbox's calls and log its message",KWorldStepSafeTime
 1058830d,23,library,,,Catch@1058830d
 10588324,12,library,,,Catch@10588324
 1058841e,23,library,,,Catch@1058841e
@@ -15693,7 +15693,7 @@ address,size,status,xbox,how,name
 105928d0,9,same,00165900,calls,MeFGetName
 105928e0,83,same,00165910,alike,MdtConstraintGetRowCount
 10592940,15,same,00165970,calls,MdtConstraintGetBody
-10592950,10,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10592950
+10592950,10,library,00165980,"by hand; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",MeFModelGetUseFastSpin
 10592960,49,same,00165990,calls,MdtConstraintGetForce
 105929a0,55,same,001659d0,calls,MdtConstraintGetTorque
 105929e0,30,same,00165a10,calls,MdtConstraintGetPosition
@@ -17362,11 +17362,7 @@ address,size,status,xbox,how,name
 10620e64,6,library,,,FUN_10620e64
 10620e6a,6,library,,,FUN_10620e6a
 10620ea0,6,library,,,FUN_10620ea0
-10620ea6,6,library,,,FUN_10620ea6
-10620eca,6,library,,,FUN_10620eca
 10620ed0,6,library,,,FUN_10620ed0
-10620ed6,6,library,,,FUN_10620ed6
-10620edc,6,library,,,FUN_10620edc
 10620f1e,6,library,,,FUN_10620f1e
 106211a0,6,library,,,FUN_106211a0
 106211d0,6,library,,,FUN_106211d0

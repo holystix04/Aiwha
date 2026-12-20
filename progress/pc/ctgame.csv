@@ -11,7 +11,7 @@ address,size,status,xbox,how,name
 10001480,6,inline,,inlined into AMarkerTriggerLoop::CanInitiateFor on the Xbox,static ACTBot::StaticClass(void)
 10001490,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static ACTSquadNative::StaticClass(void)
 100014a0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStancePreviousOrder::StaticClass(void)
-100014b0,6,inline,,"in our source, but no Xbox function matched; reviewed: checked by hand: UStateMarker::StaticClass from DECLARE_CLASS; the xbox inlines it",static UStateMarker::StaticClass(void)
+100014b0,6,inline,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: UStateMarker::StaticClass from DECLARE_CLASS; the xbox inlines it",static UStateMarker::StaticClass(void)
 100014c0,498,same,002020d2,name: calls 7/9; reviewed: checked by hand: the xbox inlines PostMarkerCleanup; the static names are made in a different order,virtual ACTMarker::CancelMarker(class APawn *)
 10001720,107,same,0020230a,name,"ACTMarker::SnapActorToNavPt(class AActor *, class ANavigationPoint *)"
 10001790,203,same,00202366,name,"virtual ACTMarker::MemberKilled(class APawn *, class AController *, class UClass *)"
@@ -34,7 +34,7 @@ address,size,status,xbox,how,name
 10002160,19,inline,,"nothing reaches it; reviewed: copies array elements, from our headers' templates",FUN_10002160
 10002180,7,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; the bot's current state",ACTBot::GetActiveState(void)
 10002190,57,same,00202674,name,"ACTBot::SetPreventTether(class AActor *, float, bool)"
-100021d0,20,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: our inline OutsidePreventTether(AActor*), the xbox's 002026a7",ACTBot::OutsidePreventTether(class AActor *)
+100021d0,20,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: our inline OutsidePreventTether(AActor*), the xbox's 002026a7",ACTBot::OutsidePreventTether(class AActor *)
 100021f0,7,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; the bot's reserved node",ACTBot::GetReservedNode(void) const
 10002200,20,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; the controller of the squad member at an index",ACTSquadNative::GetBot(int) const
 10002220,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerReviveOther::StaticClass(void)
@@ -85,11 +85,11 @@ address,size,status,xbox,how,name
 10003160,261,same,00202b38,name,ACTSquadNative::SetupNextGoto(void)
 10003270,308,same,0020535a,name,ACTSquadNative::CompleteObjective(int)
 100033b0,57,same,00202c0d,alike,"ACTSquadNative::FindAssignmentIndex(class UGoalObject const *, int) const"
-100033f0,62,unused,,"in our source, but no Xbox function matched; reviewed: not needed: an overload nothing in the pc release calls or imports; the xbox linker dropped it","ACTSquadNative::FindAssignmentIndex(class UClass const *, int) const"
+100033f0,62,unused,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: not needed: an overload nothing in the pc release calls or imports; the xbox linker dropped it","ACTSquadNative::FindAssignmentIndex(class UClass const *, int) const"
 10003430,77,same,00202c46,name,"ACTSquadNative::FindAssignmentIndexByOwner(class UObject const *, class APawn *, int) const"
 10003480,77,same,00202c8d,name,"ACTSquadNative::FindAssignmentIndex(class UClass const *, class AActor const *, int) const"
 100034d0,87,same,00202cd2,name,"ACTSquadNative::FindAssignmentIndex(class APawn const *, class UClass const *, class AActor const *, int) const"
-10003530,56,unused,,"in our source, but no Xbox function matched; reviewed: not needed: an overload nothing in the pc release calls or imports; the xbox linker dropped it","ACTSquadNative::FindAssignmentIndex(class APawn const *, int) const"
+10003530,56,unused,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: not needed: an overload nothing in the pc release calls or imports; the xbox linker dropped it","ACTSquadNative::FindAssignmentIndex(class APawn const *, int) const"
 10003570,704,same,00203d9a,"name: vcalls -0x0; reviewed: checked by hand: both builds call AActor::DebugOutputSelf first, inlined on the xbox (our source called UObject's)",virtual ACTSquadNative::DebugOutputSelf(class FOutputDevice &)
 10003830,58,same,00205471,name,"ACTSquadNative::execCompleteWaitFor(struct FFrame &, void *)"
 10003870,110,unused,,"only the editor reaches it (its classes, or virtuals such as PostEditChange); reviewed: editor only: fills the objectives' textures; only PostEditChange calls it, and the port has no editor",ACTSquadNative::UpdateObjectiveTextures(void)
@@ -212,7 +212,7 @@ address,size,status,xbox,how,name
 10007660,52,same,00207042,name,ACTBot::SetPawnIdle(enum EIdleState)
 100076a0,57,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; the 6-argument MaintainDistance with a zero vector; our MoveWithinRangeOfPoint is the same and is called where the xbox inlines it","ACTBot::MaintainDistance(class FVector const &, float, float)"
 100076e0,22,same,0020706f,name,ACTBot::GetReservedCombatNode(void) const
-10007700,6,inline,,"in our source, but no Xbox function matched; reviewed: checked by hand: ACTPawn::StaticClass from DECLARE_CLASS; the xbox inlines it",static ACTPawn::StaticClass(void)
+10007700,6,inline,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: ACTPawn::StaticClass from DECLARE_CLASS; the xbox inlines it",static ACTPawn::StaticClass(void)
 10007710,11,inline,,reviewed: checked by hand: a one-line accessor the xbox inlines; the pairing with DoReload was wrong,UGoalQueue::IsEmpty(void) const
 10007720,62,same,00201d88,name,UGoalObject::Update(float)
 10007760,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_ChangeAimTurn::StaticClass(void)

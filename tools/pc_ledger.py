@@ -191,6 +191,14 @@ class Xbox:
 
 # --- the pc side -----------------------------------------------------------------------
 
+def _padding(i):
+    """Is instruction i alignment padding: int3, nop, or the do-nothing lea and mov the compiler pads with?"""
+    if i.mnemonic in ("int3", "nop"):
+        return True
+    m = re.fullmatch(r"(\w+), (?:dword ptr )?\[(\w+)(?: \+ 0)?\]", i.op_str) if i.mnemonic == "lea" else None
+    return bool(m and m.group(1) == m.group(2)) or i.mnemonic == "mov" and i.op_str == "edi, edi"
+
+
 class Binary:
     def __init__(self, name, role):
         self.name, self.role = name, role
@@ -218,8 +226,17 @@ class Binary:
             m = re.fullmatch(r"\?\?_7(\w+)@@6B@", mangled)
             if m:
                 self.vtables[m.group(1)] = a
-        # virtual functions Ghidra did not find (deleting destructors, mostly)
+        # where a vtable ends: the next one starts. Only some are exported, and with no RTTI
+        # nothing lies between them, but every vtable's address is stored by its class's
+        # constructors and destructors, so a pointer from code into data may start one
         stops = set(self.vtables.values())
+        for site in self.reloc_sites():
+            if self.text[0] <= site < self.text[1]:
+                t = self.image.u32(site)
+                if not self.text[0] <= t < self.text[1]:
+                    stops.add(t)
+        self.vtable_stops = stops
+        # virtual functions Ghidra did not find (deleting destructors, mostly)
         for cls in self.vtables:
             for t in self.vtable(cls, stops):
                 if t not in self.size:
@@ -250,7 +267,7 @@ class Binary:
         self.demangled = {}
 
     def vtable(self, cls, stops=None):
-        stops = stops if stops is not None else set(self.vtables.values())
+        stops = stops if stops is not None else self.vtable_stops
         va = self.vtables[cls]
         out = []
         while True:
@@ -264,30 +281,55 @@ class Binary:
         return out
 
     def _merge_splits(self):
-        """Ghidra splits some functions at a loop head the code before it jumps to, such as
-        KWorldStep: a start that the previous function's last instruction jumps to, with only
-        padding between, and that does not begin as a function does, is merged back."""
+        """Ghidra splits some functions where the code jumps forward over something to its own
+        continuation: at a loop head, such as KWorldStep, and after each try block of a guard()ed
+        function, whose catch funclets sit between the block and the code after it, such as
+        appPlatformInit's. A start that the function before ends by jumping to, with only padding
+        and catch or unwind funclets between, and that does not begin as a function does, is
+        merged back; a merged piece can be followed by another."""
         merged = 0
-        starts = sorted(self.size)
-        for prev, b in zip(starts, starts[1:]):
-            if prev not in self.size or not self.ranges.get(prev) or not self.ranges.get(b):
+        cur = None
+        for b in sorted(self.size):
+            if re.match(r"(Catch|Unwind)@", self.gname.get(b, "")):
                 continue
-            end = max(hi for _, hi in self.ranges[prev])
-            if not 0 <= b - end <= 16:
+            if cur is not None and self._continues(cur, b):
+                self.ranges[cur] = self.ranges[cur] + self.ranges.pop(b)
+                self.size[cur] += self.size.pop(b)
+                self.gname.pop(b, None)
+                merged += 1
                 continue
-            code = self.image.read(max(end - 4, prev), b - max(end - 4, prev))
-            jumps = [k for k in range(len(code) - 1) if code[k] == 0xEB and k + 2 + int.from_bytes(code[k + 1:k + 2], "little", signed=True) == len(code)] + \
-                    [k for k in range(len(code) - 4) if code[k] == 0xE9 and k + 5 + int.from_bytes(code[k + 1:k + 5], "little", signed=True) == len(code)]
-            if not jumps:
-                continue
-            first = next(codefeat._md.disasm(self.image.read(b, 16), b, 1), None)
-            if first is None or first.mnemonic in ("push", "sub", "enter") or "fs:" in first.op_str:
-                continue
-            self.ranges[prev] = self.ranges[prev] + self.ranges.pop(b)
-            self.size[prev] += self.size.pop(b)
-            self.gname.pop(b, None)
-            merged += 1
+            cur = b
         return merged
+
+    def _continues(self, prev, b):
+        """Does start b carry on function prev (see _merge_splits)?"""
+        if not self.ranges.get(prev) or not self.ranges.get(b):
+            return False
+        end = max(hi for _, hi in self.ranges[prev]) + 1
+        if not 0 <= b - end <= 0x400:
+            return False
+        # the last instruction is a jump to b
+        tail = self.image.read(end - 5, 5)
+        if not (tail[3] == 0xEB and end + tail[4] - (256 if tail[4] > 127 else 0) == b or
+                tail[0] == 0xE9 and end + int.from_bytes(tail[1:5], "little", signed=True) == b):
+            return False
+        # between them only padding and funclets
+        gap = set(range(end, b))
+        for s, rs in self.ranges.items():
+            if end <= s < b and re.match(r"(Catch|Unwind)@", self.gname.get(s, "")):
+                for lo, hi in rs:
+                    gap -= set(range(lo, hi + 1))
+        x = end
+        while x < b:
+            if x not in gap:
+                x += 1
+                continue
+            i = next(codefeat._md.disasm(self.image.read(x, 16), x, 1), None)
+            if i is None or not _padding(i):
+                return False
+            x += i.size
+        first = next(codefeat._md.disasm(self.image.read(b, 16), b, 1), None)
+        return first is not None and first.mnemonic not in ("push", "sub", "enter") and "fs:" not in first.op_str
 
     def reloc_sites(self):
         """Addresses of every pointer the loader relocates, or none for an image without them."""
@@ -438,9 +480,13 @@ class Ledger:
         """The pairs a person made in pairs.csv, before any pass."""
         if not PAIRS.exists():
             return
+        seen = set()
         with PAIRS.open() as f:
             for row in csv.DictReader(f):
                 b, a = self.bins[row["binary"]], int(row["address"], 16)
+                if (b.name, a) in seen:
+                    sys.exit(f"error: {PAIRS.name} pairs {b.name} {a:08x} twice; keep one row")
+                seen.add((b.name, a))
                 if row["xbox"].strip():
                     self.pair(b, a, int(row["xbox"], 16), "by hand")
                 else:
@@ -1043,7 +1089,13 @@ def load_reviewed():
     if REVIEWED.exists():
         with REVIEWED.open() as f:
             for row in csv.DictReader(f):
-                out[(row["binary"], int(row["address"], 16))] = (row["status"], row["note"])
+                key = (row["binary"], int(row["address"], 16))
+                if key in out:
+                    # two people's verdicts on one function: the later would win without a word
+                    sys.exit(f"error: {REVIEWED.name} has {key[0]} {key[1]:08x} twice; keep one row")
+                if row["status"] not in STATUSES:
+                    sys.exit(f"error: {REVIEWED.name}: {key[0]} {key[1]:08x} has no status {row['status']!r}")
+                out[key] = (row["status"], row["note"])
     return out
 
 
@@ -1087,8 +1139,11 @@ def write(ledger):
                 status, how = "inline", "made by IMPLEMENT_CLASS"
             else:
                 status, how = unmatched(name, source)
-                if status == "new":
-                    status, how = ledger.use(b, a) or (status, how)
+                if status in ("new", "review"):
+                    # what nothing reaches is unused, ours or not
+                    unused = ledger.use(b, a)
+                    if unused:
+                        status, how = unused[0], (f"{how}; {unused[1]}" if how else unused[1])
             if (b.name, a) in reviewed:
                 status, note = reviewed[(b.name, a)]
                 how = f"{how}; reviewed: {note}" if how else f"reviewed: {note}"
@@ -1118,6 +1173,10 @@ def boilerplate(name):
 def unmatched(name, source):
     """The status of a function no Xbox function matched."""
     key = srcindex.strip_templates(name_key(name)) if name else ""
+    free = re.fullmatch(r"(?:virtual |static )?([\w~]+)\((.*)\)", name or "")
+    if free and "::" not in key and key in source:
+        # a free function: our source's overload with the same parameter types, if any
+        key = f"{key}#{srcindex.signature(free.group(2))}"
     m = re.fullmatch(r"(?:.*::)?(\w+)::(~?\w+|operator=)\((.*)\)(?: const)?", re.sub(r"^(virtual |static )", "", name))
     if source.get(key) == "h":
         return "inline", "in our headers"

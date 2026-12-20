@@ -25,7 +25,7 @@ address,size,status,xbox,how,name
 10901c40,109,unused,,nothing reaches it,FUN_10901c40
 10901d00,45,unused,,nothing reaches it,FUN_10901d00
 10901d70,16,inline,,"compiler-generated; reviewed: compiler-generated default constructor of GameSpyMgr, from gamespymgr.dll's header; nothing calls it",GameSpyMgr::GameSpyMgr(void)
-10901d80,123,inline,,"in our source, but no Xbox function matched; reviewed: GameSpyMgr's constructor, from gamespymgr.dll's header; nothing in the exe calls it. our stand-in in IpDrv has it","GameSpyMgr::GameSpyMgr(class UEngine *, int)"
+10901d80,123,inline,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: GameSpyMgr's constructor, from gamespymgr.dll's header; nothing in the exe calls it. our stand-in in IpDrv has it","GameSpyMgr::GameSpyMgr(class UEngine *, int)"
 10901e00,10,inline,,in our headers,GameSpyMgr::GetLocalID(void)
 10901e10,19,inline,,in our headers,"GameSpyMgr::SetUplinkCB(void (__cdecl *)(int, bool, void *), void *)"
 10901e30,98,inline,,"compiler-generated; reviewed: compiler-generated copy constructor of GameSpyMgr, from gamespymgr.dll's header",GameSpyMgr::GameSpyMgr(class GameSpyMgr const &)
@@ -730,9 +730,8 @@ address,size,status,xbox,how,name
 10920a24,37,library,,,FUN_10920a24
 10920a49,153,library,,,FUN_10920a49
 10920ae2,56,library,,,FUN_10920ae2
-10920b1a,58,library,,,FUN_10920b1a
+10920b1a,148,library,,,FUN_10920b1a
 10920b54,12,library,,,Catch@10920b54
-10920b60,90,library,,,FUN_10920b60
 10920bbf,180,library,,,FUN_10920bbf
 10920c73,221,library,,,FUN_10920c73
 10920d50,142,library,,,FUN_10920d50

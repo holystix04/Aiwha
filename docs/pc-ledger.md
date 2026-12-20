@@ -31,13 +31,21 @@ with that environment's Python.
 | Status | Meaning |
 |---|---|
 | `same` | It does what its Xbox counterpart does, so our source stands. |
-| `review` | It has an Xbox counterpart, but the code differs in a way that may matter. Or our source has it and no Xbox function matched. A person has to look. |
+| `review` | It has an Xbox counterpart, but the code differs in a way that may matter. Or our source has it, no Xbox function matched, and the game reaches it. A person has to look. |
 | `changed` | Set by a person: it really differs, and our source needs the PC behaviour. |
 | `new` | No Xbox function matches it, our source does not have it, and the game reaches it: still to write. |
-| `unused` | As `new`, but nothing the game runs reaches it. Either nothing reaches it at all, or only the editor does, or only the binaries the port replaces do. The `how` column says which. |
+| `unused` | As `new`, or as an unmatched function our source has, but nothing the game runs reaches it. Either nothing reaches it at all, or only the editor does, or only the binaries the port replaces do. The `how` column says which. |
 | `inline` | A function from our headers, or one the compiler generates (copy constructor, `operator=`, the static constructor `IMPLEMENT_CLASS` makes), that the Xbox build inlined everywhere. This includes PC functions whose matched callers only match their Xbox counterparts once the function is inlined into them. With no Xbox counterpart, a few kinds are `inline` by name alone: an instance of one of our templates (`TArray`, `TMap` and the like); `StaticClass`, `StaticPackageName` and `operator new`, which `DECLARE_CLASS` writes; a compiler-generated destructor; and `Class::X` where our headers declare `Class::eventX`, the event wrapper. |
 | `replaced` | It is in a binary the port replaces with its own code: `d3ddrv.dll`, `windrv.dll`, `alaudio.dll` and `gamespymgr.dll`. Also set by hand on engine code only the PC's renderer needs, which the port's renderer does its own way: the light map scene nodes, the fluid surface's and frame grid's vertex fills, the vertex streams, `FRenderInterface` and the null render device (see `docs/pc-renderer.md`). |
 | `library` | Exception-handling funclets, import thunks, the C runtime's start-up code, and the D3DX library in the exe. |
+
+Whether our source has a function comes from `tools/srcindex.py`, a rough reader of our
+`.h` and `.cpp` files that lists what they define: members by `Class::Name`, free functions
+by their name and also by their parameter types, so that `Parse`'s dozen overloads are told
+apart (`Parse(char const *, char const *, unsigned long &)` is ours only if we define
+`Parse(const TCHAR*, const TCHAR*, DWORD&)`; our typedefs are spelled out as the PC's
+names spell them). Members carry no parameters, apart from a default constructor and a
+copy constructor or assignment. `python tools/srcindex.py NAME...` shows what it found.
 
 To record a decision about a function, add a row to `progress/pc/reviewed.csv` with its
 binary, its address, the new status and a note. That row overrides the tools on every
@@ -153,8 +161,13 @@ The two builds came from the same source with the same compiler (Visual C++ 7.1,
    keeps them apart, so a PC overload with the same instructions as a paired one gets
    the same Xbox function.
 2. **Vtables.** The PC DLLs export each class's vtable, and `symbols/class-symbols.csv`
-   has the Xbox ones. 425 of the 435 classes found in both have the same number of
-   slots, and the matcher pairs those slot by slot.
+   has the Xbox ones. 427 of the 435 classes found in both have the same number of
+   slots, and the matcher pairs those slot by slot. The PC builds have no RTTI, so
+   nothing lies between one vtable and the next, and not every vtable is exported. A
+   vtable ends where an exported one starts, or at an address code stores (a constructor
+   or destructor setting its object's vtable, a secondary `FExec` one included). Without
+   that, `UHelloWorldCommandlet`'s ran on into `USystem`'s, so the editor seemed to be
+   all that reached `USystem`'s destructor.
 3. **Calls.** Where a matched function calls unmatched ones, and the calls on both sides
    sit between the same matched calls, the callees are paired.
 4. **Strings.** A string that exactly one function uses on each side pairs those two
@@ -173,10 +186,13 @@ has by name.
 An Xbox function's body is read up to the next function, not only as far as the size
 Ghidra gave it: Ghidra's size can stop at the end of a function's first chunk, as
 `UGameEngine::LoadMap`'s does about 4 KB early. On the PC, Ghidra sometimes splits a
-function where it jumps to its own tail: a start that the function before reaches with a
-`jmp`, with only padding between, and that does not begin as a function does (with
-`push`, `sub esp`, `enter` or an `fs:` access) is merged back into it. That joins seven,
-`KWorldStep` among them.
+function where it jumps forward to its own continuation: at a loop head, or after each
+`try` block of a `guard()`ed function, whose catch funclets sit between the block and the
+code after it. A start that the function before ends by jumping to, with only padding
+(`int3`, `nop`, `lea r, [r]`) and catch or unwind funclets between, and that does not
+begin as a function does (with `push`, `sub esp`, `enter` or an `fs:` access), is merged
+back into it, and the piece after it can be merged in turn. That joins 14, among them
+`KWorldStep` and the seven pieces of `appPlatformInit`.
 
 ## How a pair is judged
 
