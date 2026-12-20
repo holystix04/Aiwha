@@ -1,1 +1,17 @@
 binary,address,status,note
+core.dll,10137300,changed,"returns 0, where the xbox returns 1; about 140 script branches pick the pc menus and timings from it"
+xinterface.dll,107046b0,changed,"hides MWP_Console widgets, where the xbox hides MWP_PC ones"
+xinterface.dll,1070af50,changed,"draws the menu's own mouse cursor and gives the widget under it the focus each frame; the xbox calls an empty function there"
+xinterface.dll,1070dcb0,changed,"written in the port: the widget under the mouse takes the focus"
+xinterface.dll,1070e020,changed,"the xbox's is empty; the pc's finds the widget under the mouse, or drags a held scroll bar thumb"
+xinterface.dll,1070cec0,changed,written in the port: drags a scroll bar thumb with the mouse
+xinterface.dll,1070eac0,changed,"calls HandleMouseMove, which does nothing on the xbox"
+xinterface.dll,1070eb70,changed,also focuses the widget under the moved mouse
+xinterface.dll,10710000,changed,"moves the focus on instead of opening the virtual keyboard, unless a click selected the box"
+xinterface.dll,1070ed00,same,"checked by hand: the extra calls are inlined on the xbox"
+xinterface.dll,10710110,same,checked by hand
+xinterface.dll,1070fd50,same,checked by hand
+xinterface.dll,1070bd50,same,checked by hand
+xinterface.dll,1070b970,same,checked by hand
+xinterface.dll,1070ba30,same,checked by hand
+xinterface.dll,107103b0,same,"checked by hand: our execHandleInputSelect does the same"

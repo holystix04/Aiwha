@@ -112,6 +112,13 @@ against `ADoor::PostPath`, which really differ. The name and vtable passes pair 
 these correctly, so the risk is mostly in pairs found by the other passes. A mismatched
 small constant can also hide among enough agreeing ones.
 
+Rightly paired functions can also be wrongly judged `same` when they differ only in a
+constant or a call to an empty function. Three of these turned up in the PC controls:
+`UObject::execIsOnConsole` returns 0 instead of 1, `AMenuBase::CheckPlatform` hides the
+console's widgets instead of the PC's, and `AMenuBase::execHandleInputMouseMove` calls a
+`HandleMouseMove` that is empty on the Xbox. Platform checks like these are worth reading
+by hand.
+
 `review` is deliberately broad. Most review rows are build differences the comparison
 does not model, not real changes. The column `how` says what differed, for example
 `calls 5/4` or `floats -4.0`.

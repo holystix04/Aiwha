@@ -90,7 +90,7 @@ address,size,status,xbox,how,name
 10704540,308,same,00243cb5,name,AMenuBase::CheckLocked(void)
 10704663,20,library,,,Catch@10704663
 10704677,30,library,,,Catch@10704677
-107046b0,300,same,00243da2,name,AMenuBase::CheckPlatform(void)
+107046b0,300,changed,00243da2,"name; reviewed: hides MWP_Console widgets, where the xbox hides MWP_PC ones",AMenuBase::CheckPlatform(void)
 107047cb,20,library,,,Catch@107047cb
 107047df,30,library,,,Catch@107047df
 10704810,528,review,00243e70,name: calls 3/5,"AMenuBase::InterpolateDefaultProperties(class UProperty *, int, int, void *, void const *, void const *, void const *)"
@@ -249,7 +249,7 @@ address,size,status,xbox,how,name
 1070acc0,592,same,0023da6c,name,"AMenuBase::DrawMenu(class UCanvas *, class UStruct *, unsigned char *, int)"
 1070af19,20,library,,,Catch@1070af19
 1070af2d,30,library,,,Catch@1070af2d
-1070af50,1309,review,0023dc72,name: calls 11/7; vcalls +0x90 +0x8c +0x80,"AMenuBase::DrawMenu(class UCanvas *, int)"
+1070af50,1309,changed,0023dc72,name: calls 11/7; vcalls +0x90 +0x8c +0x80; reviewed: draws the menu's own mouse cursor and gives the widget under it the focus each frame; the xbox calls an empty function there,"AMenuBase::DrawMenu(class UCanvas *, int)"
 1070b46d,20,library,,,Catch@1070b46d
 1070b481,30,library,,,Catch@1070b481
 1070b4a0,5,same,0023df85,vtable,"virtual AMenuBase::NativeDrawMenu(class UCanvas *, int)"
@@ -267,16 +267,16 @@ address,size,status,xbox,how,name
 1070b890,150,review,00240d46,name: calls 2/2; vcalls -0x8 -0x4; code 0.09,"AMenuBase::SelectWidget(struct FMenuBindingBox *, class FName)"
 1070b926,20,library,,,Catch@1070b926
 1070b93a,30,library,,,Catch@1070b93a
-1070b970,137,review,002415bc,name: calls 2/2; code 0.12,"AMenuBase::OnBlur(struct FMenuEditBox *, class FName)"
+1070b970,137,same,002415bc,name: calls 2/2; code 0.12; reviewed: checked by hand,"AMenuBase::OnBlur(struct FMenuEditBox *, class FName)"
 1070b9f9,20,library,,,Catch@1070b9f9
 1070ba0d,30,library,,,Catch@1070ba0d
-1070ba30,96,review,00240f91,name: calls 1/1; code 0.09,"AMenuBase::OnFocus(struct FMenuEditBox *, class FName)"
+1070ba30,96,same,00240f91,name: calls 1/1; code 0.09; reviewed: checked by hand,"AMenuBase::OnFocus(struct FMenuEditBox *, class FName)"
 1070ba90,20,library,,,Catch@1070ba90
 1070baa4,30,library,,,Catch@1070baa4
 1070bca0,113,same,0023ffb2,name,"AMenuBase::execHandleInputBack(struct FFrame &, void *)"
 1070bd11,20,library,,,Catch@1070bd11
 1070bd25,29,library,,,Catch@1070bd25
-1070bd50,584,review,00240fb1,name: calls 4/4,"AMenuBase::HandleInputKey(struct FMenuEditBox *, class FName, unsigned char)"
+1070bd50,584,same,00240fb1,name: calls 4/4; reviewed: checked by hand,"AMenuBase::HandleInputKey(struct FMenuEditBox *, class FName, unsigned char)"
 1070bf98,20,library,,,Catch@1070bf98
 1070bfac,30,library,,,Catch@1070bfac
 1070bfd0,358,same,002414c3,name,"AMenuBase::execHandleInputKey(struct FFrame &, void *)"
@@ -305,7 +305,7 @@ address,size,status,xbox,how,name
 1070ce20,108,review,002403a5,name: strings +0 -2; calls 2/2; vcalls -0x4 -0x0 -0xc; code 0.12,"AMenuBase::OnFocus(struct FMenuBindingBox *, class FName)"
 1070ce8c,20,library,,,Catch@1070ce8c
 1070cea0,30,library,,,Catch@1070cea0
-1070cec0,623,new,,,"AMenuBase::UpdateThumbPosition(struct FMenuScrollBar *, class FName)"
+1070cec0,623,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: drags a scroll bar thumb with the mouse","AMenuBase::UpdateThumbPosition(struct FMenuScrollBar *, class FName)"
 1070d12f,20,library,,,Catch@1070d12f
 1070d143,29,library,,,Catch@1070d143
 1070d170,200,same,0023ff25,name,"AMenuBase::execClearListStickyFocus(struct FFrame &, void *)"
@@ -332,10 +332,10 @@ address,size,status,xbox,how,name
 1070da50,546,same,002403d8,name,AMenuBase::CheckForAutoFocus(void)
 1070dc61,20,library,,,Catch@1070dc61
 1070dc75,29,library,,,Catch@1070dc75
-1070dcb0,794,new,,,"AMenuBase::HandleMouseMove(class UStruct *, unsigned char *, float, float, bool)"
+1070dcb0,794,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: the widget under the mouse takes the focus","AMenuBase::HandleMouseMove(class UStruct *, unsigned char *, float, float, bool)"
 1070dfe8,20,library,,,Catch@1070dfe8
 1070dffc,30,library,,,Catch@1070dffc
-1070e020,303,review,0005ec28,calls: calls 4/0; code 0.00,AMenuBase::HandleMouseMove(bool)
+1070e020,303,changed,0005ec28,"calls: calls 4/0; code 0.00; reviewed: the xbox's is empty; the pc's finds the widget under the mouse, or drags a held scroll bar thumb",AMenuBase::HandleMouseMove(bool)
 1070e14f,20,library,,,Catch@1070e14f
 1070e163,30,library,,,Catch@1070e163
 1070e190,659,review,002405b7,name: calls 5/3,"AMenuBase::FocusOnNextWidget(class UStruct *, unsigned char *, struct FMenuActiveWidget * (__fastcall *)(struct FMenuActiveWidget *, struct FMenuActiveWidget *, struct FMenuActiveWidget *), struct FMenuActiveWidget *, struct FMenuActiveWidget *&, class UStructProperty *&, struct FMenuCheckBox *&)"
@@ -350,13 +350,13 @@ address,size,status,xbox,how,name
 1070e880,515,same,00240b1d,name,"AMenuBase::FindActiveScrollArea(float, float, struct FMenuScrollArea *&, class FName &, bool)"
 1070ea86,20,library,,,Catch@1070ea86
 1070ea9a,29,library,,,Catch@1070ea9a
-1070eac0,115,same,00240c94,name,"AMenuBase::execHandleInputMouseMove(struct FFrame &, void *)"
+1070eac0,115,changed,00240c94,"name; reviewed: calls HandleMouseMove, which does nothing on the xbox","AMenuBase::execHandleInputMouseMove(struct FFrame &, void *)"
 1070eb33,20,library,,,Catch@1070eb33
 1070eb47,29,library,,,Catch@1070eb47
-1070eb70,338,review,00240d86,name: calls 4/2,"AMenuBase::SetMousePos(int, int)"
+1070eb70,338,changed,00240d86,name: calls 4/2; reviewed: also focuses the widget under the moved mouse,"AMenuBase::SetMousePos(int, int)"
 1070ecc2,20,library,,,Catch@1070ecc2
 1070ecd6,30,library,,,Catch@1070ecd6
-1070ed00,793,review,0024160c,name: calls 16/13; vcalls -0x4,"AMenuBase::FocusOnWidget(struct FMenuActiveWidget *, class UStructProperty *, bool)"
+1070ed00,793,same,0024160c,name: calls 16/13; vcalls -0x4; reviewed: checked by hand: the extra calls are inlined on the xbox,"AMenuBase::FocusOnWidget(struct FMenuActiveWidget *, class UStructProperty *, bool)"
 1070f019,20,library,,,Catch@1070f019
 1070f02d,30,library,,,Catch@1070f02d
 1070f050,476,same,00241894,name,AMenuBase::FocusOnSomething(void)
@@ -377,22 +377,22 @@ address,size,status,xbox,how,name
 1070faa0,621,review,00241ff5,name: strings +1 -0; calls 8/10; vcalls -0x4,"AMenuBase::execHandleInputDown(struct FFrame &, void *)"
 1070fd16,20,library,,,Catch@1070fd16
 1070fd2a,30,library,,,Catch@1070fd2a
-1070fd50,315,review,002421e5,name: vcalls -0x4,"AMenuBase::HandleInputKeyRaw(struct FMenuEditBox *, class FName, unsigned char)"
+1070fd50,315,same,002421e5,name: vcalls -0x4; reviewed: checked by hand,"AMenuBase::HandleInputKeyRaw(struct FMenuEditBox *, class FName, unsigned char)"
 1070fe76,20,library,,,Catch@1070fe76
 1070fe8a,30,library,,,Catch@1070fe8a
 1070fec0,257,same,002422b7,name,"AMenuBase::execFocusOnWidget(struct FFrame &, void *)"
 1070ffc1,20,library,,,Catch@1070ffc1
 1070ffd5,29,library,,,Catch@1070ffd5
-10710000,209,review,,"in our source, but no Xbox function matched","AMenuBase::SelectWidget(struct FMenuEditBox *, class FName)"
+10710000,209,changed,,"in our source, but no Xbox function matched; reviewed: moves the focus on instead of opening the virtual keyboard, unless a click selected the box","AMenuBase::SelectWidget(struct FMenuEditBox *, class FName)"
 107100d1,20,library,,,Catch@107100d1
 107100e5,30,library,,,Catch@107100e5
-10710110,484,review,00242471,name: strings +1 -0; calls 14/10; vcalls -0x4 -0x8,"AMenuBase::SelectWidget(struct FMenuActiveWidget *, class UStructProperty *)"
+10710110,484,same,00242471,name: strings +1 -0; calls 14/10; vcalls -0x4 -0x8; reviewed: checked by hand,"AMenuBase::SelectWidget(struct FMenuActiveWidget *, class UStructProperty *)"
 107102f4,20,library,,,Catch@107102f4
 10710308,30,library,,,Catch@10710308
 10710330,68,same,002425c8,name,AMenuBase::FocusOnNothing(void)
 10710374,20,library,,,Catch@10710374
 10710388,30,library,,,Catch@10710388
-107103b0,131,review,,"in our source, but no Xbox function matched","AMenuBase::execHandleInputSelect(struct FFrame &, void *)"
+107103b0,131,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: our execHandleInputSelect does the same","AMenuBase::execHandleInputSelect(struct FFrame &, void *)"
 10710433,20,library,,,Catch@10710433
 10710447,29,library,,,Catch@10710447
 10710470,131,same,002425d3,name,"AMenuBase::execHandleInputStart(struct FFrame &, void *)"

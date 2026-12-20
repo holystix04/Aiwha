@@ -2131,7 +2131,7 @@ address,size,status,xbox,how,name
 10137150,141,same,000bd305,name,"UObject::execQuatToRotator(struct FFrame &, void *)"
 101371e0,130,review,,"in our source, but no Xbox function matched","UObject::execEqualEqual_ObjectObject(struct FFrame &, void *)"
 10137270,130,review,,"in our source, but no Xbox function matched","UObject::execNotEqual_ObjectObject(struct FFrame &, void *)"
-10137300,58,same,000bd3ef,name,"UObject::execIsOnConsole(struct FFrame &, void *)"
+10137300,58,changed,000bd3ef,"name; reviewed: returns 0, where the xbox returns 1; about 140 script branches pick the pc menus and timings from it","UObject::execIsOnConsole(struct FFrame &, void *)"
 10137340,100,same,000bd62b,name,"UObject::execResetConfig(struct FFrame &, void *)"
 101373a4,20,library,,,Catch@101373a4
 101373b8,29,library,,,Catch@101373b8
