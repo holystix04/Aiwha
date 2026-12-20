@@ -75,6 +75,15 @@ struct FAutoTest
         Viewport->Exec(Command_.c_str(), *GLog);
     }
 
+    // the game's Fire is an alias, "Button bFire | Fire", whose Fire runs only on a key press: typed at the console
+    // it presses the button and nothing else, so a dead or waiting player never restarts. press the left mouse button.
+    void PressFire(UEngine* Engine, UViewport* Viewport)
+    {
+        GLog->Logf(TEXT("AT: press fire"));
+        Engine->InputEvent(Viewport, 0x01, 1, 0.f);
+        Engine->InputEvent(Viewport, 0x01, 5, 0.f);
+    }
+
     void Report(const std::string& Line)
     {
         if (Reported.insert(Line).second)
@@ -660,7 +669,7 @@ struct FAutoTest
             NextHealth = Now + 3.0;
             // the team menu takes the pad script's A, whose default is auto select
             if (strcmp(StateName(PC), "ChooseTeam"))
-                Exec(Viewport, "Fire");
+                PressFire(Engine, Viewport);
         }
         if (!bHost || !Game || !strcmp(StateName(Game), "MatchOver") || Now < NextStep || Age < 16.0)
             return;
@@ -874,7 +883,7 @@ struct FAutoTest
             Report(std::string("waiting in ") + State);
             if (!strcmp(State, "ChooseTeam") || (Team++ % 2) == 0)
                 Exec(Viewport, "ChangeTeam 0");
-            Exec(Viewport, "Fire");
+            PressFire(Engine, Viewport);
         }
         // the campaign ends on Entry, which has no pawn to reach the timeout below
         static const char* const TravelLimit = getenv("AIWHA_AUTOTEST_TRAVELS");

@@ -8,6 +8,7 @@
 #include "PortSave.h"
 #include "PortVideo.h"
 #include "UnMovie.h"
+#include "GameSpyMgr.h"
 #include <cmath>
 #include <cstdlib>
 #include <string>
@@ -105,10 +106,17 @@ public:
     // port: the graphics menu's sizes get the host's own once the menu's class is loaded
     UBOOL bMenuResolutionsAdded = 0;
 
+    // the windows client's GameSpy manager (windrv.dll, 0x13c of its client), for the server browsers' GAMESPY
+    // commands
+    GameSpyMgr* GameSpy = nullptr;
+
     UPortClient() { memset(static_cast<void*>(Pads), 0, sizeof(Pads)); }
     void Destroy() override
     {
         StopMovie();
+        // as the windows client's Destroy (0x11102990)
+        delete GameSpy;
+        GameSpy = nullptr;
         UObject::Destroy();
     }
 
@@ -124,6 +132,8 @@ public:
         if (!GConfig->GetFloat(Section, TEXT("MouseYMultiplier"), MouseYMultiplier) || MouseYMultiplier == 0.f)
             MouseYMultiplier = 1.f;
         GConfig->GetBool(Section, TEXT("StartupFullscreen"), StartupFullscreen);
+        // the windows client's Init (0x11101ce0) makes its GameSpy manager here
+        GameSpy = new GameSpyMgr(InEngine, 0);
         // as the windows client's Init (0x11101ce0): -defaultres puts both sizes at 640x480
         if (ParseParam(appCmdLine(), TEXT("defaultres")))
         {
@@ -659,7 +669,13 @@ UBOOL UPortClient::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
         Ar.Logf(TEXT("%u"), (DWORD)Viewports.Num());
         return 1;
     }
-    return UClient::Exec(Cmd, Ar);
+    if (UClient::Exec(Cmd, Ar))
+        return 1;
+    // the windows client's Exec (0x11101410) hands GAMESPY to its manager
+    Str = Cmd;
+    if (!ParseCommand(&Str, TEXT("GAMESPY")))
+        return 0;
+    return GameSpy ? GameSpy->Exec(Str, Ar) : 1;
 }
 
 // as the xbox's 0x00237dd8: pads no view owns are read here, views marked for removal go, and the views draw
@@ -797,6 +813,9 @@ void UPortClient::Tick()
             Viewport->UnknownDD |= 4;
         Engine->Draw(Viewport, i == DrawList.Num() - 1, nullptr, nullptr);
     }
+    // the windows client's Tick (0x11102ad0) ticks its GameSpy manager after its viewports
+    if (GameSpy)
+        GameSpy->Tick(0.f);
     RunExecSequence(Engine);
     RunAutoTest(Engine, Viewports.Num() ? Viewports[0] : nullptr);
     RunAiTrace(Viewports.Num() ? Viewports[0] : nullptr);

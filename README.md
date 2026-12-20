@@ -11,7 +11,7 @@ It continues [Delta Squad](https://github.com/ianfrombailey/deltasquad) by ianfr
 
 This part is for players; the rest of this README is for developers.
 
-**What to expect.** Aiwha is not finished; 0.9 is a test release. On Linux it plays the PC menus and the first level, with sound, music and movies, and saves load back. The campaign goes on from there but has not been played through to its end. Multiplayer is still being worked on. The Windows version has only been run under Wine on Linux, never on Windows itself, and neither version has been started from the Steam client yet.
+**What to expect.** Aiwha is not finished; 0.9 is a test release. On Linux it plays the PC menus and the first level, with sound, music and movies, and saves load back. The campaign goes on from there but has not been played through to its end. Multiplayer works on a local network; the Internet server list is empty. The Windows version has only been run under Wine on Linux, never on Windows itself, and neither version has been started from the Steam client yet.
 
 **You need** the game from Steam, installed, and a graphics driver with OpenGL 4.5. On Linux, a 64-bit distribution with glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 and later) and Python 3; on Windows, 64-bit Windows 10 or 11.
 
@@ -23,9 +23,19 @@ This part is for players; the rest of this README is for developers.
 
 **Saves** and settings are in `~/.local/share/aiwha` on Linux and `%APPDATA%\Aiwha` on Windows. The original game's saves are left alone, and the two do not share saves.
 
+**Multiplayer** works on a local network. MULTIPLAYER, LAN, CREATE LAN GAME hosts a game you play in, and JOIN LAN GAME lists the games on your network; CONNECT TO IP joins one by its address, such as `192.168.1.20`. A firewall has to let through UDP 7777 for the game, and UDP 11138 to 11237 for the LAN list. The INTERNET list stays empty: the master server the original used is gone, and the port contacts none. Choosing a dedicated server in CREATE LAN GAME does not work yet; the game closes instead.
+
+**A dedicated server** runs from the game's `GameData/System` folder with no window or sound:
+
+```
+./aiwha "dm_canyon.ctm?Game=MPGame.DMGame" -SERVER
+```
+
+(`aiwha.exe` on Windows). The game types are `MPGame.DMGame` (deathmatch), `MPGame.TDGame` (team deathmatch), `MPGame.CTFGame` (capture the flag) and `MPGame.ASGame` (assault), and `?MaxPlayers=`, `?GoalScore=` and `?TimeLimit=` set the limits, as the host menu does. Its other settings are in `Aiwha.ini` in that folder: `ServerName` in `[Engine.GameReplicationInfo]`, the port in `[URL]` (`Port=7777`, or `PORT=` on the command line), `AdvertiseServer` in `[IpDrv.MasterServerUplink]` (0 keeps it out of LAN lists), the map lists in `[MPGame.MapListDeathMatch]` and the others, and `GamePassword` and `AdminPassword` in `[Engine.AccessControl]`. Two servers on one machine each need their own `PORT=`. Passwords, the admin and kick commands and the map rotation have not been tried in the port yet.
+
 **Uninstall** with `./install.py uninstall`, or `uninstall.cmd` on Windows. It removes exactly what was installed; your saves stay until you delete their folder.
 
-**Not there yet:** a play-through of the whole campaign, multiplayer, controllers (read, but none tried), FSAA, and any run on Windows itself or from the Steam client. Each archive's `README.txt` says the same at more length.
+**Not there yet:** a play-through of the whole campaign, Internet multiplayer, controllers (read, but none tried), FSAA, and any run on Windows itself or from the Steam client. Each archive's `README.txt` says the same at more length.
 
 ## Status
 
@@ -38,6 +48,7 @@ This part is for players; the rest of this README is for developers.
 - The PC's option screens work and keep their settings where the PC kept them: the screen size (with a dialog to keep or undo it), brightness, the graphics quality options, VSync, the volumes and sound options, mouse sensitivity and inversion, key bindings with their defaults, subtitles, difficulty and the other game options. The first run picks the highest graphics settings at the desktop's size. FSAA is not offered yet. [docs/pc-menus.md](docs/pc-menus.md) lists every screen and setting.
 - The PC version's sound plays through OpenAL Soft, as the PC's `ALAudio.dll` played it. Its music streams from the `Music` folder through libvorbis, and the zones' reverb and the occlusion the PC asked of EAX come from OpenAL's effects extension instead.
 - The PC's movies, such as the intros and the menu background, play through FFmpeg with their sound. A build without FFmpeg runs without them.
+- Multiplayer works on a LAN from the PC's own menus. The port answers and sends the LAN queries the PC's GameSpy library did, so its LAN list finds games again, and a game hosted from the menu or a dedicated server can be joined from it. The Internet list is empty: no master server is set or contacted.
 - An installer puts the port beside a Steam copy of the game and leaves the game's own files and saves as they are. It has only been run on a copy of an installation so far.
 
 Next are the rest of the PC version's differences from the Xbox version, found with the ledger, then the campaign and saves. The macOS backend in `src/Port/Mac` is kept as a working example of the renderer and is not supported.
@@ -196,6 +207,17 @@ The PC version's controls are its own: the keys bound in its `User.ini`, which i
 On Windows, `aiwha.exe` opens no console of its own. Its log goes to the console it was started from or to where it was redirected, and otherwise to `Aiwha.log` in the user's folder. An error before the game starts shows a message box. A crash writes its stack to the log, as offsets into `aiwha.exe` that the build's `aiwha.pdb` turns into functions, and a minidump, `Aiwha.dmp`, beside the log.
 
 `AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
+
+### Multiplayer
+
+How to host and join is under [Playing](#playing). For development:
+
+- The PC found LAN games through GameSpy's library, `gamespymgr.dll`, which first checked that GameSpy's servers were up; with them gone the PC's LAN list stays empty. The port's replacement is `src/IpDrv/Src/GameSpyMgr.cpp`, with the packets in `GameSpyQuery.cpp` (checked by `gamespytests`): a server answers queries on UDP 11138, or the next free port up to 11237, and the LAN list broadcasts to UDP 11138 to 11188 and then queries each server that answers. [docs/findings.md](docs/findings.md) describes the packets.
+- `LanBroadcastAddress` in `[IpDrv.GameSpyMgr]` makes the LAN list search one address instead of broadcasting, such as `127.0.0.1` to find only the games on this machine; tests use it to keep their packets off the network.
+- `MasterServer` in `[IpDrv.GameSpyMgr]` is empty and not used yet: the Internet list comes back empty without contacting anything.
+- CD keys: a port server lets every player in without a key check, and a port client answers a server's key challenge with an empty answer.
+- A dedicated server also runs from a normal development build, as `aiwha BASEDIR=<copy>/GameData/System/ "dm_canyon.ctm?Game=MPGame.DMGame" -SERVER`. A build made with `-DAIWHA_HEADLESS=ON` is meant for servers too but has not been run as one yet.
+- `AIWHA_AUTOTEST_MODE=teamhost` on a listen server and `teamclient` on a client that joins it play a team match between them: kills both ways, and in capture the flag the captures, a dropped flag and its return, until the goal score ends the match and the server travels on.
 
 ### Smoke runs
 

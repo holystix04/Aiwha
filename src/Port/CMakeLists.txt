@@ -11,7 +11,7 @@ add_library(PortDrv STATIC
     Common/UnPortRenderDevice.cpp
 )
 target_include_directories(PortDrv PUBLIC Inc Movie)
-target_link_libraries(PortDrv PUBLIC Core Engine)
+target_link_libraries(PortDrv PUBLIC Core Engine IpDrv)
 
 if(APPLE)
     # unsupported: kept as the working example of the renderer until the opengl one matches it
