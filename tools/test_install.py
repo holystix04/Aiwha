@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import install  # noqa: E402
@@ -269,7 +269,8 @@ class Installing(Sandbox):
         self.assertIn("Left in place", "\n".join(self.output))
 
     def test_desktop_entry_quoting(self):
-        text = install.desktop_entry(Path('/games/50% "off" $HOME/aiwha'), Path("/games"))
+        # a desktop entry is a Linux file: its paths are spelled the same whatever host the test runs on
+        text = install.desktop_entry(PurePosixPath('/games/50% "off" $HOME/aiwha'), PurePosixPath("/games"))
         self.assertIn('Exec="/games/50%% \\"off\\" \\$HOME/aiwha"\n', text)
 
     def test_refuses_files_it_did_not_install(self):
