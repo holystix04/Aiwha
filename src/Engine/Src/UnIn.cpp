@@ -491,9 +491,6 @@ UBOOL UViewport::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
     return UPlayer::Exec(Cmd, Ar);
 }
 
-// 0x0045a798. where replays are written.
-FString GReplayDir(TEXT("Z:\\Out\\"));
-
 BYTE UInput::FInputReplay::Start(const TCHAR* Name, BYTE bRecord, const TCHAR* InMapName, FOutputDevice& InAr)
 {
     if (Ar)
@@ -506,7 +503,7 @@ BYTE UInput::FInputReplay::Start(const TCHAR* Name, BYTE bRecord, const TCHAR* I
         InAr.Logf(TEXT("Already replaying: %s"), *Filename);
         return 0;
     }
-    Filename = (GReplayDir * Name) + TEXT(".rep");
+    Filename = (GOutDir * Name) + TEXT(".rep");
     Ar = bRecord ? GFileManager->CreateFileWriter(*Filename, 0, GLogDetail) : GFileManager->CreateFileReader(*Filename, 0, GLogDetail);
     if (!Ar)
     {

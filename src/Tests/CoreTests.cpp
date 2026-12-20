@@ -320,13 +320,52 @@ namespace
         delete Config;
     }
 
+    // a new empty folder, as a full path in the host's own spelling: C:\...\Temp\... on windows
+    std::string MakeTestFolder()
+    {
+        const std::filesystem::path Dir = std::filesystem::temp_directory_path() / ("aiwha test " + std::to_string(std::random_device()()));
+        std::filesystem::create_directories(Dir);
+        return Dir.string();
+    }
+
+    // the file manager on full paths, which joining turns into backslashes
+    void TestFullPaths()
+    {
+        const std::string Dir = MakeTestFolder();
+        const FString Root(Dir.c_str());
+        const FString Saves = Root * TEXT("Save") * TEXT("Profile_One");
+        Check(Saves.InStr(TEXT("/")) < 0, "a joined path has backslashes only");
+        Check(GFileManager->MakeDirectory(*Saves, 1) && std::filesystem::is_directory(std::filesystem::path(Dir) / "Save" / "Profile_One"),
+            "folders made at a full path");
+        const FString File = Saves * TEXT("User.ini");
+        Check(appSaveStringToFile(FString(TEXT("12345")), *File) && GFileManager->FileSize(*File) == 5, "file written at a full path");
+        Check(std::filesystem::file_size(std::filesystem::path(Dir) / "Save" / "Profile_One" / "User.ini") == 5, "and it is where the host looks");
+
+        // the same file by slashes and in another case
+        const std::string Slashes = (std::filesystem::path(Dir) / "Save/Profile_One/User.ini").generic_string();
+        Check(GFileManager->FileSize(Slashes.c_str()) == 5, "a full path with slashes");
+        Check(GFileManager->FileSize(*(Root * TEXT("save") * TEXT("profile_one") * TEXT("USER.INI"))) == 5, "a full path in another case");
+
+        const TArray<FString> Found = GFileManager->FindFiles(*(Root * TEXT("Save") * TEXT("Profile_*")), 0, 1);
+        Check(Found.Num() == 1 && Found[0] == TEXT("Profile_One"), "folders found at a full path");
+
+        // the working directory takes a full path, and ../Save is beside it
+        const FString Old = GFileManager->GetDefaultDirectory();
+        GFileManager->MakeDirectory(*(Root * TEXT("System")), 0);
+        Check(GFileManager->SetDefaultDirectory(*(Root * TEXT("System"))) && GFileManager->FileSize(TEXT("../Save/Profile_One/User.ini")) == 5,
+            "saves found beside the working directory");
+        Check(GFileManager->FileSize(*(Root + TEXT("\\System\\..\\Save\\Profile_One\\User.ini"))) == 5, "a full path through a parent folder");
+        Check(GFileManager->SetDefaultDirectory(*Old), "working directory put back");
+
+        Check(GFileManager->Delete(*File, 1, 0) && GFileManager->DeleteDirectory(*Saves) && !std::filesystem::exists(std::filesystem::path(Dir) / "Save" / "Profile_One"),
+            "deleted at a full path");
+        std::filesystem::remove_all(Dir);
+    }
+
     // what a saved ini file holds: unchanged values are commented out, except in the section named
     void TestConfigWrite()
     {
-        // in the working directory: joining paths makes every slash a backslash, and the file manager reads a drive
-        // letter with a backslash as an xbox drive, so a windows temp path would end up elsewhere
-        const std::string Dir = "aiwha-test-" + std::to_string(std::random_device()());
-        std::filesystem::create_directory(Dir);
+        const std::string Dir = MakeTestFolder();
         const FString OldDir = GSystemIniDir;
         GSystemIniDir = FString(Dir.c_str());
 
@@ -531,6 +570,8 @@ int main()
     GIsScriptable = 1;
     GFileManager = CreatePosixFileManager();
 
+    // appInit makes the output folder, and the game files are not to be written to
+    GOutDir = TEXT("");
     // with the game files, appInit reads the game's own ini files from its System directory
     TCHAR CmdLine[1024] = TEXT("");
     HaveGame = GFileManager->FileSize(*GamePath(TEXT("/System/System.ini"))) >= 0;
@@ -550,6 +591,7 @@ int main()
     TestRunScript();
     TestConfig();
     TestConfigWrite();
+    TestFullPaths();
     TestPackageSearch();
     TestMath();
     TestNativeLayouts();

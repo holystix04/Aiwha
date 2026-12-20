@@ -13,6 +13,7 @@ enum { ENGINE_BUILD = 139, ENGINE_VERSION = 2226, ENGINE_MIN_NET_VERSION = 2000 
 
 extern TCHAR   GErrorHist[4096];
 extern FString GBuildLabel;
+// where stats, replays and memory reports are written
 extern FString GOutDir;
 extern TCHAR   GModDir[256];
 // set first thing in main; Localize only looks keys up once it is set

@@ -277,7 +277,7 @@ void FEngineMemStats::SaveRow(FArchive& Ar) const
 // 0x0016bb81
 static void SaveMemReport(FEngineMemStats& Current, const FString& MapName, const FString& Label, const FEngineMemStats& Budget)
 {
-    const FString Filename = (GReplayDir * *MapName) + TEXT("_mem_") + FString::Printf(TEXT("%d"), ENGINE_BUILD) + TEXT(".csv");
+    const FString Filename = (GOutDir * *MapName) + TEXT("_mem_") + FString::Printf(TEXT("%d"), ENGINE_BUILD) + TEXT(".csv");
     const INT Size = GFileManager->FileSize(*Filename);
     // 0x10 appends
     FArchive* Ar = GFileManager->CreateFileWriter(*Filename, 0x10, GLogDetail);

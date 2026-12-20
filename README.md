@@ -33,14 +33,14 @@ The 100% does not mean all of the code is hand-written. Each row in `progress/do
 
 | Kind | Bytes | Share | Label in `done.txt` |
 |---|---|---|---|
-| C++ in `src/` | 2,125,588 | 78.9% | none |
-| Xbox-only C++, since removed from `src/` | 18,625 | 0.7% | `(xbox only)` |
+| C++ in `src/` | 2,125,081 | 78.9% | none |
+| Xbox-only C++, since removed from `src/` | 19,132 | 0.7% | `(xbox only)` |
 | Ghidra's decompiler output, compiled as C | 513,283 | 19.0% | `(ghidra text)` |
 | Compiler-generated code with no source to write | 37,087 | 1.4% | `(compiler generated)` |
 
 - The Ghidra text is in `src/TextRows`. It covers Xbox libraries above address `0x240000` (Direct3D, Xbox Live, C and C++ runtime, a voice library, static initializers) and small functions of 400 bytes or less below it. It builds, nothing links it, and it has not been read. Functions the game really needs from it still have to be written as C++.
 - The C++ total includes 55 zlib functions written from the public zlib 1.1.3 source.
-- The removed code is the Xbox's entry point, file packing, memory allocators, movie player, client and viewport, which the port replaces. Commit `3b9eb02` is the last one with it.
+- The removed code is the Xbox's entry point, file packing, memory allocators, movie player, client and viewport, which the port replaces, and its search for downloaded content. Commit `3b9eb02` is the last one with it.
 
 To update the figure, run `python3 tools/progress.py --readme`.
 
@@ -104,11 +104,13 @@ python3 tools/make_port_ini.py <copy>/GameData/System
 build/src/Launch/aiwha BASEDIR=<copy>/GameData/System/
 ```
 
+On Windows the folder is an ordinary path, such as `BASEDIR=C:\Games\RepublicCommando\GameData\System`. Put it in quotes if it has spaces.
+
 This starts at the PC version's start menu. Name a map, such as `GEO_01A.ctm`, to start there instead, and add `-SERVER` to run it with no window.
 
 The PC version's controls are its own: the keys bound in its `User.ini`, which its controls menu changes. While you play, the mouse is held by the window; in the menus it is let go. Alt+Enter switches between a window and full screen. Controllers are read through SDL3 as well, but none has been tried yet.
 
-Profiles and saves go to `GameData/Save`, as the PC game's do. Settings changed in the game go to `~/.local/share/aiwha` on Linux and `%LOCALAPPDATA%\aiwha` on Windows. `AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
+Saves, profiles and changed settings go to `GameData/Save` in the copy, as the PC game's do. `AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
 
 ## Code requirements
 

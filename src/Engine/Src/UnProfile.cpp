@@ -4,7 +4,8 @@
 #include "FConfigCacheIni.h"
 
 FProfileManager* GProfileManager = NULL;
-FString GSaveRoot(TEXT("U:\\"));
+// port: the pc's folder (its GSavePath, core.dll 0x1017f6a0), the same as [Core.System] SavePath in its System.ini
+FString GSaveRoot(TEXT("../Save/"));
 FString GGlobalSettingsSaveName;
 
 // rereads User.ini into every class default and every object

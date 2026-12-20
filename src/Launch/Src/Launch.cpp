@@ -1,5 +1,7 @@
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
+#include <string>
 
 #include "Core.h"
 #include "FConfigCacheIni.h"
@@ -8,18 +10,33 @@
 #include "UnProfile.h"
 #include "PortApp.h"
 
+// the directory as a full path with a slash at its end, since the game changes its working directory to it
+static std::string FullBaseDir(std::string Dir)
+{
+    // windows reads the \" that ends "C:\Game Files\System\" as a quote in the name
+    if (!Dir.empty() && Dir.back() == '"')
+        Dir.pop_back();
+    std::error_code Error;
+    const std::filesystem::path Full = std::filesystem::absolute(Dir, Error);
+    if (!Error)
+        Dir = Full.generic_string();
+    if (!Dir.empty() && Dir.back() != '/')
+        Dir += '/';
+    return Dir;
+}
+
 // brings up what has been decompiled so far. grows into the real launcher.
-// BASEDIR= names the game's System directory, with a trailing slash; the game starts there.
+// BASEDIR= names the game's System directory; the game starts there.
 static int GameMain(int argc, char** argv)
 {
     // BASEDIR= is for the port only and stays off the game's command line
     TCHAR CmdLine[4096] = TEXT("");
-    const TCHAR* BaseDir = nullptr;
+    std::string BaseDir;
     for (int i = 1; i < argc; i++)
     {
         if (!strncmp(argv[i], "BASEDIR=", 8))
         {
-            BaseDir = argv[i] + 8;
+            BaseDir = FullBaseDir(argv[i] + 8);
             continue;
         }
         strncat(CmdLine, " ", sizeof(CmdLine) - strlen(CmdLine) - 1);
@@ -32,26 +49,22 @@ static int GameMain(int argc, char** argv)
     GIsStarted = 1;
     GIsScriptable = 1;
     GFileManager = CreatePosixFileManager();
-    if (BaseDir)
-        appSetBaseDir(BaseDir);
+    appSetBaseDir(BaseDir.c_str());
     char PortIni[4096];
-    snprintf(PortIni, sizeof(PortIni), "%s%s", BaseDir ? BaseDir : "", port::IniName());
+    snprintf(PortIni, sizeof(PortIni), "%s%s", BaseDir.c_str(), port::IniName());
     if (GFileManager->FileSize(PortIni) < 0)
     {
         fprintf(stderr, "%s is missing, run tools/make_port_ini.py\n", PortIni);
         return 1;
     }
 
-    // as 0x00015281: the system ini is saved in the global settings save, found or made before appInit so the saved
-    // copy is read too. the folder is named like the mac client's save containers, the hex of the save name.
-    GGlobalSettingsSaveName = TEXT("GLOBAL SETTINGS");
-    FString SettingsFolder;
-    for (const TCHAR* C = *GGlobalSettingsSaveName; *C; C++)
-        SettingsFolder += FString::Printf(TEXT("%02x"), static_cast<BYTE>(*C));
-    GSystemIniDir = FString(TEXT("U:\\UDATA")) * *SettingsFolder;
-    GFileManager->MakeDirectory(*GSystemIniDir, 1);
+    // as the pc's GGlobalSettingsPath (core.dll 0x1017f6e0): changed settings are saved beside the saves, and read
+    // back over the ini file in System
+    GSystemIniDir = TEXT("../Save/");
 
     appInit(CmdLine, GLog, GError, GWarn, CreateConfigCacheIni, 0);
+    // the pc's installer makes this folder
+    GFileManager->MakeDirectory(*GSystemIniDir, 1);
     // the game's main (0x00015281) from here. SERVER runs without a client: no viewport, rendering or sound.
     GIsServer = 1;
     GIsClient = !ParseParam(appCmdLine(), TEXT("SERVER"));

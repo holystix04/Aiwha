@@ -5411,7 +5411,7 @@
 0015eaca  UxUtil::ParseMap
 0015ef73  UCacheGameTypes::LoadRecords
 0015f362  UCacheMaps::LoadRecords
-0015f7f5  UxUtil::AddContentPaths
+0015f7f5  UxUtil::AddContentPaths (xbox only)
 0015f9f0  UCacheGameTypes::LoadGameList
 0015fa35  UCacheMaps::LoadMapList
 0015fa7a  UCacheGameTypes::CreateGameTypeCache

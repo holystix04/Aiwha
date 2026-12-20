@@ -77,5 +77,5 @@ private:
 extern FProfileManager* GProfileManager;
 // 0x0045a7f8. where the save containers are.
 extern FString GSaveRoot;
-// 0x0045a7d0. the launcher sets it.
+// 0x0045a7d0. the xbox's launcher set it; on the pc it is empty.
 extern FString GGlobalSettingsSaveName;

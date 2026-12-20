@@ -319,9 +319,6 @@ public:
     BYTE            bMemTableWasOff = 0;
 };
 
-// 0x0045a798. where replays and memory reports are written.
-extern FString GReplayDir;
-
 // a light's corona: its fade and when it was last traced. 0x18 bytes on the xbox.
 struct FCoronaEntry
 {

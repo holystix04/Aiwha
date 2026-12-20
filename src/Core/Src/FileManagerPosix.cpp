@@ -1,4 +1,4 @@
-// port code: replaces the xbox file manager. not part of the decompilation.
+// port code: the file manager, on the standard library. not part of the decompilation.
 
 #include <algorithm>
 #include <cctype>
@@ -58,58 +58,6 @@ namespace
         while (*Pattern == '*')
             Pattern++;
         return !*Pattern;
-    }
-
-    void MakeDirectoryTree(const std::string& Path)
-    {
-        std::error_code Error;
-        fs::create_directories(Path, Error);
-    }
-
-    // where the host keeps a user's files, without a trailing slash
-    std::string UserFolder()
-    {
-#if defined(_WIN32)
-        const char* Local = getenv("LOCALAPPDATA");
-        return Local ? Local : "";
-#else
-        const char* Home = getenv("HOME");
-#if defined(__APPLE__)
-        return Home ? std::string(Home) + "/Library/Application Support" : "";
-#else
-        // a relative XDG_DATA_HOME is invalid and ignored
-        const char* Data = getenv("XDG_DATA_HOME");
-        if (Data && *Data == '/')
-            return Data;
-        return Home ? std::string(Home) + "/.local/share" : "";
-#endif
-#endif
-    }
-
-    // host folder for an xbox drive, with a trailing slash. empty means relative to the working directory.
-    std::string DriveRoot(char Drive)
-    {
-        if (Drive >= 'a' && Drive <= 'z')
-            Drive -= 'a' - 'A';
-        if (Drive == 'D')
-        {
-            // the disc is the parent of the base (System) directory
-            std::string Base(appBaseDir());
-            while (!Base.empty() && Base.back() == '/')
-                Base.pop_back();
-            const size_t Slash = Base.rfind('/');
-            return Slash == std::string::npos ? std::string() : Base.substr(0, Slash + 1);
-        }
-        if (Drive == 'T' || Drive == 'U' || Drive == 'Z')
-        {
-            const std::string User = UserFolder();
-            if (User.empty())
-                return std::string();
-            const std::string Root = User + "/aiwha/" + Drive;
-            MakeDirectoryTree(Root);
-            return Root + "/";
-        }
-        return std::string();
     }
 
     std::string LowerText(std::string Text)
@@ -193,21 +141,10 @@ namespace
     const std::string& OnDiskCase(const std::string& Path) { return Path; }
 #endif
 
-    // xbox drive paths: D: is the game folder, T:/U:/Z: live in the per-user folder. they are always written with a
-    // backslash, so a windows host's own absolute paths are given with a slash (C:/Games).
+    // the engine writes paths with either slash. a windows host's own paths, such as C:\Games, pass through.
     std::string ToHostPath(const TCHAR* Filename)
     {
         std::string Path(Filename);
-        if (Path.size() >= 2 && Path[1] == ':' && (Path.size() == 2 || Path[2] != '/'))
-        {
-            const std::string Root = DriveRoot(Path[0]);
-            Path.erase(0, 2);
-            while (!Path.empty() && (Path[0] == '\\' || Path[0] == '/'))
-                Path.erase(0, 1);
-            Path = Root + Path;
-            if (Path.empty())
-                Path = ".";
-        }
         for (char& Ch : Path)
         {
             if (Ch == '\\')
@@ -508,7 +445,10 @@ namespace
             WaitForAllWrites();
             const std::string HostPath = ToHostPath(Wildcard);
             const size_t Slash = HostPath.rfind('/');
-            const std::string Folder = Slash == std::string::npos ? std::string(".") : HostPath.substr(0, Slash);
+            std::string Folder = Slash == std::string::npos ? std::string(".") : HostPath.substr(0, Slash);
+            // the root of a windows drive keeps its slash: C: alone is the drive's current folder
+            if (!Folder.empty() && Folder.back() == ':')
+                Folder += '/';
             const std::string Pattern = LowerText(Slash == std::string::npos ? HostPath : HostPath.substr(Slash + 1));
             const auto Add = [&](const std::string& Name, bool IsDirectory)
             {

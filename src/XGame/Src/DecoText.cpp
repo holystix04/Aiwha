@@ -112,18 +112,6 @@ UDecoText* UxUtil::LoadDecoText(const TCHAR* Name, INT ColumnCount)
         }
         if (!bFound)
         {
-            // the xbox walks the content folders with XFindFirstContent; here they are the folders under T:\.
-            TArray<FString> Folders = GFileManager->FindFiles(TEXT("T:\\*"), 0, 1);
-            for (INT i = 0; i < Folders.Num() && !bFound; i++)
-            {
-                FString Path = FString(TEXT("T:\\")) + Folders[i] + TEXT("\\") + Package;
-                GLog->Logf(TEXT("Looking for %s"), *Path);
-                appSprintf(Filename, TEXT("%s.%s"), *Path, UObject::GetLanguage());
-                bFound = GConfig->GetString(TEXT("DecoText"), Key, Contents, ARRAY_COUNT(Contents), Filename);
-            }
-        }
-        if (!bFound)
-        {
             GLog->Logf(NAME_Error, TEXT("Couldn't load DecoText %s.%s"), Package, Key);
             return nullptr;
         }
