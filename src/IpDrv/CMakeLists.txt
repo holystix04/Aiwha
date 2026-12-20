@@ -11,3 +11,6 @@ add_library(IpDrv STATIC
 )
 target_include_directories(IpDrv PUBLIC Inc)
 target_link_libraries(IpDrv PUBLIC Engine)
+if(WIN32)
+    target_link_libraries(IpDrv PUBLIC ws2_32)
+endif()
