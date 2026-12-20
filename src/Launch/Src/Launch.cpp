@@ -34,7 +34,6 @@ static int GameMain(int argc, char** argv)
     GFileManager = CreatePosixFileManager();
     if (BaseDir)
         appSetBaseDir(BaseDir);
-    // found loose or on the disc image, as every file is
     char PortIni[4096];
     snprintf(PortIni, sizeof(PortIni), "%s%s", BaseDir ? BaseDir : "", port::IniName());
     if (GFileManager->FileSize(PortIni) < 0)

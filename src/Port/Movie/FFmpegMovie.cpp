@@ -11,7 +11,6 @@ extern "C" {
 #include <libswscale/swscale.h>
 }
 
-#include <cstdio>
 #include <deque>
 #include <string>
 
@@ -25,12 +24,10 @@ class FFFmpegMovie : public FMovieDecoder
 public:
     ~FFFmpegMovie() override { Close(); }
 
-    bool Open(const char* InPath, int64_t InOffset, int64_t InSize) override
+    bool Open(const char* InPath) override
     {
         Close();
         Path = InPath;
-        Offset = InOffset;
-        Size = InSize;
         return Reopen();
     }
 
@@ -129,62 +126,9 @@ private:
     bool Reopen()
     {
         CloseStreams();
-        if (Offset != 0 || Size >= 0)
-            return OpenSlice();
         if (avformat_open_input(&Format, Path.c_str(), nullptr, nullptr) < 0)
             return false;
         return OpenStreams();
-    }
-
-    // a movie inside a disc image is read through its own io context
-    bool OpenSlice()
-    {
-        Slice = fopen(Path.c_str(), "rb");
-        if (!Slice)
-            return false;
-        SlicePosition = 0;
-        const int BufferSize = 64 * 1024;
-        uint8_t* Buffer = static_cast<uint8_t*>(av_malloc(BufferSize));
-        Io = avio_alloc_context(Buffer, BufferSize, 0, this, &FFFmpegMovie::ReadSlice, nullptr, &FFFmpegMovie::SeekSlice);
-        Format = avformat_alloc_context();
-        if (!Io || !Format)
-            return false;
-        Format->pb = Io;
-        if (avformat_open_input(&Format, nullptr, nullptr, nullptr) < 0)
-            return false;
-        return OpenStreams();
-    }
-
-    static int ReadSlice(void* Opaque, uint8_t* Buffer, int Bytes)
-    {
-        FFFmpegMovie* Self = static_cast<FFFmpegMovie*>(Opaque);
-        if (Self->Size >= 0)
-            Bytes = static_cast<int>(std::min<int64_t>(Bytes, Self->Size - Self->SlicePosition));
-        if (Bytes <= 0)
-            return AVERROR_EOF;
-#if defined(_WIN32)
-        if (_fseeki64(Self->Slice, Self->Offset + Self->SlicePosition, SEEK_SET) != 0)
-#else
-        if (fseeko(Self->Slice, Self->Offset + Self->SlicePosition, SEEK_SET) != 0)
-#endif
-            return AVERROR(EIO);
-        const size_t Read = fread(Buffer, 1, static_cast<size_t>(Bytes), Self->Slice);
-        Self->SlicePosition += static_cast<int64_t>(Read);
-        return Read ? static_cast<int>(Read) : AVERROR_EOF;
-    }
-
-    static int64_t SeekSlice(void* Opaque, int64_t Position, int Whence)
-    {
-        FFFmpegMovie* Self = static_cast<FFFmpegMovie*>(Opaque);
-        if (Whence & AVSEEK_SIZE)
-            return Self->Size;
-        Whence &= ~AVSEEK_FORCE;
-        if (Whence == SEEK_CUR)
-            Position += Self->SlicePosition;
-        else if (Whence == SEEK_END)
-            Position += Self->Size;
-        Self->SlicePosition = Position;
-        return Position;
     }
 
     bool OpenStreams()
@@ -330,14 +274,6 @@ private:
         avcodec_free_context(&Audio);
         swr_free(&Resampler);
         avformat_close_input(&Format);
-        if (Io)
-        {
-            av_freep(&Io->buffer);
-            avio_context_free(&Io);
-        }
-        if (Slice)
-            fclose(Slice);
-        Slice = nullptr;
         VideoIndex = AudioIndex = -1;
         bPending = bEnd = bVideoDrained = bAudioDrained = false;
         LastTime = -1.0;
@@ -356,11 +292,6 @@ private:
     }
 
     std::string Path;
-    int64_t Offset = 0;
-    int64_t Size = -1;
-    FILE* Slice = nullptr;
-    int64_t SlicePosition = 0;
-    AVIOContext* Io = nullptr;
     AVFormatContext* Format = nullptr;
     AVCodecContext* Video = nullptr;
     AVCodecContext* Audio = nullptr;

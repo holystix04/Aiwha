@@ -1,6 +1,5 @@
 // what the port's movie player needs from a decoder: frames as yuv 4:2:0 planes, due at a time from the start, and the
-// sound as stereo floats at 44.1 khz. the xbox's .xmv files have their own decoder; the pc's .avi and .mpg files go
-// through ffmpeg when the build has it.
+// sound as stereo floats at 44.1 khz. ffmpeg decodes the pc's .avi and .mpg files when the build has it.
 #pragma once
 
 #include <cstdint>
@@ -12,8 +11,7 @@ class FMovieDecoder
 public:
     virtual ~FMovieDecoder() = default;
 
-    // the movie is Size bytes at Offset in the file (a file inside a disc image), or the whole file when Size is negative
-    virtual bool Open(const char* Path, int64_t Offset = 0, int64_t Size = -1) = 0;
+    virtual bool Open(const char* Path) = 0;
     // back to the first frame
     virtual void Rewind() = 0;
 
@@ -33,6 +31,3 @@ public:
     virtual const uint8_t* GetPlane(int Plane) const = 0;
     virtual int GetStride(int Plane) const = 0;
 };
-
-// a decoder for the file's kind, by its extension; null when the build has none for it
-std::unique_ptr<FMovieDecoder> NewMovieDecoder(const char* Path);

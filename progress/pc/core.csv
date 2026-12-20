@@ -23,22 +23,22 @@ address,size,status,xbox,how,name
 10101280,8,new,,,FMemTrack::~FMemTrack(void)
 10101290,19,inline,,compiler-generated,FMemTrack::operator=(class FMemTrack const &)
 10101300,16,inline,,compiler-generated,FMalloc::FMalloc(void)
-10101310,1,inline,,in our headers,virtual FMalloc::Init(void)
-10101320,3,inline,,in our headers,virtual FMalloc::TrackMemory(bool)
-10101330,1,inline,,in our headers,virtual FMalloc::Compact(void)
-10101340,1,inline,,in our headers,virtual FMalloc::DumpAllocs(void)
-10101350,3,inline,,in our headers,virtual FMalloc::DumpAllocsBySize(int)
-10101360,3,inline,,in our headers,virtual FMalloc::StartAllocProfile(int)
-10101370,1,inline,,in our headers,virtual FMalloc::DumpAllocProfile(void)
-10101380,1,inline,,in our headers,virtual FMalloc::DumpFreeList(void)
-10101390,1,inline,,in our headers,virtual FMalloc::HeapCheck(void)
+10101310,1,new,,,virtual FMalloc::Init(void)
+10101320,3,new,,,virtual FMalloc::TrackMemory(bool)
+10101330,1,new,,,virtual FMalloc::Compact(void)
+10101340,1,new,,,virtual FMalloc::DumpAllocs(void)
+10101350,3,new,,,virtual FMalloc::DumpAllocsBySize(int)
+10101360,3,new,,,virtual FMalloc::StartAllocProfile(int)
+10101370,1,new,,,virtual FMalloc::DumpAllocProfile(void)
+10101380,1,new,,,virtual FMalloc::DumpFreeList(void)
+10101390,1,new,,,virtual FMalloc::HeapCheck(void)
 101013a0,10,same,0003af11,name,virtual FMalloc::SetWatermark(int)
 101013b0,4,same,0003af1b,name,virtual FMalloc::IncrementWatermark(void)
 101013c0,4,same,0003af1f,name,virtual FMalloc::DecrementWatermark(void)
-101013d0,3,inline,,in our headers,virtual FMalloc::SetAuxMalloc(class FMalloc *)
-101013e0,3,inline,,in our headers,"virtual FMalloc::LockMem(void *, unsigned long, bool)"
+101013d0,3,new,,,virtual FMalloc::SetAuxMalloc(class FMalloc *)
+101013e0,3,new,,,"virtual FMalloc::LockMem(void *, unsigned long, bool)"
 101013f0,64,new,,,"FMalloc::AddStat(struct FMemCount &, void *, unsigned long, int)"
-10101430,1,inline,,in our headers,virtual FMalloc::Tick(void)
+10101430,1,new,,,virtual FMalloc::Tick(void)
 10101440,27,inline,,compiler-generated,FMalloc::FMalloc(class FMalloc const &)
 10101460,21,inline,,compiler-generated,FMalloc::operator=(class FMalloc const &)
 10101480,9,inline,,inlined into 000a90fd on the Xbox,FExec::FExec(void)
@@ -3518,7 +3518,7 @@ address,size,status,xbox,how,name
 1016bf22,20,library,,,Catch@1016bf22
 1016bf36,29,library,,,Catch@1016bf36
 1016bf60,10,new,,,FCriticalSection::Lock(void)
-1016bf70,10,review,,"in our source, but no Xbox function matched",FCriticalSection::Unlock(void)
+1016bf70,10,new,,,FCriticalSection::Unlock(void)
 1016bf80,24,new,,,FScopeCriticalSection::FScopeCriticalSection(class FCriticalSection *)
 1016bfa0,12,new,,,FScopeCriticalSection::~FScopeCriticalSection(void)
 1016bfb0,124,new,,,"FFileStream::Read(int, int)"

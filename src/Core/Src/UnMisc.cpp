@@ -16,7 +16,6 @@ UBOOL   GIsBenchmarking;
 INT     GProfilingStackDepth;
 FString GPlatformName;
 FString GMachineCPU;
-UBOOL   GIsPCRelease;
 
 // a mod's directory, searched after the game's own when set
 TCHAR GModDir[256];
@@ -274,9 +273,6 @@ void appInit(const TCHAR* InCmdLine, FOutputDevice* InLog, FOutputDeviceError* I
 
     GConfig = ConfigFactory();
     GConfig->Init(*SystemIni, *UserIni, RequireConfig);
-    // port: which release's files these are
-    TCHAR Release[16];
-    GIsPCRelease = GConfig->GetString(TEXT("Aiwha"), TEXT("Release"), Release, ARRAY_COUNT(Release)) && !appStricmp(Release, TEXT("PC"));
 
     TCHAR Language[256];
     if (GConfig->GetString(TEXT("Engine.Engine"), TEXT("Language"), Language, ARRAY_COUNT(Language)) && appStricmp(Language, TEXT("multi")))

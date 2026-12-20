@@ -41,7 +41,7 @@ struct PadState
     int16_t LeftX, LeftY, RightX, RightY;
 };
 
-// pads 0 to 3. pad 0 always exists, since the keyboard is part of it.
+// controllers 0 to 3. pad 0 always exists, whether or not one is connected.
 void ReadPad(int index, PadState* state);
 bool PadConnected(int index);
 
@@ -68,11 +68,9 @@ struct MouseState
 
 // the host pointer. the wheel count is taken by the read, so one caller reads it each frame.
 void ReadMouse(MouseState* state);
-// whether the host has a pointer; without one the menus run the xbox way, with no windows mouse
-bool HasPointer();
 
-// the keyboard and mouse as the pc's windows viewport read them, for the pc release. keys are windows virtual key
-// codes, which the game's EInputKey follows.
+// the keyboard and mouse as the pc's windows viewport read them. keys are windows virtual key codes, which the
+// game's EInputKey follows.
 enum KeyEventType
 {
     KEY_Down,   // a press, sent again while the key repeats
@@ -88,9 +86,7 @@ struct KeyEvent
     bool Alt;
 };
 
-// while on, the keyboard is no longer part of pad 0 and its keys and typed characters queue up for ReadKeyEvent
-void SetKeyboardEvents(bool on);
-// the next queued key event; false once the queue is empty
+// the next queued key event (the keys and typed characters queue up); false once the queue is empty
 bool ReadKeyEvent(KeyEvent* event);
 // whether a key is down now: 1 down, 0 up, -1 for a code the keyboard has no key for
 int KeyHeld(int key);
@@ -115,22 +111,9 @@ void DefaultResolution(int& width, int& height);
 // the aspect ratio the video options start at, as the menu names it ("4:3", "16:9")
 const char* DefaultAspect();
 
-// the folder under PortSystem/Buttons whose pictures replace the xbox button icons, written by
-// tools/make_button_icons.py; null keeps the xbox icons
-const char* ButtonIconFolder();
-// the name a button prompt prints for a pad key (206 to 215) that has no picture; null keeps the xbox's key name
-const char* ButtonKeyName(int key);
-// text a button prompt prints after a key's picture when the picture alone does not say which button; null for none
-const char* ButtonIconNote(int key);
 // aim help on top of the xbox's: auto aim cone scale, turn slowdown over enemies, and the pull towards an enemy near the
 // crosshair (share of the gap per second, cone in degrees). false keeps the xbox's
 bool AimAssist(float& coneScale, float& slowdown, float& pullRate, float& pullDegrees);
-// the host's own right stick response: from the stick (each axis -1 to 1, up positive) and the frame's seconds, the look
-// rates (-1 to 1) that the game's sensitivity then scales. false keeps the xbox's curve and its ramp to full speed.
-bool LookResponse(float stickX, float stickY, float seconds, float& lookX, float& lookY);
-// the console name on-screen text shows in place of "Xbox"; null keeps the xbox's text
-const char* ConsoleName();
-
 // a dev option: seconds every frame steps the game by, for runs that draw the same frames; 0 for real time
 float FixedStep();
 

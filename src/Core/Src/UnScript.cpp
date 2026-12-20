@@ -2978,7 +2978,7 @@ void UObject::execIsOnConsole(FFrame& Stack, RESULT_DECL)
 {
     P_FINISH;
     // the pc's (core.dll 0x10137300) says no
-    *static_cast<DWORD*>(Result) = !GIsPCRelease;
+    *static_cast<DWORD*>(Result) = 0;
 }
 
 // 0x000bd72b. writes a zero result although the function returns nothing.

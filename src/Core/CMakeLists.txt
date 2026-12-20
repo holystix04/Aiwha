@@ -16,9 +16,6 @@ add_library(Core STATIC
     Src/UnLinker.cpp
     Src/UnMath.cpp
     Src/UnMem.cpp
-    Src/XboxApi.cpp
-    Src/FMallocXbox.cpp
-    Src/XboxPlatform.cpp
     Src/UnMisc.cpp
     Src/UnName.cpp
     Src/UnObj.cpp

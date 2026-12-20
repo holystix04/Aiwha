@@ -86,6 +86,5 @@ UBOOL appSaveStringToFile(const FString& String, const TCHAR* Filename, FFileMan
 
 // the file manager the port uses on desktop hosts: plain stdio, with the game's backslash paths converted
 FFileManager* CreatePosixFileManager();
-// port: where a game file's bytes really are, for code that reads files itself: a loose file or a
-// stretch of the disc image starting at Offset
-UBOOL appPortLocateFile(const TCHAR* Filename, FString& HostPath, SQWORD& Offset, INT& Size);
+// port: the host's path of a game file, for code that reads files itself
+UBOOL appPortLocateFile(const TCHAR* Filename, FString& HostPath);

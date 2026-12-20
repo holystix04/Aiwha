@@ -307,9 +307,7 @@ namespace
         if (Sec)
             Sec->MultiFind(FName(TEXT("Paths"), FNAME_Add), Paths);
         Check(Paths.Num() >= 10, "System.ini has the package paths");
-        // the xbox names the folder, the pc starts in it
-        Check(Paths.Num() && (!appStricmp(*Paths.Last(), TEXT("..\\System\\*.u")) || !appStricmp(*Paths.Last(), TEXT("*.u"))),
-            "first path is System");
+        Check(Paths.Num() && !appStricmp(*Paths.Last(), TEXT("*.u")), "first path is System");
 
         Config->SetInt(TEXT("AiwhaTest"), TEXT("Value"), 42, TEXT("System"));
         INT Value = 0;
@@ -485,9 +483,8 @@ namespace
         if (!HaveGame)
             return;
         FURL::StaticInit();
-        // 1000 on the xbox, 7777 on the pc
         INT Port = 0;
-        Check(GConfig->GetInt(TEXT("URL"), TEXT("Port"), Port, TEXT("System")), "System.ini has the port");
+        Check(GConfig->GetInt(TEXT("URL"), TEXT("Port"), Port, TEXT("System")) && Port == 7777, "System.ini has the port");
         FURL Map(nullptr, TEXT("Entry"), TRAVEL_Absolute);
         Check(Map.Valid && Map.Map == TEXT("Entry") && Map.Port == Port, "a map name is a valid url");
         FURL Remote(nullptr, TEXT("10.0.0.2:7777/Hangar?Name=Bob#Start"), TRAVEL_Absolute);

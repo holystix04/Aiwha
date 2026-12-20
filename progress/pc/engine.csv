@@ -9927,7 +9927,7 @@ address,size,status,xbox,how,name
 1042ba60,566,new,,,"UHelmet::DrawPromptText(class UViewport *, float, float, class FColor const &, class FString const &, class TArrayNoInit<class FString> const *const)"
 1042bc96,20,library,,,Catch@1042bc96
 1042bcaa,30,library,,,Catch@1042bcaa
-1042bcd0,216,review,000cbeda,calls: floats -0.8; calls 1/2; code 0.53,"UHelmet::DrawCheckpointSaveText(class UViewport *, class APlayerController *, float, float, float)"
+1042bcd0,216,changed,000cbeda,calls: floats -0.8; calls 1/2; code 0.53; reviewed: draws one line; the xbox adds a second about not turning off the console,"UHelmet::DrawCheckpointSaveText(class UViewport *, class APlayerController *, float, float, float)"
 1042bdb0,752,same,000cc02c,alike,UHelmet::SetupVisionMode(class UViewport *)
 1042c0a0,4369,review,000cc30f,string: floats +1.0 -192.0 -0.5 -4.0 +1 more; code 0.52,"UHelmet::DrawSniperZoom(class UViewport *, class APlayerController *, float, float, float, float, int)"
 1042d1b7,20,library,,,Catch@1042d1b7

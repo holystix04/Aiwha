@@ -272,8 +272,8 @@ namespace
                 Path[0] = 0;
                 strcat(Path, *Folder);
                 strcat(Path, FileName);
-                // port: the xbox opened the file with fopen. the port reads it through the file manager, which also
-                // finds it on the disc image, into one of karma's memory files.
+                // port: the original opened the file with fopen. the port reads it through the file manager into one of
+                // karma's memory files.
                 MeFile* File = nullptr;
                 TArray<BYTE> Bytes;
                 if (appLoadFileToArray(Bytes, Path))

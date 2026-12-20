@@ -3057,8 +3057,7 @@ namespace
         case 203: return Helmet->TexYButton;
         case 204: return Helmet->TexBlackButton;
         case 205: return Helmet->TexWhiteButton;
-        // port: the host's icon for the other pad keys
-        default: return GPortKeyIcon ? GPortKeyIcon(Helmet, Key) : nullptr;
+        default: return nullptr;
         }
     }
 
@@ -3086,15 +3085,10 @@ namespace
             {
                 Out += Char;
                 Icons.AddItem(Button);
-                // port: the host's note for an icon shared by several keys
-                if (const TCHAR* Note = GPortKeyNote ? GPortKeyNote(Key) : nullptr)
-                    Out += FString(TEXT(" (")) + Note + TEXT(")");
             }
             else
             {
-                // port: the host's name for the key, if it has one
-                const TCHAR* PortName = GPortKeyName ? GPortKeyName(Key) : nullptr;
-                Out += FString(TEXT("'")) + FString(PortName ? PortName : Viewport->Input->GetKeyName(Key)).Caps() + TEXT("'");
+                Out += FString(TEXT("'")) + FString(Viewport->Input->GetKeyName(Key)).Caps() + TEXT("'");
             }
         }
         Canvas->WrappedIconPrintf(Helmet->Orbit15Font, ScaleX, ScaleY, 1, Icons, '@', TEXT("%s"), *Out);
@@ -3179,7 +3173,8 @@ namespace
         return Result;
     }
 
-    // 0x000cbeda. the checkpoint saved message.
+    // 0x000cbeda. the checkpoint saved message. port: as the pc's 0x1042bcd0, without the xbox's second line about not
+    // turning off the console.
     void DrawCheckpointSave(UHelmet* Helmet, UViewport* Viewport, APlayerController* Owner, FLOAT DeltaTime, FLOAT ScaleX, FLOAT ScaleY)
     {
         if (!Helmet->bCheckpointSave)
@@ -3195,8 +3190,6 @@ namespace
         const INT X = static_cast<INT>(ScaleX * 400.f);
         const FColor Color = ArgbColor(0xff78c8ff);
         Util->DrawString(X, static_cast<INT>(ScaleY * 350.f), *Helmet->Checkpoint, Helmet->Orbit15Font, Color, ScaleX, ScaleX, true);
-        Util->DrawString(X, static_cast<INT>(ScaleY * 370.f), *Helmet->XboxCheckpointAddition, Helmet->Orbit15Font, Color,
-            ScaleX * 0.8f, ScaleX * 0.8f, true);
     }
 }
 

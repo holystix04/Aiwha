@@ -8,7 +8,6 @@
 
 #include "Core.h"
 #include "PortProfile.h"
-#include "FMallocXbox.h"
 
 TArray<UObject*>     GObjObjects;
 TArray<ULinkerLoad*> GObjLoaders;
@@ -2353,52 +2352,10 @@ namespace
 UBOOL UObject::StaticExec(const TCHAR* Cmd, FOutputDevice& Ar)
 {
     const TCHAR* Str = Cmd;
-    if (ParseCommand(&Str, TEXT("MEM")))
-    {
-        GMalloc->DumpAllocs();
-    }
-    else if (ParseCommand(&Str, TEXT("DUMPALLOCSBYSIZE")))
-    {
-        INT Count = 4;
-        if (appStrcmp(Cmd, TEXT("")))
-            Count = appAtoi(Str);
-        GMalloc->DumpAllocsBySize(Count);
-    }
-    else if (ParseCommand(&Str, TEXT("INCWATERMARK")))
-    {
-        GMalloc->IncrementWatermark();
-    }
-    else if (ParseCommand(&Str, TEXT("DECWATERMARK")))
-    {
-        GMalloc->DecrementWatermark();
-    }
-    else if (ParseCommand(&Str, TEXT("WATERMARK")))
-    {
-        INT Value = 0;
-        if (appStrcmp(Cmd, TEXT("")) && (Value = appAtoi(Str)) != 0)
-            GMalloc->SetWatermark(Value);
-        else
-            GLog->Logf(TEXT("Current watermark: %d"), GMalloc->Watermark);
-    }
-    else if (ParseCommand(&Str, TEXT("NAMECOUNT")))
+    // port: the allocator's own commands (MEM, the watermark and the allocation profile) have no allocator to ask
+    if (ParseCommand(&Str, TEXT("NAMECOUNT")))
     {
         GLog->Logf(TEXT("Max names: %d, Names in use: %d"), FName::GetMaxNames(), FName::GetNumNames());
-    }
-    else if (ParseCommand(&Str, TEXT("DUMPALLOCPROFILE")))
-    {
-        GMalloc->DumpAllocProfile();
-        GLog->Logf(TEXT("XBox Contiguous allocator:"));
-        if (GMallocXBC != GMalloc)
-            GMallocXBC->DumpAllocProfile();
-    }
-    else if (ParseCommand(&Str, TEXT("RESETALLOCPROFILE")))
-    {
-        INT Granularity = 4;
-        if (appStrcmp(Cmd, TEXT("")))
-            Granularity = appAtoi(Str);
-        GMalloc->StartAllocProfile(Granularity);
-        if (GMallocXBC != GMalloc)
-            GMallocXBC->StartAllocProfile(Granularity);
     }
     else if (ParseCommand(&Str, TEXT("DUMPOBJECTPROFILE")))
     {
@@ -2411,10 +2368,6 @@ UBOOL UObject::StaticExec(const TCHAR* Cmd, FOutputDevice& Ar)
         // 0x00025d13, freeing the old one first with 0x00022f02
         delete GObjProfiler;
         GObjProfiler = new FObjectProfiler;
-    }
-    else if (ParseCommand(&Str, TEXT("DUMPFREELIST")))
-    {
-        GMalloc->DumpFreeList();
     }
     else if (ParseCommand(&Str, TEXT("DUMPNATIVES")))
     {

@@ -252,31 +252,11 @@ const char* port::DefaultAspect()
     return "4:3";
 }
 
-const char* port::ButtonIconFolder()
-{
-    return nullptr;
-}
-
 // AIWHA_FIXED_STEP holds the step in seconds
 float port::FixedStep()
 {
     const char* Step = getenv("AIWHA_FIXED_STEP");
     return Step ? static_cast<float>(atof(Step)) : 0.f;
-}
-
-const char* port::ButtonKeyName(int key)
-{
-    return nullptr;
-}
-
-const char* port::ButtonIconNote(int key)
-{
-    return nullptr;
-}
-
-bool port::LookResponse(float stickX, float stickY, float seconds, float& lookX, float& lookY)
-{
-    return false;
 }
 
 // dev aid: AIWHA_AIM_ASSIST=1 turns on the controller aim help
@@ -289,11 +269,6 @@ bool port::AimAssist(float& coneScale, float& slowdown, float& pullRate, float& 
     pullRate = 4.f;
     pullDegrees = 8.f;
     return true;
-}
-
-const char* port::ConsoleName()
-{
-    return nullptr;
 }
 
 // dev aid: a crash prints its stack to stderr, since the system does not always write a report
@@ -338,13 +313,7 @@ int port::RunApp(int (*game)(int, char**), int argc, char** argv)
     return 0;
 }
 
-bool port::HasPointer()
-{
-    return true;
-}
-
-// the pc release's keyboard and mouse are not done on the mac: the keyboard stays part of pad 0
-void port::SetKeyboardEvents(bool) {}
+// the pc's keyboard and mouse are not done on the mac: the keyboard stays part of pad 0
 bool port::ReadKeyEvent(KeyEvent*) { return false; }
 int port::KeyHeld(int) { return -1; }
 const char* port::KeyName(int) { return nullptr; }

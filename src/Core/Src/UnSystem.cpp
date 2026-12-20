@@ -1,5 +1,4 @@
 #include "Core.h"
-#include "XboxApi.h"
 #include "UnSystem.h"
 
 USystem* GSys;
@@ -35,33 +34,8 @@ void USystem::StaticConstructor()
 // 0x0003e8a8
 UBOOL USystem::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
 {
-    if (ParseCommand(&Cmd, TEXT("MEMSTAT")))
-    {
-        // 0x0003e8cd
-        FXboxMemoryStatus Status;
-        Status.Length = sizeof(Status);
-        XboxGlobalMemoryStatus(&Status);
-        Ar.Logf(TEXT("Memory available: Phys=%iK/%iK Pagef=%iK/%iK Virt=%iK/%iK"),
-                Status.AvailPhys >> 10, Status.TotalPhys >> 10,
-                Status.AvailPageFile >> 10, Status.TotalPageFile >> 10,
-                Status.AvailVirtual >> 10, Status.TotalVirtual >> 10);
-        Ar.Logf(TEXT("Memory load = %i%%"), Status.MemoryLoad);
-        return 1;
-    }
-    else if (ParseCommand(&Cmd, TEXT("MEMINFO")))
-    {
-        // 0x0003e940
-        FXboxMemoryStatus Status;
-        Status.Length = sizeof(Status);
-        XboxGlobalMemoryStatus(&Status);
-        Ar.Logf(TEXT("%i %i %i %i %i %i %i"),
-                (Status.TotalPhys - Status.AvailPhys) >> 10, Status.TotalPhys >> 10,
-                (Status.TotalPageFile - Status.AvailPageFile) >> 10, Status.TotalPageFile >> 10,
-                (Status.TotalVirtual - Status.AvailVirtual) >> 10, Status.TotalVirtual >> 10,
-                Status.MemoryLoad);
-        return 1;
-    }
-    else if (ParseCommand(&Cmd, TEXT("CONFIGHASH")))
+    // port: MEMSTAT and MEMINFO, which print windows' memory status, are not there
+    if (ParseCommand(&Cmd, TEXT("CONFIGHASH")))
     {
         GConfig->Dump(Ar);
     }
@@ -74,8 +48,7 @@ UBOOL USystem::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
     {
         GLog->Logf(TEXT("Relaunch: %s"), Cmd);
         GConfig->Flush(0);
-        // 0x0003ea29
-        XboxLaunchNewImage("default.xbe", nullptr);
+        // port: the game closes as the original does, but does not start itself again
         appRequestExit(0);
     }
     else if (ParseCommand(&Cmd, TEXT("DEBUG")))

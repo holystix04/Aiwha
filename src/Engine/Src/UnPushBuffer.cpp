@@ -1,7 +1,6 @@
-// the xbox compiled push buffer path, written from the binary.
+// the xbox's compiled push buffers, written from its binary. the port's renderer still draws meshes from them.
 #include "EngineClasses.h"
 #include "UnPushBuffer.h"
-#include "XboxApi.h"
 #include <string.h>
 
 namespace
@@ -104,7 +103,7 @@ FCompiledPushBuffer::FCompiledPushBuffer(DWORD InSize) : Size(InSize), Allocated
     }
     else
     {
-        Data = appPhysicalAlloc(InSize, 4);
+        Data = appMalloc(InSize);
         GLargePushBuffers++;
         GLargePushBufferMem += 0x20 + InSize;
     }
@@ -124,7 +123,7 @@ FCompiledPushBuffer::~FCompiledPushBuffer()
     }
     else
     {
-        appPhysicalFree(Data, Size);
+        appFree(Data);
         GLargePushBuffers--;
         GLargePushBufferMem -= 0x20 + Size;
     }
@@ -138,8 +137,7 @@ void FCompiledPushBuffer::Serialize(FArchive& Ar)
         Ar.CountBytes(Data, Allocated);
     else
     {
-        const DWORD Bytes = appPhysicalSize(Data);
-        const FMemCount Count = { 1, Allocated ? Allocated : Bytes, Bytes };
+        const FMemCount Count = { 1, Allocated ? Allocated : Size, Size };
         Ar.CountBytes(static_cast<char>(0), Count);
     }
 }
