@@ -87,7 +87,8 @@ named in `[VideoSettings] VideoCard`. It measures the card's memory and speed, p
 Each pass ticks the engine with the time since the last one. If
 `UEngine::GetMaxTickRate` sets a limit, it then sleeps to keep to it, which the Xbox loop does
 not do. Last, it handles Windows messages.
-`-BENCHMARK`, `-SECONDS=`, `-FIXEDFPS=` and `-RECORDMOVIE` also live here.
+`-BENCHMARK`, `-SECONDS=`, `-FIXEDFPS=` and `-RECORDMOVIE` also live here. Our loop sleeps the
+same way and takes `-FIXEDFPS=`. The other three need the stats and screenshot code, and are not ported.
 
 **Saves.** The exe has no code for saved games or profiles. It does decide where settings go.
 `FConfigCacheIni::Find` (`10909080`) reads an ini file from `System`, and then again from the

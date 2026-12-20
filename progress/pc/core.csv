@@ -2065,7 +2065,7 @@ address,size,status,xbox,how,name
 10132370,91,same,000b95c0,name,"UObject::execAcos(struct FFrame &, void *)"
 101323d0,90,same,000b9616,name,"UObject::execTan(struct FFrame &, void *)"
 10132430,127,same,000b966b,name,"UObject::execAtan(struct FFrame &, void *)"
-101324b0,108,review,000b96e2,name: floats +1.0,"UObject::execExp(struct FFrame &, void *)"
+101324b0,108,same,000b96e2,"name: floats +1.0; reviewed: checked by hand: the pc computes exp inline with x87 instructions, which load 1.0","UObject::execExp(struct FFrame &, void *)"
 10132520,92,same,000b9738,name,"UObject::execLoge(struct FFrame &, void *)"
 10132580,209,same,000b9793,name,"UObject::execSqrt(struct FFrame &, void *)"
 10132660,61,same,000b9853,name,"UObject::execFRand(struct FFrame &, void *)"

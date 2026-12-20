@@ -91,13 +91,29 @@ static int GameMain(int argc, char** argv)
     // port: AIWHA_FRAME_MS holds each frame to at least that long, to run at a slow console's frame times
     const char* FrameMsText = getenv("AIWHA_FRAME_MS");
     const DOUBLE MinFrame = FrameMsText ? atof(FrameMsText) / 1000.0 : 0.0;
+    // pc (exe 0x10906b90): -FIXEDFPS= ticks every frame by the same time. -RECORDMOVIE, -BENCHMARK and
+    // -SECONDS= are not ported.
+    FLOAT FixedFps = 0.f;
+    Parse(appCmdLine(), TEXT("FIXEDFPS="), FixedFps);
     while (GIsRunning && !GIsRequestingExit)
     {
         if (MinFrame > 0.0 && appSeconds() - OldTime < MinFrame)
             appSleep(static_cast<FLOAT>(MinFrame - (appSeconds() - OldTime)));
+        // pc: MessagePump (exe 0x10906020)
         const DOUBLE NewTime = appSeconds();
-        GEngine->Tick(FixedStep > 0.f ? FixedStep : static_cast<FLOAT>(NewTime - OldTime));
+        FLOAT DeltaTime = static_cast<FLOAT>(NewTime - OldTime);
+        if (FixedFps != 0.f)
+            DeltaTime = 1.f / FixedFps;
+        GEngine->Tick(FixedStep > 0.f ? FixedStep : DeltaTime);
         OldTime = NewTime;
+        // pc: sleeps out the rest of the frame when the engine limits its rate, for a server or a client
+        // capping its frame rate. the xbox never sleeps here.
+        const FLOAT MaxTickRate = GEngine->GetMaxTickRate();
+        if (MaxTickRate > 0.f)
+        {
+            const DOUBLE Rest = 1.0 / MaxTickRate - (appSeconds() - OldTime);
+            appSleep(Rest > 0.0 ? static_cast<FLOAT>(Rest) : 0.f);
+        }
     }
     GIsRunning = 0;
 
