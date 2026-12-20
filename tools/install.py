@@ -3,6 +3,7 @@
 
     install.py find                    list the installations of the game that Steam knows
     install.py install [--game DIR]    put the port beside the game and write its ini
+    install.py install --port-dir DIR  put it in a folder of its own that links to the game, which may be read-only
     install.py verify [--game DIR]     check that the game's own files are unchanged
     install.py uninstall [--game DIR]  remove what install put there
 
@@ -10,6 +11,9 @@ The port goes into the game's GameData/System folder, next to SWRepublicCommando
 ini (Aiwha.ini, made from the game's System.ini) and a record of what was installed (Aiwha.install.json). Nothing of
 the game's is replaced or changed, and a file that this script did not install is never overwritten or removed. The
 original game starts as before.
+
+When the game's folder cannot be written to, --port-dir puts the port in a folder of the user's own instead, with links
+to the game's files (the game reads its other folders, such as ../Movies, from beside the port's ini).
 
 The files to install are in the folder "game" beside this script. A release has it; from the source tree,
 `cmake --install build --prefix DIR` makes DIR with this script and that folder in it.
@@ -191,12 +195,14 @@ def steam_libraries(root):
 
 
 class Game:
-    def __init__(self, root, system, kind="", proton=False):
+    def __init__(self, root, system, kind="", proton=False, linked=None):
         self.root = root
         self.system = system
         self.kind = kind
         # installed on Linux through Steam Play, which runs the Windows game with Proton
         self.proton = proton
+        # a folder of the port's own with links to this installation of the game
+        self.linked = linked
 
     def describe(self):
         return f"{self.root}" + (f" ({self.kind}{', runs with Proton' if self.proton else ''})" if self.kind else "")
@@ -278,10 +284,10 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def tree_hashes(root):
-    """The sha256 of every file below root, by its path with forward slashes."""
+def tree_hashes(root, follow=False):
+    """The sha256 of every file below root, by its path with forward slashes. follow goes into linked folders."""
     paths = []
-    for folder, _, names in os.walk(root):
+    for folder, _, names in os.walk(root, followlinks=follow):
         for name in names:
             paths.append(Path(folder) / name)
     paths.sort()
@@ -344,7 +350,8 @@ class Check:
     """What became of an installation's files, against the Steam release and against the record's snapshot."""
 
     def __init__(self, game, record, manifest):
-        now = tree_hashes(game.root)
+        # a port folder's links lead to the game's files, which are checked through them
+        now = tree_hashes(game.root, follow=bool(record and record.get("links")))
         release = release_hashes(manifest)
         before = record.get("before", {}) if record else {}
         own = own_paths(game, record)
@@ -524,6 +531,80 @@ def launch_option(game, files, platform):
     return f"{quoted(game.system / starter, platform)} -- %command%"
 
 
+def port_folder(game, port_dir, files, platform):
+    """A folder of the port's own for a game whose folder cannot be written to: the Game it will be, and the links
+    it needs, as {path below it: what the link leads to}. Nothing is written."""
+    port_dir = Path(port_dir).expanduser().resolve()
+    real = game.root.resolve()
+    if port_dir == real or real in port_dir.parents or port_dir in real.parents:
+        raise InstallError(f"Nothing was installed: the port's folder, {port_dir}, must be outside the game's folder, "
+                           f"{real}, and not hold it.")
+    data = child(real, "GameData")
+    system = game.system.resolve()
+    target = Game(port_dir, port_dir / "GameData" / "System", f"linked to {real}", game.proton, linked=game)
+    record = read_record(target) if target.system.is_dir() else None
+    if record is not None:
+        if record.get("linked_game") != str(real):
+            raise InstallError(f"Nothing was installed: {port_dir} already holds Aiwha for another folder, "
+                               f"{record.get('linked_game') or 'the game in it'}.")
+    elif port_dir.exists() and (not port_dir.is_dir() or any(port_dir.iterdir())):
+        raise InstallError(f"Nothing was installed: {port_dir} is not empty. Name a new or empty folder for the port.")
+    # the port's own files take the place of none of the game's
+    taken = {name.split("/")[0].lower() for name in files} | {INI.lower(), RECORD.lower()}
+    links = {}
+    for entry in sorted(real.iterdir()):
+        if entry.resolve() != data.resolve():
+            links[entry.name] = entry
+    for entry in sorted(data.iterdir()):
+        if entry.resolve() != system:
+            links[f"GameData/{entry.name}"] = entry
+    for entry in sorted(system.iterdir()):
+        if entry.name.lower() not in taken:
+            links[f"GameData/System/{entry.name}"] = entry
+    return target, links
+
+
+def make_links(target, links, record):
+    """Makes the links of a port folder that are not there yet. Returns what it made, to take away if it fails."""
+    made = []
+    try:
+        missing = [folder for folder in (target.system, *target.system.parents) if not folder.exists()]
+        for folder in reversed(missing):
+            folder.mkdir()
+            made.append(folder)
+        for name, source in links.items():
+            path = target.root / name
+            if path.is_symlink() and Path(os.readlink(path)) == source:
+                continue
+            if path.exists() or path.is_symlink():
+                if not record or name not in record.get("links", []):
+                    raise InstallError(f"Nothing was installed: {path} is already there and is not Aiwha's.")
+                path.unlink()
+            os.symlink(source, path, target_is_directory=source.is_dir())
+            made.append(path)
+    except OSError as error:
+        remove_links(made)
+        raise InstallError(f"Nothing was installed: the links to the game's files could not be made ({error}). On "
+                           "Windows, links need Developer Mode turned on in Settings, or a command prompt started as "
+                           "administrator.")
+    except BaseException:
+        remove_links(made)
+        raise
+    return made
+
+
+def remove_links(paths):
+    """Takes away links and empty folders, the last made first."""
+    for path in reversed(paths):
+        try:
+            if path.is_symlink() or path.is_file():
+                path.unlink()
+            else:
+                path.rmdir()
+        except OSError:
+            pass
+
+
 def write_atomically(path, data=None, source=None):
     temp = path.with_name(f".{path.name}.aiwha-tmp")
     if temp.exists() or temp.is_symlink():
@@ -541,10 +622,34 @@ def write_atomically(path, data=None, source=None):
 
 
 def install(game, payload, manifest=MANIFEST, user_dir=None, desktop=True, version="", home=None, env=None,
-            platform=None, out=print):
+            platform=None, port_dir=None, out=print):
+    """Puts the port beside the game, or with port_dir in a folder of its own that links to the game."""
+    platform = sys.platform if platform is None else platform
+    if port_dir is None:
+        # a port folder named as the game is installed again, with links to the game it was made for
+        record = read_record(game)
+        if record and record.get("linked_game"):
+            port_dir, game = game.root, game_at(record["linked_game"])
+    if port_dir is None:
+        return install_files(game, payload, manifest, user_dir, desktop, version, home, env, platform, out)
+    target, links = port_folder(game, port_dir, payload_files(payload), platform)
+    record = read_record(target) if target.system.is_dir() else None
+    made = make_links(target, links, record)
+    try:
+        check = install_files(target, payload, manifest, user_dir, desktop, version, home, env, platform, out, links)
+    except BaseException:
+        remove_links(made)
+        raise
+    # links of an earlier installation to what the game no longer has
+    for name in record.get("links", []) if record else []:
+        if name not in links and (target.root / name).is_symlink():
+            (target.root / name).unlink()
+    return check
+
+
+def install_files(game, payload, manifest, user_dir, desktop, version, home, env, platform, out, links=None):
     home = Path.home() if home is None else home
     env = os.environ if env is None else env
-    platform = sys.platform if platform is None else platform
     files = payload_files(payload)
     record = read_record(game)
 
@@ -555,8 +660,15 @@ def install(game, payload, manifest=MANIFEST, user_dir=None, desktop=True, versi
         raise InstallError("Nothing was installed, because files that Aiwha did not install are in the way:\n"
                            + "\n".join(f"  {problem}" for problem in problems))
     if not os.access(game.system, os.W_OK):
-        raise InstallError(f"Nothing was installed: {game.system} cannot be written to. The port has to be put there by "
-                           f"someone who may write to it; once there it runs from a read-only folder.")
+        program = Path(sys.argv[0]).name or "install.py"
+        raise InstallError(
+            f"Nothing was installed: you may not write to the game's folder, {game.system}.\n"
+            f"Either install the port in a folder of your own, which links to the game's files and leaves the game's "
+            f"folder as it is:\n"
+            f"  {program} install --game {quoted(game.root, platform)} --port-dir {quoted(Path.home() / 'Games' / 'Aiwha', platform)}\n"
+            f"or have someone who may write to the game's folder install it there "
+            f"({'an administrator' if platform == 'win32' else 'such as root, with sudo'}). "
+            f"Once installed, the port never writes to the game's folder.")
     if user_dir is not None:
         user_dir = Path(user_dir).expanduser().resolve()
         saves = child(game.system.parent, "Save") or game.system.parent / "Save"
@@ -572,7 +684,8 @@ def install(game, payload, manifest=MANIFEST, user_dir=None, desktop=True, versi
 
     # what is there now, so that it can be shown afterwards that none of it changed
     own = own_paths(game, record)
-    before = {path: digest for path, digest in tree_hashes(game.root).items() if path.lower() not in own}
+    before = {path: digest for path, digest in tree_hashes(game.root, follow=bool(links)).items()
+              if path.lower() not in own}
 
     new_record = {
         "format": RECORD_FORMAT,
@@ -584,6 +697,9 @@ def install(game, payload, manifest=MANIFEST, user_dir=None, desktop=True, versi
         "outside": {},
         "before": before,
     }
+    if links:
+        new_record["linked_game"] = str(game.linked.root.resolve())
+        new_record["links"] = sorted(links)
     written = []
     made_folders = []
     try:
@@ -688,6 +804,8 @@ def install(game, payload, manifest=MANIFEST, user_dir=None, desktop=True, versi
     out(f"Installed Aiwha{' ' + version if version else ''} in {game.system}:")
     for name in sorted(new_record["files"]) + [RECORD]:
         out(f"  {name}")
+    if links:
+        out(f"With links to the game's files in {game.linked.root}. The game's folder was not written to.")
     for path in new_record["outside"]:
         out(f"{'Start menu shortcut' if platform == 'win32' else 'Desktop entry'}: {path}")
     if entry_note:
@@ -741,12 +859,32 @@ def uninstall(game, manifest=MANIFEST, out=print):
         else:
             kept.append(name)
     (game.system / RECORD).unlink()
-    out(f"Removed Aiwha from {game.system}.")
+    linked = record.get("linked_game")
+    if linked:
+        # a folder of the port's own: its links go, and then the folder, if nothing else was put in it
+        for name in record.get("links", []):
+            if (game.root / name).is_symlink():
+                (game.root / name).unlink()
+        for folder in (game.system, game.system.parent, game.root):
+            try:
+                folder.rmdir()
+            except OSError:
+                kept.append(str(folder))
+                break
+        out(f"Removed Aiwha and its links to the game's files from {game.root}.")
+    else:
+        out(f"Removed Aiwha from {game.system}.")
     for name in kept:
-        out(f"Left in place, since it has changed since it was installed: {name}")
+        out(f"Left in place, since it has changed since it was installed or holds files that are not Aiwha's: {name}")
+    if linked:
+        try:
+            game = game_at(linked)
+        except InstallError:
+            out(f"The game is no longer in {linked}, so its files were not checked.")
+            return None
     check = Check(game, {"files": {}, "before": record.get("before", {})}, manifest)
     if check.game_unchanged() and check.others_unchanged() and not check.added:
-        out("Checked: the folder holds exactly the files it held before Aiwha was installed, unchanged.")
+        out("Checked: the game's folder holds exactly the files it held before Aiwha was installed, unchanged.")
     check.report(out)
     out("Saves, profiles and settings made with the port were not removed. They are in "
         f"{record.get('user_dir') or default_user_dir()}.")
@@ -772,6 +910,8 @@ def main(argv=None):
                                             "data folder")
     command.add_argument("--no-desktop", action="store_true", help="write no desktop entry, or on Windows no Start menu "
                          "shortcut")
+    command.add_argument("--port-dir", help="put the port in this folder of your own, with links to the game's files, "
+                                            "instead of in the game's folder: for a game folder you may not write to")
     command.add_argument("--payload", type=Path, default=HERE / "game", help=argparse.SUPPRESS)
     command.add_argument("--manifest", type=Path, default=MANIFEST, help=argparse.SUPPRESS)
     command = commands.add_parser("verify", help="check that the game's own files are unchanged")
@@ -794,11 +934,12 @@ def main(argv=None):
             return 0 if games else 1
         game = choose_game(args.game)
         if args.command == "install":
-            check = install(game, args.payload, args.manifest, args.user_dir, not args.no_desktop, read_version())
+            check = install(game, args.payload, args.manifest, args.user_dir, not args.no_desktop, read_version(),
+                            port_dir=args.port_dir)
             return 0 if check.game_unchanged() and check.others_unchanged() else 1
         if args.command == "uninstall":
             check = uninstall(game, args.manifest)
-            return 0 if check.game_unchanged() else 1
+            return 0 if check is None or check.game_unchanged() else 1
         record = read_record(game)
         print(f"{game.system}: Aiwha is {'installed' if record else 'not installed'}.")
         check = Check(game, record, args.manifest)

@@ -18,33 +18,29 @@ if(WIN32)
         COMMAND_EXPAND_LISTS)
 endif()
 
+# the version is the project's, in the top CMakeLists.txt. the commit it was built from, as it was when cmake ran,
+# goes with it into aiwha --version, the log and the release folder's VERSION.
+find_package(Git QUIET)
+set(AIWHA_COMMIT "")
+if(Git_FOUND)
+    execute_process(COMMAND ${GIT_EXECUTABLE} describe --always --dirty --abbrev=10 --exclude=*
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR} OUTPUT_VARIABLE AIWHA_COMMIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+endif()
+if(AIWHA_COMMIT)
+    set(AIWHA_FULL_VERSION "${PROJECT_VERSION} (${AIWHA_COMMIT})")
+else()
+    set(AIWHA_FULL_VERSION "${PROJECT_VERSION}")
+endif()
+target_compile_definitions(aiwha PRIVATE "AIWHA_VERSION=\"${AIWHA_FULL_VERSION}\"")
+
 # the release folder. `cmake --install build --prefix DIR --component aiwha` makes DIR with the installer in it and,
 # in DIR/game, what the installer puts beside the game; `cpack` makes the archive of it. the component keeps out what
-# the libraries built with AIWHA_FETCH_DEPS would install.
-find_package(Git QUIET)
-set(AIWHA_VERSION "")
-if(Git_FOUND)
-    execute_process(COMMAND ${GIT_EXECUTABLE} describe --tags --always --dirty WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
-        OUTPUT_VARIABLE AIWHA_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
-endif()
-if(NOT AIWHA_VERSION)
-    set(AIWHA_VERSION unknown)
-endif()
-file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/VERSION "${AIWHA_VERSION}\n")
+# the libraries built with AIWHA_FETCH_DEPS would install. with AIWHA_RELEASE it is the release players download.
+file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/VERSION "${AIWHA_FULL_VERSION}\n")
 
 install(TARGETS aiwha RUNTIME DESTINATION game COMPONENT aiwha)
 if(WIN32)
     install(FILES $<TARGET_RUNTIME_DLLS:aiwha> DESTINATION game COMPONENT aiwha)
-    # the licences of the libraries whose dlls the release holds
-    include(FetchContent)
-    FetchContent_GetProperties(openal-soft)
-    if(openal-soft_POPULATED)
-        install(FILES ${openal-soft_SOURCE_DIR}/COPYING DESTINATION licenses RENAME OpenAL-Soft.txt COMPONENT aiwha)
-    endif()
-    FetchContent_GetProperties(ffmpeg)
-    if(ffmpeg_POPULATED)
-        install(FILES ${ffmpeg_SOURCE_DIR}/LICENSE.txt DESTINATION licenses RENAME FFmpeg.txt COMPONENT aiwha)
-    endif()
 else()
     # steam starts the port through this
     install(PROGRAMS ${PROJECT_SOURCE_DIR}/tools/aiwha.sh DESTINATION game COMPONENT aiwha)
@@ -57,6 +53,8 @@ install(FILES
     ${PROJECT_SOURCE_DIR}/LICENSE
     ${CMAKE_CURRENT_BINARY_DIR}/VERSION
     DESTINATION . COMPONENT aiwha)
+# the fetched libraries' licences, and what a release brings besides
+include(Release.cmake)
 
 if(WIN32)
     set(CPACK_GENERATOR ZIP)
@@ -66,8 +64,8 @@ else()
     string(TOLOWER ${CMAKE_SYSTEM_NAME} AIWHA_SYSTEM)
 endif()
 set(CPACK_PACKAGE_NAME aiwha)
-set(CPACK_PACKAGE_VERSION ${AIWHA_VERSION})
-set(CPACK_PACKAGE_FILE_NAME aiwha-${AIWHA_VERSION}-${AIWHA_SYSTEM}-x86_64)
+set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
+set(CPACK_PACKAGE_FILE_NAME aiwha-${PROJECT_VERSION}-${AIWHA_SYSTEM}-x86_64)
 set(CPACK_ARCHIVE_COMPONENT_INSTALL ON)
 set(CPACK_COMPONENTS_ALL aiwha)
 set(CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE)
