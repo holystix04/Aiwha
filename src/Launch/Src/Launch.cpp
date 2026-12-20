@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <string>
@@ -11,7 +12,7 @@
 #include "PortApp.h"
 
 // the directory as a full path with a slash at its end, since the game changes its working directory to it
-static std::string FullBaseDir(std::string Dir)
+static std::string FullDir(std::string Dir)
 {
     // windows reads the \" that ends "C:\Game Files\System\" as a quote in the name
     if (!Dir.empty() && Dir.back() == '"')
@@ -19,24 +20,104 @@ static std::string FullBaseDir(std::string Dir)
     std::error_code Error;
     const std::filesystem::path Full = std::filesystem::absolute(Dir, Error);
     if (!Error)
-        Dir = Full.generic_string();
+        Dir = Full.lexically_normal().generic_string();
     if (!Dir.empty() && Dir.back() != '/')
         Dir += '/';
     return Dir;
 }
 
+// port: the folder the program itself is in. installed, that is the game's System folder, as it is for the pc's exe.
+static std::string ProgramDir(const char* Argv0)
+{
+    std::error_code Error;
+    std::filesystem::path Program;
+#if defined(_WIN32)
+    char* Name = nullptr;
+    if (_get_pgmptr(&Name) == 0 && Name)
+        Program = Name;
+#elif !defined(__APPLE__)
+    Program = std::filesystem::read_symlink("/proc/self/exe", Error);
+#endif
+    if (Program.empty())
+        Program = std::filesystem::absolute(Argv0, Error);
+    return FullDir(Program.parent_path().string());
+}
+
+// port: where saves, profiles and changed settings go when no folder is named: the user's own data folder. the pc keeps
+// them in GameData\Save, which the port leaves to the original game.
+static std::string DefaultUserDir()
+{
+    const auto Env = [](const char* Name) { const char* Value = getenv(Name); return std::string(Value ? Value : ""); };
+#if defined(_WIN32)
+    std::string Dir = Env("APPDATA");
+    if (Dir.empty() && !Env("USERPROFILE").empty())
+        Dir = Env("USERPROFILE") + "/AppData/Roaming";
+    return Dir.empty() ? Dir : FullDir(Dir + "/Aiwha");
+#elif defined(__APPLE__)
+    return Env("HOME").empty() ? std::string() : FullDir(Env("HOME") + "/Library/Application Support/Aiwha");
+#else
+    // the xdg base directory rules: a path that is not absolute is ignored
+    std::string Dir = Env("XDG_DATA_HOME");
+    if (Dir.empty() || Dir[0] != '/')
+        Dir = Env("HOME").empty() ? std::string() : Env("HOME") + "/.local/share";
+    return Dir.empty() ? Dir : FullDir(Dir + "/aiwha");
+#endif
+}
+
+// port: a value of the port's ini, read before the config cache exists
+static std::string PortIniValue(const char* Path, const char* Section, const char* Key)
+{
+    std::string Text;
+    if (FArchive* Reader = GFileManager->CreateFileReader(Path, 0, nullptr))
+    {
+        Text.resize(Reader->TotalSize());
+        if (!Text.empty())
+            Reader->Serialize(&Text[0], static_cast<INT>(Text.size()));
+        delete Reader;
+    }
+    const auto Same = [](const std::string& A, const char* B) { return !appStricmp(A.c_str(), B); };
+    bool InSection = false;
+    size_t Start = 0;
+    while (Start < Text.size())
+    {
+        size_t End = Text.find_first_of("\r\n", Start);
+        if (End == std::string::npos)
+            End = Text.size();
+        const std::string Line = Text.substr(Start, End - Start);
+        Start = End + 1;
+        if (Line.size() > 2 && Line.front() == '[' && Line.back() == ']')
+        {
+            InSection = Same(Line.substr(1, Line.size() - 2), Section);
+            continue;
+        }
+        const size_t Equals = Line.find('=');
+        if (InSection && Equals != std::string::npos && Same(Line.substr(0, Equals), Key))
+            return Line.substr(Equals + 1);
+    }
+    return std::string();
+}
+
 // brings up what has been decompiled so far. grows into the real launcher.
-// BASEDIR= names the game's System directory; the game starts there.
+// BASEDIR= names the game's System directory; the game starts there. without it, that is the program's own folder.
+// USERDIR= names the folder for saves, settings and other output.
 static int GameMain(int argc, char** argv)
 {
-    // BASEDIR= is for the port only and stays off the game's command line
+    // BASEDIR= and USERDIR= are for the port only and stay off the game's command line
     TCHAR CmdLine[4096] = TEXT("");
-    std::string BaseDir;
+    std::string BaseDir, UserDir;
     for (int i = 1; i < argc; i++)
     {
+        // port: what follows -- is not the port's. steam's launch options put the original game's command there.
+        if (!strcmp(argv[i], "--"))
+            break;
         if (!strncmp(argv[i], "BASEDIR=", 8))
         {
-            BaseDir = FullBaseDir(argv[i] + 8);
+            BaseDir = FullDir(argv[i] + 8);
+            continue;
+        }
+        if (!strncmp(argv[i], "USERDIR=", 8))
+        {
+            UserDir = FullDir(argv[i] + 8);
             continue;
         }
         strncat(CmdLine, " ", sizeof(CmdLine) - strlen(CmdLine) - 1);
@@ -45,6 +126,8 @@ static int GameMain(int argc, char** argv)
     // the dash keeps it from being read as the map, which is the first word
     strncat(CmdLine, " -INI=", sizeof(CmdLine) - strlen(CmdLine) - 1);
     strncat(CmdLine, port::IniName(), sizeof(CmdLine) - strlen(CmdLine) - 1);
+    if (BaseDir.empty())
+        BaseDir = ProgramDir(argv[0]);
 
     GIsStarted = 1;
     GIsScriptable = 1;
@@ -54,17 +137,53 @@ static int GameMain(int argc, char** argv)
     snprintf(PortIni, sizeof(PortIni), "%s%s", BaseDir.c_str(), port::IniName());
     if (GFileManager->FileSize(PortIni) < 0)
     {
-        fprintf(stderr, "%s is missing, run tools/make_port_ini.py\n", PortIni);
+        fprintf(stderr, "%s is missing. Install the port beside the game with install.py, or name a copy's System folder with BASEDIR=.\n", PortIni);
         return 1;
     }
 
+    // port: the folder for everything the game writes. USERDIR= names it, or UserDir in the port ini's [Aiwha] section,
+    // which is read from the System folder as that file's other paths are.
+    if (UserDir.empty())
+    {
+        const std::string Named = PortIniValue(PortIni, "Aiwha", "UserDir");
+        if (!Named.empty())
+        {
+            const std::filesystem::path Path(Named);
+            UserDir = FullDir(Path.is_absolute() ? Named : BaseDir + Named);
+        }
+    }
+    if (UserDir.empty())
+        UserDir = DefaultUserDir();
+    const std::string SaveDir = UserDir + "Save/";
+    if (UserDir.empty() || !GFileManager->MakeDirectory(SaveDir.c_str(), 1))
+    {
+        fprintf(stderr, "No folder to keep saves and settings in (%s). Name one with USERDIR=.\n", SaveDir.c_str());
+        return 1;
+    }
+
+    // port: the game's own folders stay as they were installed. only the user's folders are written.
+    {
+        std::string Game = FullDir(BaseDir + "..");
+        // in the release's layout the installation is the folder GameData is in
+        if (Game.size() > 10 && !appStricmp(Game.c_str() + Game.size() - 10, "/GameData/"))
+            Game = FullDir(Game + "..");
+        appPortProtectFolder(Game.c_str());
+        for (const char* Folder : {"Save", "Out", "Cache"})
+            appPortWritableFolder((UserDir + Folder).c_str());
+    }
+
     // as the pc's GGlobalSettingsPath (core.dll 0x1017f6e0): changed settings are saved beside the saves, and read
-    // back over the ini file in System
-    GSystemIniDir = TEXT("../Save/");
+    // back over the ini file in System.
+    // port: the pc's are ..\Save and ..\Out beside System. the port's are in the user's folder.
+    GSystemIniDir = SaveDir.c_str();
+    GSaveRoot = SaveDir.c_str();
+    GOutDir = (UserDir + "Out/").c_str();
 
     appInit(CmdLine, GLog, GError, GWarn, CreateConfigCacheIni, 0);
-    // the pc's installer makes this folder
-    GFileManager->MakeDirectory(*GSystemIniDir, 1);
+    // port: [Core.System] names the same folders beside System
+    GSys->SavePath = (UserDir + "Save").c_str();
+    GSys->CachePath = (UserDir + "Cache").c_str();
+    GLog->Logf(NAME_Init, TEXT("User directory: %s"), UserDir.c_str());
     // the game's main (0x00015281) from here. SERVER runs without a client: no viewport, rendering or sound.
     GIsServer = 1;
     GIsClient = !ParseParam(appCmdLine(), TEXT("SERVER"));
@@ -130,7 +249,7 @@ int main(int argc, char** argv)
     // the log stays complete when the process is killed
     setvbuf(stdout, nullptr, _IOLBF, 0);
     // a dedicated server has no window, so it needs no event loop
-    for (int i = 1; i < argc; i++)
+    for (int i = 1; i < argc && strcmp(argv[i], "--"); i++)
     {
         if (!strcmp(argv[i], "-SERVER"))
             return GameMain(argc, argv);

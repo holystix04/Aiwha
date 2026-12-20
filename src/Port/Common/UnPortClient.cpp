@@ -2,6 +2,7 @@
 #include "EngineClasses.h"
 #include "UnRender.h"
 #include "UnEngineGlobals.h"
+#include "FConfigCacheIni.h"
 #include "PortApp.h"
 #include "PortGfx.h"
 #include "UnMovie.h"
@@ -470,7 +471,7 @@ void UPortClient::OpenNewViewport(const FURL& URL)
 }
 
 // the split screen commands of the xbox's 0x0023712e; the rest go to the base
-// port: the video settings, kept in the host's settings file beside the game's ini files
+// port: the video settings, kept in the host's settings file beside the game's changed settings
 static const TCHAR* const GVideoSection = TEXT("Video");
 
 static FString Trimmed(const TCHAR* Str)
@@ -486,7 +487,8 @@ static FString Trimmed(const TCHAR* Str)
 // the file is made before the config cache first reads it: a missing file is cached as one never to save
 static FString VideoIni()
 {
-    const FString Path = FString(appBaseDir()) + port::SettingsName();
+    // port: with the changed settings, since the System folder is the installation's
+    const FString Path = GSystemIniDir + port::SettingsName();
     if (GFileManager->FileSize(*Path) < 0)
         appSaveStringToFile(FString(TEXT("[Video]\r\n")), *Path);
     return Path;

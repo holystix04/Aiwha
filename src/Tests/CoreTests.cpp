@@ -362,6 +362,71 @@ namespace
         std::filesystem::remove_all(Dir);
     }
 
+    // the launcher protects the game's folders: nothing in them is written, moved or deleted, and the saves are
+    void TestProtectedFolders()
+    {
+        namespace fs = std::filesystem;
+        const std::string Dir = MakeTestFolder();
+        const FString Root(Dir.c_str());
+        const FString Game = Root * TEXT("Game");
+        const FString System = Game * TEXT("System");
+        const FString Saves = Game * TEXT("Save");
+        const FString Other = Root * TEXT("User");
+        GFileManager->MakeDirectory(*System, 1);
+        GFileManager->MakeDirectory(*Saves, 1);
+        GFileManager->MakeDirectory(*Other, 1);
+        const FString Original = System * TEXT("Core.u");
+        appSaveStringToFile(FString(TEXT("original")), *Original);
+        const FString Old = GFileManager->GetDefaultDirectory();
+        GFileManager->SetDefaultDirectory(*System);
+
+        appPortProtectFolder(*Game);
+        appPortWritableFolder(*Saves);
+        const auto Unchanged = [&] { FString Text; return appLoadFileToString(Text, *Original) && Text == TEXT("original"); };
+        Check(!appSaveStringToFile(FString(TEXT("changed")), *Original) && Unchanged(), "a protected file is not written over");
+        Check(!appSaveStringToFile(FString(TEXT("changed")), TEXT("core.U")) && Unchanged(), "nor by a path from the working directory in another case");
+        Check(!appUpdateFileModTime(*Original) && Unchanged(), "nor appended to");
+        Check(!appSaveStringToFile(FString(TEXT("new")), TEXT("New.ini")) && GFileManager->FileSize(*(System * TEXT("New.ini"))) < 0,
+            "no new file in a protected folder");
+        Check(!GFileManager->Delete(*Original, 1, 1) && Unchanged(), "a protected file is not deleted");
+        Check(!GFileManager->Move(*(Other * TEXT("Core.u")), *Original, 1, 0, 0) && Unchanged(), "nor moved away");
+        Check(!GFileManager->MakeDirectory(TEXT("../Cache"), 0) && !fs::exists(fs::path(Dir) / "Game" / "Cache"), "no new folder in a protected folder");
+        Check(GFileManager->MakeDirectory(*System, 0), "a folder that is there needs no making");
+        Check(!GFileManager->DeleteDirectory(*(Game * TEXT("Empty"))) && GFileManager->Delete(*(System * TEXT("Missing.ini")), 0, 0),
+            "deleting what is not there is as before");
+
+        // the writable folder inside it, also reached through System
+        const FString Save = Saves * TEXT("Profile_One") * TEXT("User.ini");
+        Check(GFileManager->MakeDirectory(TEXT("../Save/Profile_One"), 1), "a folder is made in the save folder inside it");
+        Check(appSaveStringToFile(FString(TEXT("12345")), *Save) && GFileManager->FileSize(*Save) == 5, "and a file written there");
+        Check(appSaveStringToFile(FString(TEXT("1234567")), TEXT("..\\Save\\Profile_One\\Other.ini")) && GFileManager->FileSize(TEXT("..\\Save\\Profile_One\\Other.ini")) == 7
+            && GFileManager->Delete(TEXT("..\\Save\\Profile_One\\Other.ini"), 1, 0), "also by a path through the working directory");
+        Check(!appSaveStringToFile(FString(TEXT("changed")), *(Saves * TEXT("..") * TEXT("System") * TEXT("Core.u"))) && Unchanged(),
+            "a path out of the save folder is still protected");
+        Check(!GFileManager->Move(*Original, *Save, 1, 0, 0) && Unchanged(), "a save is not moved over a protected file");
+        Check(GFileManager->Delete(*Save, 1, 0) && GFileManager->DeleteDirectory(*(Saves * TEXT("Profile_One"))), "and deleted from");
+        // outside the protected folder everything is as before
+        Check(appSaveStringToFile(FString(TEXT("12345")), *(Other * TEXT("Aiwha.ini"))) && GFileManager->FileSize(*(Other * TEXT("Aiwha.ini"))) == 5,
+            "a folder outside it is written");
+
+        // a link is followed: one out of the save folder into the game, and one into the game from outside
+        std::error_code Error;
+        fs::create_directory_symlink(fs::path(Dir) / "Game" / "System", fs::path(Dir) / "Game" / "Save" / "Link", Error);
+        if (!Error)
+        {
+            Check(!appSaveStringToFile(FString(TEXT("changed")), *(Saves * TEXT("Link") * TEXT("Core.u"))) && Unchanged(),
+                "a link out of the save folder is still protected");
+            fs::create_directory_symlink(fs::path(Dir) / "Game" / "System", fs::path(Dir) / "User" / "Link", Error);
+            Check(Error || (!appSaveStringToFile(FString(TEXT("changed")), *(Other * TEXT("Link") * TEXT("Core.u"))) && Unchanged()),
+                "a link into the protected folder is protected");
+        }
+
+        appPortUnprotectFolders();
+        Check(appSaveStringToFile(FString(TEXT("changed")), *Original) && !Unchanged(), "unprotected, the file is written");
+        GFileManager->SetDefaultDirectory(*Old);
+        fs::remove_all(Dir);
+    }
+
     // what a saved ini file holds: unchanged values are commented out, except in the section named
     void TestConfigWrite()
     {
@@ -533,6 +598,15 @@ namespace
         Check(!Spaced.Valid, "an option with a space is invalid");
         FURL Slash(nullptr, TEXT("/Entry"), TRAVEL_Absolute);
         Check(!Slash.Valid, "a single slash is invalid");
+        // port: a save in the user's folder, by its full path on a host without drive letters and with one
+        FURL Save(nullptr, TEXT("\\home\\delta.squad\\.local\\share\\aiwha\\Save\\a\\a.cts?load"), TRAVEL_Absolute);
+        Check(Save.Valid && Save.Map == TEXT("\\home\\delta.squad\\.local\\share\\aiwha\\Save\\a\\a.cts") && Save.Host == TEXT("") && Save.HasOption(TEXT("load")),
+            "a full path is a local file");
+        FURL Drive(nullptr, TEXT("C:\\Users\\delta.squad\\AppData\\Roaming\\Aiwha\\Save\\a\\a.cts?load"), TRAVEL_Absolute);
+        Check(Drive.Valid && Drive.Map == TEXT("C:\\Users\\delta.squad\\AppData\\Roaming\\Aiwha\\Save\\a\\a.cts") && Drive.Host == TEXT(""),
+            "and so is a path with a drive letter");
+        FURL Beside(nullptr, TEXT("..\\Save\\a\\a.cts?load"), TRAVEL_Absolute);
+        Check(Beside.Valid && Beside.Map == TEXT("..\\Save\\a\\a.cts"), "and a path from the System folder, as before");
     }
 
     // the engine destroys an array and goes on using its memory as an empty one, and fills an object's memory before
@@ -592,6 +666,7 @@ int main()
     TestConfig();
     TestConfigWrite();
     TestFullPaths();
+    TestProtectedFolders();
     TestPackageSearch();
     TestMath();
     TestNativeLayouts();

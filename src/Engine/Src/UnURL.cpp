@@ -157,7 +157,10 @@ FURL::FURL(const FURL* Base, const TCHAR* TextURL, ETravelType Type)
 
     UBOOL HostProvided = 0;
     UBOOL MapProvided = 0;
-    if (appStrlen(URL) > 2 && URL[1] == ':')
+    // port: a full path on a host without drive letters is a local file as well, as a save in the user's folder is:
+    // \home\user\.local\share\aiwha\Save\a\a.cts. the original took the first dot in it for the end of a host name.
+    const UBOOL FullPath = URL[0] == '\\';
+    if ((appStrlen(URL) > 2 && URL[1] == ':') || FullPath)
     {
         // a drive letter: a local file
         Protocol = DefaultProtocol;

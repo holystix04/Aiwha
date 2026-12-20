@@ -86,5 +86,10 @@ UBOOL appSaveStringToFile(const FString& String, const TCHAR* Filename, FFileMan
 
 // the file manager the port uses on desktop hosts: plain stdio, with the game's backslash paths converted
 FFileManager* CreatePosixFileManager();
+// port: the file manager changes nothing inside a protected folder, except inside a folder named as writable. the
+// launcher protects the game's own folders, so an installation stays as it was.
+void appPortProtectFolder(const TCHAR* Folder);
+void appPortWritableFolder(const TCHAR* Folder);
+void appPortUnprotectFolders();
 // port: the host's path of a game file, for code that reads files itself
 UBOOL appPortLocateFile(const TCHAR* Filename, FString& HostPath);
