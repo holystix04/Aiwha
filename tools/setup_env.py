@@ -48,6 +48,14 @@ def ghidra_dir():
     return None
 
 
+def java_home():
+    """JAVA_HOME for Ghidra, or None when java is on the path or missing."""
+    for place in (os.environ.get("JAVA_HOME"), Path.home() / ".local/opt/java"):
+        if place and (Path(place) / "bin" / "java").exists():
+            return Path(place)
+    return None
+
+
 class XboxDisc:
     """The files of an xdvdfs disc image."""
 
@@ -153,7 +161,7 @@ def check():
             problems.append(f"{tool} is not installed")
     if not ghidra_dir():
         problems.append("Ghidra was not found (set GHIDRA_INSTALL_DIR)")
-    elif not shutil.which("java") and not os.environ.get("JAVA_HOME"):
+    elif not shutil.which("java") and not java_home():
         problems.append("Ghidra needs java, which was not found")
     python = CACHE / "venv" / "bin" / "python"
     if not python.exists() or subprocess.run([python, "-c", "import capstone, unicorn"], capture_output=True).returncode:
