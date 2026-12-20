@@ -18,7 +18,7 @@ public:
     void Read(const TCHAR* Filename);
     // marks the file, its sections and their values unchanged
     void ClearDirty();
-    // saves to the ini directory. with CommentUnchanged, unchanged values in Section (or every section) are written commented out.
+    // saves to the ini directory. with CommentUnchanged, unchanged values are written commented out, except in Section.
     UBOOL Write(const TCHAR* Filename, UBOOL CommentUnchanged, const TCHAR* Section);
     // Add keeps existing values of Key, for array entries written as +Key=Value
     void SetString(FConfigSection* Section, const TCHAR* Key, const TCHAR* Value, UBOOL Add);

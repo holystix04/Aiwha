@@ -2,6 +2,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <random>
+#include <string>
 #include <vector>
 
 #include "Core.h"
@@ -319,6 +322,41 @@ namespace
         delete Config;
     }
 
+    // what a saved ini file holds: unchanged values are commented out, except in the section named
+    void TestConfigWrite()
+    {
+        // in the working directory: joining paths makes every slash a backslash, and the file manager reads a drive
+        // letter with a backslash as an xbox drive, so a windows temp path would end up elsewhere
+        const std::string Dir = "aiwha-test-" + std::to_string(std::random_device()());
+        std::filesystem::create_directory(Dir);
+        const FString OldDir = GSystemIniDir;
+        GSystemIniDir = FString(Dir.c_str());
+
+        const auto Save = [](const TCHAR* Section)
+        {
+            FConfigFile File;
+            for (const TCHAR* Name : { TEXT("Named"), TEXT("Other") })
+            {
+                File.Set(FString(Name), FConfigSection());
+                File.SetString(File.Find(FString(Name)), TEXT("Kept"), TEXT("1"), 0);
+                File.SetString(File.Find(FString(Name)), TEXT("Changed"), TEXT("1"), 0);
+            }
+            File.ClearDirty();
+            for (const TCHAR* Name : { TEXT("Named"), TEXT("Other") })
+                File.SetString(File.Find(FString(Name)), TEXT("Changed"), TEXT("2"), 0);
+            FString Text;
+            Check(File.Write(TEXT("Test.ini"), 1, Section) && appLoadFileToString(Text, *(GSystemIniDir * TEXT("Test.ini"))), "ini file saved");
+            return Text;
+        };
+        Check(Save(nullptr) == TEXT("[Named]\r\n;  Kept=1\r\nChanged=2\r\n\r\n[Other]\r\n;  Kept=1\r\nChanged=2\r\n\r\n"),
+            "unchanged values are commented out");
+        Check(Save(TEXT("Named")) == TEXT("[Named]\r\nKept=1\r\nChanged=2\r\n\r\n[Other]\r\n;  Kept=1\r\nChanged=2\r\n\r\n"),
+            "the named section is written whole");
+
+        GSystemIniDir = OldDir;
+        std::filesystem::remove_all(Dir);
+    }
+
     // finding packages through the [Core.System] paths; needs the game files
     void TestPackageSearch()
     {
@@ -514,6 +552,7 @@ int main()
     TestLoadCore();
     TestRunScript();
     TestConfig();
+    TestConfigWrite();
     TestPackageSearch();
     TestMath();
     TestNativeLayouts();

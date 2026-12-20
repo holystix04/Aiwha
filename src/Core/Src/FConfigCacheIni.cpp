@@ -96,7 +96,7 @@ UBOOL FConfigFile::Write(const TCHAR* Filename, UBOOL CommentUnchanged, const TC
         for (INT j = 0; j < Sec.Num(); j++)
         {
             FConfigValue& Value = Sec.ValueAt(j);
-            if (CommentUnchanged && !Value.Dirty && (!Section || SectionName == Section))
+            if (CommentUnchanged && !Value.Dirty && (!Section || SectionName != Section))
                 Text += TEXT(";  ");
             Text += *Sec.KeyAt(j);
 
