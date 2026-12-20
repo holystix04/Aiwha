@@ -6,7 +6,7 @@ address,size,status,xbox,how,name
 10001200,239,review,0020203b,name: strings +1 -0,virtual ACTMarker::FailMarker(class APawn *)
 100012f0,74,same,00201f7a,name,virtual ACTMarker::RemoveParticipant(int)
 10001340,185,same,00202273,name,"ACTMarker::execMemberKilled(struct FFrame &, void *)"
-10001400,92,review,00202463,name: strings +2 -3; calls 2/4; vcalls -0x0; code 0.18,virtual ACTMarker::DebugOutputSelf(class FOutputDevice &)
+10001400,92,review,00202463,name: strings +2 -2; calls 2/4; vcalls -0x0; code 0.18,virtual ACTMarker::DebugOutputSelf(class FOutputDevice &)
 10001460,18,new,,,FUN_10001460
 10001480,6,inline,,inlined into AMarkerTriggerLoop::CanInitiateFor on the Xbox,static ACTBot::StaticClass(void)
 10001490,6,new,,,static ACTSquadNative::StaticClass(void)
@@ -1721,7 +1721,7 @@ address,size,status,xbox,how,name
 1002c510,30,same,0021198d,vtable,virtual UGOAL_Follow::GetFormationOffset(void)
 1002c640,51,same,002117a7,name,virtual UGOAL_Follow::Deactivate(void)
 1002c680,470,same,002117fd,calls,UGOAL_Follow::AdjustDesiredPositionForFormation(class FVector &)
-1002c860,224,review,00212427,name: strings +1 -0,virtual UGOAL_Follow::DebugOutputSelf(class FOutputDevice &)
+1002c860,224,same,00212427,name,virtual UGOAL_Follow::DebugOutputSelf(class FOutputDevice &)
 1002c940,173,review,002119ab,alike: code 0.54,UGOAL_Follow::GetDesiredFuturePosition(void)
 1002c9f0,306,same,00211a37,alike,UGOAL_Follow::ShouldMove(void)
 1002cb30,142,same,00211b67,name,virtual UGOAL_Follow::PreUpdate(float)
@@ -1998,7 +1998,7 @@ address,size,status,xbox,how,name
 1003ea50,45,same,0022206c,name,"virtual UStatePatrol::EstimateUtility(class ACTBot *, class ULocalSituation const *)"
 1003ea80,64,same,00222cfa,name,virtual UStatePerched::UpdatePre(float)
 1003eac0,148,same,00222e89,name,virtual UStatePerched::ProcessStimulus(class UStimulus *)
-1003eb60,449,review,00222d3b,name: strings +2 -0; calls 9/10; vcalls +0x4,virtual UStatePerched::OnActivate(void)
+1003eb60,449,review,00222d3b,name: calls 9/10; vcalls +0x4,virtual UStatePerched::OnActivate(void)
 1003ed30,972,review,00222f10,name: calls 12/18,virtual UStatePerched::OnShutdown(void)
 1003f100,8,same,000c8eb5,vtable,virtual UStateRetreat::UpdatePre(float)
 1003f110,3,same,0005ec28,vtable,virtual UStateRetreat::UpdateSelf(float)
@@ -2036,7 +2036,7 @@ address,size,status,xbox,how,name
 10041540,34,same,002248d4,name,virtual UStateSquadAttack::OnResume(void)
 10041570,570,review,00224b45,name: calls 10/14,virtual UStateSquadAttack::OnActivate(void)
 100417b0,282,review,00224cfa,name: strings +0 -1,virtual UStateSquadAttack::SelectWeapon(void)
-100418d0,565,review,00224943,name: strings +0 -1; calls 11/13,virtual UStateSquadAttack::UpdateSelf(float)
+100418d0,565,review,00224943,name: calls 11/13,virtual UStateSquadAttack::UpdateSelf(float)
 10041b10,1135,same,00224dd1,name,virtual UStateSquadAttack::ComputeMoveMode(int)
 10041f80,208,same,00225185,name,virtual UStateSquadAttack::OnShutdown(void)
 10042050,1,same,00052bf0,vtable,virtual UStateStationaryAttack::OnSetup(void)

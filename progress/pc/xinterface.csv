@@ -31,13 +31,13 @@ address,size,status,xbox,how,name
 10702290,186,same,0023e40d,alike,AMenuBase::FitBorderBoxOf_MenuButtonText
 10702350,164,inline,,inlined into AMenuBase::execFitBorderBox on the Xbox,FUN_10702350
 10702400,169,inline,,inlined into AMenuBase::execFitBorderBox on the Xbox,FUN_10702400
-107024b0,805,review,0023e843,name: strings +2 -0,"AMenuBase::FindStructProperty(class UStructProperty *, void *, struct FMenuWidgetBase const *) const"
+107024b0,805,same,0023e843,name,"AMenuBase::FindStructProperty(class UStructProperty *, void *, struct FMenuWidgetBase const *) const"
 107027de,20,library,,,Catch@107027de
 107027f2,30,library,,,Catch@107027f2
 10702820,275,same,0023ea9e,name,AMenuBase::FindStructProperty(struct FMenuWidgetBase const *) const
 10702933,20,library,,,Catch@10702933
 10702947,30,library,,,Catch@10702947
-10702970,805,review,0023eb70,name: strings +2 -0,"AMenuBase::ContainsWidget(class UStructProperty *, void *, struct FMenuWidgetBase const *) const"
+10702970,805,same,0023eb70,name,"AMenuBase::ContainsWidget(class UStructProperty *, void *, struct FMenuWidgetBase const *) const"
 10702c9e,20,library,,,Catch@10702c9e
 10702cb2,30,library,,,Catch@10702cb2
 10702ce0,319,same,0023edd2,name,AMenuBase::FindContainingWidget(struct FMenuWidgetBase const *) const
@@ -371,10 +371,10 @@ address,size,status,xbox,how,name
 1070f690,364,review,00241d26,name: calls 5/5,"AMenuBase::execHandleInputRight(struct FFrame &, void *)"
 1070f7fc,20,library,,,Catch@1070f7fc
 1070f810,30,library,,,Catch@1070f810
-1070f830,558,review,00241e36,name: strings +1 -0; calls 8/10,"AMenuBase::execHandleInputUp(struct FFrame &, void *)"
+1070f830,558,review,00241e36,name: calls 8/10,"AMenuBase::execHandleInputUp(struct FFrame &, void *)"
 1070fa67,20,library,,,Catch@1070fa67
 1070fa7b,29,library,,,Catch@1070fa7b
-1070faa0,621,review,00241ff5,name: strings +1 -0; calls 8/10,"AMenuBase::execHandleInputDown(struct FFrame &, void *)"
+1070faa0,621,review,00241ff5,name: calls 8/10,"AMenuBase::execHandleInputDown(struct FFrame &, void *)"
 1070fd16,20,library,,,Catch@1070fd16
 1070fd2a,30,library,,,Catch@1070fd2a
 1070fd50,315,same,002421e5,name; reviewed: checked by hand,"AMenuBase::HandleInputKeyRaw(struct FMenuEditBox *, class FName, unsigned char)"
@@ -386,7 +386,7 @@ address,size,status,xbox,how,name
 10710000,209,changed,,"in our source, but no Xbox function matched; reviewed: moves the focus on instead of opening the virtual keyboard, unless a click selected the box","AMenuBase::SelectWidget(struct FMenuEditBox *, class FName)"
 107100d1,20,library,,,Catch@107100d1
 107100e5,30,library,,,Catch@107100e5
-10710110,484,same,00242471,name: strings +1 -0; calls 14/10; vcalls -0x4 -0x8; reviewed: checked by hand,"AMenuBase::SelectWidget(struct FMenuActiveWidget *, class UStructProperty *)"
+10710110,484,same,00242471,name: calls 14/10; vcalls -0x4 -0x8; reviewed: checked by hand,"AMenuBase::SelectWidget(struct FMenuActiveWidget *, class UStructProperty *)"
 107102f4,20,library,,,Catch@107102f4
 10710308,30,library,,,Catch@10710308
 10710330,68,same,002425c8,name,AMenuBase::FocusOnNothing(void)

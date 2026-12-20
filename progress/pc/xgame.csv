@@ -176,7 +176,7 @@ address,size,status,xbox,how,name
 107051d0,670,same,0015db31,calls,ParseDecoText
 1070546e,20,library,,,Catch@1070546e
 10705482,30,library,,,Catch@10705482
-107054b0,608,review,0015dd68,name: strings +2 -3; calls 6/13; vcalls +0x100 -0x10 -0xc -0x0 +1 more; code 0.12,"UxUtil::LoadDecoText(char const *, int)"
+107054b0,608,review,0015dd68,name: strings +0 -2; calls 6/13; vcalls +0x100 -0x10 -0xc -0x0 +1 more; code 0.12,"UxUtil::LoadDecoText(char const *, int)"
 10705710,20,library,,,Catch@10705710
 10705724,29,library,,,Catch@10705724
 10705750,1065,review,0015eaca,string: calls 9/20; vcalls -0x8 -0x4; code 0.27,CacheParseLine
@@ -191,10 +191,10 @@ address,size,status,xbox,how,name
 10705e50,174,review,0015ea44,name: calls 1/1; vcalls -0xc,"UxUtil::execGetMutatorList(struct FFrame &, void *)"
 10705efe,20,library,,,Catch@10705efe
 10705f12,30,library,,,Catch@10705f12
-10705f40,1156,review,0015ef73,calls: strings +0 -4; calls 26/29; vcalls +0xc -0x8 -0x4,CacheFileData
+10705f40,1156,review,0015ef73,calls: strings +0 -1; calls 26/29; vcalls +0xc -0x8 -0x4,CacheFileData
 107063c4,20,library,,,Catch@107063c4
 107063d8,30,library,,,Catch@107063d8
-10706400,1154,review,0015f362,calls: strings +1 -4; calls 26/29; vcalls +0xc -0x8 -0x4,CacheFileData
+10706400,1154,review,0015f362,calls: strings +0 -1; calls 26/29; vcalls +0xc -0x8 -0x4,CacheFileData
 10706882,20,library,,,Catch@10706882
 10706896,30,library,,,Catch@10706896
 107068c0,97,same,0015f9f0,string,UCacheGameTypes::LoadGameList

@@ -2373,7 +2373,7 @@ address,size,status,xbox,how,name
 1032ab20,457,same,000f8e12,name,"ASquad::GetFormationOffset(class APawn *, class AActor *)"
 1032acf0,118,same,000f9fa8,name,ASquadMarker::IsSetUpProperly(void)
 1032ad70,596,same,000f8f9b,name,"ASquadMarker::GetMarkerUsability(class APawn *, bool)"
-1032b070,418,review,000f9235,name: strings +0 -2; floats +0.7,"virtual ASquadMarker::SortParticipants(int, int)"
+1032b070,418,review,000f9235,name: strings +0 -1; floats +0.7,"virtual ASquadMarker::SortParticipants(int, int)"
 1032b220,2574,same,000f92d9,name,"ASquad::AdjustVelocityForSquad(class APawn *, class FVector &, float &)"
 1032bc30,118,same,000f9bf7,calls,"ASquad::CrossesSquadFire(class FVector const &, class FVector const &, class APawn *)"
 1032bcb0,297,same,000f9c62,name,ASquadMarker::CalculateSetupDistance(void) const
@@ -2752,10 +2752,10 @@ address,size,status,xbox,how,name
 10334a00,34,new,,,FUN_10334a00
 10334a30,96,same,00098ff3,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c -0x48; code 0.03,UStaticMesh::~UStaticMesh (compiler generated)
 10334a90,151,new,,,"operator<<(class FArchive &, class FStaticMeshLightInfo &)"
-10334b30,160,review,0009854a,name: strings +0 -2; arguments; vcalls -0xc; code 0.33,virtual UStaticMeshInstance::~UStaticMeshInstance(void)
+10334b30,160,review,0009854a,name: strings +0 -1; arguments; vcalls -0xc; code 0.33,virtual UStaticMeshInstance::~UStaticMeshInstance(void)
 10334bd0,43,same,00098520,name,UStaticMeshInstance::UStaticMeshInstance(void)
 10334c00,34,new,,,FUN_10334c00
-10334c30,93,review,0009854a,vtable: strings +0 -2; calls 2/3; vcalls -0xc -0x1c; code 0.12,UStaticMeshInstance::~UStaticMeshInstance (compiler generated)
+10334c30,93,review,0009854a,vtable: strings +0 -1; calls 2/3; vcalls -0xc -0x1c; code 0.12,UStaticMeshInstance::~UStaticMeshInstance (compiler generated)
 10334c90,96,same,000b179e,name,UCubemapManager::UCubemapManager(void)
 10334cf0,20,library,,,Catch@10334cf0
 10334d04,30,library,,,Catch@10334d04
@@ -7068,34 +7068,34 @@ address,size,status,xbox,how,name
 103b4380,10,same,00042809,name,static UAnimation::InternalConstructor(void *)
 103b4390,95,review,00042673,calls: arguments; vcalls -0xc; code 0.55,FProjectorRenderInfo::DeletingDestructor
 103b43f0,34,new,,,FUN_103b43f0
-103b4420,6221,review,00105896,name: strings +0 -260; calls 8/60; code 0.43,"virtual AActor::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
+103b4420,6221,review,00105896,name: strings +0 -5; calls 8/60; code 0.43,"virtual AActor::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
 103b5c55,20,library,,,Catch@103b5c55
 103b5c69,29,library,,,Catch@103b5c69
-103b5ca0,4048,review,00106c02,name: strings +0 -141; calls 4/32; code 0.41,"virtual APawn::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
+103b5ca0,4048,review,00106c02,name: strings +0 -6; calls 4/32; code 0.41,"virtual APawn::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
 103b6c70,20,library,,,Catch@103b6c70
 103b6c84,30,library,,,Catch@103b6c84
 103b6cb0,847,review,00107882,name: code 0.57,"virtual AController::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
 103b6fff,20,library,,,Catch@103b6fff
 103b7013,30,library,,,Catch@103b7013
-103b7040,607,review,00107b02,name: strings +0 -20; calls 1/5,"virtual APlayerController::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
+103b7040,607,review,00107b02,name: strings +0 -5; calls 1/5,"virtual APlayerController::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
 103b729f,20,library,,,Catch@103b729f
 103b72b3,30,library,,,Catch@103b72b3
-103b72e0,991,review,00107ce6,name: strings +0 -40; calls 1/9; code 0.19,"virtual AMover::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
+103b72e0,991,review,00107ce6,name: strings +0 -5; calls 1/9; code 0.19,"virtual AMover::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
 103b76bf,20,library,,,Catch@103b76bf
 103b76d3,30,library,,,Catch@103b76d3
 103b7700,949,same,00107fa4,name,"virtual APhysicsVolume::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
 103b7ab5,20,library,,,Catch@103b7ab5
 103b7ac9,30,library,,,Catch@103b7ac9
-103b7af0,816,review,00108267,name: strings +0 -35; calls 1/8; code 0.38,"virtual ALevelInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
+103b7af0,816,review,00108267,name: strings +0 -5; calls 1/8; code 0.38,"virtual ALevelInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
 103b7e20,20,library,,,Catch@103b7e20
 103b7e34,30,library,,,Catch@103b7e34
 103b7e60,114,review,001084d4,name: code 0.33,"virtual AReplicationInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
 103b7ebc,20,library,,,Catch@103b7ebc
 103b7ed0,29,library,,,Catch@103b7ed0
-103b7f10,2500,review,0010cca1,name: strings +0 -116; calls 13/36; code 0.54,"virtual APlayerReplicationInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
+103b7f10,2500,review,0010cca1,name: strings +0 -6; calls 13/36; code 0.54,"virtual APlayerReplicationInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
 103b88d4,20,library,,,Catch@103b88d4
 103b88e8,30,library,,,Catch@103b88e8
-103b8910,3159,review,0010d488,name: strings +0 -126; calls 31/56,"virtual AGameReplicationInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
+103b8910,3159,review,0010d488,name: strings +0 -6; calls 31/56,"virtual AGameReplicationInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
 103b9567,20,library,,,Catch@103b9567
 103b957b,30,library,,,Catch@103b957b
 103b95a0,506,same,001084fb,name,"virtual ATeamInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
@@ -7111,7 +7111,7 @@ address,size,status,xbox,how,name
 103b9b20,435,same,0010888d,name,"virtual AWeapon::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
 103b9cd3,20,library,,,Catch@103b9cd3
 103b9ce7,30,library,,,Catch@103b9ce7
-103b9d10,1091,review,001089de,name: strings +0 -50; calls 1/11; code 0.39,"virtual AWeaponAttachment::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
+103b9d10,1091,review,001089de,name: strings +0 -5; calls 1/11; code 0.39,"virtual AWeaponAttachment::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
 103ba153,20,library,,,Catch@103ba153
 103ba167,30,library,,,Catch@103ba167
 103ba190,209,same,00108d31,name,"virtual AAmmunition::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)"
@@ -7169,7 +7169,7 @@ address,size,status,xbox,how,name
 103bbe80,136,same,0010a6b0,name,"AActor::execPostStimulusToIndividual(struct FFrame &, void *)"
 103bbf10,20,inline,,inlined into APawn::moveToward on the Xbox,AActor::PostStimulusToWorld(enum EStimulusType)
 103bbf30,102,same,0010a738,name,"virtual AActor::GenerateStimulus(enum EStimulusType, class FVector &)"
-103bbfa0,1583,review,0010a788,name: strings +0 -2; floats +0.95,"AActor::CalcTrajectoryVelocity(class FVector const &, class FVector const &, float, int)"
+103bbfa0,1583,review,0010a788,name: strings +0 -1; floats +0.95,"AActor::CalcTrajectoryVelocity(class FVector const &, class FVector const &, float, int)"
 103bc5d0,167,same,0010ac68,vtable,virtual ATurret::CanAimAt(class FVector const &)
 103bc680,75,same,00066711,calls,TArray::FindItem
 103bc6d0,51,new,,,FUN_103bc6d0
@@ -7589,7 +7589,7 @@ address,size,status,xbox,how,name
 103c6c20,276,same,0005115c,name,USkeletalMeshInstance::USkeletalMeshInstance(void)
 103c6d40,34,new,,,FUN_103c6d40
 103c6d70,96,same,000511fb,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.02,USkeletalMeshInstance::~USkeletalMeshInstance (compiler generated)
-103c6dd0,536,review,0010b7f5,name: strings +7 -2; calls 7/6; vcalls +0x0 +0xc8; code 0.58,virtual AActor::PostLoad(void)
+103c6dd0,536,review,0010b7f5,name: strings +4 -2; calls 7/6; vcalls +0x0 +0xc8; code 0.58,virtual AActor::PostLoad(void)
 103c6feb,20,library,,,Catch@103c6feb
 103c6fff,30,library,,,Catch@103c6fff
 103c7020,201,same,0010c127,name,virtual AActor::PostEditChange(void)
@@ -7610,7 +7610,7 @@ address,size,status,xbox,how,name
 103c7480,366,same,0010b947,name,virtual AActor::Serialize(class FArchive &)
 103c75ee,20,library,,,Catch@103c75ee
 103c7602,29,library,,,Catch@103c7602
-103c7620,417,review,0010cafb,name: strings +0 -14; calls 4/6; vcalls -0x0; code 0.31,"AActor::AttachToBone(class AActor *, class FName)"
+103c7620,417,review,0010cafb,name: strings +0 -6; calls 4/6; vcalls -0x0; code 0.31,"AActor::AttachToBone(class AActor *, class FName)"
 103c77d0,62,same,0010bac6,name,virtual ABrush::PostLoad(void)
 103c780e,20,library,,,Catch@103c780e
 103c7822,30,library,,,Catch@103c7822
@@ -8099,7 +8099,7 @@ address,size,status,xbox,how,name
 103ddaa0,7,new,,,UInput::GetInputAction(void)
 103ddab0,7,new,,,UInput::GetInputDelta(void)
 103ddac0,7,new,,,UInput::GetInputTime(void)
-103ddb20,739,review,000af264,name: strings +9 -0; calls 20/30,URenderDevice::StaticConstructor(void)
+103ddb20,739,review,000af264,name: calls 20/30,URenderDevice::StaticConstructor(void)
 103dde03,20,library,,,Catch@103dde03
 103dde17,30,library,,,Catch@103dde17
 103dde40,3,new,,,virtual UViewport::GetServer(void)
@@ -8174,7 +8174,7 @@ address,size,status,xbox,how,name
 103df780,775,same,000afb19,name: constructor or destructor: vcalls +0x100 -0xe0,UViewport::UViewport(void)
 103dfa87,20,library,,,Catch@103dfa87
 103dfa9b,30,library,,,Catch@103dfa9b
-103dfac0,5927,review,000afdf7,name: strings +2 -3; calls 41/129; code 0.10,"virtual UViewport::Exec(char const *, class FOutputDevice &)"
+103dfac0,5927,review,000afdf7,name: strings +1 -2; calls 41/129; code 0.10,"virtual UViewport::Exec(char const *, class FOutputDevice &)"
 103e11f6,20,library,,,Catch@103e11f6
 103e120a,30,library,,,Catch@103e120a
 103e1230,133,same,000afa58,name,"UViewport::PushHit(struct HHitProxy const &, int)"
@@ -8253,7 +8253,7 @@ address,size,status,xbox,how,name
 103e2550,10,new,,,virtual UClient::Init(class UEngine *)
 103e25f0,92,new,,,FUN_103e25f0
 103e2670,32,new,,,FUN_103e2670
-103e2730,131,review,0007d13c,calls: strings +1 -0,UClient::WarningLostLink(void)
+103e2730,131,same,0007d13c,calls,UClient::WarningLostLink(void)
 103e27c0,113,same,0007c0ca,name,virtual UClient::Flush(int)
 103e281e,20,library,,,Catch@103e281e
 103e2832,30,library,,,Catch@103e2832
@@ -8280,7 +8280,7 @@ address,size,status,xbox,how,name
 103e3150,244,new,,,TArray::Serialize
 103e3235,20,library,,,Catch@103e3235
 103e3249,30,library,,,Catch@103e3249
-103e3280,3640,review,0007c3c1,name: strings +38 -0; calls 96/149,UClient::StaticConstructor(void)
+103e3280,3640,review,0007c3c1,name: calls 96/149,UClient::StaticConstructor(void)
 103e40b8,20,library,,,Catch@103e40b8
 103e40cc,29,library,,,Catch@103e40cc
 103e40f0,35,new,,,FUN_103e40f0
@@ -9027,11 +9027,11 @@ address,size,status,xbox,how,name
 103fa630,37,new,,,FUN_103fa630
 103fa690,41,new,,,FUN_103fa690
 103fa6c0,249,same,00168a57,calls,FMemStats::Sum(void)
-103fa7c0,423,review,00168b27,calls: strings +0 -2,FMemStats::SetBudget(void)
+103fa7c0,423,review,00168b27,calls: strings +0 -1,FMemStats::SetBudget(void)
 103fa970,11,new,,,static FMemStats::SaveHeader(class FArchive &)
 103fa980,54,new,,,static FMemStats::GetStat(int)
 103fa9c0,22,inline,,compiler-generated,FMemStats::operator=(class FMemStats const &)
-103fa9e0,2639,review,0016936e,name: strings +12 -7; calls 3/143; code 0.00,FEngineStats::FEngineStats(void)
+103fa9e0,2639,review,0016936e,name: strings +0 -6; calls 3/143; code 0.00,FEngineStats::FEngineStats(void)
 103fb450,10,same,00169cb3,calls,FEngineStats::RecordEntryMem(void)
 103fb610,74,new,,,FUN_103fb610
 103fb910,119,new,,,FUN_103fb910
@@ -9059,7 +9059,7 @@ address,size,status,xbox,how,name
 103fc240,45,same,00062269,name,"ATerrainInfo::GetQuadDomMaterialBitmap(int, int)"
 103fc270,34,new,,,FUN_103fc270
 103fc2a0,2750,new,,,FMemStats::SaveStats(class FArchive &) const
-103fcd60,492,review,0016bb81,calls: strings +2 -0; calls 8/19; vcalls -0xc -0x10,"FMemStats::SaveToFile(class FString const &, class FString const &, class FMemStats const &) const"
+103fcd60,492,review,0016bb81,calls: calls 8/19; vcalls -0xc -0x10,"FMemStats::SaveToFile(class FString const &, class FString const &, class FMemStats const &) const"
 103fcf70,433,review,0016ab87,calls: calls 5/4,FStatRecord::DrawStatTree
 103fd130,51,new,,,FUN_103fd130
 103fd170,51,new,,,FUN_103fd170
@@ -9138,7 +9138,7 @@ address,size,status,xbox,how,name
 103ffdd0,40,same,0016bd9d,name,"FEngineStats::SaveMem(class FString const &, class FString const &)"
 103ffe00,421,review,00169cbd,calls: strings +0 -1; floats +0.7; code 0.00,StatRangeColor
 103fffb0,396,review,0016acd7,string: floats -2.0; calls 4/5,FEngineStats::DrawMemRow
-10400160,15091,review,0016bdc4,name: strings +12 -6; floats -0.0222222 -0.0333333; calls 84/120; vcalls -0xa4 -0xc; code 0.54,"FEngineStats::Render(class UViewport *, class UGameEngine *)"
+10400160,15091,review,0016bdc4,name: strings +0 -2; floats -0.0222222 -0.0333333; calls 84/120; vcalls -0xa4 -0xc; code 0.54,"FEngineStats::Render(class UViewport *, class UGameEngine *)"
 10403c56,20,library,,,Catch@10403c56
 10403c6a,30,library,,,Catch@10403c6a
 10403c90,78,new,,,FUN_10403c90
@@ -9460,7 +9460,7 @@ address,size,status,xbox,how,name
 10412968,20,library,,,Catch@10412968
 1041297c,30,library,,,Catch@1041297c
 104129a0,62,new,,,FUN_104129a0
-104129e0,872,review,001442ef,string: strings +0 -2; calls 18/27; vcalls +0x100 -0x84 -0x4 -0xe0 +3 more; code 0.10,"UFrameFX::InitRenderTargets(class UViewport *, class FRenderInterface *, class AZoneInfo *, int)"
+104129e0,872,review,001442ef,string: strings +0 -1; calls 18/27; vcalls +0x100 -0x84 -0x4 -0xe0 +3 more; code 0.10,"UFrameFX::InitRenderTargets(class UViewport *, class FRenderInterface *, class AZoneInfo *, int)"
 10412d48,20,library,,,Catch@10412d48
 10412d5c,30,library,,,Catch@10412d5c
 10412d80,1247,review,001448fa,alike: floats --1.0; calls 16/14; vcalls +0x100 -0x8 -0xe0 -0x4; code 0.48,"UFrameFX::BlurTarget(class UViewport *, class FRenderInterface *, class FAuxRenderTarget *, class FAuxRenderTarget *)"
@@ -9515,7 +9515,7 @@ address,size,status,xbox,how,name
 10415d60,148,new,,,virtual UGameEngine::FullscreenToggled(bool)
 10415e00,26,new,,,virtual UGameEngine::CanDisplayError(void) const
 10415e20,388,new,,,virtual UGameEngine::DisplayError(char const *)
-10415fb0,332,review,0011dfd1,string: strings +0 -2; calls 0/2; code 0.54,virtual UGameEngine::UpdateConnectingMessage(void)
+10415fb0,332,review,0011dfd1,string: strings +0 -1; calls 0/2; code 0.54,virtual UGameEngine::UpdateConnectingMessage(void)
 104160fc,20,library,,,Catch@104160fc
 10416110,30,library,,,Catch@10416110
 10416130,299,same,0011e5aa,name,"virtual UGameEngine::BuildServerMasterMap(class UNetDriver *, class ULevel *)"
@@ -9577,7 +9577,7 @@ address,size,status,xbox,how,name
 10418060,104,new,,,FUN_10418060
 104180d0,104,new,,,FUN_104180d0
 10418210,26,new,,,FUN_10418210
-10418230,890,review,00121aa7,calls: strings +1 -0; floats -2.0; calls 14/21; vcalls +0xc -0x8 -0x4,UGameEngine::LoadHints(void)
+10418230,890,review,00121aa7,calls: floats -2.0; calls 14/21; vcalls +0xc -0x8 -0x4,UGameEngine::LoadHints(void)
 104185b0,733,review,0011f1ac,name: calls 7/12; vcalls +0xc -0x0; code 0.55,virtual UGameEngine::UnloadCurrentMap(void)
 1041867a,20,library,,,Catch@1041867a
 1041868e,10,library,,,Catch@1041868e
@@ -9597,17 +9597,17 @@ address,size,status,xbox,how,name
 10418ee0,780,new,,,UGameEngine::ServerUpdateMD5(void)
 104191e2,20,library,,,Catch@104191e2
 104191f6,30,library,,,Catch@104191f6
-10419230,9665,review,0011f6ab,name: strings +3 -2; floats +1e-07 +-1.0; calls 43/31; arguments; vcalls +0xac +0x80 +0x84 +8 more; code 0.46,"virtual UGameEngine::Draw(class UViewport *, int, unsigned char *, int *)"
+10419230,9665,review,0011f6ab,name: strings +2 -1; floats +1e-07 +-1.0; calls 43/31; arguments; vcalls +0xac +0x80 +0x84 +8 more; code 0.46,"virtual UGameEngine::Draw(class UViewport *, int, unsigned char *, int *)"
 1041b804,29,library,,,Catch@1041b804
 1041b821,30,library,,,Catch@1041b821
 1041b840,214,new,,,FUN_1041b840
-1041b920,3163,review,0012227e,name: strings +0 -6; floats +1e-07 -2.0; calls 63/66; vcalls +0x100 -0xc -0xe0,virtual UGameEngine::Init(void)
+1041b920,3163,review,0012227e,name: strings +0 -2; floats +1e-07 -2.0; calls 63/66; vcalls +0x100 -0xc -0xe0,virtual UGameEngine::Init(void)
 1041c57e,23,library,,,Catch@1041c57e
 1041c595,29,library,,,Catch@1041c595
 1041c5c0,3716,review,001233a9,name: calls 45/67; vcalls -0x4 -0xc -0x8; code 0.30,"virtual UGameEngine::Exec(char const *, class FOutputDevice &)"
 1041d447,20,library,,,Catch@1041d447
 1041d45b,29,library,,,Catch@1041d45b
-1041d480,2191,review,00122c5b,name: strings +5 -1; calls 53/59; vcalls +0xc,"virtual UGameEngine::Browse(class FURL const &, class TMap<class FString, class FString> const *, class FString &)"
+1041d480,2191,review,00122c5b,name: strings +5 -0; calls 53/59; vcalls +0xc,"virtual UGameEngine::Browse(class FURL const &, class TMap<class FString, class FString> const *, class FString &)"
 1041d6f2,26,library,,,Catch@1041d6f2
 1041d70c,12,library,,,Catch@1041d70c
 1041d718,20,library,,,Catch@1041d718
@@ -9628,7 +9628,7 @@ address,size,status,xbox,how,name
 1041de32,8,library,,,Catch@1041de32
 1041de3a,23,library,,,Catch@1041de3a
 1041de51,30,library,,,Catch@1041de51
-1041de70,11364,review,00124114,name: strings +68 -12; floats +0.65 +0.25 +-10000.0 +4 more; calls 190/130; arguments; vcalls +0x40 +0xa4 +0xac +24 more; code 0.45,"virtual UGameEngine::LoadMap(class FURL const &, class UPendingLevel *, class TMap<class FString, class FString> const *, class FString &, bool)"
+1041de70,11364,review,00124114,name: strings +42 -5; floats +0.65 +0.25 +-10000.0 +4 more; calls 190/130; arguments; vcalls +0x40 +0xa4 +0xac +24 more; code 0.45,"virtual UGameEngine::LoadMap(class FURL const &, class UPendingLevel *, class TMap<class FString, class FString> const *, class FString &, bool)"
 1041f22e,26,library,,,Catch@1041f22e
 1041f248,12,library,,,Catch@1041f248
 1041f853,26,library,,,Catch@1041f853
@@ -9656,7 +9656,7 @@ address,size,status,xbox,how,name
 10420d4a,7,library,,,Catch@10420d4a
 10420d51,29,library,,,Catch@10420d51
 10420d6e,29,library,,,Catch@10420d6e
-10420d90,4501,review,001266cb,name: strings +1 -9; floats -2.0; calls 58/73; vcalls +0xb4 -0xb0 -0xac -0x0 +5 more,virtual UGameEngine::Tick(float)
+10420d90,4501,review,001266cb,name: strings +0 -9; floats -2.0; calls 58/73; vcalls +0xb4 -0xb0 -0xac -0x0 +5 more,virtual UGameEngine::Tick(float)
 1042186c,20,library,,,Catch@1042186c
 10421880,12,library,,,Catch@10421880
 104219d7,20,library,,,Catch@104219d7
@@ -9734,7 +9734,7 @@ address,size,status,xbox,how,name
 104242f0,57,new,,,FUN_104242f0
 10424330,125,new,,,FUN_10424330
 104243b0,106,new,,,FUN_104243b0
-10424480,402,review,00103ec7,name: strings +1 -0; calls 16/16; vcalls -0xc,"AActor::execExpandRelativeURL(struct FFrame &, void *)"
+10424480,402,review,00103ec7,name: calls 16/16; vcalls -0xc,"AActor::execExpandRelativeURL(struct FFrame &, void *)"
 10424612,20,library,,,Catch@10424612
 10424626,30,library,,,Catch@10424626
 10424650,295,review,00104009,name: calls 5/5; vcalls -0xc,"AActor::execRemoveURLOption(struct FFrame &, void *)"
@@ -9744,7 +9744,7 @@ address,size,status,xbox,how,name
 10424850,73,new,,,FUN_10424850
 104248a0,99,review,00015c0b,calls: calls 1/1; vcalls -0xc,FUN_104248a0
 10424920,73,new,,,FUN_10424920
-10424980,912,review,00013c10,name: strings +0 -2; calls 20/26; vcalls +0x8 -0xc -0x44,FConfigFile::Write
+10424980,912,review,00013c10,name: strings +0 -1; calls 20/26; vcalls +0x8 -0xc -0x44,FConfigFile::Write
 10424d10,20,library,,,Catch@10424d10
 10424d24,30,library,,,Catch@10424d24
 10424d50,327,review,00013ff7,name: calls 6/6; vcalls +0xc; code 0.50,FConfigFile::SetString
@@ -9831,7 +9831,7 @@ address,size,status,xbox,how,name
 10427540,85,same,000144a8,name,FConfigCacheIni::UnloadFile
 10427595,20,library,,,Catch@10427595
 104275a9,30,library,,,Catch@104275a9
-104275d0,209,review,000144ca,alike: strings +0 -2; code 0.50,FConfigCacheIni::UnloadInts
+104275d0,209,review,000144ca,alike: code 0.50,FConfigCacheIni::UnloadInts
 104276a1,20,library,,,Catch@104276a1
 104276b5,30,library,,,Catch@104276b5
 104276e0,78,same,0001456a,name,FConfigCacheIni::Detach
@@ -9974,7 +9974,7 @@ address,size,status,xbox,how,name
 10430b60,19348,review,000d1672,string: floats +179.0 +164.0 +182.0 -0.347656 -0.185547 -0.707031 +105 more; calls 161/124; vcalls -0xa0 -0xd0,"UHelmet::DrawHUD(class UViewport *, class FRenderInterface *)"
 104356f4,29,library,,,Catch@104356f4
 10435711,29,library,,,Catch@10435711
-10435760,2045,review,000cf05f,name: strings +7 -0; calls 35/43; vcalls -0x4 -0x8,UHelmet::LoadSubtitles(class FString const &)
+10435760,2045,review,000cf05f,name: calls 35/43; vcalls -0x4 -0x8,UHelmet::LoadSubtitles(class FString const &)
 10435f60,15447,review,000d660e,string: strings +0 -1; floats +3000.0 +0.65 -84.0 -2700.0 -0.00037037 +2 more; calls 97/82; vcalls +0x8c +0x90,"UHelmet::DrawHelmet(class UViewport *, class FRenderInterface *)"
 10439bbd,29,library,,,Catch@10439bbd
 10439bda,30,library,,,Catch@10439bda
@@ -10016,7 +10016,7 @@ address,size,status,xbox,how,name
 1043b440,52,new,,,FUN_1043b440
 1043b480,52,new,,,FUN_1043b480
 1043b500,17,new,,,FUN_1043b500
-1043b530,577,review,000a4da5,name: strings +2 -0; calls 14/18,static UInput::StaticInitInput(void)
+1043b530,577,review,000a4da5,name: calls 14/18,static UInput::StaticInitInput(void)
 1043b771,20,library,,,Catch@1043b771
 1043b785,30,library,,,Catch@1043b785
 1043b7b0,35,new,,,FUN_1043b7b0
@@ -10081,7 +10081,7 @@ address,size,status,xbox,how,name
 1043d260,1,new,,,UInteractionMaster::DisplayCopyright(void)
 1043d290,34,inline,,inlined into UInteraction::execConsoleCommand on the Xbox,"UInteractionMaster::Exec(char const *, class FOutputDevice &)"
 1043d2c0,224,review,000c9de2,name: calls 1/1,"UInteractionMaster::execTravel(struct FFrame &, void *)"
-1043d3a0,458,review,000c9e79,name: strings +2 -0; calls 9/9; code 0.47,"UInteractionMaster::MasterProcessKeyType(class UViewport *, enum EInputKey, char)"
+1043d3a0,458,review,000c9e79,name: calls 9/9; code 0.47,"UInteractionMaster::MasterProcessKeyType(class UViewport *, enum EInputKey, char)"
 1043d570,20,library,,,Catch@1043d570
 1043d584,29,library,,,Catch@1043d584
 1043d5b0,353,review,000c9fcd,name: calls 6/6; code 0.40,"UInteractionMaster::MasterProcessKeyEvent(class UViewport *, enum EInputKey, enum EInputAction, float)"
@@ -10858,7 +10858,7 @@ address,size,status,xbox,how,name
 10469bb0,3436,new,,,SetupSurfaceLightMap
 1046a922,29,library,,,Catch@1046a922
 1046a93f,29,library,,,Catch@1046a93f
-1046a960,2420,review,0019bcc6,name: strings +4 -1; floats +1.0 +4294970000.0 +0.001 +4 more; calls 19/1; vcalls +0xc +0x98 +0xc8 +10 more; code 0.00,"virtual UModel::Illuminate(class AActor *, int)"
+1046a960,2420,review,0019bcc6,name: strings +3 -1; floats +1.0 +4294970000.0 +0.001 +4 more; calls 19/1; vcalls +0xc +0x98 +0xc8 +10 more; code 0.00,"virtual UModel::Illuminate(class AActor *, int)"
 1046b2e9,23,library,,,Catch@1046b2e9
 1046b300,30,library,,,Catch@1046b300
 1046b320,546,same,0011af50,name,virtual AMover::PostEditMove(void)
@@ -10936,10 +10936,10 @@ address,size,status,xbox,how,name
 1046cd90,107,same,000c8419,name,"UMovieTexture::execInitializeMovie(struct FFrame &, void *)"
 1046cdfb,20,library,,,Catch@1046cdfb
 1046ce0f,76,library,,,Catch@1046ce0f
-1046ce60,1100,review,000c84de,name: strings +3 -2; calls 30/21; vcalls -0xc,"UMovie::execPlay(struct FFrame &, void *)"
+1046ce60,1100,review,000c84de,name: strings +2 -2; calls 30/21; vcalls -0xc,"UMovie::execPlay(struct FFrame &, void *)"
 1046d2ac,20,library,,,Catch@1046d2ac
 1046d2c0,76,library,,,Catch@1046d2c0
-1046d310,1347,review,000c88e2,vtable: strings +7 -3; calls 33/35; vcalls +0x100 -0xc -0xe0,virtual UMovieTexture::InitMovie(void)
+1046d310,1347,review,000c88e2,vtable: strings +5 -3; calls 33/35; vcalls +0x100 -0xc -0xe0,virtual UMovieTexture::InitMovie(void)
 1046d860,111,same,000c846c,calls: constructor or destructor: code 0.58,UMovieTexture::UMovieTexture(void)
 1046d8d0,61,same,000f653b,name,ANavigationPoint::ReleaseNode(class APawn *)
 1046d910,61,same,000f6569,calls,ANavigationPoint::PlayerReleaseNode(class APawn *)
@@ -11262,7 +11262,7 @@ address,size,status,xbox,how,name
 1047b108,20,library,,,Catch@1047b108
 1047b11c,30,library,,,Catch@1047b11c
 1047b140,30,review,000f431d,name: calls 1/1; vcalls -0x8 -0x4; code 0.05,virtual AMover::ClearPathReferences(void)
-1047b160,524,review,000f3f33,name: strings +0 -10; calls 2/4,FPathBuilder::getScout(void)
+1047b160,524,review,000f3f33,name: strings +0 -5; calls 2/4,FPathBuilder::getScout(void)
 1047b36c,20,library,,,Catch@1047b36c
 1047b380,30,library,,,Catch@1047b380
 1047b3a0,309,new,,,APathNode::UpdateNodeTexture(void)
@@ -11476,7 +11476,7 @@ address,size,status,xbox,how,name
 10488830,174,new,,,"APawn::jumpReachable(class FVector const &, int, class AActor *)"
 104888de,20,library,,,Catch@104888de
 104888f2,29,library,,,Catch@104888f2
-10488910,4081,review,000f2179,name: strings +0 -1; vcalls +0xb0,APawn::UpdateMovementAnimation(float)
+10488910,4081,review,000f2179,name: vcalls +0xb0,APawn::UpdateMovementAnimation(float)
 10489901,29,library,,,Catch@10489901
 1048991e,29,library,,,Catch@1048991e
 10489960,401,review,000f18af,name: calls 2/8,virtual APawn::DebugOutputSelf(class FOutputDevice &)
@@ -12050,7 +12050,7 @@ address,size,status,xbox,how,name
 104c2082,20,library,,,Catch@104c2082
 104c2096,30,library,,,Catch@104c2096
 104c2110,5086,new,,,FUN_104c2110
-104c3510,10573,review,0019fe7c,string: strings +0 -3; floats -0.000977517; calls 76/50; vcalls +0x28 +0x24 +0x50 -0xc8 -0x8 +10 more,RenderStaticMesh
+104c3510,10573,review,0019fe7c,string: strings +0 -2; floats -0.000977517; calls 76/50; vcalls +0x28 +0x24 +0x50 -0xc8 -0x8 +10 more,RenderStaticMesh
 104c5e6e,29,library,,,Catch@104c5e6e
 104c5e8b,30,library,,,Catch@104c5e8b
 104c5eb0,87,new,,,FUN_104c5eb0
@@ -12499,7 +12499,7 @@ address,size,status,xbox,how,name
 104edab0,20,library,,,Catch@104edab0
 104edac4,29,library,,,Catch@104edac4
 104edaf0,163,same,000e8680,name,"AActor::execPlayFeedbackEffect(struct FFrame &, void *)"
-104edba0,205,review,000e86e8,name: strings +1 -0,"AActor::execStopFeedbackEffect(struct FFrame &, void *)"
+104edba0,205,same,000e86e8,name,"AActor::execStopFeedbackEffect(struct FFrame &, void *)"
 104edc70,107,same,000e50bb,name,"ASquadMarker::execInitiate(struct FFrame &, void *)"
 104ede40,126,review,,"in our source, but no Xbox function matched","AActor::execDebugClock(struct FFrame &, void *)"
 104edebe,20,library,,,Catch@104edebe
@@ -12735,7 +12735,7 @@ address,size,status,xbox,how,name
 104fb310,52,new,,,FUN_104fb310
 104fb350,124,new,,,FUN_104fb350
 104fb3f0,26,new,,,FUN_104fb3f0
-104fb410,1099,review,000fac28,name: strings +0 -2; calls 22/21; vcalls -0xc,"ASecurity::execNativePerform(struct FFrame &, void *)"
+104fb410,1099,review,000fac28,name: calls 22/21; vcalls -0xc,"ASecurity::execNativePerform(struct FFrame &, void *)"
 104fb85b,20,library,,,Catch@104fb85b
 104fb86f,75,library,,,Catch@104fb86f
 104fb8d0,7,same,0011b59a,vtable,virtual AShadowProjector::GetProjTexture(void)
@@ -12927,7 +12927,7 @@ address,size,status,xbox,how,name
 10505a54,20,library,,,Catch@10505a54
 10505a68,30,library,,,Catch@10505a68
 10505a90,101,same,00046c8a,name,"virtual UAnimNotify_SoundCue::Notify(class UMeshInstance *, class AActor *)"
-10505b00,172,review,00046d0f,name: strings +1 -2; calls 3/3; vcalls +0x0 -0x4; code 0.40,"virtual UAnimNotify_MeleeHit::Notify(class UMeshInstance *, class AActor *)"
+10505b00,172,review,00046d0f,name: strings +1 -1; calls 3/3; vcalls +0x0 -0x4; code 0.40,"virtual UAnimNotify_MeleeHit::Notify(class UMeshInstance *, class AActor *)"
 10505bac,20,library,,,Catch@10505bac
 10505bc0,30,library,,,Catch@10505bc0
 10505be0,1323,review,0004966e,name: strings +1 -0; vcalls +0x0,"virtual UAnimNotify_GoRagdoll::Notify(class UMeshInstance *, class AActor *)"
@@ -13072,7 +13072,7 @@ address,size,status,xbox,how,name
 1050d480,5604,new,,,DrawImpostor
 1050ea64,29,library,,,Catch@1050ea64
 1050ea81,30,library,,,Catch@1050ea81
-1050eaa0,14733,review,0004d6d3,name: strings +8 -0; floats +16777200.0 +3.35 +16.0 +1 more; calls 79/48; arguments; vcalls +0x5c +0x8c +0x94 -0x4 -0xc8 -0xd4 +6 more; code 0.59,"virtual USkeletalMeshInstance::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)"
+1050eaa0,14733,review,0004d6d3,name: strings +5 -0; floats +16777200.0 +3.35 +16.0 +1 more; calls 79/48; arguments; vcalls +0x5c +0x8c +0x94 -0x4 -0xc8 -0xd4 +6 more; code 0.59,"virtual USkeletalMeshInstance::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)"
 1051245c,29,library,,,Catch@1051245c
 10512479,30,library,,,Catch@10512479
 105124a0,466,review,0005059d,name: strings +1 -0,"virtual UAnimNotify_MatSubAction::Notify(class UMeshInstance *, class AActor *)"
@@ -13419,7 +13419,7 @@ address,size,status,xbox,how,name
 105271f0,41,new,,,FUN_105271f0
 10527220,15,new,,,FUN_10527220
 10527230,248,same,00098f4d,name: constructor or destructor: calls 7/7; code 0.43,UStaticMesh::UStaticMesh(void)
-10527330,1665,review,00099217,name: strings +0 -5; calls 33/32; vcalls -0x4 -0xc -0x44 +3 more; code 0.60,virtual UStaticMesh::Serialize(class FArchive &)
+10527330,1665,review,00099217,name: strings +0 -1; calls 33/32; vcalls -0x4 -0xc -0x44 +3 more; code 0.60,virtual UStaticMesh::Serialize(class FArchive &)
 105279c3,20,library,,,Catch@105279c3
 105279d7,30,library,,,Catch@105279d7
 10527a00,198,review,000991b5,name: calls 8/7; vcalls -0xc -0x4 -0x20; code 0.47,virtual UStaticMeshInstance::Serialize(class FArchive &)
@@ -13739,7 +13739,7 @@ address,size,status,xbox,how,name
 10546380,4496,review,0006f0f1,name: calls 27/32; vcalls +0xc +0x0 -0x4 -0x8,"UTerrainSector::AttachProjector(class AProjector *, struct FProjectorRenderInfo *, int, int, int, int)"
 10547513,20,library,,,Catch@10547513
 10547527,30,library,,,Catch@10547527
-10547550,2667,review,0003ed42,vtable: strings +2 -0; floats +524288.0; calls 14/0; vcalls +0xc +0x14 +0xa8 +4 more; code 0.00,"virtual UTerrainPrimitive::Illuminate(class AActor *, int)"
+10547550,2667,review,0003ed42,vtable: strings +1 -0; floats +524288.0; calls 14/0; vcalls +0xc +0x14 +0xa8 +4 more; code 0.00,"virtual UTerrainPrimitive::Illuminate(class AActor *, int)"
 10547fcd,23,library,,,Catch@10547fcd
 10547fe4,30,library,,,Catch@10547fe4
 10548010,313,same,0006ff9a,name: constructor or destructor: calls 2/1,ATerrainInfo::ATerrainInfo(void)
@@ -14061,7 +14061,7 @@ address,size,status,xbox,how,name
 1055c040,749,same,0015514a,name,"virtual UTrailEmitter::RenderParticles(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)"
 1055c32d,20,library,,,Catch@1055c32d
 1055c341,30,library,,,Catch@1055c341
-1055c360,420,review,000a97ad,name: strings +9 -0,static FURL::StaticInit(void)
+1055c360,420,same,000a97ad,name,static FURL::StaticInit(void)
 1055c504,20,library,,,Catch@1055c504
 1055c518,30,library,,,Catch@1055c518
 1055c540,201,same,000a98dc,name,static FURL::StaticExit(void)
@@ -14239,7 +14239,7 @@ address,size,status,xbox,how,name
 10563430,237,review,001826cb,alike: floats -2.0; calls 4/6; vcalls +0xc,"virtual UProfileManager::DeleteProfile(int, int, int)"
 10563520,425,new,,,"virtual UProfileManager::AddProfileInfo(class FString const &, int)"
 105636d0,100,new,,,UProfileManager::~UProfileManager(void)
-10563740,1792,review,00182dad,string: strings +12 -0; calls 22/46; vcalls +0x24 +0xc +0x0; code 0.28,"virtual UProfileManager::Exec(char const *, class FOutputDevice &)"
+10563740,1792,review,00182dad,string: calls 22/46; vcalls +0x24 +0xc +0x0; code 0.28,"virtual UProfileManager::Exec(char const *, class FOutputDevice &)"
 10563e40,20,library,,,Catch@10563e40
 10563e54,30,library,,,Catch@10563e54
 10563e80,9,new,,,UStimulus::Group
@@ -14252,7 +14252,7 @@ address,size,status,xbox,how,name
 105640a0,11,same,0019d542,calls,ExitForceFeedback
 105640b0,11,inline,,inlined into AActor::execForceFeedbackSupported on the Xbox,FUN_105640b0
 105640c0,1,inline,,inlined into AActor::execPlayFeedbackEffect on the Xbox,FUN_105640c0
-105640d0,1,new,,,FUN_105640d0
+105640d0,1,inline,,inlined into AActor::execStopFeedbackEffect on the Xbox,FUN_105640d0
 10564110,290,new,,,FUN_10564110
 105642a0,221,new,,,FUN_105642a0
 105643a0,83,new,,,FUN_105643a0
@@ -14395,7 +14395,7 @@ address,size,status,xbox,how,name
 10567390,89,same,00053f9b,name,"virtual UDownload::ReceiveFile(class UNetConnection *, int, char const *, int)"
 105673e9,20,library,,,Catch@105673e9
 105673fd,30,library,,,Catch@105673fd
-10567430,575,review,00053fbb,name: strings +1 -2; calls 5/6,"virtual UDownload::ReceiveData(unsigned char *, int)"
+10567430,575,review,00053fbb,name: strings +0 -1; calls 5/6,"virtual UDownload::ReceiveData(unsigned char *, int)"
 1056766f,20,library,,,Catch@1056766f
 10567683,29,library,,,Catch@10567683
 105676b0,74,same,00052ce1,name,virtual UDownload::DownloadError(char const *)
@@ -14415,7 +14415,7 @@ address,size,status,xbox,how,name
 10567968,30,library,,,Catch@10567968
 10567990,6,same,00052d76,name,static UNetDriver::GetNetworkState(void)
 105679a0,7,new,,,static UNetDriver::SetNetworkState(enum kNetworkState)
-105679b0,1016,review,00053554,name: strings +12 -0; calls 28/40,UNetDriver::StaticConstructor(void)
+105679b0,1016,review,00053554,name: calls 28/40,UNetDriver::StaticConstructor(void)
 10567da8,20,library,,,Catch@10567da8
 10567dbc,30,library,,,Catch@10567dbc
 10567de0,1,new,,,virtual UNetDriver::AssertValid(void)
@@ -14427,7 +14427,7 @@ address,size,status,xbox,how,name
 10567f00,102,same,00052e57,name,UNetPendingLevel::NotifySendingFile
 10567f66,20,library,,,Catch@10567f66
 10567f7a,30,library,,,Catch@10567f7a
-10567fa0,172,review,00055359,name: strings +0 -10; calls 2/10; vcalls -0x9c -0x0 -0x94 +2 more; code 0.10,UNetPendingLevel::Tick
+10567fa0,172,review,00055359,name: strings +0 -6; calls 2/10; vcalls -0x9c -0x0 -0x94 +2 more; code 0.10,UNetPendingLevel::Tick
 1056804c,20,library,,,Catch@1056804c
 10568060,30,library,,,Catch@10568060
 10568080,104,review,00052e81,name: vcalls +0x9c,UNetPendingLevel::SendJoin
@@ -14551,7 +14551,7 @@ address,size,status,xbox,how,name
 1056b824,20,library,,,Catch@1056b824
 1056b838,30,library,,,Catch@1056b838
 1056b8c0,78,same,000541b6,name,virtual UPackageMapLevel::CanSerializeObject(class UObject *)
-1056b910,551,review,00054203,name: strings +0 -4; calls 2/4; vcalls -0xc,"virtual UPackageMapLevel::SerializeObject(class FArchive &, class UClass *, class UObject *&)"
+1056b910,551,review,00054203,name: strings +0 -2; calls 2/4; vcalls -0xc,"virtual UPackageMapLevel::SerializeObject(class FArchive &, class UClass *, class UObject *&)"
 1056bb37,20,library,,,Catch@1056bb37
 1056bb4b,65,library,,,Catch@1056bb4b
 1056bb90,73,new,,,FUN_1056bb90
@@ -14567,7 +14567,7 @@ address,size,status,xbox,how,name
 1056c150,99,same,00054a81,name,UDemoPlayPendingLevel::Tick
 1056c1b3,20,library,,,Catch@1056c1b3
 1056c1c7,30,library,,,Catch@1056c1c7
-1056c1f0,231,review,000561f2,name: strings +0 -10; calls 3/5,UNetDriver::UNetDriver(void)
+1056c1f0,231,review,000561f2,name: strings +0 -5; calls 3/5,UNetDriver::UNetDriver(void)
 1056c2d7,20,library,,,Catch@1056c2d7
 1056c2eb,30,library,,,Catch@1056c2eb
 1056c310,35,new,,,FUN_1056c310
@@ -14621,7 +14621,7 @@ address,size,status,xbox,how,name
 1056d47d,20,library,,,Catch@1056d47d
 1056d491,30,library,,,Catch@1056d491
 1056d4b0,120,review,00058771,calls: code 0.27,UPendingLevel::UPendingLevel
-1056d530,328,review,000587b2,name: strings +1 -0; vcalls +0x9c +0x100 -0xe0,UNetPendingLevel::UNetPendingLevel
+1056d530,328,review,000587b2,name: vcalls +0x9c +0x100 -0xe0,UNetPendingLevel::UNetPendingLevel
 1056d678,20,library,,,Catch@1056d678
 1056d68c,29,library,,,Catch@1056d68c
 1056d6c0,34,new,,,FUN_1056d6c0
@@ -14772,7 +14772,7 @@ address,size,status,xbox,how,name
 10573520,860,review,0005b8c1,name: calls 25/19; vcalls -0x8 -0xc -0x4,"virtual UDemoRecDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)"
 1057387c,20,library,,,Catch@1057387c
 10573890,30,library,,,Catch@10573890
-105738b0,2793,review,0005a98f,name: strings +2 -3; calls 46/76; vcalls -0xc8 -0xc -0x0 +2 more; code 0.38,UNetPendingLevel::NotifyReceivedText
+105738b0,2793,review,0005a98f,name: strings +0 -2; calls 46/76; vcalls -0xc8 -0xc -0x0 +2 more; code 0.38,UNetPendingLevel::NotifyReceivedText
 10574399,20,library,,,Catch@10574399
 105743ad,30,library,,,Catch@105743ad
 105743f0,1370,review,0005be93,name: calls 21/23; vcalls -0x18 -0x4 -0x8 +1 more,virtual UDownload::DownloadDone(void)
@@ -14821,7 +14821,7 @@ address,size,status,xbox,how,name
 1057646b,20,library,,,Catch@1057646b
 1057647f,47,library,,,Catch@1057647f
 10576770,61,review,00082a82,calls: code 0.43,KBatchTest
-105767b0,96,review,00082889,calls: strings +0 -3; calls 2/0; arguments; code 0.10,McdBatchTestBucket
+105767b0,96,review,00082889,calls: strings +0 -2; calls 2/0; arguments; code 0.10,McdBatchTestBucket
 105767e9,17,library,,,Catch@105767e9
 105767fa,8,library,,,Catch@105767fa
 10576802,20,library,,,Catch@10576802
@@ -14881,7 +14881,7 @@ address,size,status,xbox,how,name
 10577de0,81,new,,,KDebugShow
 10577e31,20,library,,,Catch@10577e31
 10577e45,30,library,,,Catch@10577e45
-10577e70,208,review,0007e912,name: strings +1 -0; code 0.57,KMessageHandler
+10577e70,208,review,0007e912,name: code 0.57,KMessageHandler
 10577f40,20,library,,,Catch@10577f40
 10577f54,30,library,,,Catch@10577f54
 10577f80,224,new,,,KMessageHandler
@@ -15036,7 +15036,7 @@ address,size,status,xbox,how,name
 1057fbd0,51,new,,,FUN_1057fbd0
 1057fc10,88,inline,,inlined into KCloseModelPair on the Xbox,FUN_1057fc10
 1057fc70,88,same,000843c1,calls,FUN_1057fc70
-1057fd90,2144,review,00086311,name: strings +1 -0; floats -3.40282e+38,KPerContactCB
+1057fd90,2144,review,00086311,name: floats -3.40282e+38,KPerContactCB
 105805f0,20,library,,,Catch@105805f0
 10580604,30,library,,,Catch@10580604
 10580630,53,same,000845e4,alike,KarmaGlobals::KarmaGlobals
@@ -15162,7 +15162,7 @@ address,size,status,xbox,how,name
 10585e60,186,same,0008900a,name,"AActor::execKEnableCollision(struct FFrame &, void *)"
 10585f1a,20,library,,,Catch@10585f1a
 10585f2e,30,library,,,Catch@10585f2e
-10585f50,2451,review,00085b4a,name: strings +7 -0; calls 22/25; vcalls +0x0 +0xc8,"KAggregateGeomInstance(class FKAggregateGeom *, class FVector const &, struct McdGeomMan *, char const *)"
+10585f50,2451,review,00085b4a,name: strings +5 -0; calls 22/25; vcalls +0x0 +0xc8,"KAggregateGeomInstance(class FKAggregateGeom *, class FVector const &, struct McdGeomMan *, char const *)"
 105868e6,20,library,,,Catch@105868e6
 105868fa,30,library,,,Catch@105868fa
 10586920,232,new,,,AddVertexIfNotPresent
@@ -15348,7 +15348,7 @@ address,size,status,xbox,how,name
 1058f710,389,review,00091192,name: vcalls +0x100 -0xe0,KInitActorKarma
 1058f895,20,library,,,Catch@1058f895
 1058f8a9,30,library,,,Catch@1058f8a9
-1058f8d0,1587,review,0008f45a,name: strings +34 -0; floats -0.01,KInitLevelKarma
+1058f8d0,1587,review,0008f45a,name: floats -0.01,KInitLevelKarma
 1058ff03,20,library,,,Catch@1058ff03
 1058ff17,8,library,,,Catch@1058ff17
 1058ff1f,17,library,,,Catch@1058ff1f
@@ -15626,7 +15626,7 @@ address,size,status,xbox,how,name
 1059b5a0,25,same,0018ffc0,calls,keaPoolPopFrame
 1059b5c0,33,same,0018ffe0,calls,keaPoolInit
 1059b5f0,100,same,00190010,alike,keaPoolAlloc
-1059b660,625,review,00190080,string: strings +0 -9,KeaMakeWorkspace
+1059b660,625,same,00190080,string,KeaMakeWorkspace
 1059b910,41,new,,,FUN_1059b910
 1059b940,1287,review,00190610,alike: arguments,MdtKeaMemoryRequired
 1059be50,1,new,,,FUN_1059be50
@@ -16364,7 +16364,7 @@ address,size,status,xbox,how,name
 105ed5b0,475,same,001f5fe0,string,qh_markvoronoi
 105ed790,286,same,001f4c20,string,qh_order_vertexneighbors
 105ed8b0,1814,same,001f9db0,string,qh_printafacet
-105ee030,3131,review,001f90b0,calls: strings +61 -0; floats +0.02 +1.70141e+38 +1.0; calls 31/1; code 0.01,qh_printbegin
+105ee030,3131,review,001f90b0,calls: strings +36 -0; floats +0.02 +1.70141e+38 +1.0; calls 31/1; code 0.01,qh_printbegin
 105eece0,350,same,001f4d40,string,qh_printcenter
 105eee40,610,same,001f7a30,string,qh_printcentrum
 105ef0b0,381,same,001f7ca0,string,qh_printend
@@ -16385,7 +16385,7 @@ address,size,status,xbox,how,name
 105f04b0,447,same,001f84d0,string,qh_printfacet4geom_simplicial
 105f0670,283,same,001f53e0,calls,qh_printfacetNvertex_nonsimplicial
 105f0790,243,same,001f5500,alike,qh_printfacetNvertex_simplicial
-105f0890,1416,review,001f86a0,string: strings +0 -2,qh_printfacetheader
+105f0890,1416,review,001f86a0,string: strings +0 -1,qh_printfacetheader
 105f0e20,513,same,001f8c40,string,qh_printfacetridges
 105f1030,1228,review,001fa530,string: strings +2 -0,qh_printfacets
 105f1500,220,same,001f5600,string,qh_printhelp_degenerate
@@ -16711,7 +16711,7 @@ address,size,status,xbox,how,name
 106052b0,476,review,001cab90,string: arguments,WritePrimitive
 106054b0,58,new,,,FUN_106054b0
 106054f0,86,new,,,FUN_106054f0
-10605550,100,review,001caa70,calls: strings +4 -2; calls 4/2; arguments; code 0.28,WritePrimitiveBox
+10605550,100,review,001caa70,calls: strings +3 -2; calls 4/2; arguments; code 0.28,WritePrimitiveBox
 106055c0,100,review,001caac0,calls: arguments,WritePrimitiveCylinder
 10605630,3,new,,,FUN_10605630
 10605640,127,review,001cab10,alike: arguments,WritePrimitiveConvex

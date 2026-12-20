@@ -710,8 +710,9 @@ def float_values(counter):
 
 
 def strings(counter):
+    """The strings a function uses, without how often it loads each one, as with floats."""
     # assertion text and source file names only exist in the PC build
-    return collections.Counter({s: n for s, n in counter.items() if not re.search(r"\.(cpp|h)$", s, re.I)})
+    return collections.Counter({s: 1 for s in counter if not re.search(r"\.(cpp|h)$", s, re.I)})
 
 
 def _delta(a, b, fmt):

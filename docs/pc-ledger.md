@@ -149,10 +149,10 @@ The builds differ in ways that affect these features, and the comparison allows 
   - a field reached through a pointer the code moved first.
 
   Each of these is normalised.
-- **Registers.** One build keeps a float constant in a register where the other loads it
-  again, so floats are compared by which values appear, not how often. `0.0` and `-0.0`
-  are left out, since both builds often make them without a constant (`xorps`, `fldz`,
-  `fchs`).
+- **Registers.** One build keeps a constant's value or address in a register where the
+  other loads it again, so floats and strings are compared by which ones appear, not how
+  often. `0.0` and `-0.0` are left out, since both builds often make them without a
+  constant (`xorps`, `fldz`, `fchs`).
 - **Assertions.** Strings that name source files come only from the PC build's
   assertions, so they are ignored.
 
