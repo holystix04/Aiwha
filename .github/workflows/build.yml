@@ -27,17 +27,23 @@ jobs:
           - { name: windows-clang-cl, os: windows-2022, options: -G Ninja -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl }
     steps:
       - uses: actions/checkout@v4
-      - name: Install ninja
+      # sdl3 needs the x11 or wayland headers to build its video code on linux; opengl and sound headers come too
+      - name: Install ninja and SDL3's build dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ninja-build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev \
+            libxi-dev libxss-dev libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl-dev \
+            libgl-dev libasound2-dev libpulse-dev libdbus-1-dev libudev-dev
       - name: Set up Visual Studio's environment
         if: runner.os == 'Windows'
         shell: cmd
         run: |
           call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
           set >> "%GITHUB_ENV%"
+      # the runners have no sdl3 package, so it is built from source to cover the window, sound and opengl code
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo ${{ matrix.options }}
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DAIWHA_FETCH_SDL3=ON ${{ matrix.options }}
       # keep going, so one run shows every error
       - name: Build
         run: cmake --build build --parallel -- -k 0

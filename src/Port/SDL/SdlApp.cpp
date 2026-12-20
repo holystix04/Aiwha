@@ -1,0 +1,585 @@
+// the sdl host for linux and windows: the main thread serves sdl's events while the game runs on its own thread. the
+// keyboard and the first controller together are pad 0, as on the mac.
+#include "PortApp.h"
+#include "SdlHost.h"
+
+#include <SDL3/SDL.h>
+
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <csignal>
+#include <cstdlib>
+#include <cstring>
+#include <mutex>
+#include <string>
+#include <vector>
+
+#if defined(__GLIBC__)
+#include <execinfo.h>
+#include <unistd.h>
+#endif
+
+using namespace port;
+
+namespace {
+
+std::atomic<bool> GQuitRequested{false};
+std::atomic<bool> GGameDone{false};
+std::atomic<bool> GFullscreen{false};
+std::atomic<int> GImageWidth{640}, GImageHeight{480};
+SDL_Window* GWindow;
+
+bool NoPresent()
+{
+    static const bool Value = getenv("AIWHA_NOPRESENT") != nullptr;
+    return Value;
+}
+
+// keys held, by scancode, written by the main thread
+std::atomic<bool> GKeys[SDL_SCANCODE_COUNT];
+
+std::mutex GInputLock;
+MouseState GMouse;
+float GWheelRest;
+// the controllers in the order they arrived, read into pad states by the main thread
+std::vector<SDL_Gamepad*> GGamepads;
+PadState GPads[4];
+int GPadCount;
+
+int16_t StickValue(Sint16 Value, bool bFlip)
+{
+    // sdl's y axes point down and the xbox's up
+    if (!bFlip)
+        return Value;
+    return Value == -32768 ? 32767 : static_cast<int16_t>(-Value);
+}
+
+uint8_t ButtonValue(bool bDown)
+{
+    return bDown ? 255 : 0;
+}
+
+uint8_t TriggerValue(Sint16 Value)
+{
+    return static_cast<uint8_t>(std::clamp(Value, Sint16(0), Sint16(32767)) * 255 / 32767);
+}
+
+void ReadGamepads()
+{
+    PadState Pads[4] = {};
+    int Count = 0;
+    for (SDL_Gamepad* Pad : GGamepads)
+    {
+        if (Count == 4)
+            break;
+        PadState& State = Pads[Count++];
+        State.Analog[PAD_A] = ButtonValue(SDL_GetGamepadButton(Pad, SDL_GAMEPAD_BUTTON_SOUTH));
+        State.Analog[PAD_B] = ButtonValue(SDL_GetGamepadButton(Pad, SDL_GAMEPAD_BUTTON_EAST));
+        State.Analog[PAD_X] = ButtonValue(SDL_GetGamepadButton(Pad, SDL_GAMEPAD_BUTTON_WEST));
+        State.Analog[PAD_Y] = ButtonValue(SDL_GetGamepadButton(Pad, SDL_GAMEPAD_BUTTON_NORTH));
+        State.Analog[PAD_Black] = ButtonValue(SDL_GetGamepadButton(Pad, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER));
+        State.Analog[PAD_White] = ButtonValue(SDL_GetGamepadButton(Pad, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER));
+        State.Analog[PAD_LeftTrigger] = TriggerValue(SDL_GetGamepadAxis(Pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER));
+        State.Analog[PAD_RightTrigger] = TriggerValue(SDL_GetGamepadAxis(Pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER));
+        static const struct { SDL_GamepadButton Button; int Bit; } Digital[] = {
+            {SDL_GAMEPAD_BUTTON_DPAD_UP, PAD_DpadUp}, {SDL_GAMEPAD_BUTTON_DPAD_DOWN, PAD_DpadDown},
+            {SDL_GAMEPAD_BUTTON_DPAD_LEFT, PAD_DpadLeft}, {SDL_GAMEPAD_BUTTON_DPAD_RIGHT, PAD_DpadRight},
+            {SDL_GAMEPAD_BUTTON_START, PAD_Start}, {SDL_GAMEPAD_BUTTON_BACK, PAD_Back},
+            {SDL_GAMEPAD_BUTTON_LEFT_STICK, PAD_LeftThumb}, {SDL_GAMEPAD_BUTTON_RIGHT_STICK, PAD_RightThumb},
+        };
+        for (const auto& Map : Digital)
+        {
+            if (SDL_GetGamepadButton(Pad, Map.Button))
+                State.Digital |= Map.Bit;
+        }
+        State.LeftX = StickValue(SDL_GetGamepadAxis(Pad, SDL_GAMEPAD_AXIS_LEFTX), false);
+        State.LeftY = StickValue(SDL_GetGamepadAxis(Pad, SDL_GAMEPAD_AXIS_LEFTY), true);
+        State.RightX = StickValue(SDL_GetGamepadAxis(Pad, SDL_GAMEPAD_AXIS_RIGHTX), false);
+        State.RightY = StickValue(SDL_GetGamepadAxis(Pad, SDL_GAMEPAD_AXIS_RIGHTY), true);
+    }
+    std::lock_guard<std::mutex> Guard(GInputLock);
+    memcpy(GPads, Pads, sizeof(GPads));
+    GPadCount = Count;
+}
+
+void OnMouse(const SDL_Event& Event)
+{
+    if (!GWindow)
+        return;
+    int WindowW, WindowH;
+    SDL_GetWindowSize(GWindow, &WindowW, &WindowH);
+    int X, Y, W, H;
+    sdl::ImageRect(WindowW, WindowH, X, Y, W, H);
+    if (W <= 0 || H <= 0)
+        return;
+    std::lock_guard<std::mutex> Guard(GInputLock);
+    float PointX, PointY;
+    SDL_GetMouseState(&PointX, &PointY);
+    if (Event.type == SDL_EVENT_MOUSE_MOTION)
+    {
+        PointX = Event.motion.x;
+        PointY = Event.motion.y;
+    }
+    GMouse.X = (PointX - X) / W;
+    GMouse.Y = (PointY - Y) / H;
+    GMouse.Inside = GMouse.X >= 0.f && GMouse.X < 1.f && GMouse.Y >= 0.f && GMouse.Y < 1.f;
+    if (Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || Event.type == SDL_EVENT_MOUSE_BUTTON_UP)
+    {
+        const int Bit = Event.button.button == SDL_BUTTON_LEFT ? MOUSE_Left : Event.button.button == SDL_BUTTON_RIGHT ? MOUSE_Right
+            : Event.button.button == SDL_BUTTON_MIDDLE ? MOUSE_Middle : 0;
+        // a press on the bars beside the image is not the game's
+        if (Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && GMouse.Inside)
+            GMouse.Buttons |= Bit;
+        else if (Event.type == SDL_EVENT_MOUSE_BUTTON_UP)
+            GMouse.Buttons &= ~Bit;
+    }
+    else if (Event.type == SDL_EVENT_MOUSE_WHEEL)
+    {
+        GWheelRest += Event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -Event.wheel.y : Event.wheel.y;
+        const int Notches = static_cast<int>(GWheelRest);
+        GMouse.Wheel += Notches;
+        GWheelRest -= Notches;
+    }
+}
+
+void OnEvent(const SDL_Event& Event)
+{
+    switch (Event.type)
+    {
+    case SDL_EVENT_QUIT:
+    case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+        GQuitRequested = true;
+        break;
+    case SDL_EVENT_KEY_DOWN:
+    case SDL_EVENT_KEY_UP:
+        if (Event.key.scancode < SDL_SCANCODE_COUNT)
+            GKeys[Event.key.scancode] = Event.type == SDL_EVENT_KEY_DOWN;
+        break;
+    case SDL_EVENT_WINDOW_FOCUS_LOST:
+        // a key let go in another window never arrives here
+        for (auto& Key : GKeys)
+            Key = false;
+        break;
+    case SDL_EVENT_MOUSE_MOTION:
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+    case SDL_EVENT_MOUSE_BUTTON_UP:
+    case SDL_EVENT_MOUSE_WHEEL:
+        OnMouse(Event);
+        break;
+    case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
+        GFullscreen = true;
+        break;
+    case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
+        GFullscreen = false;
+        break;
+    case SDL_EVENT_GAMEPAD_ADDED:
+        if (SDL_Gamepad* Pad = SDL_OpenGamepad(Event.gdevice.which))
+            GGamepads.push_back(Pad);
+        break;
+    case SDL_EVENT_GAMEPAD_REMOVED:
+        for (auto It = GGamepads.begin(); It != GGamepads.end(); ++It)
+        {
+            if (SDL_GetGamepadID(*It) == Event.gdevice.which)
+            {
+                SDL_CloseGamepad(*It);
+                GGamepads.erase(It);
+                break;
+            }
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+// the window's content becomes the largest whole multiple of the image that fits most of the screen, or smaller than
+// one when even that does not fit. main thread only.
+void FitWindow(int Width, int Height)
+{
+    if (!GWindow || (SDL_GetWindowFlags(GWindow) & SDL_WINDOW_FULLSCREEN))
+        return;
+    SDL_Rect Usable;
+    if (!SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(GWindow), &Usable))
+        return;
+    const double Room = std::min(Usable.w * 0.8 / Width, Usable.h * 0.8 / Height);
+    const double Scale = Room >= 1.0 ? std::floor(Room) : Room;
+    SDL_SetWindowSize(GWindow, static_cast<int>(Width * Scale), static_cast<int>(Height * Scale));
+}
+
+struct FGame
+{
+    int (*Main)(int, char**);
+    int Argc;
+    char** Argv;
+    int Result = 1;
+};
+
+int SDLCALL GameThread(void* Arg)
+{
+    FGame* Game = static_cast<FGame*>(Arg);
+    Game->Result = Game->Main(Game->Argc, Game->Argv);
+    GGameDone = true;
+    // wakes the main thread's wait
+    SDL_Event Wake = {};
+    Wake.type = SDL_EVENT_USER;
+    SDL_PushEvent(&Wake);
+    return 0;
+}
+
+#if defined(__GLIBC__)
+// dev aid: a crash prints its stack to stderr
+void CrashHandler(int Signal)
+{
+    void* Frames[64];
+    const int Count = backtrace(Frames, 64);
+    const char Header[] = "crash backtrace:\n";
+    (void)!write(STDERR_FILENO, Header, sizeof(Header) - 1);
+    backtrace_symbols_fd(Frames, Count, STDERR_FILENO);
+    signal(Signal, SIG_DFL);
+    raise(Signal);
+}
+#endif
+
+// dev aid: AIWHA_PAD_SEQ="a@5-5.2,ly+@10-14" holds a control between two times in seconds. a "1:" prefix sends it to
+// pad 1 instead of pad 0, and a pad named this way counts as connected.
+struct FSeqItem
+{
+    std::string Name;
+    double Start, End;
+    int Pad;
+};
+
+const std::vector<FSeqItem>& PadSequence()
+{
+    static const std::vector<FSeqItem> Items = [] {
+        std::vector<FSeqItem> Out;
+        const char* Text = getenv("AIWHA_PAD_SEQ");
+        std::string Rest = Text ? Text : "";
+        while (!Rest.empty())
+        {
+            const size_t Comma = Rest.find(',');
+            std::string Body = Rest.substr(0, Comma);
+            Rest = Comma == std::string::npos ? "" : Rest.substr(Comma + 1);
+            int Pad = 0;
+            if (Body.size() > 2 && Body[1] == ':' && Body[0] >= '0' && Body[0] <= '3')
+            {
+                Pad = Body[0] - '0';
+                Body = Body.substr(2);
+            }
+            const size_t At = Body.find('@');
+            const size_t Dash = Body.find('-', At);
+            if (At != std::string::npos && Dash != std::string::npos)
+                Out.push_back({Body.substr(0, At), atof(Body.c_str() + At + 1), atof(Body.c_str() + Dash + 1), Pad});
+        }
+        return Out;
+    }();
+    return Items;
+}
+
+void Press(PadState* State, const std::string& Name)
+{
+    static const char* const Analog[] = {"a", "b", "x", "y", "black", "white", "lt", "rt"};
+    for (int i = 0; i < 8; i++)
+    {
+        if (Name == Analog[i])
+            State->Analog[i] = 255;
+    }
+    if (Name == "start") State->Digital |= PAD_Start;
+    if (Name == "back") State->Digital |= PAD_Back;
+    if (Name == "up") State->Digital |= PAD_DpadUp;
+    if (Name == "down") State->Digital |= PAD_DpadDown;
+    if (Name == "left") State->Digital |= PAD_DpadLeft;
+    if (Name == "right") State->Digital |= PAD_DpadRight;
+    if (Name == "lx+") State->LeftX = 32767;
+    if (Name == "lx-") State->LeftX = -32768;
+    if (Name == "ly+") State->LeftY = 32767;
+    if (Name == "ly-") State->LeftY = -32768;
+    if (Name == "rx+") State->RightX = 32767;
+    if (Name == "rx-") State->RightX = -32768;
+    if (Name == "ry+") State->RightY = 32767;
+    if (Name == "ry-") State->RightY = -32768;
+}
+
+double Seconds()
+{
+    return static_cast<double>(SDL_GetTicksNS()) * 1e-9;
+}
+
+}
+
+SDL_Window* port::sdl::OpenWindow(int width, int height)
+{
+    GImageWidth = width;
+    GImageHeight = height;
+    struct FOpen
+    {
+        int Width, Height;
+    } Open = {width, height};
+    SDL_RunOnMainThread([](void* Arg) {
+        const FOpen* Size = static_cast<const FOpen*>(Arg);
+        if (!SDL_InitSubSystem(SDL_INIT_VIDEO))
+        {
+            SDL_Log("no display: %s", SDL_GetError());
+            return;
+        }
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 5);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+        SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+        // the game draws into its own framebuffer; the window's only shows it
+        SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0);
+        SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 0);
+        SDL_WindowFlags Flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+        if (NoPresent())
+            Flags |= SDL_WINDOW_HIDDEN;
+        GWindow = SDL_CreateWindow("Aiwha", Size->Width, Size->Height, Flags);
+        if (!GWindow)
+        {
+            SDL_Log("no window: %s", SDL_GetError());
+            return;
+        }
+        SDL_SetWindowMinimumSize(GWindow, 320, 240);
+        FitWindow(Size->Width, Size->Height);
+        SDL_SetWindowPosition(GWindow, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+    }, &Open, true);
+    return GWindow;
+}
+
+void port::sdl::SetImageSize(int width, int height)
+{
+    if (width == GImageWidth && height == GImageHeight)
+        return;
+    GImageWidth = width;
+    GImageHeight = height;
+    SDL_RunOnMainThread([](void*) { FitWindow(GImageWidth, GImageHeight); }, nullptr, false);
+}
+
+void port::sdl::SetFullscreen(bool fullscreen)
+{
+    if (!GWindow || NoPresent())
+        return;
+    SDL_RunOnMainThread([](void* Arg) { SDL_SetWindowFullscreen(GWindow, Arg != nullptr); }, fullscreen ? GWindow : nullptr, false);
+}
+
+bool port::sdl::IsFullscreen()
+{
+    return GFullscreen;
+}
+
+void port::sdl::ImageRect(int windowWidth, int windowHeight, int& x, int& y, int& width, int& height)
+{
+    const int ImageW = GImageWidth, ImageH = GImageHeight;
+    if (ImageW <= 0 || ImageH <= 0 || windowWidth <= 0 || windowHeight <= 0)
+    {
+        x = y = 0;
+        width = windowWidth;
+        height = windowHeight;
+        return;
+    }
+    const double Scale = std::min(static_cast<double>(windowWidth) / ImageW, static_cast<double>(windowHeight) / ImageH);
+    width = static_cast<int>(std::lround(ImageW * Scale));
+    height = static_cast<int>(std::lround(ImageH * Scale));
+    x = (windowWidth - width) / 2;
+    y = (windowHeight - height) / 2;
+}
+
+int port::RunApp(int (*game)(int, char**), int argc, char** argv)
+{
+#if defined(__GLIBC__) && !defined(__SANITIZE_ADDRESS__)
+    // asan reports these itself
+    signal(SIGSEGV, CrashHandler);
+    signal(SIGBUS, CrashHandler);
+#endif
+    SDL_SetAppMetadata("Aiwha", nullptr, "io.github.aiwha");
+    // video starts with the first window, so a server needs no display
+    if (!SDL_Init(SDL_INIT_EVENTS | SDL_INIT_GAMEPAD))
+        SDL_Log("sdl: %s", SDL_GetError());
+
+    FGame Game = {game, argc, argv};
+    SDL_PropertiesID Props = SDL_CreateProperties();
+    SDL_SetPointerProperty(Props, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, reinterpret_cast<void*>(GameThread));
+    SDL_SetStringProperty(Props, SDL_PROP_THREAD_CREATE_NAME_STRING, "game");
+    SDL_SetPointerProperty(Props, SDL_PROP_THREAD_CREATE_USERDATA_POINTER, &Game);
+    // the engine's recursion needs a deep stack
+    SDL_SetNumberProperty(Props, SDL_PROP_THREAD_CREATE_STACKSIZE_NUMBER, 64 * 1024 * 1024);
+    SDL_Thread* Thread = SDL_CreateThreadWithProperties(Props);
+    SDL_DestroyProperties(Props);
+    if (!Thread)
+    {
+        SDL_Log("no game thread: %s", SDL_GetError());
+        SDL_Quit();
+        return 1;
+    }
+
+    while (!GGameDone)
+    {
+        SDL_Event Event;
+        if (SDL_WaitEventTimeout(&Event, 4))
+        {
+            OnEvent(Event);
+            while (SDL_PollEvent(&Event))
+                OnEvent(Event);
+        }
+        ReadGamepads();
+    }
+    SDL_WaitThread(Thread, nullptr);
+    for (SDL_Gamepad* Pad : GGamepads)
+        SDL_CloseGamepad(Pad);
+    GGamepads.clear();
+    SDL_Quit();
+    return Game.Result;
+}
+
+bool port::QuitRequested()
+{
+    return GQuitRequested;
+}
+
+bool port::HasPointer()
+{
+    return true;
+}
+
+void port::ReadMouse(MouseState* state)
+{
+    {
+        std::lock_guard<std::mutex> Guard(GInputLock);
+        *state = GMouse;
+        GMouse.Wheel = 0;
+    }
+    // dev aid: AIWHA_MOUSE_SEQ="0.5,0.4@30-31,0.5,0.4:l@31-31.2" puts the pointer at x,y of the image between two
+    // times, holding l, r or m when named
+    static const std::vector<std::pair<std::string, std::pair<double, double>>> Items = [] {
+        std::vector<std::pair<std::string, std::pair<double, double>>> Out;
+        const char* Text = getenv("AIWHA_MOUSE_SEQ");
+        std::string Rest = Text ? Text : "";
+        while (!Rest.empty())
+        {
+            const size_t At = Rest.find('@');
+            const size_t Dash = Rest.find('-', At);
+            if (At == std::string::npos || Dash == std::string::npos)
+                break;
+            const size_t Next = Rest.find(',', Dash);
+            Out.push_back({Rest.substr(0, At), {atof(Rest.c_str() + At + 1), atof(Rest.c_str() + Dash + 1)}});
+            Rest = Next == std::string::npos ? "" : Rest.substr(Next + 1);
+        }
+        return Out;
+    }();
+    const double Now = Seconds();
+    for (const auto& Item : Items)
+    {
+        if (Now < Item.second.first || Now >= Item.second.second)
+            continue;
+        const std::string& Body = Item.first;
+        state->X = static_cast<float>(atof(Body.c_str()));
+        state->Y = static_cast<float>(atof(Body.c_str() + Body.find(',') + 1));
+        state->Inside = true;
+        const size_t Colon = Body.find(':');
+        if (Colon != std::string::npos)
+            state->Buttons |= Body[Colon + 1] == 'l' ? MOUSE_Left : Body[Colon + 1] == 'r' ? MOUSE_Right : MOUSE_Middle;
+    }
+}
+
+bool port::PadConnected(int index)
+{
+    if (index == 0)
+        return true;
+    if (index < 0 || index >= 4)
+        return false;
+    {
+        std::lock_guard<std::mutex> Guard(GInputLock);
+        if (index < GPadCount)
+            return true;
+    }
+    for (const FSeqItem& Item : PadSequence())
+    {
+        if (Item.Pad == index)
+            return true;
+    }
+    return false;
+}
+
+// pad 0 is the keyboard together with the first controller; the other pads are the next controllers
+void port::ReadPad(int index, PadState* state)
+{
+    memset(state, 0, sizeof(*state));
+    if (index < 0 || index >= 4)
+        return;
+    {
+        std::lock_guard<std::mutex> Guard(GInputLock);
+        if (index < GPadCount)
+            *state = GPads[index];
+    }
+    const double Now = Seconds();
+    for (const FSeqItem& Item : PadSequence())
+    {
+        if (Item.Pad == index && Now >= Item.Start && Now < Item.End)
+            Press(state, Item.Name);
+    }
+    if (index != 0)
+        return;
+
+    // the mac's layout: space, q, e and r are a, b, x and y; ijkl the dpad; wasd the left stick and the arrows the right
+    static const struct { SDL_Scancode Key; int Analog; } AnalogKeys[] = {
+        {SDL_SCANCODE_SPACE, PAD_A}, {SDL_SCANCODE_Q, PAD_B}, {SDL_SCANCODE_E, PAD_X}, {SDL_SCANCODE_R, PAD_Y},
+        {SDL_SCANCODE_TAB, PAD_Black}, {SDL_SCANCODE_T, PAD_White}, {SDL_SCANCODE_G, PAD_LeftTrigger}, {SDL_SCANCODE_F, PAD_RightTrigger},
+    };
+    for (const auto& Map : AnalogKeys)
+    {
+        if (GKeys[Map.Key])
+            state->Analog[Map.Analog] = 255;
+    }
+    static const struct { SDL_Scancode Key; int Bit; } DigitalKeys[] = {
+        {SDL_SCANCODE_I, PAD_DpadUp}, {SDL_SCANCODE_K, PAD_DpadDown}, {SDL_SCANCODE_J, PAD_DpadLeft}, {SDL_SCANCODE_L, PAD_DpadRight},
+        {SDL_SCANCODE_RETURN, PAD_Start}, {SDL_SCANCODE_ESCAPE, PAD_Back}, {SDL_SCANCODE_LSHIFT, PAD_LeftThumb}, {SDL_SCANCODE_Z, PAD_RightThumb},
+    };
+    for (const auto& Map : DigitalKeys)
+    {
+        if (GKeys[Map.Key])
+            state->Digital |= Map.Bit;
+    }
+    if (GKeys[SDL_SCANCODE_W]) state->LeftY = 32767;
+    if (GKeys[SDL_SCANCODE_S]) state->LeftY = -32768;
+    if (GKeys[SDL_SCANCODE_D]) state->LeftX = 32767;
+    if (GKeys[SDL_SCANCODE_A]) state->LeftX = -32768;
+    if (GKeys[SDL_SCANCODE_UP]) state->RightY = 32767;
+    if (GKeys[SDL_SCANCODE_DOWN]) state->RightY = -32768;
+    if (GKeys[SDL_SCANCODE_RIGHT]) state->RightX = 32767;
+    if (GKeys[SDL_SCANCODE_LEFT]) state->RightX = -32768;
+}
+
+const char* port::IniName() { return "Aiwha.ini"; }
+const char* port::SettingsName() { return "PortSettings.ini"; }
+
+void port::DefaultResolution(int& width, int& height)
+{
+    width = 640;
+    height = 480;
+}
+
+const char* port::DefaultAspect() { return "4:3"; }
+const char* port::ButtonIconFolder() { return nullptr; }
+const char* port::ButtonKeyName(int) { return nullptr; }
+const char* port::ButtonIconNote(int) { return nullptr; }
+bool port::LookResponse(float, float, float, float&, float&) { return false; }
+const char* port::ConsoleName() { return nullptr; }
+
+// dev aid: AIWHA_AIM_ASSIST=1 turns on the controller aim help
+bool port::AimAssist(float& coneScale, float& slowdown, float& pullRate, float& pullDegrees)
+{
+    if (!getenv("AIWHA_AIM_ASSIST"))
+        return false;
+    coneScale = 3.f;
+    slowdown = 0.4f;
+    pullRate = 4.f;
+    pullDegrees = 8.f;
+    return true;
+}
+
+// AIWHA_FIXED_STEP holds the step in seconds
+float port::FixedStep()
+{
+    const char* Step = getenv("AIWHA_FIXED_STEP");
+    return Step ? static_cast<float>(atof(Step)) : 0.f;
+}
