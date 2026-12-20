@@ -13,6 +13,7 @@ It continues [Delta Squad](https://github.com/ianfrombailey/deltasquad) by ianfr
 
 - The whole game builds with GCC and Clang on Linux, and with MSVC and clang-cl on Windows. The Windows builds have not been run on the game's files yet.
 - On Linux it loads the Steam release's packages, opens a window with SDL3 and draws with OpenGL 4.5. It reaches the PC start menu and the profile menu, and it plays the first level.
+- A campaign starts from the PC menus with a new profile and goes through the prologue and briefing to the first level. Checkpoints, quick saves and saves from the pause menu are written, listed in the load menu and load back, also after a restart. Going on to the next map keeps the player's health and weapons and the squad's health, within Geonosis and from Geonosis to the assault ship. Profiles keep their own settings and key bindings, and deleting one deletes its saves.
 - The PC version plays with its own keyboard and mouse controls and its own menus, which have a mouse pointer and take typing. A controller can play as well.
 - The PC version's sound plays through OpenAL Soft, as the PC's `ALAudio.dll` played it. Its music streams from the `Music` folder through libvorbis, and the zones' reverb and the occlusion the PC asked of EAX come from OpenAL's effects extension instead.
 - The PC's movies, such as the intros and the menu background, play through FFmpeg with their sound. A build without FFmpeg runs without them.
@@ -52,8 +53,8 @@ The PC ledger compares every function of the PC release with the Xbox executable
 <!-- pc-ledger -->
 | Binary | Same | Review | Changed | New | Inline | Replaced | Library |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `core.dll` | 922 | 390 | 1 | 1,145 | 437 | 0 | 1,710 |
-| `engine.dll` | 3,930 | 1,546 | 1 | 5,365 | 1,778 | 0 | 9,606 |
+| `core.dll` | 925 | 386 | 3 | 1,144 | 437 | 0 | 1,710 |
+| `engine.dll` | 3,959 | 1,533 | 1 | 5,349 | 1,778 | 0 | 9,606 |
 | `ctgame.dll` | 820 | 300 | 0 | 678 | 317 | 0 | 542 |
 | `ctmarkers.dll` | 84 | 0 | 0 | 0 | 105 | 0 | 199 |
 | `gameplay.dll` | 34 | 0 | 3 | 0 | 82 | 0 | 211 |
@@ -65,9 +66,9 @@ The PC ledger compares every function of the PC release with the Xbox executable
 | `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 1,344 | 602 |
 | `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 133 | 166 |
 | `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 255 | 99 |
-| **Total** | **6,230** | **2,347** | **20** | **7,650** | **2,977** | **2,880** | **16,693** |
+| **Total** | **6,262** | **2,330** | **22** | **7,633** | **2,977** | **2,880** | **16,693** |
 
-By size, the game binaries' code is same 30.7%, inline 9.6%, review 34.7%, changed 0.2%, new 24.7%. 7,565 of the Xbox executable's 12,356 game functions (69.9% of its bytes) have a PC counterpart.
+By size, the game binaries' code is same 31.0%, inline 9.6%, review 34.4%, changed 0.3%, new 24.6%. 7,565 of the Xbox executable's 12,356 game functions (69.9% of its bytes) have a PC counterpart.
 <!-- /pc-ledger -->
 
 `same` is an automatic judgement and can be wrong. `review` rows are waiting for a person to look at them. Most are differences in how the two builds were compiled, not in what the code does.
@@ -126,7 +127,7 @@ Starting from Steam has not been tried in Steam itself yet, and the installer ha
 
 The port keeps its saves, profiles and changed settings in the user's own data folder: `~/.local/share/aiwha` on Linux (`$XDG_DATA_HOME/aiwha`), `%APPDATA%\Aiwha` on Windows. `Save` in it is laid out as the PC game's `GameData/Save` is, and `Out` holds stats, replays and memory reports.
 
-The original game's own saves and profiles in `GameData/Save` are neither read nor written. The port's saves are not yet known to be ones the original can load, and a profile's `User.ini` is rewritten whole when the port saves it, so sharing the folder could damage what the original game keeps there. `install.py install --user-dir <folder>` and `USERDIR=<folder>` on the command line name another folder.
+The original game's own saves and profiles in `GameData/Save` are neither read nor written. The port writes its saves as the PC game's code does (the same folders and names, not padded, each with a new GUID), but no save has yet been moved between the port and the original game in either direction, and a profile's `User.ini` is rewritten whole when the port saves it, so sharing the folder could damage what the original game keeps there. `install.py install --user-dir <folder>` and `USERDIR=<folder>` on the command line name another folder.
 
 While it runs, the port refuses to write, move or delete anything inside the game's installation, whatever path the game asks for. So it also runs from an installation that is read-only.
 

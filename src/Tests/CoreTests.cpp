@@ -14,6 +14,7 @@
 #include "XGameClasses.h"
 #include "XInterfaceLiveClasses.h"
 #include "FConfigCacheIni.h"
+#include "PortSave.h"
 
 namespace
 {
@@ -427,6 +428,122 @@ namespace
         fs::remove_all(Dir);
     }
 
+    // the pc client's save containers: a save named X is the folder X with X.cts in it, in the save folder
+    void TestSaveContainers()
+    {
+        namespace fs = std::filesystem;
+        const std::string Dir = MakeTestFolder();
+        const FString Root = FString(Dir.c_str()) * TEXT("Save");
+
+        FString Container;
+        Check(PortCreateSaveContainer(Root, TEXT("delta_AutoSave"), Container) && Container == TEXT("delta_AutoSave")
+            && fs::is_directory(fs::path(Dir) / "Save" / "delta_AutoSave"), "a save's container is a folder with its name, made with the save folder");
+        const FString Save = Root * *Container * TEXT("delta_AutoSave.cts");
+        Check(appSaveStringToFile(FString(TEXT("save")), *Save) && GFileManager->FileSize(*Save) == 4
+            && fs::file_size(fs::path(Dir) / "Save" / "delta_AutoSave" / "delta_AutoSave.cts") == 4, "the save is the .cts with the same name inside it");
+        Check(PortCreateSaveContainer(Root, TEXT("delta_AutoSave"), Container) && GFileManager->FileSize(*Save) == 4, "making a container again keeps the save");
+        Check(PortCreateSaveContainer(Root, TEXT("delta_Geonosis_0"), Container) && PortCreateSaveContainer(Root, TEXT("omega_QuickSave"), Container)
+            && PortCreateSaveContainer(Root, TEXT("Profile_delta"), Container), "more containers");
+        appSaveStringToFile(FString(TEXT("[DefaultPlayer]\r\nName=delta\r\n")), *(Root * TEXT("Profile_delta") * TEXT("User.ini")));
+
+        Container = TEXT("");
+        Check(PortGetSaveContainer(Root, TEXT("delta_Geonosis_0"), Container) && Container == TEXT("delta_Geonosis_0"), "a container is found by the save's name");
+        Check(!PortGetSaveContainer(Root, TEXT("delta_Geonosis_1"), Container), "one that is not there is not");
+
+        // the load menu lists a profile's saves by the prefix "<profile>_", the profile menu the profiles by "Profile_"
+        TArray<FString> Saves, Containers;
+        Check(PortGetSavesAndContainers(Root, TEXT("delta_"), Saves, Containers) && Saves.Num() == 2 && Containers.Num() == 2, "saves listed by a profile's prefix");
+        UBOOL bAuto = 0, bManual = 0, bSame = 1;
+        for (INT i = 0; i < Saves.Num(); i++)
+        {
+            bAuto |= Saves[i] == TEXT("delta_AutoSave");
+            bManual |= Saves[i] == TEXT("delta_Geonosis_0");
+            bSame &= Saves[i] == Containers[i];
+        }
+        Check(bAuto && bManual && bSame, "each listed with its container, and no other profile's");
+        Saves.Empty();
+        Containers.Empty();
+        Check(PortGetSavesAndContainers(Root, TEXT("Profile_"), Saves, Containers) && Saves.Num() == 1 && Saves[0] == TEXT("Profile_delta"), "profiles listed by their prefix");
+        Saves.Empty();
+        Containers.Empty();
+        Check(PortGetSavesAndContainers(Root, TEXT("sev_"), Saves, Containers) && !Saves.Num(), "a profile without saves lists none");
+
+        Check(PortDeleteSaveAndContainer(Root, TEXT("delta_AutoSave")) && !fs::exists(fs::path(Dir) / "Save" / "delta_AutoSave"), "deleting a save removes its file and folder");
+        Check(PortDeleteSaveAndContainer(Root, TEXT("Profile_delta")) && !fs::exists(fs::path(Dir) / "Save" / "Profile_delta"), "and a profile's its User.ini and folder");
+        Check(fs::is_directory(fs::path(Dir) / "Save" / "delta_Geonosis_0") && fs::is_directory(fs::path(Dir) / "Save" / "omega_QuickSave"), "the others stay");
+
+        // a name that would leave the save folder is refused
+        GFileManager->MakeDirectory(*(FString(Dir.c_str()) * TEXT("Other")), 0);
+        Check(!PortCreateSaveContainer(Root, TEXT("..\\Escaped"), Container) && !PortCreateSaveContainer(Root, TEXT("../Escaped"), Container)
+            && !PortCreateSaveContainer(Root, TEXT(""), Container) && !fs::exists(fs::path(Dir) / "Escaped"), "a name with a path in it makes no container");
+        Check(!PortDeleteSaveAndContainer(Root, TEXT("..\\Other")) && !PortDeleteSaveAndContainer(Root, TEXT("..")) && fs::is_directory(fs::path(Dir) / "Other"),
+            "and deletes none");
+        fs::remove_all(Dir);
+    }
+
+    // a package written by SavePackage, as a save game is: its summary, tables and size
+    void TestSavePackage()
+    {
+        namespace fs = std::filesystem;
+        const FGuid One = appCreateGuid(), Two = appCreateGuid();
+        Check(One != Two && (One.A | One.B | One.C | One.D) != 0, "new identifiers differ");
+
+        const std::string Dir = MakeTestFolder();
+        const FString Root(Dir.c_str());
+        UObject* Package = UObject::CreatePackage(nullptr, TEXT("AiwhaSaveTest"));
+        UTextBuffer* Note = static_cast<UTextBuffer*>(UObject::StaticConstructObject(UTextBuffer::StaticClass(), Package, FName(TEXT("Note")), RF_Public | RF_Standalone));
+        Note->Text = TEXT("delta squad");
+
+        const auto ReadSummary = [](const FString& Path, FPackageFileSummary& Summary)
+        {
+            FArchive* Reader = GFileManager->CreateFileReader(*Path);
+            if (!Reader)
+                return false;
+            *Reader << Summary;
+            delete Reader;
+            return true;
+        };
+        const FString First = Root * TEXT("First.cts"), Second = Root * TEXT("Second.cts"), Padded = Root * TEXT("Padded.cts");
+        Check(UObject::SavePackage(Package, Note, 0, *First, GWarn, nullptr, 0, 0) && UObject::SavePackage(Package, Note, 0, *Second, GWarn, nullptr, 0, 0),
+            "a package is saved");
+        FPackageFileSummary A, B;
+        if (ReadSummary(First, A) && ReadSummary(Second, B))
+        {
+            Check(static_cast<DWORD>(A.Tag) == PACKAGE_FILE_TAG && A.FileVersion == 0x0001009F, "a saved package is version 159, licensee 1, as the pc's");
+            Check(A.ExportCount == 1 && A.ImportCount >= 2 && A.NameCount >= 4, "with its export, imports and names counted");
+            Check((A.Guid.A | A.Guid.B | A.Guid.C | A.Guid.D) != 0 && A.Guid != B.Guid, "each save of a package gets a new identifier");
+            Check(A.Generations.Num() == 1 && A.Generations[0].ExportCount == 1 && A.Generations[0].NameCount == A.NameCount, "and one generation");
+        }
+        else
+            Check(false, "the saved packages are read");
+        const INT Size = GFileManager->FileSize(*First);
+        Check(Size > 0 && Size == GFileManager->FileSize(*Second), "the pc pads no save: the file ends with its last object");
+        // the xbox padded its saves to a fixed size; the argument is still honoured
+        Check(UObject::SavePackage(Package, Note, 0, *Padded, GWarn, nullptr, 0, Size + 1000) && GFileManager->FileSize(*Padded) == Size + 1000,
+            "a minimum size pads the file");
+
+        // the tables, read back through a loader on another package. names load for a client and server only.
+        GIsClient = GIsServer = 1;
+        UObject* Other = UObject::CreatePackage(nullptr, TEXT("AiwhaSaveTestLoaded"));
+        ULinkerLoad* Linker = new ULinkerLoad(Other, *First, 0);
+        Check(Linker->Success == 1 && Linker->ExportMap.Num() == 1 && Linker->ExportMap[0].ObjectName == FName(TEXT("Note"), FNAME_Find)
+            && Linker->GetExportClassName(0) == FName(TEXT("TextBuffer"), FNAME_Find), "the saved object is the file's export");
+        UBOOL bCore = 0;
+        for (INT i = 0; i < Linker->ImportMap.Num(); i++)
+            bCore |= Linker->ImportMap[i].ClassName == NAME_Package && Linker->ImportMap[i].ObjectName == FName(TEXT("Core"), FNAME_Find);
+        Check(bCore, "and the package of its class an import");
+        // with the game's Core.u the import resolves and the object loads with what was saved
+        if (HaveGame && Linker->Success)
+        {
+            UObject::BeginLoad();
+            UTextBuffer* Loaded = static_cast<UTextBuffer*>(Linker->Create(UTextBuffer::StaticClass(), FName(TEXT("Note"), FNAME_Find), Other, 0, 0));
+            UObject::EndLoad();
+            Check(Loaded && Loaded != Note && Loaded->Text == TEXT("delta squad"), "the saved object loads back with its data");
+        }
+        UObject::ResetLoaders(Other, 0, 1);
+        fs::remove_all(Dir);
+    }
+
     // what a saved ini file holds: unchanged values are commented out, except in the section named
     void TestConfigWrite()
     {
@@ -666,6 +783,8 @@ int main()
     TestConfig();
     TestConfigWrite();
     TestFullPaths();
+    TestSaveContainers();
+    TestSavePackage();
     TestProtectedFolders();
     TestPackageSearch();
     TestMath();

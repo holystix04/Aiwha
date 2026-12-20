@@ -4153,13 +4153,13 @@ address,size,status,xbox,how,name
 103561a0,1,new,,,virtual UClient::StopMovie(void)
 103561b0,3,new,,,virtual UClient::IsMoviePlaying(void)
 103561c0,3,new,,,virtual UClient::UpdateMovie(void)
-103561d0,15,new,,,virtual UClient::VerifySave(class FString)
-103561e0,15,new,,,virtual UClient::VerifyFile(class FString)
+103561d0,15,same,,"reviewed: UClient::VerifySave returns 1; windrv.dll keeps it, as UClient.h has it",virtual UClient::VerifySave(class FString)
+103561e0,15,same,,"reviewed: UClient::VerifyFile returns 1; windrv.dll keeps it. The port's client had its own, which checked the file, and now keeps this one",virtual UClient::VerifyFile(class FString)
 103561f0,17,new,,,virtual UClient::GetFreeDiscSpace(class FString)
 10356210,5,new,,,virtual UClient::GetSaveGameDiscSpaceRequired(void)
 10356220,5,new,,,virtual UClient::GetProfileDiscSpaceRequired(void)
 10356230,5,new,,,virtual UClient::GetXboxLiveDiscSpaceRequired(void)
-10356240,3,new,,,virtual UClient::GetSaveGamePadSize(void) const
+10356240,3,same,,"reviewed: UClient::GetSaveGamePadSize returns 0; windrv.dll keeps it, so pc saves are not padded. The port's client had the xbox's 0xeffd8 and now keeps this one",virtual UClient::GetSaveGamePadSize(void) const
 10356250,3,new,,,"virtual UClient::SetRumbleFX(unsigned char, float, float, float, float)"
 10356260,5,new,,,virtual UClient::CheckPad(unsigned char)
 10356270,3,new,,,"virtual UClient::GetPadState(unsigned char, class TArray<unsigned char> &, class FVector &, class FVector &)"
@@ -9567,7 +9567,7 @@ address,size,status,xbox,how,name
 10417880,459,same,0011eb07,name,virtual UGameEngine::GetMaxTickRate(void)
 104178df,20,library,,,Catch@104178df
 104178f3,30,library,,,Catch@104178f3
-10417a80,897,review,00121dc5,name: calls 10/16,virtual UGameEngine::SaveGame(char const *)
+10417a80,897,same,00121dc5,"name: calls 10/16; reviewed: checked by hand: UGameEngine::SaveGame as the xbox; the pad size comes from the client, which is 0 on the pc",virtual UGameEngine::SaveGame(char const *)
 10417e01,20,library,,,Catch@10417e01
 10417e15,29,library,,,Catch@10417e15
 10417f20,26,new,,,FUN_10417f20
@@ -12470,16 +12470,16 @@ address,size,status,xbox,how,name
 104ea430,177,same,000e055c,name,"AActor::execIsSoundPaused(struct FFrame &, void *)"
 104ea4f0,171,same,000e05d8,name,"AActor::execPauseSound(struct FFrame &, void *)"
 104ea5a0,282,same,000e085e,name,"AActor::execPlayOwnedSound(struct FFrame &, void *)"
-104ea6c0,185,review,000ea9ce,name: calls 1/1,"APlayerController::execDeleteSaveGame(struct FFrame &, void *)"
+104ea6c0,185,same,000ea9ce,name: calls 1/1; reviewed: checked by hand: execDeleteSaveGame as the xbox,"APlayerController::execDeleteSaveGame(struct FFrame &, void *)"
 104ea779,20,library,,,Catch@104ea779
 104ea78d,30,library,,,Catch@104ea78d
-104ea7b0,226,review,000eaa3f,name: calls 1/1,"APlayerController::execSaveGameExists(struct FFrame &, void *)"
+104ea7b0,226,same,000eaa3f,name: calls 1/1; reviewed: checked by hand: execSaveGameExists as the xbox,"APlayerController::execSaveGameExists(struct FFrame &, void *)"
 104ea892,20,library,,,Catch@104ea892
 104ea8a6,30,library,,,Catch@104ea8a6
-104ea8d0,729,review,000eaacf,name: calls 9/17; vcalls -0xc,"APlayerController::execCompareSaveGameTimes(struct FFrame &, void *)"
+104ea8d0,729,same,000eaacf,name: calls 9/17; vcalls -0xc; reviewed: checked by hand: execCompareSaveGameTimes as the xbox,"APlayerController::execCompareSaveGameTimes(struct FFrame &, void *)"
 104eaba9,20,library,,,Catch@104eaba9
 104eabbd,30,library,,,Catch@104eabbd
-104eabe0,223,review,000eb003,name: calls 1/1,"APlayerController::execVerifySaveGame(struct FFrame &, void *)"
+104eabe0,223,same,000eb003,name: calls 1/1; reviewed: checked by hand: execVerifySaveGame as the xbox; the pc's client answers 1,"APlayerController::execVerifySaveGame(struct FFrame &, void *)"
 104eacbf,20,library,,,Catch@104eacbf
 104eacd3,30,library,,,Catch@104eacd3
 104ead40,144,same,000e7e9a,name,"AActor::execAttachToBone(struct FFrame &, void *)"
@@ -12671,7 +12671,7 @@ address,size,status,xbox,how,name
 104f8700,451,same,000e89f7,name,"AActor::execLoopAnim(struct FFrame &, void *)"
 104f88d0,586,review,000e8bf8,name: code 0.56,"AActor::execSetBoneLocation(struct FFrame &, void *)"
 104f8b20,597,same,000e8d8d,name,"AActor::execSetBoneRotation(struct FFrame &, void *)"
-104f8d80,671,review,000eada7,name: calls 9/13; vcalls -0xc,"APlayerController::execGetMostRecentSaveGame(struct FFrame &, void *)"
+104f8d80,671,same,000eada7,name: calls 9/13; vcalls -0xc; reviewed: checked by hand: execGetMostRecentSaveGame as the xbox,"APlayerController::execGetMostRecentSaveGame(struct FFrame &, void *)"
 104f9027,20,library,,,Catch@104f9027
 104f903b,30,library,,,Catch@104f903b
 104f9060,1262,same,000e96c1,name,"virtual AActor::ProcessRemoteFunction(class UFunction *, void *, struct FFrame *)"
@@ -12684,7 +12684,7 @@ address,size,status,xbox,how,name
 104f9750,438,same,000e9adc,name: constructor or destructor: calls 1/3; vcalls -0xe0,AHUD::AHUD(void)
 104f9910,198,same,000e9c66,name,"AActor::execForceFeedbackSupported(struct FFrame &, void *)"
 104f99e0,65,new,,,FUN_104f99e0
-104f9a30,845,review,000eb1b8,name: calls 15/21; vcalls -0xc,"APlayerController::execGetSaveGames(struct FFrame &, void *)"
+104f9a30,845,same,000eb1b8,"name: calls 15/21; vcalls -0xc; reviewed: checked by hand: execGetSaveGames as the xbox, with the date as %02i-%02i-%04i %02i:%02i:%02i","APlayerController::execGetSaveGames(struct FFrame &, void *)"
 104f9d7d,20,library,,,Catch@104f9d7d
 104f9d91,76,library,,,Catch@104f9d91
 104f9de0,279,same,000ea61f,name,"AActor::execDrawDebugLine(struct FFrame &, void *)"
@@ -14213,31 +14213,31 @@ address,size,status,xbox,how,name
 10561fc0,20,library,,,Catch@10561fc0
 10561fd4,29,library,,,Catch@10561fd4
 10562010,3,new,,,virtual UProfileManager::Serialize(class FArchive &)
-10562020,25,new,,,UProfileManager::ReloadProfile(int)
-10562040,220,review,00182375,alike: calls 3/5; vcalls +0xc,virtual UProfileManager::VerifyProfile(class FString const &)
-10562120,172,review,00181d5c,string: calls 4/4,"UProfileManager::UpdateURL(class FURL &, class FString const &, class FString const &)"
-105621d0,230,new,,,UProfileManager::GetSystemDirectory(void)
-105622c0,35,new,,,UProfileManager::GetProfilesRoot(void)
-10562330,312,new,,,UProfileManager::ProfileInUse(int)
-10562470,393,new,,,virtual UProfileManager::UpdateProfile(int)
-10562600,67,review,0018279f,calls: calls 2/2; code 0.33,UProfileManager::GetCurrentPlayerName(void)
-10562650,402,review,001829ca,string: calls 9/21; vcalls -0xc,"UProfileManager::GetProfileFilename(class FString const &, int)"
-105627f0,290,new,,,virtual UProfileManager::GetProfileDirectory(class FString const &)
-10562920,178,new,,,UProfileManager::FormatProfileList(class TArray<class FString> &)
+10562020,25,same,,reviewed: checked by hand: UProfileManager::ReloadProfile does what FProfileManager::Reload does,UProfileManager::ReloadProfile(int)
+10562040,220,same,00182375,alike: calls 3/5; vcalls +0xc; reviewed: checked by hand: UProfileManager::VerifyProfile asks the client's VerifyFile about User.ini,virtual UProfileManager::VerifyProfile(class FString const &)
+10562120,172,same,00181d5c,string: calls 4/4; reviewed: checked by hand: UProfileManager::UpdateURL does what FProfileManager::SetPlayerName does,"UProfileManager::UpdateURL(class FURL &, class FString const &, class FString const &)"
+105621d0,230,same,,"reviewed: checked by hand: UProfileManager::GetSystemDirectory, ..\System\, as FProfileManager::GetSystemPath",UProfileManager::GetSystemDirectory(void)
+105622c0,35,same,,"reviewed: checked by hand: UProfileManager::GetProfilesRoot returns GSavePath, as FProfileManager::GetSaveRoot",UProfileManager::GetProfilesRoot(void)
+10562330,312,same,,reviewed: checked by hand: UProfileManager::ProfileInUse does what FProfileManager::IsInUse does,UProfileManager::ProfileInUse(int)
+10562470,393,same,,reviewed: checked by hand: UProfileManager::UpdateProfile does what FProfileManager::Save does,virtual UProfileManager::UpdateProfile(int)
+10562600,67,same,0018279f,"calls: calls 2/2; code 0.33; reviewed: checked by hand: UProfileManager::GetCurrentPlayerName, <Default> without a profile",UProfileManager::GetCurrentPlayerName(void)
+10562650,402,same,001829ca,"string: calls 9/21; vcalls -0xc; reviewed: checked by hand: UProfileManager::GetProfileFilename, <profile folder>\User.ini, as FProfileManager::GetIniName","UProfileManager::GetProfileFilename(class FString const &, int)"
+105627f0,290,same,,"reviewed: checked by hand: UProfileManager::GetProfileDirectory, the save root joined with the container, as FProfileManager::GetSavePath",virtual UProfileManager::GetProfileDirectory(class FString const &)
+10562920,178,same,,"reviewed: checked by hand: UProfileManager::FormatProfileList joins the names with commas, as FProfileManager::List",UProfileManager::FormatProfileList(class TArray<class FString> &)
 105629e0,102,same,00181ce0,calls,UProfileManager::FindProfileIndex(class FString const &)
-10562ab0,350,new,,,"virtual UProfileManager::Init(class UClient *, class FString)"
+10562ab0,350,same,,"reviewed: checked by hand: UProfileManager::Init, the xbox's FProfileManager::Init: lists the Profile_ containers through the client","virtual UProfileManager::Init(class UClient *, class FString)"
 10562c0e,20,library,,,Catch@10562c0e
 10562c22,29,library,,,Catch@10562c22
-10562c40,760,review,00181fd2,alike: calls 11/13; code 0.52,"UProfileManager::LoadProfileConfig(int, int)"
+10562c40,760,same,00181fd2,alike: calls 11/13; code 0.52; reviewed: checked by hand: UProfileManager::LoadProfileConfig does what FProfileManager::Apply does,"UProfileManager::LoadProfileConfig(int, int)"
 10562fa0,87,same,00181f15,calls: constructor or destructor: code 0.50,UProfileManager::UProfileManager(void)
-10563000,139,new,,,virtual UProfileManager::Destroy(void)
+10563000,139,same,,reviewed: checked by hand: UProfileManager::Destroy empties the list as FProfileManager::Empty,virtual UProfileManager::Destroy(void)
 1056308b,20,library,,,Catch@1056308b
 1056309f,30,library,,,Catch@1056309f
-105630c0,231,new,,,UProfileManager::FindProfiles(int)
-105631b0,221,new,,,"virtual UProfileManager::NewProfile(class FString const &, int)"
-10563290,407,new,,,"virtual UProfileManager::LoadProfile(int, int, bool)"
-10563430,237,review,001826cb,alike: floats -2.0; calls 4/6; vcalls +0xc,"virtual UProfileManager::DeleteProfile(int, int, int)"
-10563520,425,new,,,"virtual UProfileManager::AddProfileInfo(class FString const &, int)"
+105630c0,231,same,,reviewed: checked by hand: UProfileManager::FindProfiles does what FProfileManager::Init's listing does,UProfileManager::FindProfiles(int)
+105631b0,221,same,,reviewed: checked by hand: UProfileManager::NewProfile does what FProfileManager::Create does,"virtual UProfileManager::NewProfile(class FString const &, int)"
+10563290,407,same,,reviewed: checked by hand: UProfileManager::LoadProfile does what FProfileManager::Load does,"virtual UProfileManager::LoadProfile(int, int, bool)"
+10563430,237,same,001826cb,"alike: floats -2.0; calls 4/6; vcalls +0xc; reviewed: checked by hand: UProfileManager::DeleteProfile deletes the profile's container through the client, as FProfileManager::Delete; the menu deletes its saves","virtual UProfileManager::DeleteProfile(int, int, int)"
+10563520,425,same,,reviewed: checked by hand: UProfileManager::AddProfileInfo does what FProfileManager::Add does,"virtual UProfileManager::AddProfileInfo(class FString const &, int)"
 105636d0,100,new,,,UProfileManager::~UProfileManager(void)
 10563740,1792,review,00182dad,string: calls 22/46; vcalls +0x24 +0xc +0x0; code 0.28,"virtual UProfileManager::Exec(char const *, class FOutputDevice &)"
 10563e40,20,library,,,Catch@10563e40

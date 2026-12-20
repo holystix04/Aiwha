@@ -1,5 +1,6 @@
 #include <atomic>
 #include <chrono>
+#include <random>
 #include <thread>
 #include <ctime>
 #include <cstring>
@@ -261,6 +262,19 @@ const TCHAR* appComputerName()
 #endif
     }
     return Name;
+}
+
+// the pc's (core.dll 0x1016c100) asks windows for one with CoCreateGuid.
+// port: 128 random bits from the system
+FGuid appCreateGuid()
+{
+    std::random_device Device;
+    FGuid Guid;
+    Guid.A = Device();
+    Guid.B = Device();
+    Guid.C = Device();
+    Guid.D = Device();
+    return Guid;
 }
 
 const TCHAR* appUserName()

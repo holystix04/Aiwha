@@ -49,6 +49,8 @@ void appPlatformInit();
 
 const TCHAR* appComputerName();
 const TCHAR* appUserName();
+// the pc's (core.dll 0x1016c100, CoCreateGuid): a new identifier for a package that is saved without conforming
+FGuid appCreateGuid();
 
 // md5 message digest (RFC 1321)
 struct FMD5Context
