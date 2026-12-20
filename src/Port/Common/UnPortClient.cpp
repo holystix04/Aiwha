@@ -1250,6 +1250,13 @@ UBOOL UPortViewport::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
             static_cast<UPortClient*>(GetOuter())->Engine->MousePosition(this, PCMouseButtons, (FLOAT)X, (FLOAT)Y);
         return 1;
     }
+    // the same pc function answers GETCURRENTRES with the view's size. the console asks for it whenever a menu opens
+    // or closes, to see whether the menus need a larger size, and logs an error when it gets no answer.
+    if (ParseCommand(&Str, TEXT("GETCURRENTRES")))
+    {
+        Ar.Logf(TEXT("%ix%i"), SizeX, SizeY);
+        return 1;
+    }
     return UViewport::Exec(Cmd, Ar);
 }
 

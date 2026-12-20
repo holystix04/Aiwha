@@ -148,6 +148,25 @@ The PC version's controls are its own: the keys bound in its `User.ini`, which i
 
 `AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
 
+### Smoke runs
+
+`tools/smoke_maps.py` starts every campaign map in turn, lets each run for a while and reports what happened:
+
+```
+tools/smoke_maps.py                      # every campaign map, 90 s of game time each, 3 at a time
+tools/smoke_maps.py geo_01a ras_02b      # only these
+tools/smoke_maps.py --seconds 120 -j 2
+```
+
+- It needs no window and no display, and plays no sound. It draws on the graphics card through SDL's offscreen video driver. `--video xvfb` draws in software under Xvfb instead, which is much slower.
+- It makes its own run copies in `~/.cache/aiwha/run-smoke` from the files `tools/setup_env.py` set up, or from `--data`. Each run has a user folder of its own there, emptied before it starts, so runs share no saves or settings and yours are not touched.
+- The port presses Enter on the briefing shown when a map has loaded and on the hint screens. It presses nothing else and uses no cheats, so the player stands where the map starts.
+- The `AIWHA_*` variables set when you start it reach every run. `AIWHA_KEY_SEQ="x@35-35.2"`, for one, turns on low-light vision 35 seconds after the start, which the maps that begin in the dark need for their frames to show anything.
+- The results go to `build/smoke`: `report.md` and `report.json` list for each map whether it loaded, how the run ended (with the backtrace of a crash, or the message of a fatal error or failed assertion), its script warnings and errors, grouped and counted, and the files the port refused to write into the game's folders. `index.html` shows every map's frames. Each map's folder has its whole log.
+- The exit status is 0 when every map ran its time or left for its next map.
+
+The frames are pictures of the game. Look at them, and never commit them.
+
 ## Code requirements
 
 - The code must not depend on pointer size. Script bytecode stores object and name references as 4-byte indices.

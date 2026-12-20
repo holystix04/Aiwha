@@ -439,3 +439,15 @@ The Xbox disc (USA) and the Steam release were built on the same day, 2005-01-26
 - Music is in `.xwb` and `.xsb` banks on the disc and in `.ogg` files on the PC. Movies are `.xmv` on the disc, `.avi` and `.mpg` on the PC.
 - The PC's file names are all lower case while the engine asks for them in mixed case, so a file system that tells case apart needs help.
 - The network port is 1000 on the Xbox and 7777 on the PC.
+
+## Running the campaign maps
+
+Found with `tools/smoke_maps.py`, which starts each of the 57 campaign maps and lets it run.
+
+- When a map has loaded, the game is paused under a `CTLoadingInfo` menu until its button is pressed. `CTPauseHintText` hint screens pause it the same way. `CTTitleCardMenu`, the title cards before a briefing, runs on its own clock, takes about 44 seconds and ignores the keys.
+- The briefing maps end themselves: `geo_01briefing`, `ras_01briefing` and `yyy_01briefing` travel to their campaign's first map, `yyy07briefing` to `YYY_06D`, and `epilogue` to `Entry` with the credits menu open.
+- `ras_03c` and `yyy_04c` start in the dark. Until low-light vision is turned on (`ToggleHeadlamp`, on X in the PC's `User.ini`) only the helmet, the squad's outlines and the weapon's lights show.
+- `UWindowsViewport::Exec` (windrv.dll `0x11105ec0`) answers `GETCURRENTRES` with the view's size as `%ix%i`. The console script asks for it whenever a menu opens or closes, and logs `Couldn't parse GETCURRENTRES result` without it.
+- The console script's `Menuing.KeyEvent` uses `CurMenu` again after passing the key to the menu. A key that closes the menu, as the button of the loading menu does, leaves two `Accessed None 'CurMenu'` warnings in the log. The fault is in the game's script, not the port.
+- Two `ACTION_SpawnActor` actions, one on `ras_03a` and one on `yyy_04b`, have no actor class in the map file, so each logs `Accessed None` once when its sequence reaches it.
+- SDL's `offscreen` video driver gives the port a GL context on the graphics card with no display server. Under Xvfb the same run draws in software at a few frames a second.

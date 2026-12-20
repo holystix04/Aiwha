@@ -103,6 +103,7 @@ struct FAutoTest
     {
         const std::string Previous = LevelName;
         Level = NewLevel;
+        LevelSerial++;
         LevelName = Level->GetOuter()->GetName();
         if (!Previous.empty())
         {
@@ -703,6 +704,143 @@ struct FAutoTest
         }
     }
 
+    // AIWHA_AUTOTEST_MODE=smoke, for tools/smoke_maps.py: the map named on the command line (Entry when none is) runs
+    // for the test's seconds of game time and nothing is cheated. a menu that pauses the game, as the briefing shown
+    // when loading ends and the hint screens do, gets Enter as a key press. AIWHA_AUTOTEST_SHOTS="5,30" asks for a
+    // frame dump at those game times, and each pausing menu gets one too.
+    std::string SmokeTarget;
+    // which of the levels begun so far is the map's; a new level can be allocated where the last one was
+    INT LevelSerial = 0, SmokeSerial = 0;
+    FLOAT SmokeStart = 0.f, SmokeLastTime = 0.f;
+    double SmokeRealStart = 0.0, SmokeNextStatus = 0.0, SmokeMenuSince = 0.0, SmokeNextPress = 0.0, SmokeLastFrames = 0.0;
+    std::string SmokeMenu;
+    std::vector<double> SmokeShots;
+    size_t SmokeShot = 0;
+    INT SmokeFrames = 0, SmokeStatusFrames = 0, SmokePresses = 0;
+    bool bSmokeMenuShot = false, bSmokeEnterDown = false;
+
+    static std::string Lower(std::string Text)
+    {
+        for (char& C : Text)
+            C = static_cast<char>(tolower(static_cast<unsigned char>(C)));
+        return Text;
+    }
+
+    void RunSmoke(UEngine* Engine, UViewport* Viewport)
+    {
+        if (bFinished)
+            return;
+        const double Now = appSeconds();
+        if (SmokeTarget.empty())
+        {
+            // the map is the command line's first word, unless that is an option
+            std::string Word = appCmdLine();
+            Word = Word.substr(Word.find_first_not_of(' ') == std::string::npos ? Word.size() : Word.find_first_not_of(' '));
+            Word = Word.substr(0, Word.find_first_of(" ?"));
+            if (Word.empty() || Word[0] == '-')
+                Word = "Entry";
+            SmokeTarget = Lower(Word.substr(0, Word.rfind('.')));
+            const char* Text = getenv("AIWHA_AUTOTEST_SHOTS");
+            std::string Rest = Text ? Text : "";
+            while (!Rest.empty())
+            {
+                const size_t Comma = Rest.find(',');
+                SmokeShots.push_back(atof(Rest.c_str()));
+                Rest = Comma == std::string::npos ? "" : Rest.substr(Comma + 1);
+            }
+        }
+        if (bSmokeEnterDown)
+        {
+            bSmokeEnterDown = false;
+            Engine->InputEvent(Viewport, 0x0d, 5, 0.f);
+        }
+        ALevelInfo* Info = Level->GetLevelInfo();
+        if (!SmokeSerial)
+        {
+            if (Lower(LevelName) != SmokeTarget)
+                return;
+            SmokeSerial = LevelSerial;
+            SmokeStart = Info->TimeSeconds;
+            SmokeRealStart = SmokeLastFrames = Now;
+            SmokeNextStatus = Now + 5.0;
+            GLog->Logf(TEXT("AT: smoke start map=%s"), LevelName.c_str());
+        }
+        else if (LevelSerial != SmokeSerial || Info->TimeSeconds < SmokeLastTime)
+        {
+            // the map ended itself: a briefing that goes on to its level, or a level that was finished or started
+            // again, which shows only in its clock when the new level has the old one's name and place in memory
+            bFinished = true;
+            GLog->Logf(TEXT("AT: smoke left map=%s for=%s real=%.1f"), SmokeTarget.c_str(), LevelName.c_str(), Now - SmokeRealStart);
+            Engine->Exec(TEXT("EXIT"), *GLog);
+            return;
+        }
+        SmokeFrames++;
+        SmokeLastTime = Info->TimeSeconds;
+        const FLOAT Time = Info->TimeSeconds - SmokeStart;
+        APlayerController* PC = Viewport->Actor;
+        AMenu* Menu = Viewport->Console ? Viewport->Console->CurMenu : nullptr;
+        const std::string MenuName = Menu ? reinterpret_cast<UObject*>(Menu)->GetClass()->GetName() : "none";
+        const bool bPaused = Info->Pauser != nullptr;
+        if (MenuName != SmokeMenu)
+        {
+            SmokeMenu = MenuName;
+            SmokeMenuSince = Now;
+            SmokeNextPress = Now + 2.5;
+            bSmokeMenuShot = false;
+            GLog->Logf(TEXT("AT: smoke menu %s paused=%d t=%.1f real=%.1f"), MenuName.c_str(), (INT)bPaused, Time, Now - SmokeRealStart);
+        }
+        if (Menu && bPaused)
+        {
+            if (!bSmokeMenuShot && Now - SmokeMenuSince >= 1.5)
+            {
+                bSmokeMenuShot = true;
+                GMetalDumpRequest = true;
+                GLog->Logf(TEXT("AT: smoke shot menu=%s t=%.1f"), MenuName.c_str(), Time);
+            }
+            else if (Now >= SmokeNextPress)
+            {
+                SmokeNextPress = Now + 3.0;
+                SmokePresses++;
+                GLog->Logf(TEXT("AT: smoke enter menu=%s press=%d"), MenuName.c_str(), SmokePresses);
+                Engine->InputEvent(Viewport, 0x0d, 1, 0.f);
+                bSmokeEnterDown = true;
+            }
+        }
+        else if (SmokeShot < SmokeShots.size() && Time >= SmokeShots[SmokeShot])
+        {
+            SmokeShot++;
+            GMetalDumpRequest = true;
+            GLog->Logf(TEXT("AT: smoke shot t=%.1f"), Time);
+        }
+        if (Now >= SmokeNextStatus || Time >= LevelSeconds)
+        {
+            INT Actors = 0, Pawns = 0;
+            for (INT i = 0; i < Level->Actors.Num(); i++)
+            {
+                AActor* Actor = Level->Actors[i];
+                if (!Actor || Actor->bDeleteMe)
+                    continue;
+                Actors++;
+                if (IsA(Actor, "Pawn"))
+                    Pawns++;
+            }
+            APawn* Pawn = PC ? PC->Pawn : nullptr;
+            AActor* View = PC ? PC->ViewTarget : nullptr;
+            GLog->Logf(TEXT("AT: smoke status t=%.1f real=%.1f fps=%.0f actors=%d pawns=%d pawn=%s pos=%.0f,%.0f,%.0f view=%s state=%s menu=%s paused=%d"), Time, Now - SmokeRealStart,
+                       (SmokeFrames - SmokeStatusFrames) / Max(Now - SmokeLastFrames, 0.001), Actors, Pawns, Pawn ? Pawn->GetClass()->GetName() : "none", Pawn ? Pawn->Location.X : 0.f,
+                       Pawn ? Pawn->Location.Y : 0.f, Pawn ? Pawn->Location.Z : 0.f, View ? View->GetClass()->GetName() : "none", PC ? StateName(PC) : "none", MenuName.c_str(), (INT)bPaused);
+            SmokeNextStatus = Now + 10.0;
+            SmokeStatusFrames = SmokeFrames;
+            SmokeLastFrames = Now;
+        }
+        if (Time >= LevelSeconds)
+        {
+            bFinished = true;
+            GLog->Logf(TEXT("AT: smoke done map=%s t=%.1f real=%.1f frames=%d"), SmokeTarget.c_str(), Time, Now - SmokeRealStart, SmokeFrames);
+            Engine->Exec(TEXT("EXIT"), *GLog);
+        }
+    }
+
     void Tick(UEngine* Engine, UViewport* Viewport)
     {
         Viewport_ = Viewport;
@@ -712,6 +850,12 @@ struct FAutoTest
         const std::string CurrentName = Current->GetOuter()->GetName();
         if (Current != Level || CurrentName != LevelName)
             BeginLevel(Current);
+        static const char* const SmokeMode = getenv("AIWHA_AUTOTEST_MODE");
+        if (SmokeMode && !strcmp(SmokeMode, "smoke"))
+        {
+            RunSmoke(Engine, Viewport);
+            return;
+        }
         APlayerController* PC = Viewport->Actor;
         const double Now = appSeconds();
         const double Age = Now - LevelStart;
