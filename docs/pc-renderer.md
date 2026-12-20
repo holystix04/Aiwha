@@ -113,6 +113,14 @@ the PC has not been checked.
   `UFrameFX` and `UHelmet`, with hardware shaders from `FrameFX.utx` and `HUDTextures`. In the PC ledger these are
   `review` rows (the same functions as the Xbox's with differences to read), plus `UFrameFX::SetPannerInfo`, which
   is `new`. The port runs the Xbox's versions, which draw through its hardware shader translation.
+- Render targets are addressed in texels in the port, as the Xbox's linear textures were: a hardware shader
+  stage whose texture is a render target or a movie has its coordinates divided by the texture's size
+  (`Linear` in `FillHwConstants`, `u_vts` and `u_ts` in the OpenGL backend), and the Xbox's frame effects put
+  each texture's size in their vertex constants to match. The PC's Direct3D 8 has no such textures and addresses
+  everything from 0 to 1. Where PC code has already been ported, it is adapted: the shadow blur
+  (`UShadowBitmapMaterial::BlurShadow`, `engine.dll` `104fc8a0`) takes its taps one source texel away in texture
+  coordinates and writes no sizes, so the port writes the sizes and taps of one texel in texels, which samples the
+  same places.
 - `Init` reads `CanDoDistortionEffects` from `[WinDrv.WindowsClient]`: 1 lets the vision modes use their full
   distortion shaders (`URenderDevice` `0x60`), -1 forbids them, anything else leaves what the card's caps decided.
   The port always allows them and does not read the key, which the release's ini does not set.
@@ -203,14 +211,17 @@ like the PC's way of rendering light maps or projected light into textures; they
 5. **Fog colour of plain modulate passes**: white in the port; not confirmed on the PC.
 6. **Screenshots**: `TakeScreenshot` and `ReadPixels` do nothing.
 7. **`SetCubeRenderTarget`** is missing; only matters if PC engine code renders cubemaps at run time.
-8. **Mesh push buffers.** The PC has no push buffers for skeletal and static meshes (`engine.dll` `104fde20`,
+8. **Texel addressing of render targets** (above). It works while the frame effects are the Xbox's; when the PC's
+   `UFrameFX` and `UHelmet` are ported, the renderer and the effects should move to the PC's 0 to 1 coordinates
+   together, and the shadow blur's adaptation should go.
+9. **Mesh push buffers.** The PC has no push buffers for skeletal and static meshes (`engine.dll` `104fde20`,
    `10512860`, `105216d0`, `105260a0`, recorded as `changed` by the `engine.dll` review), where the port's renderer
    still draws them from the Xbox's push buffers. How they should reach the renderer on the PC has not been read.
-9. **Lazy mips.** The PC's `SerializeMips` (`engine.dll` `10550400`) leaves every mip lazy, and our
-   `UGameEngine::Draw` resets the loaders after every frame as the Xbox does, which would drop mips that were never
-   loaded. What the PC does after a frame, and so how texture loading and the texture detail setting should work,
-   has not been read.
-10. Settings that do not apply to OpenGL or that the release leaves off, in the table above.
+10. **Lazy mips.** The PC's `SerializeMips` (`engine.dll` `10550400`) leaves every mip lazy, and our
+    `UGameEngine::Draw` resets the loaders after every frame as the Xbox does, which would drop mips that were
+    never loaded. What the PC does after a frame, and so how texture loading and the texture detail setting should
+    work, has not been read.
+11. Settings that do not apply to OpenGL or that the release leaves off, in the table above.
 
 ## Checked
 
@@ -219,5 +230,7 @@ like the PC's way of rendering light maps or projected light into textures; they
 - `ReduceMouseLag`: from the code. It costs frame rate where the GPU is the limit: three maps run three at a time
   on an Intel UHD 630 averaged 29.8, 47.8 and 31.6 frames a second without it (`geo_03a`, `ras_02a`, `yyy_01b`) and
   27.6, 36.4 and 29.2 with it. `ReduceMouseLag=False` in `Aiwha.ini` turns it off, as on the PC.
+- The shadow blur on `geo_04c`: after the PC's taps came in (PR #21) the squad's shadows on the floor were gone;
+  with the adaptation above they are back, a little sharper than with the Xbox's taps. Checked by eye on frames.
 - Low-light vision on `ras_03c` and `yyy_04c`, the briefing holograms of `geo_01briefing`: draw, nothing plainly
   wrong.
