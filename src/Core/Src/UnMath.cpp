@@ -408,10 +408,11 @@ FLOAT FInterpCurve::Eval(FLOAT Input) const
     return 0.f;
 }
 
+// both builds round each channel down (xbox 0x38a67, pc engine 0x1035ec80: cvtss2si under MXCSR 0x3f80)
 FColor::FColor(const FPlane& P)
 {
-    B = static_cast<BYTE>(Clamp(appRound(P.Z * 255.f), 0, 255));
-    G = static_cast<BYTE>(Clamp(appRound(P.Y * 255.f), 0, 255));
-    R = static_cast<BYTE>(Clamp(appRound(P.X * 255.f), 0, 255));
-    A = static_cast<BYTE>(Clamp(appRound(P.W * 255.f), 0, 255));
+    B = static_cast<BYTE>(Clamp(appFloor(P.Z * 255.f), 0, 255));
+    G = static_cast<BYTE>(Clamp(appFloor(P.Y * 255.f), 0, 255));
+    R = static_cast<BYTE>(Clamp(appFloor(P.X * 255.f), 0, 255));
+    A = static_cast<BYTE>(Clamp(appFloor(P.W * 255.f), 0, 255));
 }

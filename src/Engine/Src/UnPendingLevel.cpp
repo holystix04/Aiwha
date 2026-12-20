@@ -525,7 +525,7 @@ void UInteraction::execWorldToScreen(FFrame& Stack, RESULT_DECL)
     *(FVector*)Result = CanvasUtil.ScreenToCanvas.TransformFVector(FVector(Projected.X, Projected.Y, Projected.Z));
 }
 
-// 0x000ca943. returns a world direction from the camera through the canvas point.
+// 0x000ca943. returns the offset from the camera to the canvas point deprojected onto the near plane.
 void UInteraction::execScreenToWorld(FFrame& Stack, RESULT_DECL)
 {
     P_GET_STRUCT(FVector, ScreenLoc);
@@ -540,8 +540,11 @@ void UInteraction::execScreenToWorld(FFrame& Stack, RESULT_DECL)
     FCameraSceneNode Node(Viewport, &Viewport->RenderTarget, ViewActor, CamLoc, CamRot, Player->FovAngle, 0);
     FCanvasUtil CanvasUtil(&Viewport->RenderTarget, Viewport->RI);
     const FVector Screen = CanvasUtil.CanvasToScreen.TransformFVector(ScreenLoc);
+    // pc (engine 0x1043cef0): w is the NEAR_CLIPPING_PLANE global, 10 unless the d3d driver's NEARCLIP command
+    // changed it. the xbox's (0x000ca943) is the constant 10.
     const FVector World = Node.Deproject(FPlane(Screen.X, Screen.Y, Screen.Z, 10.f));
-    *(FVector*)Result = (World - CamLoc).SafeNormal();
+    // both builds work out the offset's normal and throw it away: the offset is returned as it is.
+    *(FVector*)Result = World - CamLoc;
 }
 
 // package still has to be fetched
@@ -4347,7 +4350,7 @@ UNetConnection::UNetConnection(UNetDriver* InDriver, const FURL& InURL)
     , Out(0)
     , InPacketId(INDEX_NONE)
     , OutAckPacketId(INDEX_NONE)
-    , Unknown3ea8(INDEX_NONE)
+    , CDKeyLocalID(INDEX_NONE)
 {
     Parse(appCmdLine(), TEXT("PktLoss="), PktLoss);
     Parse(appCmdLine(), TEXT("PktOrder="), PktOrder);

@@ -41,8 +41,10 @@ FArchive& operator<<(FArchive& Ar, FBspNode& N)
             N.iLightMap = INDEX_NONE;
     }
 
+    // both builds serialize the projector list (0x00066f4f) for archives that neither load nor save, so
+    // reference collectors see each projector's material, actor and base material
     if (!Ar.IsSaving() && !Ar.IsLoading())
-        N.Projectors.CountBytes(Ar);
+        Ar << N.Projectors;
     if (Ar.IsLoading())
         N.NodeFlags &= 0x1f;
     return Ar;
@@ -554,8 +556,10 @@ void UModel::BuildRenderData()
         Node.iFirstVertex = Vertices.Num() - Node.NumVertices;
 
         const FMatrix M = FCoords(Points[Surf.pBase], Vectors[Surf.vTextureU], Vectors[Surf.vTextureV], Vectors[Surf.vNormal]).Matrix();
-        const FLOAT InvUSize = 1.f / static_cast<FLOAT>(Material->MaterialUSize());
-        const FLOAT InvVSize = 1.f / static_cast<FLOAT>(Material->MaterialVSize());
+        // pc (engine 0x104605e0): divides the texture coordinates by the material's size. the xbox's (0x000ae0bd)
+        // multiplies them by its reciprocal.
+        const FLOAT USize = static_cast<FLOAT>(Material->MaterialUSize());
+        const FLOAT VSize = static_cast<FLOAT>(Material->MaterialVSize());
         FLOAT SumU = 0.f;
         FLOAT SumV = 0.f;
         for (INT i = 0; i < Node.NumVertices; i++)
@@ -563,8 +567,8 @@ void UModel::BuildRenderData()
             FBspVertex& Vertex = Vertices[Node.iFirstVertex + i];
             const FVector P = Points[Verts[Node.iVertPool + i].pVertex];
             Vertex.Position = P;
-            Vertex.U = InvUSize * (M.M[2][0] * P.Z + M.M[1][0] * P.Y + M.M[0][0] * P.X + M.M[3][0]);
-            Vertex.V = InvVSize * (M.M[2][1] * P.Z + M.M[1][1] * P.Y + M.M[0][1] * P.X + M.M[3][1]);
+            Vertex.U = (M.M[2][0] * P.Z + M.M[1][0] * P.Y + M.M[0][0] * P.X + M.M[3][0]) / USize;
+            Vertex.V = (M.M[2][1] * P.Z + M.M[1][1] * P.Y + M.M[0][1] * P.X + M.M[3][1]) / VSize;
             SumU += Vertex.U;
             SumV += Vertex.V;
             if (LightMap)

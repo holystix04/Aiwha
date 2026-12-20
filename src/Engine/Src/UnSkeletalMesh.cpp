@@ -889,7 +889,20 @@ void ULodMeshInstance::SetMesh(UMesh* InMesh)
 UBOOL ULodMeshInstance::PlayAnim(const FPlayAnim& Anim)
 {
     const FMeshAnimSeq* Seq = Mesh->GetAnimNamed(Anim.Sequence, 1);
-    if ((!Seq && Anim.Sequence != NAME_None) || !GetActor())
+    if (!Seq && Anim.Sequence != NAME_None)
+    {
+        // pc (engine 0x10451100): warns once for each mesh and missing sequence, keyed by the mesh's name index
+        // shifted up 16 bits xor the sequence's. the xbox's (0x00040811) returns without a word.
+        static TMap<DWORD, BYTE> Warned;
+        const DWORD Key = (static_cast<DWORD>(Mesh->GetFName().GetIndex()) << 16) ^ static_cast<DWORD>(Anim.Sequence.GetIndex());
+        if (!Warned.Find(Key))
+        {
+            Warned.Set(Key, 0);
+            GLog->Logf(NAME_Warning, TEXT("PlayAnim: Sequence '%s' not found for mesh '%s'"), *Anim.Sequence, Mesh->GetName());
+        }
+        return 0;
+    }
+    if (!GetActor())
         return 0;
     AActor* Owner = GetActor();
     FAnimChannel* Channel = GetChannel(Anim);
@@ -1831,7 +1844,8 @@ FMatrix ULodMeshInstance::MeshToWorld()
 {
     ULodMesh* LodMesh = static_cast<ULodMesh*>(Mesh);
     FVector Location = GetActor()->Location;
-    const FVector Scale = LodMesh->Scale * GetActor()->DrawScale3D * GetActor()->DrawScale;
+    // both builds scale DrawScale3D by DrawScale first, then the mesh's scale by that
+    const FVector Scale = LodMesh->Scale * (GetActor()->DrawScale3D * GetActor()->DrawScale);
     FMatrix Result = FScaleMatrix(Scale);
     if (!bIgnoreMeshOffset)
     {

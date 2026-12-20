@@ -85,6 +85,14 @@
         struct { BYTE KillType; } Parms{KillType};
         ProcessEvent(FindFunctionChecked(NAME_FellOutOfWorld), &Parms);
     }
+    // 0x001793a9. whether a volume touches this actor.
+    UBOOL eventIsInVolume(AVolume* aVolume)
+    {
+        static FName NAME_IsInVolume(TEXT("IsInVolume"), FNAME_Intrinsic);
+        struct { AVolume* aVolume; UBOOL ReturnValue; } Parms{aVolume, 0};
+        ProcessEvent(FindFunctionChecked(NAME_IsInVolume), &Parms);
+        return Parms.ReturnValue;
+    }
     // 0x00112c63. follows the mesh's root bone; 0 when there is no root motion.
     virtual UBOOL physRootMotion(FLOAT DeltaTime);
     // 0x000871bc

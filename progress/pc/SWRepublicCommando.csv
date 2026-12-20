@@ -90,13 +90,13 @@ address,size,status,xbox,how,name
 10904708,20,library,,,Catch@10904708
 1090471c,30,library,,,Catch@1090471c
 10904740,51,new,,,FUN_10904740
-109047d0,300,new,,,TArray::Realloc
+109047d0,300,inline,,an instance of our TArray template,TArray::Realloc
 109048d0,20,library,,,Catch@109048d0
 109048e4,29,library,,,Catch@109048e4
 10904930,124,new,,,FUN_10904930
 109049b0,256,same,0001661e,calls,thunk_FUN_0001662b (ghidra text)
 10904ac0,34,unused,,nothing reaches it,FUN_10904ac0
-10904b10,302,new,,,TArray::Realloc
+10904b10,302,inline,,an instance of our TArray template,TArray::Realloc
 10904c12,20,library,,,Catch@10904c12
 10904c26,29,library,,,Catch@10904c26
 10904c70,89,new,,,FUN_10904c70
@@ -134,7 +134,7 @@ address,size,status,xbox,how,name
 10906dc0,127,changed,00014b7f,name: floats -4294970000.0 -0.001; calls 3/2; arguments; vcalls -0x80; reviewed: sleeps out each frame to the engine's max tick rate and takes -FIXEDFPS=; the xbox loop never sleeps,MainLoop
 10906e3f,20,library,,,Catch@10906e3f
 10906e53,30,library,,,Catch@10906e53
-10906e80,99,same,00015c0b,calls: calls 1/1; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10906e80
+10906e80,99,same,00015c0b,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10906e80
 10906f00,5,new,,,FUN_10906f00
 10906f10,78,new,,,FUN_10906f10
 10906f60,34,unused,,nothing reaches it,FUN_10906f60
@@ -170,7 +170,7 @@ address,size,status,xbox,how,name
 10907720,94,same,00014aa7,name,FConfigCacheIni::SetBool
 1090777e,20,library,,,Catch@1090777e
 10907792,29,library,,,Catch@10907792
-109077b0,86,same,00014840,name: code 0.50; reviewed: checked by hand,FConfigCacheIni::Dump
+109077b0,86,same,00014840,name; reviewed: checked by hand,FConfigCacheIni::Dump
 10907806,20,library,,,Catch@10907806
 1090781a,30,library,,,Catch@1090781a
 10907840,140,same,00015fae,name,TMap::Dump
@@ -181,18 +181,17 @@ address,size,status,xbox,how,name
 10907a05,30,library,,,Catch@10907a05
 10907a30,52,inline,,inlined into FConfigCacheIni::Flush on the Xbox,FUN_10907a30
 10907a70,15,library,,"reviewed: checked by hand: exception unwind for Write's temporary array, named by Write's guard",FUN_10907a70
-10907a80,812,same,00013c10,name: strings +0 -1; calls 21/26; vcalls +0x8 -0xc -0x44; code 0.38; reviewed: checked by hand: the pc has no check for an unset settings folder; our launcher sets it before the config cache exists,FConfigFile::Write
+10907a80,812,same,00013c10,name: strings +0 -1; floats -2.0; calls 24/38; vcalls +0x8 -0xc -0x44; code 0.31; reviewed: checked by hand: the pc has no check for an unset settings folder; our launcher sets it before the config cache exists,FConfigFile::Write
 10907dac,20,library,,,Catch@10907dac
 10907dc0,30,library,,,Catch@10907dc0
-10907de0,52,same,000162b7,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,thunk_FUN_000162c4 (ghidra text)
-10907e20,146,same,00016238,calls,TMap::Rehash
+10907de0,198,same,000162b7,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,thunk_FUN_000162c4 (ghidra text)
 10907ec0,52,new,,,FUN_10907ec0
 10907f00,256,new,,,FUN_10907f00
 10908010,15,new,,,FUN_10908010
 10908020,15,new,,,FUN_10908020
 10908030,66,new,,,FUN_10908030
 10908080,44,new,,,FUN_10908080
-109080b0,139,same,00015b69,calls: calls 2/2; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_109080b0
+109080b0,139,same,00015b69,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_109080b0
 10908140,28,same,00016010,calls: calls 1/1; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10908140
 10908160,333,same,0001708e,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,TArray::Realloc
 10908282,20,library,,,Catch@10908282
@@ -212,7 +211,7 @@ address,size,status,xbox,how,name
 10908ff0,85,same,000144a8,name,FConfigCacheIni::UnloadFile
 10909045,20,library,,,Catch@10909045
 10909059,30,library,,,Catch@10909059
-10909080,820,same,0001415f,"name: calls 23/23; vcalls -0xc -0x8; reviewed: checked by hand: reads System then the settings folder, or the profile for User.ini, as ours",FConfigCacheIni::Find
+10909080,820,same,0001415f,"name: calls 33/33; vcalls -0xc -0x8; reviewed: checked by hand: reads System then the settings folder, or the profile for User.ini, as ours",FConfigCacheIni::Find
 109093b4,20,library,,,Catch@109093b4
 109093c8,30,library,,,Catch@109093c8
 109093f0,201,same,00015ecf,calls,TMap::Find_FString
@@ -220,12 +219,12 @@ address,size,status,xbox,how,name
 109095af,20,library,,,Catch@109095af
 109095c3,30,library,,,Catch@109095c3
 109095f0,73,new,,,FUN_109095f0
-10909640,575,same,00013a4a,name: calls 6/7; reviewed: checked by hand,FConfigFile::Read
+10909640,575,same,00013a4a,name: calls 12/14; reviewed: checked by hand,FConfigFile::Read
 1090987f,20,library,,,Catch@1090987f
 10909893,30,library,,,Catch@10909893
-109098c0,201,new,,,FUN_109098c0
+109098c0,201,inline,,inlined into FConfigCacheIni::GetSectionPrivate on the Xbox,FUN_109098c0
 10909990,73,same,00015bee,calls,FUN_10909990
-109099e0,334,same,00013ff7,name: calls 6/6; reviewed: checked by hand: the same nonzero number written differently is still no change,FConfigFile::SetString
+109099e0,334,same,00013ff7,name: calls 11/10; vcalls +0xc; reviewed: checked by hand: the same nonzero number written differently is still no change,FConfigFile::SetString
 10909b2e,20,library,,,Catch@10909b2e
 10909b42,29,library,,,Catch@10909b42
 10909b60,88,new,,,FUN_10909b60
@@ -242,7 +241,7 @@ address,size,status,xbox,how,name
 1090a12b,20,library,,,Catch@1090a12b
 1090a13f,30,library,,,Catch@1090a13f
 1090a160,259,inline,,inlined into TMap::Set_FConfigSection on the Xbox,FUN_1090a160
-1090a270,312,new,,,TArray::Realloc
+1090a270,312,inline,,an instance of our TArray template,TArray::Realloc
 1090a37d,20,library,,,Catch@1090a37d
 1090a391,30,library,,,Catch@1090a391
 1090a3e0,86,new,,,FUN_1090a3e0
@@ -267,13 +266,13 @@ address,size,status,xbox,how,name
 1090abf0,78,same,0001456a,name,FConfigCacheIni::Detach
 1090ac3e,20,library,,,Catch@1090ac3e
 1090ac52,29,library,,,Catch@1090ac52
-1090ac70,383,same,00014580,"name: calls 4/3; vcalls +0x8; reviewed: checked by hand: only the key length is checked against the size, as ours",FConfigCacheIni::GetSection
+1090ac70,383,same,00014580,"name: vcalls +0x8; reviewed: checked by hand: only the key length is checked against the size, as ours",FConfigCacheIni::GetSection
 1090adef,20,library,,,Catch@1090adef
 1090ae03,30,library,,,Catch@1090ae03
-1090ae30,221,same,0001466c,name: calls 6/6; reviewed: checked by hand,FConfigCacheIni::GetSectionPrivate
+1090ae30,221,same,0001466c,name; reviewed: checked by hand,FConfigCacheIni::GetSectionPrivate
 1090af0d,20,library,,,Catch@1090af0d
 1090af21,29,library,,,Catch@1090af21
-1090af40,177,same,000146fc,name: calls 7/7; reviewed: checked by hand,FConfigCacheIni::SetString
+1090af40,177,same,000146fc,name; reviewed: checked by hand,FConfigCacheIni::SetString
 1090aff1,20,library,,,Catch@1090aff1
 1090b005,29,library,,,Catch@1090b005
 1090b030,201,same,00014770,name,FConfigCacheIni::EmptySection
@@ -299,18 +298,18 @@ address,size,status,xbox,how,name
 1090b550,130,same,00014ae8,name: constructor or destructor: arguments,FConfigCacheIni::~FConfigCacheIni
 1090b5d2,20,library,,,Catch@1090b5d2
 1090b5e6,30,library,,,Catch@1090b5e6
-1090b660,310,unused,,nothing reaches it,TArray::Serialize
+1090b660,310,inline,,an instance of our TArray template,TArray::Serialize
 1090b797,20,library,,,Catch@1090b797
 1090b7ab,30,library,,,Catch@1090b7ab
 1090b7d0,1,new,,,FUN_1090b7d0
 1090b7e0,88,unused,,nothing reaches it,FUN_1090b7e0
 1090b840,51,unused,,nothing reaches it,FUN_1090b840
-1090b880,353,unused,,nothing reaches it,TArray::Serialize
+1090b880,353,inline,,an instance of our TArray template,TArray::Serialize
 1090b9e1,20,library,,,Catch@1090b9e1
 1090b9f5,29,library,,,Catch@1090b9f5
 1090ba20,73,unused,,nothing reaches it,FUN_1090ba20
 1090ba70,51,unused,,nothing reaches it,FUN_1090ba70
-1090bab0,332,unused,,nothing reaches it,TArray::Serialize
+1090bab0,332,inline,,an instance of our TArray template,TArray::Serialize
 1090bbfc,20,library,,,Catch@1090bbfc
 1090bc10,30,library,,,Catch@1090bc10
 1090bc30,6,library,,,FUN_1090bc30

@@ -381,8 +381,7 @@ address,size,status,xbox,how,name
 1001be90,620,replaced,,,FD3DRenderInterface::SetCubeRenderTarget
 1001c0fc,20,library,,,Catch@1001c0fc
 1001c110,29,library,,,Catch@1001c110
-1001c130,301,replaced,,,FD3DRenderInterface::SetShaderConstants
-1001c260,10787,replaced,,,FUN_1001c260
+1001c130,11088,replaced,,,FD3DRenderInterface::SetShaderConstants
 1001eaac,29,library,,,Catch@1001eaac
 1001eac9,30,library,,,Catch@1001eac9
 1001ed70,2397,replaced,,,FD3DRenderInterface::SetMaterialBlending
@@ -426,8 +425,7 @@ address,size,status,xbox,how,name
 10020a90,491,replaced,,,FD3DRenderInterface::SetDynamicIndexBuffer
 10020c7b,20,library,,,Catch@10020c7b
 10020c8f,29,library,,,Catch@10020c8f
-10020cb0,54,replaced,,,FD3DRenderInterface::DrawPrimitive
-10020cf0,778,replaced,,,FUN_10020cf0
+10020cb0,832,replaced,,,FD3DRenderInterface::DrawPrimitive
 10020ffa,96,library,,,Catch@10020ffa
 10021063,103,replaced,,,FUN_10021063
 100210b7,20,library,,,Catch@100210b7

@@ -6,6 +6,7 @@
 #include "UnRenderUtil.h"
 #include "UnIMuse.h"
 #include <cmath>
+#include <cstring>
 
 // 0x00074d57
 void USound::Serialize(FArchive& Ar)
@@ -651,19 +652,10 @@ void UAudioSubsystem::PauseAllSounds(UBOOL bPause, DWORD ExceptFlags)
     for (INT i = 0; i < GetSourceCount(); i++)
     {
         FAbstractSource* Source = GetSourceByIndex(i);
+        // pc (engine 0x103d30a0): a resumed source plays on at once. the xbox's (0x00071818) faded streamed
+        // sounds back in over three seconds.
         if (!(Source->Flags & ExceptFlags) || !bPause)
-        {
             Source->Pause(bPause);
-            // streamed sounds come back over three seconds
-            if (!bPause && Source->Sound && Source->Sound->Streaming && Source->FadeState != 2)
-            {
-                Source->FadeElapsed = 0.f;
-                Source->FadeTime = 3.f;
-                Source->FadeState = 1;
-                Source->Fade.Set(0.f, 0.f, 0);
-                Source->Fade.Set(1.f, Source->FadeTime, 0);
-            }
-        }
     }
     for (INT i = 0; i < QueuedSources.Num(); i++)
     {
@@ -923,7 +915,8 @@ INT UAudioSubsystem::PlayUSound(AActor* Actor, USound* Sound, const FVector& Loc
         Actor = Viewport->Actor;
     FLOAT MaxVolume = Params->MaxVolume;
     FLOAT MinVolume = Params->MinVolume;
-    FLOAT BaseVolume = (MaxVolume - MinVolume) * appFrand() + MinVolume;
+    // both builds roll the volume and the pitch with the seeded generator, appSRand.
+    FLOAT BaseVolume = (MaxVolume - MinVolume) * appSRand() + MinVolume;
     if (BaseVolume < 0.f)
         return 0;
     if (BaseVolume >= 1.f)
@@ -935,7 +928,7 @@ INT UAudioSubsystem::PlayUSound(AActor* Actor, USound* Sound, const FVector& Loc
         return 0;
     FLOAT MaxPitch = Params->MaxPitch;
     FLOAT MinPitch = Params->MinPitch;
-    FLOAT Pitch = (MaxPitch - MinPitch) * appFrand() + MinPitch;
+    FLOAT Pitch = (MaxPitch - MinPitch) * appSRand() + MinPitch;
     if (Pitch < 0.5f)
         Pitch = 0.5f;
     else if (2.f <= Pitch)
@@ -953,8 +946,8 @@ INT UAudioSubsystem::PlayUSound(AActor* Actor, USound* Sound, const FVector& Loc
         NewFlags |= 0x800;
     if (Params->bDisable3DFalloff)
         NewFlags |= 0x1000;
-    // port: as the pc, the player's own sounds have no position
-    if (Viewport->Actor && IsPlayers(Actor, Viewport->Actor))
+    // port: as the pc, the player's own sounds have no position. the pc asks the listening viewport's player.
+    if (IsPlayers(Actor, ListenerViewport->Actor))
         NewFlags |= 0x100;
     DWORD Slot = 0;
     if (Params->Category == 0)
@@ -1184,11 +1177,12 @@ void UAudioSubsystem::PlayEnvironmentalAudio(FListener& Listener)
         return;
     FLOAT Min = Environment->ROSintervalMin;
     FLOAT Max = Environment->ROSintervalMax;
-    NextRandomOneShotTime = (FLOAT)((Max - Min) * appFrand() + GUnknown462110 + Min);
+    // both builds roll the time, angle and distance with the seeded generator, appSRand.
+    NextRandomOneShotTime = (FLOAT)((Max - Min) * appSRand() + GUnknown462110 + Min);
     if (0.f < Environment->ROSradiusMax)
     {
-        FLOAT Angle = appFrand() * 6.2831855f;
-        FLOAT Distance = (Environment->ROSradiusMax - Environment->ROSradiusMin) * appFrand() + Environment->ROSradiusMin;
+        FLOAT Angle = appSRand() * 6.2831855f;
+        FLOAT Distance = (Environment->ROSradiusMax - Environment->ROSradiusMin) * appSRand() + Environment->ROSradiusMin;
         FVector Location(cos(Angle) * Distance + ListenerLocation.X, sin(Angle) * Distance + ListenerLocation.Y, ListenerLocation.Z);
         PlayUSound(Hearer, Environment->RandomOneShot, Location, 0, -1.f, 0, 0.f);
     }
@@ -1501,7 +1495,7 @@ void UAudioSubsystem::UpdateAmbients(UBOOL bFindNew)
     if (bFindNew)
     {
         TArray<FAmbient> Ambients;
-        // each actor is heard by the nearest player; the list is built for the first viewport
+        // each actor is heard by the nearest player, and both builds list it under that player's viewport
         auto Consider = [&](AActor* Actor)
         {
             if (!Actor || !Actor->AmbientSound)
@@ -1517,7 +1511,7 @@ void UAudioSubsystem::UpdateAmbients(UBOOL bFindNew)
                     NearestDistSq = DistSq;
                 }
             }
-            UpdateAmbientList(Ambients, Actor, Level, GetListener(Nearest)->Location, 0);
+            UpdateAmbientList(Ambients, Actor, Level, GetListener(Nearest)->Location, Nearest);
         };
         for (INT i = Level->iFirstDynamicActor; i < Level->Actors.Num(); i++)
             Consider(Level->Actors[i]);
@@ -1564,6 +1558,8 @@ void UAudioSubsystem::UpdateAmbients(UBOOL bFindNew)
 
 void UAudioSubsystem::DebugOutputSelf(FOutputDevice& Ar)
 {
+    // pc (engine 0x103d15a0): the object's own lines come first. the xbox's (0x00073891) starts with the sources.
+    UObject::DebugOutputSelf(Ar);
     Ar.Logf(TEXT("Sources: %d\n"), GetSourceCount());
     Ar.Logf(TEXT("Voice cues disabled manually: %d\n"), bVoiceCuesDisabledManually);
     Ar.Logf(TEXT("Voice cues disabled: %d\n"), bVoiceCuesDisabled);
@@ -2008,13 +2004,39 @@ void UAudioSubsystem::Update(FSceneNode* SceneNode)
         SortSourcesByPriority(Sources.GetData(), NumSources);
     PortZoneLeave();
 
-    // the priority of the first source that gets no voice
-    const FLOAT Cutoff = NumSources < GetSourceCount() + 1 ? 0.f : Sources[GetSourceCount()]->Priority;
+    // the priority of the first source that gets no voice. both builds cut it to a whole number (cvttss2si) and
+    // compare the sources against that.
+    const INT Cutoff = static_cast<INT>(NumSources < GetSourceCount() + 1 ? 0.f : Sources[GetSourceCount()]->Priority);
+    // pc (engine 0x103d9160): the voices not kept playing are counted. the xbox's (0x00075b00) does not count them.
+    INT FreeVoices = GetSourceCount();
     for (INT i = 0; i < GetSourceCount(); i++)
     {
         FAbstractSource* Source = GetSourceByIndex(i);
-        if (Source->IsPlaying() && Source->Priority <= Cutoff && !(GetSourceByIndex(i)->SlotFlags & 1))
+        if (!Source->IsPlaying())
+            continue;
+        if (Source->Priority <= static_cast<FLOAT>(Cutoff) && !(GetSourceByIndex(i)->SlotFlags & 1))
+            Source->Stop();
+        else
+            FreeVoices--;
+    }
+    // pc (engine 0x103d9160): with ImpactNumChannelThreshold or fewer voices free, queued positional effects named
+    // imp_* or exp_GEN_proxMine_01 are dropped when no voice is free or their priority is under 1.88; one waiting past
+    // the voices takes the dropped one's place. the xbox (0x00075b00) has no such pass.
+    if (FreeVoices <= ImpactNumChannelThreshold)
+    {
+        INT Next = GetSourceCount();
+        for (INT i = 0; i < Sources.Num(); i++)
         {
+            FAbstractSource* Source = Sources[i];
+            if (!Source->IsQueued() || !(Source->Flags & 0x40) || (Source->Flags & 0x100))
+                continue;
+            const TCHAR* Name = Source->Sound->GetName();
+            if (std::strncmp(Name, "imp_", 4) != 0 && appStrcmp(Name, "exp_GEN_proxMine_01") != 0)
+                continue;
+            if (FreeVoices > 0 && !(Source->Priority < 1.88))
+                continue;
+            if (i < GetSourceCount() && Next < Sources.Num())
+                Exchange(Sources[i], Sources[Next++]);
             Source->Stop();
         }
     }
@@ -2026,8 +2048,15 @@ void UAudioSubsystem::Update(FSceneNode* SceneNode)
     {
         FAbstractSource* Source = Sources[i];
         // port: only queued sources start. a voice the mixer finished since the list was made would play again.
-        if (!Source->bInUse || !(Cutoff < Source->Priority) || !Source->IsQueued())
+        if (!Source->bInUse || !(static_cast<FLOAT>(Cutoff) < Source->Priority) || !Source->IsQueued())
             continue;
+        // pc (engine 0x103d9160): a sound over two seconds long that is out of hearing (radius under 0.001) and has
+        // none of the flags 0xb3e is stopped, not started. the xbox (0x00075b00) starts it.
+        if (!(Source->Flags & 0xb3e) && Source->Sound->GetDuration() > 2.f && Source->SmoothedRadius < 0.001f)
+        {
+            Source->Stop();
+            continue;
+        }
         const INT QueuedId = Source->Id;
         USound* QueuedSound = Source->Sound;
         PlaySource(Source);

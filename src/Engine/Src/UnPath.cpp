@@ -2498,11 +2498,15 @@ void AFileLog::execCloseLog(FFrame& Stack, RESULT_DECL)
 }
 
 // 0x000fca69. the xbox writes through a 1024 byte stack buffer with no length check, and no check that the log is open.
+// both builds copy the line to ansi on the way, and a character above 0x7f becomes 0x7f.
 void AFileLog::execLogf(FFrame& Stack, RESULT_DECL)
 {
     P_GET_STR(LogString);
     P_FINISH;
-    const FString Line = LogString + TEXT("\r\n");
+    FString Line = LogString + TEXT("\r\n");
+    for (INT i = 0; i < Line.Len(); i++)
+        if ((BYTE)(*Line)[i] > 0x7f)
+            const_cast<TCHAR*>(*Line)[i] = 0x7f;
     LogAr->Serialize(const_cast<TCHAR*>(*Line), Line.Len());
 }
 

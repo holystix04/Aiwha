@@ -35,9 +35,11 @@ void UFont::Serialize(FArchive& Ar)
 {
     Super::Serialize(Ar);
 
-    // font textures are read right away
+    // pc (engine 0x1040d650): GLazyLoad is set while the font loads, so the loop below that reads the font
+    // textures' mips never runs; they load as their own Serialize decides. the xbox's clears it, reading them
+    // right away.
     const UBOOL SavedLazyLoad = GLazyLoad;
-    GLazyLoad = 0;
+    GLazyLoad = 1;
     if (Ar.Ver() < 122)
     {
         TArray<FFontPage> Pages;

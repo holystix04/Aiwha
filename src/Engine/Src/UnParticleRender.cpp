@@ -372,6 +372,21 @@ namespace
         FLevelSceneNode* SceneNode;
     };
 
+    // pc (engine 0x103dad90): the dynamic noise steps of one particle's beam, rolled once per particle and used
+    // by all its sheets. whole noise periods are consumed from the time banked by the tick. the xbox's (0x001467f1)
+    // rolls them again for every sheet, so its later sheets mostly get none.
+    INT BeamNoiseSteps(UBeamEmitter* Emitter)
+    {
+        INT NoiseSteps = 1;
+        const FLOAT Period = Emitter->DynamicTimeBetweenNoiseRange.GetRand();
+        if (Period != 0.f)
+        {
+            NoiseSteps = static_cast<INT>(Emitter->TimeSinceLastDynamicNoise / Period);
+            Emitter->TimeSinceLastDynamicNoise = fmodf(Emitter->TimeSinceLastDynamicNoise, Period);
+        }
+        return NoiseSteps;
+    }
+
     // 0x001488b7, vtable 0x003dcf54. the Xbox stream only names the vertex format; this one also fills it.
     class FBeamVertexStream : public FVertexStream
     {
@@ -403,8 +418,9 @@ namespace
             {
                 if (!(Emitter->Particles[i].Flags & PTF_Active))
                     continue;
+                const INT NoiseSteps = BeamNoiseSteps(Emitter);
                 for (INT Sheet = 0; Sheet < Emitter->SheetsUsed; Sheet++)
-                    Out += Emitter->FillBeamSheet(Out, Sheet, i, ViewOrigin) * sizeof(FVertex);
+                    Out += Emitter->FillBeamSheet(Out, Sheet, i, ViewOrigin, NoiseSteps) * sizeof(FVertex);
             }
         }
 
@@ -861,6 +877,7 @@ INT UBeamEmitter::RenderParticles(FActorRenderData* Data, FLevelSceneNode* Scene
     {
         if (!(Particles[i].Flags & PTF_Active))
             continue;
+        const INT NoiseSteps = BeamNoiseSteps(this);
         for (INT Sheet = 0; Sheet < SheetsUsed; Sheet++)
         {
             const DWORD Bytes = VerticesPerParticle * 3 * 8 / SheetsUsed * NumParticles;
@@ -869,7 +886,7 @@ INT UBeamEmitter::RenderParticles(FActorRenderData* Data, FLevelSceneNode* Scene
             bSetup = 1;
             if (!Push)
                 continue;
-            const INT Written = FillBeamSheet(Vertices.GetData(), Sheet, i, ViewOrigin);
+            const INT Written = FillBeamSheet(Vertices.GetData(), Sheet, i, ViewOrigin, NoiseSteps);
             Push = WriteInlinePrimitives(Push, 9, Vertices.GetData(), Written * sizeof(FVertex) / sizeof(DWORD), 0x7f8);
             RI->EndPush(Push);
         }
@@ -900,20 +917,11 @@ void UBeamEmitter::FindBeamEndActors()
 }
 
 // 0x001467f1. each point adds a pair of vertices across the beam. sheets after the first are turned around the beam.
-INT UBeamEmitter::FillBeamSheet(void* Dest, INT Sheet, INT ParticleIndex, const FVector& ViewOrigin)
+INT UBeamEmitter::FillBeamSheet(void* Dest, INT Sheet, INT ParticleIndex, const FVector& ViewOrigin, INT NoiseSteps)
 {
     FSparkVertexStream::FVertex* Vertex = static_cast<FSparkVertexStream::FVertex*>(Dest);
     const FParticle& Particle = Particles[ParticleIndex];
     const FColor Color = RenderColor(Particle.Color);
-
-    // dynamic noise steps, consuming whole noise periods from the time banked by the tick
-    INT NoiseSteps = 1;
-    const FLOAT Period = DynamicTimeBetweenNoiseRange.GetRand();
-    if (Period != 0.f)
-    {
-        NoiseSteps = static_cast<INT>(TimeSinceLastDynamicNoise / Period);
-        TimeSinceLastDynamicNoise = fmodf(TimeSinceLastDynamicNoise, Period);
-    }
 
     FParticleBeamData* Points = &HFPoints[HighFrequencyPoints * ParticleIndex];
     FVector Previous = Points[0].Location * 2.f - Points[1].Location;

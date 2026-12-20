@@ -74,22 +74,22 @@ The PC ledger compares every function of the PC release with the Xbox executable
 <!-- pc-ledger -->
 | Binary | Same | Review | Changed | New | Unused | Inline | Replaced | Library |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `core.dll` | 1,358 | 0 | 14 | 76 | 704 | 922 | 0 | 1,824 |
-| `engine.dll` | 4,971 | 453 | 25 | 2,206 | 3,685 | 1,997 | 0 | 9,625 |
-| `ctgame.dll` | 1,117 | 0 | 1 | 132 | 54 | 949 | 0 | 545 |
+| `core.dll` | 1,358 | 0 | 14 | 67 | 564 | 1,069 | 0 | 1,823 |
+| `engine.dll` | 5,298 | 85 | 80 | 1,839 | 2,550 | 3,425 | 58 | 9,624 |
+| `ctgame.dll` | 1,117 | 0 | 1 | 131 | 54 | 950 | 0 | 545 |
 | `ctmarkers.dll` | 83 | 0 | 0 | 11 | 0 | 106 | 0 | 207 |
 | `gameplay.dll` | 38 | 0 | 3 | 10 | 0 | 84 | 0 | 211 |
 | `ipdrv.dll` | 194 | 0 | 43 | 22 | 0 | 257 | 0 | 729 |
 | `xgame.dll` | 65 | 0 | 3 | 9 | 0 | 91 | 0 | 264 |
-| `xinterface.dll` | 209 | 0 | 13 | 43 | 105 | 95 | 0 | 773 |
-| `SWRepublicCommando.exe` | 44 | 0 | 1 | 90 | 28 | 17 | 0 | 1,142 |
-| `d3ddrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,222 | 681 |
+| `xinterface.dll` | 209 | 0 | 13 | 29 | 59 | 155 | 0 | 773 |
+| `SWRepublicCommando.exe` | 43 | 0 | 1 | 86 | 25 | 24 | 0 | 1,142 |
+| `d3ddrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,220 | 681 |
 | `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,741 | 614 |
 | `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 140 | 182 |
 | `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 255 | 99 |
-| **Total** | **8,079** | **453** | **103** | **2,599** | **4,576** | **4,518** | **3,358** | **16,896** |
+| **Total** | **8,405** | **85** | **158** | **2,204** | **3,252** | **6,161** | **3,414** | **16,894** |
 
-By size, the game binaries' code is same 50.1%, inline 12.2%, review 13.8%, changed 1.5%, new 9.6%, unused 12.7%. 7,687 of the Xbox executable's 12,356 game functions (70.8% of its bytes) have a PC counterpart.
+By size, the game binaries' code is same 55.4%, inline 14.7%, review 5.4%, changed 5.4%, new 7.0%, unused 12.0%. 7,699 of the Xbox executable's 12,356 game functions (70.9% of its bytes) have a PC counterpart.
 <!-- /pc-ledger -->
 
 `same` is an automatic judgement and can be wrong. `review` rows are waiting for a person to look at them. Most are differences in how the two builds were compiled, not in what the code does.

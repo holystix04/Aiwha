@@ -226,6 +226,7 @@ class Binary:
                     self.size[t] = 0
                     self.ranges[t] = []
                     self.gname[t] = f"FUN_{t:08x}"
+        self.merged = self._merge_splits()
         # functions only pointers in data reach, such as the methods of classes whose vtables
         # are not exported (the move modes): a relocated pointer from outside .text to code no
         # function Ghidra found covers. The builds start functions on 16 bytes; what is not
@@ -261,6 +262,32 @@ class Binary:
                 break
             out.append(t)
         return out
+
+    def _merge_splits(self):
+        """Ghidra splits some functions at a loop head the code before it jumps to, such as
+        KWorldStep: a start that the previous function's last instruction jumps to, with only
+        padding between, and that does not begin as a function does, is merged back."""
+        merged = 0
+        starts = sorted(self.size)
+        for prev, b in zip(starts, starts[1:]):
+            if prev not in self.size or not self.ranges.get(prev) or not self.ranges.get(b):
+                continue
+            end = max(hi for _, hi in self.ranges[prev])
+            if not 0 <= b - end <= 16:
+                continue
+            code = self.image.read(max(end - 4, prev), b - max(end - 4, prev))
+            jumps = [k for k in range(len(code) - 1) if code[k] == 0xEB and k + 2 + int.from_bytes(code[k + 1:k + 2], "little", signed=True) == len(code)] + \
+                    [k for k in range(len(code) - 4) if code[k] == 0xE9 and k + 5 + int.from_bytes(code[k + 1:k + 5], "little", signed=True) == len(code)]
+            if not jumps:
+                continue
+            first = next(codefeat._md.disasm(self.image.read(b, 16), b, 1), None)
+            if first is None or first.mnemonic in ("push", "sub", "enter") or "fs:" in first.op_str:
+                continue
+            self.ranges[prev] = self.ranges[prev] + self.ranges.pop(b)
+            self.size[prev] += self.size.pop(b)
+            self.gname.pop(b, None)
+            merged += 1
+        return merged
 
     def reloc_sites(self):
         """Addresses of every pointer the loader relocates, or none for an image without them."""
@@ -730,12 +757,21 @@ class Ledger:
 
     # --- judging a match ----------------------------------------------------------------
 
-    def expand_pc(self, b, a, depth=2):
+    def expand_pc(self, b, a, depth=2, keep=()):
         """The PC function's features with its small callees folded in, and its other
         callees as Xbox addresses ('?' where unmatched). The two builds inline different
-        things, and the PC DLLs cannot inline what they import from each other."""
+        things, and the PC DLLs cannot inline what they import from each other. A callee
+        whose Xbox counterpart is in keep (the Xbox function calls it too) stays a call."""
         f = b.features(a)
         acc = {k: collections.Counter(getattr(f, k)) for k in COMPARED}
+        # a float constant another DLL exports, such as core.dll's NEAR_CLIPPING_PLANE, which
+        # the Xbox build has in its own code
+        for (name, disp), n in f.imports.items():
+            r = self.exporter_by_name.get(name)
+            if r and r[1] not in self.bins[r[0]].starts:
+                fv = codefeat._as_float(self.bins[r[0]].image.u32(r[1] + disp) or 0)
+                if fv is not None:
+                    acc["floats"][fv] += n
         calls = []
         for c in f.calls:
             r = self.resolve(b, c)
@@ -744,8 +780,9 @@ class Ledger:
             rb = self.bins[r[0]]
             if rb.is_library(r[1]):
                 continue
-            if depth and r != (b.name, a) and rb.features(r[1]).size <= SMALL:
-                sub, sub_calls = self.expand_pc(rb, r[1], depth - 1)
+            m = self.match.get(r)
+            if depth and r != (b.name, a) and rb.features(r[1]).size <= SMALL and not (m and m[0] in keep):
+                sub, sub_calls = self.expand_pc(rb, r[1], depth - 1, keep)
                 for k in COMPARED:
                     acc[k].update(sub[k])
                 calls += sub_calls
@@ -760,15 +797,15 @@ class Ledger:
         return min(self.xmatched.get(x, ()), key=lambda k: (self.match[k][1] not in ("name", "vtable"),
                                                              k[0].endswith(".exe"), k), default=(None, None))
 
-    def expand_xbox(self, x, depth=2):
+    def expand_xbox(self, x, depth=2, keep=()):
         f = self.xbox.features(x)
         acc = {k: collections.Counter(getattr(f, k)) for k in COMPARED}
         calls = []
         for c in f.calls:
             if c in self.xbox.lib or c not in self.xbox.size:
                 continue
-            if depth and c != x and self.xbox.features(c).size <= SMALL:
-                sub, sub_calls = self.expand_xbox(c, depth - 1)
+            if depth and c != x and self.xbox.features(c).size <= SMALL and c not in keep:
+                sub, sub_calls = self.expand_xbox(c, depth - 1, keep)
                 for k in COMPARED:
                     acc[k].update(sub[k])
                 calls += sub_calls
@@ -776,12 +813,29 @@ class Ledger:
             calls.append(c)
         return acc, calls
 
+    def expand(self, b, a, x, keep=True):
+        """Both functions' features and calls with small callees folded in, except, with
+        keep, a callee both builds call: folding makes up for inlining only."""
+        both = set(self.mapped_calls(b, b.features(a))) & set(self.xbox_calls(self.xbox.features(x))) if keep \
+            else set()
+        p, pcalls = self.expand_pc(b, a, keep=both)
+        q, xcalls = self.expand_xbox(x, keep=both)
+        return p, pcalls, q, xcalls
+
     def compare(self, b, a, x, force=None):
         """'same' or 'review', and a short account of what differs. Unpaired callees in
-        force are compared inlined whatever their size."""
+        force are compared inlined whatever their size. Small callees both builds call are
+        first kept as calls, then folded in as well: each fits build differences the other
+        misses, so either one finding no difference is enough, and the account comes from
+        the first, which leaves out the callees' own constants."""
+        status, diff = self._compare(b, a, x, force, True)
+        if status == "review" and self._compare(b, a, x, force, False)[0] == "same":
+            return "same", ""
+        return status, diff
+
+    def _compare(self, b, a, x, force, keep):
         force = self.inlined if force is None else force
-        p, pcalls = self.expand_pc(b, a)
-        q, xcalls = self.expand_xbox(x)
+        p, pcalls, q, xcalls = self.expand(b, a, x, keep)
         if REGISTER_CLASS <= {c[1] for c in b.features(a).calls if isinstance(c, tuple)}:
             # IMPLEMENT_CLASS: the PC builds the class's empty FGuid on the stack and copies it
             # into the arguments, where the xbox passes a static one
@@ -1064,9 +1118,18 @@ def boilerplate(name):
 def unmatched(name, source):
     """The status of a function no Xbox function matched."""
     key = srcindex.strip_templates(name_key(name)) if name else ""
-    m = re.fullmatch(r"(?:.*::)?(\w+)::(\w+|operator=)\((.*)\)(?: const)?", re.sub(r"^(virtual |static )", "", name))
+    m = re.fullmatch(r"(?:.*::)?(\w+)::(~?\w+|operator=)\((.*)\)(?: const)?", re.sub(r"^(virtual |static )", "", name))
     if source.get(key) == "h":
         return "inline", "in our headers"
+    cls_key, _, fn_key = key.rpartition("::")
+    if cls_key in TEMPLATES:
+        # an instance of a template our headers define, under the PC's name without arguments
+        return "inline", f"an instance of our {cls_key} template"
+    if fn_key in ("StaticClass", "StaticPackageName", "operatornew") and source.get(f"{cls_key}::{fn_key}") != "cpp":
+        return "inline", "made by DECLARE_CLASS"
+    if fn_key and source.get(f"{cls_key}::event{fn_key}") == "h":
+        # the PC keeps the event wrapper out of line under the event's name
+        return "inline", "event wrapper, in our headers"
     if m:
         # our source's names carry no parameters, so a class that defines one constructor
         # must not make the compiler's others look like ours: a default constructor, copy
@@ -1089,6 +1152,9 @@ def unmatched(name, source):
 
 
 GENERATED_NAMES = set()
+# templates our headers define, whose PC instances carry no template arguments in their names
+TEMPLATES = {"TArray", "TArrayNoInit", "TTransArray", "TLazyArray", "TMap", "TMultiMap", "TMapBase", "TList",
+             "TDoubleLinkedList"}
 
 
 def summary(ledger, totals):
@@ -1177,8 +1243,7 @@ def show(ledger, b, a):
     x, how = m
     print(f"xbox {x:08x} {ledger.xbox.name.get(x, '')} ({how})")
     print("status:", *ledger.compare(b, a, x))
-    p, pcalls = ledger.expand_pc(b, a)
-    q, xcalls = ledger.expand_xbox(x)
+    p, pcalls, q, xcalls = ledger.expand(b, a, x)
     for field in COMPARED:
         print(f"{field}: pc-only {dict(p[field] - q[field])} xbox-only {dict(q[field] - p[field])}")
     print("calls pc:  ", [c if not isinstance(c, int) else hex(c) for c in pcalls])

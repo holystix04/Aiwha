@@ -62,9 +62,12 @@ namespace
 
     const FLOAT RandScale = 1.f / 32767.f;
 
+    // pc (engine 0x10476d70): UpdateParticles makes the particle colour with FColor(FPlane) (0x1035ec80), each channel
+    // times 255 rounded down (mxcsr 0x3f80) and clamped to 0..255. the xbox's (0x000c5ac7) clamps the four channels and
+    // rounds them to nearest in sse (cvtps2pi at 0x000c6a08).
     FColor PlaneToColor(FLOAT R, FLOAT G, FLOAT B, FLOAT A)
     {
-        const auto Byte = [](FLOAT V) { return static_cast<BYTE>(appRound(Clamp(V * 255.f, 0.f, 255.f))); };
+        const auto Byte = [](FLOAT V) { return static_cast<BYTE>(Clamp(appFloor(V * 255.f), 0, 255)); };
         return FColor(Byte(B), Byte(G), Byte(R), Byte(A));
     }
 

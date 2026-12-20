@@ -115,10 +115,11 @@ void PlayerCalcView(APlayerController* Player, AActor*& ViewActor, FVector& Came
     CameraRotation = Parms.CameraRotation;
 }
 
-// 0x000af779
+// 0x000af779. both builds import the file from disk as a text buffer in the transient package (the pc's is
+// engine 0x103deb80); this used to load it as a package object, which finds nothing.
 void UViewport::ExecMacro(const TCHAR* Filename, FOutputDevice& Ar)
 {
-    UTextBuffer* Text = static_cast<UTextBuffer*>(UObject::StaticLoadObject(UTextBuffer::StaticClass(), nullptr, Filename, nullptr, 0, nullptr));
+    UTextBuffer* Text = static_cast<UTextBuffer*>(UFactory::StaticImportObject(Actor->XLevel, UTextBuffer::StaticClass(), UObject::GetTransientPackage(), NAME_None, 0, Filename, nullptr, nullptr, nullptr, GWarn));
     if (!Text)
     {
         Ar.Logf(NAME_ExecWarning, LocalizeError(TEXT("FileNotFound"), TEXT("Core")), Filename);
@@ -139,6 +140,16 @@ void UViewport::Serialize(FArchive& Ar)
 {
     UObject::Serialize(Ar);
     Ar << Console << Canvas << RenDev << Input;
+}
+
+// 0x000af873. each line written to the viewport is also handed to the player's interaction master as a message,
+// its event number passed as the message life, before it goes to the log. both builds do this (the pc's is
+// engine 0x103ddf20); the port's viewport used to only log.
+void UViewport::Serialize(const TCHAR* Text, EName Event)
+{
+    if (InteractionMaster)
+        InteractionMaster->MasterProcessMessage(FString(Text), static_cast<FLOAT>(Event));
+    GLog->Serialize(Text, Event);
 }
 
 // 0x000afdf7. faithful bug: LANSPEED stores into ConfiguredInternetSpeed, as the xbox does.
@@ -189,9 +200,10 @@ UBOOL UViewport::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
         APlayerController* Player = Actor;
         if (Time < Player->NextSpeedChange || Time == Player->NextSpeedChange)
             return 1;
+        // both builds wait 15 seconds between changes, and save the speed to UPlayer's own config
         if (LevelInfo->NetMode != 0)
-            Player->NextSpeedChange = Time + 30.f;
-        UPlayer* Defaults = static_cast<UPlayer*>(GetClass()->GetDefaultObject());
+            Player->NextSpeedChange = Time + 15.f;
+        UPlayer* Defaults = static_cast<UPlayer*>(UPlayer::StaticClass()->GetDefaultObject());
         Defaults->ConfiguredInternetSpeed = Speed;
         Defaults->SaveConfig(0x4000);
         if (!Driver || !Driver->ServerConnection)
@@ -229,7 +241,8 @@ UBOOL UViewport::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
             // %i with a double, as the xbox passes it
             Report.Logf(TEXT("   Difficulty: %i\r\n"), static_cast<INT>(LevelInfo->Game->GameDifficulty));
         }
-        Ar.Log(*Report);
+        // both builds put the report on the clipboard (the xbox's is an empty stub); nothing is logged
+        appClipboardCopy(*Report);
         return 1;
     }
     if (ParseCommand(&Cmd, TEXT("SHOT")))
@@ -448,7 +461,8 @@ UBOOL UViewport::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
     }
     if (ParseCommand(&Cmd, TEXT("CINEMATICS")))
     {
-        if (appIsDigit(Cmd[0]))
+        // both builds read any argument as a number and toggle only without one
+        if (appStrlen(Cmd))
             CinematicsMode = appAtoi(Cmd);
         else
             CinematicsMode = !CinematicsMode;
@@ -468,7 +482,8 @@ UBOOL UViewport::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
         {
             Actor->FixedLocation = Actor->Location;
             Actor->FixedRotation = Actor->Rotation;
-            AActor* ViewActor = nullptr;
+            // both builds hand the script the controller as the starting view actor
+            AActor* ViewActor = Actor;
             PlayerCalcView(Actor, ViewActor, Actor->FixedLocation, Actor->FixedRotation);
         }
         return 1;

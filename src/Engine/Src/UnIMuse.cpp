@@ -7,7 +7,8 @@
 #include "UnAudio.h"
 
 // the library's table of streamed sounds, and the glue that picks what plays from the game's state. nothing starts
-// it but the xbox audio subsystem. function names here are invented; the pc build has none of this.
+// it but the audio subsystem. function names here are invented; the pc build keeps the same code (engine 0x103aa360
+// to 0x103acf70), without names.
 
 USound* USound::GetBattleWonMusic()
 {
@@ -555,7 +556,8 @@ static void ResetBattleTimer()
 {
     if (!GIMuseLevelInfo || !GIMuseLevelInfo->MusicState)
         return;
-    GIMuseLevelInfo->MusicState->mNextBattleUpdateTime = static_cast<INT>(appSeconds());
+    // both builds put the next battle update a second ahead.
+    GIMuseLevelInfo->MusicState->mNextBattleUpdateTime = static_cast<INT>(appSeconds() + 1.0);
     UpdatePlayerDownLoop();
 }
 
@@ -746,8 +748,9 @@ static void EndBattle(INT Result)
     }
     else if (Result == 1)
     {
+        // both builds keep the room under the won music (NextRoom -1); only the lost music clears it.
         if (USound* Won = State->CurrentBattleTrio->GetBattleWonMusic())
-            IMuseStartEpisode(Won, nullptr, 0);
+            IMuseStartEpisode(Won, nullptr, 1);
         else
             Result = 0;
     }
@@ -917,15 +920,20 @@ static UBOOL CheckBattle(UBOOL bForce)
     {
         if (!C->IsA(AAIController::StaticClass()) || !C->Pawn || !GIMusePlayerPawn || GIMusePlayerPawn->GetRelationTowards(C->Pawn) != 0)
             continue;
+        // both builds ask the pawns whether they touch the zone (Actor.IsInVolume), and while the player is in the
+        // zone during a battle only the baddies in it count.
         AEngineBattleVolume* Zone = State->BattleZone;
-        if (Zone && bBattle && Zone->eventIsInVolume(C->Pawn))
+        if (Zone && bBattle && GIMusePlayerPawn->eventIsInVolume(Zone))
         {
-            InCombat++;
-            InRange++;
-            State->mBattleBaddies.AddUniqueItem(C->Pawn);
+            if (C->Pawn->eventIsInVolume(Zone))
+            {
+                InCombat++;
+                InRange++;
+                State->mBattleBaddies.AddUniqueItem(C->Pawn);
+            }
             continue;
         }
-        if (Zone && !bBattle && !Zone->eventIsInVolume(C->Pawn))
+        if (Zone && !bBattle && !C->Pawn->eventIsInVolume(Zone))
             continue;
         const BYTE Criteria = GIMuseLevelInfo->BattleCriteria;
         UBOOL bCombat = 0;
@@ -947,7 +955,7 @@ static UBOOL CheckBattle(UBOOL bForce)
     const INT Threshold = bBattle ? 1 : GIMuseLevelInfo->BattleBaddieThreshold;
     if (!GIMusePlayerPawn || GIMusePlayerPawn->AppearsDead())
         return 0;
-    if (State->BattleZone && bBattle && State->BattleZone->eventIsInVolume(GIMusePlayerPawn))
+    if (State->BattleZone && bBattle && GIMusePlayerPawn->eventIsInVolume(State->BattleZone))
         return InCombat > 0 || !State->BattleZone->eventAreFactoriesExhausted();
     if (GIMuseLevelInfo->BattleCriteria == 0)
         return InCombat >= Threshold;

@@ -1015,12 +1015,12 @@ UBOOL ULevel::IsServer()
     return 1;
 }
 
+// pc (engine 0x10447ce0): asks whether the level info's net mode is 1 (dedicated server). the xbox's (0x000a67e4)
+// reads bDedicatedServer from the level info's game replication info.
 UBOOL ULevel::IsDedicatedServer()
 {
     ALevelInfo* Info = GetLevelInfo();
-    if (Info && Info->GRI)
-        return Info->GRI->bDedicatedServer;
-    return 0;
+    return Info && Info->NetMode == 1;
 }
 
 namespace
@@ -2832,14 +2832,15 @@ void ULevel::NotifyReceivedText(UNetConnection* Connection, const TCHAR* Text)
         INT Ver = 0xdb;
         Parse(Text, TEXT("MINVER="), MinVer);
         Parse(Text, TEXT("VER="), Ver);
-        if (Ver < ENGINE_MIN_NET_VERSION || MinVer > GEngineNegotiationVersion)
+        // both builds test, answer and cap with the engine version (2226), not the negotiation version (2000)
+        if (Ver < ENGINE_MIN_NET_VERSION || MinVer > ENGINE_VERSION)
         {
-            Connection->Logf(TEXT("UPGRADE MINVER=%i VER=%i"), ENGINE_MIN_NET_VERSION, GEngineNegotiationVersion);
+            Connection->Logf(TEXT("UPGRADE MINVER=%i VER=%i"), ENGINE_MIN_NET_VERSION, ENGINE_VERSION);
             Connection->FlushNet();
             Connection->State = UNetConnection::USOCK_Closed;
             return;
         }
-        Connection->NegotiatedVer = Min<INT>(Ver, GEngineNegotiationVersion);
+        Connection->NegotiatedVer = Min<INT>(Ver, ENGINE_VERSION);
         UGameEngine* GameEngine = CastChecked<UGameEngine>(Engine);
         Connection->Challenge = static_cast<INT>(appCycles());
         Connection->Logf(TEXT("CHALLENGE VER=%i CHALLENGE=%i STATS=%i SEC=%i"), Connection->NegotiatedVer, Connection->Challenge, GetLevelInfo()->Game->bEnableStatLogging ? 1 : 0, GameEngine->bCheatProtection ? 1 : 0);

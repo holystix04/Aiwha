@@ -1565,11 +1565,13 @@ FBaseTexture* UDynamicCubemap::GetRenderInterface()
 static void ApplyPivot(UMaterial* Material, FMatrix& M, FLOAT UOffset, FLOAT VOffset);
 
 // 0x0009eaba. faithful: the jitter reset for V compares against LastSu.
+// both builds round the cycle count down (cvtss2si with the round-down mode), so a negative rate
+// keeps the fraction in [0,1).
 FMatrix* UTexOscillator::GetMatrix(FLOAT TimeSeconds)
 {
     const FLOAT Su = UOscillationRate * TimeSeconds;
     const FLOAT Sv = VOscillationRate * TimeSeconds;
-    const auto Frac = [](FLOAT V) { return V - static_cast<FLOAT>(static_cast<INT>(V)); };
+    const auto Frac = [](FLOAT V) { return V - static_cast<FLOAT>(appFloor(V)); };
     M = FMatrix::Identity;
     switch (UOscillationType)
     {
@@ -1584,11 +1586,11 @@ FMatrix* UTexOscillator::GetMatrix(FLOAT TimeSeconds)
         break;
     case 3:
         if (LastSu < 1.f || Su + 1.f < LastSu)
-            LastSu = static_cast<FLOAT>(static_cast<INT>(Su)) + UOscillationPhase;
+            LastSu = static_cast<FLOAT>(appFloor(Su)) + UOscillationPhase;
         if (1.f < Su - LastSu)
         {
             CurrentUJitter = static_cast<FLOAT>(appRand()) * UOscillationAmplitude * 3.0518509447574615e-05f;
-            LastSu = static_cast<FLOAT>(static_cast<INT>(Su)) + UOscillationPhase;
+            LastSu = static_cast<FLOAT>(appFloor(Su)) + UOscillationPhase;
         }
         M.M[2][0] = CurrentUJitter;
         break;
@@ -1606,11 +1608,11 @@ FMatrix* UTexOscillator::GetMatrix(FLOAT TimeSeconds)
         break;
     case 3:
         if (LastSv < 1.f || Sv + 1.f < LastSu)
-            LastSv = static_cast<FLOAT>(static_cast<INT>(Sv)) + VOscillationPhase;
+            LastSv = static_cast<FLOAT>(appFloor(Sv)) + VOscillationPhase;
         if (1.f < Sv - LastSv)
         {
             CurrentVJitter = static_cast<FLOAT>(appRand()) * VOscillationAmplitude * 3.0518509447574615e-05f;
-            LastSv = static_cast<FLOAT>(static_cast<INT>(Sv)) + VOscillationPhase;
+            LastSv = static_cast<FLOAT>(appFloor(Sv)) + VOscillationPhase;
         }
         M.M[2][1] = CurrentVJitter;
         break;
@@ -1646,9 +1648,10 @@ void UTexRotator::PostLoad()
 }
 
 // 0x0009e0a3. the phase is a rotator field added to the fraction unscaled, as on the xbox.
+// both builds round the cycle count down for the fraction, as in UTexOscillator::GetMatrix.
 FMatrix* UTexRotator::GetMatrix(FLOAT TimeSeconds)
 {
-    const auto Frac = [](FLOAT V) { return V - static_cast<FLOAT>(static_cast<INT>(V)); };
+    const auto Frac = [](FLOAT V) { return V - static_cast<FLOAT>(appFloor(V)); };
     FRotator R = Rotation;
     if (TexRotationType == 1)
     {
@@ -2231,7 +2234,8 @@ void UMovie::Destroy()
 void UMovie::Serialize(FArchive& Ar)
 {
     UObject::Serialize(Ar);
-    if (FMovie && Ar.IsPersistent())
+    // both builds pass only memory-counting archives on to the movie (archive flag 0x13)
+    if (FMovie && Ar.IsCountingMem())
         FMovie->Serialize(Ar);
 }
 

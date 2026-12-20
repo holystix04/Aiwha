@@ -35,8 +35,8 @@ with that environment's Python.
 | `changed` | Set by a person: it really differs, and our source needs the PC behaviour. |
 | `new` | No Xbox function matches it, our source does not have it, and the game reaches it: still to write. |
 | `unused` | As `new`, but nothing the game runs reaches it. Either nothing reaches it at all, or only the editor does, or only the binaries the port replaces do. The `how` column says which. |
-| `inline` | A function from our headers, or one the compiler generates (copy constructor, `operator=`, the static constructor `IMPLEMENT_CLASS` makes), that the Xbox build inlined everywhere. This includes PC functions whose matched callers only match their Xbox counterparts once the function is inlined into them. |
-| `replaced` | It is in a binary the port replaces with its own code: `d3ddrv.dll`, `windrv.dll`, `alaudio.dll` and `gamespymgr.dll`. |
+| `inline` | A function from our headers, or one the compiler generates (copy constructor, `operator=`, the static constructor `IMPLEMENT_CLASS` makes), that the Xbox build inlined everywhere. This includes PC functions whose matched callers only match their Xbox counterparts once the function is inlined into them. With no Xbox counterpart, a few kinds are `inline` by name alone: an instance of one of our templates (`TArray`, `TMap` and the like); `StaticClass`, `StaticPackageName` and `operator new`, which `DECLARE_CLASS` writes; a compiler-generated destructor; and `Class::X` where our headers declare `Class::eventX`, the event wrapper. |
+| `replaced` | It is in a binary the port replaces with its own code: `d3ddrv.dll`, `windrv.dll`, `alaudio.dll` and `gamespymgr.dll`. Also set by hand on engine code only the PC's renderer needs, which the port's renderer does its own way: the light map scene nodes, the fluid surface's and frame grid's vertex fills, the vertex streams, `FRenderInterface` and the null render device (see `docs/pc-renderer.md`). |
 | `library` | Exception-handling funclets, import thunks, the C runtime's start-up code, and the D3DX library in the exe. |
 
 To record a decision about a function, add a row to `progress/pc/reviewed.csv` with its
@@ -172,7 +172,11 @@ has by name.
 
 An Xbox function's body is read up to the next function, not only as far as the size
 Ghidra gave it: Ghidra's size can stop at the end of a function's first chunk, as
-`UGameEngine::LoadMap`'s does about 4 KB early.
+`UGameEngine::LoadMap`'s does about 4 KB early. On the PC, Ghidra sometimes splits a
+function where it jumps to its own tail: a start that the function before reaches with a
+`jmp`, with only padding between, and that does not begin as a function does (with
+`push`, `sub esp`, `enter` or an `fs:` access) is merged back into it. That joins seven,
+`KWorldStep` among them.
 
 ## How a pair is judged
 
@@ -193,7 +197,11 @@ The builds differ in ways that affect these features, and the comparison allows 
 - **Inlining.** The PC DLLs can't inline what they import from each other, and the two
   builds inline different things anyway. So callees under 64 bytes are compared as if
   inlined on both sides. Callees under 256 bytes that the other side has no call for
-  are treated the same way.
+  are treated the same way. A small callee that both builds call stays a call, because
+  folding it in can bring in its floats or virtual calls on one side only, where the
+  other build folded a near-identical callee of its own. Where that model finds a
+  difference, the comparison is run again with every small callee folded, and the pair
+  is `same` if either finds none.
 - **Code generation.** Some constructs compile differently in the two builds:
   - `lea r, [x*8]` versus `shl r, 3`;
   - a byte test versus a dword test of the same flag;
@@ -213,7 +221,11 @@ The builds differ in ways that affect these features, and the comparison allows 
   struct copied field by field, which the other build copies with `movs`, or an array's
   data and count reached through a pointer. So do "offsets" of 64 KB and more, which are a
   global's address and never the same in the two builds. The masks `0x1FFFFFFF` and `0xE0000000` of an
-  array's packed count are ignored, since the builds also do that with shifts.
+  array's packed count are ignored, since the builds also do that with shifts. The operand
+  of `and`, `or`, `xor` or `test` is never read as a float: `0xC0000000` is -2.0.
+- **Imported floats.** The PC DLLs import some float constants from each other, such as
+  core's `NEAR_CLIPPING_PLANE`, where the Xbox loads its own copy. A load through such an
+  import counts as that float.
 - **Class registration.** Each `IMPLEMENT_CLASS` builds the class's empty `FGuid` on the
   stack on the PC, where the Xbox passes a static one, so that copy is left out.
 - **`UClass` layout.** The PC's `UClass` has 0x20 more bytes before `ClassConstructor`, which
@@ -279,18 +291,19 @@ renaming: matches found by calls or similarity can be wrong.
 
 ## Next
 
-- Work through `review`. In `engine.dll`, `AActor`, `APawn`, the controllers, `AGameInfo`,
-  `ALevelInfo`, `AHUD` and `ASquadMarker` are done, physics included. What is left is mostly
-  unnamed helpers and templates, `UHelmet`, the audio subsystem, `UGameEngine`, `ULevel`,
-  terrain, skeletal meshes and the renderer. `ctgame.dll`, `ctmarkers.dll`, `gameplay.dll`,
-  `xgame.dll` and `xinterface.dll` are done.
+- Work through `review`. `engine.dll` below `1047c050` is done; what is left above it is
+  mostly the projectors, the scene nodes, coronas, the Karma glue and the emitters' vertex
+  streams. `core.dll`, `ctgame.dll`, `ctmarkers.dll`, `gameplay.dll`, `xgame.dll` and
+  `xinterface.dll` are done.
 - `UProfileManager` and the save code were checked by hand with the saves work: 20 of
   `UProfileManager`'s rows are `same`, and four are still `new`.
-- Write the `new` gameplay functions. Since `unused` was split off, `engine.dll` has 2,205
-  `new` functions (about 320 KB) against 3,682 `unused` ones (about 390 KB). The largest
-  `new` ones, like `ATerrainInfo::Render` and the light map scene nodes, belong to the PC
-  renderer, which the port replaces. The graph can't see that, because the engine calls
-  them itself, so sorting them is still by hand.
+- Write the `new` gameplay functions. `engine.dll` has 1,839 `new` functions (about 220 KB)
+  against 2,550 `unused` ones (about 370 KB). The graph can't see that the port's renderer
+  replaces the PC's, because the engine calls the PC renderer's code itself, so that code
+  is sorted by hand into `replaced`; below `1047c050` that is done. What stays `new` there
+  is 765 functions (about 57 KB): 92 named ones (about 14 KB), the largest
+  `UHelmet::DrawPromptText` and `DrawTextInfo`, `FMemStats`, `FFrameGrid`, `FBezier::Evaluate`
+  and the `FWaveModInfo` and `FSoundData` sound helpers, and 673 unnamed helpers.
 - In the exe, the ini code is worth reviewing first, since it decides how settings are saved.
   Most of its `new` rows are the launcher's Windows parts, which `src/Launch` and `src/Port`
   replace. What the port's launcher may still want from them is the limit on the tick rate,
