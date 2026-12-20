@@ -26,9 +26,12 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import make_port_ini
-
 HERE = Path(__file__).resolve().parent
+# windows's embeddable python does not look beside the script for its modules
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import make_port_ini  # noqa: E402
+
 APP_ID = "6000"
 # the folder Steam installs the game in, for a library whose app manifest is missing
 COMMON_NAME = "Star Wars Republic Commando"

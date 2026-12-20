@@ -27,7 +27,7 @@ else()
     # sdl3 gives linux and windows a window, input and sound, and the opengl renderer draws in it. without it, or with
     # AIWHA_HEADLESS, the port has no window and no sound: for servers, tests and machines without a display.
     option(AIWHA_HEADLESS "Build without a window or sound" OFF)
-    option(AIWHA_FETCH_DEPS "Download and build SDL3, OpenAL Soft, Ogg and Vorbis when they are not installed" OFF)
+    option(AIWHA_FETCH_DEPS "Download and build SDL3, OpenAL Soft, Ogg and Vorbis when they are not installed, and FFmpeg on Windows" OFF)
     if(NOT AIWHA_HEADLESS)
         include(FetchContent)
         find_package(SDL3 CONFIG QUIET)
@@ -111,7 +111,29 @@ else()
         if(PKG_CONFIG_FOUND)
             pkg_check_modules(FFMPEG QUIET IMPORTED_TARGET libavformat libavcodec libswscale libswresample libavutil)
         endif()
-        if(NOT TARGET PkgConfig::FFMPEG)
+        if(TARGET PkgConfig::FFMPEG)
+            set(AIWHA_FFMPEG_TARGET PkgConfig::FFMPEG)
+        elseif(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND AIWHA_FETCH_DEPS)
+            # windows has no ffmpeg to find, so the lgpl build of ffmpeg 8.1 that BtbN's FFmpeg-Builds made on
+            # 2026-11-30 is downloaded, and its dlls go beside the game. the project keeps each month's last build. the
+            # archive holds no cmake project, so it is only unpacked.
+            FetchContent_Declare(ffmpeg
+                URL https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n8.1.3-1018-g945159fc5b-win64-lgpl-shared-8.1.zip
+                URL_HASH SHA256=ee25bbe9f737686b2184ff119cada3f3db3371e73d9a5839c63feaee84537d4e
+                SOURCE_SUBDIR no-cmake-project)
+            FetchContent_MakeAvailable(ffmpeg)
+            add_library(aiwha_ffmpeg INTERFACE)
+            foreach(Library avformat-62 avcodec-62 swscale-9 swresample-6 avutil-60)
+                string(REGEX REPLACE "-[0-9]+$" "" Name ${Library})
+                add_library(aiwha_ffmpeg_${Name} SHARED IMPORTED)
+                set_target_properties(aiwha_ffmpeg_${Name} PROPERTIES
+                    IMPORTED_LOCATION ${ffmpeg_SOURCE_DIR}/bin/${Library}.dll
+                    IMPORTED_IMPLIB ${ffmpeg_SOURCE_DIR}/lib/${Name}.lib
+                    INTERFACE_INCLUDE_DIRECTORIES ${ffmpeg_SOURCE_DIR}/include)
+                target_link_libraries(aiwha_ffmpeg INTERFACE aiwha_ffmpeg_${Name})
+            endforeach()
+            set(AIWHA_FFMPEG_TARGET aiwha_ffmpeg)
+        else()
             message(STATUS "FFmpeg was not found, so the PC release's movies are not played")
         endif()
     endif()
@@ -129,10 +151,10 @@ else()
             target_compile_definitions(PortDrv PRIVATE AIWHA_OPENAL=1)
             target_link_libraries(PortDrv PUBLIC OpenAL::OpenAL ${AIWHA_VORBISFILE})
         endif()
-        if(TARGET PkgConfig::FFMPEG)
+        if(AIWHA_FFMPEG_TARGET)
             target_sources(PortDrv PRIVATE Movie/FFmpegMovie.cpp)
             target_compile_definitions(PortDrv PRIVATE AIWHA_FFMPEG=1)
-            target_link_libraries(PortDrv PUBLIC PkgConfig::FFMPEG)
+            target_link_libraries(PortDrv PUBLIC ${AIWHA_FFMPEG_TARGET})
         endif()
     else()
         target_sources(PortDrv PRIVATE
