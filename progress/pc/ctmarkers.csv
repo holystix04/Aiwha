@@ -53,7 +53,7 @@ address,size,status,xbox,how,name
 100042b0,159,inline,,compiler-generated,AExplosiveCharge::AExplosiveCharge(class AExplosiveCharge const &)
 10004350,153,inline,,compiler-generated,AExplosiveCharge::operator=(class AExplosiveCharge const &)
 100043f0,34,new,,,FUN_100043f0
-10004420,96,review,00226cd1,vtable: strings +1 -0; calls 2/2; vcalls -0xc -0x1c; code 0.03,AExplosiveCharge::~AExplosiveCharge (compiler generated)
+10004420,96,review,00226cd1,vtable: strings +1 -0; calls 2/2; vcalls -0xc -0x1c; code 0.08,AExplosiveCharge::~AExplosiveCharge (compiler generated)
 10004480,6,new,,,static AMarkerDemolitionNative::StaticClass(void)
 10004490,6,new,,,static AMarkerDemolitionNative::StaticPackageName(void)
 100044a0,38,new,,,"static AMarkerDemolitionNative::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -152,7 +152,7 @@ address,size,status,xbox,how,name
 100056c0,165,inline,,compiler-generated,UStateMarkerAttack::UStateMarkerAttack(class UStateMarkerAttack const &)
 10005770,159,inline,,compiler-generated,UStateMarkerAttack::operator=(class UStateMarkerAttack const &)
 10005810,34,new,,,FUN_10005810
-10005840,96,review,00226af1,vtable: strings +1 -0; calls 2/2; vcalls -0x1c; code 0.08,UStateMarkerAttack::~UStateMarkerAttack (compiler generated)
+10005840,96,review,00226af1,vtable: strings +1 -0; calls 2/2; vcalls -0xc -0x1c; code 0.08,UStateMarkerAttack::~UStateMarkerAttack (compiler generated)
 100058a0,10,same,00226db3,name: constructor or destructor: calls 1/0; code 0.25,static AExplosiveCharge::InternalConstructor(void *)
 100058b0,10,review,00226cff,name: strings +0 -1; calls 1/2; code 0.50,static AMarkerDemolitionNative::InternalConstructor(void *)
 100058c0,10,review,00226d13,name: strings +0 -1; calls 1/2; code 0.50,static AMarkerDisarmTrapNative::InternalConstructor(void *)

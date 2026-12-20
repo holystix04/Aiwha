@@ -279,9 +279,9 @@ address,size,status,xbox,how,name
 101041e0,19,inline,,in our headers,FStringNoInit::operator=(struct FStringNoInit const &)
 10104200,33,inline,,compiler-generated,FEngineSystemsUpdate::operator=(class FEngineSystemsUpdate const &)
 10104230,109,new,,,FEdLoadError::operator=(class FEdLoadError)
-101042a0,38,inline,,in our headers,"TArray<char>::TArray<char>(class TArray<char> const &, bool)"
+101042a0,38,review,00015a3f,calls: calls 1/1; code 0.25,"TArray<char>::TArray<char>(class TArray<char> const &, bool)"
 101042d0,162,new,,,"TArray<char>::Segment(int, int)"
-101043b0,32,review,00015a3f,calls: calls 1/1; arguments; code 0.17,FString::FString(class FString const &)
+101043b0,32,review,00011449,name: floats -2.0; calls 1/1; arguments; code 0.47,FString::FString(class FString const &)
 101043d0,18,new,,,TArray<char>::`copy ctor closure'(class TArray<char> const &)
 101043f0,39,new,,,FStringTemp::FStringTemp(class FString const &)
 10104420,19,inline,,compiler-generated,FStringTemp::operator=(class FStringTemp const &)
@@ -432,7 +432,7 @@ address,size,status,xbox,how,name
 10105940,51,review,,"in our source, but no Xbox function matched",UPackage::UPackage(class UPackage const &)
 10105980,45,inline,,compiler-generated,UPackage::operator=(class UPackage const &)
 101059b0,33,new,,,FUN_101059b0
-101059e0,90,same,00026bb2,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UPackage::~UPackage_deleting
+101059e0,90,same,00026bb2,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UPackage::~UPackage_deleting
 10105a40,6,new,,,static USubsystem::StaticClass(void)
 10105a50,6,new,,,static USubsystem::StaticPackageName(void)
 10105a60,35,new,,,"static USubsystem::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -568,37 +568,37 @@ address,size,status,xbox,how,name
 10107eb0,26,same,0009a1a0,name,UStruct::UStruct(void)
 10107ed0,48,same,0002697f,name,virtual UStruct::GetNameCPP(void) const
 10107f00,33,new,,,FUN_10107f00
-10107f30,90,same,000269af,vtable: constructor or destructor: vcalls +0xc; code 0.20,UStruct::~UStruct_deleting
+10107f30,90,same,000269af,vtable: constructor or destructor: calls 2/1; code 0.20,UStruct::~UStruct_deleting
 10107f90,79,same,0009a1ed,name,virtual UFunction::~UFunction(void)
 10107fe0,32,inline,,inlined into UFunction::InternalConstructor on the Xbox,UFunction::UFunction(void)
 10108000,33,new,,,FUN_10108000
-10108030,93,same,0009a1cc,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UFunction::~UFunction_deleting
+10108030,93,same,0009a1cc,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UFunction::~UFunction_deleting
 10108090,79,same,000269d0,name,virtual UState::~UState(void)
 101080e0,33,new,,,FUN_101080e0
 10108110,93,new,,,FUN_10108110
 10108170,130,same,00026a5b,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.43,virtual UEnum::~UEnum(void)
 10108200,26,same,00026a29,calls,UEnum::UEnum(void)
 10108220,33,new,,,FUN_10108220
-10108250,90,same,00026a3a,vtable: constructor or destructor: vcalls +0xc; code 0.20,UEnum::~UEnum_deleting
+10108250,90,same,00026a3a,vtable: constructor or destructor: calls 2/1; code 0.20,UEnum::~UEnum_deleting
 101082b0,593,same,00026aa2,name: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.22,virtual UClass::~UClass(void)
 10108510,112,same,00026b19,name,virtual UClass::GetNameCPP(void) const
 10108580,139,new,,,UClass::HasNativesToExport(void)
 10108620,33,new,,,FUN_10108620
-10108650,93,same,00026b87,vtable: constructor or destructor: vcalls +0xc; code 0.20,UClass::~UClass_deleting
+10108650,93,same,00026b87,vtable: constructor or destructor: calls 2/1; code 0.20,UClass::~UClass_deleting
 101086b0,130,same,0009b1b0,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.43,virtual UConst::~UConst(void)
 10108740,26,same,0009b175,name,UConst::UConst(void)
 10108760,33,new,,,FUN_10108760
-10108790,90,same,0009b18f,vtable: constructor or destructor: vcalls +0xc; code 0.20,UConst::~UConst_deleting
+10108790,90,same,0009b18f,vtable: constructor or destructor: calls 2/1; code 0.20,UConst::~UConst_deleting
 101087f0,307,same,00026c2c,name: constructor or destructor: code 0.30,virtual UCommandlet::~UCommandlet(void)
 10108930,33,new,,,FUN_10108930
-10108960,93,same,00026c0b,vtable: constructor or destructor: vcalls +0xc; code 0.20,UCommandlet::~UCommandlet_deleting
+10108960,93,same,00026c0b,vtable: constructor or destructor: calls 2/1; code 0.20,UCommandlet::~UCommandlet_deleting
 101089d0,49,new,,,FUN_101089d0
 10108a10,137,same,00026cf5,name: constructor or destructor: code 0.57,virtual UTextBuffer::~UTextBuffer(void)
 10108aa0,33,new,,,FUN_10108aa0
 10108b30,145,same,000b3116,name: constructor or destructor: code 0.55,virtual UHelloWorldCommandlet::~UHelloWorldCommandlet(void)
 10108bd0,18,same,000b30e3,name,UHelloWorldCommandlet::UHelloWorldCommandlet(void)
 10108bf0,33,new,,,FUN_10108bf0
-10108c20,93,same,000b30f5,vtable: constructor or destructor: vcalls +0xc; code 0.20,UHelloWorldCommandlet::~UHelloWorldCommandlet_deleting
+10108c20,93,same,000b30f5,vtable: constructor or destructor: calls 2/1; code 0.20,UHelloWorldCommandlet::~UHelloWorldCommandlet_deleting
 10108c80,78,new,,,FUN_10108c80
 10108cd0,78,new,,,FUN_10108cd0
 10108d20,78,new,,,FUN_10108d20
@@ -690,7 +690,7 @@ address,size,status,xbox,how,name
 1010adc0,33,inline,,compiler-generated,UByteProperty::UByteProperty(class UByteProperty const &)
 1010adf0,83,inline,,compiler-generated,UByteProperty::operator=(class UByteProperty const &)
 1010ae50,33,new,,,FUN_1010ae50
-1010ae80,90,same,0007c070,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UByteProperty::~UByteProperty
+1010ae80,90,same,0007c070,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UByteProperty::~UByteProperty
 1010aee0,6,new,,,static UIntProperty::StaticClass(void)
 1010aef0,6,new,,,static UIntProperty::StaticPackageName(void)
 1010af00,35,same,0003af7c,calls,"static UIntProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -702,7 +702,7 @@ address,size,status,xbox,how,name
 1010aff0,25,inline,,compiler-generated,UIntProperty::UIntProperty(class UIntProperty const &)
 1010b010,77,inline,,compiler-generated,UIntProperty::operator=(class UIntProperty const &)
 1010b060,33,new,,,FUN_1010b060
-1010b090,90,same,0003afbe,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UIntProperty::~UIntProperty_deleting
+1010b090,90,same,0003afbe,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UIntProperty::~UIntProperty_deleting
 1010b0f0,102,new,,,FUN_1010b0f0
 1010b160,6,review,,"in our source, but no Xbox function matched",static UBoolProperty::StaticClass(void)
 1010b170,6,new,,,static UBoolProperty::StaticPackageName(void)
@@ -717,7 +717,7 @@ address,size,status,xbox,how,name
 1010b2b0,33,inline,,compiler-generated,UBoolProperty::UBoolProperty(class UBoolProperty const &)
 1010b2e0,83,inline,,compiler-generated,UBoolProperty::operator=(class UBoolProperty const &)
 1010b340,33,new,,,FUN_1010b340
-1010b370,90,same,00052db0,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UBoolProperty::~UBoolProperty
+1010b370,90,same,00052db0,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UBoolProperty::~UBoolProperty
 1010b3d0,6,inline,,inlined into UInput::FindAxisName on the Xbox,static UFloatProperty::StaticClass(void)
 1010b3e0,6,new,,,static UFloatProperty::StaticPackageName(void)
 1010b3f0,35,new,,,"static UFloatProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -729,7 +729,7 @@ address,size,status,xbox,how,name
 1010b4e0,25,inline,,compiler-generated,UFloatProperty::UFloatProperty(class UFloatProperty const &)
 1010b500,77,inline,,compiler-generated,UFloatProperty::operator=(class UFloatProperty const &)
 1010b550,33,new,,,FUN_1010b550
-1010b580,90,same,00052dfe,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UFloatProperty::~UFloatProperty
+1010b580,90,same,00052dfe,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UFloatProperty::~UFloatProperty
 1010b5e0,6,inline,,inlined into ExportTravelActor on the Xbox,static UObjectProperty::StaticClass(void)
 1010b5f0,6,new,,,static UObjectProperty::StaticPackageName(void)
 1010b600,35,same,000950fe,calls,"static UObjectProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -741,7 +741,7 @@ address,size,status,xbox,how,name
 1010b6f0,33,inline,,compiler-generated,UObjectProperty::UObjectProperty(class UObjectProperty const &)
 1010b720,83,inline,,compiler-generated,UObjectProperty::operator=(class UObjectProperty const &)
 1010b780,33,new,,,FUN_1010b780
-1010b7b0,90,same,0009511e,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UObjectProperty::~UObjectProperty
+1010b7b0,90,same,0009511e,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UObjectProperty::~UObjectProperty
 1010b810,6,new,,,static UClassProperty::StaticClass(void)
 1010b820,6,new,,,static UClassProperty::StaticPackageName(void)
 1010b830,35,new,,,"static UClassProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -753,7 +753,7 @@ address,size,status,xbox,how,name
 1010b930,45,inline,,compiler-generated,UClassProperty::UClassProperty(class UClassProperty const &)
 1010b960,27,inline,,compiler-generated,UClassProperty::operator=(class UClassProperty const &)
 1010b980,33,new,,,FUN_1010b980
-1010b9b0,90,same,000b3eac,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UClassProperty::~UClassProperty_deleting
+1010b9b0,90,same,000b3eac,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UClassProperty::~UClassProperty_deleting
 1010ba10,6,new,,,static UNameProperty::StaticClass(void)
 1010ba20,6,new,,,static UNameProperty::StaticPackageName(void)
 1010ba30,35,new,,,"static UNameProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -765,7 +765,7 @@ address,size,status,xbox,how,name
 1010bb20,25,inline,,compiler-generated,UNameProperty::UNameProperty(class UNameProperty const &)
 1010bb40,77,inline,,compiler-generated,UNameProperty::operator=(class UNameProperty const &)
 1010bb90,33,new,,,FUN_1010bb90
-1010bbc0,90,same,0003b04d,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UNameProperty::~UNameProperty_deleting
+1010bbc0,90,same,0003b04d,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UNameProperty::~UNameProperty_deleting
 1010bc20,6,new,,,static UStrProperty::StaticClass(void)
 1010bc30,6,new,,,static UStrProperty::StaticPackageName(void)
 1010bc40,35,same,0003b0a6,calls,"static UStrProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -777,7 +777,7 @@ address,size,status,xbox,how,name
 1010bd30,25,inline,,compiler-generated,UStrProperty::UStrProperty(class UStrProperty const &)
 1010bd50,77,inline,,compiler-generated,UStrProperty::operator=(class UStrProperty const &)
 1010bda0,33,new,,,FUN_1010bda0
-1010bdd0,90,same,0003b0fa,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UStrProperty::~UStrProperty_deleting
+1010bdd0,90,same,0003b0fa,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UStrProperty::~UStrProperty_deleting
 1010be30,6,inline,,inlined into AMenuBase::CopyDefaultProperties on the Xbox,static UArrayProperty::StaticClass(void)
 1010be40,6,new,,,static UArrayProperty::StaticPackageName(void)
 1010be50,35,new,,,"static UArrayProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -789,7 +789,7 @@ address,size,status,xbox,how,name
 1010bf40,33,inline,,compiler-generated,UArrayProperty::UArrayProperty(class UArrayProperty const &)
 1010bf70,83,inline,,compiler-generated,UArrayProperty::operator=(class UArrayProperty const &)
 1010bfd0,33,new,,,FUN_1010bfd0
-1010c000,90,same,0003b199,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UArrayProperty::~UArrayProperty_deleting
+1010c000,90,same,0003b199,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UArrayProperty::~UArrayProperty_deleting
 1010c060,6,review,,"in our source, but no Xbox function matched",static UMapProperty::StaticClass(void)
 1010c070,6,new,,,static UMapProperty::StaticPackageName(void)
 1010c080,35,new,,,"static UMapProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -801,7 +801,7 @@ address,size,status,xbox,how,name
 1010c170,39,inline,,compiler-generated,UMapProperty::UMapProperty(class UMapProperty const &)
 1010c1a0,89,inline,,compiler-generated,UMapProperty::operator=(class UMapProperty const &)
 1010c200,33,new,,,FUN_1010c200
-1010c230,90,same,000b3f2d,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UMapProperty::~UMapProperty_deleting
+1010c230,90,same,000b3f2d,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UMapProperty::~UMapProperty_deleting
 1010c290,6,review,001328d2,calls: floats -5.0; calls 0/2; arguments; vcalls -0x78 -0x11c -0x104 +9 more; code 0.00,static UStructProperty::StaticClass(void)
 1010c2a0,6,new,,,static UStructProperty::StaticPackageName(void)
 1010c2b0,35,new,,,"static UStructProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -814,7 +814,7 @@ address,size,status,xbox,how,name
 1010c3b0,33,inline,,compiler-generated,UStructProperty::UStructProperty(class UStructProperty const &)
 1010c3e0,83,inline,,compiler-generated,UStructProperty::operator=(class UStructProperty const &)
 1010c440,33,new,,,FUN_1010c440
-1010c470,90,same,000951e1,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UStructProperty::~UStructProperty
+1010c470,90,same,000951e1,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UStructProperty::~UStructProperty
 1010c4d0,6,new,,,static UDelegateProperty::StaticClass(void)
 1010c4e0,6,new,,,static UDelegateProperty::StaticPackageName(void)
 1010c4f0,35,new,,,"static UDelegateProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -826,7 +826,7 @@ address,size,status,xbox,how,name
 1010c5e0,33,inline,,compiler-generated,UDelegateProperty::UDelegateProperty(class UDelegateProperty const &)
 1010c610,83,inline,,compiler-generated,UDelegateProperty::operator=(class UDelegateProperty const &)
 1010c670,33,new,,,FUN_1010c670
-1010c6a0,90,same,000b3faa,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UDelegateProperty::~UDelegateProperty_deleting
+1010c6a0,90,same,000b3faa,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UDelegateProperty::~UDelegateProperty_deleting
 1010c700,42,same,00011619,calls,UObject::IsA(class UClass *) const
 1010c730,38,review,,"in our source, but no Xbox function matched",UObject::IsA(class FName) const
 1010c760,42,inline,,in our headers,UObject::IsIn(class UObject *) const
@@ -896,7 +896,7 @@ address,size,status,xbox,how,name
 1010df30,90,new,,,FUN_1010df30
 1010df90,79,new,,,virtual UObjectExporterT3D::~UObjectExporterT3D(void)
 1010dfe0,33,new,,,FUN_1010dfe0
-1010e010,90,same,000b6366,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.11,UObjectExporterT3D::~UObjectExporterT3D_deleting
+1010e010,90,same,000b6366,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.11,UObjectExporterT3D::~UObjectExporterT3D_deleting
 1010e070,19,inline,,compiler-generated,FPropertyInstance::operator=(struct FPropertyInstance const &)
 1010e090,18,inline,,in our headers,UExporter::UExporter(void)
 1010e0e0,110,new,,,FUN_1010e0e0
@@ -1570,7 +1570,7 @@ address,size,status,xbox,how,name
 10122e80,313,same,00026f53,name: constructor or destructor: code 0.23,virtual ULinker::~ULinker(void)
 10122fc0,104,same,00026fcd,name,ULinker::ULinker(void)
 10123030,33,new,,,FUN_10123030
-10123060,93,same,0002701f,vtable: constructor or destructor: vcalls +0xc; code 0.20,ULinker::~ULinker_deleting
+10123060,93,same,0002701f,vtable: constructor or destructor: calls 2/1; code 0.20,ULinker::~ULinker_deleting
 101230c0,167,same,0002714f,name: constructor or destructor: code 0.59,virtual ULinkerLoad::~ULinkerLoad(void)
 10123170,173,review,,"in our source, but no Xbox function matched",ULinkerLoad::ULinkerLoad(void)
 10123220,33,new,,,FUN_10123220
@@ -1919,7 +1919,7 @@ address,size,status,xbox,how,name
 1012e240,109,inline,,compiler-generated,FPackageInfo::operator=(class FPackageInfo const &)
 1012e2b0,265,same,000589b0,calls: constructor or destructor: vcalls -0xc,virtual UPackageMap::~UPackageMap(void)
 1012e3c0,33,new,,,FUN_1012e3c0
-1012e3f0,90,same,000589f6,vtable: constructor or destructor: vcalls +0xc; code 0.20,UPackageMap::~UPackageMap_deleting
+1012e3f0,90,same,000589f6,vtable: constructor or destructor: calls 2/1; code 0.20,UPackageMap::~UPackageMap_deleting
 1012e450,81,new,,,"operator<<(class FArchive &, class FClassNetCache &)"
 1012e4a1,20,library,,,Catch@1012e4a1
 1012e4b5,29,library,,,Catch@1012e4b5
@@ -2541,7 +2541,7 @@ address,size,status,xbox,how,name
 1014ab70,135,new,,,"Parse(char const *, char const *, signed char &)"
 1014abf7,20,library,,,Catch@1014abf7
 1014ac0b,29,library,,,Catch@1014ac0b
-1014ac30,137,new,,,"Parse(char const *, char const *, unsigned short &)"
+1014ac30,137,same,000353e4,name,"Parse(char const *, char const *, unsigned short &)"
 1014acb9,20,library,,,Catch@1014acb9
 1014accd,29,library,,,Catch@1014accd
 1014acf0,137,same,000353e4,name,"Parse(char const *, char const *, short &)"
@@ -3016,7 +3016,7 @@ address,size,status,xbox,how,name
 1015cb47,29,library,,,Catch@1015cb47
 1015cb70,39,inline,,compiler-generated,UBitArray::operator=(class UBitArray const &)
 1015cba0,33,new,,,FUN_1015cba0
-1015cbd0,90,same,00026e36,vtable: constructor or destructor: vcalls +0xc; code 0.20,UBitArray::~UBitArray_deleting
+1015cbd0,90,same,00026e36,vtable: constructor or destructor: calls 2/1; code 0.20,UBitArray::~UBitArray_deleting
 1015cc30,79,same,00026e8f,name,virtual UBitMatrix::~UBitMatrix(void)
 1015cc80,23,same,00026e57,name,UBitMatrix::UBitMatrix(void)
 1015cca0,38,new,,,UBitMatrix::UBitMatrix(unsigned long)

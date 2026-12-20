@@ -25,7 +25,7 @@ address,size,status,xbox,how,name
 100016f0,147,inline,,compiler-generated,UScriptedAction::UScriptedAction(class UScriptedAction const &)
 10001790,88,inline,,compiler-generated,UScriptedAction::operator=(class UScriptedAction const &)
 100017f0,34,new,,,FUN_100017f0
-10001820,93,same,00200c9d,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c,UScriptedAction::~UScriptedAction (compiler generated)
+10001820,93,same,00200c9d,vtable: constructor or destructor: calls 2/1; vcalls -0x1c,UScriptedAction::~UScriptedAction (compiler generated)
 10001880,6,new,,,static UACTION_EnableAIVoice::StaticClass(void)
 10001890,6,new,,,static UACTION_EnableAIVoice::StaticPackageName(void)
 100018a0,38,new,,,"static UACTION_EnableAIVoice::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -116,7 +116,7 @@ address,size,status,xbox,how,name
 10002ed0,149,same,002018d3,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.23,virtual AScriptedSequence::~AScriptedSequence(void)
 10002f70,19,inline,,compiler-generated,AScriptedSequence::AScriptedSequence(void)
 10002f90,34,new,,,FUN_10002f90
-10002fc0,96,same,002018d3,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.06,AScriptedSequence::~AScriptedSequence (compiler generated)
+10002fc0,96,same,002018d3,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.24,AScriptedSequence::~AScriptedSequence (compiler generated)
 10003030,10,same,002019a1,name: constructor or destructor: calls 1/0,static AScriptedSequence::InternalConstructor(void *)
 10003040,92,new,,,FUN_10003040
 100030f0,77,inline,,compiler-generated,AScriptedSequence::operator=(class AScriptedSequence const &)

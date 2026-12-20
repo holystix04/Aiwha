@@ -104,7 +104,10 @@ The two builds came from the same source with the same compiler (Visual C++ 7.1,
    `guard()` blocks, whose exception handlers report the function's name, which names
    most unexported functions too. These names are compared with the Xbox names in
    `progress/done.txt` and `symbols/`. Overloads are settled by which candidates are
-   most alike.
+   most alike. The Xbox linker folded overloads whose code came out identical, such as
+   `AMenuBase::DispatchCallback`'s `INT` and `FName` versions, into one function. The PC
+   keeps them apart, so a PC overload with the same instructions as a paired one gets
+   the same Xbox function.
 2. **Vtables.** The PC DLLs export each class's vtable, and `symbols/class-symbols.csv`
    has the Xbox ones. 425 of the 435 classes found in both have the same number of
    slots, and the matcher pairs those slot by slot.

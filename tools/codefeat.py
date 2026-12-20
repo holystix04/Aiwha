@@ -356,3 +356,28 @@ def _data_ref(img, f, a, mnemonic, size, dest=False):
             (f.loaded if sse else f.floats)[float(f"{v:.6g}")] += 1
             return
     f.globals[a] += 1
+
+
+def same_code(img, a, b, n, code):
+    """Whether the n bytes at a and at b are the same code: the same instructions, with
+    branches that reach the same place. code(va) says whether va is in executable code;
+    pushed code addresses (the PC's exception handlers, one per function) may differ."""
+    xs = list(_md.disasm(img.read(a, n), a))
+    ys = list(_md.disasm(img.read(b, n), b))
+    if len(xs) != len(ys) or sum(i.size for i in xs) != n:
+        return False
+    for x, y in zip(xs, ys):
+        if x.mnemonic != y.mnemonic or x.size != y.size:
+            return False
+        if (x.mnemonic == "call" or x.mnemonic in BRANCH) and x.operands and x.operands[0].type == x86.X86_OP_IMM:
+            tx, ty = x.operands[0].imm & 0xFFFFFFFF, y.operands[0].imm & 0xFFFFFFFF
+            if tx - a == ty - b if a <= tx < a + n else tx == ty:
+                continue
+            return False
+        if x.bytes == y.bytes:
+            continue
+        if x.mnemonic == "push" and x.operands[0].type == x86.X86_OP_IMM and \
+                code(x.operands[0].imm & 0xFFFFFFFF) and code(y.operands[0].imm & 0xFFFFFFFF):
+            continue
+        return False
+    return True

@@ -217,7 +217,7 @@ address,size,status,xbox,how,name
 107099d0,172,same,0023da05,name,"AMenuBase::execLayoutMenuStringList(struct FFrame &, void *)"
 10709a7c,20,library,,,Catch@10709a7c
 10709a90,30,library,,,Catch@10709a90
-10709ab0,500,review,0023b9e1,name: vcalls -0x4; code 0.29,"AMenuBase::LayoutMenuScrollBar(struct FMenuScrollBar *, float)"
+10709ab0,500,review,0023b9e1,name: code 0.28,"AMenuBase::LayoutMenuScrollBar(struct FMenuScrollBar *, float)"
 10709ca4,20,library,,,Catch@10709ca4
 10709cb8,30,library,,,Catch@10709cb8
 10709ce0,119,same,0023bbca,name,AMenuBase::LayoutMenuScrollBar(struct FMenuScrollBar *)
@@ -256,12 +256,12 @@ address,size,status,xbox,how,name
 1070b4b0,243,review,0023ffe8,name: calls 5/6,"AMenuBase::FindCallback(class FName, class FName, class FName)"
 1070b58e,20,library,,,Catch@1070b58e
 1070b5a2,30,library,,,Catch@1070b5a2
-1070b5e0,127,review,,"in our source, but no Xbox function matched","AMenuBase::DispatchCallback(class FName, class FName, class FName, int)"
+1070b5e0,127,same,002400a7,name,"AMenuBase::DispatchCallback(class FName, class FName, class FName, int)"
 1070b65f,20,library,,,Catch@1070b65f
 1070b673,30,library,,,Catch@1070b673
 1070b6a0,13,new,,,FUN_1070b6a0
 1070b6b0,6,library,,,CORE.DLL::FString::~FString
-1070b7c0,146,review,002400de,name: vcalls -0x4,"AMenuBase::DeSelectCheckbox(struct FMenuCheckBox *, class FName, struct FMenuCheckBox const *)"
+1070b7c0,146,same,002400de,name,"AMenuBase::DeSelectCheckbox(struct FMenuCheckBox *, class FName, struct FMenuCheckBox const *)"
 1070b852,20,library,,,Catch@1070b852
 1070b866,30,library,,,Catch@1070b866
 1070b890,150,review,00240d46,name: calls 2/2; vcalls -0x8 -0x4; code 0.09,"AMenuBase::SelectWidget(struct FMenuBindingBox *, class FName)"
@@ -282,7 +282,7 @@ address,size,status,xbox,how,name
 1070bfd0,358,same,002414c3,name,"AMenuBase::execHandleInputKey(struct FFrame &, void *)"
 1070c136,20,library,,,Catch@1070c136
 1070c14a,29,library,,,Catch@1070c14a
-1070c170,233,review,00240cb6,name: vcalls -0x4,"AMenuBase::execDeSelectCheckbox(struct FFrame &, void *)"
+1070c170,233,same,00240cb6,name,"AMenuBase::execDeSelectCheckbox(struct FFrame &, void *)"
 1070c259,20,library,,,Catch@1070c259
 1070c26d,30,library,,,Catch@1070c26d
 1070c2c0,113,same,0023fb65,calls,AMenuBase::OnFocusChange(void)
@@ -296,13 +296,13 @@ address,size,status,xbox,how,name
 1070c5a3,30,library,,,Catch@1070c5a3
 1070c5d0,406,new,,,FUN_1070c5d0
 1070c910,406,new,,,FUN_1070c910
-1070cc50,126,review,00240363,name: vcalls -0x4,"AMenuBase::SelectWidget(struct FMenuButtonEnum *, class FName)"
+1070cc50,126,same,00240363,name,"AMenuBase::SelectWidget(struct FMenuButtonEnum *, class FName)"
 1070ccce,20,library,,,Catch@1070ccce
 1070cce2,30,library,,,Catch@1070cce2
 1070cd10,206,review,00240efc,name: calls 3/3; code 0.49,"AMenuBase::OnBlur(struct FMenuBindingBox *, class FName)"
 1070cdde,20,library,,,Catch@1070cdde
 1070cdf2,30,library,,,Catch@1070cdf2
-1070ce20,108,review,002403a5,name: strings +0 -2; calls 2/2; vcalls -0x4 -0x0 -0xc; code 0.12,"AMenuBase::OnFocus(struct FMenuBindingBox *, class FName)"
+1070ce20,108,same,002403a5,name,"AMenuBase::OnFocus(struct FMenuBindingBox *, class FName)"
 1070ce8c,20,library,,,Catch@1070ce8c
 1070cea0,30,library,,,Catch@1070cea0
 1070cec0,623,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: drags a scroll bar thumb with the mouse","AMenuBase::UpdateThumbPosition(struct FMenuScrollBar *, class FName)"
@@ -323,7 +323,7 @@ address,size,status,xbox,how,name
 1070d680,380,same,00240132,name,"AMenuBase::DeSelectCheckboxes(class UStruct *, unsigned char *, struct FMenuCheckBox *)"
 1070d7f3,20,library,,,Catch@1070d7f3
 1070d807,30,library,,,Catch@1070d807
-1070d840,255,review,00240258,name: vcalls -0x4; code 0.59,"AMenuBase::SelectWidget(struct FMenuCheckBox *, class FName)"
+1070d840,255,same,00240258,name,"AMenuBase::SelectWidget(struct FMenuCheckBox *, class FName)"
 1070d93f,20,library,,,Catch@1070d93f
 1070d953,29,library,,,Catch@1070d953
 1070d980,154,same,00240301,name,"AMenuBase::SelectWidget(struct FMenuScrollBar *, class FName)"
@@ -344,7 +344,7 @@ address,size,status,xbox,how,name
 1070e460,452,review,002411e0,name: calls 5/4; code 0.59,AMenuBase::UpdateBindingBoxes(struct FMenuBindingBox *)
 1070e611,20,library,,,Catch@1070e611
 1070e625,29,library,,,Catch@1070e625
-1070e660,483,review,00241349,name: calls 11/9; vcalls +0xc +0x0 -0x4; code 0.46,"AMenuBase::HandleInputKeyRaw(struct FMenuBindingBox *, class FName, unsigned char)"
+1070e660,483,review,00241349,name: calls 11/9; vcalls +0xc +0x0; code 0.46,"AMenuBase::HandleInputKeyRaw(struct FMenuBindingBox *, class FName, unsigned char)"
 1070e843,20,library,,,Catch@1070e843
 1070e857,30,library,,,Catch@1070e857
 1070e880,515,same,00240b1d,name,"AMenuBase::FindActiveScrollArea(float, float, struct FMenuScrollArea *&, class FName &, bool)"
@@ -365,19 +365,19 @@ address,size,status,xbox,how,name
 1070f260,615,same,00241a21,name,"AMenuBase::FocusOnNextWidget(struct FMenuActiveWidget * (__fastcall *)(struct FMenuActiveWidget *, struct FMenuActiveWidget *, struct FMenuActiveWidget *), struct FMenuActiveWidget * (__fastcall *)(struct FMenuActiveWidget *, struct FMenuActiveWidget *, struct FMenuActiveWidget *))"
 1070f4ca,20,library,,,Catch@1070f4ca
 1070f4de,30,library,,,Catch@1070f4de
-1070f500,344,review,00241c2d,name: calls 5/5; vcalls -0x4,"AMenuBase::execHandleInputLeft(struct FFrame &, void *)"
+1070f500,344,review,00241c2d,name: calls 5/5,"AMenuBase::execHandleInputLeft(struct FFrame &, void *)"
 1070f658,20,library,,,Catch@1070f658
 1070f66c,29,library,,,Catch@1070f66c
-1070f690,364,review,00241d26,name: calls 5/5; vcalls -0x4,"AMenuBase::execHandleInputRight(struct FFrame &, void *)"
+1070f690,364,review,00241d26,name: calls 5/5,"AMenuBase::execHandleInputRight(struct FFrame &, void *)"
 1070f7fc,20,library,,,Catch@1070f7fc
 1070f810,30,library,,,Catch@1070f810
-1070f830,558,review,00241e36,name: strings +1 -0; calls 8/10; vcalls -0x4,"AMenuBase::execHandleInputUp(struct FFrame &, void *)"
+1070f830,558,review,00241e36,name: strings +1 -0; calls 8/10,"AMenuBase::execHandleInputUp(struct FFrame &, void *)"
 1070fa67,20,library,,,Catch@1070fa67
 1070fa7b,29,library,,,Catch@1070fa7b
-1070faa0,621,review,00241ff5,name: strings +1 -0; calls 8/10; vcalls -0x4,"AMenuBase::execHandleInputDown(struct FFrame &, void *)"
+1070faa0,621,review,00241ff5,name: strings +1 -0; calls 8/10,"AMenuBase::execHandleInputDown(struct FFrame &, void *)"
 1070fd16,20,library,,,Catch@1070fd16
 1070fd2a,30,library,,,Catch@1070fd2a
-1070fd50,315,same,002421e5,name: vcalls -0x4; reviewed: checked by hand,"AMenuBase::HandleInputKeyRaw(struct FMenuEditBox *, class FName, unsigned char)"
+1070fd50,315,same,002421e5,name; reviewed: checked by hand,"AMenuBase::HandleInputKeyRaw(struct FMenuEditBox *, class FName, unsigned char)"
 1070fe76,20,library,,,Catch@1070fe76
 1070fe8a,30,library,,,Catch@1070fe8a
 1070fec0,257,same,002422b7,name,"AMenuBase::execFocusOnWidget(struct FFrame &, void *)"
@@ -410,10 +410,10 @@ address,size,status,xbox,how,name
 10710bf0,217,same,00242a8b,name,"AMenuBase::execHandleInputMouseUp(struct FFrame &, void *)"
 10710cc9,20,library,,,Catch@10710cc9
 10710cdd,30,library,,,Catch@10710cdd
-10710d00,264,review,00242b16,name: vcalls -0x4,"AMenuBase::execHandleInputWheelUp(struct FFrame &, void *)"
+10710d00,264,same,00242b16,name,"AMenuBase::execHandleInputWheelUp(struct FFrame &, void *)"
 10710e08,20,library,,,Catch@10710e08
 10710e1c,30,library,,,Catch@10710e1c
-10710e40,264,review,00242bc6,name: vcalls -0x4,"AMenuBase::execHandleInputWheelDown(struct FFrame &, void *)"
+10710e40,264,same,00242bc6,name,"AMenuBase::execHandleInputWheelDown(struct FFrame &, void *)"
 10710f48,20,library,,,Catch@10710f48
 10710f5c,30,library,,,Catch@10710f5c
 10710f80,104,same,00242c76,name,"AMenuBase::execFocusOnNothing(struct FFrame &, void *)"
@@ -648,7 +648,7 @@ address,size,status,xbox,how,name
 10716340,165,same,00239ffb,name: constructor or destructor: calls 3/1; arguments,virtual APreCacheGame::~APreCacheGame(void)
 107163f0,19,same,00239fe9,name: constructor or destructor: calls 1/2; code 0.33,APreCacheGame::APreCacheGame(void)
 10716410,34,new,,,FUN_10716410
-10716440,96,same,00239ffb,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.19,APreCacheGame::~APreCacheGame (compiler generated)
+10716440,96,same,00239ffb,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.19,APreCacheGame::~APreCacheGame (compiler generated)
 107164a0,12,inline,,compiler-generated,FMenuButtonEnum::FMenuButtonEnum(void)
 107164b0,79,new,,,FMenuButtonEnum::~FMenuButtonEnum(void)
 10716510,3,inline,,compiler-generated,FMenuActor::FMenuActor(void)
@@ -659,39 +659,39 @@ address,size,status,xbox,how,name
 10716630,534,same,000610e0,name: constructor or destructor: calls 8/1; arguments; vcalls +0xc +0x1c; code 0.00,virtual AMenuBase::~AMenuBase(void)
 10716850,584,same,00061101,calls: constructor or destructor: calls 10/0; code 0.18,AMenuBase::AMenuBase(void)
 10716aa0,34,new,,,FUN_10716aa0
-10716ad0,96,same,000610e0,vtable: constructor or destructor: calls 2/1; vcalls +0xc; code 0.20,AMenuBase::~AMenuBase (compiler generated)
+10716ad0,96,same,000610e0,vtable: constructor or destructor: calls 2/1; code 0.20,AMenuBase::~AMenuBase (compiler generated)
 10716b30,511,same,0006131c,name: constructor or destructor: calls 13/1; arguments; vcalls +0xc +0x1c; code 0.00,virtual AMenuTemplate::~AMenuTemplate(void)
 10716d30,805,same,0006130a,calls: constructor or destructor: calls 21/1; code 0.04,AMenuTemplate::AMenuTemplate(void)
 10717060,34,new,,,FUN_10717060
-10717090,96,same,0006131c,vtable: constructor or destructor: calls 2/1; vcalls +0xc; code 0.20,AMenuTemplate::~AMenuTemplate (compiler generated)
+10717090,96,same,0006131c,vtable: constructor or destructor: calls 2/1; code 0.20,AMenuTemplate::~AMenuTemplate (compiler generated)
 107170f0,233,same,00061411,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc,virtual AMenuTemplateTitled::~AMenuTemplateTitled(void)
 107171e0,334,same,000613ff,calls: constructor or destructor: calls 1/1; code 0.17,AMenuTemplateTitled::AMenuTemplateTitled(void)
 10717330,34,new,,,FUN_10717330
-10717360,96,same,00061411,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c,AMenuTemplateTitled::~AMenuTemplateTitled (compiler generated)
+10717360,96,same,00061411,vtable: constructor or destructor: calls 2/1; vcalls -0x1c,AMenuTemplateTitled::~AMenuTemplateTitled (compiler generated)
 107173c0,113,same,0023a091,name: constructor or destructor: calls 3/1; arguments; vcalls +0xc; code 0.14,virtual AMenuTemplateTitledA::~AMenuTemplateTitledA(void)
 10717440,143,same,0023a07f,calls: constructor or destructor: calls 2/1; code 0.17,AMenuTemplateTitledA::AMenuTemplateTitledA(void)
 107174d0,34,new,,,FUN_107174d0
-10717500,96,same,0023a091,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.58,AMenuTemplateTitledA::~AMenuTemplateTitledA (compiler generated)
+10717500,96,same,0023a091,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.58,AMenuTemplateTitledA::~AMenuTemplateTitledA (compiler generated)
 10717560,113,same,0006149d,name: constructor or destructor: calls 3/1; arguments; vcalls +0xc; code 0.14,virtual AMenuTemplateTitledB::~AMenuTemplateTitledB(void)
 107175e0,143,same,0006148b,calls: constructor or destructor: calls 2/1; code 0.17,AMenuTemplateTitledB::AMenuTemplateTitledB(void)
 10717670,34,new,,,FUN_10717670
-107176a0,96,same,0006149d,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.58,AMenuTemplateTitledB::~AMenuTemplateTitledB (compiler generated)
+107176a0,96,same,0006149d,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.58,AMenuTemplateTitledB::~AMenuTemplateTitledB (compiler generated)
 10717700,113,same,00061529,name: constructor or destructor: calls 3/1; arguments; vcalls +0xc; code 0.33,virtual AMenuTemplateTitledBA::~AMenuTemplateTitledBA(void)
 10717780,131,same,00061517,calls: constructor or destructor: calls 2/1; code 0.33,AMenuTemplateTitledBA::AMenuTemplateTitledBA(void)
 10717810,34,new,,,FUN_10717810
-10717840,96,same,00061529,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.58,AMenuTemplateTitledBA::~AMenuTemplateTitledBA (compiler generated)
+10717840,96,same,00061529,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.58,AMenuTemplateTitledBA::~AMenuTemplateTitledBA (compiler generated)
 107178a0,113,same,0023a176,name: constructor or destructor: calls 3/1; arguments; vcalls +0xc; code 0.33,virtual AMenuTemplateTitledBXA::~AMenuTemplateTitledBXA(void)
 10717920,131,same,0023a164,calls: constructor or destructor: calls 2/1; code 0.33,AMenuTemplateTitledBXA::AMenuTemplateTitledBXA(void)
 107179b0,34,new,,,FUN_107179b0
-107179e0,96,same,0023a176,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.58,AMenuTemplateTitledBXA::~AMenuTemplateTitledBXA (compiler generated)
+107179e0,96,same,0023a176,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.58,AMenuTemplateTitledBXA::~AMenuTemplateTitledBXA (compiler generated)
 10717a40,186,same,0023a201,name: constructor or destructor: calls 2/1; arguments,virtual AMenuVirtualKeyboard::~AMenuVirtualKeyboard(void)
 10717b00,226,same,0023a197,name: constructor or destructor: calls 1/1; code 0.55,AMenuVirtualKeyboard::AMenuVirtualKeyboard(void)
 10717bf0,34,new,,,FUN_10717bf0
-10717c20,96,same,0023a201,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c,AMenuVirtualKeyboard::~AMenuVirtualKeyboard (compiler generated)
+10717c20,96,same,0023a201,vtable: constructor or destructor: calls 2/1; vcalls -0x1c,AMenuVirtualKeyboard::~AMenuVirtualKeyboard (compiler generated)
 10717c80,113,same,0023a2d1,name: constructor or destructor: calls 3/1; arguments; vcalls +0xc; code 0.33,virtual AMenuTemplateTitledBX::~AMenuTemplateTitledBX(void)
 10717d00,131,same,0023a2bf,calls: constructor or destructor: calls 2/1; code 0.33,AMenuTemplateTitledBX::AMenuTemplateTitledBX(void)
 10717d90,34,new,,,FUN_10717d90
-10717dc0,96,same,0023a2d1,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.58,AMenuTemplateTitledBX::~AMenuTemplateTitledBX (compiler generated)
+10717dc0,96,same,0023a2d1,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.58,AMenuTemplateTitledBX::~AMenuTemplateTitledBX (compiler generated)
 10717e20,92,new,,,FUN_10717e20
 10717e80,105,new,,,FUN_10717e80
 10717ef0,108,new,,,FUN_10717ef0

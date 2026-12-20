@@ -118,7 +118,7 @@ address,size,status,xbox,how,name
 107042d0,81,new,,,virtual AInternetLink::~AInternetLink(void)
 10704330,7,new,,,AInternetLink::GetSocket(void)
 10704340,7,new,,,AInternetLink::GetResolveInfo(void)
-10704350,96,same,00231221,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,AInternetLink::~AInternetLink_deleting
+10704350,96,same,00231221,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,AInternetLink::~AInternetLink_deleting
 107043c0,9,new,,,FUN_107043c0
 10704450,94,same,00232c3f,name,virtual AInternetLink::Destroy(void)
 107044ae,20,library,,,Catch@107044ae
@@ -233,7 +233,7 @@ address,size,status,xbox,how,name
 10706ef0,40,inline,,compiler-generated,AMasterServerGameStats::AMasterServerGameStats(class AMasterServerGameStats const &)
 10706f20,34,inline,,compiler-generated,AMasterServerGameStats::operator=(class AMasterServerGameStats const &)
 10706f50,34,new,,,FUN_10706f50
-10706f80,96,same,00229c06,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.03,AMasterServerGameStats::~AMasterServerGameStats
+10706f80,96,same,00229c06,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,AMasterServerGameStats::~AMasterServerGameStats
 10706fe0,6,new,,,static AInternetLink::StaticClass(void)
 10706ff0,6,new,,,static AInternetLink::StaticPackageName(void)
 10707000,38,new,,,"static AInternetLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -266,7 +266,7 @@ address,size,status,xbox,how,name
 10707580,154,inline,,compiler-generated,AUdpLink::AUdpLink(class AUdpLink const &)
 10707620,90,inline,,compiler-generated,AUdpLink::operator=(class AUdpLink const &)
 10707680,34,new,,,FUN_10707680
-107076b0,96,same,00231254,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.05,AUdpLink::~AUdpLink_deleting
+107076b0,96,same,00231254,vtable: constructor or destructor: vcalls -0xc -0x1c; code 0.05,AUdpLink::~AUdpLink_deleting
 10707710,16,new,,,FUN_10707710
 10707720,9,new,,,FUN_10707720
 10707730,16,new,,,FUN_10707730
@@ -281,7 +281,7 @@ address,size,status,xbox,how,name
 107078a0,200,inline,,compiler-generated,AMasterServerLink::AMasterServerLink(class AMasterServerLink const &)
 10707970,171,inline,,compiler-generated,AMasterServerLink::operator=(class AMasterServerLink const &)
 10707a20,34,new,,,FUN_10707a20
-10707a50,96,same,00229c5f,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.02,AMasterServerLink::~AMasterServerLink_deleting
+10707a50,96,same,00229c5f,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,AMasterServerLink::~AMasterServerLink_deleting
 10707ab0,13,new,,,FUN_10707ab0
 10707ac0,6,library,,,CORE.DLL::FString::~FString
 10707ad0,128,new,,,AMasterServerUplink::ConnectionFailed(int)
@@ -306,7 +306,7 @@ address,size,status,xbox,how,name
 10708000,100,inline,,compiler-generated,AServerQueryClient::AServerQueryClient(class AServerQueryClient const &)
 10708070,94,inline,,compiler-generated,AServerQueryClient::operator=(class AServerQueryClient const &)
 107080d0,34,new,,,FUN_107080d0
-10708100,96,same,00229cbd,vtable: constructor or destructor: vcalls +0xc -0x1c; code 0.14,AServerQueryClient::~AServerQueryClient_deleting
+10708100,96,same,00229cbd,vtable: constructor or destructor: calls 2/3; vcalls -0x1c; code 0.14,AServerQueryClient::~AServerQueryClient_deleting
 10708160,16,new,,,FUN_10708160
 10708170,9,new,,,FUN_10708170
 10708180,70,inline,,compiler-generated,FQueryData::FQueryData(void)
@@ -330,7 +330,7 @@ address,size,status,xbox,how,name
 10708720,144,inline,,compiler-generated,ATcpLink::ATcpLink(class ATcpLink const &)
 107087b0,88,inline,,compiler-generated,ATcpLink::operator=(class ATcpLink const &)
 10708810,34,new,,,FUN_10708810
-10708840,96,same,002323cd,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.07,ATcpLink::~ATcpLink_deleting
+10708840,96,same,002323cd,vtable: constructor or destructor: vcalls -0xc -0x1c; code 0.07,ATcpLink::~ATcpLink_deleting
 107088a0,185,new,,,"AUdpLink::ReceivedText(struct FIpAddr const &, class FString const &)"
 10708960,185,new,,,"AUdpLink::ReceivedLine(struct FIpAddr const &, class FString const &)"
 10708a20,184,new,,,"AUdpLink::ReceivedBinary(struct FIpAddr const &, int, unsigned char *)"
@@ -519,10 +519,10 @@ address,size,status,xbox,how,name
 1070e3b0,78,same,002300b2,name,FMasterServerUplinkLink::Poll
 1070e3fe,20,library,,,Catch@1070e3fe
 1070e412,30,library,,,Catch@1070e412
-1070e440,474,review,002300c8,calls: calls 7/5; vcalls +0xc; code 0.51,FMasterServerUplinkLink::CheckOutstandingChallenges
+1070e440,474,review,002300c8,calls: calls 7/5; vcalls +0xc; code 0.52,FMasterServerUplinkLink::CheckOutstandingChallenges
 1070e609,20,library,,,Catch@1070e609
 1070e61d,30,library,,,Catch@1070e61d
-1070e650,68,same,00230263,calls,FUN_1070e650
+1070e650,68,new,,,FUN_1070e650
 1070e6a0,738,review,0023029f,calls: strings +1 -0; calls 18/16; vcalls +0x8 +0x0 -0xc,FMasterServerUplinkLink::CheckRefresh
 1070e978,20,library,,,Catch@1070e978
 1070e98c,30,library,,,Catch@1070e98c

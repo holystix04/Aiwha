@@ -109,7 +109,7 @@ address,size,status,xbox,how,name
 10302660,80,inline,,compiler-generated,UFileChannel::UFileChannel(class UFileChannel const &)
 103026b0,80,inline,,compiler-generated,UFileChannel::operator=(class UFileChannel const &)
 10302700,34,new,,,FUN_10302700
-10302730,96,same,000530aa,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UFileChannel::~UFileChannel
+10302730,96,same,000530aa,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UFileChannel::~UFileChannel
 10302790,6,new,,,static UDemoRecConnection::StaticClass(void)
 103027a0,6,new,,,static UDemoRecConnection::StaticPackageName(void)
 103027b0,38,new,,,"static UDemoRecConnection::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -134,7 +134,7 @@ address,size,status,xbox,how,name
 10303000,17,new,,,FUN_10303000
 10303020,17,new,,,FUN_10303020
 10303130,10,same,00058fb2,name,static UPackageMapLevel::InternalConstructor(void *)
-10303140,93,same,00058a92,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UPackageMapLevel::~UPackageMapLevel (compiler generated)
+10303140,93,same,00058a92,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UPackageMapLevel::~UPackageMapLevel (compiler generated)
 103031a0,34,new,,,FUN_103031a0
 103031d0,93,new,,,FUN_103031d0
 10303230,34,new,,,FUN_10303230
@@ -340,7 +340,7 @@ address,size,status,xbox,how,name
 10308c70,3,same,0003ed42,vtable,"virtual UPrimitive::Illuminate(class AActor *, int)"
 10308c80,74,inline,,compiler-generated,UPrimitive::UPrimitive(class UPrimitive const &)
 10308cd0,68,inline,,compiler-generated,UPrimitive::operator=(class UPrimitive const &)
-10308d20,93,same,0003823d,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UPrimitive::~UPrimitive_deleting
+10308d20,93,same,0003823d,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UPrimitive::~UPrimitive_deleting
 10308d80,6,new,,,static UMaterial::StaticClass(void)
 10308d90,81,same,0002b67f,calls,virtual UMaterial::~UMaterial(void)
 10308df0,9,same,0002b695,name,virtual UMaterial::GetValidated(void)
@@ -371,7 +371,7 @@ address,size,status,xbox,how,name
 10309120,3,new,,,"static UCanvas::operator new(unsigned int, enum EInternal *)"
 10309130,81,same,0002b750,name: constructor or destructor: arguments; vcalls -0xc,virtual UCanvas::~UCanvas(void)
 10309190,19,same,00022c53,calls: constructor or destructor: code 0.50,UCanvas::UCanvas(void)
-103091b0,96,same,0002b750,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UCanvas::~UCanvas
+103091b0,96,same,0002b750,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UCanvas::~UCanvas
 10309210,79,new,,,FXboxAddr::~FXboxAddr(void)
 10309260,3,inline,,compiler-generated,FAnimRep::FAnimRep(void)
 10309270,51,same,0002b77e,name,"AActor::execAddToSquadInterest(struct FFrame &, void *)"
@@ -742,133 +742,133 @@ address,size,status,xbox,how,name
 1030b7b0,81,same,0002c291,name,virtual UAnimNotify::~UAnimNotify(void)
 1030b810,3,same,0003ed42,vtable,"virtual UAnimNotify::Notify(class UMeshInstance *, class AActor *)"
 1030b820,19,inline,,inlined into UAnimNotify::InternalConstructor (ghidra text) on the Xbox,UAnimNotify::UAnimNotify(void)
-1030b840,93,same,0002c2a7,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UAnimNotify::~UAnimNotify_deleting
+1030b840,93,same,0002c2a7,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UAnimNotify::~UAnimNotify_deleting
 1030b8a0,6,new,,,static UAnimNotify_AnimLoopEnd::StaticClass(void)
 1030b8b0,6,new,,,static UAnimNotify_AnimLoopEnd::StaticPackageName(void)
 1030b8c0,3,new,,,"static UAnimNotify_AnimLoopEnd::operator new(unsigned int, enum EInternal *)"
 1030b8d0,80,same,0002c2c8,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_AnimLoopEnd::~UAnimNotify_AnimLoopEnd(void)
 1030b920,19,inline,,inlined into UAnimNotify_AnimLoopEnd::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_AnimLoopEnd::UAnimNotify_AnimLoopEnd(void)
-1030b940,93,same,0002c2c8,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_AnimLoopEnd::~UAnimNotify_AnimLoopEnd
+1030b940,93,same,0002c2c8,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_AnimLoopEnd::~UAnimNotify_AnimLoopEnd
 1030b9a0,6,new,,,static UAnimNotify_BreakJoint::StaticClass(void)
 1030b9b0,6,new,,,static UAnimNotify_BreakJoint::StaticPackageName(void)
 1030b9c0,3,new,,,"static UAnimNotify_BreakJoint::operator new(unsigned int, enum EInternal *)"
 1030b9d0,80,same,0002c2f6,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_BreakJoint::~UAnimNotify_BreakJoint(void)
 1030ba20,19,inline,,inlined into UAnimNotify_BreakJoint::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_BreakJoint::UAnimNotify_BreakJoint(void)
-1030ba40,93,same,0002c2f6,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_BreakJoint::~UAnimNotify_BreakJoint
+1030ba40,93,same,0002c2f6,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_BreakJoint::~UAnimNotify_BreakJoint
 1030baa0,6,new,,,static UAnimNotify_CreateProjectile::StaticClass(void)
 1030bab0,6,new,,,static UAnimNotify_CreateProjectile::StaticPackageName(void)
 1030bac0,3,new,,,"static UAnimNotify_CreateProjectile::operator new(unsigned int, enum EInternal *)"
 1030bad0,80,same,0002c324,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_CreateProjectile::~UAnimNotify_CreateProjectile(void)
 1030bb20,76,inline,,inlined into UAnimNotify_CreateProjectile::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_CreateProjectile::UAnimNotify_CreateProjectile(void)
-1030bb70,93,same,0002c324,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_CreateProjectile::~UAnimNotify_CreateProjectile
+1030bb70,93,same,0002c324,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_CreateProjectile::~UAnimNotify_CreateProjectile
 1030bbd0,6,new,,,static UAnimNotify_DestroyEffect::StaticClass(void)
 1030bbe0,6,new,,,static UAnimNotify_DestroyEffect::StaticPackageName(void)
 1030bbf0,3,new,,,"static UAnimNotify_DestroyEffect::operator new(unsigned int, enum EInternal *)"
 1030bc00,80,same,0002c352,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_DestroyEffect::~UAnimNotify_DestroyEffect(void)
 1030bc50,19,inline,,inlined into UAnimNotify_DestroyEffect::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_DestroyEffect::UAnimNotify_DestroyEffect(void)
-1030bc70,93,same,0002c352,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_DestroyEffect::~UAnimNotify_DestroyEffect
+1030bc70,93,same,0002c352,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_DestroyEffect::~UAnimNotify_DestroyEffect
 1030bcd0,6,new,,,static UAnimNotify_Effect::StaticClass(void)
 1030bce0,6,new,,,static UAnimNotify_Effect::StaticPackageName(void)
 1030bcf0,3,new,,,"static UAnimNotify_Effect::operator new(unsigned int, enum EInternal *)"
 1030bd00,80,same,0002c380,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_Effect::~UAnimNotify_Effect(void)
 1030bd50,76,inline,,inlined into UAnimNotify_Effect::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_Effect::UAnimNotify_Effect(void)
-1030bda0,93,same,0002c380,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_Effect::~UAnimNotify_Effect
+1030bda0,93,same,0002c380,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_Effect::~UAnimNotify_Effect
 1030be00,6,new,,,static UAnimNotify_Footstep::StaticClass(void)
 1030be10,6,new,,,static UAnimNotify_Footstep::StaticPackageName(void)
 1030be20,3,new,,,"static UAnimNotify_Footstep::operator new(unsigned int, enum EInternal *)"
 1030be30,80,same,0002c3ae,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_Footstep::~UAnimNotify_Footstep(void)
 1030be80,19,inline,,inlined into UAnimNotify_Footstep::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_Footstep::UAnimNotify_Footstep(void)
-1030bea0,93,same,0002c3ae,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_Footstep::~UAnimNotify_Footstep
+1030bea0,93,same,0002c3ae,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_Footstep::~UAnimNotify_Footstep
 1030bf00,6,new,,,static UAnimNotify_GoRagdoll::StaticClass(void)
 1030bf10,6,new,,,static UAnimNotify_GoRagdoll::StaticPackageName(void)
 1030bf20,3,new,,,"static UAnimNotify_GoRagdoll::operator new(unsigned int, enum EInternal *)"
 1030bf30,80,same,0002c3dc,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_GoRagdoll::~UAnimNotify_GoRagdoll(void)
 1030bf80,19,inline,,inlined into UAnimNotify_GoRagdoll::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_GoRagdoll::UAnimNotify_GoRagdoll(void)
-1030bfa0,93,same,0002c3dc,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_GoRagdoll::~UAnimNotify_GoRagdoll
+1030bfa0,93,same,0002c3dc,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_GoRagdoll::~UAnimNotify_GoRagdoll
 1030c000,6,new,,,static UAnimNotify_HolsterAttachment::StaticClass(void)
 1030c010,6,new,,,static UAnimNotify_HolsterAttachment::StaticPackageName(void)
 1030c020,3,new,,,"static UAnimNotify_HolsterAttachment::operator new(unsigned int, enum EInternal *)"
 1030c030,80,same,0002c40a,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_HolsterAttachment::~UAnimNotify_HolsterAttachment(void)
 1030c080,19,inline,,inlined into UAnimNotify_HolsterAttachment::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_HolsterAttachment::UAnimNotify_HolsterAttachment(void)
-1030c0a0,93,same,0002c40a,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_HolsterAttachment::~UAnimNotify_HolsterAttachment
+1030c0a0,93,same,0002c40a,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_HolsterAttachment::~UAnimNotify_HolsterAttachment
 1030c100,6,new,,,static UAnimNotify_LoadAttachment::StaticClass(void)
 1030c110,6,new,,,static UAnimNotify_LoadAttachment::StaticPackageName(void)
 1030c120,3,new,,,"static UAnimNotify_LoadAttachment::operator new(unsigned int, enum EInternal *)"
 1030c130,80,same,0002c438,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_LoadAttachment::~UAnimNotify_LoadAttachment(void)
 1030c180,19,inline,,inlined into UAnimNotify_LoadAttachment::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_LoadAttachment::UAnimNotify_LoadAttachment(void)
-1030c1a0,93,same,0002c438,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_LoadAttachment::~UAnimNotify_LoadAttachment
+1030c1a0,93,same,0002c438,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_LoadAttachment::~UAnimNotify_LoadAttachment
 1030c200,6,new,,,static UAnimNotify_MatSubAction::StaticClass(void)
 1030c210,6,new,,,static UAnimNotify_MatSubAction::StaticPackageName(void)
 1030c220,3,new,,,"static UAnimNotify_MatSubAction::operator new(unsigned int, enum EInternal *)"
 1030c230,80,same,0002c466,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_MatSubAction::~UAnimNotify_MatSubAction(void)
 1030c280,19,inline,,inlined into UAnimNotify_MatSubAction::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_MatSubAction::UAnimNotify_MatSubAction(void)
-1030c2a0,93,same,0002c466,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_MatSubAction::~UAnimNotify_MatSubAction
+1030c2a0,93,same,0002c466,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_MatSubAction::~UAnimNotify_MatSubAction
 1030c300,6,new,,,static UAnimNotify_MeleeHit::StaticClass(void)
 1030c310,6,new,,,static UAnimNotify_MeleeHit::StaticPackageName(void)
 1030c320,3,new,,,"static UAnimNotify_MeleeHit::operator new(unsigned int, enum EInternal *)"
 1030c330,80,same,0002c494,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_MeleeHit::~UAnimNotify_MeleeHit(void)
 1030c380,19,inline,,inlined into UAnimNotify_MeleeHit::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_MeleeHit::UAnimNotify_MeleeHit(void)
-1030c3a0,93,same,0002c494,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_MeleeHit::~UAnimNotify_MeleeHit
+1030c3a0,93,same,0002c494,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_MeleeHit::~UAnimNotify_MeleeHit
 1030c400,6,new,,,static UAnimNotify_ReleaseGrenade::StaticClass(void)
 1030c410,6,new,,,static UAnimNotify_ReleaseGrenade::StaticPackageName(void)
 1030c420,3,new,,,"static UAnimNotify_ReleaseGrenade::operator new(unsigned int, enum EInternal *)"
 1030c430,80,same,0002c4c2,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_ReleaseGrenade::~UAnimNotify_ReleaseGrenade(void)
 1030c480,19,inline,,inlined into UAnimNotify_ReleaseGrenade::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_ReleaseGrenade::UAnimNotify_ReleaseGrenade(void)
-1030c4a0,93,same,0002c4c2,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_ReleaseGrenade::~UAnimNotify_ReleaseGrenade
+1030c4a0,93,same,0002c4c2,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_ReleaseGrenade::~UAnimNotify_ReleaseGrenade
 1030c500,6,new,,,static UAnimNotify_Script::StaticClass(void)
 1030c510,6,new,,,static UAnimNotify_Script::StaticPackageName(void)
 1030c520,3,new,,,"static UAnimNotify_Script::operator new(unsigned int, enum EInternal *)"
 1030c530,80,same,0002c4f0,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_Script::~UAnimNotify_Script(void)
 1030c580,19,inline,,inlined into UAnimNotify_Script::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_Script::UAnimNotify_Script(void)
-1030c5a0,93,same,0002c4f0,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_Script::~UAnimNotify_Script
+1030c5a0,93,same,0002c4f0,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_Script::~UAnimNotify_Script
 1030c600,6,new,,,static UAnimNotify_Scripted::StaticClass(void)
 1030c610,6,new,,,static UAnimNotify_Scripted::StaticPackageName(void)
 1030c620,3,new,,,"static UAnimNotify_Scripted::operator new(unsigned int, enum EInternal *)"
 1030c630,80,same,0002c51e,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_Scripted::~UAnimNotify_Scripted(void)
 1030c680,19,inline,,inlined into UAnimNotify_Scripted::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_Scripted::UAnimNotify_Scripted(void)
-1030c6a0,93,same,0002c51e,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_Scripted::~UAnimNotify_Scripted
+1030c6a0,93,same,0002c51e,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_Scripted::~UAnimNotify_Scripted
 1030c700,6,new,,,static UAnimNotify_Sound::StaticClass(void)
 1030c710,6,new,,,static UAnimNotify_Sound::StaticPackageName(void)
 1030c720,3,new,,,"static UAnimNotify_Sound::operator new(unsigned int, enum EInternal *)"
 1030c730,80,same,0002c54c,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_Sound::~UAnimNotify_Sound(void)
 1030c780,19,inline,,inlined into UAnimNotify_Sound::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_Sound::UAnimNotify_Sound(void)
-1030c7a0,93,same,0002c54c,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_Sound::~UAnimNotify_Sound
+1030c7a0,93,same,0002c54c,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_Sound::~UAnimNotify_Sound
 1030c800,6,new,,,static UAnimNotify_SoundCue::StaticClass(void)
 1030c810,6,new,,,static UAnimNotify_SoundCue::StaticPackageName(void)
 1030c820,3,new,,,"static UAnimNotify_SoundCue::operator new(unsigned int, enum EInternal *)"
 1030c830,80,same,0002c57a,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_SoundCue::~UAnimNotify_SoundCue(void)
 1030c880,19,inline,,inlined into UAnimNotify_SoundCue::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_SoundCue::UAnimNotify_SoundCue(void)
-1030c8a0,93,same,0002c57a,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_SoundCue::~UAnimNotify_SoundCue
+1030c8a0,93,same,0002c57a,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_SoundCue::~UAnimNotify_SoundCue
 1030c900,6,new,,,static UAnimNotify_ThrowScav::StaticClass(void)
 1030c910,6,new,,,static UAnimNotify_ThrowScav::StaticPackageName(void)
 1030c920,3,new,,,"static UAnimNotify_ThrowScav::operator new(unsigned int, enum EInternal *)"
 1030c930,80,same,0002c5a8,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_ThrowScav::~UAnimNotify_ThrowScav(void)
 1030c980,19,inline,,inlined into UAnimNotify_ThrowScav::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_ThrowScav::UAnimNotify_ThrowScav(void)
-1030c9a0,93,same,0002c5a8,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_ThrowScav::~UAnimNotify_ThrowScav
+1030c9a0,93,same,0002c5a8,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_ThrowScav::~UAnimNotify_ThrowScav
 1030ca00,6,new,,,static UAnimNotify_ToggleFlashlight::StaticClass(void)
 1030ca10,6,new,,,static UAnimNotify_ToggleFlashlight::StaticPackageName(void)
 1030ca20,3,new,,,"static UAnimNotify_ToggleFlashlight::operator new(unsigned int, enum EInternal *)"
 1030ca30,80,same,0002c5d6,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_ToggleFlashlight::~UAnimNotify_ToggleFlashlight(void)
 1030ca80,19,inline,,inlined into UAnimNotify_ToggleFlashlight::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_ToggleFlashlight::UAnimNotify_ToggleFlashlight(void)
-1030caa0,93,same,0002c5d6,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_ToggleFlashlight::~UAnimNotify_ToggleFlashlight
+1030caa0,93,same,0002c5d6,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_ToggleFlashlight::~UAnimNotify_ToggleFlashlight
 1030cb00,6,new,,,static UAnimNotify_TurretFire::StaticClass(void)
 1030cb10,6,new,,,static UAnimNotify_TurretFire::StaticPackageName(void)
 1030cb20,3,new,,,"static UAnimNotify_TurretFire::operator new(unsigned int, enum EInternal *)"
 1030cb30,80,same,0002c604,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAnimNotify_TurretFire::~UAnimNotify_TurretFire(void)
 1030cb80,19,inline,,inlined into UAnimNotify_TurretFire::InternalConstructor (ghidra text) on the Xbox,UAnimNotify_TurretFire::UAnimNotify_TurretFire(void)
-1030cba0,93,same,0002c604,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAnimNotify_TurretFire::~UAnimNotify_TurretFire
+1030cba0,93,same,0002c604,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAnimNotify_TurretFire::~UAnimNotify_TurretFire
 1030cc00,6,new,,,static UAudioEnvironment::StaticClass(void)
 1030cc10,6,new,,,static UAudioEnvironment::StaticPackageName(void)
 1030cc20,3,new,,,"static UAudioEnvironment::operator new(unsigned int, enum EInternal *)"
 1030cc30,81,same,0002c632,name: constructor or destructor: arguments; vcalls -0xc,virtual UAudioEnvironment::~UAudioEnvironment(void)
 1030cc90,19,inline,,inlined into UAudioEnvironment::InternalConstructor (ghidra text) on the Xbox,UAudioEnvironment::UAudioEnvironment(void)
-1030ccb0,93,same,0002c632,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UAudioEnvironment::~UAudioEnvironment
+1030ccb0,93,same,0002c632,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UAudioEnvironment::~UAudioEnvironment
 1030cd10,6,new,,,static UCheatManager::StaticClass(void)
 1030cd20,6,new,,,static UCheatManager::StaticPackageName(void)
 1030cd30,3,new,,,"static UCheatManager::operator new(unsigned int, enum EInternal *)"
 1030cd40,81,same,0002c660,name: constructor or destructor: arguments; vcalls -0xc,virtual UCheatManager::~UCheatManager(void)
 1030cda0,76,inline,,inlined into UCheatManager::InternalConstructor (ghidra text) on the Xbox,UCheatManager::UCheatManager(void)
-1030cdf0,93,same,0002c660,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UCheatManager::~UCheatManager
+1030cdf0,93,same,0002c660,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UCheatManager::~UCheatManager
 1030ce50,6,new,,,static UDamageType::StaticClass(void)
 1030ce60,6,new,,,static UDamageType::StaticPackageName(void)
 1030ce70,3,new,,,"static UDamageType::operator new(unsigned int, enum EInternal *)"
@@ -891,7 +891,7 @@ address,size,status,xbox,how,name
 1030cfc0,3,new,,,"static UI3DL2Listener::operator new(unsigned int, enum EInternal *)"
 1030cfd0,81,same,0002c68e,name: constructor or destructor: arguments; vcalls -0xc,virtual UI3DL2Listener::~UI3DL2Listener(void)
 1030d030,19,inline,,inlined into UI3DL2Listener::InternalConstructor (ghidra text) on the Xbox,UI3DL2Listener::UI3DL2Listener(void)
-1030d050,96,same,0002c68e,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UI3DL2Listener::~UI3DL2Listener
+1030d050,96,same,0002c68e,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UI3DL2Listener::~UI3DL2Listener
 1030d0b0,6,new,,,static UIMuseStateInfo::StaticClass(void)
 1030d0c0,6,new,,,static UIMuseStateInfo::StaticPackageName(void)
 1030d0d0,3,new,,,"static UIMuseStateInfo::operator new(unsigned int, enum EInternal *)"
@@ -900,20 +900,20 @@ address,size,status,xbox,how,name
 1030d100,3,new,,,"static UInteractions::operator new(unsigned int, enum EInternal *)"
 1030d110,81,same,0002c6bc,name,virtual UInteractions::~UInteractions(void)
 1030d170,19,inline,,inlined into UInteractions::InternalConstructor (ghidra text) on the Xbox,UInteractions::UInteractions(void)
-1030d190,93,same,0002c6d2,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UInteractions::~UInteractions_deleting
+1030d190,93,same,0002c6d2,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UInteractions::~UInteractions_deleting
 1030d1f0,6,new,,,static UInteraction::StaticClass(void)
 1030d200,6,new,,,static UInteraction::StaticPackageName(void)
 1030d210,3,new,,,"static UInteraction::operator new(unsigned int, enum EInternal *)"
 1030d220,80,same,0002c6f3,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.56,virtual UInteraction::~UInteraction(void)
 1030d270,19,inline,,inlined into UInteraction::InternalConstructor (ghidra text) on the Xbox,UInteraction::UInteraction(void)
-1030d290,93,same,0002c709,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UInteraction::~UInteraction_deleting
+1030d290,93,same,0002c709,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.10,UInteraction::~UInteraction_deleting
 1030d2f0,6,new,,,static UAbstractUIXInteraction::StaticClass(void)
 1030d300,6,new,,,static UAbstractUIXInteraction::StaticPackageName(void)
 1030d310,3,new,,,"static UAbstractUIXInteraction::operator new(unsigned int, enum EInternal *)"
 1030d320,80,same,0002c72a,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UAbstractUIXInteraction::~UAbstractUIXInteraction(void)
 1030d370,1,same,00052bf0,vtable,virtual UAbstractUIXInteraction::EndSession(void)
 1030d380,19,inline,,inlined into UAbstractUIXInteraction::InternalConstructor (ghidra text) on the Xbox,UAbstractUIXInteraction::UAbstractUIXInteraction(void)
-1030d3a0,93,same,0002c72a,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UAbstractUIXInteraction::~UAbstractUIXInteraction
+1030d3a0,93,same,0002c72a,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UAbstractUIXInteraction::~UAbstractUIXInteraction
 1030d400,6,new,,,static UConsole::StaticClass(void)
 1030d410,6,new,,,static UConsole::StaticPackageName(void)
 1030d420,3,new,,,"static UConsole::operator new(unsigned int, enum EInternal *)"
@@ -925,25 +925,25 @@ address,size,status,xbox,how,name
 1030d480,3,new,,,"static UKarmaParamsCollision::operator new(unsigned int, enum EInternal *)"
 1030d490,81,same,0002c758,name,virtual UKarmaParamsCollision::~UKarmaParamsCollision(void)
 1030d4f0,19,inline,,inlined into UKarmaParamsCollision::InternalConstructor (ghidra text) on the Xbox,UKarmaParamsCollision::UKarmaParamsCollision(void)
-1030d510,93,same,0002c76e,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UKarmaParamsCollision::~UKarmaParamsCollision_deleting
+1030d510,93,same,0002c76e,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UKarmaParamsCollision::~UKarmaParamsCollision_deleting
 1030d570,6,new,,,static UKarmaParams::StaticClass(void)
 1030d580,6,new,,,static UKarmaParams::StaticPackageName(void)
 1030d590,3,new,,,"static UKarmaParams::operator new(unsigned int, enum EInternal *)"
 1030d5a0,80,same,0002c78f,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.56,virtual UKarmaParams::~UKarmaParams(void)
 1030d5f0,19,inline,,inlined into UKarmaParams::InternalConstructor (ghidra text) on the Xbox,UKarmaParams::UKarmaParams(void)
-1030d610,96,same,0002c7a5,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UKarmaParams::~UKarmaParams_deleting
+1030d610,96,same,0002c7a5,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.10,UKarmaParams::~UKarmaParams_deleting
 1030d670,6,review,,"in our source, but no Xbox function matched",static UKarmaParamsRBFull::StaticClass(void)
 1030d680,6,new,,,static UKarmaParamsRBFull::StaticPackageName(void)
 1030d690,3,new,,,"static UKarmaParamsRBFull::operator new(unsigned int, enum EInternal *)"
 1030d6a0,80,same,0002c7c6,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UKarmaParamsRBFull::~UKarmaParamsRBFull(void)
 1030d6f0,19,inline,,inlined into UKarmaParamsRBFull::InternalConstructor (ghidra text) on the Xbox,UKarmaParamsRBFull::UKarmaParamsRBFull(void)
-1030d710,96,same,0002c7c6,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UKarmaParamsRBFull::~UKarmaParamsRBFull
+1030d710,96,same,0002c7c6,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UKarmaParamsRBFull::~UKarmaParamsRBFull
 1030d770,6,new,,,static UKarmaParamsSkel::StaticClass(void)
 1030d780,6,new,,,static UKarmaParamsSkel::StaticPackageName(void)
 1030d790,3,new,,,"static UKarmaParamsSkel::operator new(unsigned int, enum EInternal *)"
 1030d7a0,97,same,0002db96,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.19,virtual UKarmaParamsSkel::~UKarmaParamsSkel(void)
 1030d810,96,inline,,inlined into UKarmaParamsSkel::InternalConstructor (ghidra text) on the Xbox,UKarmaParamsSkel::UKarmaParamsSkel(void)
-1030d870,96,same,0002db75,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.39,UKarmaParamsSkel::~UKarmaParamsSkel_deleting
+1030d870,96,same,0002db75,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.39,UKarmaParamsSkel::~UKarmaParamsSkel_deleting
 1030d8d0,6,new,,,static ULevelSummary::StaticClass(void)
 1030d8e0,6,new,,,static ULevelSummary::StaticPackageName(void)
 1030d8f0,3,new,,,"static ULevelSummary::operator new(unsigned int, enum EInternal *)"
@@ -952,7 +952,7 @@ address,size,status,xbox,how,name
 1030d9f0,117,same,00033a43,name,virtual ULevelSummary::PostLoad(void)
 1030da65,20,library,,,Catch@1030da65
 1030da79,30,library,,,Catch@1030da79
-1030daa0,93,same,0002dbb7,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c,ULevelSummary::~ULevelSummary_deleting
+1030daa0,93,same,0002dbb7,vtable: constructor or destructor: calls 2/1; vcalls -0x1c,ULevelSummary::~ULevelSummary_deleting
 1030db00,6,new,,,static UCombiner::StaticClass(void)
 1030db10,6,new,,,static UCombiner::StaticPackageName(void)
 1030db20,3,new,,,"static UCombiner::operator new(unsigned int, enum EInternal *)"
@@ -961,13 +961,13 @@ address,size,status,xbox,how,name
 1030db90,3,same,00070cad,vtable,virtual UCombiner::IsTransparent(void)
 1030dba0,66,same,0002c7f4,name,virtual UCombiner::RequiredUVStreams(void)
 1030dbf0,18,same,0009d5fb,calls: constructor or destructor: code 0.33,UCombiner::UCombiner(void)
-1030dc10,93,same,0002c82f,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UCombiner::~UCombiner
+1030dc10,93,same,0002c82f,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UCombiner::~UCombiner
 1030dc70,6,new,,,static UHardwareShaderMacros::StaticClass(void)
 1030dc80,6,new,,,static UHardwareShaderMacros::StaticPackageName(void)
 1030dc90,3,new,,,"static UHardwareShaderMacros::operator new(unsigned int, enum EInternal *)"
 1030dca0,94,same,0002dc27,name: constructor or destructor: calls 2/1; vcalls -0x1c,virtual UHardwareShaderMacros::~UHardwareShaderMacros(void)
 1030dd00,75,inline,,compiler-generated,UHardwareShaderMacros::UHardwareShaderMacros(void)
-1030dd50,93,same,0002dc06,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.25,UHardwareShaderMacros::~UHardwareShaderMacros_deleting
+1030dd50,93,same,0002dc06,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.25,UHardwareShaderMacros::~UHardwareShaderMacros_deleting
 1030ddb0,6,new,,,static UModifier::StaticClass(void)
 1030ddc0,6,new,,,static UModifier::StaticPackageName(void)
 1030ddd0,3,new,,,"static UModifier::operator new(unsigned int, enum EInternal *)"
@@ -979,19 +979,19 @@ address,size,status,xbox,how,name
 1030deb0,20,same,0009da1b,name,virtual UModifier::MaterialVSize(void)
 1030ded0,30,review,0002c8b2,name: vcalls -0x88,virtual UModifier::PreSetMaterial(float)
 1030def0,18,inline,,compiler-generated,UModifier::UModifier(void)
-1030df10,93,same,0002c8d8,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UModifier::~UModifier_deleting
+1030df10,93,same,0002c8d8,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.10,UModifier::~UModifier_deleting
 1030df70,6,new,,,static UColorModifier::StaticClass(void)
 1030df80,6,new,,,static UColorModifier::StaticPackageName(void)
 1030df90,3,new,,,"static UColorModifier::operator new(unsigned int, enum EInternal *)"
 1030dfa0,80,same,0002c8f9,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UColorModifier::~UColorModifier(void)
 1030dff0,18,inline,,compiler-generated,UColorModifier::UColorModifier(void)
-1030e010,93,same,0002c8f9,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UColorModifier::~UColorModifier
+1030e010,93,same,0002c8f9,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UColorModifier::~UColorModifier
 1030e070,6,new,,,static UFinalBlend::StaticClass(void)
 1030e080,6,new,,,static UFinalBlend::StaticPackageName(void)
 1030e090,3,new,,,"static UFinalBlend::operator new(unsigned int, enum EInternal *)"
 1030e0a0,80,same,0002c927,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UFinalBlend::~UFinalBlend(void)
 1030e0f0,18,inline,,compiler-generated,UFinalBlend::UFinalBlend(void)
-1030e110,93,same,0002c927,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UFinalBlend::~UFinalBlend
+1030e110,93,same,0002c927,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UFinalBlend::~UFinalBlend
 1030e170,6,new,,,static UMaterialSequence::StaticClass(void)
 1030e180,6,new,,,static UMaterialSequence::StaticPackageName(void)
 1030e190,3,new,,,"static UMaterialSequence::operator new(unsigned int, enum EInternal *)"
@@ -1003,88 +1003,88 @@ address,size,status,xbox,how,name
 1030e1f0,3,new,,,"static UOpacityModifier::operator new(unsigned int, enum EInternal *)"
 1030e200,80,same,0002c955,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UOpacityModifier::~UOpacityModifier(void)
 1030e250,18,inline,,compiler-generated,UOpacityModifier::UOpacityModifier(void)
-1030e270,93,same,0002c955,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UOpacityModifier::~UOpacityModifier
+1030e270,93,same,0002c955,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UOpacityModifier::~UOpacityModifier
 1030e2d0,6,new,,,static UTexModifier::StaticClass(void)
 1030e2e0,6,new,,,static UTexModifier::StaticPackageName(void)
 1030e2f0,3,new,,,"static UTexModifier::operator new(unsigned int, enum EInternal *)"
 1030e300,80,same,0002c983,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.04,virtual UTexModifier::~UTexModifier(void)
 1030e350,5,same,00070cb0,vtable,virtual UTexModifier::GetMatrix(float)
 1030e360,18,inline,,compiler-generated,UTexModifier::UTexModifier(void)
-1030e380,93,same,0002c999,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UTexModifier::~UTexModifier_deleting
+1030e380,93,same,0002c999,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UTexModifier::~UTexModifier_deleting
 1030e3e0,6,new,,,static UTexCoordSource::StaticClass(void)
 1030e3f0,6,new,,,static UTexCoordSource::StaticPackageName(void)
 1030e400,3,new,,,"static UTexCoordSource::operator new(unsigned int, enum EInternal *)"
 1030e410,80,same,0002c9ba,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UTexCoordSource::~UTexCoordSource(void)
 1030e460,18,inline,,compiler-generated,UTexCoordSource::UTexCoordSource(void)
-1030e480,93,same,0002c9ba,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UTexCoordSource::~UTexCoordSource
+1030e480,93,same,0002c9ba,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UTexCoordSource::~UTexCoordSource
 1030e4e0,6,new,,,static UTexEnvMap::StaticClass(void)
 1030e4f0,6,new,,,static UTexEnvMap::StaticPackageName(void)
 1030e500,3,new,,,"static UTexEnvMap::operator new(unsigned int, enum EInternal *)"
 1030e510,80,same,0002c9e8,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UTexEnvMap::~UTexEnvMap(void)
 1030e560,18,inline,,compiler-generated,UTexEnvMap::UTexEnvMap(void)
-1030e580,93,same,0002c9e8,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UTexEnvMap::~UTexEnvMap
+1030e580,93,same,0002c9e8,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UTexEnvMap::~UTexEnvMap
 1030e5e0,6,new,,,static UTexMatrix::StaticClass(void)
 1030e5f0,6,new,,,static UTexMatrix::StaticPackageName(void)
 1030e600,3,new,,,"static UTexMatrix::operator new(unsigned int, enum EInternal *)"
 1030e610,80,same,0002ca1c,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UTexMatrix::~UTexMatrix(void)
 1030e660,6,same,0002ca16,vtable,virtual UTexMatrix::GetMatrix(float)
 1030e670,18,inline,,compiler-generated,UTexMatrix::UTexMatrix(void)
-1030e690,96,same,0002ca1c,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UTexMatrix::~UTexMatrix
+1030e690,96,same,0002ca1c,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UTexMatrix::~UTexMatrix
 1030e6f0,6,new,,,static UTexOscillator::StaticClass(void)
 1030e700,6,new,,,static UTexOscillator::StaticPackageName(void)
 1030e710,3,new,,,"static UTexOscillator::operator new(unsigned int, enum EInternal *)"
 1030e720,80,same,0002ca4a,name: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,virtual UTexOscillator::~UTexOscillator(void)
 1030e770,18,inline,,compiler-generated,UTexOscillator::UTexOscillator(void)
-1030e790,96,same,0002ca60,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UTexOscillator::~UTexOscillator_deleting
+1030e790,96,same,0002ca60,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UTexOscillator::~UTexOscillator_deleting
 1030e7f0,6,new,,,static UTexOscillatorTriggered::StaticClass(void)
 1030e800,6,new,,,static UTexOscillatorTriggered::StaticPackageName(void)
 1030e810,3,new,,,"static UTexOscillatorTriggered::operator new(unsigned int, enum EInternal *)"
 1030e820,80,same,0002ca81,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.07,virtual UTexOscillatorTriggered::~UTexOscillatorTriggered(void)
 1030e870,18,inline,,compiler-generated,UTexOscillatorTriggered::UTexOscillatorTriggered(void)
-1030e890,96,same,0002ca81,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UTexOscillatorTriggered::~UTexOscillatorTriggered
+1030e890,96,same,0002ca81,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UTexOscillatorTriggered::~UTexOscillatorTriggered
 1030e8f0,6,new,,,static UTexPanner::StaticClass(void)
 1030e900,6,new,,,static UTexPanner::StaticPackageName(void)
 1030e910,3,new,,,"static UTexPanner::operator new(unsigned int, enum EInternal *)"
 1030e920,80,same,0002caaf,name: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,virtual UTexPanner::~UTexPanner(void)
 1030e970,75,inline,,compiler-generated,UTexPanner::UTexPanner(void)
-1030e9c0,96,same,0002cac5,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UTexPanner::~UTexPanner_deleting
+1030e9c0,96,same,0002cac5,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UTexPanner::~UTexPanner_deleting
 1030ea20,6,new,,,static UTexPannerTriggered::StaticClass(void)
 1030ea30,6,new,,,static UTexPannerTriggered::StaticPackageName(void)
 1030ea40,3,new,,,"static UTexPannerTriggered::operator new(unsigned int, enum EInternal *)"
 1030ea50,80,same,0002cae6,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.07,virtual UTexPannerTriggered::~UTexPannerTriggered(void)
 1030eaa0,81,inline,,compiler-generated,UTexPannerTriggered::UTexPannerTriggered(void)
-1030eb00,96,same,0002cae6,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UTexPannerTriggered::~UTexPannerTriggered
+1030eb00,96,same,0002cae6,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UTexPannerTriggered::~UTexPannerTriggered
 1030eb60,6,new,,,static UTexPanner2D::StaticClass(void)
 1030eb70,6,new,,,static UTexPanner2D::StaticPackageName(void)
 1030eb80,3,new,,,"static UTexPanner2D::operator new(unsigned int, enum EInternal *)"
 1030eb90,80,same,0002cb14,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UTexPanner2D::~UTexPanner2D(void)
 1030ebe0,18,inline,,compiler-generated,UTexPanner2D::UTexPanner2D(void)
-1030ec00,96,same,0002cb14,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UTexPanner2D::~UTexPanner2D
+1030ec00,96,same,0002cb14,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UTexPanner2D::~UTexPanner2D
 1030ec60,6,new,,,static UTexRotator::StaticClass(void)
 1030ec70,6,new,,,static UTexRotator::StaticPackageName(void)
 1030ec80,3,new,,,"static UTexRotator::operator new(unsigned int, enum EInternal *)"
 1030ec90,80,same,0002cb64,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UTexRotator::~UTexRotator(void)
 1030ece0,37,same,0002cb42,name,virtual UTexRotator::PostLoad(void)
 1030ed10,114,inline,,compiler-generated,UTexRotator::UTexRotator(void)
-1030ed90,96,same,0002cb64,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UTexRotator::~UTexRotator
+1030ed90,96,same,0002cb64,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UTexRotator::~UTexRotator
 1030edf0,6,new,,,static UTexScaler::StaticClass(void)
 1030ee00,6,new,,,static UTexScaler::StaticPackageName(void)
 1030ee10,3,new,,,"static UTexScaler::operator new(unsigned int, enum EInternal *)"
 1030ee20,80,same,0002cb92,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UTexScaler::~UTexScaler(void)
 1030ee70,18,inline,,compiler-generated,UTexScaler::UTexScaler(void)
-1030ee90,96,same,0002cb92,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UTexScaler::~UTexScaler
+1030ee90,96,same,0002cb92,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UTexScaler::~UTexScaler
 1030eef0,6,new,,,static UScriptedTexture::StaticClass(void)
 1030ef00,6,new,,,static UScriptedTexture::StaticPackageName(void)
 1030ef10,3,new,,,"static UScriptedTexture::operator new(unsigned int, enum EInternal *)"
 1030ef20,80,same,0002d5f3,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UScriptedTexture::~UScriptedTexture(void)
 1030ef70,18,inline,,compiler-generated,UScriptedTexture::UScriptedTexture(void)
-1030ef90,96,same,0002d5f3,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UScriptedTexture::~UScriptedTexture
+1030ef90,96,same,0002d5f3,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UScriptedTexture::~UScriptedTexture
 1030eff0,6,new,,,static UShadowBitmapMaterial::StaticClass(void)
 1030f000,6,new,,,static UShadowBitmapMaterial::StaticPackageName(void)
 1030f010,3,new,,,"static UShadowBitmapMaterial::operator new(unsigned int, enum EInternal *)"
 1030f020,80,same,0002d621,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UShadowBitmapMaterial::~UShadowBitmapMaterial(void)
 1030f070,18,inline,,compiler-generated,UShadowBitmapMaterial::UShadowBitmapMaterial(void)
-1030f090,96,same,0002d621,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UShadowBitmapMaterial::~UShadowBitmapMaterial
+1030f090,96,same,0002d621,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UShadowBitmapMaterial::~UShadowBitmapMaterial
 1030f0f0,6,new,,,static UMovieTexture::StaticClass(void)
 1030f100,6,new,,,static UMovieTexture::StaticPackageName(void)
 1030f110,3,new,,,"static UMovieTexture::operator new(unsigned int, enum EInternal *)"
@@ -1095,20 +1095,20 @@ address,size,status,xbox,how,name
 1030f160,80,same,0002cbca,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.04,virtual UConstantMaterial::~UConstantMaterial(void)
 1030f1b0,20,same,0002cbe0,vtable,virtual UConstantMaterial::GetColor(float)
 1030f1d0,18,inline,,compiler-generated,UConstantMaterial::UConstantMaterial(void)
-1030f1f0,93,same,0002cbf4,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UConstantMaterial::~UConstantMaterial_deleting
+1030f1f0,93,same,0002cbf4,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UConstantMaterial::~UConstantMaterial_deleting
 1030f250,6,new,,,static UConstantColor::StaticClass(void)
 1030f260,6,new,,,static UConstantColor::StaticPackageName(void)
 1030f270,3,new,,,"static UConstantColor::operator new(unsigned int, enum EInternal *)"
 1030f280,80,same,0002cc21,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UConstantColor::~UConstantColor(void)
 1030f2d0,12,same,0002cc15,vtable,virtual UConstantColor::GetColor(float)
 1030f2e0,18,inline,,compiler-generated,UConstantColor::UConstantColor(void)
-1030f300,93,same,0002cc21,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UConstantColor::~UConstantColor
+1030f300,93,same,0002cc21,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UConstantColor::~UConstantColor
 1030f360,6,new,,,static UFadeColor::StaticClass(void)
 1030f370,6,new,,,static UFadeColor::StaticPackageName(void)
 1030f380,3,new,,,"static UFadeColor::operator new(unsigned int, enum EInternal *)"
 1030f390,80,same,0002cc4f,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UFadeColor::~UFadeColor(void)
 1030f3e0,18,inline,,compiler-generated,UFadeColor::UFadeColor(void)
-1030f400,93,same,0002cc4f,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UFadeColor::~UFadeColor
+1030f400,93,same,0002cc4f,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UFadeColor::~UFadeColor
 1030f460,6,new,,,static UHardwareShaderWrapper::StaticClass(void)
 1030f470,6,new,,,static UHardwareShaderWrapper::StaticPackageName(void)
 1030f480,3,new,,,"static UHardwareShaderWrapper::operator new(unsigned int, enum EInternal *)"
@@ -1118,63 +1118,63 @@ address,size,status,xbox,how,name
 1030f520,34,same,0002cc93,name,virtual UHardwareShaderWrapper::MaterialVSize(void)
 1030f550,20,same,0002cede,name,virtual UHardwareShaderWrapper::RequiresSorting(void)
 1030f570,18,inline,,compiler-generated,UHardwareShaderWrapper::UHardwareShaderWrapper(void)
-1030f590,93,same,0002ccb4,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UHardwareShaderWrapper::~UHardwareShaderWrapper_deleting
+1030f590,93,same,0002ccb4,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UHardwareShaderWrapper::~UHardwareShaderWrapper_deleting
 1030f5f0,6,new,,,static UHsBumpDiffBlend::StaticClass(void)
 1030f600,6,new,,,static UHsBumpDiffBlend::StaticPackageName(void)
 1030f610,3,new,,,"static UHsBumpDiffBlend::operator new(unsigned int, enum EInternal *)"
 1030f620,80,same,0002ccd5,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UHsBumpDiffBlend::~UHsBumpDiffBlend(void)
 1030f670,18,inline,,compiler-generated,UHsBumpDiffBlend::UHsBumpDiffBlend(void)
-1030f690,96,same,0002ccd5,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UHsBumpDiffBlend::~UHsBumpDiffBlend
+1030f690,96,same,0002ccd5,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UHsBumpDiffBlend::~UHsBumpDiffBlend
 1030f6f0,6,new,,,static UHsBumpDiffBlendMask::StaticClass(void)
 1030f700,6,new,,,static UHsBumpDiffBlendMask::StaticPackageName(void)
 1030f710,3,new,,,"static UHsBumpDiffBlendMask::operator new(unsigned int, enum EInternal *)"
 1030f720,80,same,0002cd03,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UHsBumpDiffBlendMask::~UHsBumpDiffBlendMask(void)
 1030f770,18,inline,,compiler-generated,UHsBumpDiffBlendMask::UHsBumpDiffBlendMask(void)
-1030f790,96,same,0002cd03,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UHsBumpDiffBlendMask::~UHsBumpDiffBlendMask
+1030f790,96,same,0002cd03,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UHsBumpDiffBlendMask::~UHsBumpDiffBlendMask
 1030f7f0,6,new,,,static UHsBumpDiffBlendMaskIllum::StaticClass(void)
 1030f800,6,new,,,static UHsBumpDiffBlendMaskIllum::StaticPackageName(void)
 1030f810,3,new,,,"static UHsBumpDiffBlendMaskIllum::operator new(unsigned int, enum EInternal *)"
 1030f820,80,same,0002cd31,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UHsBumpDiffBlendMaskIllum::~UHsBumpDiffBlendMaskIllum(void)
 1030f870,18,inline,,compiler-generated,UHsBumpDiffBlendMaskIllum::UHsBumpDiffBlendMaskIllum(void)
-1030f890,96,same,0002cd31,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UHsBumpDiffBlendMaskIllum::~UHsBumpDiffBlendMaskIllum
+1030f890,96,same,0002cd31,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UHsBumpDiffBlendMaskIllum::~UHsBumpDiffBlendMaskIllum
 1030f8f0,6,new,,,static UHsBumpDiffSpec::StaticClass(void)
 1030f900,6,new,,,static UHsBumpDiffSpec::StaticPackageName(void)
 1030f910,3,new,,,"static UHsBumpDiffSpec::operator new(unsigned int, enum EInternal *)"
 1030f920,80,same,0002cd5f,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UHsBumpDiffSpec::~UHsBumpDiffSpec(void)
 1030f970,18,inline,,compiler-generated,UHsBumpDiffSpec::UHsBumpDiffSpec(void)
-1030f990,96,same,0002cd5f,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UHsBumpDiffSpec::~UHsBumpDiffSpec
+1030f990,96,same,0002cd5f,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UHsBumpDiffSpec::~UHsBumpDiffSpec
 1030f9f0,6,new,,,static UHsFalloff::StaticClass(void)
 1030fa00,6,new,,,static UHsFalloff::StaticPackageName(void)
 1030fa10,3,new,,,"static UHsFalloff::operator new(unsigned int, enum EInternal *)"
 1030fa20,80,same,0002cd8d,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UHsFalloff::~UHsFalloff(void)
 1030fa70,18,inline,,compiler-generated,UHsFalloff::UHsFalloff(void)
-1030fa90,96,same,0002cd8d,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UHsFalloff::~UHsFalloff
+1030fa90,96,same,0002cd8d,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UHsFalloff::~UHsFalloff
 1030faf0,6,new,,,static UHsHologram::StaticClass(void)
 1030fb00,6,new,,,static UHsHologram::StaticPackageName(void)
 1030fb10,3,new,,,"static UHsHologram::operator new(unsigned int, enum EInternal *)"
 1030fb20,80,same,0002cdbb,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UHsHologram::~UHsHologram(void)
 1030fb70,18,inline,,compiler-generated,UHsHologram::UHsHologram(void)
-1030fb90,93,same,0002cdbb,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UHsHologram::~UHsHologram
+1030fb90,93,same,0002cdbb,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UHsHologram::~UHsHologram
 1030fbf0,6,new,,,static UHsWorldDistortion::StaticClass(void)
 1030fc00,6,new,,,static UHsWorldDistortion::StaticPackageName(void)
 1030fc10,3,new,,,"static UHsWorldDistortion::operator new(unsigned int, enum EInternal *)"
 1030fc20,80,same,0002cde9,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UHsWorldDistortion::~UHsWorldDistortion(void)
 1030fc70,6,same,00032743,name,virtual UHsWorldDistortion::RequiresSorting(void)
 1030fc80,18,inline,,compiler-generated,UHsWorldDistortion::UHsWorldDistortion(void)
-1030fca0,96,same,0002cde9,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UHsWorldDistortion::~UHsWorldDistortion
+1030fca0,96,same,0002cde9,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UHsWorldDistortion::~UHsWorldDistortion
 1030fd00,3,inline,,compiler-generated,FParticleProjectorInfo::FParticleProjectorInfo(void)
 1030fd10,6,new,,,static UParticleMaterial::StaticClass(void)
 1030fd20,6,new,,,static UParticleMaterial::StaticPackageName(void)
 1030fd30,3,new,,,"static UParticleMaterial::operator new(unsigned int, enum EInternal *)"
 1030fd40,80,same,0002d752,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UParticleMaterial::~UParticleMaterial(void)
 1030fd90,18,same,0002d72b,name: constructor or destructor: code 0.50,UParticleMaterial::UParticleMaterial(void)
-1030fdb0,96,same,0002d752,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UParticleMaterial::~UParticleMaterial
+1030fdb0,96,same,0002d752,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UParticleMaterial::~UParticleMaterial
 1030fe10,6,new,,,static UProjectorMaterial::StaticClass(void)
 1030fe20,6,new,,,static UProjectorMaterial::StaticPackageName(void)
 1030fe30,3,new,,,"static UProjectorMaterial::operator new(unsigned int, enum EInternal *)"
 1030fe40,80,same,0002ce17,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UProjectorMaterial::~UProjectorMaterial(void)
 1030fe90,18,inline,,compiler-generated,UProjectorMaterial::UProjectorMaterial(void)
-1030feb0,96,same,0002ce17,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UProjectorMaterial::~UProjectorMaterial
+1030feb0,96,same,0002ce17,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UProjectorMaterial::~UProjectorMaterial
 1030ff10,6,new,,,static UProjectorMultiMaterial::StaticClass(void)
 1030ff20,6,new,,,static UProjectorMultiMaterial::StaticPackageName(void)
 1030ff30,3,new,,,"static UProjectorMultiMaterial::operator new(unsigned int, enum EInternal *)"
@@ -1183,7 +1183,7 @@ address,size,status,xbox,how,name
 1030ff60,3,new,,,"static UShader::operator new(unsigned int, enum EInternal *)"
 1030ff70,80,same,0002ce45,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UShader::~UShader(void)
 1030ffc0,18,inline,,compiler-generated,UShader::UShader(void)
-1030ffe0,96,same,0002ce45,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UShader::~UShader
+1030ffe0,96,same,0002ce45,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UShader::~UShader
 10310040,6,new,,,static UTerrainMaterial::StaticClass(void)
 10310050,6,new,,,static UTerrainMaterial::StaticPackageName(void)
 10310060,3,new,,,"static UTerrainMaterial::operator new(unsigned int, enum EInternal *)"
@@ -1192,7 +1192,7 @@ address,size,status,xbox,how,name
 10310090,3,new,,,"static UVertexColor::operator new(unsigned int, enum EInternal *)"
 103100a0,80,same,0002ce73,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UVertexColor::~UVertexColor(void)
 103100f0,18,inline,,compiler-generated,UVertexColor::UVertexColor(void)
-10310110,93,same,0002ce73,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UVertexColor::~UVertexColor
+10310110,93,same,0002ce73,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UVertexColor::~UVertexColor
 10310170,6,new,,,static UVisionMode::StaticClass(void)
 10310180,6,new,,,static UVisionMode::StaticPackageName(void)
 10310190,3,new,,,"static UVisionMode::operator new(unsigned int, enum EInternal *)"
@@ -1204,55 +1204,55 @@ address,size,status,xbox,how,name
 10310250,34,same,0002cebd,vtable,virtual UVisionMode::MaterialVSize(void)
 10310280,20,same,0002cede,vtable,virtual UVisionMode::RequiresSorting(void)
 103102a0,18,inline,,compiler-generated,UVisionMode::UVisionMode(void)
-103102c0,96,same,0002cef2,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UVisionMode::~UVisionMode_deleting
+103102c0,96,same,0002cef2,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UVisionMode::~UVisionMode_deleting
 10310320,6,new,,,static UVisionModeDistort::StaticClass(void)
 10310330,6,new,,,static UVisionModeDistort::StaticPackageName(void)
 10310340,3,new,,,"static UVisionModeDistort::operator new(unsigned int, enum EInternal *)"
 10310350,80,same,0002cf13,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UVisionModeDistort::~UVisionModeDistort(void)
 103103a0,18,inline,,compiler-generated,UVisionModeDistort::UVisionModeDistort(void)
-103103c0,96,same,0002cf13,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UVisionModeDistort::~UVisionModeDistort
+103103c0,96,same,0002cf13,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UVisionModeDistort::~UVisionModeDistort
 10310420,6,new,,,static UVisionModeEnhance::StaticClass(void)
 10310430,6,new,,,static UVisionModeEnhance::StaticPackageName(void)
 10310440,3,new,,,"static UVisionModeEnhance::operator new(unsigned int, enum EInternal *)"
 10310450,80,same,0002cf41,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UVisionModeEnhance::~UVisionModeEnhance(void)
 103104a0,18,inline,,compiler-generated,UVisionModeEnhance::UVisionModeEnhance(void)
-103104c0,96,same,0002cf41,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UVisionModeEnhance::~UVisionModeEnhance
+103104c0,96,same,0002cf41,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UVisionModeEnhance::~UVisionModeEnhance
 10310520,6,new,,,static UVisionModeHit::StaticClass(void)
 10310530,6,new,,,static UVisionModeHit::StaticPackageName(void)
 10310540,3,new,,,"static UVisionModeHit::operator new(unsigned int, enum EInternal *)"
 10310550,80,same,0002cf6f,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UVisionModeHit::~UVisionModeHit(void)
 103105a0,18,inline,,compiler-generated,UVisionModeHit::UVisionModeHit(void)
-103105c0,96,same,0002cf6f,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UVisionModeHit::~UVisionModeHit
+103105c0,96,same,0002cf6f,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UVisionModeHit::~UVisionModeHit
 10310620,6,new,,,static UVisionModeNormal::StaticClass(void)
 10310630,6,new,,,static UVisionModeNormal::StaticPackageName(void)
 10310640,3,new,,,"static UVisionModeNormal::operator new(unsigned int, enum EInternal *)"
 10310650,80,same,0002cf9d,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UVisionModeNormal::~UVisionModeNormal(void)
 103106a0,18,inline,,compiler-generated,UVisionModeNormal::UVisionModeNormal(void)
-103106c0,96,same,0002cf9d,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UVisionModeNormal::~UVisionModeNormal
+103106c0,96,same,0002cf9d,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UVisionModeNormal::~UVisionModeNormal
 10310720,6,new,,,static UVisionModeScavDrill::StaticClass(void)
 10310730,6,new,,,static UVisionModeScavDrill::StaticPackageName(void)
 10310740,3,new,,,"static UVisionModeScavDrill::operator new(unsigned int, enum EInternal *)"
 10310750,80,same,0002cfcb,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UVisionModeScavDrill::~UVisionModeScavDrill(void)
 103107a0,18,inline,,compiler-generated,UVisionModeScavDrill::UVisionModeScavDrill(void)
-103107c0,96,same,0002cfcb,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UVisionModeScavDrill::~UVisionModeScavDrill
+103107c0,96,same,0002cfcb,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UVisionModeScavDrill::~UVisionModeScavDrill
 10310820,6,new,,,static UVisionModeSniper::StaticClass(void)
 10310830,6,new,,,static UVisionModeSniper::StaticPackageName(void)
 10310840,3,new,,,"static UVisionModeSniper::operator new(unsigned int, enum EInternal *)"
 10310850,80,same,0002cff9,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.08,virtual UVisionModeSniper::~UVisionModeSniper(void)
 103108a0,18,inline,,compiler-generated,UVisionModeSniper::UVisionModeSniper(void)
-103108c0,96,same,0002cff9,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UVisionModeSniper::~UVisionModeSniper
+103108c0,96,same,0002cff9,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UVisionModeSniper::~UVisionModeSniper
 10310920,6,new,,,static UShowMaterialAlpha::StaticClass(void)
 10310930,6,new,,,static UShowMaterialAlpha::StaticPackageName(void)
 10310940,3,new,,,"static UShowMaterialAlpha::operator new(unsigned int, enum EInternal *)"
 10310950,80,same,0002d027,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UShowMaterialAlpha::~UShowMaterialAlpha(void)
 103109a0,18,inline,,compiler-generated,UShowMaterialAlpha::UShowMaterialAlpha(void)
-103109c0,93,same,0002d027,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UShowMaterialAlpha::~UShowMaterialAlpha
+103109c0,93,same,0002d027,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UShowMaterialAlpha::~UShowMaterialAlpha
 10310a20,6,new,,,static UMatObject::StaticClass(void)
 10310a30,6,new,,,static UMatObject::StaticPackageName(void)
 10310a40,3,new,,,"static UMatObject::operator new(unsigned int, enum EInternal *)"
 10310a50,81,same,0002d055,name,virtual UMatObject::~UMatObject(void)
 10310ab0,19,inline,,inlined into UMatObject::InternalConstructor (ghidra text) on the Xbox,UMatObject::UMatObject(void)
-10310ad0,93,same,0002d06b,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UMatObject::~UMatObject_deleting
+10310ad0,93,same,0002d06b,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UMatObject::~UMatObject_deleting
 10310b30,6,new,,,static UMatAction::StaticClass(void)
 10310b40,6,new,,,static UMatAction::StaticPackageName(void)
 10310b50,3,new,,,"static UMatAction::operator new(unsigned int, enum EInternal *)"
@@ -1267,7 +1267,7 @@ address,size,status,xbox,how,name
 10310be0,3,new,,,"static UMatSubAction::operator new(unsigned int, enum EInternal *)"
 10310bf0,94,same,0002dcc6,name: constructor or destructor: calls 2/1; vcalls -0x1c,virtual UMatSubAction::~UMatSubAction(void)
 10310c50,76,inline,,inlined into UMatSubAction::InternalConstructor (ghidra text) on the Xbox,UMatSubAction::UMatSubAction(void)
-10310ca0,93,same,0002dce4,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.25,UMatSubAction::~UMatSubAction_deleting
+10310ca0,93,same,0002dce4,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.25,UMatSubAction::~UMatSubAction_deleting
 10310d00,6,new,,,static USubActionCameraShake::StaticClass(void)
 10310d10,6,new,,,static USubActionCameraShake::StaticPackageName(void)
 10310d20,3,new,,,"static USubActionCameraShake::operator new(unsigned int, enum EInternal *)"
@@ -1315,7 +1315,7 @@ address,size,status,xbox,how,name
 10311650,3,new,,,"static UMeshObject::operator new(unsigned int, enum EInternal *)"
 10311660,81,same,0002d08c,name: constructor or destructor: arguments; vcalls -0xc,virtual UMeshObject::~UMeshObject(void)
 103116c0,19,inline,,inlined into UMeshObject::InternalConstructor (ghidra text) on the Xbox,UMeshObject::UMeshObject(void)
-103116e0,93,same,0002d08c,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UMeshObject::~UMeshObject
+103116e0,93,same,0002d08c,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UMeshObject::~UMeshObject
 10311740,6,new,,,static UParticleEmitter::StaticClass(void)
 10311750,6,new,,,static UParticleEmitter::StaticPackageName(void)
 10311760,3,new,,,"static UParticleEmitter::operator new(unsigned int, enum EInternal *)"
@@ -1346,31 +1346,31 @@ address,size,status,xbox,how,name
 103118f0,3,new,,,"static UPlayerInput::operator new(unsigned int, enum EInternal *)"
 10311900,81,same,0002d0ba,name: constructor or destructor: arguments; vcalls -0xc,virtual UPlayerInput::~UPlayerInput(void)
 10311960,19,inline,,inlined into UPlayerInput::InternalConstructor (ghidra text) on the Xbox,UPlayerInput::UPlayerInput(void)
-10311980,96,same,0002d0ba,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UPlayerInput::~UPlayerInput
+10311980,96,same,0002d0ba,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UPlayerInput::~UPlayerInput
 103119e0,6,new,,,static UReachSpec::StaticClass(void)
 103119f0,6,new,,,static UReachSpec::StaticPackageName(void)
 10311a00,3,new,,,"static UReachSpec::operator new(unsigned int, enum EInternal *)"
 10311a10,81,same,0002d0e8,name: constructor or destructor: arguments; vcalls -0xc,virtual UReachSpec::~UReachSpec(void)
 10311a70,19,inline,,inlined into UReachSpec::InternalConstructor (ghidra text) on the Xbox,UReachSpec::UReachSpec(void)
-10311a90,93,same,0002d0e8,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UReachSpec::~UReachSpec
+10311a90,93,same,0002d0e8,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UReachSpec::~UReachSpec
 10311af0,6,new,,,static USoundBase::StaticClass(void)
 10311b00,6,new,,,static USoundBase::StaticPackageName(void)
 10311b10,3,new,,,"static USoundBase::operator new(unsigned int, enum EInternal *)"
 10311b20,81,same,0002d116,name,virtual USoundBase::~USoundBase(void)
 10311b80,19,inline,,inlined into USoundBase::InternalConstructor (ghidra text) on the Xbox,USoundBase::USoundBase(void)
-10311ba0,93,same,0002d12c,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,USoundBase::~USoundBase_deleting
+10311ba0,93,same,0002d12c,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,USoundBase::~USoundBase_deleting
 10311c00,6,new,,,static UAudioParams::StaticClass(void)
 10311c10,6,new,,,static UAudioParams::StaticPackageName(void)
 10311c20,3,new,,,"static UAudioParams::operator new(unsigned int, enum EInternal *)"
 10311c30,80,same,0002d14d,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual UAudioParams::~UAudioParams(void)
 10311c80,19,inline,,inlined into UAudioParams::InternalConstructor (ghidra text) on the Xbox,UAudioParams::UAudioParams(void)
-10311ca0,93,same,0002d14d,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UAudioParams::~UAudioParams
+10311ca0,93,same,0002d14d,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UAudioParams::~UAudioParams
 10311d00,6,new,,,static URumbleParams::StaticClass(void)
 10311d10,6,new,,,static URumbleParams::StaticPackageName(void)
 10311d20,3,new,,,"static URumbleParams::operator new(unsigned int, enum EInternal *)"
 10311d30,80,same,0002d17b,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual URumbleParams::~URumbleParams(void)
 10311d80,19,inline,,inlined into URumbleParams::InternalConstructor (ghidra text) on the Xbox,URumbleParams::URumbleParams(void)
-10311da0,93,same,0002d17b,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,URumbleParams::~URumbleParams
+10311da0,93,same,0002d17b,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,URumbleParams::~URumbleParams
 10311e00,6,new,,,static USoundBanter::StaticClass(void)
 10311e10,6,new,,,static USoundBanter::StaticPackageName(void)
 10311e20,3,new,,,"static USoundBanter::operator new(unsigned int, enum EInternal *)"
@@ -1379,13 +1379,13 @@ address,size,status,xbox,how,name
 10311e50,3,new,,,"static USquadStance::operator new(unsigned int, enum EInternal *)"
 10311e60,95,same,0002de82,name,virtual USquadStance::~USquadStance(void)
 10311ec0,76,inline,,inlined into USquadStance::InternalConstructor (ghidra text) on the Xbox,USquadStance::USquadStance(void)
-10311f10,96,same,0002de61,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.58,USquadStance::~USquadStance_deleting
+10311f10,96,same,0002de61,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.58,USquadStance::~USquadStance_deleting
 10311f70,6,new,,,static UStimulus::StaticClass(void)
 10311f80,6,new,,,static UStimulus::StaticPackageName(void)
 10311f90,3,new,,,"static UStimulus::operator new(unsigned int, enum EInternal *)"
 10311fa0,81,same,0002d1a9,name: constructor or destructor: arguments; vcalls -0xc,virtual UStimulus::~UStimulus(void)
 10312000,19,inline,,inlined into UStimulus::InternalConstructor (ghidra text) on the Xbox,UStimulus::UStimulus(void)
-10312020,93,same,0002d1a9,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UStimulus::~UStimulus
+10312020,93,same,0002d1a9,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UStimulus::~UStimulus
 10312080,6,new,,,static UEngine::StaticClass(void)
 10312090,6,new,,,static UEngine::StaticPackageName(void)
 103120a0,3,new,,,"static UEngine::operator new(unsigned int, enum EInternal *)"
@@ -1415,10 +1415,10 @@ address,size,status,xbox,how,name
 10312f10,85,inline,,compiler-generated,UFluidSurfacePrimitive::UFluidSurfacePrimitive(class UFluidSurfacePrimitive const &)
 10312f70,73,inline,,compiler-generated,UFluidSurfacePrimitive::operator=(class UFluidSurfacePrimitive const &)
 10312fc0,34,new,,,FUN_10312fc0
-10312ff0,93,same,000a1cfb,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UFluidSurfacePrimitive::~UFluidSurfacePrimitive (compiler generated)
+10312ff0,93,same,000a1cfb,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UFluidSurfacePrimitive::~UFluidSurfacePrimitive (compiler generated)
 10313050,56,new,,,"AFluidSurfaceInfo::GetClampedBitmap(int, int)"
 10313090,72,new,,,"AFluidSurfaceInfo::SetClampedBitmap(int, int, int)"
-103130e0,93,same,000c818b,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UMovie::~UMovie (compiler generated)
+103130e0,93,same,000c818b,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UMovie::~UMovie (compiler generated)
 10313140,51,new,,,FUN_10313140
 10313180,300,inline,,inlined into AFluidSurfaceInfo::UpdateOscillatorList on the Xbox,TArray::Realloc
 10313280,20,library,,,Catch@10313280
@@ -1658,7 +1658,7 @@ address,size,status,xbox,how,name
 10316440,51,new,,,FUN_10316440
 10316480,51,new,,,FUN_10316480
 103164c0,162,same,0002db26,name,virtual UDamageType::~UDamageType(void)
-10316570,93,same,0002db54,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.58,UDamageType::~UDamageType_deleting
+10316570,93,same,0002db54,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.58,UDamageType::~UDamageType_deleting
 103165d0,80,same,00032be0,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c,virtual UDamageBleedOut::~UDamageBleedOut(void)
 10316620,93,same,00032be0,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.06,UDamageBleedOut::~UDamageBleedOut
 10316680,51,new,,,FUN_10316680
@@ -1666,16 +1666,16 @@ address,size,status,xbox,how,name
 10316700,51,new,,,FUN_10316700
 10316740,51,new,,,FUN_10316740
 10316780,134,same,00032cb5,name: constructor or destructor: code 0.55,virtual UIMuseStateInfo::~UIMuseStateInfo(void)
-10316810,93,same,00032c94,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UIMuseStateInfo::~UIMuseStateInfo_deleting
+10316810,93,same,00032c94,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UIMuseStateInfo::~UIMuseStateInfo_deleting
 10316870,133,same,00032cf4,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.43,virtual UInteractionMaster::~UInteractionMaster(void)
-10316900,93,same,00032cd3,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.13,UInteractionMaster::~UInteractionMaster_deleting
+10316900,93,same,00032cd3,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.13,UInteractionMaster::~UInteractionMaster_deleting
 10316960,51,new,,,FUN_10316960
 103169a0,133,same,00032dae,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.09,virtual UMaterialSwitch::~UMaterialSwitch(void)
-10316a30,93,same,00032d8d,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.18,UMaterialSwitch::~UMaterialSwitch_deleting
+10316a30,93,same,00032d8d,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UMaterialSwitch::~UMaterialSwitch_deleting
 10316a90,51,new,,,FUN_10316a90
 10316ad0,51,new,,,FUN_10316ad0
 10316b10,201,same,0002dc77,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.49,virtual UMatAction::~UMatAction(void)
-10316be0,93,same,0002dca5,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.25,UMatAction::~UMatAction_deleting
+10316be0,93,same,0002dca5,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.25,UMatAction::~UMatAction_deleting
 10316c40,80,same,00032e4a,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.21,virtual UActionMoveCamera::~UActionMoveCamera(void)
 10316c90,96,same,00032e4a,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.06,UActionMoveCamera::~UActionMoveCamera
 10316cf0,80,same,00032e78,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.21,virtual UActionPause::~UActionPause(void)
@@ -1693,7 +1693,7 @@ address,size,status,xbox,how,name
 10317020,51,new,,,FUN_10317020
 10317060,51,new,,,FUN_10317060
 103170a0,134,same,000331a5,name: constructor or destructor: code 0.55,virtual UPawnAudioTable::~UPawnAudioTable(void)
-10317130,93,same,00033184,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UPawnAudioTable::~UPawnAudioTable_deleting
+10317130,93,same,00033184,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UPawnAudioTable::~UPawnAudioTable_deleting
 10317190,51,new,,,FUN_10317190
 10317270,88,new,,,FUN_10317270
 103172e0,88,new,,,FUN_103172e0
@@ -1750,33 +1750,33 @@ address,size,status,xbox,how,name
 1031a8a0,3,same,00070cad,vtable,virtual AActor::IsAProjectile(void)
 1031a8b0,70,same,0002ff90,name,virtual AActor::GetTopPlayerController(void)
 1031a900,142,same,0002ffc7,calls,AActor::AActor(void)
-1031a990,96,same,0002ffee,vtable: constructor or destructor: vcalls +0xc; code 0.20,AActor::~AActor_deleting
+1031a990,96,same,0002ffee,vtable: constructor or destructor: calls 2/1; code 0.20,AActor::~AActor_deleting
 1031a9f0,80,same,0003000f,name: constructor or destructor: arguments; vcalls -0xc,virtual AAccessory::~AAccessory(void)
 1031aa40,18,inline,,compiler-generated,AAccessory::AAccessory(void)
-1031aa60,96,same,0003000f,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AAccessory::~AAccessory
+1031aa60,96,same,0003000f,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AAccessory::~AAccessory
 1031aac0,5,new,,,thunk_FUN_10305960
 1031aad0,80,same,0003003d,name: constructor or destructor: arguments; vcalls -0xc,virtual AAIScript::~AAIScript(void)
 1031ab20,18,inline,,compiler-generated,AAIScript::AAIScript(void)
-1031ab40,96,same,0003003d,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AAIScript::~AAIScript
+1031ab40,96,same,0003003d,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AAIScript::~AAIScript
 1031aba0,80,same,0003006b,name: constructor or destructor: arguments; vcalls -0xc,virtual AAntiPortalActor::~AAntiPortalActor(void)
 1031abf0,18,inline,,compiler-generated,AAntiPortalActor::AAntiPortalActor(void)
-1031ac10,96,same,0003006b,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AAntiPortalActor::~AAntiPortalActor
+1031ac10,96,same,0003006b,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AAntiPortalActor::~AAntiPortalActor
 1031ac70,80,same,00030099,name,virtual ABrush::~ABrush(void)
 1031acc0,6,same,00032743,vtable,virtual ABrush::IsABrush(void)
 1031acd0,2909,review,000300af,name: arguments; code 0.16,virtual ABrush::ToLocal(void) const
 1031b830,2939,same,0003099f,name,virtual ABrush::ToWorld(void) const
 1031c3b0,102,inline,,compiler-generated,ABrush::ABrush(void)
-1031c420,96,same,0003128f,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,ABrush::~ABrush_deleting
+1031c420,96,same,0003128f,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,ABrush::~ABrush_deleting
 1031c480,165,same,000312b0,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.57,virtual AVolume::~AVolume(void)
 1031c530,6,same,00032743,vtable,virtual AVolume::IsAVolume(void)
 1031c540,78,inline,,compiler-generated,AVolume::AVolume(void)
-1031c590,96,same,000312dc,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.13,AVolume::~AVolume_deleting
+1031c590,96,same,000312dc,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.44,AVolume::~AVolume_deleting
 1031c5f0,80,same,000312fd,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.11,virtual ABlockingVolume::~ABlockingVolume(void)
 1031c640,18,inline,,compiler-generated,ABlockingVolume::ABlockingVolume(void)
-1031c660,96,same,000312fd,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.03,ABlockingVolume::~ABlockingVolume
+1031c660,96,same,000312fd,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.09,ABlockingVolume::~ABlockingVolume
 1031c6c0,80,same,0003132b,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.11,virtual AEngineBattleVolume::~AEngineBattleVolume(void)
 1031c710,18,inline,,compiler-generated,AEngineBattleVolume::AEngineBattleVolume(void)
-1031c730,96,same,0003132b,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.03,AEngineBattleVolume::~AEngineBattleVolume
+1031c730,96,same,0003132b,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.09,AEngineBattleVolume::~AEngineBattleVolume
 1031c790,80,same,00031359,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.11,virtual APhysicsVolume::~APhysicsVolume(void)
 1031c7e0,18,inline,,compiler-generated,APhysicsVolume::APhysicsVolume(void)
 1031c800,96,same,0003136f,vtable: constructor or destructor: calls 2/4; vcalls -0xc -0x1c; code 0.09,APhysicsVolume::~APhysicsVolume_deleting
@@ -1788,157 +1788,157 @@ address,size,status,xbox,how,name
 1031c990,3,same,0005ec28,vtable,virtual AController::DebugDraw(class FLineBatcher &)
 1031c9a0,6,same,00032743,vtable,virtual AController::ScriptedGoalsFinished(void) const
 1031c9b0,18,inline,,compiler-generated,AController::AController(void)
-1031c9d0,96,same,000313d4,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AController::~AController_deleting
-1031ca30,80,same,000313f8,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.09,virtual AAIController::~AAIController(void)
+1031c9d0,96,same,000313d4,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AController::~AController_deleting
+1031ca30,80,same,000313f8,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual AAIController::~AAIController(void)
 1031ca80,3,same,000313f5,name,"virtual AAIController::AddReflexAnimGoal(class FName, class FName, int, float, int)"
 1031ca90,3,same,0005ec28,name,virtual AAIController::AddReflexSleepGoal(float)
 1031caa0,18,inline,,compiler-generated,AAIController::AAIController(void)
-1031cac0,96,same,000313f8,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AAIController::~AAIController
+1031cac0,96,same,000313f8,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,AAIController::~AAIController
 1031cb20,5,new,,,thunk_FUN_10317270
 1031cb30,80,same,00031426,name: constructor or destructor: arguments; vcalls -0xc,virtual ADecoVolumeObject::~ADecoVolumeObject(void)
 1031cb80,18,inline,,compiler-generated,ADecoVolumeObject::ADecoVolumeObject(void)
-1031cba0,96,same,00031426,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,ADecoVolumeObject::~ADecoVolumeObject
+1031cba0,96,same,00031426,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,ADecoVolumeObject::~ADecoVolumeObject
 1031cc00,148,same,00031475,name: constructor or destructor: code 0.55,virtual AEmitter::~AEmitter(void)
 1031cca0,119,inline,,compiler-generated,AEmitter::AEmitter(void)
-1031cd20,96,same,00031454,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AEmitter::~AEmitter_deleting
+1031cd20,96,same,00031454,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AEmitter::~AEmitter_deleting
 1031cd80,80,same,00031496,name: constructor or destructor: arguments; vcalls -0xc,virtual AFlashlight::~AFlashlight(void)
 1031cdd0,18,inline,,compiler-generated,AFlashlight::AFlashlight(void)
-1031cdf0,96,same,00031496,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AFlashlight::~AFlashlight
+1031cdf0,96,same,00031496,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AFlashlight::~AFlashlight
 1031ce50,80,same,000314c4,name: constructor or destructor: arguments; vcalls -0xc,virtual AFluidSurfaceOscillator::~AFluidSurfaceOscillator(void)
 1031cea0,18,inline,,compiler-generated,AFluidSurfaceOscillator::AFluidSurfaceOscillator(void)
-1031cec0,96,same,000314c4,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AFluidSurfaceOscillator::~AFluidSurfaceOscillator
+1031cec0,96,same,000314c4,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AFluidSurfaceOscillator::~AFluidSurfaceOscillator
 1031cf20,80,same,000314f2,name,virtual AInfo::~AInfo(void)
 1031cf70,18,inline,,compiler-generated,AInfo::AInfo(void)
-1031cf90,96,same,00031508,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AInfo::~AInfo_deleting
+1031cf90,96,same,00031508,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AInfo::~AInfo_deleting
 1031cff0,97,same,0003154a,name: constructor or destructor: calls 2/1; vcalls -0x1c,virtual AFileLog::~AFileLog(void)
 1031d060,78,inline,,compiler-generated,AFileLog::AFileLog(void)
-1031d0b0,96,same,00031529,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.11,AFileLog::~AFileLog_deleting
+1031d0b0,96,same,00031529,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.55,AFileLog::~AFileLog_deleting
 1031d110,5,new,,,thunk_FUN_103172e0
 1031d120,80,same,0003156b,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual AGameStats::~AGameStats(void)
 1031d170,18,inline,,compiler-generated,AGameStats::AGameStats(void)
-1031d190,96,same,0003156b,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AGameStats::~AGameStats
+1031d190,96,same,0003156b,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,AGameStats::~AGameStats
 1031d1f0,80,same,00031599,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual AInternetInfo::~AInternetInfo(void)
 1031d240,18,inline,,compiler-generated,AInternetInfo::AInternetInfo(void)
-1031d260,96,same,00031599,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AInternetInfo::~AInternetInfo
+1031d260,96,same,00031599,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,AInternetInfo::~AInternetInfo
 1031d2c0,148,same,000315e8,name: constructor or destructor: calls 2/1; vcalls -0x1c,virtual AMutator::~AMutator(void)
 1031d360,129,inline,,compiler-generated,AMutator::AMutator(void)
-1031d3f0,96,same,000315c7,vtable: constructor or destructor: vcalls +0xc; code 0.20,AMutator::~AMutator_deleting
+1031d3f0,96,same,000315c7,vtable: constructor or destructor: calls 2/1; code 0.20,AMutator::~AMutator_deleting
 1031d450,80,same,0003162a,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.56,virtual AReplicationInfo::~AReplicationInfo(void)
 1031d4a0,18,inline,,compiler-generated,AReplicationInfo::AReplicationInfo(void)
-1031d4c0,96,same,00031640,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.03,AReplicationInfo::~AReplicationInfo_deleting
+1031d4c0,96,same,00031640,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.23,AReplicationInfo::~AReplicationInfo_deleting
 1031d520,318,same,00031682,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.46,virtual AGameReplicationInfo::~AGameReplicationInfo(void)
 1031d660,231,inline,,compiler-generated,AGameReplicationInfo::AGameReplicationInfo(void)
-1031d750,96,same,00031661,vtable: constructor or destructor: vcalls +0xc; code 0.20,AGameReplicationInfo::~AGameReplicationInfo_deleting
+1031d750,96,same,00031661,vtable: constructor or destructor: calls 2/1; code 0.20,AGameReplicationInfo::~AGameReplicationInfo_deleting
 1031d7b0,250,same,00031732,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.48,virtual APlayerReplicationInfo::~APlayerReplicationInfo(void)
 1031d8b0,231,inline,,compiler-generated,APlayerReplicationInfo::APlayerReplicationInfo(void)
-1031d9a0,96,same,00031711,vtable: constructor or destructor: vcalls +0xc; code 0.20,APlayerReplicationInfo::~APlayerReplicationInfo_deleting
+1031d9a0,96,same,00031711,vtable: constructor or destructor: calls 2/1; code 0.20,APlayerReplicationInfo::~APlayerReplicationInfo_deleting
 1031da00,5,new,,,thunk_FUN_10317370
 1031da10,124,same,00031845,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.10,virtual ATeamInfo::~ATeamInfo(void)
 1031da90,34,same,000317f2,name,virtual ATeamInfo::GetRelationTowards(class ATeamInfo const *) const
 1031dac0,24,same,0003180e,name,virtual ATeamInfo::GetRelationTowards(int) const
 1031dae0,112,same,000317b6,name: constructor or destructor: calls 1/0; code 0.50,ATeamInfo::ATeamInfo(void)
-1031db50,96,same,00031824,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.39,ATeamInfo::~ATeamInfo_deleting
+1031db50,96,same,00031824,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.39,ATeamInfo::~ATeamInfo_deleting
 1031dbb0,80,same,0003187b,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual ASavedMove::~ASavedMove(void)
 1031dc00,18,inline,,compiler-generated,ASavedMove::ASavedMove(void)
-1031dc20,96,same,0003187b,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,ASavedMove::~ASavedMove
+1031dc20,96,same,0003187b,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,ASavedMove::~ASavedMove
 1031dc80,278,same,0003190b,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.35,virtual ASceneManager::~ASceneManager(void)
 1031dda0,223,same,000318a9,name: constructor or destructor: calls 1/0; code 0.12,ASceneManager::ASceneManager(void)
-1031de80,96,same,000318ea,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.02,ASceneManager::~ASceneManager_deleting
+1031de80,96,same,000318ea,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.06,ASceneManager::~ASceneManager_deleting
 1031dee0,107,same,0003198a,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.56,virtual ASecurity::~ASecurity(void)
 1031df50,95,same,00031942,name: constructor or destructor: calls 1/0; code 0.50,ASecurity::ASecurity(void)
-1031dfb0,96,same,00031969,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.03,ASecurity::~ASecurity_deleting
+1031dfb0,96,same,00031969,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.23,ASecurity::~ASecurity_deleting
 1031e010,295,same,000319b5,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.44,virtual AZoneInfo::~AZoneInfo(void)
 1031e140,78,inline,,compiler-generated,AZoneInfo::AZoneInfo(void)
-1031e190,96,same,000319f7,vtable: constructor or destructor: vcalls +0xc; code 0.20,AZoneInfo::~AZoneInfo_deleting
+1031e190,96,same,000319f7,vtable: constructor or destructor: calls 2/1; code 0.20,AZoneInfo::~AZoneInfo_deleting
 1031e1f0,572,same,00031a39,name,virtual ALevelInfo::~ALevelInfo(void)
 1031e430,277,inline,,compiler-generated,ALevelInfo::ALevelInfo(void)
-1031e550,96,same,00031a18,vtable: constructor or destructor: vcalls +0xc; code 0.20,ALevelInfo::~ALevelInfo_deleting
+1031e550,96,same,00031a18,vtable: constructor or destructor: calls 2/1; code 0.20,ALevelInfo::~ALevelInfo_deleting
 1031e5b0,80,same,00031b0a,name: constructor or destructor: arguments; vcalls -0xc,virtual ASkyZoneInfo::~ASkyZoneInfo(void)
 1031e600,18,inline,,compiler-generated,ASkyZoneInfo::ASkyZoneInfo(void)
-1031e620,96,same,00031b0a,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,ASkyZoneInfo::~ASkyZoneInfo
+1031e620,96,same,00031b0a,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,ASkyZoneInfo::~ASkyZoneInfo
 1031e680,124,same,00031b80,name,virtual AWarpZoneInfo::~AWarpZoneInfo(void)
 1031e700,124,same,00031b38,name: constructor or destructor: calls 1/0; code 0.50,AWarpZoneInfo::AWarpZoneInfo(void)
-1031e780,96,same,00031b5f,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.58,AWarpZoneInfo::~AWarpZoneInfo_deleting
+1031e780,96,same,00031b5f,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.58,AWarpZoneInfo::~AWarpZoneInfo_deleting
 1031e7e0,80,same,00031bb6,name: constructor or destructor: arguments; vcalls -0xc,virtual AIntangibleActor::~AIntangibleActor(void)
 1031e830,18,inline,,compiler-generated,AIntangibleActor::AIntangibleActor(void)
-1031e850,96,same,00031bb6,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AIntangibleActor::~AIntangibleActor
+1031e850,96,same,00031bb6,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AIntangibleActor::~AIntangibleActor
 1031e8b0,97,same,00031be4,name,virtual AInventory::~AInventory(void)
 1031e920,90,inline,,compiler-generated,AInventory::AInventory(void)
-1031e980,96,same,00031c05,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.58,AInventory::~AInventory_deleting
+1031e980,96,same,00031c05,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.58,AInventory::~AInventory_deleting
 1031e9e0,80,same,00031c26,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c,virtual AAmmunition::~AAmmunition(void)
 1031ea30,78,inline,,compiler-generated,AAmmunition::AAmmunition(void)
-1031ea80,96,same,00031c26,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AAmmunition::~AAmmunition
+1031ea80,96,same,00031c26,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.11,AAmmunition::~AAmmunition
 1031eae0,97,same,00031c75,name: constructor or destructor: calls 2/1; vcalls -0x1c,virtual APowerups::~APowerups(void)
 1031eb50,78,inline,,compiler-generated,APowerups::APowerups(void)
-1031eba0,96,same,00031c54,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.10,APowerups::~APowerups_deleting
+1031eba0,96,same,00031c54,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.41,APowerups::~APowerups_deleting
 1031ec00,114,same,00031cb7,name: constructor or destructor: calls 2/1; vcalls -0x1c,virtual AWeapon::~AWeapon(void)
 1031ec80,143,inline,,compiler-generated,AWeapon::AWeapon(void)
-1031ed10,96,same,00031c96,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.17,AWeapon::~AWeapon_deleting
+1031ed10,96,same,00031c96,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.56,AWeapon::~AWeapon_deleting
 1031ed70,80,same,00031ce3,name,virtual AInventoryAttachment::~AInventoryAttachment(void)
 1031edc0,18,inline,,compiler-generated,AInventoryAttachment::AInventoryAttachment(void)
-1031ede0,96,same,00031cf9,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AInventoryAttachment::~AInventoryAttachment_deleting
+1031ede0,96,same,00031cf9,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AInventoryAttachment::~AInventoryAttachment_deleting
 1031ee40,80,same,00031d41,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual AWeaponAttachment::~AWeaponAttachment(void)
 1031ee90,114,same,00031d1a,name: constructor or destructor: calls 1/0; code 0.40,AWeaponAttachment::AWeaponAttachment(void)
-1031ef10,96,same,00031d41,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AWeaponAttachment::~AWeaponAttachment
+1031ef10,96,same,00031d41,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,AWeaponAttachment::~AWeaponAttachment
 1031ef70,148,same,00031d6f,name: constructor or destructor: code 0.55,virtual AKActor::~AKActor(void)
 1031f010,18,inline,,compiler-generated,AKActor::AKActor(void)
-1031f030,96,same,00031d90,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AKActor::~AKActor_deleting
+1031f030,96,same,00031d90,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AKActor::~AKActor_deleting
 1031f090,80,same,00031db1,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.43,virtual AKConstraint::~AKConstraint(void)
 1031f0e0,3,same,0005ec28,vtable,virtual AKConstraint::preKarmaStep(float)
 1031f0f0,1,same,00052bf0,vtable,virtual AKConstraint::postKarmaStep(void)
 1031f100,18,inline,,compiler-generated,AKConstraint::AKConstraint(void)
-1031f120,96,same,00031dc7,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.03,AKConstraint::~AKConstraint_deleting
+1031f120,96,same,00031dc7,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.15,AKConstraint::~AKConstraint_deleting
 1031f180,80,same,00031de8,name: constructor or destructor: calls 2/3; arguments; vcalls -0xc -0x1c; code 0.02,virtual AKAngularJoint::~AKAngularJoint(void)
 1031f1d0,18,inline,,compiler-generated,AKAngularJoint::AKAngularJoint(void)
-1031f1f0,96,same,00031de8,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.03,AKAngularJoint::~AKAngularJoint
+1031f1f0,96,same,00031de8,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.11,AKAngularJoint::~AKAngularJoint
 1031f250,80,same,00031e16,name: constructor or destructor: calls 2/3; arguments; vcalls -0xc -0x1c; code 0.02,virtual AKBSJoint::~AKBSJoint(void)
 1031f2a0,18,inline,,compiler-generated,AKBSJoint::AKBSJoint(void)
-1031f2c0,96,same,00031e16,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.03,AKBSJoint::~AKBSJoint
+1031f2c0,96,same,00031e16,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.11,AKBSJoint::~AKBSJoint
 1031f320,80,same,00031e44,name: constructor or destructor: calls 2/3; arguments; vcalls -0xc -0x1c; code 0.02,virtual AKConeLimit::~AKConeLimit(void)
 1031f370,18,inline,,compiler-generated,AKConeLimit::AKConeLimit(void)
-1031f390,96,same,00031e44,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.03,AKConeLimit::~AKConeLimit
+1031f390,96,same,00031e44,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.11,AKConeLimit::~AKConeLimit
 1031f3f0,80,same,00031e72,name: constructor or destructor: calls 2/3; arguments; vcalls -0xc -0x1c; code 0.02,virtual AKFixedPathJoint::~AKFixedPathJoint(void)
 1031f440,18,inline,,compiler-generated,AKFixedPathJoint::AKFixedPathJoint(void)
-1031f460,96,same,00031e72,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.03,AKFixedPathJoint::~AKFixedPathJoint
+1031f460,96,same,00031e72,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.11,AKFixedPathJoint::~AKFixedPathJoint
 1031f4c0,80,same,00031ea0,name: constructor or destructor: calls 2/3; arguments; vcalls -0xc -0x1c; code 0.02,virtual AKHinge::~AKHinge(void)
 1031f510,18,inline,,compiler-generated,AKHinge::AKHinge(void)
-1031f530,96,same,00031ea0,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.03,AKHinge::~AKHinge
+1031f530,96,same,00031ea0,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.11,AKHinge::~AKHinge
 1031f590,80,same,00031ece,name: constructor or destructor: calls 2/3; arguments; vcalls -0xc -0x1c; code 0.02,virtual AKRPROJoint::~AKRPROJoint(void)
 1031f5e0,18,inline,,compiler-generated,AKRPROJoint::AKRPROJoint(void)
-1031f600,96,same,00031ece,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.03,AKRPROJoint::~AKRPROJoint
+1031f600,96,same,00031ece,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.11,AKRPROJoint::~AKRPROJoint
 1031f660,80,same,00031efc,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.41,virtual ARagdoll::~ARagdoll(void)
 1031f6b0,18,inline,,compiler-generated,ARagdoll::ARagdoll(void)
-1031f6d0,96,same,00031efc,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,ARagdoll::~ARagdoll
+1031f6d0,96,same,00031efc,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.11,ARagdoll::~ARagdoll
 1031f730,80,same,00031f2a,name,virtual AKeypoint::~AKeypoint(void)
 1031f780,18,inline,,compiler-generated,AKeypoint::AKeypoint(void)
-1031f7a0,96,same,00031f40,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AKeypoint::~AKeypoint_deleting
+1031f7a0,96,same,00031f40,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AKeypoint::~AKeypoint_deleting
 1031f800,80,same,00031f61,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual AClipMarker::~AClipMarker(void)
 1031f850,18,inline,,compiler-generated,AClipMarker::AClipMarker(void)
-1031f870,96,same,00031f61,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AClipMarker::~AClipMarker
+1031f870,96,same,00031f61,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,AClipMarker::~AClipMarker
 1031f8d0,80,same,00031f8f,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual AInterpolationPoint::~AInterpolationPoint(void)
 1031f920,18,inline,,compiler-generated,AInterpolationPoint::AInterpolationPoint(void)
-1031f940,96,same,00031f8f,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AInterpolationPoint::~AInterpolationPoint
+1031f940,96,same,00031f8f,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,AInterpolationPoint::~AInterpolationPoint
 1031f9a0,80,same,00031fbd,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual ALookTarget::~ALookTarget(void)
 1031f9f0,18,inline,,compiler-generated,ALookTarget::ALookTarget(void)
-1031fa10,96,same,00031fbd,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,ALookTarget::~ALookTarget
+1031fa10,96,same,00031fbd,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,ALookTarget::~ALookTarget
 1031fa70,80,same,00031feb,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual APolyMarker::~APolyMarker(void)
 1031fac0,18,inline,,compiler-generated,APolyMarker::APolyMarker(void)
-1031fae0,96,same,00031feb,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,APolyMarker::~APolyMarker
+1031fae0,96,same,00031feb,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,APolyMarker::~APolyMarker
 1031fb40,80,same,00032019,name,virtual ALight::~ALight(void)
 1031fb90,18,inline,,compiler-generated,ALight::ALight(void)
-1031fbb0,96,same,0003202f,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,ALight::~ALight_deleting
+1031fbb0,96,same,0003202f,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,ALight::~ALight_deleting
 1031fc10,80,same,00032050,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual ADynamicEnvLight::~ADynamicEnvLight(void)
 1031fc60,18,inline,,compiler-generated,ADynamicEnvLight::ADynamicEnvLight(void)
-1031fc80,96,same,00032050,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,ADynamicEnvLight::~ADynamicEnvLight
+1031fc80,96,same,00032050,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,ADynamicEnvLight::~ADynamicEnvLight
 1031fce0,80,same,0003207e,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual ADynamicLight::~ADynamicLight(void)
 1031fd30,18,inline,,compiler-generated,ADynamicLight::ADynamicLight(void)
-1031fd50,96,same,0003207e,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,ADynamicLight::~ADynamicLight
+1031fd50,96,same,0003207e,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,ADynamicLight::~ADynamicLight
 1031fdb0,80,same,000320ac,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual AStaticEnvLight::~AStaticEnvLight(void)
 1031fe00,18,inline,,compiler-generated,AStaticEnvLight::AStaticEnvLight(void)
-1031fe20,96,same,000320ac,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AStaticEnvLight::~AStaticEnvLight
+1031fe20,96,same,000320ac,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,AStaticEnvLight::~AStaticEnvLight
 1031fe80,80,same,000320da,name,virtual AMarkerIconActor::~AMarkerIconActor(void)
 1031fed0,18,inline,,compiler-generated,AMarkerIconActor::AMarkerIconActor(void)
-1031fef0,96,same,000320f0,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AMarkerIconActor::~AMarkerIconActor_deleting
+1031fef0,96,same,000320f0,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AMarkerIconActor::~AMarkerIconActor_deleting
 1031ff50,317,same,00033cce,name: constructor or destructor: calls 4/3; vcalls -0x1c -0xc,virtual ASquadMarker::~ASquadMarker(void)
 10320090,6,same,00032743,vtable,virtual ASquadMarker::Update(void)
 103200a0,8,same,000c8eb5,vtable,virtual ASquadMarker::IsRelevantFor(class APawn *)
@@ -1948,14 +1948,14 @@ address,size,status,xbox,how,name
 103200e0,3,same,00011074,vtable,"virtual ASquadMarker::MemberKilled(class APawn *, class AController *, class UClass *)"
 103200f0,1,same,00052bf0,vtable,virtual ASquadMarker::UnderwayCallback(void)
 10320100,134,same,00033c86,calls: constructor or destructor: calls 1/0; code 0.29,ASquadMarker::ASquadMarker(void)
-10320190,96,same,00033cad,vtable: constructor or destructor: vcalls +0xc; code 0.20,ASquadMarker::~ASquadMarker_deleting
+10320190,96,same,00033cad,vtable: constructor or destructor: calls 2/1; code 0.20,ASquadMarker::~ASquadMarker_deleting
 103201f0,80,same,00032111,name: constructor or destructor: arguments; vcalls -0xc,virtual AMatDemoActor::~AMatDemoActor(void)
 10320240,18,inline,,compiler-generated,AMatDemoActor::AMatDemoActor(void)
-10320260,96,same,00032111,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AMatDemoActor::~AMatDemoActor
+10320260,96,same,00032111,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AMatDemoActor::~AMatDemoActor
 103202c0,80,same,0003213f,name: constructor or destructor: arguments; vcalls -0xc,virtual AMenu::~AMenu(void)
 10320310,3,same,0003ed42,vtable,"virtual AMenu::NativeDrawMenu(class UCanvas *, int)"
 10320320,18,inline,,compiler-generated,AMenu::AMenu(void)
-10320340,96,same,0003213f,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AMenu::~AMenu
+10320340,96,same,0003213f,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AMenu::~AMenu
 103203a0,5,new,,,thunk_FUN_10317460
 103203b0,278,same,0003216d,name: constructor or destructor: code 0.39,virtual ANavigationPoint::~ANavigationPoint(void)
 103204d0,3,same,0005f111,name,virtual ANavigationPoint::GetAnchor(void)
@@ -1967,56 +1967,56 @@ address,size,status,xbox,how,name
 10320530,14,same,000321c3,vtable,virtual ANavigationPoint::IsAvailable(void) const
 10320540,3,same,0005ec28,vtable,virtual ANavigationPoint::CheckSymmetry(class ANavigationPoint *)
 10320550,18,inline,,compiler-generated,ANavigationPoint::ANavigationPoint(void)
-10320570,96,same,000321cf,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.02,ANavigationPoint::~ANavigationPoint_deleting
+10320570,96,same,000321cf,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.06,ANavigationPoint::~ANavigationPoint_deleting
 103205d0,80,same,000321f0,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.07,virtual ABlockedPath::~ABlockedPath(void)
 10320620,18,inline,,compiler-generated,ABlockedPath::ABlockedPath(void)
-10320640,96,same,000321f0,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,ABlockedPath::~ABlockedPath
+10320640,96,same,000321f0,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,ABlockedPath::~ABlockedPath
 103206a0,80,same,0003222a,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.07,virtual ACombatPoint::~ACombatPoint(void)
 103206f0,14,same,0003221e,vtable,virtual ACombatPoint::IsAvailable(void) const
 10320700,18,inline,,compiler-generated,ACombatPoint::ACombatPoint(void)
-10320720,96,same,0003222a,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,ACombatPoint::~ACombatPoint
+10320720,96,same,0003222a,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,ACombatPoint::~ACombatPoint
 10320780,80,same,00032395,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.07,virtual ACoverPoint::~ACoverPoint(void)
 103207d0,31,same,00032258,vtable,virtual ACoverPoint::IsAvailable(void) const
 103207f0,324,same,0003226d,name,virtual ACoverPoint::IsValidForTarget(class FVector const &)
 10320940,18,inline,,compiler-generated,ACoverPoint::ACoverPoint(void)
-10320960,96,same,00032395,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,ACoverPoint::~ACoverPoint
+10320960,96,same,00032395,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,ACoverPoint::~ACoverPoint
 103209c0,80,same,000323c3,name: constructor or destructor: calls 2/1; vcalls -0x1c -0xc; code 0.07,virtual ADoor::~ADoor(void)
 10320a10,18,inline,,compiler-generated,ADoor::ADoor(void)
-10320a30,96,same,000323d9,vtable: constructor or destructor: calls 2/5; vcalls -0xc -0x1c; code 0.03,ADoor::~ADoor_deleting
+10320a30,96,same,000323d9,vtable: constructor or destructor: calls 2/5; vcalls -0xc -0x1c; code 0.09,ADoor::~ADoor_deleting
 10320a90,80,same,000323fa,name: constructor or destructor: calls 2/5; arguments; vcalls -0xc -0x1c; code 0.02,virtual AAutoDoor::~AAutoDoor(void)
 10320ae0,18,inline,,compiler-generated,AAutoDoor::AAutoDoor(void)
-10320b00,96,same,000323fa,vtable: constructor or destructor: calls 2/5; vcalls -0xc -0x1c; code 0.03,AAutoDoor::~AAutoDoor
+10320b00,96,same,000323fa,vtable: constructor or destructor: calls 2/5; vcalls -0xc -0x1c; code 0.07,AAutoDoor::~AAutoDoor
 10320b60,80,same,00032428,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.07,virtual AFlyPoint::~AFlyPoint(void)
 10320bb0,18,inline,,compiler-generated,AFlyPoint::AFlyPoint(void)
-10320bd0,96,same,00032428,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AFlyPoint::~AFlyPoint
+10320bd0,96,same,00032428,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,AFlyPoint::~AFlyPoint
 10320c30,80,same,00032456,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.07,virtual AJumpDest::~AJumpDest(void)
 10320c80,18,inline,,compiler-generated,AJumpDest::AJumpDest(void)
-10320ca0,96,same,00032456,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AJumpDest::~AJumpDest
+10320ca0,96,same,00032456,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,AJumpDest::~AJumpDest
 10320d00,80,same,00032484,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.07,virtual ALevelLoadingView::~ALevelLoadingView(void)
 10320d50,18,inline,,compiler-generated,ALevelLoadingView::ALevelLoadingView(void)
-10320d70,96,same,00032484,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,ALevelLoadingView::~ALevelLoadingView
+10320d70,96,same,00032484,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,ALevelLoadingView::~ALevelLoadingView
 10320dd0,80,same,000324b2,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.07,virtual APathNode::~APathNode(void)
 10320e20,18,inline,,compiler-generated,APathNode::APathNode(void)
-10320e40,96,same,000324b2,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,APathNode::~APathNode
+10320e40,96,same,000324b2,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,APathNode::~APathNode
 10320ea0,80,same,000324e0,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.07,virtual APerch::~APerch(void)
 10320ef0,18,inline,,compiler-generated,APerch::APerch(void)
-10320f10,96,same,000324e0,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,APerch::~APerch
+10320f10,96,same,000324e0,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,APerch::~APerch
 10320f70,96,same,00033d5d,name: constructor or destructor: calls 3/2; vcalls -0x1c -0xc; code 0.19,virtual APlayerStart::~APlayerStart(void)
 10320fd0,18,inline,,compiler-generated,APlayerStart::APlayerStart(void)
-10320ff0,96,same,00033d3c,vtable: constructor or destructor: calls 2/6; vcalls -0xc -0x1c; code 0.02,APlayerStart::~APlayerStart_deleting
+10320ff0,96,same,00033d3c,vtable: constructor or destructor: calls 2/6; vcalls -0xc -0x1c; code 0.07,APlayerStart::~APlayerStart_deleting
 10321050,80,same,0003250e,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.07,virtual ASquadMarkerSpot::~ASquadMarkerSpot(void)
 103210a0,3,same,0005f111,vtable,virtual ASquadMarkerSpot::GetASquadMarkerSpot(void)
 103210b0,18,inline,,compiler-generated,ASquadMarkerSpot::ASquadMarkerSpot(void)
-103210d0,96,same,0003250e,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,ASquadMarkerSpot::~ASquadMarkerSpot
+103210d0,96,same,0003250e,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,ASquadMarkerSpot::~ASquadMarkerSpot
 10321130,97,same,0003255d,name: constructor or destructor: calls 2/1; vcalls -0x1c -0xc; code 0.13,virtual ATeleporter::~ATeleporter(void)
 103211a0,78,inline,,compiler-generated,ATeleporter::ATeleporter(void)
-103211f0,96,same,0003253c,vtable: constructor or destructor: calls 2/5; vcalls -0xc -0x1c; code 0.09,ATeleporter::~ATeleporter_deleting
+103211f0,96,same,0003253c,vtable: constructor or destructor: calls 2/5; vcalls -0xc -0x1c; code 0.27,ATeleporter::~ATeleporter_deleting
 10321250,80,same,0003257e,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.07,virtual AWarpZoneMarker::~AWarpZoneMarker(void)
 103212a0,18,inline,,compiler-generated,AWarpZoneMarker::AWarpZoneMarker(void)
-103212c0,96,same,0003257e,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AWarpZoneMarker::~AWarpZoneMarker
+103212c0,96,same,0003257e,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.07,AWarpZoneMarker::~AWarpZoneMarker
 10321320,97,same,000325cd,name,virtual ANote::~ANote(void)
 10321390,78,inline,,compiler-generated,ANote::ANote(void)
-103213e0,96,same,000325ac,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.58,ANote::~ANote_deleting
+103213e0,96,same,000325ac,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.58,ANote::~ANote_deleting
 10321440,747,same,000325ee,name: constructor or destructor: code 0.28,virtual APawn::~APawn(void)
 10321730,23,same,000326a8,name,virtual APawn::ReceiveStimulus(class UStimulus *)
 10321750,26,same,000326c2,name,virtual APawn::AppearsDead(void) const
@@ -2025,26 +2025,26 @@ address,size,status,xbox,how,name
 103217c0,53,same,00032712,name,virtual APawn::LOSTestLocation(void) const
 10321800,6,same,00032743,vtable,virtual APawn::IsAPawn(void)
 10321810,168,same,00032747,calls: constructor or destructor: calls 1/0; code 0.38,APawn::APawn(void)
-103218c0,96,same,0003276e,vtable: constructor or destructor: vcalls +0xc; code 0.20,APawn::~APawn_deleting
+103218c0,96,same,0003276e,vtable: constructor or destructor: calls 2/1; code 0.20,APawn::~APawn_deleting
 10321920,80,same,0003278f,name: constructor or destructor: arguments; vcalls -0xc,virtual AScout::~AScout(void)
 10321970,18,inline,,compiler-generated,AScout::AScout(void)
-10321990,96,same,0003278f,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AScout::~AScout
+10321990,96,same,0003278f,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AScout::~AScout
 103219f0,80,same,000327bd,name: constructor or destructor: arguments; vcalls -0xc,virtual ATurret::~ATurret(void)
 10321a40,18,inline,,compiler-generated,ATurret::ATurret(void)
-10321a60,96,same,000327bd,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,ATurret::~ATurret
+10321a60,96,same,000327bd,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,ATurret::~ATurret
 10321ac0,114,same,000327eb,name,virtual APickup::~APickup(void)
 10321b40,95,inline,,compiler-generated,APickup::APickup(void)
-10321ba0,96,same,00032817,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c,APickup::~APickup_deleting
+10321ba0,96,same,00032817,vtable: constructor or destructor: calls 2/1; vcalls -0x1c,APickup::~APickup_deleting
 10321c00,80,same,00032838,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c,virtual AAmmo::~AAmmo(void)
 10321c50,18,inline,,compiler-generated,AAmmo::AAmmo(void)
-10321c70,96,same,00032838,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AAmmo::~AAmmo
+10321c70,96,same,00032838,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.09,AAmmo::~AAmmo
 10321cd0,80,same,00032866,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c,virtual AStationaryWeapons::~AStationaryWeapons(void)
 10321d20,18,inline,,compiler-generated,AStationaryWeapons::AStationaryWeapons(void)
-10321d40,96,same,00032866,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AStationaryWeapons::~AStationaryWeapons
+10321d40,96,same,00032866,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.09,AStationaryWeapons::~AStationaryWeapons
 10321da0,80,same,00032894,name: constructor or destructor: arguments; vcalls -0xc,virtual AProjectile::~AProjectile(void)
 10321df0,6,same,00032743,vtable,virtual AProjectile::IsAProjectile(void)
 10321e00,18,inline,,compiler-generated,AProjectile::AProjectile(void)
-10321e20,96,same,00032894,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AProjectile::~AProjectile
+10321e20,96,same,00032894,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AProjectile::~AProjectile
 10321e80,80,same,000328c2,name,virtual AProjector::~AProjector(void)
 10321ed0,31,same,000328d8,name,virtual AProjector::PostEditChange(void)
 10321ef0,26,same,000328f7,vtable,virtual AProjector::PostEditLoad(void)
@@ -2052,92 +2052,92 @@ address,size,status,xbox,how,name
 10321f70,21,same,00032971,name,virtual AProjector::Destroy(void)
 10321f90,17,same,00032986,vtable,virtual AProjector::TickSpecial(float)
 10321fb0,142,same,000329b8,name: constructor or destructor: calls 1/0; code 0.43,AProjector::AProjector(void)
-10322040,96,same,00032997,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AProjector::~AProjector_deleting
+10322040,96,same,00032997,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AProjector::~AProjector_deleting
 103220a0,80,same,000329f4,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual AShadowProjector::~AShadowProjector(void)
 103220f0,18,inline,,compiler-generated,AShadowProjector::AShadowProjector(void)
-10322110,96,same,000329f4,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AShadowProjector::~AShadowProjector
+10322110,96,same,000329f4,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,AShadowProjector::~AShadowProjector
 10322170,80,same,00032a22,name,virtual AProp::~AProp(void)
 103221c0,18,inline,,compiler-generated,AProp::AProp(void)
-103221e0,96,same,00032a38,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AProp::~AProp_deleting
+103221e0,96,same,00032a38,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AProp::~AProp_deleting
 10322240,80,same,00032a59,name: constructor or destructor: calls 2/1; arguments; vcalls -0xc -0x1c; code 0.53,virtual AAnimProp::~AAnimProp(void)
 10322290,18,inline,,compiler-generated,AAnimProp::AAnimProp(void)
-103222b0,96,same,00032a59,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.03,AAnimProp::~AAnimProp
+103222b0,96,same,00032a59,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.15,AAnimProp::~AAnimProp
 10322310,148,same,00032aa8,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.43,virtual AKarmaProp::~AKarmaProp(void)
 103223b0,18,inline,,compiler-generated,AKarmaProp::AKarmaProp(void)
-103223d0,96,same,00032a87,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.06,AKarmaProp::~AKarmaProp_deleting
+103223d0,96,same,00032a87,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.24,AKarmaProp::~AKarmaProp_deleting
 10322430,80,same,00032ac9,name: constructor or destructor: arguments; vcalls -0xc,virtual AStaticMeshActor::~AStaticMeshActor(void)
 10322480,18,inline,,compiler-generated,AStaticMeshActor::AStaticMeshActor(void)
-103224a0,96,same,00032ac9,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AStaticMeshActor::~AStaticMeshActor
+103224a0,96,same,00032ac9,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AStaticMeshActor::~AStaticMeshActor
 10322500,80,same,00032af7,name: constructor or destructor: arguments; vcalls -0xc,virtual AStimulusVis::~AStimulusVis(void)
 10322550,18,inline,,compiler-generated,AStimulusVis::AStimulusVis(void)
-10322570,96,same,00032af7,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AStimulusVis::~AStimulusVis
+10322570,96,same,00032af7,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AStimulusVis::~AStimulusVis
 103225d0,80,same,00032b25,name,virtual ATriggers::~ATriggers(void)
 10322620,18,inline,,compiler-generated,ATriggers::ATriggers(void)
-10322640,96,same,00032b3b,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,ATriggers::~ATriggers_deleting
+10322640,96,same,00032b3b,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,ATriggers::~ATriggers_deleting
 103226a0,97,same,00032b7d,name: constructor or destructor: calls 2/1; vcalls -0x1c,virtual ALineOfSightTrigger::~ALineOfSightTrigger(void)
 10322710,78,inline,,compiler-generated,ALineOfSightTrigger::ALineOfSightTrigger(void)
-10322760,96,same,00032b5c,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.11,ALineOfSightTrigger::~ALineOfSightTrigger_deleting
+10322760,96,same,00032b5c,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.55,ALineOfSightTrigger::~ALineOfSightTrigger_deleting
 103227c0,97,same,00032bbf,name: constructor or destructor: calls 2/1; vcalls -0x1c,virtual ATrigger::~ATrigger(void)
 10322830,78,inline,,compiler-generated,ATrigger::ATrigger(void)
-10322880,96,same,00032b9e,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.11,ATrigger::~ATrigger_deleting
+10322880,96,same,00032b9e,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.55,ATrigger::~ATrigger_deleting
 103228e0,90,inline,,inlined into UDamageType::InternalConstructor (ghidra text) on the Xbox,UDamageType::UDamageType(void)
 10322940,18,inline,,inlined into UDamageBleedOut::InternalConstructor (ghidra text) on the Xbox,UDamageBleedOut::UDamageBleedOut(void)
 10322960,188,same,00032c2f,name: constructor or destructor: code 0.44,virtual UDamageVariance::~UDamageVariance(void)
 10322a20,19,inline,,inlined into UDamageVariance::InternalConstructor (ghidra text) on the Xbox,UDamageVariance::UDamageVariance(void)
-10322a40,93,same,00032c0e,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UDamageVariance::~UDamageVariance_deleting
+10322a40,93,same,00032c0e,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UDamageVariance::~UDamageVariance_deleting
 10322aa0,134,same,00032c76,name: constructor or destructor: code 0.55,virtual UFrameFX::~UFrameFX(void)
 10322b30,19,inline,,inlined into UFrameFX::InternalConstructor (ghidra text) on the Xbox,UFrameFX::UFrameFX(void)
-10322b50,93,same,00032c55,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UFrameFX::~UFrameFX_deleting
+10322b50,93,same,00032c55,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UFrameFX::~UFrameFX_deleting
 10322bb0,5,new,,,thunk_FUN_10317570
 10322bc0,5,new,,,thunk_FUN_103175d0
 10322bd0,19,inline,,inlined into UIMuseStateInfo::InternalConstructor (ghidra text) on the Xbox,UIMuseStateInfo::UIMuseStateInfo(void)
 10322bf0,185,same,00033dc3,name: constructor or destructor: calls 3/3; vcalls -0x1c -0xc; code 0.56,virtual UConsole::~UConsole(void)
 10322cb0,158,same,00033d7e,calls,UConsole::UConsole(void)
-10322d50,96,same,00033da2,vtable: constructor or destructor: vcalls +0xc; code 0.20,UConsole::~UConsole_deleting
+10322d50,96,same,00033da2,vtable: constructor or destructor: calls 2/1; code 0.20,UConsole::~UConsole_deleting
 10322db0,19,inline,,inlined into UInteractionMaster::InternalConstructor (ghidra text) on the Xbox,UInteractionMaster::UInteractionMaster(void)
 10322dd0,133,same,00032d6f,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.09,virtual UMaterialSequence::~UMaterialSequence(void)
 10322e60,18,inline,,compiler-generated,UMaterialSequence::UMaterialSequence(void)
-10322e80,96,same,00032d4e,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.18,UMaterialSequence::~UMaterialSequence_deleting
+10322e80,96,same,00032d4e,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UMaterialSequence::~UMaterialSequence_deleting
 10322ee0,18,inline,,compiler-generated,UMaterialSwitch::UMaterialSwitch(void)
 10322f00,133,same,00032ded,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.09,virtual UProjectorMultiMaterial::~UProjectorMultiMaterial(void)
 10322f90,18,inline,,compiler-generated,UProjectorMultiMaterial::UProjectorMultiMaterial(void)
-10322fb0,96,same,00032dcc,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.18,UProjectorMultiMaterial::~UProjectorMultiMaterial_deleting
+10322fb0,96,same,00032dcc,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UProjectorMultiMaterial::~UProjectorMultiMaterial_deleting
 10323010,133,same,00032e2c,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.09,virtual UTerrainMaterial::~UTerrainMaterial(void)
 103230a0,18,inline,,compiler-generated,UTerrainMaterial::UTerrainMaterial(void)
-103230c0,93,same,00032e0b,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.18,UTerrainMaterial::~UTerrainMaterial_deleting
+103230c0,93,same,00032e0b,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UTerrainMaterial::~UTerrainMaterial_deleting
 10323120,76,inline,,inlined into UMatAction::InternalConstructor (ghidra text) on the Xbox,UMatAction::UMatAction(void)
 10323170,82,inline,,inlined into UActionMoveCamera::InternalConstructor (ghidra text) on the Xbox,UActionMoveCamera::UActionMoveCamera(void)
 103231d0,82,inline,,inlined into UActionPause::InternalConstructor (ghidra text) on the Xbox,UActionPause::UActionPause(void)
 10323230,550,same,00032f3c,name: constructor or destructor: code 0.23,virtual UParticleEmitter::~UParticleEmitter(void)
 10323460,3,same,0003ed42,vtable,"virtual UParticleEmitter::UpdateParticle(float, int)"
 10323470,400,inline,,inlined into UParticleEmitter::InternalConstructor (ghidra text) on the Xbox,UParticleEmitter::UParticleEmitter(void)
-10323600,96,same,00032fb2,vtable: constructor or destructor: vcalls +0xc; code 0.20,UParticleEmitter::~UParticleEmitter_deleting
+10323600,96,same,00032fb2,vtable: constructor or destructor: calls 2/1; code 0.20,UParticleEmitter::~UParticleEmitter_deleting
 10323660,441,same,00032ff4,name: constructor or destructor: code 0.20,virtual UBeamEmitter::~UBeamEmitter(void)
 10323820,184,inline,,compiler-generated,UBeamEmitter::UBeamEmitter(void)
-103238e0,96,same,00032fd3,vtable: constructor or destructor: vcalls +0xc; code 0.20,UBeamEmitter::~UBeamEmitter_deleting
+103238e0,96,same,00032fd3,vtable: constructor or destructor: calls 2/1; code 0.20,UBeamEmitter::~UBeamEmitter_deleting
 10323940,80,same,0003304c,name: constructor or destructor: arguments; vcalls -0xc,virtual UMeshEmitter::~UMeshEmitter(void)
 10323990,18,inline,,compiler-generated,UMeshEmitter::UMeshEmitter(void)
-103239b0,96,same,0003304c,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UMeshEmitter::~UMeshEmitter
+103239b0,96,same,0003304c,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UMeshEmitter::~UMeshEmitter
 10323a10,217,same,0003309b,name: constructor or destructor: code 0.44,virtual URibbonEmitter::~URibbonEmitter(void)
 10323af0,18,inline,,compiler-generated,URibbonEmitter::URibbonEmitter(void)
-10323b10,96,same,0003307a,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,URibbonEmitter::~URibbonEmitter_deleting
+10323b10,96,same,0003307a,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,URibbonEmitter::~URibbonEmitter_deleting
 10323b70,148,same,000330e8,name: constructor or destructor: code 0.55,virtual USparkEmitter::~USparkEmitter(void)
 10323c10,102,inline,,compiler-generated,USparkEmitter::USparkEmitter(void)
-10323c80,96,same,000330c7,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,USparkEmitter::~USparkEmitter_deleting
+10323c80,96,same,000330c7,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,USparkEmitter::~USparkEmitter_deleting
 10323ce0,80,same,00033109,name: constructor or destructor: arguments; vcalls -0xc,virtual USpriteEmitter::~USpriteEmitter(void)
 10323d30,18,inline,,compiler-generated,USpriteEmitter::USpriteEmitter(void)
-10323d50,96,same,00033109,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,USpriteEmitter::~USpriteEmitter
+10323d50,96,same,00033109,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,USpriteEmitter::~USpriteEmitter
 10323db0,217,same,00033158,name: constructor or destructor: code 0.44,virtual UTrailEmitter::~UTrailEmitter(void)
 10323e90,18,inline,,compiler-generated,UTrailEmitter::UTrailEmitter(void)
-10323eb0,96,same,00033137,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UTrailEmitter::~UTrailEmitter_deleting
+10323eb0,96,same,00033137,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UTrailEmitter::~UTrailEmitter_deleting
 10323f10,19,inline,,inlined into UPawnAudioTable::InternalConstructor (ghidra text) on the Xbox,UPawnAudioTable::UPawnAudioTable(void)
 10323f30,133,same,000331e4,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.43,virtual USoundBanter::~USoundBanter(void)
 10323fc0,19,inline,,inlined into USoundBanter::InternalConstructor (ghidra text) on the Xbox,USoundBanter::USoundBanter(void)
-10323fe0,93,same,000331c3,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.13,USoundBanter::~USoundBanter_deleting
+10323fe0,93,same,000331c3,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.13,USoundBanter::~USoundBanter_deleting
 10324120,384,same,0003329e,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.21,virtual AFluidSurfaceInfo::~AFluidSurfaceInfo(void)
 103242a0,115,same,0003325e,name: constructor or destructor: calls 1/0,AFluidSurfaceInfo::AFluidSurfaceInfo(void)
 10324320,34,new,,,FUN_10324320
-10324350,96,same,0003327d,vtable: constructor or destructor: vcalls +0xc; code 0.20,AFluidSurfaceInfo::~AFluidSurfaceInfo_deleting
+10324350,96,same,0003327d,vtable: constructor or destructor: calls 2/1; code 0.20,AFluidSurfaceInfo::~AFluidSurfaceInfo_deleting
 103243b0,92,new,,,FUN_103243b0
 10324410,10,same,000332eb,name: constructor or destructor: calls 1/0; code 0.33,static AActor::InternalConstructor(void *)
 10324420,10,same,000332f5,name: constructor or destructor: calls 1/0; code 0.50,static AAccessory::InternalConstructor(void *)
@@ -2154,13 +2154,13 @@ address,size,status,xbox,how,name
 103245d0,10,same,00033395,name: constructor or destructor: calls 1/0; code 0.50,static ADefaultPhysicsVolume::InternalConstructor(void *)
 103245e0,10,same,000333a9,name: constructor or destructor: calls 1/0; code 0.50,static AController::InternalConstructor(void *)
 103245f0,10,same,000333bd,name: constructor or destructor: calls 1/0; code 0.50,static AAIController::InternalConstructor(void *)
-10324600,460,same,00033ff1,name: constructor or destructor: calls 3/2; vcalls -0x1c -0xc; code 0.56,virtual APlayerController::~APlayerController(void)
+10324600,460,same,00033ff1,name: constructor or destructor: calls 3/2; vcalls -0x1c -0xc,virtual APlayerController::~APlayerController(void)
 103247d0,6,same,00032743,vtable,virtual APlayerController::IsAPlayerController(void)
 103247e0,437,same,00034107,name: constructor or destructor: calls 1/0; code 0.17,APlayerController::APlayerController(void)
-103249a0,96,same,000340e6,vtable: constructor or destructor: vcalls +0xc; code 0.20,APlayerController::~APlayerController_deleting
+103249a0,96,same,000340e6,vtable: constructor or destructor: calls 2/1; code 0.20,APlayerController::~APlayerController_deleting
 10324a00,80,same,000341c3,name: constructor or destructor: arguments; vcalls -0xc,virtual ACamera::~ACamera(void)
 10324a50,18,inline,,inlined into ACamera::InternalConstructor (ghidra text) on the Xbox,ACamera::ACamera(void)
-10324a70,96,same,000341c3,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,ACamera::~ACamera
+10324a70,96,same,000341c3,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,ACamera::~ACamera
 10324ad0,10,same,000333d1,name: constructor or destructor: calls 1/0; code 0.50,static ADecoVolumeObject::InternalConstructor(void *)
 10324ae0,10,same,000333e5,name: constructor or destructor: calls 1/0; code 0.25,static AEmitter::InternalConstructor(void *)
 10324af0,10,same,000333f9,name: constructor or destructor: calls 1/0; code 0.50,static AFlashlight::InternalConstructor(void *)
@@ -2169,7 +2169,7 @@ address,size,status,xbox,how,name
 10324b20,10,same,00033435,name: constructor or destructor: calls 1/0; code 0.25,static AFileLog::InternalConstructor(void *)
 10324b30,603,same,0003424d,name: constructor or destructor: calls 3/2; vcalls -0x1c -0xc,virtual AGameInfo::~AGameInfo(void)
 10324d90,520,same,000341f1,calls: constructor or destructor: calls 1/0; code 0.17,AGameInfo::AGameInfo(void)
-10324fa0,96,same,0003422c,vtable: constructor or destructor: vcalls +0xc; code 0.20,AGameInfo::~AGameInfo_deleting
+10324fa0,96,same,0003422c,vtable: constructor or destructor: calls 2/1; code 0.20,AGameInfo::~AGameInfo_deleting
 10325000,10,same,00033449,name: constructor or destructor: calls 1/0; code 0.50,static AGameStats::InternalConstructor(void *)
 10325010,10,same,0003345d,name: constructor or destructor: calls 1/0; code 0.50,static AInternetInfo::InternalConstructor(void *)
 10325020,10,same,00033471,name: constructor or destructor: calls 1/0; code 0.25,static AMutator::InternalConstructor(void *)
@@ -2190,7 +2190,7 @@ address,size,status,xbox,how,name
 10325220,3,same,0005ec28,vtable,virtual ASquad::RemoveAssignmentsByMember(class APawn *)
 10325230,3,same,00070cad,vtable,virtual ASquad::DefaultStanceClass(void)
 10325240,18,inline,,compiler-generated,ASquad::ASquad(void)
-10325260,96,same,0003439f,vtable: constructor or destructor: vcalls +0xc; code 0.20,ASquad::~ASquad_deleting
+10325260,96,same,0003439f,vtable: constructor or destructor: calls 2/1; code 0.20,ASquad::~ASquad_deleting
 103252c0,10,same,000334c1,name: constructor or destructor: calls 1/2; code 0.25,static ATeamInfo::InternalConstructor(void *)
 103252d0,10,same,000334cb,name: constructor or destructor: calls 1/0; code 0.50,static ASavedMove::InternalConstructor(void *)
 103252e0,10,same,000334df,name,static ASceneManager::InternalConstructor(void *)
@@ -2270,7 +2270,7 @@ address,size,status,xbox,how,name
 10325830,10,same,00033a07,name,static UFrameFX::InternalConstructor(void *)
 10325840,1037,same,00034465,name: constructor or destructor: calls 10/9; vcalls -0xc,virtual UHelmet::~UHelmet(void)
 10325c50,781,inline,,compiler-generated,UHelmet::UHelmet(void)
-10325f60,96,same,00034444,vtable: constructor or destructor: vcalls +0xc; code 0.20,UHelmet::~UHelmet_deleting
+10325f60,96,same,00034444,vtable: constructor or destructor: calls 2/1; code 0.20,UHelmet::~UHelmet_deleting
 10325fc0,10,same,00033a1b,name,static UIMuseStateInfo::InternalConstructor(void *)
 10325fd0,10,same,00033fd3,name,static UConsole::InternalConstructor(void *)
 10325fe0,10,same,00033a2f,name,static UInteractionMaster::InternalConstructor(void *)
@@ -2521,14 +2521,14 @@ address,size,status,xbox,how,name
 1032edf0,80,inline,,compiler-generated,UProjectorPrimitive::UProjectorPrimitive(class UProjectorPrimitive const &)
 1032ee40,68,inline,,compiler-generated,UProjectorPrimitive::operator=(class UProjectorPrimitive const &)
 1032ee90,34,new,,,FUN_1032ee90
-1032eec0,93,same,00076cea,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UProjectorPrimitive::~UProjectorPrimitive (compiler generated)
+1032eec0,93,same,00076cea,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UProjectorPrimitive::~UProjectorPrimitive (compiler generated)
 1032ef20,119,new,,,"FVertexPool::FVertexPool(int, class FVertexPool *)"
 1032efa0,78,new,,,virtual FVertexPool::~FVertexPool(void)
 1032eff0,57,inline,,compiler-generated,FVertexPool::FVertexPool(class FVertexPool const &)
 1032f030,57,inline,,compiler-generated,FVertexPool::operator=(class FVertexPool const &)
 1032f070,34,new,,,FUN_1032f070
 1032f0a0,93,new,,,FUN_1032f0a0
-1032f100,93,same,000b17b7,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UCubemapManager::~UCubemapManager (compiler generated)
+1032f100,93,same,000b17b7,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UCubemapManager::~UCubemapManager (compiler generated)
 1032f160,30,new,,,FStaticMeshVertex::Serialize(class FArchive &)
 1032f180,30,new,,,FStaticMeshVertexRaw::Serialize(class FArchive &)
 1032f1a0,36,new,,,FStaticMeshUV::Serialize(class FArchive &)
@@ -3031,7 +3031,7 @@ address,size,status,xbox,how,name
 1033a3d0,39,inline,,compiler-generated,UProxyBitmapMaterial::UProxyBitmapMaterial(class UProxyBitmapMaterial const &)
 1033a400,33,inline,,compiler-generated,UProxyBitmapMaterial::operator=(class UProxyBitmapMaterial const &)
 1033a430,34,new,,,FUN_1033a430
-1033a460,96,same,0009fb82,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.10,UProxyBitmapMaterial::~UProxyBitmapMaterial (compiler generated)
+1033a460,96,same,0009fb82,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UProxyBitmapMaterial::~UProxyBitmapMaterial (compiler generated)
 1033a4c0,6,new,,,static UTexCoordMaterial::StaticClass(void)
 1033a4d0,6,new,,,static UTexCoordMaterial::StaticPackageName(void)
 1033a4e0,38,new,,,"static UTexCoordMaterial::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -3043,7 +3043,7 @@ address,size,status,xbox,how,name
 1033a5d0,39,inline,,compiler-generated,UTexCoordMaterial::UTexCoordMaterial(class UTexCoordMaterial const &)
 1033a600,33,inline,,compiler-generated,UTexCoordMaterial::operator=(class UTexCoordMaterial const &)
 1033a630,34,new,,,FUN_1033a630
-1033a660,93,same,0009dc2c,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,UTexCoordMaterial::~UTexCoordMaterial (compiler generated)
+1033a660,93,same,0009dc2c,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UTexCoordMaterial::~UTexCoordMaterial (compiler generated)
 1033a6c0,6,new,,,static UHardwareShader::StaticClass(void)
 1033a6d0,6,new,,,static UHardwareShader::StaticPackageName(void)
 1033a6e0,38,new,,,"static UHardwareShader::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -5450,35 +5450,35 @@ address,size,status,xbox,how,name
 103747e0,44,same,0003f1a7,name,UVertexBuffer::UVertexBuffer(void)
 10374810,46,new,,,UVertexBuffer::UVertexBuffer(unsigned long)
 10374840,34,new,,,FUN_10374840
-10374870,93,same,0003f1d4,vtable: constructor or destructor: vcalls +0xc -0x1c; code 0.18,UVertexBuffer::~UVertexBuffer_deleting
+10374870,93,same,0003f1d4,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UVertexBuffer::~UVertexBuffer_deleting
 103748d0,133,same,0003f264,name: constructor or destructor: vcalls -0x1c; code 0.14,virtual UVertexStreamVECTOR::~UVertexStreamVECTOR(void)
 10374960,44,same,0003f213,name,UVertexStreamVECTOR::UVertexStreamVECTOR(void)
 10374990,50,new,,,UVertexStreamVECTOR::UVertexStreamVECTOR(unsigned long)
 103749d0,34,new,,,FUN_103749d0
-10374a00,93,same,0003f243,vtable: constructor or destructor: vcalls +0xc -0x1c; code 0.18,UVertexStreamVECTOR::~UVertexStreamVECTOR_deleting
+10374a00,93,same,0003f243,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UVertexStreamVECTOR::~UVertexStreamVECTOR_deleting
 10374a60,133,same,0003f2d0,name: constructor or destructor: vcalls -0x1c; code 0.14,virtual UVertexStreamCOLOR::~UVertexStreamCOLOR(void)
 10374af0,44,same,0003f282,name,UVertexStreamCOLOR::UVertexStreamCOLOR(void)
 10374b20,50,new,,,UVertexStreamCOLOR::UVertexStreamCOLOR(unsigned long)
 10374b60,34,new,,,FUN_10374b60
-10374b90,93,same,0003f2af,vtable: constructor or destructor: vcalls +0xc -0x1c; code 0.18,UVertexStreamCOLOR::~UVertexStreamCOLOR_deleting
+10374b90,93,same,0003f2af,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UVertexStreamCOLOR::~UVertexStreamCOLOR_deleting
 10374bf0,133,same,0003f33c,name: constructor or destructor: vcalls -0x1c; code 0.14,virtual UVertexStreamUV::~UVertexStreamUV(void)
 10374c80,44,same,0003f2ee,name,UVertexStreamUV::UVertexStreamUV(void)
 10374cb0,50,new,,,UVertexStreamUV::UVertexStreamUV(unsigned long)
 10374cf0,34,new,,,FUN_10374cf0
-10374d20,93,same,0003f31b,vtable: constructor or destructor: vcalls +0xc -0x1c; code 0.18,UVertexStreamUV::~UVertexStreamUV_deleting
+10374d20,93,same,0003f31b,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UVertexStreamUV::~UVertexStreamUV_deleting
 10374d80,133,same,0003f3af,name: constructor or destructor: vcalls -0x1c; code 0.14,virtual UVertexStreamPosNormTex::~UVertexStreamPosNormTex(void)
 10374e10,44,same,0003f35a,name,UVertexStreamPosNormTex::UVertexStreamPosNormTex(void)
 10374e40,50,new,,,UVertexStreamPosNormTex::UVertexStreamPosNormTex(unsigned long)
 10374e80,34,new,,,FUN_10374e80
-10374eb0,93,same,0003f38e,vtable: constructor or destructor: vcalls +0xc -0x1c; code 0.18,UVertexStreamPosNormTex::~UVertexStreamPosNormTex_deleting
+10374eb0,93,same,0003f38e,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UVertexStreamPosNormTex::~UVertexStreamPosNormTex_deleting
 10374f10,133,same,0003f408,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.43,virtual USkinVertexBuffer::~USkinVertexBuffer(void)
 10374fa0,27,same,0003f3cd,name,USkinVertexBuffer::USkinVertexBuffer(void)
 10374fc0,34,new,,,FUN_10374fc0
-10374ff0,93,same,0003f3e7,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.13,USkinVertexBuffer::~USkinVertexBuffer_deleting
+10374ff0,93,same,0003f3e7,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.13,USkinVertexBuffer::~USkinVertexBuffer_deleting
 10375050,133,same,0003f461,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.43,virtual UIndexBuffer::~UIndexBuffer(void)
 103750e0,27,same,0003f426,name,UIndexBuffer::UIndexBuffer(void)
 10375100,34,new,,,FUN_10375100
-10375130,93,same,0003f440,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.13,UIndexBuffer::~UIndexBuffer_deleting
+10375130,93,same,0003f440,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.13,UIndexBuffer::~UIndexBuffer_deleting
 10375190,85,same,00084610,name,FPoly::FPoly(void)
 103751f0,53,same,0009ccc3,calls: constructor or destructor: arguments; vcalls -0xc; code 0.23,FPoly::~FPoly(void)
 10375230,56,same,000392f8,name,FMeshAnimSeq::FMeshAnimSeq(void)
@@ -5487,10 +5487,10 @@ address,size,status,xbox,how,name
 10375320,53,new,,,FMeshMultiAnim::~FMeshMultiAnim(void)
 10375360,192,same,0009fff4,name: constructor or destructor: arguments; vcalls -0xc,virtual UHardwareShader::~UHardwareShader(void)
 10375420,34,new,,,FUN_10375420
-10375450,96,same,0009fff4,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c,UHardwareShader::~UHardwareShader (compiler generated)
+10375450,96,same,0009fff4,vtable: constructor or destructor: calls 2/1; vcalls -0x1c,UHardwareShader::~UHardwareShader (compiler generated)
 103754b0,134,same,0005eba0,name: constructor or destructor: arguments; vcalls -0xc; code 0.52,virtual UPalette::~UPalette(void)
 10375540,34,new,,,FUN_10375540
-10375570,93,same,0005eba0,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UPalette::~UPalette (compiler generated)
+10375570,93,same,0005eba0,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UPalette::~UPalette (compiler generated)
 103755d0,8,same,0005f2e9,calls: constructor or destructor: arguments; vcalls -0xc; code 0.35,FMipmap::~FMipmap(void)
 103755e0,33,review,,"in our source, but no Xbox function matched",FStaticTexture::FStaticTexture(class FStaticTexture const &)
 10375610,33,inline,,compiler-generated,FStaticTexture::operator=(class FStaticTexture const &)
@@ -5551,10 +5551,10 @@ address,size,status,xbox,how,name
 103767c0,93,same,00074d36,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c -0x48; code 0.08,USound::~USound (compiler generated)
 10376820,94,same,0007637f,name: constructor or destructor: calls 2/3; arguments; vcalls -0xc -0x1c -0x48; code 0.37,virtual USoundStreamed::~USoundStreamed(void)
 10376880,34,new,,,FUN_10376880
-103768b0,96,same,0007637f,vtable: constructor or destructor: calls 2/3; vcalls -0x1c -0x48; code 0.29,USoundStreamed::~USoundStreamed (compiler generated)
+103768b0,96,same,0007637f,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c -0x48; code 0.29,USoundStreamed::~USoundStreamed (compiler generated)
 10376910,133,same,00076263,name: constructor or destructor: calls 2/3; arguments; vcalls -0xc -0x1c -0x48; code 0.16,virtual USoundMultiple::~USoundMultiple(void)
 103769a0,34,new,,,FUN_103769a0
-103769d0,96,same,00076263,vtable: constructor or destructor: calls 2/3; vcalls -0x1c -0x48; code 0.14,USoundMultiple::~USoundMultiple (compiler generated)
+103769d0,96,same,00076263,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c -0x48; code 0.14,USoundMultiple::~USoundMultiple (compiler generated)
 10376a30,67,new,,,TArray<unsigned char>::Reserve(int)
 10376a80,100,new,,,"TArray<unsigned char>::Insert(int, int, bool)"
 10376af0,86,inline,,in our headers,"TArray<unsigned char>::Add(int, bool)"
@@ -5894,7 +5894,7 @@ address,size,status,xbox,how,name
 1037d5c0,34,new,,,FUN_1037d5c0
 1037d5f0,148,same,0011b558,name: constructor or destructor: arguments; vcalls -0xc; code 0.52,virtual AMover::~AMover(void)
 1037d690,34,new,,,FUN_1037d690
-1037d6c0,96,same,0011b558,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,AMover::~AMover (compiler generated)
+1037d6c0,96,same,0011b558,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,AMover::~AMover (compiler generated)
 1037d720,34,new,,,FUN_1037d720
 1037d750,34,new,,,FUN_1037d750
 1037d780,34,new,,,FUN_1037d780
@@ -6202,10 +6202,10 @@ address,size,status,xbox,how,name
 103853e0,96,same,0005f6a0,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.08,UCubemap::~UCubemap (compiler generated)
 10385440,80,same,0005f625,name: constructor or destructor: calls 2/3; arguments; vcalls -0xc -0x1c; code 0.20,virtual UEnvLightmap::~UEnvLightmap(void)
 10385490,34,new,,,FUN_10385490
-103854c0,96,same,0005f625,vtable: constructor or destructor: calls 2/3; vcalls -0x1c; code 0.10,UEnvLightmap::~UEnvLightmap (compiler generated)
+103854c0,96,same,0005f625,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.10,UEnvLightmap::~UEnvLightmap (compiler generated)
 10385520,80,same,0005f763,name: constructor or destructor: calls 2/3; arguments; vcalls -0xc -0x1c; code 0.06,virtual UDynamicCubemap::~UDynamicCubemap(void)
 10385570,34,new,,,FUN_10385570
-103855a0,96,same,0005f763,vtable: constructor or destructor: calls 2/3; vcalls -0x1c; code 0.08,UDynamicCubemap::~UDynamicCubemap (compiler generated)
+103855a0,96,same,0005f763,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.08,UDynamicCubemap::~UDynamicCubemap (compiler generated)
 10385600,59,inline,,compiler-generated,UPackageCheckInfo::operator=(class UPackageCheckInfo const &)
 10385640,146,same,000b1a2f,name: constructor or destructor: calls 3/3; arguments; vcalls -0xc -0x1c; code 0.39,virtual UConvexVolume::~UConvexVolume(void)
 103856e0,34,new,,,FUN_103856e0
@@ -6221,7 +6221,7 @@ address,size,status,xbox,how,name
 10385f90,243,same,000c9d50,calls,"UInteractionMaster::Process_Message(class FString const &, float, class TArray<class UInteraction *>)"
 10386090,97,same,000c849c,name: constructor or destructor: calls 2/3; arguments; vcalls -0xc -0x1c; code 0.59,virtual UMovieTexture::~UMovieTexture(void)
 10386100,34,new,,,FUN_10386100
-10386130,96,same,000c849c,vtable: constructor or destructor: calls 2/3; vcalls -0x1c; code 0.30,UMovieTexture::~UMovieTexture (compiler generated)
+10386130,96,same,000c849c,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.30,UMovieTexture::~UMovieTexture (compiler generated)
 10386190,508,inline,,compiler-generated,UClient::operator=(class UClient const &)
 10386390,43,new,,,TVertexStream<class FLineVertex>::operator=(class TVertexStream<class FLineVertex> const &)
 103863c0,57,inline,,compiler-generated,FLineBatcher::operator=(class FLineBatcher const &)
@@ -6972,7 +6972,7 @@ address,size,status,xbox,how,name
 103b0d10,26,inline,,compiler-generated,UAnimation::UAnimation(class UAnimation const &)
 103b0d30,20,inline,,compiler-generated,UAnimation::operator=(class UAnimation const &)
 103b0d50,34,new,,,FUN_103b0d50
-103b0d80,93,same,0004281d,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.25,UAnimation::~UAnimation (compiler generated)
+103b0d80,93,same,0004281d,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UAnimation::~UAnimation (compiler generated)
 103b0de0,6,new,,,static UMeshAnimation::StaticClass(void)
 103b0df0,6,new,,,static UMeshAnimation::StaticPackageName(void)
 103b0e00,38,new,,,"static UMeshAnimation::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -7050,14 +7050,14 @@ address,size,status,xbox,how,name
 103b3ee0,85,inline,,compiler-generated,UMesh::UMesh(class UMesh const &)
 103b3f40,73,inline,,compiler-generated,UMesh::operator=(class UMesh const &)
 103b3f90,34,new,,,FUN_103b3f90
-103b3fc0,93,same,000382d7,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UMesh::~UMesh_deleting
+103b3fc0,93,same,000382d7,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.10,UMesh::~UMesh_deleting
 103b4020,80,same,000382f8,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.56,virtual UMeshInstance::~UMeshInstance(void)
 103b4070,51,same,00038bce,vtable,virtual UMeshInstance::GetActiveAnim(class FName)
 103b40b0,18,inline,,compiler-generated,UMeshInstance::UMeshInstance(void)
 103b40d0,85,inline,,compiler-generated,UMeshInstance::UMeshInstance(class UMeshInstance const &)
 103b4130,73,inline,,compiler-generated,UMeshInstance::operator=(class UMeshInstance const &)
 103b4180,34,new,,,FUN_103b4180
-103b41b0,93,same,0003839a,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.10,UMeshInstance::~UMeshInstance_deleting
+103b41b0,93,same,0003839a,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.10,UMeshInstance::~UMeshInstance_deleting
 103b4210,56,new,,,FUN_103b4210
 103b4250,33,new,,,virtual FAnimMeshVertexStream::GetPartialSize(void)
 103b4280,55,new,,,virtual FAnimMeshVertexStream::SetPartialSize(int)
@@ -7383,11 +7383,11 @@ address,size,status,xbox,how,name
 103c1a20,133,same,00038ce8,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.09,virtual ULodMeshInstance::~ULodMeshInstance(void)
 103c1ab0,32,same,00038d2c,name: constructor or destructor: calls 1/0; code 0.45,ULodMeshInstance::ULodMeshInstance(void)
 103c1ad0,34,new,,,FUN_103c1ad0
-103c1b00,93,same,00038d4c,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.18,ULodMeshInstance::~ULodMeshInstance_deleting
+103c1b00,93,same,00038d4c,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,ULodMeshInstance::~ULodMeshInstance_deleting
 103c1b60,468,same,00038d6d,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.08,virtual ULodMesh::~ULodMesh(void)
 103c1d40,231,same,00038dd0,calls,ULodMesh::ULodMesh(void)
 103c1e30,34,new,,,FUN_103c1e30
-103c1e60,96,same,00038e5f,vtable: constructor or destructor: vcalls +0xc; code 0.20,ULodMesh::~ULodMesh_deleting
+103c1e60,96,same,00038e5f,vtable: constructor or destructor: calls 2/1; code 0.20,ULodMesh::~ULodMesh_deleting
 103c1ec0,114,same,00047cb2,name,FSkinVertexStream::FSkinVertexStream(void)
 103c1f40,107,new,,,virtual FSkinVertexStream::~FSkinVertexStream(void)
 103c1fb0,34,new,,,FUN_103c1fb0
@@ -8222,9 +8222,9 @@ address,size,status,xbox,how,name
 103e190e,29,library,,,Catch@103e190e
 103e1980,93,new,,,FUN_103e1980
 103e19e0,10,same,00034b58,name,static UMotionBlur::InternalConstructor(void *)
-103e19f0,93,same,00034844,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UMotionBlur::~UMotionBlur
+103e19f0,93,same,00034844,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UMotionBlur::~UMotionBlur
 103e1a50,19,inline,,inlined into UCameraOverlay::InternalConstructor (ghidra text) on the Xbox,UCameraOverlay::UCameraOverlay(void)
-103e1a70,93,same,00034872,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UCameraOverlay::~UCameraOverlay
+103e1a70,93,same,00034872,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UCameraOverlay::~UCameraOverlay
 103e1ad0,80,same,00034b80,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.19,virtual USubActionCameraEffect::~USubActionCameraEffect(void)
 103e1b20,82,inline,,inlined into USubActionCameraEffect::InternalConstructor (ghidra text) on the Xbox,USubActionCameraEffect::USubActionCameraEffect(void)
 103e1b80,63,inline,,compiler-generated,USubActionCameraEffect::USubActionCameraEffect(class USubActionCameraEffect const &)
@@ -9050,7 +9050,7 @@ address,size,status,xbox,how,name
 103fbf80,85,inline,,compiler-generated,UTerrainPrimitive::UTerrainPrimitive(class UTerrainPrimitive const &)
 103fbfe0,73,inline,,compiler-generated,UTerrainPrimitive::operator=(class UTerrainPrimitive const &)
 103fc030,34,new,,,FUN_103fc030
-103fc060,93,same,000671e8,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.08,UTerrainPrimitive::~UTerrainPrimitive (compiler generated)
+103fc060,93,same,000671e8,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.08,UTerrainPrimitive::~UTerrainPrimitive (compiler generated)
 103fc0c0,90,review,00070064,name: calls 2/1; code 0.57,virtual ATerrainInfo::GetPrimitive(void)
 103fc120,56,same,000621fd,name,"ATerrainInfo::GetQuadVisibilityBitmap(int, int)"
 103fc160,72,new,,,"ATerrainInfo::SetQuadVisibilityBitmap(int, int, int)"
@@ -14151,7 +14151,7 @@ address,size,status,xbox,how,name
 1055eab0,211,same,00038ece,name: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,virtual UVertMeshInstance::~UVertMeshInstance(void)
 1055eb90,65,same,00038e80,name,UVertMeshInstance::UVertMeshInstance(void)
 1055ebe0,34,new,,,FUN_1055ebe0
-1055ec10,96,same,00038ead,vtable: constructor or destructor: calls 2/3; vcalls -0x1c; code 0.17,UVertMeshInstance::~UVertMeshInstance_deleting
+1055ec10,96,same,00038ead,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.17,UVertMeshInstance::~UVertMeshInstance_deleting
 1055ec70,78,new,,,FUN_1055ec70
 1055ecc0,102,new,,,FUN_1055ecc0
 1055ed30,15,new,,,FUN_1055ed30
@@ -14194,7 +14194,7 @@ address,size,status,xbox,how,name
 10560cb0,434,same,0003aad9,name: constructor or destructor: calls 4/2; vcalls -0xc; code 0.31,virtual UVertMesh::~UVertMesh(void)
 10560e70,178,same,0003aa3c,name,UVertMesh::UVertMesh(void)
 10560f30,34,new,,,FUN_10560f30
-10560f60,96,same,0003aab8,vtable: constructor or destructor: vcalls +0xc; code 0.20,UVertMesh::~UVertMesh_deleting
+10560f60,96,same,0003aab8,vtable: constructor or destructor: calls 2/1; code 0.20,UVertMesh::~UVertMesh_deleting
 10560ff0,10,same,0003ab7a,name,static UVertMesh::InternalConstructor(void *)
 10561000,465,same,0003ab84,name,virtual UVertMesh::Serialize(class FArchive &)
 105611d1,20,library,,,Catch@105611d1

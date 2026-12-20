@@ -403,6 +403,15 @@ class Ledger:
                     used_a.add(a)
                     used_x.add(x)
                     self.pair(b, a, x, "name")
+                # the Xbox linker folded overloads whose code came out identical, such as
+                # DispatchCallback's INT and FName versions, which the PC keeps apart
+                for a in pcs:
+                    if a not in used_a:
+                        twin = next((t for t in used_a if b.size[a] and b.size[a] == b.size[t] and
+                                     codefeat.same_code(b.image, a, t, b.size[a], lambda v: b.text[0] <= v < b.text[1])),
+                                    None)
+                        if twin is not None:
+                            self.pair(b, a, self.match[(b.name, twin)][0], "name")
 
     # pass 2: vtables
     def by_vtable(self):
@@ -573,8 +582,10 @@ class Ledger:
         return acc, calls
 
     def pc_of(self, x):
-        """A PC function matched to the xbox function x; the exe's copy only if no DLL has one."""
-        return min(self.xmatched.get(x, ()), key=lambda k: (k[0].endswith(".exe"), k), default=(None, None))
+        """A PC function matched to the xbox function x: one the name or vtable pass found
+        before one the other passes guessed, and the exe's copy only if no DLL has one."""
+        return min(self.xmatched.get(x, ()), key=lambda k: (self.match[k][1] not in ("name", "vtable"),
+                                                             k[0].endswith(".exe"), k), default=(None, None))
 
     def expand_xbox(self, x, depth=2):
         f = self.xbox.features(x)
