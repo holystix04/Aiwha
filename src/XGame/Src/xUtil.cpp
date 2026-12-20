@@ -8,32 +8,6 @@ namespace
     UCacheGameTypes* GGameTypeCache = nullptr; // 0x0049f934
     UCacheMaps* GMapCache = nullptr;           // 0x0049f930
 
-    // 0x0015f7f5. the xbox walks the content folders with XFindFirstContent and verifies each one;
-    // here they are the folders under T:\ and verification always passes.
-    void AddContentPaths(UxUtil* Util)
-    {
-        if (Util)
-            Util->DamagedContentNames.Empty();
-
-        TArray<FString> Folders = GFileManager->FindFiles(TEXT("T:\\*"), 0, 1);
-        if (!Folders.Num())
-        {
-            GLog->Logf(TEXT("No XboxLive downloaded content found."));
-            return;
-        }
-        for (INT i = 0; i < Folders.Num(); i++)
-        {
-            FString Dir = FString(TEXT("T:\\")) + Folders[i];
-            GLog->Logf(TEXT("Found content in dir %s"), *Dir);
-            GLog->Logf(TEXT("Content display name is %s"), *Folders[i]);
-            FString Path = Dir + TEXT("\\*.int");
-            GSys->Paths.AddUniqueItem(Path);
-            FString Maps = Path.Left(Path.Len() - 5) + TEXT("*.ctm");
-            GSys->Paths.AddUniqueItem(Maps);
-        }
-        GLog->Logf(TEXT("Found %d content downloads."), Folders.Num());
-    }
-
     // 0x0015e868
     void ParseGameType(UCacheGameTypes* Cache, const TCHAR* Key, const TCHAR* Value)
     {
@@ -191,20 +165,18 @@ namespace
         return Cache;
     }
 
-    void EnsureGameTypeCache(UxUtil* Util)
+    void EnsureGameTypeCache()
     {
         if (!GGameTypeCache)
         {
-            AddContentPaths(Util);
             GGameTypeCache = CreateGameTypeCache();
         }
     }
 
-    void EnsureMapCache(UxUtil* Util)
+    void EnsureMapCache()
     {
         if (!GMapCache)
         {
-            AddContentPaths(Util);
             GMapCache = CreateMapCache();
             // 0x0015feb3
             if (GMapCache->Records.Num())
@@ -245,7 +217,7 @@ void UxUtil::execGetGameTypeList(FFrame& Stack, RESULT_DECL)
     P_GET_STRUCT_REF(TArray<FGameTypeRecord>, List);
     P_FINISH;
 
-    EnsureGameTypeCache(this);
+    EnsureGameTypeCache();
     for (INT i = 0; i < GGameTypeCache->Records.Num(); i++)
         GLog->Logf(TEXT("Found gametype: %s"), *GGameTypeCache->Records[i].GameName);
     *List = GGameTypeCache->Records;
@@ -262,7 +234,7 @@ void UxUtil::execGetGameTypeRecord(FFrame& Stack, RESULT_DECL)
     P_GET_UBOOL_OPTX(bLoadScreenshot, 1);
     P_FINISH;
 
-    EnsureGameTypeCache(this);
+    EnsureGameTypeCache();
     // the xbox clears the record without freeing its strings.
     memset(static_cast<void*>(Record), 0, sizeof(FGameTypeRecord));
     for (INT i = 0; i < GGameTypeCache->Records.Num(); i++)
@@ -284,7 +256,7 @@ void UxUtil::execGetMapList(FFrame& Stack, RESULT_DECL)
     P_GET_INT_OPTX(MapIndex, -1);
     P_FINISH;
 
-    EnsureMapCache(this);
+    EnsureMapCache();
     List->Empty();
     for (INT i = 0; i < GMapCache->Records.Num(); i++)
     {
@@ -326,7 +298,7 @@ void UxUtil::execGetMapRecord(FFrame& Stack, RESULT_DECL)
     P_GET_UBOOL_OPTX(bLoadScreenshot, 1);
     P_FINISH;
 
-    EnsureMapCache(this);
+    EnsureMapCache();
     // the xbox clears the record without freeing its strings.
     memset(static_cast<void*>(Record), 0, sizeof(FMapRecord));
     for (INT i = 0; i < GMapCache->Records.Num(); i++)
