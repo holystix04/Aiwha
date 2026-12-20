@@ -281,6 +281,8 @@ int main(int argc, char** argv)
     GIsScriptable = 1;
     GFileManager = CreatePosixFileManager();
     appSetBaseDir(BaseDir);
+    // nothing is written beside the game
+    GOutDir = TEXT("");
     appInit(TEXT(" -INI=MacPort.ini"), GLog, GError, GWarn, CreateConfigCacheIni, 0);
     // the loader skips exports marked not for a side that is off, so both are on
     GIsClient = 1;

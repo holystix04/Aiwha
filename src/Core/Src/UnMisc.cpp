@@ -5,7 +5,8 @@
 
 TCHAR   GErrorHist[4096];
 FString GBuildLabel;
-FString GOutDir(TEXT("Z:\\Out\\"));
+// port: the pc's folder (its GOutputPath, core.dll 0x1017f6c0)
+FString GOutDir(TEXT("../Out/"));
 UBOOL   GIsStarted;
 UBOOL   GIsStrict;
 UBOOL   GIsUTracing;

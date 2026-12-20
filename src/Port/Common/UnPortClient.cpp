@@ -954,35 +954,12 @@ void UPortViewport::Destroy()
     UObject::Destroy();
 }
 
-// each save is a folder under UDATA in the save root; its name is hex so any save name is a legal folder name
-static FString SaveFolderName(const FString& Name)
+// as the pc's UWindowsClient (windrv.dll 0x111016a0 to 0x11103100): a save's container is a folder with the save's name
+// in SavePath.
+// port: a name that is not a plain folder name is refused, since the pc leaves that to windows
+static UBOOL IsSaveName(const FString& Name)
 {
-    FString Out;
-    for (const TCHAR* C = *Name; *C; C++)
-        Out += FString::Printf(TEXT("%02x"), static_cast<BYTE>(*C));
-    return Out;
-}
-
-static FString SaveNameFromFolder(const FString& Folder)
-{
-    FString Out;
-    const TCHAR* C = *Folder;
-    while (C[0] && C[1])
-    {
-        const TCHAR Pair[3] = {C[0], C[1], 0};
-        const TCHAR Char[2] = {static_cast<TCHAR>(strtol(Pair, nullptr, 16)), 0};
-        Out += Char;
-        C += 2;
-    }
-    return Out;
-}
-
-static const TCHAR* const GSaveFolder = TEXT("UDATA");
-
-// containers are relative to the save root, as the game's callers expect
-static FString SaveContainer(const FString& Folder)
-{
-    return FString(GSaveFolder) * *Folder;
+    return Name.Len() && (*Name)[0] != '.' && !strpbrk(*Name, "/\\:*?\"<>|");
 }
 
 static FString SaveHostPath(const FString& Container)
@@ -990,50 +967,38 @@ static FString SaveHostPath(const FString& Container)
     return FString(*GSys->SavePath) * *Container;
 }
 
-static TArray<FString> FindSaveFolders()
-{
-    return GFileManager->FindFiles(*(SaveHostPath(GSaveFolder) * TEXT("*")), 0, 1);
-}
-
 UBOOL UPortClient::CreateSaveContainer(FString Name, FString& Container)
 {
-    Container = SaveContainer(SaveFolderName(Name));
+    if (!IsSaveName(Name))
+        return 0;
+    Container = Name;
     return GFileManager->MakeDirectory(*SaveHostPath(Container), 1);
 }
 
 UBOOL UPortClient::GetSaveContainer(FString Name, FString& Container)
 {
-    const FString Folder = SaveFolderName(Name);
-    TArray<FString> Found = FindSaveFolders();
-    for (INT i = 0; i < Found.Num(); i++)
-    {
-        if (appStricmp(*Found[i], *Folder) == 0)
-        {
-            Container = SaveContainer(Folder);
-            return 1;
-        }
-    }
-    return 0;
+    if (!IsSaveName(Name) || !GFileManager->FindFiles(*SaveHostPath(Name), 0, 1).Num())
+        return 0;
+    Container = Name;
+    return 1;
 }
 
 UBOOL UPortClient::GetSavesAndContainers(FString Path, TArray<FString>& Saves, TArray<FString>& Containers)
 {
-    TArray<FString> Found = FindSaveFolders();
+    TArray<FString> Found = GFileManager->FindFiles(*SaveHostPath(Path + TEXT("*")), 0, 1);
     for (INT i = 0; i < Found.Num(); i++)
     {
-        const FString Name = SaveNameFromFolder(Found[i]);
-        if (appStrnicmp(*Name, *Path, Path.Len()) == 0)
-        {
-            Saves.AddItem(Name);
-            Containers.AddItem(SaveContainer(Found[i]));
-        }
+        Saves.AddItem(Found[i]);
+        Containers.AddItem(Found[i]);
     }
     return 1;
 }
 
 UBOOL UPortClient::DeleteSaveAndContainer(FString Name)
 {
-    const FString Host = SaveHostPath(SaveContainer(SaveFolderName(Name)));
+    if (!IsSaveName(Name))
+        return 0;
+    const FString Host = SaveHostPath(Name);
     TArray<FString> Files = GFileManager->FindFiles(*(Host * TEXT("*")), 1, 0);
     for (INT i = 0; i < Files.Num(); i++)
         GFileManager->Delete(*(Host * *Files[i]), 0, 1);

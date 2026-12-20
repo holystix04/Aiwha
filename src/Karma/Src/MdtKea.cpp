@@ -153,11 +153,11 @@ namespace
     }
 
     // 0x001cf9a0 (name invented). opens Name under the first resource directory, or each in turn with SearchAll.
-    // a name that already starts with the directory is used as it is.
+    // a name that already starts with the directory is used as it is. the xbox looked on its disc first.
     INT MeOpenResource(const char* Name, INT Mode, UBOOL SearchAll)
     {
-        static const char* const Directories[] = { "D:\\Resources\\", "D:\\Resources\\ka_files\\", "Resources/",
-            "../Resources/", "../../Resources/", "../../../Resources/", nullptr };
+        static const char* const Directories[] = { "Resources/", "../Resources/",
+            "../../Resources/", "../../../Resources/", nullptr };
         INT File = 0;
         for (const char* const* Dir = Directories; *Dir; Dir++)
         {

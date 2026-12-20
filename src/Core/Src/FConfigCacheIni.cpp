@@ -133,9 +133,7 @@ UBOOL FConfigFile::Write(const TCHAR* Filename, UBOOL CommentUnchanged, const TC
         Path = GSystemIniDir * Filename;
     }
 
-    // a new file needs 16k free on the save drive
-    if (GFileManager->FileSize(*Path) <= 0 && GFileManager->GetDiskFreeSpace(TEXT("U:")) < 0x4000)
-        return 0;
+    // port: as the pc's (engine.dll 0x10424980). the xbox wanted 16k free on the save drive for a new file.
     return appSaveStringToFile(Text, *Path);
 }
 
