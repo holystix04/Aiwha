@@ -1,19 +1,55 @@
-cmake_minimum_required(VERSION 3.20)
-project(deltasquad C CXX)
+cmake_minimum_required(VERSION 3.24)
+project(aiwha C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "" FORCE)
+endif()
+
+if(MSVC)
+    # cl and clang-cl. the decomp keeps the original's narrowing and unused parameters, its objects have no
+    # placement delete, and the pragmas for clang are not for cl.
+    add_compile_options(/W3 /utf-8 /Zc:__cplusplus /wd4068 /wd4244 /wd4267 /wd4291 /wd4305)
+    add_compile_definitions(_CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS _WINSOCK_DEPRECATED_NO_WARNINGS NOMINMAX WIN32_LEAN_AND_MEAN)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+        add_compile_options(-fno-strict-aliasing)
+    else()
+        # two phase lookup and the other standard rules gcc and clang apply
+        add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/permissive-> /MP)
+    endif()
+    # the engine recurses deeply; the servers run it on the main thread
+    add_link_options(/STACK:67108864)
+else()
     add_compile_options(-Wall -Wextra -Wno-unused-parameter)
+    # decomp code puns between types, so optimised builds must not assume strict aliasing
+    add_compile_options(-fno-strict-aliasing)
+endif()
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    # gcc rejects members named after their own type (UMovie::FMovie), which the decomp keeps
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Wno-changes-meaning>)
+endif()
+# the engine fills an object's memory before its constructor runs and keeps those values, and reuses an array's memory
+# after its destructor has cleared it, so stores outside an object's lifetime must stay. TestLifetimes checks it.
+include(CheckCXXCompilerFlag)
+if(MSVC AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    set(NO_LIFETIME_DSE /clang:-fno-lifetime-dse)
+else()
+    set(NO_LIFETIME_DSE -fno-lifetime-dse)
+endif()
+check_cxx_compiler_flag(${NO_LIFETIME_DSE} AIWHA_HAS_NO_LIFETIME_DSE)
+if(AIWHA_HAS_NO_LIFETIME_DSE)
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:${NO_LIFETIME_DSE}>)
 endif()
 
 add_subdirectory(src/Core)
 add_subdirectory(src/Karma)
 add_subdirectory(src/Engine)
 add_subdirectory(src/XboxDrv)
+add_subdirectory(src/Port)
 add_subdirectory(src/Gameplay)
 add_subdirectory(src/CTGame)
 add_subdirectory(src/CTMarkers)
@@ -21,8 +57,12 @@ add_subdirectory(src/IpDrv)
 add_subdirectory(src/XGame)
 add_subdirectory(src/XInterface)
 add_subdirectory(src/XInterfaceLive)
-add_subdirectory(src/TextRows)
 add_subdirectory(src/Launch)
+add_subdirectory(src/Ucc)
+# ghidra's output, kept as a reference. nothing links it, and only gcc and clang take it.
+if(NOT MSVC)
+    add_subdirectory(src/TextRows)
+endif()
 
 enable_testing()
 add_subdirectory(src/Tests)

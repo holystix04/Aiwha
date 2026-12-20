@@ -53,6 +53,8 @@
     // 0x00461d14
     static INT LastFreeSlot;
 
+    // port only: a sound's length in seconds
+    virtual FLOAT GetSoundDuration(USound* Sound) { return 0.f; }
     // slot 0xb0. loads a sound into the platform's audio.
     virtual void RegisterSound(USound* Sound) = 0;
     // 0x0007221a. CT's name. queues a source for the sound and returns its id, or 0 when it is not played.

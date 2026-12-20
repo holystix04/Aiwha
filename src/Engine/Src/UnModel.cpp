@@ -1,6 +1,9 @@
 #include <cmath>
+#include <unordered_map>
+#include <vector>
 
 #include "EngineClasses.h"
+#include "PortProfile.h"
 
 // ---------------------------------------------------------------------------------------------- bsp
 
@@ -589,6 +592,7 @@ void UModel::BuildRenderData()
 
 FPointRegion UModel::PointRegion(AZoneInfo* Zone, const FVector& Location) const
 {
+    FPortZone PortZone(PZ_PointRegion);
     FPointRegion Result{ Zone, INDEX_NONE, 0 };
     if (Nodes.Num())
     {
@@ -632,13 +636,55 @@ FBox UModel::GetCollisionBoundingBox(const AActor* Owner) const
 namespace
 {
     // a model's plane moved to where the owner is (inlined on the xbox)
-    FPlane TransformPlane(const FMatrix& ToWorld, const FMatrix& ToWorldTA, const FPlane& Plane)
+    // port: bMirror is ToWorld.Determinant() < 0, worked out once per check instead of once per plane
+    FPlane TransformPlane(const FMatrix& ToWorld, const FMatrix& ToWorldTA, bool bMirror, const FPlane& Plane)
     {
         FVector Normal = ToWorldTA.TransformNormal(Plane).SafeNormal();
-        if (ToWorld.Determinant() < 0.f)
+        if (bMirror)
             Normal = Normal * -1.f;
         const FVector Base = ToWorld.TransformFVector(Plane * Plane.W);
         return FPlane(Normal, Base | Normal);
+    }
+
+    // port: what a static owner's checks move to it, kept while its matrix stays the same. every value is the one the
+    // checks would compute again, so nothing changes but the time: a node's plane, and a leaf's hull with its faces
+    // and the edge planes TestHullEdges tests, in its order.
+    struct FOwnedHull
+    {
+        INT                 NumPlanes = 0;
+        FPlane              Planes[64];
+        DWORD               Flags[64];
+        UBOOL               bFaces = 0;
+        FPlane              Faces[6];
+        UBOOL               bEdges = 0;
+        std::vector<FPlane> Edges;
+    };
+    struct FOwnedModel
+    {
+        const UModel*                       Model = nullptr;
+        FMatrix                             ToWorld;
+        std::vector<FPlane>                 Planes;
+        std::vector<BYTE>                   HavePlane;
+        std::unordered_map<INT, FOwnedHull> Hulls;
+    };
+    std::unordered_map<const AActor*, FOwnedModel> GOwnedModels;
+
+    FOwnedModel* OwnedModelFor(const AActor* Owner, const UModel* Model, const FMatrix& ToWorld)
+    {
+        if (!Owner || !Owner->bStatic)
+            return nullptr;
+        if (GOwnedModels.size() > 4096)
+            GOwnedModels.clear();
+        FOwnedModel& Entry = GOwnedModels[Owner];
+        if (Entry.Model != Model || memcmp(&Entry.ToWorld, &ToWorld, sizeof(FMatrix)) != 0)
+        {
+            Entry.Model = Model;
+            Entry.ToWorld = ToWorld;
+            Entry.Planes.assign(Model->Nodes.Num(), FPlane(0.f, 0.f, 0.f, 0.f));
+            Entry.HavePlane.assign(Model->Nodes.Num(), 0);
+            Entry.Hulls.clear();
+        }
+        return &Entry;
     }
 
     // the surface type of a hit on the actor with the material: the actor's own, its static mesh's, the material's,
@@ -671,22 +717,58 @@ namespace
         INT           NumHullPlanes;
         FBox          HullBox;
         FMatrix       ToWorldTA;
+        bool          bMirror;
         FPlane        HullPlanes[64];
         // which side of zero each component of a hull plane's normal is: bits 0-1 X, 2-3 Y, 4-5 Z
         DWORD         HullFlags[64];
         const INT*    HullNodes;
+        // port: the static owner's cache and the hull gathered last from it
+        FOwnedModel*  Owned;
+        FOwnedHull*   OwnedHull;
 
         FPointCheckInfoBase(FCheckResult& InHit, UModel* InModel, AActor* InOwner, const FVector& InExtent, FLOAT InFlags)
             : Hit(&InHit), Model(InModel), Owner(InOwner), ToWorld(InOwner ? InOwner->LocalToWorld() : FMatrix::Identity), Extent(InExtent),
               // the xbox passes the flags through a float
               ExtraNodeFlags(static_cast<DWORD>(static_cast<INT>(InFlags))), NumHullPlanes(0), HullBox(), ToWorldTA(ToWorld.TransposeAdjoint()),
-              HullNodes(nullptr)
+              bMirror(ToWorld.Determinant() < 0.f), HullNodes(nullptr), Owned(OwnedModelFor(InOwner, InModel, ToWorld)), OwnedHull(nullptr)
         {
+        }
+
+        // a node's plane, moved to the owner when there is one
+        FPlane NodePlane(INT iNode, const FBspNode& Node)
+        {
+            if (!Owner)
+                return Node.Plane;
+            if (!Owned)
+                return TransformPlane(ToWorld, ToWorldTA, bMirror, Node.Plane);
+            if (!Owned->HavePlane[iNode])
+            {
+                Owned->Planes[iNode] = TransformPlane(ToWorld, ToWorldTA, bMirror, Node.Plane);
+                Owned->HavePlane[iNode] = 1;
+            }
+            return Owned->Planes[iNode];
         }
 
         // 0x0017a7fa. the hull planes of a leaf, moved to the owner, with their sign flags.
         void GatherHull(const FBspNode& Node)
         {
+            OwnedHull = nullptr;
+            if (Owned)
+            {
+                auto Found = Owned->Hulls.find(Node.iCollisionBound);
+                if (Found != Owned->Hulls.end())
+                {
+                    OwnedHull = &Found->second;
+                    NumHullPlanes = OwnedHull->NumPlanes;
+                    memcpy(HullPlanes, OwnedHull->Planes, NumHullPlanes * sizeof(FPlane));
+                    memcpy(HullFlags, OwnedHull->Flags, NumHullPlanes * sizeof(DWORD));
+                    HullNodes = &Model->LeafHulls[Node.iCollisionBound];
+                    const FLOAT* Bounds = reinterpret_cast<const FLOAT*>(&HullNodes[NumHullPlanes + 1]);
+                    HullBox.Min = FVector(Bounds[0], Bounds[1], Bounds[2]);
+                    HullBox.Max = FVector(Bounds[3], Bounds[4], Bounds[5]);
+                    return;
+                }
+            }
             NumHullPlanes = 0;
             HullNodes = &Model->LeafHulls[Node.iCollisionBound];
             while (HullNodes[NumHullPlanes] != INDEX_NONE && NumHullPlanes < 64)
@@ -694,7 +776,7 @@ namespace
                 FPlane& Plane = HullPlanes[NumHullPlanes];
                 Plane = Model->Nodes[HullNodes[NumHullPlanes] & ~0x40000000].Plane;
                 if (Owner)
-                    Plane = TransformPlane(ToWorld, ToWorldTA, Plane);
+                    Plane = TransformPlane(ToWorld, ToWorldTA, bMirror, Plane);
                 if (HullNodes[NumHullPlanes] & 0x40000000)
                     Plane = FPlane(0.f - Plane.X, 0.f - Plane.Y, 0.f - Plane.Z, 0.f - Plane.W);
                 DWORD Flags = Plane.X < 0.f ? 1 : Plane.X > 0.f ? 2 : 0;
@@ -706,11 +788,23 @@ namespace
             const FLOAT* Bounds = reinterpret_cast<const FLOAT*>(&HullNodes[NumHullPlanes + 1]);
             HullBox.Min = FVector(Bounds[0], Bounds[1], Bounds[2]);
             HullBox.Max = FVector(Bounds[3], Bounds[4], Bounds[5]);
+            if (Owned)
+            {
+                OwnedHull = &Owned->Hulls[Node.iCollisionBound];
+                OwnedHull->NumPlanes = NumHullPlanes;
+                memcpy(OwnedHull->Planes, HullPlanes, NumHullPlanes * sizeof(FPlane));
+                memcpy(OwnedHull->Flags, HullFlags, NumHullPlanes * sizeof(DWORD));
+            }
         }
 
         // the faces of the hull's box, moved to the owner. the 0.1 offsets are doubles on the xbox.
-        void GetHullFaces(FPlane* Faces) const
+        void GetHullFaces(FPlane* Faces)
         {
+            if (OwnedHull && OwnedHull->bFaces)
+            {
+                memcpy(Faces, OwnedHull->Faces, sizeof(OwnedHull->Faces));
+                return;
+            }
             Faces[0] = FPlane(0.f, 0.f, -1.f, static_cast<FLOAT>(0.1 - HullBox.Min.Z));
             Faces[1] = FPlane(0.f, 0.f, 1.f, static_cast<FLOAT>(HullBox.Max.Z + 0.1));
             Faces[2] = FPlane(-1.f, 0.f, 0.f, static_cast<FLOAT>(0.1 - HullBox.Min.X));
@@ -719,7 +813,12 @@ namespace
             Faces[5] = FPlane(0.f, 1.f, 0.f, static_cast<FLOAT>(HullBox.Max.Y - 0.1));
             if (Owner)
                 for (INT i = 0; i < 6; i++)
-                    Faces[i] = TransformPlane(ToWorld, ToWorldTA, Faces[i]);
+                    Faces[i] = TransformPlane(ToWorld, ToWorldTA, bMirror, Faces[i]);
+            if (OwnedHull)
+            {
+                memcpy(OwnedHull->Faces, Faces, sizeof(OwnedHull->Faces));
+                OwnedHull->bFaces = 1;
+            }
         }
 
         // a separating axis made from a world axis and the edge where two hull planes meet
@@ -745,8 +844,33 @@ namespace
         // the edges between pairs of hull planes whose normals face opposite ways on an axis, each tested until one
         // separates
         template<typename TTest>
-        UBOOL TestHullEdges(TTest Test) const
+        UBOOL TestHullEdges(TTest Test)
         {
+            if (OwnedHull)
+            {
+                if (!OwnedHull->bEdges)
+                {
+                    // every edge plane the loop below would test, in its order
+                    for (INT i = 0; i < NumHullPlanes; i++)
+                        for (INT j = 0; j < i; j++)
+                        {
+                            const DWORD Flags = HullFlags[j] | HullFlags[i];
+                            const FPlane& A = HullPlanes[i];
+                            const FPlane& B = HullPlanes[j];
+                            if ((Flags & 3) == 3 && (A.Y * B.Y + A.Z * B.Z) > 0.001f)
+                                OwnedHull->Edges.push_back(EdgePlane(A, B, FVector(1.f, 0.f, 0.f)));
+                            if ((Flags & 0xc) == 0xc && (A.X * B.X + A.Z * B.Z) > 0.001f)
+                                OwnedHull->Edges.push_back(EdgePlane(A, B, FVector(0.f, 1.f, 0.f)));
+                            if ((Flags & 0x30) == 0x30 && (A.X * B.X + A.Y * B.Y) > 0.001f)
+                                OwnedHull->Edges.push_back(EdgePlane(A, B, FVector(0.f, 0.f, 1.f)));
+                        }
+                    OwnedHull->bEdges = 1;
+                }
+                for (const FPlane& Plane : OwnedHull->Edges)
+                    if (!Test(Plane))
+                        return 0;
+                return 1;
+            }
             for (INT i = 0; i < NumHullPlanes; i++)
                 for (INT j = 0; j < i; j++)
                 {
@@ -824,7 +948,7 @@ namespace
                 }
 
                 const FBspNode& Node = Model->Nodes[iNode];
-                const FPlane Plane = Owner ? TransformPlane(ToWorld, ToWorldTA, Node.Plane) : Node.Plane;
+                const FPlane Plane = NodePlane(iNode, Node);
                 const FLOAT PushOut = Abs(Plane.X * Extent.X * 1.1f) + Abs(Plane.Y * Extent.Y * 1.1f) + Abs(Plane.Z * Extent.Z * 1.1f);
                 const FLOAT Dist = (Location | Plane) - Plane.W;
                 if (Dist > 0.f - PushOut && !BoxCheck(iNode, Node.iChild[1], Node.ChildOutside(1, Outside, ExtraNodeFlags)))
@@ -899,7 +1023,7 @@ namespace
             while (iNode != INDEX_NONE)
             {
                 const FBspNode& Node = Model->Nodes[iNode];
-                const FPlane Plane = Owner ? TransformPlane(ToWorld, ToWorldTA, Node.Plane) : Node.Plane;
+                const FPlane Plane = NodePlane(iNode, Node);
                 const FLOAT DistStart = (Start | Plane) - Plane.W;
                 const FLOAT DistEnd = (End | Plane) - Plane.W;
                 const FLOAT PushOut = Abs(Extent.X * 1.1f * Plane.X) + Abs(Extent.Y * 1.1f * Plane.Y) + Abs(Extent.Z * 1.1f * Plane.Z);
@@ -949,7 +1073,7 @@ namespace
     // 0x0017afbf. a line against the model's planes, moved to the owner when it has matrices: splits the line at each
     // plane it crosses and stops at the first solid leaf. iParent is the last plane crossed (name invented).
     UBOOL LineCheckPoint(FCheckResult& Result, UModel* Model, const FMatrix* ToWorld, const FMatrix* ToWorldTA, INT iParent, INT iNode,
-        const FVector& End, const FVector& Start, UBOOL Outside, DWORD ExtraNodeFlags)
+        const FVector& End, const FVector& Start, UBOOL Outside, DWORD ExtraNodeFlags, FOwnedModel* Owned = nullptr, bool bMirror = false)
     {
         FVector Mid = Start;
         while (iNode != INDEX_NONE)
@@ -964,7 +1088,19 @@ namespace
             }
             else
             {
-                const FPlane Plane = TransformPlane(*ToWorld, *ToWorldTA, Node.Plane);
+                // port: a static owner's planes come from its cache
+                FPlane Plane;
+                if (!Owned)
+                    Plane = TransformPlane(*ToWorld, *ToWorldTA, bMirror, Node.Plane);
+                else
+                {
+                    if (!Owned->HavePlane[iNode])
+                    {
+                        Owned->Planes[iNode] = TransformPlane(*ToWorld, *ToWorldTA, bMirror, Node.Plane);
+                        Owned->HavePlane[iNode] = 1;
+                    }
+                    Plane = Owned->Planes[iNode];
+                }
                 DistStart = (Mid | Plane) - Plane.W;
                 DistEnd = (End | Plane) - Plane.W;
             }
@@ -983,7 +1119,7 @@ namespace
                 const FVector Middle = Mid + (Mid - End) * (DistStart / (DistEnd - DistStart));
                 const INT IsFront = DistStart > 0.f;
                 if (!LineCheckPoint(Result, Model, ToWorld, ToWorldTA, iParent, Node.iChild[IsFront], Middle, Mid,
-                        Node.ChildOutside(IsFront, Outside, ExtraNodeFlags), ExtraNodeFlags))
+                        Node.ChildOutside(IsFront, Outside, ExtraNodeFlags), ExtraNodeFlags, Owned, bMirror))
                     return 0;
                 Outside = Node.ChildOutside(1 - IsFront, Outside, ExtraNodeFlags);
                 Mid = Middle;
@@ -1085,6 +1221,8 @@ UBOOL UModel::PointCheck(FCheckResult& Result, AActor* Owner, const FVector& Loc
 // returns 0 when the line or swept box hits the model's solid space
 UBOOL UModel::LineCheck(FCheckResult& Result, AActor* Owner, const FVector& End, const FVector& Start, const FVector& Extent, DWORD ExtraNodeFlags, DWORD TraceFlags)
 {
+    // the level's own bsp has no owner
+    FPortZone PortZone(Owner ? PZ_LineModel : PZ_LineBsp);
     if (!Nodes.Num())
         return RootOutside;
 
@@ -1116,7 +1254,8 @@ UBOOL UModel::LineCheck(FCheckResult& Result, AActor* Owner, const FVector& End,
         ToWorld = Owner->LocalToWorld();
         ToWorldTA = ToWorld.TransposeAdjoint();
     }
-    if (const UBOOL Clear = LineCheckPoint(Result, this, Owner ? &ToWorld : nullptr, Owner ? &ToWorldTA : nullptr, 0, 0, End, Start, RootOutside, ExtraNodeFlags))
+    if (const UBOOL Clear = LineCheckPoint(Result, this, Owner ? &ToWorld : nullptr, Owner ? &ToWorldTA : nullptr, 0, 0, End, Start, RootOutside,
+            ExtraNodeFlags, Owner ? OwnedModelFor(Owner, this, ToWorld) : nullptr, Owner && ToWorld.Determinant() < 0.f))
         return Clear;
 
     // back off half a unit
@@ -1304,4 +1443,10 @@ FCoords ABrush::ToWorld() const
     FCoords Result = AActor::ToWorld();
     Result.Origin = Result.Origin + PrePivot;
     return Result;
+}
+
+// port: forgets the static owners' collision caches, before a level change frees their models
+void PortFlushOwnedModels()
+{
+    GOwnedModels.clear();
 }

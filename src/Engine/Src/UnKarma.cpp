@@ -8,6 +8,7 @@
 #include "Karma.h"
 #include "UnEngineGlobals.h"
 #include "UnRenderUtil.h"
+#include "PortProfile.h"
 
 // 0x0008ee9e
 FArchive& operator<<(FArchive& Ar, FKAggregateGeom& G)
@@ -271,20 +272,20 @@ namespace
                 Path[0] = 0;
                 strcat(Path, *Folder);
                 strcat(Path, FileName);
-                MeFile* File = static_cast<MeFile*>(MeMemory.Create(sizeof(MeFile)));
-                File->Type = 0;
-                // stdio on the port wants forward slashes
-                for (char* Ch = Path; *Ch; Ch++)
+                // port: the xbox opened the file with fopen. the port reads it through the file manager, which also
+                // finds it on the disc image, into one of karma's memory files.
+                MeFile* File = nullptr;
+                TArray<BYTE> Bytes;
+                if (appLoadFileToArray(Bytes, Path))
                 {
-                    if (*Ch == '\\')
-                        *Ch = '/';
+                    File = static_cast<MeFile*>(MeMemory.Create(sizeof(MeFile)));
+                    memset(File, 0, sizeof(MeFile));
+                    File->Type = 1;
+                    File->Buffer = static_cast<BYTE*>(MeMemory.Create(Bytes.Num() ? Bytes.Num() : 1));
+                    memcpy(File->Buffer, Bytes.GetData(), Bytes.Num());
+                    File->Capacity = File->Size = Bytes.Num();
                 }
-                File->Handle = fopen(Path, "r");
-                if (!File->Handle)
-                {
-                    MeMemory.Destroy(File);
-                }
-                else
+                if (File)
                 {
                     File->Name = Path;
                     if (!MeAssetDBXMLInputRead(Input, File))
@@ -703,7 +704,8 @@ namespace
         Data->NormalCount = 0;
         Data->VertexCount = 0;
 
-        for (INT iZone = 0; iZone < 64; iZone++)
+        // port: the xbox walks all 64 slots; the ones past the level's zones only give the level info again
+        for (INT iZone = 0; iZone < Level->Model->NumZones; iZone++)
         {
             AZoneInfo* Zone = static_cast<AZoneInfo*>(Level->GetZoneActor(iZone));
             if (!Zone || !Zone->bTerrainZone)
@@ -849,8 +851,39 @@ namespace
             Data = &KGData->TriList;
             KBuildTriList(Level, Sphere, Data);
         }
-        List->Triangles = Data->Triangles;
-        return Data->TriangleCount;
+        // port: a ragdoll's list covers the whole ragdoll, and the shared one takes whole terrain squares and polygons;
+        // the xbox tested the part against all of it. only the triangles that can reach the part are handed out, in the
+        // same order, through the caller's own array. a convex hull takes contacts up to the root of the padding away.
+        const FVector Center(Position[0], Position[1], Position[2]);
+        const FLOAT Padding = McdModelGetPadding(Model1) + McdModelGetPadding(Model2);
+        const FLOAT Reach = Radius + Max(Padding, appSqrt(Padding)) + 0.01f;
+        const FLOAT ReachSquared = Reach * Reach;
+        INT Count = 0;
+        for (INT i = 0; i < Data->TriangleCount && Count < MaxTriangles; i++)
+        {
+            const McdUserTriangle& Tri = Data->Triangles[i];
+            const FLOAT* V0 = Tri.Vertices[0];
+            const FLOAT* V1 = Tri.Vertices[1];
+            const FLOAT* V2 = Tri.Vertices[2];
+            const FLOAT* N = Tri.Normal;
+            const FLOAT Plane = (Center.X - V0[0]) * N[0] + (Center.Y - V0[1]) * N[1] + (Center.Z - V0[2]) * N[2];
+            if (Plane > Reach || Plane < -Reach)
+                continue;
+            // the squared distance from the centre to the triangle's box
+            FLOAT Outside = 0.f;
+            for (INT k = 0; k < 3; k++)
+            {
+                const FLOAT Low = Min(V0[k], Min(V1[k], V2[k])) - Position[k];
+                const FLOAT High = Position[k] - Max(V0[k], Max(V1[k], V2[k]));
+                const FLOAT Gap = Max(Low, High);
+                if (Gap > 0.f)
+                    Outside += Gap * Gap;
+            }
+            if (Outside > ReachSquared)
+                continue;
+            Triangles[Count++] = Tri;
+        }
+        return Count;
     }
 
     // 0x00086311. sets up each new contact from the actors' karma params and sends KImpact to actors probing it.
@@ -1855,6 +1888,11 @@ namespace
     // preKarmaStep, the solve, then either Karma's integration or, with safe time on, one cut short so no karma
     // aggregate with a safe time mode passes through the level; postKarmaStep and the sim error destroys come at
     // the end.
+    // port: partitions, bodies, constraints and rows solved since the last karma line, and its biggest partition
+    INT GPortKarmaSolved[4] = {};
+    INT GPortKarmaBiggestRows = 0, GPortKarmaBiggestBodies = 0;
+    FName GPortKarmaBiggestActor = NAME_None;
+
     void KWorldStep(MdtWorld* World, FLOAT TimeStep, ULevel* Level)
     {
         TArray<AActor*> Destroy;
@@ -1903,6 +1941,17 @@ namespace
             MdtKeaConstraints* Kea = MdtKeaConstraintsCreateInChunk(&World->Unknown134, 1, Info.ContactCount + Info.JointCount, Info.RowCount);
             MdtKeaParameters& Parameters = World->KeaParameters;
             const INT Rows = MdtPackPartition(Partitions, p, Step, World, &Parameters, Transforms, Kea);
+            // port: what each step solves, and the biggest partition's first actor, for the karma line
+            GPortKarmaSolved[0]++;
+            GPortKarmaSolved[1] += NumBodies;
+            GPortKarmaSolved[2] += NumConstraints;
+            GPortKarmaSolved[3] += Rows;
+            if (Rows > GPortKarmaBiggestRows)
+            {
+                GPortKarmaBiggestRows = Rows;
+                GPortKarmaBiggestBodies = NumBodies;
+                GPortKarmaBiggestActor = KBodyGetActor(Bodies[0])->GetClass()->GetFName();
+            }
             Parameters.Gamma = World->Gamma;
             Parameters.StepSize = Step;
             const INT PoolSize = MdtKeaMemoryRequired(Kea->NumRowsExcPaddingPartition, Kea->NumPartitions, Rows, NumBodies);
@@ -2021,6 +2070,60 @@ void KTickLevelKarma(ULevel* Level, FLOAT DeltaSeconds)
         Steps = 2;
 
     const FLOAT StepTime = Time / Steps;
+    // port: every 30 s, karma's steps a frame (two past DoDoubleTickTimestep, as on the xbox at 30 fps), ragdolls and
+    // enabled bodies and constraints
+    {
+        static INT Frames = 0, StepCount = 0, Ragdolls = 0, Bodies = 0, Constraints = 0;
+        static DOUBLE Next = 0.0;
+        Frames++;
+        StepCount += Steps;
+        Ragdolls += Level->Ragdolls.Num();
+        if (Level->KarmaWorld)
+        {
+            Bodies += Level->KarmaWorld->EnabledBodyCount;
+            Constraints += Level->KarmaWorld->EnabledConstraintCount;
+        }
+        if (GPortProfileOn && (Frames & 63) == 0)
+        {
+            const DOUBLE Now = appSeconds();
+            if (Now >= Next)
+            {
+                if (Next != 0.0)
+                {
+                    const INT Steps30 = Max(StepCount, 1);
+                    GLog->Logf(TEXT("karma in 30 s: %.2f steps a frame, %.1f ragdolls, %.1f enabled bodies, %.1f enabled constraints; ")
+                               TEXT("solved a step: %.2f partitions, %.1f bodies, %.1f constraints, %.1f rows; biggest %d rows, %d bodies, first actor class %s"),
+                        StepCount / static_cast<FLOAT>(Frames), Ragdolls / static_cast<FLOAT>(Frames), Bodies / static_cast<FLOAT>(Frames),
+                        Constraints / static_cast<FLOAT>(Frames), GPortKarmaSolved[0] / static_cast<FLOAT>(Steps30), GPortKarmaSolved[1] / static_cast<FLOAT>(Steps30),
+                        GPortKarmaSolved[2] / static_cast<FLOAT>(Steps30), GPortKarmaSolved[3] / static_cast<FLOAT>(Steps30), GPortKarmaBiggestRows,
+                        GPortKarmaBiggestBodies, *GPortKarmaBiggestActor);
+                    // the bodies still awake, with where they are and how fast they move (a body falling or resting on nothing never sleeps)
+                    FString Awake;
+                    INT Listed = 0;
+                    for (MeDictNode* Node = MeDictFirst(&Level->KarmaWorld->EnabledBodies); Node && Listed < 8; Node = MeDictNext(&Level->KarmaWorld->EnabledBodies, Node))
+                    {
+                        MdtBody* Body = static_cast<MdtBody*>(Node->Data);
+                        AActor* Owner = Body->Model ? KBodyGetActor(Body) : nullptr;
+                        if (!Owner || Owner->Physics != 13)
+                            continue;
+                        FLOAT V[3];
+                        MdtBodyGetLinearVelocity(Body, V);
+                        Awake += FString::Printf(TEXT(" [%s (%s) at %.0f %.0f %.0f velocity %.0f %.0f %.0f touching level %d alive %.1f]"), Owner->GetName(), Owner->GetClass()->GetName(),
+                            Owner->Location.X, Owner->Location.Y, Owner->Location.Z, V[0] * K_ME2UScale, V[1] * K_ME2UScale, V[2] * K_ME2UScale,
+                            Cast<UKarmaParams>(Owner->KParams) ? static_cast<INT>(Cast<UKarmaParams>(Owner->KParams)->bContactingLevel) : -1, Body->AliveTime);
+                        Listed++;
+                    }
+                    if (Listed)
+                        GLog->Logf(TEXT("karma awake:%s"), *Awake);
+                }
+                GPortKarmaSolved[0] = GPortKarmaSolved[1] = GPortKarmaSolved[2] = GPortKarmaSolved[3] = 0;
+                GPortKarmaBiggestRows = GPortKarmaBiggestBodies = 0;
+                GPortKarmaBiggestActor = NAME_None;
+                Next = Now + 30.0;
+                Frames = StepCount = Ragdolls = Bodies = Constraints = 0;
+            }
+        }
+    }
     for (; Steps; Steps--)
     {
         const FLOAT TimeStep = KSettings.MaxTimestep >= StepTime ? StepTime : KSettings.MaxTimestep;
@@ -2028,11 +2131,17 @@ void KTickLevelKarma(ULevel* Level, FLOAT DeltaSeconds)
         const FLOAT Capped = KSettings.GammaMax > Gamma ? Gamma : KSettings.GammaMax;
         MdtWorldSetGamma(Level->KarmaWorld, KSettings.GammaMin > Capped ? KSettings.GammaMin : Capped);
         KGData->TimeStep = TimeStep;
-        for (INT i = 0; i < Level->Ragdolls.Num(); i++)
-            KUpdateRagdollTrilist(Level->Ragdolls[i]);
-        KUpdateContacts(Level->Unknown1148, Level);
+        {
+            FPortZone Zone(PZ_KarmaTrilist);
+            for (INT i = 0; i < Level->Ragdolls.Num(); i++)
+                KUpdateRagdollTrilist(Level->Ragdolls[i]);
+        }
+        { FPortZone Zone(PZ_KarmaContacts); KUpdateContacts(Level->Unknown1148, Level); }
         if (KGData->Unknown15024)
+        {
+            FPortZone Zone(PZ_KarmaWorld);
             KWorldStep(Level->KarmaWorld, TimeStep, Level);
+        }
     }
 }
 
@@ -3928,10 +4037,28 @@ void AActor::preContactUpdate()
     // the xbox looks up the body and does nothing with it
 }
 
+// port: the xbox tests the kill height in every physics mode but karma's, so a body that slips through the floor falls
+// (and is collided and solved) for the rest of the level. the same test as physFalling.
+static UBOOL KFellOutOfWorld(AActor* Actor)
+{
+    const AZoneInfo* Zone = Actor->Region.Zone;
+    if (!Zone || Actor->bStatic || Actor->bNoDelete)
+        return 0;
+    const FLOAT KillZ = Zone->bSoftKillZ ? Zone->KillZ - 2500.f : Zone->KillZ;
+    if (!(KillZ > Actor->Location.Z))
+        return 0;
+    GLog->Logf(TEXT("karma: %s (%s) fell out of the world at %.0f %.0f %.0f"), Actor->GetName(), Actor->GetClass()->GetName(),
+        Actor->Location.X, Actor->Location.Y, Actor->Location.Z);
+    Actor->eventFellOutOfWorld(Zone->KillZType);
+    return 1;
+}
+
 // 0x000871bc. the simulation moves the body; this applies a state the script hands over in KUpdateState, easing the
 // body towards a close position. the velocity stays only while the body is awake and karma runs.
 void AActor::physKarma(FLOAT DeltaTime)
 {
+    if (KFellOutOfWorld(this))
+        return;
     if (!XLevel->KarmaWorld)
     {
         GLog->Logf(TEXT("(Karma:) AActor::physKarma: No Karma MdtWorld found."));
@@ -5656,6 +5783,9 @@ namespace
 void KDrawLevelConstraints(ULevel* Level)
 {
     if (!Level->KarmaWorld)
+        return;
+    // port: with no debug draw flags nothing is drawn, so the walk over every enabled constraint is skipped
+    if (!KGData->Unknown15020)
         return;
     MeDict* Dict = &Level->KarmaWorld->EnabledConstraints;
     for (MeDictNode* Node = MeDictFirst(Dict); Node; Node = MeDictNext(Dict, Node))

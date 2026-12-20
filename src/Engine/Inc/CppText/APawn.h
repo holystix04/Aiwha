@@ -99,8 +99,14 @@
     UBOOL eventIsDeadOrIncapacitated()
     {
         static FName NAME_IsDeadOrIncapacitated(TEXT("IsDeadOrIncapacitated"), FNAME_Intrinsic);
+        // port: Pawn's own body is "return HealthLevel == 0", so a pawn whose class keeps it skips the script call
+        // (called for every bot every tick). the checks are ProcessEvent's own early returns.
+        static UFunction* const PawnOwn = APawn::StaticClass()->GetDefaultObject()->FindFunction(NAME_IsDeadOrIncapacitated);
+        UFunction* const Function = FindFunctionChecked(NAME_IsDeadOrIncapacitated);
+        if (Function == PawnOwn)
+            return GIsScriptable && !IsPendingKill() && HealthLevel == 0;
         struct { UBOOL ReturnValue; } Parms{0};
-        ProcessEvent(FindFunctionChecked(NAME_IsDeadOrIncapacitated), &Parms);
+        ProcessEvent(Function, &Parms);
         return Parms.ReturnValue;
     }
     // 0x00202d5d
@@ -194,7 +200,7 @@
         return Parms.ReturnValue;
     }
     // 0x0013270c
-    void UpdateAnimation(FLOAT DeltaSeconds) override;
+    void TickSpecial(FLOAT DeltaSeconds) override;
     // 0x000f016e. aims the spine and the neck at the view. true when a bone was turned.
     UBOOL UpdateAim(FLOAT DeltaTime);
     // 0x000f2179. picks the movement animation for this tick.
@@ -268,7 +274,7 @@
     {
         struct { FVector ReturnValue; } Parms;
         Parms.ReturnValue = FVector(0.f, 0.f, 0.f);
-        ProcessEvent(FindFunctionChecked(FName(TEXT("EyePosition"), FNAME_Add)), &Parms);
+        ProcessEvent(FindFunctionChecked([]() { static const FName Name(TEXT("EyePosition"), FNAME_Add); return Name; }()), &Parms);
         return Parms.ReturnValue;
     }
     // 0x0010ad6d. a simulated pawn nudged up out of the world if needed, then smoothed toward its new spot.

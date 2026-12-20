@@ -1,6 +1,7 @@
 #include <cfloat>
 
 #include "EngineClasses.h"
+#include "UnAudio.h"
 
 UBOOL AController::AppearsDead() const
 {
@@ -24,7 +25,10 @@ USound* APawn::PlayOwnedCue(BYTE Cue, FLOAT MinInterval)
     if (Sound)
     {
         MostRecentCue = Cue;
+        const FString Caller = FString::Printf(TEXT("cue %d of %s"), Cue, GetName());
+        GPortSoundCaller = *Caller;
         PlayOwnedSound(Sound, Flags);
+        GPortSoundCaller = nullptr;
     }
     return Sound;
 }

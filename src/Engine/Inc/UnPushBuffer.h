@@ -25,5 +25,8 @@ public:
     void* Data = nullptr;        // 0x1c
 };
 
+// port: told when a compiled draw's memory is freed, so a renderer keeping its own copy can drop it
+extern void (*GPortPushBufferFreed)(const void* Data);
+
 // 0x0025e74c
 FCompiledPushBuffer* CompilePushBuffer(INT PrimitiveType, INT VertexCount, const _WORD* Indices, UBOOL bOnlyIfLarge);

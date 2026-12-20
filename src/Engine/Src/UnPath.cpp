@@ -2,6 +2,7 @@
 
 #include "UnPath.h"
 #include "UnEngineGlobals.h"
+#include "UnRender.h"
 
 void FSortedPathList::addPath(ANavigationPoint* Node, INT NewDist)
 {
@@ -2049,6 +2050,9 @@ void AController::execPickTarget(FFrame& Stack, RESULT_DECL)
     P_GET_STRUCT(FVector, ProjStart);
     P_GET_FLOAT(MaxRange);
     P_FINISH;
+    // port: a wider cone for the player when the host asks for stronger aim help
+    if (GPortAimAssist && IsAPlayerController() && *BestAim < 1.f)
+        *BestAim = 1.f - (1.f - *BestAim) * GPortAimAssist->ConeScale;
     const FLOAT NearAim = *BestAim * 3.f - 2.f;
     const FLOAT RangeSq = MaxRange * MaxRange;
     APawn* Best = nullptr;
@@ -2106,6 +2110,36 @@ void AController::execPickTarget(FFrame& Stack, RESULT_DECL)
     *static_cast<APawn**>(Result) = Best;
 }
 
+// port: the visible enemy nearest the crosshair within the pull cone, for hosts with stronger aim help
+static APawn* PortPullTarget(APlayerController* PC, const FVector& Eye, const FVector& ViewDir, FLOAT MinDot, FVector& AimPoint)
+{
+    APawn* Best = nullptr;
+    FLOAT BestDot = MinDot;
+    for (AController* C = PC->Level->ControllerList; C; C = C->nextController)
+    {
+        APawn* Target = C->Pawn;
+        if (!Target || Target == PC->Pawn || !(Target->Health > 0.f) || !Target->bProjTarget || Target->bHidden
+            || PC->Pawn->GetRelationTowards(Target) != 0)
+            continue;
+        const FVector Point = Target->LOSTestLocation();
+        const FVector Delta = Point - Eye;
+        const FLOAT Dist = Delta.Size();
+        if (Dist < 1.f || Dist > 3000.f)
+            continue;
+        const FLOAT Dot = (Delta | ViewDir) / Dist;
+        if (Dot <= BestDot)
+            continue;
+        FCheckResult Hit(1.f);
+        PC->XLevel->SingleLineCheck(Hit, PC->Pawn, Point, Eye, 0x286, FVector(0.f, 0.f, 0.f));
+        if (Hit.Actor)
+            continue;
+        Best = Target;
+        BestDot = Dot;
+        AimPoint = Point;
+    }
+    return Best;
+}
+
 void APlayerController::UpdateRotation(FLOAT DeltaTime, FLOAT MaxPitch)
 {
     if (bInterpolating || (Pawn && Pawn->bInterpolating))
@@ -2121,11 +2155,28 @@ void APlayerController::UpdateRotation(FLOAT DeltaTime, FLOAT MaxPitch)
     // slowed down while on these target types
     if (TargetType == 7 || TargetType == 8 || TargetType == 4 || TargetType == 5 || TargetType == 9 || TargetType == 10)
     {
-        aTurn *= XTurnSlowdown;
-        aLookUp *= XLookUpSlowdown;
+        // port: the host's slowdown when it is the stronger one
+        const UBOOL bPortSlow = GPortAimAssist && AimingHelp && TargetType == 7;
+        aTurn *= bPortSlow ? Min(XTurnSlowdown, GPortAimAssist->Slowdown) : XTurnSlowdown;
+        aLookUp *= bPortSlow ? Min(XLookUpSlowdown, GPortAimAssist->Slowdown) : XLookUpSlowdown;
     }
+    const UBOOL bSticksMoved = aTurn != 0.f || aLookUp != 0.f;
     DesiredRotation.Yaw = static_cast<INT>(aTurn * DeltaTime * 32.0 + DesiredRotation.Yaw);
     DesiredRotation.Pitch = static_cast<INT>(aLookUp * DeltaTime * 32.0 + DesiredRotation.Pitch);
+    // port: while the player aims with the stick, the view drifts onto a visible enemy near the crosshair
+    if (GPortAimAssist && GPortAimAssist->PullRate > 0.f && AimingHelp && bSticksMoved && Pawn && !bBased && !bLimit)
+    {
+        const FVector Eye(Pawn->Location.X, Pawn->Location.Y, Pawn->Location.Z + Pawn->EyeHeight);
+        FVector AimPoint(0.f, 0.f, 0.f);
+        const FLOAT MinDot = std::cos(GPortAimAssist->PullDegrees * (3.14159265f / 180.f));
+        if (PortPullTarget(this, Eye, DesiredRotation.Vector(), MinDot, AimPoint))
+        {
+            const FRotator Want = (AimPoint - Eye).Rotation();
+            const FLOAT Step = Min(GPortAimAssist->PullRate * DeltaTime, 1.f);
+            DesiredRotation.Yaw += static_cast<INT>(static_cast<SWORD>(Want.Yaw - DesiredRotation.Yaw) * Step);
+            DesiredRotation.Pitch += static_cast<INT>(static_cast<SWORD>(Want.Pitch - DesiredRotation.Pitch) * Step);
+        }
+    }
     if (bLimit)
     {
         if (DesiredRotation.Yaw > MaxPlayerYaw)
@@ -2364,6 +2415,8 @@ void UParticleEmitter::execSpawnParticle(FFrame& Stack, RESULT_DECL)
 {
     P_GET_INT(Amount);
     P_FINISH;
+    // port: the worker's update reads and clears the count
+    PortJoinParticlesFor(Owner);
     DeferredParticles += Amount;
 }
 

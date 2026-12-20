@@ -1,7 +1,8 @@
-#include <alloca.h>
+#include <vector>
 #include <cstring>
 
 #include "Core.h"
+#include "PortProfile.h"
 
 TArray<FNameEntry*> FName::Names;
 TArray<INT>         FName::Available;
@@ -56,9 +57,9 @@ FArchive& operator<<(FArchive& Ar, FNameEntry& Entry)
         else
         {
             // too long to fit, keep the first NAME_SIZE - 1 characters
-            TCHAR* Long = static_cast<TCHAR*>(alloca(Length));
-            Ar.Serialize(Long, Length);
-            memcpy(Entry.Name, Long, NAME_SIZE - 1);
+            std::vector<TCHAR> Long(Length);
+            Ar.Serialize(Long.data(), Length);
+            memcpy(Entry.Name, Long.data(), NAME_SIZE - 1);
             Entry.Name[NAME_SIZE - 1] = 0;
         }
     }
@@ -79,6 +80,7 @@ const TCHAR* FName::operator*() const
 // 0x00092771
 FName::FName(const TCHAR* Name, EFindName FindType)
 {
+    FPortZoneIf PortZone(GIsRunning != 0, PZ_NameLookup);
     if (!Initialized)
         appErrorf(TEXT("FName '%s' constructed before FName::StaticInit"), Name);
 

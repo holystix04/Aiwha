@@ -222,10 +222,44 @@ static BYTE* CacheAlign(BYTE* Ptr, INT Alignment)
     return reinterpret_cast<BYTE*>((reinterpret_cast<PTRINT>(Ptr) + Alignment - 1) & ~static_cast<PTRINT>(Alignment - 1));
 }
 
+// port: every 30 s, how the engine's cache (GCache, the only one) is used: a create walks every item, and box checks
+// and actor lighting keep their data here
+namespace
+{
+    INT GPortCacheGets = 0, GPortCacheHits = 0, GPortCacheCreates = 0, GPortCacheWalked = 0;
+    SQWORD GPortCacheBytes = 0;
+    DOUBLE GPortCacheNext = 0.0;
+
+    void PortCacheReport(INT Items)
+    {
+        if ((GPortCacheGets & 255) != 0)
+            return;
+        const DOUBLE Now = appSeconds();
+        if (Now < GPortCacheNext)
+            return;
+        if (GPortCacheNext != 0.0)
+            GLog->Logf(TEXT("memory cache in 30 s: %d gets (%d hits), %d creates of %d KB walking %d items in all; %d items now"),
+                GPortCacheGets, GPortCacheHits, GPortCacheCreates, static_cast<INT>(GPortCacheBytes / 1024), GPortCacheWalked, Items);
+        GPortCacheNext = Now + 30.0;
+        GPortCacheGets = GPortCacheHits = GPortCacheCreates = GPortCacheWalked = 0;
+        GPortCacheBytes = 0;
+    }
+}
+
 BYTE* FMemCache::Get(QWORD Id, FCacheItem*& Item, INT Alignment)
 {
+    // the engine's GCache is the only cache
+    GPortCacheGets++;
+    if (GPortProfileOn && (GPortCacheGets & 255) == 0)
+    {
+        INT Items = 0;
+        for (FCacheItem* It = FirstItem; It && It != LastItem; It = It->LinearNext)
+            Items++;
+        PortCacheReport(Items);
+    }
     if (Id == MruId)
     {
+        GPortCacheHits++;
         Item = MruItem;
         MruItem->Cost += COST_INFINITE;
         return CacheAlign(MruItem->Data, Alignment);
@@ -237,6 +271,7 @@ BYTE* FMemCache::Get(QWORD Id, FCacheItem*& Item, INT Alignment)
             MruId = Id;
             MruItem = HashItem;
             Item = HashItem;
+            GPortCacheHits++;
             HashItem->Time = static_cast<_WORD>(Time);
             HashItem->Cost += COST_INFINITE;
             return CacheAlign(HashItem->Data, Alignment);
@@ -254,8 +289,11 @@ BYTE* FMemCache::Create(QWORD Id, FCacheItem*& Item, INT CreateSize, INT Alignme
     SQWORD BestCost = COST_INFINITE;
     SQWORD Cost = 0;
     FCacheItem* First = FirstItem;
+    GPortCacheCreates++;
+    GPortCacheBytes += CreateSize;
     for (FCacheItem* Last = FirstItem; Last != LastItem; Last = Last->LinearNext)
     {
+        GPortCacheWalked++;
         Cost += Last->Cost;
         for (; First; First = First->LinearNext)
         {

@@ -1,21 +1,28 @@
+#include <atomic>
 #include <chrono>
+#include <thread>
 #include <ctime>
 #include <cstring>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
+#if defined(_WIN32)
+#include <malloc.h>
+#elif defined(__APPLE__)
 #include <unistd.h>
-#if defined(__APPLE__)
 #include <malloc/malloc.h>
 #else
 #include <malloc.h>
+#include <unistd.h>
 #endif
 
 #include "Core.h"
 
+static void* CheckAlloc(void* Ptr, size_t) { return Ptr; }
+
 void* appMalloc(size_t Size)
 {
-    return malloc(Size);
+    return CheckAlloc(malloc(Size), Size);
 }
 
 void* appRealloc(void* Ptr, size_t Size)
@@ -25,7 +32,7 @@ void* appRealloc(void* Ptr, size_t Size)
         free(Ptr);
         return nullptr;
     }
-    return realloc(Ptr, Size);
+    return CheckAlloc(realloc(Ptr, Size), Size);
 }
 
 void appFree(void* Ptr)
@@ -36,7 +43,9 @@ void appFree(void* Ptr)
 // the size the allocator actually gave a block, as the xbox allocator reports for its memory stats
 size_t appMallocSize(void* Ptr)
 {
-#if defined(__APPLE__)
+#if defined(_WIN32)
+    return Ptr ? _msize(Ptr) : 0;
+#elif defined(__APPLE__)
     return malloc_size(Ptr);
 #else
     return malloc_usable_size(Ptr);
@@ -56,12 +65,17 @@ namespace
         return Buffer;
     }
 
+    void HostLog(const TCHAR* Prefix, const TCHAR* Text)
+    {
+        printf("%s: %s\n", Prefix, Text);
+    }
+
     class FOutputDeviceStdout : public FOutputDevice
     {
     public:
         void Serialize(const TCHAR* Text, EName Event) override
         {
-            printf("%s: %s\n", EventName(Event), Text);
+            HostLog(EventName(Event), Text);
         }
     };
 
@@ -80,7 +94,7 @@ namespace
     public:
         void Serialize(const TCHAR* Text, EName Event) override
         {
-            printf("%s: %s\n", EventName(Event), Text);
+            HostLog(EventName(Event), Text);
         }
     };
 
@@ -155,15 +169,15 @@ const TCHAR* appTimestamp(UBOOL Date, UBOOL Time)
 {
     static TCHAR Result[64];
     Result[0] = 0;
-    const time_t Now = time(nullptr);
-    const tm* Local = localtime(&Now);
+    INT Year, Month, DayOfWeek, Day, Hour, Min, Sec, MSec;
+    appSystemTime(Year, Month, DayOfWeek, Day, Hour, Min, Sec, MSec);
     if (Date)
-        strftime(Result, sizeof(Result), "%m/%d/%y", Local);
+        snprintf(Result, sizeof(Result), "%02d/%02d/%02d", Month, Day, Year % 100);
     if (Time)
     {
         if (Date)
             strcat(Result, " ");
-        strftime(Result + strlen(Result), sizeof(Result) - strlen(Result), "%H:%M:%S", Local);
+        snprintf(Result + strlen(Result), sizeof(Result) - strlen(Result), "%02d:%02d:%02d", Hour, Min, Sec);
     }
     return Result;
 }
@@ -202,7 +216,7 @@ void appSystemTime(INT& Year, INT& Month, INT& DayOfWeek, INT& Day, INT& Hour, I
 // 0x0003b53a
 void appSleep(FLOAT Seconds)
 {
-    usleep(static_cast<useconds_t>(Seconds * 1000000.f));
+    std::this_thread::sleep_for(std::chrono::microseconds(static_cast<long long>(Seconds * 1000000.f)));
 }
 
 DOUBLE appSeconds()
@@ -236,13 +250,27 @@ void appPlatformPreInit()
 const TCHAR* appComputerName()
 {
     static TCHAR Name[256];
-    if (!Name[0] && gethostname(Name, sizeof(Name)) != 0)
-        appStrcpy(Name, TEXT("Unknown"));
+    if (!Name[0])
+    {
+#if defined(_WIN32)
+        const char* Host = getenv("COMPUTERNAME");
+        appStrncpy(Name, Host ? Host : "Unknown", ARRAY_COUNT(Name));
+#else
+        if (gethostname(Name, sizeof(Name)) != 0)
+            appStrcpy(Name, TEXT("Unknown"));
+#endif
+    }
     return Name;
 }
 
 const TCHAR* appUserName()
 {
-    const TCHAR* Name = getenv("USER");
+    const TCHAR* Name = getenv(
+#if defined(_WIN32)
+        "USERNAME"
+#else
+        "USER"
+#endif
+    );
     return Name ? Name : TEXT("Unknown");
 }

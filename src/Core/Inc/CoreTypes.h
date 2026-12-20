@@ -26,7 +26,7 @@ typedef char     ANSICHAR;
 typedef ANSICHAR TCHAR;
 #define TEXT(s) s
 
-// an integer big enough to hold a pointer: 4 bytes on xbox and vita, 8 on 64-bit hosts
+// an integer big enough to hold a pointer: 4 bytes on xbox, 8 on 64-bit hosts
 typedef intptr_t  PTRINT;
 typedef uintptr_t UPTRINT;
 

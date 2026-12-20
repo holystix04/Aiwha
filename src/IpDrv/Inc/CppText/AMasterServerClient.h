@@ -10,5 +10,7 @@
     UBOOL Poll(INT WaitTime) override;
     // 0x0022d738
     void Destroy() override;
+    // 0x0022d814
+    void PostScriptDestroyed() override;
     // 0x0022fcfc
     void CreateQueryLink();

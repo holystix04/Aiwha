@@ -1,5 +1,6 @@
 #include "Core.h"
 #include "XboxApi.h"
+#include <stdlib.h>
 
 // fatal stand-ins: the code that calls these is xbox code that nothing in the port runs yet
 #define XBOX_STUB(Name) appErrorf(TEXT("%s has no implementation outside the xbox"), TEXT(#Name))
@@ -12,9 +13,24 @@ void* XboxHeapAlloc(void*, DWORD, DWORD) { XBOX_STUB(RtlAllocateHeap); return nu
 void* XboxHeapReAlloc(void*, DWORD, void*, DWORD) { XBOX_STUB(RtlReAllocateHeap); return nullptr; }
 INT XboxHeapFree(void*, DWORD, void*) { XBOX_STUB(HeapFree); return 0; }
 DWORD XboxHeapSize(void*, DWORD, const void*) { XBOX_STUB(RtlSizeHeap); return 0; }
-void* XboxPhysicalAlloc(DWORD, DWORD, DWORD, DWORD) { XBOX_STUB(XPhysicalAlloc); return nullptr; }
-void XboxPhysicalFree(void*) { XBOX_STUB(XPhysicalFree); }
-DWORD XboxPhysicalSize(void*) { XBOX_STUB(XPhysicalSize); return 0; }
+// physical memory is plain memory on a host. the size and the offset of the block sit in front of the result
+void* XboxPhysicalAlloc(DWORD Size, DWORD, DWORD Alignment, DWORD)
+{
+    const size_t Align = Alignment > 16 ? Alignment : 16;
+    BYTE* Block = static_cast<BYTE*>(malloc(Size + Align * 2));
+    if (!Block)
+        return nullptr;
+    BYTE* Result = reinterpret_cast<BYTE*>((reinterpret_cast<size_t>(Block) + Align * 2 - 1) & ~(Align - 1));
+    reinterpret_cast<DWORD*>(Result)[-2] = Size;
+    reinterpret_cast<DWORD*>(Result)[-1] = static_cast<DWORD>(Result - Block);
+    return Result;
+}
+void XboxPhysicalFree(void* Ptr)
+{
+    if (Ptr)
+        free(static_cast<BYTE*>(Ptr) - reinterpret_cast<DWORD*>(Ptr)[-1]);
+}
+DWORD XboxPhysicalSize(void* Ptr) { return Ptr ? reinterpret_cast<DWORD*>(Ptr)[-2] : 0; }
 void XboxPhysicalProtect(void*, DWORD, DWORD) { XBOX_STUB(XPhysicalProtect); }
 DWORD XboxQueryMemoryProtect(void*) { XBOX_STUB(XQueryMemoryProtect); return 0; }
 void XboxInitializeCriticalSection(void*) { XBOX_STUB(RtlInitializeCriticalSection); }

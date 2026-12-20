@@ -387,8 +387,9 @@ inline FArchive& operator<<(FArchive& Ar, FStaticMeshProjectorRenderInfo* Info)
 }
 
 // 0x0003efdc, vtable 0x003cb8e8, 0x18 bytes. name invented. the compiled form of a hardware shader's text.
-struct FHardwareShaderResource : public FRenderResource
+class FHardwareShaderResource : public FRenderResource
 {
+public:
     FHardwareShaderResource(class UHardwareShader* InOwner, INT InUnknown14) : Owner(InOwner), Unknown14(InUnknown14)
     {
         CacheId = MakeCacheId(RRT_Shader);

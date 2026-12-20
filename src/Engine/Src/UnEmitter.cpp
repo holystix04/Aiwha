@@ -2,6 +2,7 @@
 #include "EngineClasses.h"
 #include "UnEngineGlobals.h"
 #include "UnRender.h"
+#include "PortProfile.h"
 
 namespace
 {
@@ -682,11 +683,152 @@ INT UParticleEmitter::UpdateParticles(FLOAT DeltaTime)
     return ActiveParticles - NumDead;
 }
 
+namespace
+{
+    // port: every 30 s, the emitter classes that updated the most particles, to see where the emitter tick goes
+    void PortCountParticles(AEmitter* Owner, INT Particles)
+    {
+        // keyed by the class's name, which outlives the class across level changes
+        static TMap<INT, INT> Counts;
+        static TMap<INT, INT> Ticks;
+        static DOUBLE Next = 0.0;
+        const INT Key = Owner->GetClass()->GetFName().GetIndex();
+        if (INT* Count = Counts.Find(Key))
+            *Count += Particles;
+        else
+            Counts.Set(Key, Particles);
+        if (INT* Tick = Ticks.Find(Key))
+            (*Tick)++;
+        else
+            Ticks.Set(Key, 1);
+        // reading the clock can be a system call, so it is read every 256 calls
+        static INT Calls = 0;
+        if ((++Calls & 255) != 0)
+            return;
+        const DOUBLE Now = appSeconds();
+        if (Now < Next)
+            return;
+        const UBOOL bFirst = Next == 0.0;
+        Next = Now + 30.0;
+        if (!bFirst)
+        {
+            INT Total = 0;
+            for (INT i = 0; i < Counts.Num(); i++)
+                Total += Counts.ValueAt(i);
+            FString Line;
+            TArray<INT> Used;
+            for (INT n = 0; n < 10; n++)
+            {
+                INT Best = INDEX_NONE;
+                for (INT i = 0; i < Counts.Num(); i++)
+                {
+                    INT Seen;
+                    if (!Used.FindItem(i, Seen) && (Best == INDEX_NONE || Counts.ValueAt(i) > Counts.ValueAt(Best)))
+                        Best = i;
+                }
+                if (Best == INDEX_NONE)
+                    break;
+                Used.AddItem(Best);
+                const INT Name = Counts.KeyAt(Best);
+                const INT* Tick = Ticks.Find(Name);
+                Line += FString::Printf(TEXT("%s %d (%d emitter ticks), "), FName::GetEntry(Name) ? FName::GetEntry(Name)->Name : TEXT("?"),
+                    Counts.ValueAt(Best), Tick ? *Tick : 0);
+            }
+            GLog->Logf(TEXT("particles updated in 30 s: %d; %s"), Total, *Line);
+        }
+        Counts.Empty();
+        Ticks.Empty();
+    }
+}
+
+// port: particle updates on the backend's worker. an emitter actor whose emitters neither trace (beams), read bones
+// (skeletal locations) nor shape a ribbon from its owner hands its UpdateParticles calls to the worker as one job, in
+// emitter order, while the rest of the level ticks; PortJoinParticles waits for them and adds the emitters' bounds to
+// the actor's as the tick would have. nothing else in the update touches shared state but appRand.
+void (*GPortParticleRun)(void (*Fn)(void*), void* Arg) = nullptr;
+void (*GPortParticleWait)() = nullptr;
+
+namespace
+{
+    constexpr INT PortJobEmitters = 16;
+    struct FPortParticleJob
+    {
+        AEmitter* Owner;
+        FLOAT DeltaTime;
+        INT NumUpdates, NumBounds;
+        UParticleEmitter* Updates[PortJobEmitters];
+        UParticleEmitter* Bounds[PortJobEmitters];
+    };
+    constexpr INT PortMaxJobs = 512;
+    FPortParticleJob GPortJobs[PortMaxJobs];
+    INT GPortNumJobs = 0;
+    UBOOL GPortJoining = 0;
+
+    void PortRunParticleJob(void* Arg)
+    {
+        FPortParticleJob& Job = *static_cast<FPortParticleJob*>(Arg);
+        for (INT i = 0; i < Job.NumUpdates; i++)
+            Job.Updates[i]->UpdateParticles(Job.DeltaTime);
+    }
+
+    // whether this tick's updates can go to the worker
+    UBOOL PortCanDefer(AEmitter* Owner)
+    {
+        if (!GPortParticleRun || GPortNumJobs >= PortMaxJobs || Owner->Emitters.Num() > PortJobEmitters)
+            return 0;
+        for (INT i = 0; i < Owner->Emitters.Num(); i++)
+        {
+            UParticleEmitter* Emitter = Owner->Emitters[i];
+            if (!Emitter)
+                continue;
+            if (Emitter->IsA(UBeamEmitter::StaticClass()) || Emitter->IsA(URibbonEmitter::StaticClass()) || Emitter->UseSkeletalLocationAs != 0)
+                return 0;
+            // a warmup runs updates here first, which must not overtake an earlier emitter's job
+            if (!Emitter->WarmedUp && Emitter->WarmupTicksPerSecond != 0.f && Emitter->RelativeWarmupTime != 0.f)
+                return 0;
+        }
+        return 1;
+    }
+}
+
+void PortJoinParticlesFor(AEmitter* Owner)
+{
+    for (INT j = 0; j < GPortNumJobs; j++)
+    {
+        if (GPortJobs[j].Owner == Owner)
+        {
+            PortJoinParticles();
+            return;
+        }
+    }
+}
+
+void PortJoinParticles()
+{
+    if (!GPortNumJobs || GPortJoining)
+        return;
+    GPortJoining = 1;
+    if (GPortParticleWait)
+        GPortParticleWait();
+    for (INT j = 0; j < GPortNumJobs; j++)
+    {
+        FPortParticleJob& Job = GPortJobs[j];
+        for (INT i = 0; i < Job.NumBounds; i++)
+        {
+            if (Job.Bounds[i]->BoundingBox.IsValid)
+                Job.Owner->BoundingBox += Job.Bounds[i]->BoundingBox;
+        }
+    }
+    GPortNumJobs = 0;
+    GPortJoining = 0;
+}
+
 // 0x000fcfbc
 UBOOL AEmitter::Tick(FLOAT DeltaTime, ELevelTick TickType)
 {
     if (!AActor::Tick(DeltaTime, TickType))
         return 0;
+    FPortZone PortZone(PZ_EmitterTick, GetClass()->GetFName().GetIndex(), 0);
     if (!Initialized)
         Initialize();
     if (bDeleteMe || TickType == LEVELTICK_ViewportsOnly)
@@ -698,6 +840,13 @@ UBOOL AEmitter::Tick(FLOAT DeltaTime, ELevelTick TickType)
     UseParticleProjectors = 0;
     UBOOL bAllFinished = 1;
     UBOOL bNoEmitters = 1;
+    FPortParticleJob* PortJob = PortCanDefer(this) ? &GPortJobs[GPortNumJobs] : nullptr;
+    if (PortJob)
+    {
+        PortJob->Owner = this;
+        PortJob->DeltaTime = DeltaTime;
+        PortJob->NumUpdates = PortJob->NumBounds = 0;
+    }
     for (INT i = 0; i < Emitters.Num(); i++)
     {
         UParticleEmitter* Emitter = Emitters[i];
@@ -746,7 +895,14 @@ UBOOL AEmitter::Tick(FLOAT DeltaTime, ELevelTick TickType)
                 Emitter->InactiveTime = 0.f;
             }
             if (Emitter->SecondsBeforeInactive == 0.f || Emitter->InactiveTime <= Emitter->SecondsBeforeInactive)
-                Emitter->UpdateParticles(DeltaTime);
+            {
+                if (PortJob)
+                    PortJob->Updates[PortJob->NumUpdates++] = Emitter;
+                else
+                    Emitter->UpdateParticles(DeltaTime);
+                if (GPortProfileOn)
+                    PortCountParticles(this, Min(Emitter->ActiveParticles, Emitter->MaxActiveParticles));
+            }
             Emitter->Inactive = 1;
             bAllFinished = 0;
         }
@@ -767,8 +923,33 @@ UBOOL AEmitter::Tick(FLOAT DeltaTime, ELevelTick TickType)
             Emitter->Disabled = 1;
         }
 
-        if (Emitter->BoundingBox.IsValid)
+        if (PortJob)
+            PortJob->Bounds[PortJob->NumBounds++] = Emitter;
+        else if (Emitter->BoundingBox.IsValid)
             BoundingBox += Emitter->BoundingBox;
+    }
+    if (PortJob && PortJob != &GPortJobs[GPortNumJobs])
+    {
+        // a join during the loop moved the list: this tick's updates run here instead
+        PortRunParticleJob(PortJob);
+        for (INT i = 0; i < PortJob->NumBounds; i++)
+            if (PortJob->Bounds[i]->BoundingBox.IsValid)
+                BoundingBox += PortJob->Bounds[i]->BoundingBox;
+    }
+    else if (PortJob)
+    {
+        if (PortJob->NumUpdates)
+        {
+            GPortNumJobs++;
+            GPortParticleRun(PortRunParticleJob, PortJob);
+        }
+        else
+        {
+            // nothing to update: the bounds are added now, as without a job
+            for (INT i = 0; i < PortJob->NumBounds; i++)
+                if (PortJob->Bounds[i]->BoundingBox.IsValid)
+                    BoundingBox += PortJob->Bounds[i]->BoundingBox;
+        }
     }
 
     if (Emitters.Num() > 0)

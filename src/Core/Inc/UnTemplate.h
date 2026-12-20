@@ -265,6 +265,8 @@ public:
 
 inline DWORD GetTypeHash(INT A) { return static_cast<DWORD>(A); }
 inline DWORD GetTypeHash(DWORD A) { return A; }
+// port: 64 bit keys, both halves
+inline DWORD GetTypeHash(QWORD A) { return static_cast<DWORD>(A) ^ static_cast<DWORD>(A >> 32) * 0x9e3779b1u; }
 
 // hashed key to value storage shared by TMap and TMultiMap. pairs stay in insertion order; each hash
 // chain starts at its newest pair, so lookups find the most recently added match first.

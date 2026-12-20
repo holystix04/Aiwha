@@ -10,3 +10,5 @@
     virtual void Kill();
     // 0x000fcb78, slot 0xec. CT's name.
     void PostScriptDestroyed() override;
+    // 0x000fcb70, slot 0xbc
+    void Spawned() override { DeleteParticleEmitters = 1; }

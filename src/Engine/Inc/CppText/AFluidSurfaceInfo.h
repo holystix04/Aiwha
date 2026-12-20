@@ -4,6 +4,8 @@
     UBOOL Tick(FLOAT DeltaTime, ELevelTick TickType) override;
     // 0x000a28dc. sizes the vertex buffers and the bounding box from the grid.
     void RebuildBuffers();
+    // 0x000a2bdf, slot 0xbc
+    void Spawned() override { RebuildBuffers(); }
     // 0x000a33af
     void UpdateOscillatorList();
     // 0x000a2be4

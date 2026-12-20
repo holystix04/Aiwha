@@ -7,6 +7,33 @@ FMemCache           GCache;
 UEngine*            GEngine;
 UCubemapManager*    GCubemapManager;
 UAudioSubsystem*    GAudioSubsystem;
+UBOOL (*GMenuPadHintAt)(UViewport* Viewport, FLOAT X, FLOAT Y, INT& PadKey) = nullptr;
+UTexture* (*GPortKeyIcon)(UHelmet* Helmet, INT Key) = nullptr;
+const TCHAR* (*GPortKeyName)(INT Key) = nullptr;
+const TCHAR* (*GPortKeyNote)(INT Key) = nullptr;
+const FPortAimAssist* GPortAimAssist = nullptr;
+const TCHAR* GPortConsoleName = nullptr;
+
+const TCHAR* PortConsoleText(const TCHAR* Text, FString& Buffer)
+{
+    if (!GPortConsoleName || !Text || !appStrfind(Text, TEXT("xbox")))
+        return Text;
+    Buffer = TEXT("");
+    for (const TCHAR* P = Text; *P;)
+    {
+        if (appStrnicmp(P, TEXT("xbox"), 4) == 0)
+        {
+            Buffer += GPortConsoleName;
+            P += 4;
+        }
+        else
+        {
+            const TCHAR One[2] = {*P++, 0};
+            Buffer += One;
+        }
+    }
+    return *Buffer;
+}
 UBOOL               GIMuseStarted;
 ALevelInfo*         GIMuseLevelInfo;
 APawn*              GIMusePlayerPawn;
@@ -383,7 +410,8 @@ void FStatGraph::Render(UViewport* Viewport, FRenderInterface* RI)
 {
     FCanvasUtil CanvasUtil(&Viewport->RenderTarget, RI);
     UCanvas* Canvas = Viewport->Canvas;
-    Canvas->SetClip(0, 0, Viewport->SizeX, Viewport->SizeY);
+    // port: the canvas width, which is the 4:3 layout width on a wide screen. this runs every frame before the hud.
+    Canvas->SetClip(0, 0, Canvas->SizeX, Viewport->SizeY);
 
     if (!bLineGraphHidden)
     {
@@ -562,7 +590,7 @@ void UEngine::Serialize(FArchive& Ar)
 void UGlobalTempObjects::Serialize(FArchive& Ar)
 {
     UObject::Serialize(Ar);
-    if (Ar.IsTrans())
+    if (Ar.IsUnknown12())
         ClearGlobalObjects();
 }
 

@@ -1,6 +1,7 @@
 #include <cstring>
 
 #include "EngineClasses.h"
+#include "PortProfile.h"
 #include "UnEngineGlobals.h"
 #include "UnRender.h"
 #include "UnRenderUtil.h"
@@ -1409,6 +1410,7 @@ static UBOOL LineBoxIntersection(const FBox& Box, const FVector& Start, const FV
 
 UBOOL ATerrainInfo::LineCheck(FCheckResult& Result, const FVector& End, const FVector& Start, const FVector& Extent, DWORD TraceFlags, UBOOL bHiddenQuads)
 {
+    FPortZone PortZone(PZ_LineTerrain);
     const FVector HEnd = WorldToHeightmap(End);
     const FVector HStart = WorldToHeightmap(Start);
     const FLOAT   ExtentX = Abs(Extent | ToHeightmap[1]);

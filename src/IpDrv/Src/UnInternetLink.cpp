@@ -1,16 +1,11 @@
-#include <arpa/inet.h>
-#include <errno.h>
 #include <string.h>
-#include <sys/select.h>
-#include <sys/socket.h>
-#include <unistd.h>
 
 #include "UnInternetLink.h"
 
 // socket errors the tcp and udp links report; the xbox prints winsock numbers
 static INT LastSocketError()
 {
-    return errno;
+    return WSAGetLastError();
 }
 
 // ---------------------------------------------------------------------------------------------- addresses
@@ -91,7 +86,7 @@ FTcpLink::~FTcpLink()
 {
     if (State != TCPSTATE_Closed)
     {
-        close(Data.Socket);
+        closesocket(Data.Socket);
         Data.Socket = INVALID_SOCKET;
     }
     delete Writer;
@@ -220,7 +215,7 @@ void FTcpLink::Connect(FIpAddr Addr)
 {
     if (State != TCPSTATE_Closed)
     {
-        close(Data.Socket);
+        closesocket(Data.Socket);
         Data.Socket = INVALID_SOCKET;
         State = TCPSTATE_Closed;
     }
@@ -376,7 +371,7 @@ void FTcpLink::ReceivePendingData()
     INT Count = static_cast<INT>(recv(Data.Socket, Buffer, sizeof(Buffer), 0));
     if (Count < 1)
     {
-        close(Data.Socket);
+        closesocket(Data.Socket);
         Data.Socket = INVALID_SOCKET;
         State = TCPSTATE_Closed;
         OnClosed();
@@ -457,7 +452,7 @@ void FTcpLink::SendPendingData()
 
     if (State == TCPSTATE_Closing && SendBuffer.Num() == 0)
     {
-        shutdown(Data.Socket, SHUT_WR);
+        shutdown(Data.Socket, SD_SEND);
         State = TCPSTATE_ShutDown;
     }
 }
@@ -466,7 +461,7 @@ void FTcpLink::Close(UBOOL bImmediate)
 {
     if (bImmediate)
     {
-        close(Data.Socket);
+        closesocket(Data.Socket);
         Data.Socket = INVALID_SOCKET;
         State = TCPSTATE_Closed;
     }
@@ -503,7 +498,7 @@ FUdpLink::~FUdpLink()
 {
     if (!bKeepSocket)
     {
-        close(Data.Socket);
+        closesocket(Data.Socket);
         Data.Socket = INVALID_SOCKET;
     }
 }
@@ -540,7 +535,7 @@ void FUdpLink::Poll()
             if (WouldBlock(Code))
                 return;
             // winsock's connection reset; posix reports it as connection refused
-            if (Code == ECONNRESET || Code == ECONNREFUSED)
+            if (Code == WSAECONNRESET || Code == WSAECONNREFUSED)
                 continue;
             GLog->Logf(TEXT("RecvFrom returned SOCKET_ERROR %d"), Code);
             return;

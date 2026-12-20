@@ -31,3 +31,5 @@
 
     // 0x000b1a76
     void Serialize(FArchive& Ar) override;
+    // 0x000b1a10
+    FBox GetRenderBoundingBox(const AActor* Owner) override { return Unknown64; }

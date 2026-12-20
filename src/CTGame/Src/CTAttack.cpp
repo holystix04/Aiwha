@@ -299,7 +299,7 @@ void ACTBot::DoStandingDodge(AActor* Attacker, UGoalQueue* Queue)
     Queue->AddGoal(new(GetOuter()) UGOAL_ChangePhysics((BYTE)2));
     const UBOOL bRight = !bFirst || (bSecond && YawOff >= 0);
     Queue->AddGoal(new(GetOuter()) UGOAL_PlayAnim(FName(bRight ? NAME_DodgeRight : NAME_DodgeLeft), NAME_None, 0, 1e10f, 0, 3));
-    Queue->AddGoal(new(GetOuter()) UGOAL_WaitForLanding());
+    Queue->AddGoal(new(GetOuter()) UGOAL_WaitForLanding);
 }
 
 void ACTBot::DoFlyingDodge(AActor* Attacker, UGoalQueue* Queue)

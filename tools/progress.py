@@ -16,7 +16,7 @@ DONE = ROOT / "progress" / "done.txt"
 PLATFORM = ROOT / "progress" / "platform.csv"
 README = ROOT / "README.md"
 
-# address ranges in .text that hold the C runtime and Xbox system code (not ported, the Vita has its own).
+# address ranges in .text that hold the C runtime and Xbox system code (not ported, hosts have their own).
 # estimated from where library-identified functions cluster; tighten as the layout gets mapped.
 LIB_RANGES = [
     (0x000178CF, 0x0001E72A),

@@ -5,6 +5,7 @@
 #include "UnRender.h"
 #include "Karma.h"
 #include "UnEngineGlobals.h"
+#include "PortProfile.h"
 
 // ---------------------------------------------------------------------------------------------- old formats
 
@@ -84,6 +85,9 @@ namespace
     // count, and puts the points in the order of the new entries. an entry is a header dword with the
     // influence count in bits 28 to 30, more influence dwords, and two dwords of data. a top nibble of 15
     // marks a link to an earlier entry instead, by its position in the data divided by 6.
+    // port: the xbox's two counting passes step over at most 3 influences of an entry while its writing pass steps
+    // over all of them, so an entry with more made them count entries that are not there. that wrote past the end of
+    // the points. every pass here steps over all of them.
     void PackSkinData(TArray<DWORD>& SkinData, TArray<FSkinPoint>* Points)
     {
         FSkinGroup Groups[10];
@@ -116,7 +120,7 @@ namespace
             {
                 const DWORD Num = SkinInfluenceCount(Tag);
                 Groups[Num].Count++;
-                P += Num;
+                P += (Tag & 7) + 1;
             }
             P += 2;
             Entry++;
@@ -148,7 +152,7 @@ namespace
                 }
                 Size += 8;
                 NumOut++;
-                P += Num;
+                P += (Tag & 7) + 1;
                 Group = Num;
             }
             Groups[Group].Size += Size;
@@ -599,7 +603,28 @@ void USkeletalMesh::PostLoad()
             LODModels.Remove(0, Drop);
         Unknown1C4 += Drop;
     }
-    // the rest makes xbox push buffers for each lod model's sections
+    // both section lists of each lod model. 5 is the xbox triangle list
+    for (INT Pass = 0; Pass < 2; Pass++)
+    {
+        for (INT i = 0; i < LODModels.Num(); i++)
+        {
+            FStaticLODModel& Model = LODModels[i];
+            TArray<FSkelMeshSection>& List = Pass == 0 ? Model.Sections : Model.Sections2;
+            FRawIndexBuffer& Buffer = Pass == 0 ? Model.IndexBuffer : Model.IndexBuffer2;
+            INT First = 0;
+            for (INT j = 0; j < List.Num(); j++)
+            {
+                FSkelMeshSection& Section = List[j];
+                if (Section.Unknown12)
+                {
+                    Section.Unknown1C = CompilePushBuffer(5, Section.Unknown12 * 3, &Buffer.Indices[First], 0);
+                    First += Section.Unknown12 * 3;
+                }
+                else
+                    Section.Unknown1C = nullptr;
+            }
+        }
+    }
 }
 
 // 0x000455a6
@@ -1151,6 +1176,15 @@ FPlayAnim ULodMeshInstance::GetActiveAnim(FName Bone)
     return Anim;
 }
 
+void KTermSkeletonKarma(USkeletalMeshInstance* Inst);
+
+// 0x00041f58. the xbox calls UObject's version directly
+void USkeletalMeshInstance::Destroy()
+{
+    KTermSkeletonKarma(this);
+    UObject::Destroy();
+}
+
 USkeletalMeshInstance::USkeletalMeshInstance()
     : LastHitBone(-1)
 {
@@ -1195,6 +1229,7 @@ void USkeletalMeshInstance::SetMesh(UMesh* InMesh)
 // 0x000434c9
 void USkeletalMeshInstance::UpdateAnimation(FLOAT DeltaSeconds)
 {
+    FPortZone PortZone(PZ_Animation);
     ULodMeshInstance::UpdateAnimation(DeltaSeconds);
     for (INT i = 0; i < Directors.Num(); i++)
         if (Directors[i].TurnRate >= 0.f)
@@ -1489,9 +1524,14 @@ UBOOL USkeletalMeshInstance::ApplyAnimChannel(INT ChannelIndex)
 }
 
 // 0x0004adcb
+// port: skeletons posed, for the level render line's per frame count (UnRenderLevel.cpp)
+INT GPortPoses = 0;
+
 void USkeletalMeshInstance::ApplyAnimation(const AActor* Owner, UBOOL bRootOnly)
 {
     USkeletalMesh* SkelMesh = static_cast<USkeletalMesh*>(Mesh);
+    FPortZone PortZone(PZ_Pose, SkelMesh ? SkelMesh->GetFName().GetIndex() : 0, 0);
+    GPortPoses++;
     const INT NumBones = SkelMesh->RefSkeleton.Num();
     if (CachedQuats.Num() != NumBones || CachedPositions.Num() != NumBones)
     {
@@ -1552,6 +1592,7 @@ void USkeletalMeshInstance::ApplyAnimation(const AActor* Owner, UBOOL bRootOnly)
         GAnimPositions.Set(NumBones);
     }
     UBOOL bAnimated = 0;
+    PortZoneEnter(PZ_PoseChannels);
     if (!Unknown11C)
     {
         for (INT i = 0; i < Channels.Num(); i++)
@@ -1574,7 +1615,9 @@ void USkeletalMeshInstance::ApplyAnimation(const AActor* Owner, UBOOL bRootOnly)
         }
     }
 
+    PortZoneLeave();
     // bones to mesh space, and the box around the bones below the root motion bone
+    FPortZone PortBones(PZ_PoseBones);
     const INT FirstBoxBone = SkelMesh->MoveBone + 1;
     for (INT i = 0; i < SkelMesh->RefSkeleton.Num(); i++)
     {
@@ -1820,6 +1863,7 @@ UBOOL UMeshInstance::PointCheck(FCheckResult& Result, AActor* Owner, const FVect
 
 UBOOL UMeshInstance::LineCheck(FCheckResult& Result, AActor* Owner, const FVector& End, const FVector& Start, const FVector& Extent, DWORD ExtraNodeFlags, DWORD TraceFlags)
 {
+    FPortZone PortZone(PZ_LineMesh, Mesh ? Mesh->GetFName().GetIndex() : 0, 0);
     return Mesh->LineCheck(Result, Owner, End, Start, Extent, ExtraNodeFlags, TraceFlags);
 }
 
@@ -2477,6 +2521,7 @@ void KPlaceRagdollBodies(USkeletalMeshInstance* Inst);
 // TRACE_StopAtFirstHit; the bone hit is kept in LastHitBone.
 UBOOL USkeletalMesh::LineCheck(FCheckResult& Result, AActor* Owner, const FVector& End, const FVector& Start, const FVector& Extent, DWORD ExtraNodeFlags, DWORD TraceFlags)
 {
+    FPortZone PortZone(PZ_LineMesh, GetFName().GetIndex(), 0);
     USkeletalMeshInstance* Instance = Cast<USkeletalMeshInstance>(MeshGetInstance(Owner));
     if (!Instance)
         return 1;
@@ -2961,7 +3006,7 @@ void USkeletalMesh::Destroy()
             }
         }
     }
-    if (!GExitPurge && KarmaProps)
+    if (!GIsGarbageCollecting && KarmaProps)
     {
         delete KarmaProps;
         KarmaProps = nullptr;

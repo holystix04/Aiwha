@@ -1,9 +1,4 @@
 #include <cstring>
-#include <cerrno>
-#include <sys/select.h>
-#include <sys/socket.h>
-#include <arpa/inet.h>
-#include <unistd.h>
 
 #include "IpDrvClasses.h"
 
@@ -42,7 +37,7 @@ void UHTTPDownload::Destroy()
 {
     if (ServerSocket != INVALID_SOCKET)
     {
-        close(ServerSocket);
+        closesocket(ServerSocket);
         ServerSocket = INVALID_SOCKET;
     }
     Super::Destroy();
@@ -96,7 +91,7 @@ void UHTTPDownload::ReceiveFile(UNetConnection* InConnection, INT InPackageIndex
         Text += TEXT(".uz2");
     DownloadURL = FURL(&Base, *Text, TRAVEL_Relative);
     const TCHAR* HostName = *(*ProxyServerHost ? ProxyServerHost : DownloadURL.Host);
-    in_addr_t Addr = inet_addr(HostName);
+    DWORD Addr = inet_addr(HostName);
     if (Addr == INADDR_NONE)
     {
         ResolveInfo = new FResolveInfo(HostName);
@@ -126,7 +121,7 @@ UBOOL UHTTPDownload::FetchData()
             memcpy(&ReceivedData[Old], Buffer, Count);
             return 1;
         }
-        if (errno == EWOULDBLOCK)
+        if (WSAGetLastError() == WSAEWOULDBLOCK)
             return 0;
         GLog->Logf(NAME_DevNet, TEXT("HTTPDownload: recv() failed"));
         DownloadError(LocalizeError(TEXT("ConnectionFailed"), TEXT("Engine")));
@@ -180,7 +175,7 @@ void UHTTPDownload::Tick()
             break;
         }
         SetNonBlocking(ServerSocket);
-        if (connect(ServerSocket, reinterpret_cast<sockaddr*>(&ServerAddr), sizeof(ServerAddr)) != -1 || errno == EINPROGRESS || errno == EWOULDBLOCK)
+        if (connect(ServerSocket, reinterpret_cast<sockaddr*>(&ServerAddr), sizeof(ServerAddr)) != -1 || WSAGetLastError() == WSAEINPROGRESS || WSAGetLastError() == WSAEWOULDBLOCK)
         {
             ConnectStartTime = appSeconds();
             HTTPState = HTTP_Connecting;

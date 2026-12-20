@@ -816,7 +816,7 @@ void UStruct::Serialize(FArchive& Ar)
         Link(Ar, 1);
 }
 
-// 0x0009a9d1. object and name references are kept as 4 byte indices, see ReadScriptObject.
+// 0x0009a9d1. object and name references are kept in 4 bytes, see ReadScriptObject.
 BYTE UStruct::SerializeExpr(INT& iCode, FArchive& Ar)
 {
     auto Xfer = [&](INT Size)
@@ -1040,9 +1040,10 @@ void UStruct::SerializeBin(FArchive& Ar, BYTE* Data, INT MaxReadBytes)
     // old DecorationLayer structs lack two properties
     const UBOOL DecoHack = Ar.Ver() < 115 && !appStrcmp(GetName(), TEXT("DecorationLayer"));
 
-    for (TFieldIterator<UProperty> It(this); It; ++It)
+    // port: each struct's property chain, as in SerializeTaggedProperties
+    for (UStruct* S = this; S; S = S->GetInheritanceSuper())
+    for (UProperty* Property = S->PropertyLink; Property; Property = static_cast<UProperty*>(Property->Next))
     {
-        UProperty* Property = *It;
         if (DecoHack && (!appStrcmp(Property->GetName(), TEXT("LitDirectional")) || !appStrcmp(Property->GetName(), TEXT("DisregardTerrainLighting"))))
         {
             GLog->Logf(NAME_Warning, TEXT("DecoHack: skipping property %s"), Property->GetName());
@@ -1192,9 +1193,11 @@ void UStruct::SerializeTaggedProperties(FArchive& Ar, BYTE* Data, UClass* Defaul
     else
     {
         const UBOOL IsClass = IsA(UClass::StaticClass());
-        for (TFieldIterator<UProperty> It(this); It; ++It)
+        // port: walks each struct's property chain (Link puts the properties last in Children, in the same order)
+        // instead of a field iterator that tests every function, state and const on the way. checked equal on mac.
+        for (UStruct* S = this; S; S = S->GetInheritanceSuper())
+        for (UProperty* Property = S->PropertyLink; Property; Property = static_cast<UProperty*>(Property->Next))
         {
-            UProperty* Property = *It;
             if (Unknown && (Property->PropertyFlags & CPF_Static))
                 continue;
             if (!Property->ShouldSerializeValue(Ar))

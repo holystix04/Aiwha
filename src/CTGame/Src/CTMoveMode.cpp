@@ -631,9 +631,10 @@ AActor* ACTBot::PickEnemy()
     return Commanded->IsValidEnemy() ? Commanded : Situation->BestTarget;
 }
 
+// a bot with no squad counts as in combat
 UBOOL ACTBot::IsSquadInCombat() const
 {
-    return Pawn->Squad ? static_cast<ACTSquadNative*>(Pawn->Squad)->IsBattleRestricted() : 0;
+    return Pawn->Squad ? static_cast<ACTSquadNative*>(Pawn->Squad)->IsBattleRestricted() : 1;
 }
 
 void ACTBot::DoDodge(INT Dir, UGoalQueue* Queue)
@@ -679,7 +680,7 @@ void ACTBot::DoStep(INT Dir, UBOOL bAimOnly, UGoalQueue* Queue)
     if (bAimOnly)
         Queue->AddGoal(new(GetOuter()) UGOAL_ChangeAimTurn(Focus, 1, 1, 0, 0));
     Queue->AddGoal(new(GetOuter()) UGOAL_ChangePhysics((BYTE)2));
-    Queue->AddGoal(new(GetOuter()) UGOAL_WaitForLanding());
+    Queue->AddGoal(new(GetOuter()) UGOAL_WaitForLanding);
 }
 
 INT ACTBot::DoCornerStep(INT Dir, UGoalQueue* Queue)
@@ -870,13 +871,21 @@ UBOOL ACTBot::CanSeeOrRemember(AActor* Other)
     return bSees;
 }
 
+UBOOL InPlayersSquad(const APawn* Member)
+{
+    const APawn* Leader = Member->Squad ? Member->Squad->SquadLeader : nullptr;
+    return Leader && Leader != Member && Leader->Controller && Leader->Controller->IsA(APlayerController::StaticClass());
+}
+
 UBOOL ACTBot::CanPerceive(APawn* Other)
 {
     if (Level->Game->bBlindEnemies && !Pawn->GetRelationTowards(1))
         return 0;
     if (!Other->Visibility)
         return 0;
-    if (Other == Pawn->LastHitBy && Level->TimeSeconds - Pawn->LastHitLocalTime < 0.1f)
+    // port: the xbox notices who hit it for 0.1 s, but decides only about once a second, so most hits went unnoticed and
+    // an enemy out of view kept hitting. the player's squad remembers for 3 s.
+    if (Other == Pawn->LastHitBy && Level->TimeSeconds - Pawn->LastHitLocalTime < (InPlayersSquad(Pawn) ? 3.f : 0.1f))
         return 1;
     const FLOAT DX = Other->Location.X - Pawn->Location.X;
     const FLOAT DY = Other->Location.Y - Pawn->Location.Y;

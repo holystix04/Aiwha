@@ -116,14 +116,24 @@ namespace
         return Y < Z ? YNext : ZNext;
     }
 
-    // whether a line check should test the actor. inlined in both line check walks.
-    UBOOL ShouldLineCheck(AActor* Actor, FCollisionOctree* Octree, UBOOL bZeroExtent)
+    // port: actors a line check visited, how many passed the box test, and checks, for the 30 s line
+    INT GPortOctreeChecks = 0, GPortOctreeVisited = 0, GPortOctreeBoxed = 0;
+
+    // whether a line check should test the actor, in two halves inlined in both line check walks: the tag and
+    // blocking flag first, then (port: only once the actor's box is known to meet the line, which gives the same
+    // answer for less) the owner chain and ShouldTrace
+    UBOOL ShouldLineCheckFirst(AActor* Actor, FCollisionOctree* Octree, UBOOL bZeroExtent)
     {
+        GPortOctreeVisited++;
         if (Actor->CollisionTag == static_cast<INT>(Octree->CollisionTag))
             return 0;
         Actor->CollisionTag = Octree->CollisionTag;
-        if (!(bZeroExtent ? Actor->bBlockZeroExtentTraces : Actor->bBlockNonZeroExtentTraces))
-            return 0;
+        return bZeroExtent ? Actor->bBlockZeroExtentTraces : Actor->bBlockNonZeroExtentTraces;
+    }
+
+    UBOOL ShouldLineCheckRest(AActor* Actor, FCollisionOctree* Octree)
+    {
+        GPortOctreeBoxed++;
         // the source actor and its owners are never hit
         for (AActor* Owner = Octree->ChkActor; Owner; Owner = Owner->Owner)
         {
@@ -419,10 +429,12 @@ void FOctreeNode::ActorZeroExtentLineCheck(FCollisionOctree* Octree, FLOAT tx0, 
     for (INT i = 0; i < Actors.Num(); i++)
     {
         AActor* Actor = Actors[i];
-        if (!ShouldLineCheck(Actor, Octree, 1))
+        if (!ShouldLineCheckFirst(Actor, Octree, 1))
             continue;
         if (!LineBoxIntersect(Actor->OctreeBox.GetCenter(), Octree->ChkStart, Octree->ChkDir, Octree->ChkOneOverDir,
                 Actor->OctreeBox.GetExtent()))
+            continue;
+        if (!ShouldLineCheckRest(Actor, Octree))
             continue;
         FCheckResult* NewResult = LineCheckActor(Actor, Octree);
         if (!NewResult)
@@ -524,11 +536,13 @@ void FOctreeNode::ActorNonZeroExtentLineCheck(FCollisionOctree* Octree, const FP
     for (INT i = 0; i < Actors.Num(); i++)
     {
         AActor* Actor = Actors[i];
-        if (!ShouldLineCheck(Actor, Octree, 0))
+        if (!ShouldLineCheckFirst(Actor, Octree, 0))
             continue;
         // the actor's box grown by the extent, against the line
         if (!LineBoxIntersect(Actor->OctreeBox.GetCenter(), Octree->ChkStart, Octree->ChkDir, Octree->ChkOneOverDir,
                 Actor->OctreeBox.GetExtent() + Octree->ChkExtent))
+            continue;
+        if (!ShouldLineCheckRest(Actor, Octree))
             continue;
         if (LineCheckActor(Actor, Octree) && (Octree->ChkTraceFlags & 0x200))
             return;
@@ -628,6 +642,20 @@ void FCollisionOctree::RemoveActor(AActor* Actor)
 
 FCheckResult* FCollisionOctree::ActorLineCheck(FMemStack& Mem, const FVector& End, const FVector& Start, const FVector& Extent, DWORD TraceFlags, DWORD ExtraNodeFlags, AActor* SourceActor)
 {
+    // port: every 30 s, what a line check walks
+    if (GPortProfileOn && (++GPortOctreeChecks & 1023) == 0)
+    {
+        static DOUBLE Next = 0.0;
+        const DOUBLE Now = appSeconds();
+        if (Now >= Next)
+        {
+            if (Next != 0.0)
+                GLog->Logf(TEXT("octree line checks in 30 s: %d, %.1f actors visited and %.1f boxes met per check"), GPortOctreeChecks,
+                    GPortOctreeVisited / static_cast<FLOAT>(GPortOctreeChecks), GPortOctreeBoxed / static_cast<FLOAT>(GPortOctreeChecks));
+            Next = Now + 30.0;
+            GPortOctreeChecks = GPortOctreeVisited = GPortOctreeBoxed = 0;
+        }
+    }
     CollisionTag++;
     ChkResult = nullptr;
     ChkMem = &Mem;

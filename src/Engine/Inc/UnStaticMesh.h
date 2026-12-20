@@ -113,6 +113,21 @@ public:
     TArray<FColor> Colors;
 };
 
+// a static mesh instance's baked lighting: the same stream, read as the diffuse colour (vtable 0x003d46a0)
+class FStaticMeshInstanceColorStream : public FStaticMeshColorStream
+{
+public:
+    // 0x00097e65
+    FStaticMeshInstanceColorStream() {}
+
+    // 0x00097eca
+    INT GetComponents(FVertexComponent* Components) override
+    {
+        Components[0] = { CT_Color, FVF_Diffuse };
+        return 1;
+    }
+};
+
 class FStaticMeshUVStream : public FVertexStream
 {
 public:

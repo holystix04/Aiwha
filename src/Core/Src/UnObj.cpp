@@ -1,8 +1,13 @@
+#if defined(_WIN32)
+#include <malloc.h>
+#else
 #include <alloca.h>
+#endif
 #include <cstdarg>
 #include <cstdio>
 
 #include "Core.h"
+#include "PortProfile.h"
 #include "FMallocXbox.h"
 
 TArray<UObject*>     GObjObjects;
@@ -1070,6 +1075,7 @@ void UObject::ProcessRegistrants()
 // 0x0002b5af
 UClass* UObject::StaticLoadClass(UClass* BaseClass, UObject* InOuter, const TCHAR* InName, const TCHAR* Filename, DWORD LoadFlags, UPackageMap* Sandbox)
 {
+    FPortZoneIf PortZone(GIsRunning != 0, PZ_LoadObject);
     try
     {
         UClass* Class = static_cast<UClass*>(StaticLoadObject(UClass::StaticClass(), InOuter, InName, Filename, LoadFlags | LOAD_Throw, Sandbox));
@@ -1105,6 +1111,7 @@ void SafeLoadError(DWORD LoadFlags, const TCHAR* Error, const TCHAR* Fmt, ...)
 // 0x0002b11b
 UObject* UObject::StaticLoadObject(UClass* ObjectClass, UObject* InOuter, const TCHAR* InName, const TCHAR* Filename, DWORD LoadFlags, UPackageMap* Sandbox)
 {
+    FPortZoneIf PortZone(GIsRunning != 0, PZ_LoadObject);
     if (!InOuter && Filename)
         InOuter = StaticFindObject(UPackage::StaticClass(), nullptr, Filename);
 
@@ -1142,7 +1149,8 @@ UObject* UObject::StaticLoadObject(UClass* ObjectClass, UObject* InOuter, const 
                 if (ULinkerLoad* Linker = GetPackageLinker(TopOuter, Filename, LoadFlags | LOAD_AllowDll, Sandbox, nullptr))
                 {
                     const INT LoadedCount = GObjLoaded.Num();
-                    Result = Linker->Create(ObjectClass, FName(InName, FNAME_Add), InOuter, LoadFlags, 0);
+                    // no outer here, so a name finds its export inside any group
+                    Result = Linker->Create(ObjectClass, FName(InName, FNAME_Add), nullptr, LoadFlags, 0);
                     if (Result && !(LoadFlags & LOAD_Verify))
                     {
                         if (GObjBeginLoadCount == 1 && GObjLoaded.Num() > LoadedCount)
@@ -1294,8 +1302,10 @@ UObject* UObject::StaticFindObjectChecked(UClass* ObjectClass, UObject* InOuter,
     return Result;
 }
 
+// 0x000245c9
 UObject* UObject::StaticFindObject(UClass* ObjectClass, UObject* InObjectPackage, const TCHAR* OrigInName, UBOOL ExactClass)
 {
+    FPortZoneIf PortZone(GIsRunning != 0, PZ_FindObject);
     const UBOOL AnyPackage = InObjectPackage == ANY_PACKAGE;
     UObject* Package = AnyPackage ? nullptr : InObjectPackage;
     const TCHAR* InName = OrigInName;
@@ -1308,8 +1318,19 @@ UObject* UObject::StaticFindObject(UClass* ObjectClass, UObject* InObjectPackage
 
     for (UObject* Hash = GObjHash[GetObjectHash(ObjectName)]; Hash; Hash = Hash->HashNext)
     {
-        if (Hash->Name != ObjectName || !((!Package && AnyPackage) || Hash->Outer == Package))
+        if (Hash->Name != ObjectName)
             continue;
+        if (!(!Package && AnyPackage) && Hash->Outer != Package)
+        {
+            // any package with a named package: the object may sit in a group under it
+            if (!AnyPackage || !Package)
+                continue;
+            UObject* Outer = Hash->Outer;
+            while (Outer && Outer != Package)
+                Outer = Outer->GetOuter();
+            if (!Outer)
+                continue;
+        }
         if (!ObjectClass)
             return Hash;
         if (ExactClass ? Hash->Class == ObjectClass : Hash->Class->IsChildOf(ObjectClass))

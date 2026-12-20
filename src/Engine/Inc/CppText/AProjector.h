@@ -1,5 +1,13 @@
+    // 0x00032971
+    void Destroy() override;
     // 0x00032911
     void PostEditMove() override;
+    // 0x00032986, slot 0x118. a rotating projector rebuilds its frustum every tick.
+    void TickSpecial(FLOAT DeltaSeconds) override
+    {
+        if (Physics == 5)
+            CalcMatrix();
+    }
     // 0x0012e783
     void RenderEditorSelected(FLevelSceneNode* SceneNode, FRenderInterface* RI, FActorRenderData* Data) override;
     // 0x000779f8

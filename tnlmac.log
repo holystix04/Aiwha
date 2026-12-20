@@ -1,0 +1,415 @@
+Init: Name subsystem initialized
+Init: Build: 139
+Init: Engine version: 2226
+Init: Compiled: Jan 25 2005
+Init: Command line:  GEO_01A.ctm -INI=MacPort.ini
+Init: Base directory: /Users/ian/Documents/Code/deltasquad/game/System/
+Init: Character set: ANSI
+Init: Object subsystem initialized
+Init: Computer: Ians-MacBook-Air.local
+Init: User: ian
+Warning: Dynamic load Engine.GameEngine
+Log: Initializing Engine
+Init: Unreal engine initialized
+Warning: Dynamic load BumpTex.StaticEnvmaps.StaticDiffuse
+Warning: Dynamic load BumpTex.StaticEnvmaps.StaticSpecularMatte
+Warning: Dynamic load BumpTex.StaticEnvmaps.StaticSpecularDull
+Warning: Dynamic load BumpTex.StaticEnvmaps.StaticSpecularPolished
+Warning: Dynamic load BumpTex.StaticEnvmaps.StaticSpecularShiny
+Log: (Karma): Beginning Karma for game.
+Log: (Karma): Creating MeAssetDB.
+Log: (Karma): Loading: Ambient.ka
+Log: (Karma): Loading: Clone.ka
+Log: (Karma): Loading: Droid.ka
+Log: (Karma): Loading: Geonosian.ka
+Log: (Karma): Loading: RASAnimProps.ka
+Log: (Karma): Loading: Trandoshan.ka
+Log: (Karma): Loading: Turrets.ka
+Log: (Karma): Loading: Vehicles.ka
+Log: (Karma): Loading: Wookiee.ka
+Log: (Karma): Finished Creating MeAssetDB (27 Assets).
+Log: Browse: Entry 11/14/26 09:40:04
+Log: Pre load memory watermark: 0
+Log: LoadMap: Entry 11/14/26 09:40:04
+Log: Pre load memory watermark: 0
+Warning: Dynamic load Entry.myLevel
+Log: Entry load time: 0.013 sec
+Log:  Entry init actor coll time: 0.000 sec
+Log:  Entry init BeginPlay time: 0.001 sec 11/14/26 09:40:04
+Log: Post load memory watermark: 0
+Log: Entry init time: 0.026 sec
+Log: Entry file load stats: Opens 0, Seeks 0, Skips 0, Reads 0 KB / 0, Serialize 0 KB / 0
+Log: Exiting LoadMap 11/14/26 09:40:04
+Warning: Failed to load 'NULL': Can't resolve package name
+Warning: Failed to load 'Class None.': Failed to find object 'Class None.'
+IMaster: Could not load interaction [ini:Engine.Engine.DefaultPlayerMenu]
+ScriptLog: Team 255
+ScriptWarning: GameInfo Entry.InGameTempName (Function Engine.GameInfo.Login:0581) Failed to assign pawn class to new player!
+ScriptLog: Couldn't spawn player of type None at Entry.PlayerStart0
+Init: Input system initialized for InGameTempName
+Init: Game engine init time: 2.590095 seconds total, 2.590095 app
+Log: Browse: GEO_01A.ctm?Name=Player?team=255 11/14/26 09:40:04
+Log: Pre load memory watermark: 0
+Log: LoadMap: Loading new level. Pausing/Stopping file caching.
+Log: Unloading: LinkerLoad Transient.InGameTempName
+ScriptWarning: CTLoadingInfo Entry.InGameTempName (Function XInterface.MenuBase.Init:0012) Accessed None: InGameTempName.Owner
+ScriptWarning: CTLoadingInfo Entry.InGameTempName (Function XInterfaceCTMenus.CTLoadingInfo.Init:0017) Accessed None: InGameTempName.Owner
+Warning: Dynamic load GUIContent.LoadInfoScreens.GEO_01
+Log: LoadMap: GEO_01A.ctm?Name=Player?team=255 11/14/26 09:40:04
+Log: Collecting garbage
+Log: Purging garbage
+Log: Garbage: objects: 20093->20092; refs: 191307
+Log: FName Current Count: 30343
+Log: Pre load memory watermark: 0
+Warning: Dynamic load GEO_01A.myLevel
+Log: (Karma): Initialising Karma for Level.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.99999994).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999900103).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999976993).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999978244).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999952018).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 1).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 1).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999951959).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999996543).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999958158).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 1).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.99994576).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999921918).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999931335).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999970794).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999922514).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999958158).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999991715).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999930561).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999984801).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999951959).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999993265).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999930501).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999984801).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999906778).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999930561).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999984801).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999906778).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999906778).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999906778).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999906778).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.99998951).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999902308).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999902308).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999976575).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999906898).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.999924839).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.99993217).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.99990648).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+qhull precision warning: 
+The initial hull is narrow (the cosine of the minimum angle is 0.99990648).
+A coplanar point may lead to a wide facet.  Options 'Qs' (search for best
+initial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)
+may remove this warning.  Use 'Pp' to ignore this warning.
+See 'Limitations' in qh-impre.htm.
+Log: GEO_01A.ctm load time: 0.468 sec
+Log:  GEO_01A.ctm init actor coll time: 0.001 sec
+Log: Game class is 'CTGameInfoSP'
+Log: Level is Level GEO_01A.myLevel
+Log: *** WARNING - PATHS MAY NOT BE VALID ***
+Log: Bringing Level GEO_01A.myLevel up for play (0) 11/14/26 09:40:05...
+ScriptLog: InitGame: ?Name=Player?team=255
+ScriptLog: Base Mutator is GEO_01A.InGameTempName
+ScriptLog: GameInfo::InitGame : bEnableStatLogging False
+ScriptLog: MusicStat is InGameTempName
+ScriptLog: ACTION_PlaySound: non-existant SoundSourceTag, not playing
+ScriptLog: ACTION_PlaySound: non-existant SoundSourceTag, not playing
+ScriptLog: CTGameInfo::CreateTeam: Using TeamOverride for team#5
+ScriptLog: CTGameInfo::CreateTeam: Using TeamOverride for team#7
+Log:  GEO_01A.ctm init BeginPlay time: 0.023 sec 11/14/26 09:40:05
+Log: Spawning new actor for Viewport InGameTempName
+ScriptLog: Team 255
+Log: PortAudio: bank GEN_SOUND, 1662 waves, 1662 cues
+Log:  GEO_01A.ctm init audio start time: 0.018 sec
+Log: Post load memory watermark: 0
+Log: GEO_01A.ctm init time: 0.877 sec
+Log: GEO_01A file load stats: Opens 0, Seeks 0, Skips 0, Reads 0 KB / 0, Serialize 0 KB / 0
+Log: Exiting LoadMap 11/14/26 09:40:05
+Log: Starting Engine
+Log: Entering Loop
+Log: Precaching: GEO_01A.InGameTempName
+Log: Static mesh batches: 0 vertex bytes, 0 index bytes
+Log: Geometry precache time: 0.182 sec
+Log: Texture precache time: 0.152 sec
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: Unloading: LinkerLoad Transient.InGameTempName
+Log: PROF fps 0.3 ms/frame 3828.3 build 204.8 (gfx 16.9) streams 46.9 swap 0.4 draws 1755 verts 1461 idx 1515312 bv 0.0 hw 57.3 litdraws 0 litverts 0
+Log: PROF fps 52.2 ms/frame 19.1 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99512 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.4 ms/frame 19.4 build 4.3 (gfx 0.8) streams 2.0 swap 0.2 draws 91 verts 246 idx 99509 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.1 ms/frame 19.6 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.0 ms/frame 19.6 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.1 ms/frame 19.6 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99509 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.1 ms/frame 19.6 build 4.3 (gfx 0.8) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.6 ms/frame 19.4 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.6 ms/frame 19.4 build 4.4 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.1 ms/frame 19.6 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99509 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 50.5 ms/frame 19.8 build 4.4 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.1 ms/frame 19.6 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99509 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.0 ms/frame 19.6 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.1 ms/frame 19.6 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.6 ms/frame 19.4 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.6 ms/frame 19.4 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 52.5 ms/frame 19.1 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99509 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.1 ms/frame 19.6 build 4.4 (gfx 0.8) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 52.0 ms/frame 19.2 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.1 ms/frame 19.6 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99509 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.6 ms/frame 19.4 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.0 ms/frame 19.6 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.6 ms/frame 19.4 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.0 ms/frame 19.6 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.1 ms/frame 19.6 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 52.0 ms/frame 19.2 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 52.5 ms/frame 19.1 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99509 bv 0.0 hw 0.0 litdraws 0 litverts 0
+Log: PROF fps 51.1 ms/frame 19.6 build 4.3 (gfx 0.7) streams 2.0 swap 0.2 draws 91 verts 246 idx 99508 bv 0.0 hw 0.0 litdraws 0 litverts 0

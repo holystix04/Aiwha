@@ -220,6 +220,8 @@ struct FActorRenderData
 
     // 0x001394ed
     explicit FActorRenderData(AActor* InActor);
+    // port only: a query can outlive the actor, and the xbox reads freed memory there
+    ~FActorRenderData();
     // 0x001397a5
     void Update();
 };
@@ -254,3 +256,18 @@ public:
     // 0x001613e0. the light reaching a point with this surface normal, bShadowed cutting direct light.
     FLOAT SampleIntensity(const FVector& Point, const FVector& Normal, UBOOL bShadowed) const;
 };
+
+// port: set by a renderer while it fills a vertex stream it can wait for. SkinVertices then copies its bones into
+// memory from GPortSkinAlloc and hands its vertex loop to GPortSkinRun, which finishes it before the frame is drawn.
+extern void* (*GPortSkinAlloc)(INT Bytes);
+extern void (*GPortSkinRun)(void (*Fn)(void*), void* Arg);
+// port: the backend's worker for particle updates and the wait for it; null runs them at once (UnEmitter.cpp)
+extern void (*GPortParticleRun)(void (*Fn)(void*), void* Arg);
+extern void (*GPortParticleWait)();
+// finishes the particle updates handed to the worker this tick; anything that reads, changes or deletes an
+// emitter's particles first calls it
+void PortJoinParticles();
+// forgets the static owners' model collision caches (UnModel.cpp)
+void PortFlushOwnedModels();
+// the same, only when this emitter actor has an update on the worker; for script changing one emitter mid tick
+void PortJoinParticlesFor(class AEmitter* Owner);

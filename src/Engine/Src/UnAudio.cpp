@@ -1,4 +1,5 @@
 #include "EngineClasses.h"
+#include "PortProfile.h"
 #include "UnEngineGlobals.h"
 #include "UnAudio.h"
 #include "UnRender.h"
@@ -26,8 +27,9 @@ FLOAT USound::GetDuration()
     if (Duration < 0.f)
     {
         Duration = 0.f;
+        // the xbox asks its audio library at 0x247e35; the port asks its audio subsystem
         if (GAudioSubsystem)
-            NOT_DECOMPILED(0x00247e35);
+            Duration = GAudioSubsystem->GetSoundDuration(this);
     }
     return Duration;
 }
@@ -304,7 +306,9 @@ FAbstractSource* UAudioSubsystem::GetNewQueuedSource()
 void UAudioSubsystem::EmptyQueuedSources()
 {
     for (INT i = 0; i < QueuedSources.Num(); i++)
+    {
         delete QueuedSources[i];
+    }
     QueuedSources.Empty();
 }
 
@@ -974,6 +978,10 @@ INT UAudioSubsystem::PlayUSound(AActor* Actor, USound* Sound, const FVector& Loc
         return 0;
     FLOAT Radius = Params->RadiusXBox <= 0.f ? Params->Radius : Params->RadiusXBox;
     Source->Init(0, Actor, Rendered, Sound, NewFlags, Slot, Index, &Location, BaseVolume, Volume, Pitch, FadeTime, Radius, Priority);
+    // port: a voice line's request, to tell a line asked for twice from one played twice
+    if (Params->Category == 1)
+        GLog->Logf(TEXT("voice line: queue %s (%s) id %d on %s flags %x slot %x from %s"), Rendered->GetName(), Sound->GetName(), Source->Id,
+            Actor ? Actor->GetName() : TEXT("none"), NewFlags, Slot, GPortSoundCaller ? GPortSoundCaller : TEXT("native"));
     return Source->Id;
 }
 
@@ -1891,6 +1899,7 @@ static void SortSourcesByPriority(FAbstractSource** Sources, INT Num)
 // rest start or carry on.
 void UAudioSubsystem::Update(FSceneNode* SceneNode)
 {
+    FPortZone PortZone(PZ_AudioUpdate);
     if (!Viewport)
         return;
     DOUBLE StartUpdate = 0.0;
@@ -1908,7 +1917,7 @@ void UAudioSubsystem::Update(FSceneNode* SceneNode)
     else if (1.f <= DeltaTime)
         DeltaTime = 1.f;
     UpdateDuckVolume(DeltaTime);
-    GetListener(ViewportIndex)->Update(SceneNode);
+    { FPortZone PortListener(PZ_AudioListener); GetListener(ViewportIndex)->Update(SceneNode); }
     const UBOOL bRealtime = SceneViewport->IsRealtime();
     if (!bRealtime && bWasRealtime)
     {
@@ -1929,6 +1938,7 @@ void UAudioSubsystem::Update(FSceneNode* SceneNode)
         if (ViewportIndex == 0)
         {
             FListener* Listener = GetListener(0);
+            FPortZone PortListener(PZ_AudioListener);
             UpdateListener(Listener);
             SetEnvironmentEffect(Listener->Effect, Listener->EffectXbox);
             UpdateAudioEnvData(*Listener);
@@ -1936,10 +1946,14 @@ void UAudioSubsystem::Update(FSceneNode* SceneNode)
             DOUBLE StartAmbients = 0.0;
             if (DebugFlags & 0x100)
                 StartAmbients = appSeconds();
-            UpdateAmbients(bRealtime);
+            {
+                FPortZone PortAmbients(PZ_AudioAmbients);
+                UpdateAmbients(bRealtime);
+            }
             if (DebugFlags & 0x100)
                 AmbientTime = appSeconds() - StartAmbients;
         }
+        FPortZone PortMusic(PZ_AudioMusic);
         IMuseTick();
     }
     PlatformTick(static_cast<FLOAT>(GetListener(ViewportIndex)->DeltaTime));
@@ -1957,6 +1971,7 @@ void UAudioSubsystem::Update(FSceneNode* SceneNode)
     if (ViewportIndex >= 1)
         return;
 
+    PortZoneEnter(PZ_AudioPriority);
     TArray<FAbstractSource*> Sources = QueuedSources;
     for (INT i = 0; i < GetSourceCount(); i++)
     {
@@ -1974,6 +1989,7 @@ void UAudioSubsystem::Update(FSceneNode* SceneNode)
         SourceBaseUpdateTime = appSeconds() - StartPriority;
     if (NumSources)
         SortSourcesByPriority(Sources.GetData(), NumSources);
+    PortZoneLeave();
 
     // the priority of the first source that gets no voice
     const FLOAT Cutoff = NumSources < GetSourceCount() + 1 ? 0.f : Sources[GetSourceCount()]->Priority;
@@ -1981,7 +1997,9 @@ void UAudioSubsystem::Update(FSceneNode* SceneNode)
     {
         FAbstractSource* Source = GetSourceByIndex(i);
         if (Source->IsPlaying() && Source->Priority <= Cutoff && !(GetSourceByIndex(i)->SlotFlags & 1))
+        {
             Source->Stop();
+        }
     }
 
     DOUBLE StartPlay = 0.0;
@@ -1990,9 +2008,15 @@ void UAudioSubsystem::Update(FSceneNode* SceneNode)
     for (INT i = 0; i < Min(GetSourceCount(), NumSources); i++)
     {
         FAbstractSource* Source = Sources[i];
-        if (!Source->bInUse || !(Cutoff < Source->Priority) || (Source->IsPlaying() && !Source->IsQueued()))
+        // port: only queued sources start. a voice the mixer finished since the list was made would play again.
+        if (!Source->bInUse || !(Cutoff < Source->Priority) || !Source->IsQueued())
             continue;
+        const INT QueuedId = Source->Id;
+        USound* QueuedSound = Source->Sound;
         PlaySource(Source);
+        // port: which queued voice line got a voice
+        if (QueuedSound && QueuedSound->GetParams()->Category == 1)
+            GLog->Logf(TEXT("voice line: start %s id %d %s"), QueuedSound->GetName(), QueuedId, Source->Sound ? TEXT("playing") : TEXT("dropped"));
         // category 1 sounds may be subtitled
         if (!Source->Sound || Source->Sound->GetParams()->Category != 1)
             continue;
@@ -2018,6 +2042,7 @@ void UAudioSubsystem::Update(FSceneNode* SceneNode)
         StartSources = appSeconds();
     NumDuckingVoicesPlaying = 0;
     bVoiceCuesDisabled = bVoiceCuesDisabledManually;
+    FPortZone PortSources(PZ_AudioSources);
     for (INT i = 0; i < GetSourceCount(); i++)
     {
         FAbstractSource* Source = GetSourceByIndex(i);
@@ -2031,10 +2056,13 @@ void UAudioSubsystem::Update(FSceneNode* SceneNode)
     if (DebugFlags & 0x100)
         SourceUpdateTime = appSeconds() - StartSources;
     EmptyQueuedSources();
+    FPortZone PortPlatform(PZ_AudioPlatform);
     PlatformUpdate(SceneNode, DeltaTime);
     if (DebugFlags & 0x100)
         UpdateTime = appSeconds() - StartUpdate;
 }
+
+const TCHAR* GPortSoundCaller = nullptr;
 
 static const TCHAR* NameOrNone(UObject* Object)
 {

@@ -1,8 +1,8 @@
     // an input command name and what it runs. 0xc bytes on the xbox.
     struct FAlias
     {
-        FName   Alias;
-        FString Command;
+        FName         Alias;
+        FStringNoInit Command;
     };
 
     // names invented. how long a key has been down, for holds and taps. 8 bytes on the xbox.
@@ -56,7 +56,8 @@
     };
 
     FAlias       Aliases[40];     // 0x2c
-    FString      Bindings[255];   // 0x20c, by EInputKey
+    // no-init strings, as 0x000a4f8e constructs both arrays: the defaults copied in before the constructor stay
+    FStringNoInit Bindings[255];  // 0x20c, by EInputKey
     UViewport*   Viewport;        // 0xa04
     FInputReplay Replay;          // 0xa08
     UEnum*       InputKeys;       // 0xa2c

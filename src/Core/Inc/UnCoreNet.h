@@ -127,6 +127,8 @@ public:
     void Copy(UPackageMap* Other);
     // 0x000c1ba1. adds Other's packages that have a loaded parent, then renumbers.
     void CopyLinkers(UPackageMap* Other);
+    // 0x000c1bf5. the object count of the map lookups end at, which sets how many bits an object index takes.
+    INT GetMaxObjectIndex() const;
 
     TArray<FPackageInfo> List;
 

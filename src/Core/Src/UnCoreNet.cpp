@@ -307,6 +307,15 @@ FPackageInfo& UPackageMap::AddNewPackage()
     return *new (&List[List.Add()]) FPackageInfo(nullptr);
 }
 
+// 0x000c1bf5
+INT UPackageMap::GetMaxObjectIndex() const
+{
+    const UPackageMap* Map = this;
+    while (Map->Unknown30)
+        Map = Map->Unknown30;
+    return Map->ObjectsByIndex.Num();
+}
+
 // 0x000c308a
 void UPackageMap::Copy(UPackageMap* Other)
 {
