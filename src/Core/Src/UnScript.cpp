@@ -20,6 +20,17 @@ UObject*   GPropObject;
 DWORD      GRuntimeUCFlags;
 UBOOL      GIsScriptable;
 
+// pc (core 0x1012ef80): script jumps since the last level tick, and script functions running now.
+// the level resets both at the start of each tick.
+static INT GRunawayCount = 0;
+static INT GRecurseCount = 0;
+
+void GInitRunaway()
+{
+    GRunawayCount = 0;
+    GRecurseCount = 0;
+}
+
 namespace
 {
     UBOOL GNativesInitialized;
@@ -463,6 +474,9 @@ void UObject::ProcessInternal(FFrame& Stack, RESULT_DECL)
     if (ObjectFlags & SingularFlag)
         return;
     ObjectFlags |= SingularFlag;
+    // pc (core 0x1013c1c0): more than 250 script functions deep is fatal. the xbox does not count.
+    if (++GRecurseCount > 250)
+        Stack.Logf(NAME_Critical, TEXT("Infinite script recursion (%i calls) detected"), 250);
 
     // statement results go here. the xbox clears 8 bytes, the size of a string there.
     BYTE Buffer[1024];
@@ -477,6 +491,7 @@ void UObject::ProcessInternal(FFrame& Stack, RESULT_DECL)
         Stack.Code++;
         (Stack.Object->*GNatives[EX_DebugInfo])(Stack, Result);
     }
+    GRecurseCount--;
     ObjectFlags &= ~SingularFlag;
 }
 
@@ -632,9 +647,22 @@ void UObject::execSwitch(FFrame& Stack, RESULT_DECL)
 }
 IMPLEMENT_FUNCTION(UObject, EX_Switch, execSwitch)
 
+// pc (core 0x1012f430, 0x1012f4a0): more than a million script jumps in one tick is a runaway loop, which is
+// fatal unless -norunaway is given. the xbox does not count.
+static void CheckRunaway(FFrame& Stack)
+{
+    if (++GRunawayCount > 1000000)
+    {
+        if (!ParseParam(appCmdLine(), TEXT("norunaway")))
+            Stack.Logf(NAME_Critical, TEXT("Runaway loop detected (over %i iterations)"), 1000000);
+        GRunawayCount = 0;
+    }
+}
+
 // 0x000b704b
 void UObject::execJump(FFrame& Stack, RESULT_DECL)
 {
+    CheckRunaway(Stack);
     const _WORD Offset = Stack.ReadWord();
     Stack.Code = Stack.Node->Script.GetData() + Offset;
 }
@@ -643,6 +671,7 @@ IMPLEMENT_FUNCTION(UObject, EX_Jump, execJump)
 // 0x000b7069
 void UObject::execJumpIfNot(FFrame& Stack, RESULT_DECL)
 {
+    CheckRunaway(Stack);
     const _WORD Offset = Stack.ReadWord();
     UBOOL Value = 0;
     Stack.Step(Stack.Object, &Value);

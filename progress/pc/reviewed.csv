@@ -2236,3 +2236,882 @@ engine.dll,104a6130,same,"checked by hand: the same show flag, draw type, corona
 engine.dll,104a6400,changed,"leaves projectors out of wireframe views through UViewport::IsWire (pc 103dea20), where the xbox's IsWire is a stub that returns 0; ours called the projector's IsPendingKill there (fixed)"
 engine.dll,105253d0,same,"checked by hand: the same properties, in our order"
 engine.dll,10531a10,same,"checked by hand: the same terrain to world coordinates and inverse as ours"
+core.dll,10101890,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10101c40,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,10102570,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,101025c0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10102660,inline,FString::operator* from our headers
+core.dll,10102680,same,same calls; the builds inline different FString and TArray helpers
+core.dll,10102a30,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,10102b90,inline,"TArray<char>::Realloc, from our headers' templates; the builds keep separate copies"
+core.dll,101030d0,same,"checked by hand: FString from a string, copied unless told to borrow it; our FString always copies, which behaves the same"
+core.dll,10103190,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,101031e0,same,"checked by hand: FStringTemp from a string; our FString has no temp type, which behaves the same"
+core.dll,10103290,inline,FStringTemp destructor; our FString has no temp type
+core.dll,101032d0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,10103a50,same,same calls; the builds inline different FString and TArray helpers
+core.dll,10103ad0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,10103b50,inline,"TArray<char>::Set, from our headers' templates"
+core.dll,10103d10,same,checked by hand: FString from a string as our operator=
+core.dll,10103e10,inline,"TArray<char>::operator=, from our headers' templates"
+core.dll,10103f30,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,10103f50,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,10104060,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,101042a0,inline,"copies a TArray<char>, from our headers' templates"
+core.dll,101043b0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,10104440,same,same calls; the builds inline different FString and TArray helpers
+core.dll,10104460,same,checked by hand: as our FString::operator+
+core.dll,10104510,same,same calls; the builds inline different FString and TArray helpers
+core.dll,10104560,same,checked by hand: as our FString::operator*
+core.dll,10104610,same,checked by hand: FString path append as our operator*
+core.dll,10104810,inline,"TArray<FString>::operator=, from our headers' templates"
+core.dll,10104c90,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,10104e10,inline,"UObject::operator delete frees through GMalloc, from our headers"
+core.dll,10104ec0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10104fc0,inline,UObject::GetOuter from our headers; the xbox pair (Parse_INT) is wrong
+core.dll,10104fd0,inline,UObject::GetIndex from our headers; the xbox pair is wrong
+core.dll,10105010,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,10105080,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,101053f0,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,10105410,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,10105590,inline,StaticClass from DECLARE_CLASS in our headers; the xbox inlines it
+core.dll,101056d0,inline,StaticClass from DECLARE_CLASS in our headers; the xbox pair is wrong
+core.dll,10105940,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,10106570,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,10106620,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10106780,inline,UClass::GetDefaults from our headers; the xbox pair (appAtoi) is wrong
+core.dll,101067a0,inline,UClass::GetDefaultActor from our headers; the xbox pair (TArray::FindItem) is wrong
+core.dll,10107920,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,101079b0,inline,checked by hand: FName to FString from our headers
+core.dll,10107cc0,same,checked by hand: FArchiveCountMem as the xbox
+core.dll,10109200,inline,"TArray<char>::operator=, from our headers' templates"
+core.dll,10109820,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,10109ee0,inline,compiler-generated member-wise copy
+core.dll,1010a000,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,1010a150,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,1010a230,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,1010a770,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,1010a980,inline,StaticClass from DECLARE_CLASS in our headers; the xbox pair (AActor::NetTripleChanged) is wrong
+core.dll,1010aa50,same,same calls; the xbox-only string is a name constant read as text
+core.dll,1010b160,inline,StaticClass from DECLARE_CLASS in our headers; the xbox inlines it
+core.dll,1010b6b0,inline,checked by hand: UObjectProperty's cpp-property constructor from our headers; the xbox inlines it
+core.dll,1010c060,inline,StaticClass from DECLARE_CLASS in our headers; the xbox inlines it
+core.dll,1010c730,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,1010cd10,inline,"TObjectIterator<UClass>::operator++, from our headers; the xbox pair (UStruct::IsChildOf) is wrong"
+core.dll,1010d470,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,1010d520,same,same calls and strings; editor and commandlet export code
+core.dll,1010d860,inline,"operator<< for TArray<FString>, from our headers' templates"
+core.dll,1010e1a0,same,same calls and strings; editor and commandlet export code
+core.dll,10110620,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10111110,same,checked by hand: FBitReader over a buffer as the xbox
+core.dll,101118b0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10112830,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,10112d90,inline,StaticClass from DECLARE_CLASS in our headers; the xbox inlines it
+core.dll,10112e50,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10113c90,inline,FVector serialization from our headers; the xbox pair (TArray<FStaticMeshCollisionTriangle> operator<<) is wrong
+core.dll,10114870,inline,FPlane::operator+ from our headers; the xbox pair (USkeletalMeshInstance::GetBoneCoords_Index) is wrong
+core.dll,10114960,inline,FPlane::operator* from our headers; the xbox pair (FBspNode::ChildOutside) is wrong
+core.dll,10114bf0,inline,FSphere(int) from our headers; the xbox pair (ViewportHasDynamicLights) is wrong
+core.dll,10114f60,inline,FRotator from three ints from our headers; the xbox pair (FTranslationMatrix) is wrong
+core.dll,10115e20,inline,FBox from two corners from our headers; the xbox pair (FCoronaList::Add) is wrong
+core.dll,1011b230,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,1011b240,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,1011b8d0,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,1011b8e0,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,1011b960,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,1011ba60,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,1011c730,inline,FMatrix serialization from our headers; the xbox pair (FAttachAlias operator<<) is wrong
+core.dll,1011d300,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,1011d340,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,1011e3f0,inline,"TArray::InsertZeroed, from our headers' templates"
+core.dll,1011f8a0,same,"checked by hand: all six components under 0.0001, the xbox's 00147a64; exported, but no pc binary imports it"
+core.dll,1011f9e0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10120a20,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,10120d00,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10123170,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,10123590,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10123a50,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,10123c40,same,"checked by hand: looks the name up in the first VfHash up the state chain; exported, but no pc binary imports it"
+core.dll,10123ca0,same,"checked by hand: the pc logs a found native to GNull, and in the editor checks only with -checkbind; the game is the same"
+core.dll,10124020,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,101242f0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10124a00,inline,"TArray::Set of 8-byte elements, from our headers' templates"
+core.dll,10125590,same,"checked by hand: as ours; the builds inline different helpers, and """"NULL"""" is in the editor's legacy-value warning"
+core.dll,10125f40,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,101260e0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10126200,same,"checked by hand: as ours, with the <Super>Defaults classes from the Properties package; the pc keeps Dependencies and PackageImports, which we read and discard, since nothing in the game reads them"
+core.dll,101267c0,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,101270e0,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,101271e0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10127ba0,same,"checked by hand: as ours; the size check logs VERIFY and exits, then the replication tables"
+core.dll,101280b0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10129660,inline,"TArray::Realloc, from our headers' templates"
+core.dll,1012ab10,inline,"operator<< for TArray<UObject*>, from our headers' templates"
+core.dll,1012b180,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,1012b4b0,same,checked by hand: as ours
+core.dll,1012c5a0,same,checked by hand: FClassNetCache as the xbox
+core.dll,1012ccc0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,1012d860,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,1012e5a0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,1012e8a0,inline,compiler-generated member-wise copy
+core.dll,1012eb30,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,1012ef90,same,"checked by hand: as ours; a critical message is fatal, the rest go to the log with the function and offset"
+core.dll,1012f430,changed,"more than a million jumps in one level tick is fatal unless -norunaway; written in UnScript.cpp, with GInitRunaway called from ULevel::Tick as on the pc"
+core.dll,1012f4a0,changed,more than a million jumps in one level tick is fatal unless -norunaway; written in UnScript.cpp
+core.dll,1012fa00,same,checked by hand: as our source; the xbox folded it into an identical native
+core.dll,1012fa20,same,checked by hand: as our source; the xbox folded it into an identical native
+core.dll,1012fa80,same,checked by hand: as our source; the xbox folded it into an identical native
+core.dll,1012fa90,same,checked by hand: as our source; the xbox folded it into an identical native
+core.dll,1012faa0,same,checked by hand: as our source; the xbox folded it into an identical native
+core.dll,1012fb40,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1012fe80,same,checked by hand: as our source; the xbox folded it into an identical native
+core.dll,101371e0,same,checked by hand: as our source; the xbox folded it into an identical native
+core.dll,10137270,same,checked by hand: as our source; the xbox folded it into an identical native
+core.dll,10137410,same,checked by hand: as our source; the xbox folded it into an identical native
+core.dll,101379b0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,10137a10,same,same calls; the builds inline different FString and TArray helpers
+core.dll,10137b60,same,same calls; the builds inline different FString and TArray helpers
+core.dll,10137e60,same,"checked by hand: as ours, including the dynamic array length assignment"
+core.dll,101381a0,same,checked by hand: as our source; the xbox folded it into an identical native
+core.dll,1013a3c0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013b920,same,"checked by hand: as ours, including the disallowed flags message"
+core.dll,1013ba80,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013bd80,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013c1c0,changed,more than 250 script functions deep is fatal; written in UnScript.cpp
+core.dll,1013cee0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013d1c0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013d2e0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013d380,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013d420,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013d4d0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013d580,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013d640,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013d780,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013d8a0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013d9c0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013dab0,same,"checked by hand: as ours, with the -utrace BEGIN/END lines and the out parameters copied back"
+core.dll,1013e020,same,"checked by hand: as ours; probe mask, IsPendingKill, remote functions and -utrace lines"
+core.dll,1013e410,same,checked by hand: as ours; the opcode name goes to a script debugger only when one is installed
+core.dll,1013e520,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013e670,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1013f6d0,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,1013f7e0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,1013ff40,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,10140c10,same,checked by hand: calls as ours; the extra pc calls are log helpers
+core.dll,10142040,same,checked by hand: as ours; the extra strings are its localized errors' section names
+core.dll,10142820,same,"checked by hand: strings and calls as ours (Missing, Failed import, Broken import)"
+core.dll,10145010,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,10148380,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10148d50,same,"checked by hand: makes the file streaming thread's table, as the xbox; nothing in the pc's game binaries streams through it (only ALAudio could, which the port replaces), so the port has none"
+core.dll,10149130,inline,"appToAnsi returns its argument, as our header; the xbox pair (FIpAddr::MakeIpAddr) is wrong"
+core.dll,10149210,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,10149240,inline,FOutputDevice::Log from our headers
+core.dll,10149270,inline,FOutputDevice::Log from our headers
+core.dll,101492c0,inline,checked by hand: in our headers; the xbox inlines it everywhere
+core.dll,10149e90,same,"checked by hand: waits for the file streaming thread and frees its table, as the xbox; the port has no such thread"
+core.dll,1014b890,same,checked by hand: as ours
+core.dll,1014b950,same,"checked by hand: as ours, but it also stops the file streaming thread, which the port does not have, and frees IpDrv's resolver lock"
+core.dll,1014bda0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1014c120,same,"checked by hand: FString::Printf(""""%i""""), the number ReplaceMark_INT inserts"
+core.dll,1014c180,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1014c340,same,checked by hand: FString serialization as our operator<<
+core.dll,1014c660,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1014cab0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1014cbe0,same,"checked by hand: as ours; the xbox inlines its platform pre-init. the pc also makes gethostbyname_mutex, which only IpDrv's resolver uses"
+core.dll,1014d3a0,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1014d740,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1014e310,same,"checked by hand: as ours, which already refuses names ending in .dll; the xbox looked in D:\System\"
+core.dll,1014f410,same,checked by hand: FString::ReplaceMark with a number as ours
+core.dll,1014f4a0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10153b00,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,10153b10,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10154800,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,101548a0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,101548c0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10154910,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10155ea0,same,checked by hand: FObjMemRow::Sort (obj list) as the xbox; the builds inline the compare differently
+core.dll,101561c0,inline,"empties an array, from our headers' templates"
+core.dll,10156220,same,checked by hand: FObjectProfiler::Remove counts one object fewer
+core.dll,10156a10,same,"checked by hand: as ours; """"(none)"""" is the text for an empty object"
+core.dll,101571d0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10157320,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,101590c0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10159c20,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,10159eb0,same,"checked by hand: the object check, which also logs the object it is called on; nothing in the game calls it"
+core.dll,1015a370,changed,checks the guid of every package but the voice packages; the xbox also left DM_ and CTF_ maps unchecked
+core.dll,1015a950,same,checked by hand: as ours; the pc dropped the xbox check that each object routed PostLoad
+core.dll,1015afd0,same,checked by hand: TestReach for the garbage collector's reachability check as the xbox; the pair's name was guessed
+core.dll,1015b8d0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,1015ba40,same,checked by hand: counts the object tables' memory as the xbox
+core.dll,1015be90,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,1015bfc0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,1015c3d0,same,checked by hand: UTextBuffer from a string as the xbox
+core.dll,1015c5b0,same,checked by hand: also logs when it unloads a package's dll; the port unloads none
+core.dll,1015d190,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,1015da60,inline,compiler-generated member-wise copy; the xbox inlines it
+core.dll,1015dc40,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,1015dd00,same,checked by hand: strings and calls as ours; the extra pc calls are log and array helpers
+core.dll,1015dfd0,same,checked by hand: the shortest path from a root object as the xbox's FindRootPath; the builds inline different array code
+core.dll,1015e670,same,same calls; the builds inline different FString and TArray helpers
+core.dll,1015e990,inline,"copies an element, from our headers' templates"
+core.dll,1015ea00,same,checked by hand: strings and calls as ours (ObjectNotFound)
+core.dll,1015ee60,inline,"TMultiMap::MultiFind, from our headers' templates"
+core.dll,1015ef90,same,checked by hand: as ours; the builds inline different array and map code
+core.dll,1015f610,same,"port: after binding a package's dll the pc registers its natives and loads the script of its native classes that have no linker; the port links every package's code in and registers it at start-up, before any script can load, as the xbox did"
+core.dll,1015f8f0,same,checked by hand: as ours; the extra strings are its localized errors' section names
+core.dll,1015fef0,same,checked by hand: as ours; the xbox looked in D:\System\
+core.dll,10160c50,same,same calls and strings; editor and commandlet export code
+core.dll,10160d10,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,10161360,same,"checked by hand: as ours; -CONFLICTS, -NOGC, 30000 objects, Transient package, UnrealShare remap"
+core.dll,10161860,same,"checked by hand: as ours; """"package """" names the load for BeginLoad"
+core.dll,10162a00,same,"checked by hand: UObject's native constructor; the xbox pair is UField's, which calls it"
+core.dll,10162b90,same,"checked by hand: the pc adds MEM and other allocator commands, and drops the xbox's HASH totals; debugging commands nothing in the game sends"
+core.dll,10164300,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,101643f0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10164560,same,same calls and strings; editor and commandlet export code
+core.dll,101646c0,same,same calls and strings; editor and commandlet export code
+core.dll,10164960,same,same calls and strings; editor and commandlet export code
+core.dll,10164b50,same,same calls and strings; editor and commandlet export code
+core.dll,10165040,same,same calls and strings; editor and commandlet export code
+core.dll,10165370,same,checked by hand: as ours; the pc calls the archive's object operator directly
+core.dll,10165620,same,same calls and strings; editor and commandlet export code
+core.dll,101657a0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10165830,same,same calls and strings; editor and commandlet export code
+core.dll,10165990,same,same calls and strings; editor and commandlet export code
+core.dll,10166780,same,same calls; the xbox-only string is a name constant read as text
+core.dll,10166910,same,"checked by hand: as ours, warning of unresolved references except to sounds"
+core.dll,10166d10,same,same calls; the xbox-only string is a name constant read as text
+core.dll,10167070,same,same calls; the xbox-only string is a name constant read as text
+core.dll,10167270,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,101675d0,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,101676c0,inline,"empties an array, from our headers' templates"
+core.dll,10167700,same,same calls; the xbox-only string is a name constant read as text
+core.dll,101677f0,same,same calls; the xbox-only string is a name constant read as text
+core.dll,10169560,same,same calls and fields up to inlining; the builds compile it differently
+core.dll,10169740,same,same calls; the stats files differ only in inlined FString code
+core.dll,10169880,same,"checked by hand: the frame stat record made on first use, as ours"
+core.dll,10169dd0,same,checked by hand: FStatRecord's dotted name from its parents as our GetFullName
+core.dll,1016a000,same,same calls; the stats files differ only in inlined FString code
+core.dll,1016a1f0,same,same calls; the stats files differ only in inlined FString code
+core.dll,1016a4b0,same,same calls; the stats files differ only in inlined FString code
+core.dll,1016a620,same,checked by hand: FString::ReplaceMark with a float for the stats files
+core.dll,1016a6b0,same,checked by hand: FString::ReplaceMark with a float for the stats files
+core.dll,1016a740,same,same calls; the stats files differ only in inlined FString code
+core.dll,1016aa20,same,same calls; the stats files differ only in inlined FString code
+core.dll,1016acb0,same,same calls; the stats files differ only in inlined FString code
+core.dll,1016b340,same,"port: the pc's allocator start-up over a heap of its own; the port allocates through the host, as it does for the xbox's"
+core.dll,1016b4b0,same,"port: windows' text for an error code; only the windows launcher calls it, which src/Launch replaces"
+core.dll,1016bae0,changed,"the process's cpu time from GetProcessTimes, where the xbox gives appSeconds; written in Core.cpp from the host's process clock"
+core.dll,1016bb40,same,port: Sleep for the time in whole milliseconds; the port sleeps through the host for the same time
+core.dll,1016c150,same,"port: the folder the exe is in; the port's launcher sets it to the game's System folder, which is that folder"
+core.dll,1016c210,changed,"the computer's name with only letters and digits kept; written in Core.cpp, the name from the host"
+core.dll,1016cc90,same,"port: the pc's allocator over a 256 MB reserve; the port allocates through the host, as it does for the xbox's"
+core.dll,1016d420,same,"port: FFileManagerGeneric::IsDrive, windows drive letters and shares; the port's paths have none"
+core.dll,1016dfe0,same,port: part of FFileManagerWindows; the port's file manager has its own
+core.dll,1016f0a0,same,port: FFileManagerWindows::CreateFileReader; the port's file manager opens through the host
+core.dll,1016f440,same,port: FFileManagerWindows's file reader; the port's file manager reads through the host
+core.dll,1016f7d0,same,"port: FFileManagerWindows::CreateFileWriter: read-only files made writable, append, no replace, shared read; the port's file manager takes the same flags"
+core.dll,10170ae0,changed,names the version of windows in GMachineOS and GRunningOS and logs it; the xbox names the xbox. written in Core.cpp from the host
+core.dll,10171110,changed,"also logs the page size, processor count and memory (GPageSize, GProcessorCount, GPhysicalMemory) and sets a ctrl-c handler that posts a quit; written in UnMisc.cpp from the host, whose own handlers quit"
+core.dll,10171825,changed,part of appPlatformInit: measures the cpu's speed into GSecondsPerCycle and GMachineCPU; the port's cycles are the host clock's nanoseconds
+core.dll,10171b11,same,"part of appPlatformInit: -CPUSPEED= overrides the measured speed; not ported, since the port's cycle counter is the host clock"
+core.dll,101725f0,same,port: FFileManagerWindows; the port's file manager has its own
+core.dll,10172b80,same,"port: LoadLibrary of the package's dll; the port's code is linked in, so every package binds, as on the xbox"
+core.dll,101737d0,changed,"RELAUNCH starts the exe again with the arguments, and MEMSTAT and MEMINFO print windows' memory; already in our source, which closes the game for RELAUNCH and leaves out the memory commands"
+core.dll,10174890,same,checked by hand: zlib 1.1.3 deflate in both; the xbox's string is constant bytes read as text
+core.dll,10175dd0,same,checked by hand: zlib 1.1.3 deflateInit2_ in both; the xbox's strings are constant bytes read as text
+core.dll,10176cc0,same,checked by hand: zlib 1.1.3 send_tree in both; the builds inline different helpers
+core.dll,10177910,same,checked by hand: zlib 1.1.3 set_data_type in both
+core.dll,10177b40,same,checked by hand: zlib 1.1.3 _tr_init in both; the xbox's string is constant bytes read as text
+core.dll,10177bb0,same,checked by hand: zlib 1.1.3 gen_codes in both
+core.dll,10177e90,same,checked by hand: zlib 1.1.3 _tr_stored_block in both; the pc calls copy_block twice where the xbox inlined one
+core.dll,10178470,same,checked by hand: zlib 1.1.3 inflate_blocks in both; the pc calls inflate_flush where the xbox inlined it
+core.dll,101790a0,same,checked by hand: zlib 1.1.3 inflate_codes in both
+core.dll,101797a0,same,checked by hand: zlib 1.1.3 huft_build in both
+core.dll,10179d30,same,checked by hand: zlib 1.1.3 inflate_trees_dynamic in both
+core.dll,10101ba0,inline,frees memory through GMalloc; appFree in our headers
+core.dll,10101d40,inline,compiler-generated vector deleting destructor
+core.dll,101024e0,inline,compiler-generated vector deleting destructor
+core.dll,10102600,inline,compiler-generated vector deleting destructor
+core.dll,10102ce0,inline,"TArray::Empty, from our headers' templates"
+core.dll,101039b0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,10103ed0,inline,"a TArray's destructor, from our headers' templates"
+core.dll,10104710,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,101047e0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,10104880,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,101048d0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,10104a70,inline,"TArray::Remove, from our headers' templates"
+core.dll,10104c00,inline,an empty function
+core.dll,10105160,inline,compiler-generated vector deleting destructor
+core.dll,10105340,inline,DECLARE_CLASS in our headers makes it
+core.dll,10105490,inline,compiler-generated vector deleting destructor
+core.dll,101054f0,inline,DECLARE_CLASS in our headers makes it
+core.dll,10105510,inline,DECLARE_CLASS in our headers makes it
+core.dll,101056f0,inline,DECLARE_CLASS in our headers makes it
+core.dll,10105e00,inline,compiler-generated vector deleting destructor
+core.dll,10105e60,inline,DECLARE_CLASS in our headers makes it
+core.dll,101067b0,inline,"TArray::Empty, from our headers' templates"
+core.dll,101068c0,inline,"TArray::Empty, from our headers' templates"
+core.dll,10106900,inline,"TArray::Empty, from our headers' templates"
+core.dll,10106940,inline,"TArray::Empty, from our headers' templates"
+core.dll,10106980,inline,"TArray::Empty, from our headers' templates"
+core.dll,101069c0,inline,"TArray::Empty, from our headers' templates"
+core.dll,10106ae0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,10108110,inline,compiler-generated vector deleting destructor
+core.dll,101089d0,inline,"TArray::Empty, from our headers' templates"
+core.dll,10108c80,inline,"a TArray taking over another's memory, from our headers' templates"
+core.dll,10108d20,inline,"a TArray taking over another's memory, from our headers' templates"
+core.dll,10108e90,inline,"TArray::Remove, from our headers' templates"
+core.dll,10108f60,inline,"TArray::Remove, from our headers' templates"
+core.dll,101092c0,inline,"TArray::operator=, from our headers' templates"
+core.dll,1010ac30,inline,compiler-generated vector deleting destructor
+core.dll,1010acd0,inline,DECLARE_CLASS in our headers makes it
+core.dll,1010b180,inline,DECLARE_CLASS in our headers makes it
+core.dll,1010b230,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1010b3f0,inline,DECLARE_CLASS in our headers makes it
+core.dll,1010ba30,inline,DECLARE_CLASS in our headers makes it
+core.dll,1010be50,inline,DECLARE_CLASS in our headers makes it
+core.dll,1010c2b0,inline,DECLARE_CLASS in our headers makes it
+core.dll,1010c4d0,inline,DECLARE_CLASS in our headers makes it
+core.dll,1010caa0,inline,compiler-generated deleting destructor
+core.dll,1010cc80,inline,"TArray::Empty, from our headers' templates"
+core.dll,1010cf80,inline,"TArray::Empty, from our headers' templates"
+core.dll,1010d3f0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1010d4e0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1010d620,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1010d6b0,inline,"a TMap's destructor, from our headers' templates"
+core.dll,1010dab0,inline,compiler-generated deleting destructor
+core.dll,1010de00,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1010e0e0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1010ed50,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1010f060,inline,"TArray::Empty, from our headers' templates"
+core.dll,10110d40,inline,compiler-generated vector deleting destructor
+core.dll,10110e40,inline,compiler-generated vector deleting destructor
+core.dll,1011d110,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1011d2f0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1011e460,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,101204e0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,10120980,inline,compiler-generated deleting destructor
+core.dll,101214e0,inline,"TArray::Empty, from our headers' templates"
+core.dll,10121520,inline,"TArray::Empty, from our headers' templates"
+core.dll,10121560,inline,"TArray::Empty, from our headers' templates"
+core.dll,101215a0,inline,"TArray::Empty, from our headers' templates"
+core.dll,10121820,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,10121f30,inline,"TArray::Empty, from our headers' templates"
+core.dll,10122c70,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,10124bc0,inline,"a TArray taking over another's memory, from our headers' templates"
+core.dll,10124c10,inline,"TArray::Remove, from our headers' templates"
+core.dll,10126c30,inline,"TArray::operator=, from our headers' templates"
+core.dll,10126ca0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,101292a0,inline,"TArray::Empty, from our headers' templates"
+core.dll,101292e0,inline,"TArray::Empty, from our headers' templates"
+core.dll,10129320,inline,"TArray::Empty, from our headers' templates"
+core.dll,10129360,inline,"TArray::Empty, from our headers' templates"
+core.dll,10129aa0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,10129b30,inline,"TArray::Empty, from our headers' templates"
+core.dll,10129d70,inline,"TArray::Empty, from our headers' templates"
+core.dll,10129e40,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,10129e80,inline,"TArray::Empty, from our headers' templates"
+core.dll,1012b730,inline,"a TMap's destructor, from our headers' templates"
+core.dll,1012b810,inline,"a TMap's destructor, from our headers' templates"
+core.dll,1012b8f0,inline,"a TMap's destructor, from our headers' templates"
+core.dll,1012b980,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1012b9e0,inline,"TArray::Remove, from our headers' templates"
+core.dll,1012ba50,inline,"a TArray taking over another's memory, from our headers' templates"
+core.dll,1012bb60,inline,"TArray::Remove, from our headers' templates"
+core.dll,1012c740,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1012c7e0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1012cfd0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1012ddb0,inline,"a TArray's destructor, from our headers' templates"
+core.dll,1012dfc0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1012e0a0,inline,"TArray::Remove, from our headers' templates"
+core.dll,1012ea30,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,101407e0,inline,compiler-generated deleting destructor
+core.dll,10140810,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,10153730,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,101537e0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,101537f0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,101538c0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,101538d0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,10153ac0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,10154b20,inline,compiler-generated deleting destructor
+core.dll,10154b50,inline,compiler-generated deleting destructor
+core.dll,10154e00,inline,"TArray::Empty, from our headers' templates"
+core.dll,10154fe0,inline,"TArray::Empty, from our headers' templates"
+core.dll,101554d0,inline,"TArray::Empty, from our headers' templates"
+core.dll,101555a0,inline,"TArray::Empty, from our headers' templates"
+core.dll,10158940,inline,compiler-generated deleting destructor
+core.dll,101592b0,inline,"a TMap's destructor, from our headers' templates"
+core.dll,10159390,inline,"a TMap's destructor, from our headers' templates"
+core.dll,1015add0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1015afa0,inline,compiler-generated deleting destructor
+core.dll,1015bd30,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1015be00,inline,compiler-generated deleting destructor
+core.dll,1015c990,inline,compiler-generated vector deleting destructor
+core.dll,1015cdd0,inline,compiler-generated vector deleting destructor
+core.dll,1015cfd0,inline,compiler-generated vector deleting destructor
+core.dll,1015d110,inline,compiler-generated deleting destructor
+core.dll,1015d140,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1015d780,inline,compiler-generated deleting destructor
+core.dll,1015d7b0,inline,"a TArray's destructor, from our headers' templates"
+core.dll,1015d850,inline,"a TArray's destructor, from our headers' templates"
+core.dll,1015e1b0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1015e9c0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,10169a70,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1016a600,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1016b2c0,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016bdf0,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016c480,same,port: cpuid for appPlatformInit's cpu detection; the port asks the host
+core.dll,1016c520,inline,an empty function
+core.dll,1016c530,inline,an empty function
+core.dll,1016c7a0,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016c930,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016cbf0,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016d110,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016d2d0,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016dbf0,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016dc40,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016de10,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016dfc0,inline,"an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it"
+core.dll,1016e000,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016e1c0,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016e1f0,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016e370,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016e510,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016e6f0,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016e7d0,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016e840,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016e8b0,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016eca0,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016ed30,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016ee40,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016ef30,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,1016efa0,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016f3c0,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016f6e0,inline,compiler-generated deleting destructor
+core.dll,1016f9e0,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016fab0,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016fb10,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016fc50,inline,compiler-generated deleting destructor
+core.dll,10170250,same,port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host
+core.dll,10170390,inline,"FString::Substitute with a number, a helper of Localize's callers; the port formats the string in place"
+core.dll,10170420,inline,"FString::Substitute with a string, a helper of Localize's callers; the port formats the string in place"
+core.dll,101704b0,inline,"FString::Substitute with a string, a helper of Localize's callers; the port formats the string in place"
+core.dll,10171433,same,"part of appPlatformInit (0x10171110), which ghidra splits off: cpu, memory and the file streaming thread; see that row"
+core.dll,10171c8d,same,"part of appPlatformInit (0x10171110), which ghidra splits off: cpu, memory and the file streaming thread; see that row"
+core.dll,10171db7,same,"part of appPlatformInit (0x10171110), which ghidra splits off: cpu, memory and the file streaming thread; see that row"
+core.dll,10171e54,same,"part of appPlatformInit (0x10171110), which ghidra splits off: cpu, memory and the file streaming thread; see that row"
+core.dll,10171ebc,same,"part of appPlatformInit (0x10171110), which ghidra splits off: cpu, memory and the file streaming thread; see that row"
+core.dll,10172770,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,10174640,library,zlib 1.1.3
+core.dll,10174e60,library,zlib 1.1.3
+core.dll,10174fd0,library,zlib 1.1.3
+core.dll,10175160,library,zlib 1.1.3
+core.dll,10175370,library,zlib 1.1.3
+core.dll,10177ab0,library,zlib 1.1.3
+core.dll,10178330,library,zlib 1.1.3: zcalloc
+core.dll,1017a4e2,library,c runtime: exception unwinding
+core.dll,1017a586,library,c runtime: exception unwinding
+core.dll,1017a7ae,library,c runtime: exception unwinding
+core.dll,1017a9fe,library,c runtime
+core.dll,10182070,library,compiler-generated: sets up global objects at start
+core.dll,10182fa0,library,compiler-generated: destroys a global object at exit
+core.dll,10182fb0,library,compiler-generated: destroys a global object at exit
+core.dll,10182fc0,library,compiler-generated: destroys a global object at exit
+core.dll,10182fd0,library,compiler-generated: destroys a global object at exit
+core.dll,10182fe0,library,compiler-generated: destroys a global object at exit
+core.dll,10182ff0,library,compiler-generated: destroys a global object at exit
+core.dll,10183000,library,compiler-generated: destroys a global object at exit
+core.dll,10183010,library,compiler-generated: destroys a global object at exit
+core.dll,10183020,library,compiler-generated: destroys a global object at exit
+core.dll,10183030,library,compiler-generated: destroys a global object at exit
+core.dll,10183040,library,compiler-generated: destroys a global object at exit
+core.dll,10183050,library,compiler-generated: destroys a global object at exit
+core.dll,10183060,library,compiler-generated: destroys a global object at exit
+core.dll,10183070,library,compiler-generated: destroys a global object at exit
+core.dll,10183080,library,compiler-generated: destroys a global object at exit
+core.dll,10183090,library,compiler-generated: destroys a global object at exit
+core.dll,101830a0,library,compiler-generated: destroys a global object at exit
+core.dll,101830b0,library,compiler-generated: destroys a global object at exit
+core.dll,101830c0,library,compiler-generated: destroys a global object at exit
+core.dll,10183110,library,compiler-generated: destroys a global object at exit
+core.dll,10183120,library,compiler-generated: destroys a global object at exit
+core.dll,10183130,library,compiler-generated: destroys a global object at exit
+core.dll,10183140,library,compiler-generated: destroys a global object at exit
+core.dll,10183150,library,compiler-generated: destroys a global object at exit
+core.dll,10183160,library,compiler-generated: destroys a global object at exit
+core.dll,10183170,library,compiler-generated: destroys a global object at exit
+core.dll,10183180,library,compiler-generated: destroys a global object at exit
+core.dll,10183190,library,compiler-generated: destroys a global object at exit
+core.dll,101831a0,library,compiler-generated: destroys a global object at exit
+core.dll,101831b0,library,compiler-generated: destroys a global object at exit
+core.dll,101831c0,library,compiler-generated: destroys a global object at exit
+core.dll,101831d0,library,compiler-generated: frees a global array at exit
+core.dll,10183210,library,compiler-generated: frees a global array at exit
+core.dll,10183250,library,compiler-generated: destroys a global object at exit
+core.dll,10183260,library,compiler-generated: destroys a global object at exit
+core.dll,10183270,library,compiler-generated: destroys a global object at exit
+core.dll,10183280,library,compiler-generated: frees a global array at exit
+core.dll,101832c0,library,compiler-generated: frees a global array at exit
+core.dll,10183300,library,compiler-generated: frees a global array at exit
+core.dll,10183340,library,compiler-generated: frees a global array at exit
+core.dll,10183380,library,compiler-generated: frees a global array at exit
+core.dll,101833c0,library,compiler-generated: frees a global array at exit
+core.dll,10183400,library,compiler-generated: destroys a global object at exit
+core.dll,10183410,library,compiler-generated: destroys a global object at exit
+core.dll,10183420,library,compiler-generated: destroys a global object at exit
+core.dll,10183430,library,compiler-generated: destroys a global object at exit
+core.dll,10183440,library,compiler-generated: destroys a global object at exit
+core.dll,10183450,library,compiler-generated: destroys a global object at exit
+core.dll,10183460,library,compiler-generated: destroys a global object at exit
+core.dll,10183470,library,compiler-generated: destroys a global object at exit
+core.dll,10183480,library,compiler-generated: destroys a global object at exit
+core.dll,10183490,library,compiler-generated: destroys a global object at exit
+core.dll,101834a0,library,compiler-generated: destroys a global object at exit
+core.dll,101834b0,library,compiler-generated: destroys a global object at exit
+core.dll,101834c0,library,compiler-generated: destroys a global object at exit
+core.dll,101834d0,library,compiler-generated: destroys a global object at exit
+core.dll,101834e0,library,compiler-generated: destroys a global object at exit
+core.dll,101834f0,library,compiler-generated: destroys a global object at exit
+core.dll,10183500,library,compiler-generated: destroys a global object at exit
+core.dll,10183510,library,compiler-generated: destroys a global object at exit
+core.dll,10183520,library,compiler-generated: destroys a global object at exit
+core.dll,10183530,library,compiler-generated: destroys a global object at exit
+core.dll,10183540,library,compiler-generated: destroys a global object at exit
+core.dll,10183550,library,compiler-generated: destroys a global object at exit
+core.dll,10183560,library,compiler-generated: destroys a global object at exit
+core.dll,10183570,library,compiler-generated: destroys a global object at exit
+core.dll,10183580,library,compiler-generated: destroys a global object at exit
+core.dll,10183590,library,compiler-generated: destroys a global object at exit
+core.dll,101835a0,library,compiler-generated: destroys a global object at exit
+core.dll,10183640,library,compiler-generated: destroys a global object at exit
+core.dll,10183650,library,compiler-generated: destroys a global object at exit
+core.dll,10183660,library,compiler-generated: destroys a global object at exit
+core.dll,10183670,library,compiler-generated: destroys a global object at exit
+core.dll,10105d10,inline,DECLARE_CLASS in our headers makes it
+core.dll,1010df90,inline,DECLARE_CLASS in our headers makes it
+core.dll,1015ce30,inline,DECLARE_CLASS in our headers makes it
+ctgame.dll,10006410,same,"checked by hand: as ours; the new assignment takes the goal's subject, member, goal, owner, state class and parallel flag"
+ctgame.dll,1003e210,same,"checked by hand: as ours; idle state 2, focus on the pawn, bAutoSelectRunOrWalk, combat enabled"
+ctmarkers.dll,10001220,same,"checked by hand: as ours (FinishSetupMarker); default stance, then channel 3 played with rate 1, alpha 1 and frame -1"
+ctmarkers.dll,10002800,same,"checked by hand: as ours (FinishSetupMarker); the same code as 0x10001220"
+ctmarkers.dll,10002d10,same,"checked by hand: as ours (FinishSetupMarker); the same code as 0x10001220"
+ctmarkers.dll,100058a0,same,checked by hand: DECLARE_CLASS's InternalConstructor
+ctmarkers.dll,10005940,same,checked by hand: DECLARE_CLASS's InternalConstructor
+xinterface.dll,10710a30,changed,"the widget under the mouse takes the focus before the click is handled; written in XInterface.cpp in place of the port's own active-area check"
+xinterface.dll,10710bf0,changed,"the widget under the mouse takes the focus after the button is let go; written in XInterface.cpp"
+core.dll,1014aab0,same,"checked by hand: as ours, Parse(BYTE&) at the xbox 0x000353e4, which the ledger left unpaired"
+core.dll,1014adb0,same,"checked by hand: as ours, Parse(FLOAT&) at the xbox 0x00035423, which the ledger left unpaired"
+core.dll,1014b000,same,"checked by hand: as ours, Parse(FGuid&) at the xbox 0x000354ed, which the ledger left unpaired; the pc reads each part with appStrtoi, ours with strtoul"
+core.dll,1014bee0,same,"checked by hand: as ours, ParseToken returning an FString at the xbox 0x00036bc4, which the ledger left unpaired"
+core.dll,1016b650,same,in our source (Core.cpp): the text goes to the host clipboard through the hook the SDL client fills
+core.dll,1016c2c0,same,"port: in our source (Core.cpp), the user name from the host"
+core.dll,10123ee0,same,"checked by hand: as ours; the pc inlines UState's constructor, and its UClass has more members to clear"
+core.dll,1016f5e0,same,"port: the windows file reader's Serialize, which also counts reads for the file stats; FileManagerPosix reads through the host"
+core.dll,1017fc90,inline,"IMPLEMENT_CLASS in our source makes it; UClass is 0x114 bytes on the pc and 0xec on the xbox"
+core.dll,10109ba0,inline,"DECLARE_CLASS in our headers makes it; GSys's vtable reaches it, which the reachability pass does not see"
+core.dll,10102fd0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,10102fe0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,10102ff0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,10103000,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,10103010,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,10103020,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,10103030,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,10103040,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,10103050,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,10105be0,inline,compiler-generated vector deleting destructor
+core.dll,10108ad0,inline,compiler-generated vector deleting destructor
+core.dll,1010b1b0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1010b1d0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1010ca90,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1010da20,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1010da30,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1011d180,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1011d1b0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1011d1e0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1011d1f0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,10123250,inline,compiler-generated vector deleting destructor
+core.dll,10124fd0,inline,compiler-generated vector deleting destructor
+core.dll,1013eaf0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1013eb00,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1013eb10,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1013f300,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1013fbc0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,10140750,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,10140760,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,101407a0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,101538a0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,101592a0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1015adb0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1015bcf0,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1015be70,inline,"a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class"
+core.dll,1016b330,same,port: part of the pc's pooled allocator; the port allocates through the host
+core.dll,1016b380,same,port: part of the pc's pooled allocator; the port allocates through the host
+core.dll,1016b390,same,port: part of the pc's pooled allocator; the port allocates through the host
+core.dll,1016b3c0,same,port: part of the pc's pooled allocator; the port allocates through the host
+core.dll,1016cd90,same,port: part of the pc's pooled allocator; the port allocates through the host
+core.dll,1016d0f0,same,port: part of the pc's pooled allocator; the port allocates through the host
+core.dll,1016eff0,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016f040,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016f070,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016f080,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016f390,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016f3a0,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016f3b0,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016fb00,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016fb60,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1016fbf0,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
+core.dll,1017f660,library,compiler-generated: sets up a global at start
+core.dll,1017f6a0,library,compiler-generated: sets up a global at start
+core.dll,1017f6c0,library,compiler-generated: sets up a global at start
+core.dll,1017f6e0,library,compiler-generated: sets up a global at start
+core.dll,1017f700,library,compiler-generated: sets up a global at start
+core.dll,1017f720,library,compiler-generated: sets up a global at start
+core.dll,1017f740,library,compiler-generated: sets up a global at start
+core.dll,1017f7d0,library,compiler-generated: sets up a global at start
+core.dll,1017f860,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,1017f870,inline,registers the class's natives at start; ours registers them from its native tables
+core.dll,1017f900,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,1017f910,inline,registers the class's natives at start; ours registers them from its native tables
+core.dll,1017f9a0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,1017fa20,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,1017fa90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,1017fb10,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,1017fb90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,1017fc00,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,1017fc80,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,1017fd00,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,1017fd80,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,1017fdf0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,1017fe70,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,1017fe80,library,compiler-generated: sets up a global at start
+core.dll,1017fea0,library,compiler-generated: sets up a global at start
+core.dll,1017fed0,library,compiler-generated: sets up a global at start
+core.dll,1017ff10,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,1017ff60,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,1017ffb0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180000,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180050,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101800a0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101800f0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180140,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180190,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101801e0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180230,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180280,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101802d0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180320,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180370,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101803c0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180410,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180460,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101804b0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180500,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180550,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101805a0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101805f0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180640,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180690,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101806e0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180730,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180780,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101807d0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180820,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180870,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101808c0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180910,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180960,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101809b0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180a00,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180a50,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180aa0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180af0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180b40,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180b90,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180be0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180c30,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180c80,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180cd0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180d20,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180d70,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180dc0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180e10,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180e60,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180eb0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180f00,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180f50,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180fa0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10180ff0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181040,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181090,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101810e0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181130,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181180,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101811d0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181220,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181270,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101812c0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181310,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181360,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101813b0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181400,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181450,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101814a0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101814f0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181540,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181590,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101815e0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181630,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181660,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181690,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101816c0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181710,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181760,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101817b0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181800,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181850,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101818a0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101818f0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181940,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181990,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,101819e0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181a10,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181a40,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181a90,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181ac0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181b10,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181b60,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181bb0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181c00,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181c50,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181ca0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181cf0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181d40,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181d90,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181de0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181e30,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181e80,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181ed0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181f20,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181f70,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10181fc0,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10182010,inline,IMPLEMENT_FUNCTION in our source registers the native at start
+core.dll,10182060,library,compiler-generated: sets up a global at start
+core.dll,10182180,library,compiler-generated: sets up a global at start
+core.dll,101821a0,library,compiler-generated: sets up a global at start
+core.dll,101821b0,library,compiler-generated: sets up a global at start
+core.dll,101821c0,library,compiler-generated: sets up a global at start
+core.dll,10182230,library,compiler-generated: sets up a global at start
+core.dll,10182240,library,compiler-generated: sets up a global at start
+core.dll,10182250,library,compiler-generated: sets up a global at start
+core.dll,10182260,library,compiler-generated: sets up a global at start
+core.dll,10182270,library,compiler-generated: sets up a global at start
+core.dll,10182280,library,compiler-generated: sets up a global at start
+core.dll,10182290,library,compiler-generated: sets up a global at start
+core.dll,101822a0,library,compiler-generated: sets up a global at start
+core.dll,10182310,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182380,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,101823f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182470,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,101824f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182570,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,101825f0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182660,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,101826e0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182750,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,101827c0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182830,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,101828b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182930,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,101829b0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182a30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182ab0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182b30,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182bb0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182c20,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182ca0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182d20,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182da0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182e20,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182ea0,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10182eb0,library,compiler-generated: sets up a global at start
+core.dll,10182ec0,library,compiler-generated: sets up a global at start
+core.dll,10182ee0,library,compiler-generated: sets up a global at start
+core.dll,10182f00,library,compiler-generated: sets up a global at start
+core.dll,10182f90,inline,IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer
+core.dll,10101100,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101110,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101120,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101130,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101150,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101310,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101320,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101330,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101340,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101350,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101360,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101370,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101380,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101390,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,101013d0,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,101013e0,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101430,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,101014b0,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101640,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101650,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101660,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10101680,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10102460,inline,compiler-generated destructor
+core.dll,101033f0,inline,compiler-generated destructor
+core.dll,10103b00,inline,from our headers' templates
+core.dll,101056a0,inline,"UStruct's MergeBools in our headers, which UState inherits; the pc gives UState its own copy"
+core.dll,10106760,inline,"UStruct's GetInheritanceSuper in our headers, which UState inherits; the pc gives UState its own copy"
+core.dll,10106dc0,inline,from our headers' templates
+core.dll,10106f20,inline,from our headers' templates
+core.dll,10107200,inline,from our headers' templates
+core.dll,10107b90,inline,compiler-generated destructor
+core.dll,1010d180,inline,from our headers' templates
+core.dll,1010dea0,inline,compiler-generated destructor
+core.dll,1010f220,inline,from our headers' templates
+core.dll,1010f580,inline,compiler-generated destructor
+core.dll,10122000,inline,from our headers' templates
+core.dll,10122760,inline,from our headers' templates
+core.dll,10122940,inline,from our headers' templates
+core.dll,10122af0,inline,from our headers' templates
+core.dll,10122e40,inline,compiler-generated destructor
+core.dll,10125050,inline,compiler-generated destructor
+core.dll,10129fb0,inline,from our headers' templates
+core.dll,1012a130,inline,from our headers' templates
+core.dll,1012aa10,inline,from our headers' templates
+core.dll,1012c1d0,inline,from our headers' templates
+core.dll,1012c320,inline,from our headers' templates
+core.dll,1012c440,inline,compiler-generated destructor
+core.dll,1012c4f0,inline,compiler-generated destructor
+core.dll,1012d300,inline,from our headers' templates
+core.dll,1013ef60,same,"in our source (UnLinker.cpp), on ULinker"
+core.dll,1013f390,inline,from our headers' templates
+core.dll,10140f80,same,"in our source (UnLinker.cpp), on ULinkerLoad"
+core.dll,10148370,inline,an empty or trivial default virtual from the pc's headers; ours declares only what the game calls
+core.dll,10149150,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,1014a040,inline,compiler-generated destructor
+core.dll,10153940,same,"in our source (UnObj.cpp), as a free function"
+core.dll,10159810,inline,from our headers' templates
+core.dll,1016c580,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,1016cad0,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,1016cf00,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,1016d210,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,1016d310,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,1016dc90,inline,from our headers' templates
+core.dll,1016f270,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,1016f710,inline,compiler-generated destructor
+core.dll,1016fc80,inline,compiler-generated destructor
+core.dll,1016fd40,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,1016fea0,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,1016fff0,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,10170160,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,101705a0,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,10171ef0,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,10172e30,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,10173470,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,101735e0,same,"port: part of the windows file manager, allocator or error output; the port does this with the host"
+core.dll,1017a8a2,library,c runtime: the dll's entry point

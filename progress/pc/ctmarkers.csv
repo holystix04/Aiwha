@@ -2,7 +2,7 @@ address,size,status,xbox,how,name
 10001000,70,same,00227c45,name,virtual AMarkerDemolitionNative::OnCancel(class APawn *)
 10001130,6,inline,,nothing reaches it; reviewed: DECLARE_CLASS in our headers makes it,static AExplosiveCharge::StaticClass(void)
 100011b0,95,inline,,nothing reaches it; reviewed: fills an FPlayAnim with its defaults; our PlayMarkerChannel does it in place,FUN_100011b0
-10001220,159,review,0022908a,name: code 0.50,virtual AMarkerDemolitionNative::FinishMarker(void)
+10001220,159,same,0022908a,"name: code 0.50; reviewed: checked by hand: as ours (FinishSetupMarker); default stance, then channel 3 played with rate 1, alpha 1 and frame -1",virtual AMarkerDemolitionNative::FinishMarker(void)
 10001320,1161,same,00227c7b,"name: calls 20/23; reviewed: checked by hand: the same stages, cues and times as our source (which calls it IsLastStage); the pc's unused Placed name and the order of its calls are the only differences",virtual AMarkerDemolitionNative::Update(void)
 100017c0,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_Goto,FUN_100017c0
 100017f0,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_PlayAnim,FUN_100017f0
@@ -23,10 +23,10 @@ address,size,status,xbox,how,name
 100026c0,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_ChangeAimTurn,FUN_100026c0
 100026f0,178,same,00228a00,name,"virtual AMarkerDoorBreachNative::ParticipantResume(class APawn *, class UGoalObject *)"
 100027b0,70,same,00227c45,vtable,virtual AMarkerHackDoorNative::OnCancel(class APawn *)
-10002800,159,review,0022908a,vtable: code 0.50,virtual AMarkerHackDoorNative::FinishMarker(void)
+10002800,159,same,0022908a,vtable: code 0.50; reviewed: checked by hand: as ours (FinishSetupMarker); the same code as 0x10001220,virtual AMarkerHackDoorNative::FinishMarker(void)
 100028a0,1037,same,00228a8f,name; reviewed: checked by hand: the same stages as our source; the code is only laid out differently,virtual AMarkerHackDoorNative::Update(void)
 10002cc0,70,same,00227c45,vtable,virtual AMarkerHackTerminalNative::OnCancel(class APawn *)
-10002d10,159,review,0022908a,vtable: code 0.50,virtual AMarkerHackTerminalNative::FinishMarker(void)
+10002d10,159,same,0022908a,vtable: code 0.50; reviewed: checked by hand: as ours (FinishSetupMarker); the same code as 0x10001220,virtual AMarkerHackTerminalNative::FinishMarker(void)
 10002db0,1155,same,00228d60,name: calls 19/22; reviewed: checked by hand: the same stages as our source; the pc's Active name is unused,virtual AMarkerHackTerminalNative::Update(void)
 10003250,507,same,0022910e,name,virtual AMarkerSetProximityMineNative::Update(void)
 10003460,52,inline,,"nothing reaches it; reviewed: Cast<ACTBot>, from our headers' templates",FUN_10003460
@@ -153,7 +153,7 @@ address,size,status,xbox,how,name
 10005770,159,inline,,compiler-generated,UStateMarkerAttack::operator=(class UStateMarkerAttack const &)
 10005810,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateMarkerAttack,FUN_10005810
 10005840,96,same,00226af1,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18; reviewed: checked by hand: compiler-generated deleting destructor,UStateMarkerAttack::~UStateMarkerAttack (compiler generated)
-100058a0,10,same,00226db3,name: constructor or destructor: calls 1/0; code 0.50,static AExplosiveCharge::InternalConstructor(void *)
+100058a0,10,same,00226db3,name: constructor or destructor: calls 1/0; code 0.50; reviewed: checked by hand: DECLARE_CLASS's InternalConstructor,static AExplosiveCharge::InternalConstructor(void *)
 100058b0,10,same,00226cff,name: constructor or destructor: calls 1/2; code 0.20; reviewed: checked by hand: DECLARE_CLASS's InternalConstructor,static AMarkerDemolitionNative::InternalConstructor(void *)
 100058c0,10,same,00226d13,name: constructor or destructor: calls 1/2; code 0.20; reviewed: checked by hand: DECLARE_CLASS's InternalConstructor,static AMarkerDisarmTrapNative::InternalConstructor(void *)
 100058d0,10,same,00226d27,name: constructor or destructor: calls 1/2; code 0.20,static AMarkerDoorBreachNative::InternalConstructor(void *)
@@ -163,7 +163,7 @@ address,size,status,xbox,how,name
 10005910,10,same,00226d77,name: constructor or destructor: calls 1/2; code 0.20; reviewed: checked by hand: DECLARE_CLASS's InternalConstructor,static AMarkerTriggerLoop::InternalConstructor(void *)
 10005920,10,same,00226d8b,name: constructor or destructor: calls 1/2; code 0.20; reviewed: checked by hand: DECLARE_CLASS's InternalConstructor,static AMarkerTurretNative::InternalConstructor(void *)
 10005930,10,same,00226d9f,name: constructor or destructor: calls 1/2; code 0.20; reviewed: checked by hand: DECLARE_CLASS's InternalConstructor,static AMarkerWeapon::InternalConstructor(void *)
-10005940,10,same,00226b1f,name: constructor or destructor: calls 1/0,static UStateMarkerAttack::InternalConstructor(void *)
+10005940,10,same,00226b1f,name: constructor or destructor: calls 1/0; reviewed: checked by hand: DECLARE_CLASS's InternalConstructor,static UStateMarkerAttack::InternalConstructor(void *)
 10005950,1,same,00052bf0,vtable,virtual UStateMarkerAttack::OnSetup(void)
 10005960,65,same,00227bda,name: calls 1/1; reviewed: checked by hand: the same three copies from the marker as our source,"virtual UStateMarkerAttack::ModifySquadActionInfo(int &, int &, class FString &)"
 100059b0,223,same,00226f77,name; reviewed: checked by hand: the same as our source; the xbox's extra string is its inlined StopShooting,virtual UStateMarkerAttack::OnShutdown(void)

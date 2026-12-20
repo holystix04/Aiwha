@@ -1479,6 +1479,9 @@ void AMenuBase::execHandleInputMouseDown(FFrame& Stack, RESULT_DECL)
     P_FINISH;
     if (!bAcceptInput)
         return;
+    // pc (xinterface 0x10710a30): the widget under the mouse takes the focus first, or none does if nothing is
+    // under it, so a click away from every widget presses nothing. the xbox has no mouse.
+    HandleMouseMove(0);
     UBOOL bDoubleClick;
     if (DoubleClickTime <= ClickTime || ClickWidget != WidgetInFocus)
     {
@@ -1488,11 +1491,6 @@ void AMenuBase::execHandleInputMouseDown(FFrame& Stack, RESULT_DECL)
     else
         bDoubleClick = 1;
     if (!WidgetInFocus)
-        return;
-    // port: with hover focus, a click away from the focused widget would press whatever was hovered last
-    const FRenderBounds& Area = WidgetInFocus->ActiveArea;
-    const FLOAT X = MouseX / CanvasSizeX, Y = MouseY / CanvasSizeY;
-    if ((Area.X1 != 0.f || Area.X2 != 0.f || Area.Y1 != 0.f || Area.Y2 != 0.f) && !(Area.X1 <= X && X <= Area.X2 && Area.Y1 <= Y && Y <= Area.Y2))
         return;
     MouseRepeatDelayCurrent = MouseRepeatDelayInitial;
     ClickWidget = WidgetInFocus;
@@ -1519,6 +1517,8 @@ void AMenuBase::execHandleInputMouseUp(FFrame& Stack, RESULT_DECL)
     if (WidgetInFocus && StructInFocus && IsMenuClass(StructInFocus, FName(NAME_MenuScrollBar))
         && ((FMenuScrollBar*)WidgetInFocus)->bSelected)
         SelectWidget(WidgetInFocus, StructInFocus);
+    // pc (xinterface 0x10710bf0): then the widget under the mouse takes the focus
+    HandleMouseMove(0);
     MouseRepeatDelayCurrent = 0.f;
 }
 

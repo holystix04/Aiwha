@@ -10413,7 +10413,7 @@ address,size,status,xbox,how,name
 104487d0,311,new,,,TArray::Serialize
 10448907,20,library,,,Catch@10448907
 1044891b,30,library,,,Catch@1044891b
-10448940,2468,review,000a7d4b,name: calls 31/39; code 0.56,"virtual ULevel::NotifyReceivedText(class UNetConnection *, char const *)"
+10448940,2468,review,000a7d4b,name: calls 31/39; code 0.54,"virtual ULevel::NotifyReceivedText(class UNetConnection *, char const *)"
 104492e4,20,library,,,Catch@104492e4
 104492f8,30,library,,,Catch@104492f8
 10449320,68,unused,,nothing reaches it,FUN_10449320
@@ -13496,12 +13496,12 @@ address,size,status,xbox,how,name
 1051f6f0,68,inline,,compiler-generated,FStatGraphLine::FStatGraphLine(void)
 1051f800,62,unused,,nothing reaches it,FUN_1051f800
 1051f840,259,new,,,FUN_1051f840
-1051f950,259,same,00198964,calls,FUN_1051f950
+1051f950,259,same,00198964,by hand,FUN_1051f950
 1051fa60,73,unused,,nothing reaches it,FUN_1051fa60
 1051fab0,65,new,,,FUN_1051fab0
 1051fb00,205,new,,,FUN_1051fb00
 1051fbd0,73,unused,,nothing reaches it,FUN_1051fbd0
-1051fc20,223,same,00198b91,calls,TMap_FString_Bar::Set
+1051fc20,223,same,00198b91,by hand,TMap_FString_Bar::Set
 1051fd10,140,new,,,FUN_1051fd10
 1051fda0,253,same,00198f0a,name,FStatGraph::FStatGraph(void)
 1051fea0,237,same,000a3c77,calls: constructor or destructor: arguments; code 0.58,FStatGraph::~FStatGraph(void)
@@ -14899,7 +14899,7 @@ address,size,status,xbox,how,name
 1056cee0,284,same,000551d0,name,UNetConnection::ReceiveFile(int)
 1056cffc,20,library,,,Catch@1056cffc
 1056d010,29,library,,,Catch@1056d010
-1056d030,664,same,00058064,"name: calls 14/18; code 0.48; reviewed: checked by hand: UDemoPlayPendingLevel::NotifyReceivedText, the same commands as ours",UDemoPlayPendingLevel::NotifyReceivedText
+1056d030,664,same,00058064,"name: calls 14/18; code 0.43; reviewed: checked by hand: UDemoPlayPendingLevel::NotifyReceivedText, the same commands as ours",UDemoPlayPendingLevel::NotifyReceivedText
 1056d2cb,20,library,,,Catch@1056d2cb
 1056d2df,30,library,,,Catch@1056d2df
 1056d300,120,same,000582d8,calls: constructor or destructor: code 0.50,UDemoRecDriver::UDemoRecDriver(void)
@@ -15066,7 +15066,7 @@ address,size,status,xbox,how,name
 10573520,860,same,0005b8c1,name: calls 25/19; reviewed: checked by hand: as ours; the xbox inlines the StartClientDemoRec event wrapper,"virtual UDemoRecDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)"
 1057387c,20,library,,,Catch@1057387c
 10573890,30,library,,,Catch@10573890
-105738b0,2793,changed,0005a98f,"name: strings +0 -2; calls 46/76; code 0.52; reviewed: has no RETRY_CONNECTION; the other commands, MAPFILE checked earlier, are the xbox's",UNetPendingLevel::NotifyReceivedText
+105738b0,2793,changed,0005a98f,"name: strings +0 -2; calls 46/76; code 0.50; reviewed: has no RETRY_CONNECTION; the other commands, MAPFILE checked earlier, are the xbox's",UNetPendingLevel::NotifyReceivedText
 10574399,20,library,,,Catch@10574399
 105743ad,30,library,,,Catch@105743ad
 105743f0,1370,same,0005be93,name: calls 21/23; reviewed: checked by hand: as ours,virtual UDownload::DownloadDone(void)
