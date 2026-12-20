@@ -385,24 +385,24 @@ address,size,status,xbox,how,name
 10007ca0,14,library,,,Unwind@10007ca0
 10007cc0,14,library,,,Unwind@10007cc0
 10007ce0,136,same,002d015e,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10007ce0
-10007d70,11,new,,,FUN_10007d70
+10007d70,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAExplosiveCharge pointer to the class; ours registers classes without one,FUN_10007d70
 10007d80,136,same,002d01c8,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10007d80
-10007e10,11,new,,,FUN_10007e10
+10007e10,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerDemolitionNative pointer to the class; ours registers classes without one,FUN_10007e10
 10007e20,136,same,002d0232,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10007e20
-10007eb0,11,new,,,FUN_10007eb0
+10007eb0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerDisarmTrapNative pointer to the class; ours registers classes without one,FUN_10007eb0
 10007ec0,136,same,002d029c,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10007ec0
-10007f50,11,new,,,FUN_10007f50
+10007f50,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerDoorBreachNative pointer to the class; ours registers classes without one,FUN_10007f50
 10007f60,136,same,002d0306,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10007f60
-10007ff0,11,new,,,FUN_10007ff0
+10007ff0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerHackDoorNative pointer to the class; ours registers classes without one,FUN_10007ff0
 10008000,136,same,002d0370,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10008000
-10008090,11,new,,,FUN_10008090
+10008090,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerHackTerminalNative pointer to the class; ours registers classes without one,FUN_10008090
 100080a0,136,same,002d03da,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_100080a0
-10008130,11,new,,,FUN_10008130
+10008130,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerSetProximityMineNative pointer to the class; ours registers classes without one,FUN_10008130
 10008140,136,same,002d0444,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10008140
-100081d0,11,new,,,FUN_100081d0
+100081d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerTriggerLoop pointer to the class; ours registers classes without one,FUN_100081d0
 100081e0,136,same,002d04ae,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_100081e0
-10008270,11,new,,,FUN_10008270
+10008270,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerTurretNative pointer to the class; ours registers classes without one,FUN_10008270
 10008280,136,same,002d0518,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10008280
-10008310,11,new,,,FUN_10008310
+10008310,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerWeapon pointer to the class; ours registers classes without one,FUN_10008310
 10008320,136,same,002d0582,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10008320
-100083b0,11,new,,,FUN_100083b0
+100083b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateMarkerAttack pointer to the class; ours registers classes without one,FUN_100083b0

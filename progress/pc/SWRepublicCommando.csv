@@ -1,27 +1,27 @@
 address,size,status,xbox,how,name
-10901040,7,new,,,FUN_10901040
-10901110,18,new,,,FUN_10901110
-10901130,18,new,,,FUN_10901130
-109011f0,48,new,,,FUN_109011f0
-10901240,84,new,,,MakeWindowClassName
+10901040,7,inline,,reviewed: a compiler-written base destructor that only puts the base's vtable back; reached from unwind code,FUN_10901040
+10901110,18,inline,,"reviewed: operator new through GMalloc, from Core's headers",FUN_10901110
+10901130,18,inline,,"reviewed: operator delete through GMalloc, from Core's headers",FUN_10901130
+109011f0,48,library,,"reviewed: the compiler's vector destructor iterator, which the exe's d3dx code calls",FUN_109011f0
+10901240,84,replaced,,reviewed: the windows class name of the game's window; src/Port/SDL makes the port's window with SDL,MakeWindowClassName
 10901294,20,library,,,Catch@10901294
 109012a8,30,library,,,Catch@109012a8
-109012e0,320,new,,,InitSplash
+109012e0,320,replaced,,"reviewed: the windows splash screen; the port shows none, and the game does not need one",InitSplash
 10901420,20,library,,,Catch@10901420
 10901434,30,library,,,Catch@10901434
-10901460,13,new,,,FUN_10901460
-10901470,119,new,,,FUN_10901470
-109014f0,132,new,,,FUN_109014f0
-109015b0,143,new,,,FUN_109015b0
-10901640,191,new,,,WStartupWizard::OnInitDialog
+10901460,13,replaced,,reviewed: takes the windows splash screen down; the port has none,FUN_10901460
+10901470,119,replaced,,reviewed: windows and module paths for the start-up wizard; the port has no wizard,FUN_10901470
+109014f0,132,replaced,,reviewed: the start-up wizard's windows destructor; the port has no wizard,FUN_109014f0
+109015b0,143,replaced,,reviewed: the start-up wizard's windows constructor; the port has no wizard,FUN_109015b0
+10901640,191,replaced,,reviewed: the start-up wizard's windows dialog; the port has no wizard,WStartupWizard::OnInitDialog
 109016ff,20,library,,,Catch@109016ff
 10901713,29,library,,,Catch@10901713
-10901740,34,new,,,FUN_10901740
+10901740,34,replaced,,reviewed: the start-up wizard's deleting destructor; the port has no wizard,FUN_10901740
 10901770,301,unused,,nothing reaches it,FUN_10901770
-109018d0,136,new,,,FUN_109018d0
-10901980,453,new,,,FUN_10901980
-10901b50,34,new,,,FUN_10901b50
-10901b80,163,new,,,FUN_10901b80
+109018d0,136,replaced,,reviewed: a windows dialog of the safe mode wizard; the port has none,FUN_109018d0
+10901980,453,replaced,,"reviewed: the safe mode dialog, which starts the exe again with -nosound, -defaultres, -nommx and -nojoy; the port has no dialog, and takes -nosound and -defaultres on its own command line",FUN_10901980
+10901b50,34,replaced,,reviewed: the safe mode page's deleting destructor; the port has no wizard,FUN_10901b50
+10901b80,163,replaced,,reviewed: the safe mode page's destructor; the port has no wizard,FUN_10901b80
 10901c40,109,unused,,nothing reaches it,FUN_10901c40
 10901d00,45,unused,,nothing reaches it,FUN_10901d00
 10901d70,16,inline,,"compiler-generated; reviewed: compiler-generated default constructor of GameSpyMgr, from gamespymgr.dll's header; nothing calls it",GameSpyMgr::GameSpyMgr(void)
@@ -35,31 +35,31 @@ address,size,status,xbox,how,name
 10901f60,20,inline,,compiler-generated,GameSpyCDKeyResponseInterface::operator=(class GameSpyCDKeyResponseInterface const &)
 10901f80,39,unused,,nothing reaches it,FUN_10901f80
 10901fb0,79,unused,,nothing reaches it,FUN_10901fb0
-10902000,15,new,,,FUN_10902000
+10902000,15,replaced,,reviewed: a slot of the windows feedback context's vtable; ours is Core's FFeedbackContextStdout,FUN_10902000
 10902010,27,unused,,nothing reaches it,FUN_10902010
-10902030,365,new,,,FUN_10902030
+10902030,365,replaced,,"reviewed: the windows error device (appError): logs the error and windows' last error, shuts objects down and fills the error history; ours is Core's stdout error device, which shuts objects down as well, and src/Port's crash handler",FUN_10902030
 109021b0,53,unused,,nothing reaches it,FUN_109021b0
-109021f0,167,new,,,FFeedbackContextWindows::Serialize
+109021f0,167,replaced,,"reviewed: the windows feedback context's Serialize: a message box for NAME_UserPrompt, which no game binary sends, else a warning to the log; ours (Core's FFeedbackContextStdout) logs",FFeedbackContextWindows::Serialize
 10902297,20,library,,,Catch@10902297
 109022ab,30,library,,,Catch@109022ab
-109022d0,174,new,,,FFeedbackContextWindows::YesNof
+109022d0,174,replaced,,"reviewed: the windows feedback context's YesNof, a message box; nothing in the game asks one",FFeedbackContextWindows::YesNof
 1090237e,20,library,,,Catch@1090237e
 10902392,29,library,,,Catch@10902392
-10902430,271,new,,,FFeedbackContextWindows::BeginSlowTask
+10902430,271,replaced,,"reviewed: the windows feedback context's BeginSlowTask, which shows the log window's progress; the port has no log window",FFeedbackContextWindows::BeginSlowTask
 1090252c,20,library,,,Catch@1090252c
 10902540,29,library,,,Catch@10902540
-10902570,119,new,,,FFeedbackContextWindows::EndSlowTask
+10902570,119,replaced,,reviewed: the windows feedback context's EndSlowTask; the port has no log window,FFeedbackContextWindows::EndSlowTask
 109025e7,20,library,,,Catch@109025e7
 109025fb,30,library,,,Catch@109025fb
-10902620,360,new,,,FFeedbackContextWindows::StatusUpdatef
+10902620,360,replaced,,"reviewed: the windows feedback context's StatusUpdatef, the log window's progress text; the port has no log window",FFeedbackContextWindows::StatusUpdatef
 10902788,20,library,,,Catch@10902788
 1090279c,30,library,,,Catch@1090279c
 109027d0,9,unused,,nothing reaches it,FUN_109027d0
 109027e0,6,library,,,CORE.DLL::FString::~FString
-10902800,1430,new,,,TestPerformance
+10902800,1430,replaced,,"reviewed: the video card speed test on the first run, through direct3d; port: PortSetInitialConfiguration (src/Port/Common/PortVideo.cpp) picks the highest quality section without one",TestPerformance
 10902d9c,23,library,,,Catch@10902d9c
 10902db3,30,library,,,Catch@10902db3
-10902de0,1330,new,,,CopyToCurrentConfig
+10902de0,1330,changed,,reviewed: written in the port: CopyQualitySection in PortSetInitialConfiguration (src/Port/Common/PortVideo.cpp) copies the quality section's keys into the client's section,CopyToCurrentConfig
 10903312,20,library,,,Catch@10903312
 10903326,29,library,,,Catch@10903326
 10903420,35,unused,,nothing reaches it,FUN_10903420
@@ -67,66 +67,66 @@ address,size,status,xbox,how,name
 109035b0,17,unused,,nothing reaches it,FUN_109035b0
 109035d0,52,unused,,nothing reaches it,FUN_109035d0
 10903650,19,unused,,nothing reaches it,FUN_10903650
-109036a0,219,new,,,FUN_109036a0
-109037c0,34,new,,,FUN_109037c0
-109037f0,129,new,,,FUN_109037f0
-10903880,1216,new,,,InitEngine
+109036a0,219,replaced,,reviewed: the safe mode wizard page's windows constructor; the port has no wizard,FUN_109036a0
+109037c0,34,replaced,,reviewed: the safe mode wizard page's deleting destructor; the port has no wizard,FUN_109037c0
+109037f0,129,replaced,,reviewed: the safe mode wizard page's destructor; the port has no wizard,FUN_109037f0
+10903880,1216,changed,,"reviewed: InitEngine; written in the port: src/Launch/Src/Launch.cpp now keeps [FirstRun] FirstRun (-FirstRun counts as none) and logs the start-up time, as the pc's does. replaced with the windows parts: consolecommand= runs one of the log window's commands (GExec is the log window's hook) without starting the engine, the SWRCIsRunning mutex, the safe mode wizard (-safe, readini) and Running.ini. testrendev= tests a direct3d driver into Detected.ini and is not ported",InitEngine
 10903b17,6,library,,,Catch@10903b17
 10903c9c,20,library,,,Catch@10903c9c
 10903cb0,12,library,,,Catch@10903cb0
 10903d66,20,library,,,Catch@10903d66
 10903d7a,29,library,,,Catch@10903d7a
-10903da0,563,new,,,FUN_10903da0
+10903da0,563,changed,,"reviewed: the log file; written in the port: src/Launch/Src/Launch.cpp takes LOG= and ABSLOG= (port: LOG= is in the user's Out folder, since the game's folders are not written). port: without them it writes no file on linux, and Aiwha.log in the user's folder on windows when there is no console",FUN_10903da0
 10903e12,6,library,,,Catch@10903e12
-10903fe0,136,new,,,FFeedbackContextWindows::MapCheck_Add
+10903fe0,136,replaced,,reviewed: the editor's map check list in the windows feedback context; the game has none,FFeedbackContextWindows::MapCheck_Add
 10904068,20,library,,,Catch@10904068
 1090407c,30,library,,,Catch@1090407c
-109040a0,9,new,,,FUN_109040a0
-109040b0,1574,new,,,SetInitialConfiguration
+109040a0,9,inline,,reviewed: a compiler-written destructor of a struct with an FString at +8,FUN_109040a0
+109040b0,1574,changed,,"reviewed: written in the port: PortSetInitialConfiguration (src/Port/Common/PortVideo.cpp), called from main as WinMain calls it; port: no direct3d card test, so the highest section, or the card's own, at the desktop's size",SetInitialConfiguration
 109046d6,17,library,,,Catch@109046d6
 109046e7,8,library,,,Catch@109046e7
 109046ef,17,library,,,Catch@109046ef
 10904700,8,library,,,Catch@10904700
 10904708,20,library,,,Catch@10904708
 1090471c,30,library,,,Catch@1090471c
-10904740,51,new,,,FUN_10904740
+10904740,51,inline,,"reviewed: TArray::Empty, an instance of our template",FUN_10904740
 109047d0,300,inline,,an instance of our TArray template,TArray::Realloc
 109048d0,20,library,,,Catch@109048d0
 109048e4,29,library,,,Catch@109048e4
-10904930,124,new,,,FUN_10904930
+10904930,124,unused,,"reviewed: only SaveDirtyPackages uses it, which runs with GIsEditor set: a TObjectIterator over the packages",FUN_10904930
 109049b0,256,same,0001661e,calls,thunk_FUN_0001662b (ghidra text)
 10904ac0,34,unused,,nothing reaches it,FUN_10904ac0
 10904b10,302,inline,,an instance of our TArray template,TArray::Realloc
 10904c12,20,library,,,Catch@10904c12
 10904c26,29,library,,,Catch@10904c26
-10904c70,89,new,,,FUN_10904c70
+10904c70,89,inline,,"reviewed: TArray<FString>::Empty, an instance of our template",FUN_10904c70
 10904d40,26,unused,,nothing reaches it,FUN_10904d40
 10904d60,44,inline,,inlined into TMap::Empty_Section on the Xbox,FUN_10904d60
-10904de0,3506,new,,,FExecHook::Exec
+10904de0,3506,replaced,,"reviewed: the log window's console commands: SHOWLOG, HIDELOG, TAKEFOCUS, EDITACTOR, EDITDEFAULT, PREFERENCES, COPYACTOR and ACTORINFO open windows property and log windows; the port has none, and nothing in the game needs them",FExecHook::Exec
 10905b92,20,library,,,Catch@10905b92
 10905ba6,29,library,,,Catch@10905ba6
-10905bf0,35,new,,,FUN_10905bf0
-10905c20,17,new,,,FUN_10905c20
-10905c40,35,new,,,FUN_10905c40
-10905c70,35,new,,,FUN_10905c70
-10905ca0,74,new,,,FUN_10905ca0
-10905cf0,124,new,,,FUN_10905cf0
-10905d70,124,new,,,FUN_10905d70
-10905df0,498,new,,,SaveDirtyPackages
+10905bf0,35,replaced,,"reviewed: WDebugObject's deleting destructor, a property window of the log window's commands",FUN_10905bf0
+10905c20,17,inline,,reviewed: a compiler-written destructor of a struct with an FString at +4,FUN_10905c20
+10905c40,35,replaced,,"reviewed: WObjectProperties's deleting destructor, a property window of the log window's commands",FUN_10905c40
+10905c70,35,replaced,,"reviewed: WConfigProperties's deleting destructor, a property window of the log window's commands",FUN_10905c70
+10905ca0,74,inline,,"reviewed: TObjectIterator's operator++, an instance of our template",FUN_10905ca0
+10905cf0,124,inline,,"reviewed: TObjectIterator<UEngine>'s operator++, an instance of our template",FUN_10905cf0
+10905d70,124,inline,,"reviewed: TObjectIterator<AActor>'s operator++, an instance of our template",FUN_10905d70
+10905df0,498,unused,,reviewed: only runs with GIsEditor set: the main loop asks to save changed packages when windows ends the program; the game never sets GIsEditor,SaveDirtyPackages
 10905fe2,20,library,,,Catch@10905fe2
 10905ff6,30,library,,,Catch@10905ff6
-10906020,764,new,,,MessagePump
+10906020,764,changed,,"reviewed: in the port's main loop (src/Launch/Src/Launch.cpp): the tick with -FIXEDFPS= and the sleep to the engine's max tick rate; the windows messages are SDL's (src/Port/SDL); the editor's thread priority is not needed. -BENCHMARK, -SECONDS= and -RECORDMOVIE's frame-by-frame screenshots are not ported",MessagePump
 109061ec,17,library,,,Catch@109061ec
 109061fd,8,library,,,Catch@109061fd
 10906205,20,library,,,Catch@10906205
 10906219,30,library,,,Catch@10906219
-10906370,1849,new,,,CMainLoopDtor
+10906370,1849,new,,"reviewed: not written: the main loop's destructor writes -BENCHMARK's results (the frame times and stats to ..\Benchmark\*.csv and .log); a developer's tool, with -SECONDS=",CMainLoopDtor
 10906aac,17,library,,,Catch@10906aac
 10906abd,7,library,,,Catch@10906abd
 10906ac4,23,library,,,Catch@10906ac4
 10906adb,29,library,,,Catch@10906adb
 10906b00,88,same,00016393,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10906b00
-10906b90,476,new,,,MainLoopCtor
+10906b90,476,changed,,reviewed: in the port's main loop (src/Launch/Src/Launch.cpp): -FIXEDFPS=; the log window's exec target is not needed. -SECONDS= and -RECORDMOVIE are not ported,MainLoopCtor
 10906cdf,20,library,,,Catch@10906cdf
 10906cf3,12,library,,,Catch@10906cf3
 10906d8c,20,library,,,Catch@10906d8c
@@ -135,19 +135,19 @@ address,size,status,xbox,how,name
 10906e3f,20,library,,,Catch@10906e3f
 10906e53,30,library,,,Catch@10906e53
 10906e80,99,same,00015c0b,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10906e80
-10906f00,5,new,,,FUN_10906f00
-10906f10,78,new,,,FUN_10906f10
+10906f00,5,inline,,"reviewed: a TMap destructor, an instance of our template",FUN_10906f00
+10906f10,78,inline,,"reviewed: a TMap pair's destructor (an FString key), from our template",FUN_10906f10
 10906f60,34,unused,,nothing reaches it,FUN_10906f60
-10906f90,41,new,,,FUN_10906f90
-10906fc0,88,new,,,FUN_10906fc0
-10907020,99,new,,,FUN_10907020
-10907090,5,new,,,FUN_10907090
-109070a0,78,new,,,FUN_109070a0
+10906f90,41,inline,,"reviewed: TArray::Remove's element destructors for a TMap pair, from our template",FUN_10906f90
+10906fc0,88,inline,,"reviewed: TArray::Remove for a TMap's pairs, an instance of our template",FUN_10906fc0
+10907020,99,inline,,"reviewed: TArray::Empty for a TMap's pairs, an instance of our template",FUN_10907020
+10907090,5,inline,,"reviewed: a TMap destructor, an instance of our template",FUN_10907090
+109070a0,78,inline,,"reviewed: a TMap pair's destructor (an FString key), from our template",FUN_109070a0
 109070f0,34,unused,,nothing reaches it,FUN_109070f0
 10907120,41,inline,,inlined into TMap::Empty on the Xbox,FUN_10907120
-10907150,88,new,,,FUN_10907150
+10907150,88,inline,,"reviewed: TArray::Remove for a TMap's pairs, an instance of our template",FUN_10907150
 109071b0,73,unused,,nothing reaches it,FUN_109071b0
-10907200,99,new,,,FUN_10907200
+10907200,99,inline,,"reviewed: TArray::Empty for a TMap's pairs, an instance of our template",FUN_10907200
 10907270,127,unused,,nothing reaches it,FUN_10907270
 109072f0,68,same,00014834,name,FConfigCacheIni::Exit
 10907334,20,library,,,Catch@10907334
@@ -185,12 +185,12 @@ address,size,status,xbox,how,name
 10907dac,20,library,,,Catch@10907dac
 10907dc0,30,library,,,Catch@10907dc0
 10907de0,198,same,000162b7,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,thunk_FUN_000162c4 (ghidra text)
-10907ec0,52,new,,,FUN_10907ec0
-10907f00,256,new,,,FUN_10907f00
-10908010,15,new,,,FUN_10908010
-10908020,15,new,,,FUN_10908020
-10908030,66,new,,,FUN_10908030
-10908080,44,new,,,FUN_10908080
+10907ec0,52,inline,,"reviewed: TMap::Relax, an instance of our template",FUN_10907ec0
+10907f00,256,inline,,"reviewed: TMap::Rehash with FString keys, an instance of our template",FUN_10907f00
+10908010,15,inline,,"reviewed: a TMap's Relax called when it has pairs, an instance of our template",FUN_10908010
+10908020,15,inline,,"reviewed: a TMap's Rehash called when it has pairs, an instance of our template",FUN_10908020
+10908030,66,inline,,"reviewed: TArray::Empty for 12-byte elements with an FString, an instance of our template",FUN_10908030
+10908080,44,inline,,"reviewed: TArray::Remove's element destructors for 12-byte elements with an FString, from our template",FUN_10908080
 109080b0,139,same,00015b69,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_109080b0
 10908140,28,same,00016010,calls: calls 1/1; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10908140
 10908160,333,same,0001708e,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,TArray::Realloc
@@ -205,9 +205,9 @@ address,size,status,xbox,how,name
 109085fe,20,library,,,Catch@109085fe
 10908612,29,library,,,Catch@10908612
 10908630,90,unused,,nothing reaches it,FUN_10908630
-10908690,2257,new,,,FUN_10908690
+10908690,2257,changed,,"reviewed: WinMain; written in the port: src/Launch/Src/Launch.cpp now picks the language from the system's locale before appInit, sets GLazyLoad (servers and -LAZY), saves -320x240 to -1600x1200 as the full screen size, runs -EXEC='s command on the first viewport and stops the sound after the main loop, as the pc's does. replaced with the windows parts: a second instance handing its command line to the first, the splash, the log window and its title lines. -BENCHMARK is not ported",FUN_10908690
 10908f61,20,library,,,Catch@10908f61
-10908fc0,35,new,,,FUN_10908fc0
+10908fc0,35,replaced,,reviewed: the log window's (WLog) deleting destructor; the port has no log window,FUN_10908fc0
 10908ff0,85,same,000144a8,name,FConfigCacheIni::UnloadFile
 10909045,20,library,,,Catch@10909045
 10909059,30,library,,,Catch@10909059
@@ -218,7 +218,7 @@ address,size,status,xbox,how,name
 109094c0,239,same,00013bb3,name: vcalls +0x8; code 0.32; reviewed: checked by hand,FConfigFile::ClearDirty
 109095af,20,library,,,Catch@109095af
 109095c3,30,library,,,Catch@109095c3
-109095f0,73,new,,,FUN_109095f0
+109095f0,73,inline,,"reviewed: a TMap constructor, an instance of our template",FUN_109095f0
 10909640,575,same,00013a4a,name: calls 12/14; reviewed: checked by hand,FConfigFile::Read
 1090987f,20,library,,,Catch@1090987f
 10909893,30,library,,,Catch@10909893
@@ -227,16 +227,16 @@ address,size,status,xbox,how,name
 109099e0,334,same,00013ff7,name: calls 11/10; vcalls +0xc; reviewed: checked by hand: the same nonzero number written differently is still no change,FConfigFile::SetString
 10909b2e,20,library,,,Catch@10909b2e
 10909b42,29,library,,,Catch@10909b42
-10909b60,88,new,,,FUN_10909b60
-10909bc0,154,new,,,FUN_10909bc0
-10909c60,44,new,,,FUN_10909c60
+10909b60,88,inline,,"reviewed: TMap::Find with FName keys, an instance of our template",FUN_10909b60
+10909bc0,154,inline,,"reviewed: TMap::Add with FName keys, an instance of our template",FUN_10909bc0
+10909c60,44,inline,,"reviewed: a TMap pair's constructor (FName, FString), from our template",FUN_10909c60
 10909c90,333,inline,,inlined into TMap::Empty_Section on the Xbox,TArray::Realloc
 10909db2,20,library,,,Catch@10909db2
 10909dc6,30,library,,,Catch@10909dc6
 10909e10,237,same,00015cae,calls,TMap::Set_FConfigSection
 10909f00,153,inline,,inlined into TMap::Set_FConfigSection on the Xbox,FUN_10909f00
-10909fa0,97,new,,,FUN_10909fa0
-1090a010,106,new,,,FUN_1090a010
+10909fa0,97,inline,,"reviewed: TArray's move assignment for a TMap's pairs, an instance of our template",FUN_10909fa0
+1090a010,106,inline,,"reviewed: TArray::Set for a TMap's pairs, an instance of our template",FUN_1090a010
 1090a080,171,inline,,in our headers,TArray::Remove
 1090a12b,20,library,,,Catch@1090a12b
 1090a13f,30,library,,,Catch@1090a13f
@@ -244,22 +244,22 @@ address,size,status,xbox,how,name
 1090a270,312,inline,,an instance of our TArray template,TArray::Realloc
 1090a37d,20,library,,,Catch@1090a37d
 1090a391,30,library,,,Catch@1090a391
-1090a3e0,86,new,,,FUN_1090a3e0
-1090a440,97,new,,,FUN_1090a440
-1090a4b0,38,new,,,FUN_1090a4b0
-1090a4e0,209,new,,,FUN_1090a4e0
-1090a5c0,58,new,,,FUN_1090a5c0
-1090a600,105,new,,,FUN_1090a600
-1090a670,67,new,,,FUN_1090a670
-1090a6c0,97,new,,,FUN_1090a6c0
-1090a730,102,new,,,FUN_1090a730
+1090a3e0,86,inline,,"reviewed: a TMap pair's constructor with an FString key (the config cache's file and section maps), from our template",FUN_1090a3e0
+1090a440,97,inline,,"reviewed: a TMap copy for the config cache's sections, an instance of our template",FUN_1090a440
+1090a4b0,38,inline,,"reviewed: a TMap copy for the config cache's sections, an instance of our template",FUN_1090a4b0
+1090a4e0,209,inline,,"reviewed: TMap::Set with FString keys (the config cache's), an instance of our template",FUN_1090a4e0
+1090a5c0,58,inline,,"reviewed: a TMap assignment for the config cache's sections, an instance of our template",FUN_1090a5c0
+1090a600,105,inline,,"reviewed: TArray assignment for a TMap's pairs, an instance of our template",FUN_1090a600
+1090a670,67,inline,,"reviewed: a TMap pair's assignment (FString key), from our template",FUN_1090a670
+1090a6c0,97,inline,,"reviewed: TArray::Remove for a TMap's pairs, an instance of our template",FUN_1090a6c0
+1090a730,102,inline,,"reviewed: TArray::Set for a TMap's pairs, an instance of our template",FUN_1090a730
 1090a7a0,238,inline,,in our headers,TArray::Remove
 1090a88e,20,library,,,Catch@1090a88e
 1090a8a2,29,library,,,Catch@1090a8a2
-1090a8c0,259,new,,,FUN_1090a8c0
-1090a9d0,86,new,,,FUN_1090a9d0
-1090aa30,115,new,,,FUN_1090aa30
-1090aab0,38,new,,,FUN_1090aab0
+1090a8c0,259,inline,,"reviewed: TMap::Add with FString keys (the config cache's), an instance of our template",FUN_1090a8c0
+1090a9d0,86,inline,,"reviewed: a TMap pair's constructor with an FString key, from our template",FUN_1090a9d0
+1090aa30,115,inline,,"reviewed: a TMap copy constructor for the config cache's sections, an instance of our template",FUN_1090aa30
+1090aab0,38,inline,,"reviewed: a TMap copy for the config cache's sections, an instance of our template",FUN_1090aab0
 1090aae0,209,same,000144ca,alike; reviewed: checked by hand: UnloadLocalizedFiles,FConfigCacheIni::UnloadInts
 1090abb1,20,library,,,Catch@1090abb1
 1090abc5,30,library,,,Catch@1090abc5
@@ -294,14 +294,14 @@ address,size,status,xbox,how,name
 1090b470,112,same,,"in our source, but no Xbox function matched; reviewed: checked by hand",FConfigCacheIni::GetStr
 1090b4e0,20,library,,,Catch@1090b4e0
 1090b4f4,29,library,,,Catch@1090b4f4
-1090b520,34,new,,,FUN_1090b520
+1090b520,34,inline,,"reviewed: FConfigCacheIni's deleting destructor, which the compiler writes",FUN_1090b520
 1090b550,130,same,00014ae8,name: constructor or destructor: arguments,FConfigCacheIni::~FConfigCacheIni
 1090b5d2,20,library,,,Catch@1090b5d2
 1090b5e6,30,library,,,Catch@1090b5e6
 1090b660,310,inline,,an instance of our TArray template,TArray::Serialize
 1090b797,20,library,,,Catch@1090b797
 1090b7ab,30,library,,,Catch@1090b7ab
-1090b7d0,1,new,,,FUN_1090b7d0
+1090b7d0,1,inline,,"reviewed: an empty destructor, which unwind code calls",FUN_1090b7d0
 1090b7e0,88,unused,,nothing reaches it,FUN_1090b7e0
 1090b840,51,unused,,nothing reaches it,FUN_1090b840
 1090b880,353,inline,,an instance of our TArray template,TArray::Serialize

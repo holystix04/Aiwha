@@ -321,24 +321,24 @@ address,size,status,xbox,how,name
 10003d19,14,library,,,Unwind@10003d19
 10003d40,9,library,,,Unwind@10003d40
 10003d60,133,same,002cfda7,string,FUN_10003d60
-10003df0,11,new,,,FUN_10003df0
+10003df0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAScriptedSequence pointer to the class; ours registers classes without one,FUN_10003df0
 10003e00,134,same,002cfe11,string,FUN_10003e00
-10003e90,11,new,,,FUN_10003e90
+10003e90,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAScriptedController pointer to the class; ours registers classes without one,FUN_10003e90
 10003ea0,123,same,002cfe7c,string,FUN_10003ea0
-10003f20,11,new,,,FUN_10003f20
+10003f20,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUScriptedAction pointer to the class; ours registers classes without one,FUN_10003f20
 10003f30,116,same,002cfee0,string,FUN_10003f30
-10003fb0,11,new,,,FUN_10003fb0
-10003fc0,21,new,,,FUN_10003fc0
+10003fb0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUACTION_EnableAIVoice pointer to the class; ours registers classes without one,FUN_10003fb0
+10003fc0,21,inline,,"reviewed: a static initializer: UACTION_EnableAIVoice's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_10003fc0
 10003fe0,116,same,002cff5b,string,FUN_10003fe0
-10004060,11,new,,,FUN_10004060
+10004060,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUACTION_SetViewTarget pointer to the class; ours registers classes without one,FUN_10004060
 10004070,116,same,002cffc2,string,FUN_10004070
-100040f0,11,new,,,FUN_100040f0
+100040f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUACTION_TriggerEvent pointer to the class; ours registers classes without one,FUN_100040f0
 10004100,116,same,002d0029,string,FUN_10004100
-10004180,11,new,,,FUN_10004180
+10004180,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassULatentScriptedAction pointer to the class; ours registers classes without one,FUN_10004180
 10004190,116,same,002d0090,string,FUN_10004190
-10004210,11,new,,,FUN_10004210
+10004210,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUACTION_TeleportToPoint pointer to the class; ours registers classes without one,FUN_10004210
 10004220,116,same,002d00f7,string,FUN_10004220
-100042a0,11,new,,,FUN_100042a0
+100042a0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUACTION_WaitForEvent pointer to the class; ours registers classes without one,FUN_100042a0
 100042e0,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_100042e0
 100042f0,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_100042f0
 10004300,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_10004300

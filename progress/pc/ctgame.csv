@@ -169,43 +169,43 @@ address,size,status,xbox,how,name
 10007150,3,inline,,"reviewed: FMoveMode::ExcludedModes, the default in our header, which answers 0",FUN_10007150
 10007160,8,inline,,"reviewed: FMoveMode::CanShoot, the default in our header, which answers 1",FUN_10007160
 10007170,3,inline,,"reviewed: FMoveMode::Activate, the empty default in our header",FUN_10007170
-10007180,8,new,,,FUN_10007180
-10007190,8,new,,,FUN_10007190
-100071b0,15,new,,,FUN_100071b0
+10007180,8,inline,,"reviewed: FMoveMode::IsValid, the default in our header, which answers 1; reached through the move modes' vtables",FUN_10007180
+10007190,8,inline,,"reviewed: FMoveMode::CanChange, the default in our header, which answers 1; reached through the move modes' vtables",FUN_10007190
+100071b0,15,same,,"reviewed: checked by hand: FMoveModeStandStill::Begin from the vtable, xbox 002176ee in our source: the bot stops",FUN_100071b0
 100071c0,6,same,002176fd,string,FMoveModeStandStill::GetName
-100071d0,6,new,,,FUN_100071d0
+100071d0,6,inline,,"reviewed: FMoveModeStandStill::GetId in our source, which answers 1",FUN_100071d0
 100071f0,6,same,00217703,string,FMoveModeCircleStrafe::GetName
-10007200,6,new,,,FUN_10007200
+10007200,6,inline,,"reviewed: FMoveModeCircleStrafe::GetId in our source, which answers 4",FUN_10007200
 10007220,6,same,00217709,string,FMoveModeKeepDistance::GetName
-10007230,6,new,,,FUN_10007230
+10007230,6,inline,,"reviewed: FMoveModeKeepDistance::GetId in our source, which answers 2",FUN_10007230
 10007260,6,same,0021770f,string,FMoveModeAmbush::GetName
-10007270,6,new,,,FUN_10007270
-10007290,3,new,,,FUN_10007290
+10007270,6,inline,,"reviewed: FMoveModeAmbush::GetId in our source, which answers 0x1000",FUN_10007270
+10007290,3,inline,,reviewed: FMoveModeDodgeLR's Update: FMoveMode's empty default in our header,FUN_10007290
 100072a0,6,same,0021771b,string,FMoveModeDodgeLR::GetName
-100072b0,6,new,,,FUN_100072b0
+100072b0,6,inline,,"reviewed: FMoveModeDodgeLR::GetId in our source, which answers 0x20",FUN_100072b0
 100072d0,6,same,00217725,string,FMoveModeStack::GetName
-100072e0,6,new,,,FUN_100072e0
-10007300,3,new,,,FUN_10007300
+100072e0,6,inline,,"reviewed: FMoveModeStack::GetId in our source, which answers 0x10000",FUN_100072e0
+10007300,3,inline,,reviewed: FMoveModeCorner's Update: FMoveMode's empty default in our header,FUN_10007300
 10007310,6,same,00217731,string,FMoveModeCorner::GetName
-10007320,6,new,,,FUN_10007320
-10007340,3,new,,,FUN_10007340
-10007350,5,new,,,FUN_10007350
-10007360,6,new,,,FUN_10007360
-10007370,6,new,,,FUN_10007370
-10007380,3,new,,,FUN_10007380
-10007390,3,new,,,FUN_10007390
+10007320,6,inline,,"reviewed: FMoveModeCorner::GetId in our source, which answers 0x20000",FUN_10007320
+10007340,3,inline,,reviewed: FMoveModeMeleeAttack's Update: FMoveMode's empty default in our header,FUN_10007340
+10007350,5,inline,,"reviewed: FMoveModeMeleeAttack::CanShoot in our source (xbox 00070cb0), which answers 0",FUN_10007350
+10007360,6,inline,,reviewed: FMoveModeMeleeAttack::GetName in our source,FUN_10007360
+10007370,6,inline,,"reviewed: FMoveModeMeleeAttack::GetId in our source, which answers 0x100",FUN_10007370
+10007380,3,inline,,reviewed: FMoveModeStandStill's Update: FMoveMode's empty default in our header,FUN_10007380
+10007390,3,inline,,reviewed: FMoveModeKeepDistance's Begin: FMoveMode's empty default in our header,FUN_10007390
 100073a0,32,same,002257cf,alike,FMoveModeKeepDistance::Update
-100073c0,3,new,,,FUN_100073c0
+100073c0,3,inline,,reviewed: FMoveModeCircleStrafe's Begin: FMoveMode's empty default in our header,FUN_100073c0
 100073d0,41,same,,"reviewed: checked by hand: FMoveModeFollow::IsValid from the vtable, xbox 002257f5 in our source: a follow goal, and the enemy unseen or beyond the ready distance",FUN_100073d0
 10007400,23,same,,"reviewed: checked by hand: FMoveModeFollow::CanChange from the vtable, xbox 0022581a in our source: no critical goal",FUN_10007400
-10007420,15,new,,,FUN_10007420
+10007420,15,same,,"reviewed: checked by hand: FMoveModeMeleeAttack::Deactivate from the vtable, xbox 00225831 in our source: the goals cleared (UGoalQueue::Clear)",FUN_10007420
 10007430,3,inline,,"reviewed: FMoveModeAmbush's and its base's empty Activate, the default in our header",FUN_10007430
 10007440,36,same,,"reviewed: checked by hand: FMoveModeAmbush::Deactivate from the vtable, xbox 00225840 in our source: the node released, the goals cleared, dodging allowed",FUN_10007440
 10007470,11,same,,"reviewed: checked by hand: FMoveModeSnipe::Activate from the vtable, xbox 00225864 in our source: FinishedMovement set",FUN_10007470
-10007480,3,new,,,FUN_10007480
+10007480,3,inline,,reviewed: FMoveModeSnipe's slot +0x08: FMoveMode's empty default in our header,FUN_10007480
 10007490,36,same,,"reviewed: checked by hand: FMoveModeSnipe::Deactivate from the vtable, xbox 0022586f in our source: the cover given up",FUN_10007490
 100074c0,32,same,,"reviewed: checked by hand: FMoveModeSnipe::Update from the vtable, xbox 00225874 in our source: turning on and Stop",FUN_100074c0
-100074e0,16,new,,,FUN_100074e0
+100074e0,16,same,,"reviewed: checked by hand: FMoveModeAmbush::CanShoot from the vtable, xbox 00225893 in our source: FinishedMovement",FUN_100074e0
 100074f0,73,same,002258a3,alike,FMoveModeAmbush::Update
 10007540,57,same,002258e7,alike,FMoveModeCorner::Begin
 10007610,76,inline,,inlined into UGOAL_FollowLink::UpdateSelf on the Xbox,FUN_10007610
@@ -260,13 +260,13 @@ address,size,status,xbox,how,name
 10008140,6,same,00217999,string,FMoveModeFollow::GetName
 10008150,6,inline,,"reviewed: FMoveModeFollow::GetId in our source, which answers 0x800",FUN_10008150
 10008170,6,same,002179a5,string,FMoveModeSnipe::GetName
-10008180,6,new,,,FUN_10008180
+10008180,6,inline,,"reviewed: FMoveModeSnipe::GetId in our source, which answers 0x200",FUN_10008180
 10008190,84,same,00225959,"by hand; reviewed: checked by hand: it is FMoveModeCircleStrafe::Update, the xbox's 00225959, with MoveWithinRangeOfPoint inlined; the similarity pass paired it with KeepDistance's, whose pc function 100073a0 is not in the function list",FMoveModeCircleStrafe::Update
-100081f0,20,new,,,FUN_100081f0
+100081f0,20,same,,"reviewed: checked by hand: FMoveModeDodgeLR::CanChange from the vtable, xbox 0022598f in our source: when the goals have run out",FUN_100081f0
 10008210,1252,same,00225b27,alike: vcalls -0xb0; code 0.54; reviewed: checked by hand: FMoveModeDodgeLR::Begin; the xbox inlines the UGOAL_TurnTo constructor,FMoveModeDodgeLR::Begin
 10008700,133,same,00225f8e,alike: calls 5/4; code 0.44; reviewed: checked by hand: FMoveModeFollow::Activate; the xbox inlines UGoalQueue::Clear,FMoveModeFollow::Activate
 10008790,69,same,,"reviewed: checked by hand: FMoveModeFollow::Update from the vtable, xbox 002259a3 in our source: the follow goal's Update, which the pc inlines",FUN_10008790
-100087e0,20,new,,,FUN_100087e0
+100087e0,20,same,,"reviewed: checked by hand: FMoveModeMeleeAttack::IsValid from the vtable, xbox 002259be in our source: while it has goals",FUN_100087e0
 10008800,303,same,00225ff6,alike: calls 7/9; reviewed: checked by hand: FMoveModeMeleeAttack::Activate; the xbox inlines the goal constructors,FMoveModeMeleeAttack::Activate
 10008930,556,same,0022617b,alike,FMoveModeSnipe::Begin
 10008b60,425,same,002259d2,alike,FMoveModeStack::Begin
@@ -2592,208 +2592,208 @@ address,size,status,xbox,how,name
 100489d0,14,library,,,Unwind@100489d0
 100489de,14,library,,,Unwind@100489de
 10048a00,136,same,002cd48e,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AActivateDoor; same class size (0x378), cast flags and class flags as the xbox",FUN_10048a00
-10048a90,11,new,,,FUN_10048a90
+10048a90,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAActivateDoor pointer to the class; ours registers classes without one,FUN_10048a90
 10048aa0,136,same,002cd4f8,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AActivateTrap; same class size (0x3d0), cast flags and class flags as the xbox",FUN_10048aa0
-10048b30,11,new,,,FUN_10048b30
-10048b40,21,new,,,FUN_10048b40
+10048b30,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAActivateTrap pointer to the class; ours registers classes without one,FUN_10048b30
+10048b40,21,inline,,"reviewed: a static initializer: AActivateTrap's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_10048b40
 10048b60,136,same,002cd576,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ABactaDispenser; same class size (0x3bc), cast flags and class flags as the xbox",FUN_10048b60
-10048bf0,11,new,,,FUN_10048bf0
+10048bf0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassABactaDispenser pointer to the class; ours registers classes without one,FUN_10048bf0
 10048c00,136,same,002cd5e0,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AHackTerminal; same class size (0x3ac), cast flags and class flags as the xbox",FUN_10048c00
-10048c90,11,new,,,FUN_10048c90
+10048c90,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAHackTerminal pointer to the class; ours registers classes without one,FUN_10048c90
 10048ca0,136,same,002cd64a,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTBot; same class size (0x4e8), cast flags and class flags as the xbox",FUN_10048ca0
-10048d30,11,new,,,FUN_10048d30
-10048d40,21,new,,,FUN_10048d40
+10048d30,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTBot pointer to the class; ours registers classes without one,FUN_10048d30
+10048d40,21,inline,,"reviewed: a static initializer: ACTBot's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_10048d40
 10048d60,136,same,002cd6c9,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTPlayer; same class size (0x8fc), cast flags and class flags as the xbox",FUN_10048d60
-10048df0,11,new,,,FUN_10048df0
-10048e00,21,new,,,FUN_10048e00
+10048df0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTPlayer pointer to the class; ours registers classes without one,FUN_10048df0
+10048e00,21,inline,,"reviewed: a static initializer: ACTPlayer's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_10048e00
 10048e20,136,same,,"made by IMPLEMENT_CLASS; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AFactory, as the other classes' that the ledger paired",FUN_10048e20
-10048eb0,11,new,,,FUN_10048eb0
+10048eb0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAFactory pointer to the class; ours registers classes without one,FUN_10048eb0
 10048ec0,134,same,002cd7b2,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of APawnFactory; same class size (0x310), cast flags and class flags as the xbox",FUN_10048ec0
-10048f50,11,new,,,FUN_10048f50
+10048f50,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAPawnFactory pointer to the class; ours registers classes without one,FUN_10048f50
 10048f60,136,same,002cd81c,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTGameInfo; same class size (0x434), cast flags and class flags as the xbox",FUN_10048f60
-10048ff0,11,new,,,FUN_10048ff0
+10048ff0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTGameInfo pointer to the class; ours registers classes without one,FUN_10048ff0
 10049000,136,same,002cd887,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTSquadNative; same class size (0x368), cast flags and class flags as the xbox",FUN_10049000
-10049090,11,new,,,FUN_10049090
-100490a0,21,new,,,FUN_100490a0
+10049090,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTSquadNative pointer to the class; ours registers classes without one,FUN_10049090
+100490a0,21,inline,,"reviewed: a static initializer: ACTSquadNative's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_100490a0
 100490c0,136,same,002cd905,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTTeamInfo; same class size (0x2f4), cast flags and class flags as the xbox",FUN_100490c0
-10049150,11,new,,,FUN_10049150
+10049150,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTTeamInfo pointer to the class; ours registers classes without one,FUN_10049150
 10049160,136,same,002cd96f,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ASpawnPoint; same class size (0x2bc), cast flags and class flags as the xbox",FUN_10049160
-100491f0,11,new,,,FUN_100491f0
+100491f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassASpawnPoint pointer to the class; ours registers classes without one,FUN_100491f0
 10049200,136,same,002cd9d9,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTMarker; same class size (0x388), cast flags and class flags as the xbox",FUN_10049200
-10049290,11,new,,,FUN_10049290
-100492a0,21,new,,,FUN_100492a0
+10049290,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTMarker pointer to the class; ours registers classes without one,FUN_10049290
+100492a0,21,inline,,"reviewed: a static initializer: ACTMarker's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_100492a0
 100492c0,134,same,002cda57,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AMarkerGetBactaNative; same class size (0x388), cast flags and class flags as the xbox",FUN_100492c0
-10049350,11,new,,,FUN_10049350
+10049350,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerGetBactaNative pointer to the class; ours registers classes without one,FUN_10049350
 10049360,137,same,002cdac1,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AMarkerReviveOther; same class size (0x38c), cast flags and class flags as the xbox",FUN_10049360
-100493f0,11,new,,,FUN_100493f0
+100493f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerReviveOther pointer to the class; ours registers classes without one,FUN_100493f0
 10049400,136,same,002cdb2f,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTPawn; same class size (0x680), cast flags and class flags as the xbox",FUN_10049400
-10049490,11,new,,,FUN_10049490
+10049490,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTPawn pointer to the class; ours registers classes without one,FUN_10049490
 100494a0,136,same,002cdb9a,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AKnockoverProp; same class size (0x380), cast flags and class flags as the xbox",FUN_100494a0
-10049530,11,new,,,FUN_10049530
+10049530,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAKnockoverProp pointer to the class; ours registers classes without one,FUN_10049530
 10049540,133,same,002cdc04,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UCTDamageType; same class size (0x70), cast flags and class flags as the xbox",FUN_10049540
-100495d0,11,new,,,FUN_100495d0
+100495d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUCTDamageType pointer to the class; ours registers classes without one,FUN_100495d0
 100495e0,131,same,002cdc6b,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UCTDamageMelee; same class size (0x70), cast flags and class flags as the xbox",FUN_100495e0
-10049670,11,new,,,FUN_10049670
+10049670,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUCTDamageMelee pointer to the class; ours registers classes without one,FUN_10049670
 10049680,133,same,002cdcd2,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UFootstepInfo; same class size (0x30), cast flags and class flags as the xbox",FUN_10049680
-10049710,11,new,,,FUN_10049710
+10049710,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUFootstepInfo pointer to the class; ours registers classes without one,FUN_10049710
 10049720,133,same,002cdd36,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGoalQueue; same class size (0x38), cast flags and class flags as the xbox",FUN_10049720
-100497b0,11,new,,,FUN_100497b0
-100497c0,21,new,,,FUN_100497c0
+100497b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGoalQueue pointer to the class; ours registers classes without one,FUN_100497b0
+100497c0,21,inline,,"reviewed: a static initializer: UGoalQueue's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_100497c0
 100497e0,131,same,002cddae,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGoalObject; same class size (0x4c), cast flags and class flags as the xbox",FUN_100497e0
-10049870,11,new,,,FUN_10049870
+10049870,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGoalObject pointer to the class; ours registers classes without one,FUN_10049870
 10049880,131,same,002cde15,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ChangeAimTurn; same class size (0x70), cast flags and class flags as the xbox",FUN_10049880
-10049910,11,new,,,FUN_10049910
+10049910,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ChangeAimTurn pointer to the class; ours registers classes without one,FUN_10049910
 10049920,131,same,002cde7c,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ChangePhysics; same class size (0x70), cast flags and class flags as the xbox",FUN_10049920
-100499b0,11,new,,,FUN_100499b0
+100499b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ChangePhysics pointer to the class; ours registers classes without one,FUN_100499b0
 100499c0,131,same,002cdee3,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ChangeWeapon; same class size (0x54), cast flags and class flags as the xbox",FUN_100499c0
-10049a50,11,new,,,FUN_10049a50
+10049a50,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ChangeWeapon pointer to the class; ours registers classes without one,FUN_10049a50
 10049a60,131,same,002cdf4a,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_CheckCorpse; same class size (0x54), cast flags and class flags as the xbox",FUN_10049a60
-10049af0,11,new,,,FUN_10049af0
+10049af0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_CheckCorpse pointer to the class; ours registers classes without one,FUN_10049af0
 10049b00,131,same,002cdfb1,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Crouch; same class size (0x50), cast flags and class flags as the xbox",FUN_10049b00
-10049b90,11,new,,,FUN_10049b90
+10049b90,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Crouch pointer to the class; ours registers classes without one,FUN_10049b90
 10049ba0,131,same,002ce018,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ExecuteMarker; same class size (0x58), cast flags and class flags as the xbox",FUN_10049ba0
-10049c30,11,new,,,FUN_10049c30
+10049c30,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ExecuteMarker pointer to the class; ours registers classes without one,FUN_10049c30
 10049c40,131,same,002ce07f,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_FinishingMove; same class size (0x70), cast flags and class flags as the xbox",FUN_10049c40
-10049cd0,11,new,,,FUN_10049cd0
+10049cd0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_FinishingMove pointer to the class; ours registers classes without one,FUN_10049cd0
 10049ce0,131,same,002ce0e6,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Follow; same class size (0x78), cast flags and class flags as the xbox",FUN_10049ce0
-10049d70,11,new,,,FUN_10049d70
+10049d70,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Follow pointer to the class; ours registers classes without one,FUN_10049d70
 10049d80,131,same,002ce14d,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_SquadFollow; same class size (0x78), cast flags and class flags as the xbox",FUN_10049d80
-10049e10,11,new,,,FUN_10049e10
+10049e10,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_SquadFollow pointer to the class; ours registers classes without one,FUN_10049e10
 10049e20,131,same,002ce1b4,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_FollowLink; same class size (0x70), cast flags and class flags as the xbox",FUN_10049e20
-10049eb0,11,new,,,FUN_10049eb0
+10049eb0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_FollowLink pointer to the class; ours registers classes without one,FUN_10049eb0
 10049ec0,131,same,002ce21b,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GetBacta; same class size (0x54), cast flags and class flags as the xbox",FUN_10049ec0
-10049f50,11,new,,,FUN_10049f50
+10049f50,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GetBacta pointer to the class; ours registers classes without one,FUN_10049f50
 10049f60,131,same,002ce282,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GoThroughDoor; same class size (0x54), cast flags and class flags as the xbox",FUN_10049f60
-10049ff0,11,new,,,FUN_10049ff0
+10049ff0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GoThroughDoor pointer to the class; ours registers classes without one,FUN_10049ff0
 1004a000,131,same,002ce2e9,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Goto; same class size (0x70), cast flags and class flags as the xbox",FUN_1004a000
-1004a090,11,new,,,FUN_1004a090
+1004a090,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Goto pointer to the class; ours registers classes without one,FUN_1004a090
 1004a0a0,131,same,002ce350,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GotoCautious; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004a0a0
-1004a130,11,new,,,FUN_1004a130
+1004a130,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GotoCautious pointer to the class; ours registers classes without one,FUN_1004a130
 1004a140,131,same,002ce3b7,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GotoPointBlind; same class size (0x60), cast flags and class flags as the xbox",FUN_1004a140
-1004a1d0,11,new,,,FUN_1004a1d0
+1004a1d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GotoPointBlind pointer to the class; ours registers classes without one,FUN_1004a1d0
 1004a1e0,131,same,002ce41e,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GotoSpecial; same class size (0x58), cast flags and class flags as the xbox",FUN_1004a1e0
-1004a270,11,new,,,FUN_1004a270
+1004a270,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GotoSpecial pointer to the class; ours registers classes without one,FUN_1004a270
 1004a280,131,same,002ce485,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_HealOther; same class size (0x58), cast flags and class flags as the xbox",FUN_1004a280
-1004a310,11,new,,,FUN_1004a310
+1004a310,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_HealOther pointer to the class; ours registers classes without one,FUN_1004a310
 1004a320,131,same,002ce4ec,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_JumpTo; same class size (0x64), cast flags and class flags as the xbox",FUN_1004a320
-1004a3b0,11,new,,,FUN_1004a3b0
+1004a3b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_JumpTo pointer to the class; ours registers classes without one,FUN_1004a3b0
 1004a3c0,131,same,002ce553,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_LaunchMissiles; same class size (0x4c), cast flags and class flags as the xbox",FUN_1004a3c0
-1004a450,11,new,,,FUN_1004a450
+1004a450,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_LaunchMissiles pointer to the class; ours registers classes without one,FUN_1004a450
 1004a460,131,same,002ce5ba,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ManTurret; same class size (0x54), cast flags and class flags as the xbox",FUN_1004a460
-1004a4f0,11,new,,,FUN_1004a4f0
+1004a4f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ManTurret pointer to the class; ours registers classes without one,FUN_1004a4f0
 1004a500,131,same,002ce621,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_MeleeAttack; same class size (0x60), cast flags and class flags as the xbox",FUN_1004a500
-1004a590,11,new,,,FUN_1004a590
+1004a590,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_MeleeAttack pointer to the class; ours registers classes without one,FUN_1004a590
 1004a5a0,131,same,002ce688,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_MoveAndRotate; same class size (0x74), cast flags and class flags as the xbox",FUN_1004a5a0
-1004a630,11,new,,,FUN_1004a630
+1004a630,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_MoveAndRotate pointer to the class; ours registers classes without one,FUN_1004a630
 1004a640,131,same,002ce6ef,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_PlayAnim; same class size (0x60), cast flags and class flags as the xbox",FUN_1004a640
-1004a6d0,11,new,,,FUN_1004a6d0
+1004a6d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_PlayAnim pointer to the class; ours registers classes without one,FUN_1004a6d0
 1004a6e0,131,same,002ce756,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_PlaySound; same class size (0x64), cast flags and class flags as the xbox",FUN_1004a6e0
-1004a770,11,new,,,FUN_1004a770
+1004a770,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_PlaySound pointer to the class; ours registers classes without one,FUN_1004a770
 1004a780,131,same,002ce7bd,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Shoot; same class size (0x54), cast flags and class flags as the xbox",FUN_1004a780
-1004a810,11,new,,,FUN_1004a810
+1004a810,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Shoot pointer to the class; ours registers classes without one,FUN_1004a810
 1004a820,131,same,002ce824,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Sleep; same class size (0x50), cast flags and class flags as the xbox",FUN_1004a820
-1004a8b0,11,new,,,FUN_1004a8b0
+1004a8b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Sleep pointer to the class; ours registers classes without one,FUN_1004a8b0
 1004a8c0,131,same,002ce88b,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ThrowGrenade; same class size (0x54), cast flags and class flags as the xbox",FUN_1004a8c0
-1004a950,11,new,,,FUN_1004a950
+1004a950,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ThrowGrenade pointer to the class; ours registers classes without one,FUN_1004a950
 1004a960,131,same,002ce8f2,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Trigger; same class size (0x50), cast flags and class flags as the xbox",FUN_1004a960
-1004a9f0,11,new,,,FUN_1004a9f0
+1004a9f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Trigger pointer to the class; ours registers classes without one,FUN_1004a9f0
 1004aa00,131,same,002ce959,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_TurnTo; same class size (0x70), cast flags and class flags as the xbox",FUN_1004aa00
-1004aa90,11,new,,,FUN_1004aa90
+1004aa90,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_TurnTo pointer to the class; ours registers classes without one,FUN_1004aa90
 1004aaa0,131,same,002ce9c0,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_UseActor; same class size (0x50), cast flags and class flags as the xbox",FUN_1004aaa0
-1004ab30,11,new,,,FUN_1004ab30
+1004ab30,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_UseActor pointer to the class; ours registers classes without one,FUN_1004ab30
 1004ab40,131,same,002cea27,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_WaitForEvent; same class size (0x54), cast flags and class flags as the xbox",FUN_1004ab40
-1004abd0,11,new,,,FUN_1004abd0
+1004abd0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_WaitForEvent pointer to the class; ours registers classes without one,FUN_1004abd0
 1004abe0,131,same,002cea8e,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_WaitForLanding; same class size (0x4c), cast flags and class flags as the xbox",FUN_1004abe0
-1004ac70,11,new,,,FUN_1004ac70
+1004ac70,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_WaitForLanding pointer to the class; ours registers classes without one,FUN_1004ac70
 1004ac80,131,same,002ceaf5,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_WaitForScriptState; same class size (0x54), cast flags and class flags as the xbox",FUN_1004ac80
-1004ad10,11,new,,,FUN_1004ad10
+1004ad10,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_WaitForScriptState pointer to the class; ours registers classes without one,FUN_1004ad10
 1004ad20,131,same,002ceb5c,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_WaitUntilNear; same class size (0x54), cast flags and class flags as the xbox",FUN_1004ad20
-1004adb0,11,new,,,FUN_1004adb0
+1004adb0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_WaitUntilNear pointer to the class; ours registers classes without one,FUN_1004adb0
 1004adc0,133,same,002cebc3,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UIdleInfo; same class size (0x38), cast flags and class flags as the xbox",FUN_1004adc0
-1004ae50,11,new,,,FUN_1004ae50
+1004ae50,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUIdleInfo pointer to the class; ours registers classes without one,FUN_1004ae50
 1004ae60,133,same,002cec27,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ULocalSituation; same class size (0x44), cast flags and class flags as the xbox",FUN_1004ae60
-1004aef0,11,new,,,FUN_1004aef0
+1004aef0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassULocalSituation pointer to the class; ours registers classes without one,FUN_1004aef0
 1004af00,133,same,002cec8b,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UACTION_MoveToPoint; same class size (0x4c), cast flags and class flags as the xbox",FUN_1004af00
-1004af90,11,new,,,FUN_1004af90
+1004af90,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUACTION_MoveToPoint pointer to the class; ours registers classes without one,FUN_1004af90
 1004afa0,136,same,002cecf2,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceDefault; same class size (0x80), cast flags and class flags as the xbox",FUN_1004afa0
-1004b030,11,new,,,FUN_1004b030
+1004b030,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceDefault pointer to the class; ours registers classes without one,FUN_1004b030
 1004b040,136,same,002ced5c,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceEngageTarget; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b040
-1004b0d0,11,new,,,FUN_1004b0d0
+1004b0d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceEngageTarget pointer to the class; ours registers classes without one,FUN_1004b0d0
 1004b0e0,136,same,002cedc6,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceFormUp; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b0e0
-1004b170,11,new,,,FUN_1004b170
+1004b170,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceFormUp pointer to the class; ours registers classes without one,FUN_1004b170
 1004b180,134,same,002cee30,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceFormUpTight; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b180
-1004b210,11,new,,,FUN_1004b210
+1004b210,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceFormUpTight pointer to the class; ours registers classes without one,FUN_1004b210
 1004b220,136,same,002cee9a,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceHold; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b220
-1004b2b0,11,new,,,FUN_1004b2b0
+1004b2b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceHold pointer to the class; ours registers classes without one,FUN_1004b2b0
 1004b2c0,134,same,002cef04,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceHoldLoose; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b2c0
-1004b350,11,new,,,FUN_1004b350
+1004b350,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceHoldLoose pointer to the class; ours registers classes without one,FUN_1004b350
 1004b360,136,same,002cef6e,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStancePreviousOrder; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b360
-1004b3f0,11,new,,,FUN_1004b3f0
+1004b3f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStancePreviousOrder pointer to the class; ours registers classes without one,FUN_1004b3f0
 1004b400,136,same,002cefd8,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceSearchAndDestroy; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b400
-1004b490,11,new,,,FUN_1004b490
+1004b490,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceSearchAndDestroy pointer to the class; ours registers classes without one,FUN_1004b490
 1004b4a0,136,same,002cf042,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceSecurePosition; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b4a0
-1004b530,11,new,,,FUN_1004b530
+1004b530,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceSecurePosition pointer to the class; ours registers classes without one,FUN_1004b530
 1004b540,133,same,002cf0ac,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateObject; same class size (0x34), cast flags and class flags as the xbox",FUN_1004b540
-1004b5d0,11,new,,,FUN_1004b5d0
+1004b5d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateObject pointer to the class; ours registers classes without one,FUN_1004b5d0
 1004b5e0,131,same,002cf110,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateAbstractAttack; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004b5e0
-1004b670,11,new,,,FUN_1004b670
+1004b670,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateAbstractAttack pointer to the class; ours registers classes without one,FUN_1004b670
 1004b680,131,same,002cf177,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateAttack; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004b680
-1004b710,11,new,,,FUN_1004b710
+1004b710,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateAttack pointer to the class; ours registers classes without one,FUN_1004b710
 1004b720,134,same,002cf1de,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateBattleDroidAttack; same class size (0x88), cast flags and class flags as the xbox",FUN_1004b720
-1004b7b0,11,new,,,FUN_1004b7b0
+1004b7b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateBattleDroidAttack pointer to the class; ours registers classes without one,FUN_1004b7b0
 1004b7c0,134,same,002cf248,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateBerserk; same class size (0x88), cast flags and class flags as the xbox",FUN_1004b7c0
-1004b850,11,new,,,FUN_1004b850
+1004b850,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateBerserk pointer to the class; ours registers classes without one,FUN_1004b850
 1004b860,131,same,002cf2b2,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateDroidekaAttack; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004b860
-1004b8f0,11,new,,,FUN_1004b8f0
+1004b8f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateDroidekaAttack pointer to the class; ours registers classes without one,FUN_1004b8f0
 1004b900,134,same,002cf319,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateDroneAttack; same class size (0x84), cast flags and class flags as the xbox",FUN_1004b900
-1004b990,11,new,,,FUN_1004b990
+1004b990,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateDroneAttack pointer to the class; ours registers classes without one,FUN_1004b990
 1004b9a0,134,same,002cf383,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateFlyingAttack; same class size (0x9c), cast flags and class flags as the xbox",FUN_1004b9a0
-1004ba30,11,new,,,FUN_1004ba30
+1004ba30,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateFlyingAttack pointer to the class; ours registers classes without one,FUN_1004ba30
 1004ba40,134,same,002cf3ed,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateGeonosianWarriorAttack; same class size (0x94), cast flags and class flags as the xbox",FUN_1004ba40
-1004bad0,11,new,,,FUN_1004bad0
+1004bad0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateGeonosianWarriorAttack pointer to the class; ours registers classes without one,FUN_1004bad0
 1004bae0,134,same,002cf457,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateHeavyAttack; same class size (0x98), cast flags and class flags as the xbox",FUN_1004bae0
-1004bb70,11,new,,,FUN_1004bb70
+1004bb70,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateHeavyAttack pointer to the class; ours registers classes without one,FUN_1004bb70
 1004bb80,131,same,002cf4c1,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateSimpleAttack; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004bb80
-1004bc10,11,new,,,FUN_1004bc10
+1004bc10,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateSimpleAttack pointer to the class; ours registers classes without one,FUN_1004bc10
 1004bc20,134,same,002cf528,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateSpiderDroidAttack; same class size (0xac), cast flags and class flags as the xbox",FUN_1004bc20
-1004bcb0,11,new,,,FUN_1004bcb0
+1004bcb0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateSpiderDroidAttack pointer to the class; ours registers classes without one,FUN_1004bcb0
 1004bcc0,134,same,002cf592,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateSquadAttack; same class size (0x84), cast flags and class flags as the xbox",FUN_1004bcc0
-1004bd50,11,new,,,FUN_1004bd50
+1004bd50,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateSquadAttack pointer to the class; ours registers classes without one,FUN_1004bd50
 1004bd60,131,same,002cf5fc,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateStationaryAttack; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004bd60
-1004bdf0,11,new,,,FUN_1004bdf0
+1004bdf0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateStationaryAttack pointer to the class; ours registers classes without one,FUN_1004bdf0
 1004be00,134,same,002cf663,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateTrandoshanAttack; same class size (0xa0), cast flags and class flags as the xbox",FUN_1004be00
-1004be90,11,new,,,FUN_1004be90
+1004be90,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateTrandoshanAttack pointer to the class; ours registers classes without one,FUN_1004be90
 1004bea0,134,same,002cf6cd,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateTurretAttack; same class size (0x8c), cast flags and class flags as the xbox",FUN_1004bea0
-1004bf30,11,new,,,FUN_1004bf30
+1004bf30,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateTurretAttack pointer to the class; ours registers classes without one,FUN_1004bf30
 1004bf40,131,same,002cf737,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateWookieeAttack; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004bf40
-1004bfd0,11,new,,,FUN_1004bfd0
+1004bfd0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateWookieeAttack pointer to the class; ours registers classes without one,FUN_1004bfd0
 1004bfe0,131,same,002cf79e,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateDispensing; same class size (0x34), cast flags and class flags as the xbox",FUN_1004bfe0
-1004c070,11,new,,,FUN_1004c070
+1004c070,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateDispensing pointer to the class; ours registers classes without one,FUN_1004c070
 1004c080,131,same,002cf805,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateFreakOut; same class size (0x44), cast flags and class flags as the xbox",FUN_1004c080
-1004c110,11,new,,,FUN_1004c110
+1004c110,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateFreakOut pointer to the class; ours registers classes without one,FUN_1004c110
 1004c120,131,same,002cf86c,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateIdle; same class size (0x38), cast flags and class flags as the xbox",FUN_1004c120
-1004c1b0,11,new,,,FUN_1004c1b0
+1004c1b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateIdle pointer to the class; ours registers classes without one,FUN_1004c1b0
 1004c1c0,131,same,002cf8d3,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateIdleSquad; same class size (0x4c), cast flags and class flags as the xbox",FUN_1004c1c0
-1004c250,11,new,,,FUN_1004c250
+1004c250,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateIdleSquad pointer to the class; ours registers classes without one,FUN_1004c250
 1004c260,131,same,002cf93a,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateInvestigate; same class size (0x40), cast flags and class flags as the xbox",FUN_1004c260
-1004c2f0,11,new,,,FUN_1004c2f0
+1004c2f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateInvestigate pointer to the class; ours registers classes without one,FUN_1004c2f0
 1004c300,131,same,002cf9a1,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateMarker; same class size (0x38), cast flags and class flags as the xbox",FUN_1004c300
-1004c390,11,new,,,FUN_1004c390
+1004c390,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateMarker pointer to the class; ours registers classes without one,FUN_1004c390
 1004c3a0,131,same,002cfa08,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStatePatrol; same class size (0x40), cast flags and class flags as the xbox",FUN_1004c3a0
-1004c430,11,new,,,FUN_1004c430
+1004c430,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStatePatrol pointer to the class; ours registers classes without one,FUN_1004c430
 1004c440,131,same,002cfa6f,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateRetreat; same class size (0x48), cast flags and class flags as the xbox",FUN_1004c440
-1004c4d0,11,new,,,FUN_1004c4d0
+1004c4d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateRetreat pointer to the class; ours registers classes without one,FUN_1004c4d0
 1004c4e0,131,same,002cfad6,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateScriptWrapper; same class size (0x3c), cast flags and class flags as the xbox",FUN_1004c4e0
-1004c570,11,new,,,FUN_1004c570
+1004c570,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateScriptWrapper pointer to the class; ours registers classes without one,FUN_1004c570
 1004c580,131,same,002cfb3d,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateShutdown; same class size (0x3c), cast flags and class flags as the xbox",FUN_1004c580
-1004c610,11,new,,,FUN_1004c610
+1004c610,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateShutdown pointer to the class; ours registers classes without one,FUN_1004c610
 1004c620,131,same,002cfba4,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateAsleep; same class size (0x3c), cast flags and class flags as the xbox",FUN_1004c620
-1004c6b0,11,new,,,FUN_1004c6b0
+1004c6b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateAsleep pointer to the class; ours registers classes without one,FUN_1004c6b0
 1004c6c0,131,same,002cfc0b,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStatePerched; same class size (0x4c), cast flags and class flags as the xbox",FUN_1004c6c0
-1004c750,11,new,,,FUN_1004c750
+1004c750,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStatePerched pointer to the class; ours registers classes without one,FUN_1004c750
 1004c760,131,same,002cfc72,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateSquad; same class size (0x38), cast flags and class flags as the xbox",FUN_1004c760
-1004c7f0,11,new,,,FUN_1004c7f0
+1004c7f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateSquad pointer to the class; ours registers classes without one,FUN_1004c7f0
 1004c800,131,same,002cfcd9,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateTether; same class size (0x38), cast flags and class flags as the xbox",FUN_1004c800
-1004c890,11,new,,,FUN_1004c890
+1004c890,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateTether pointer to the class; ours registers classes without one,FUN_1004c890
 1004c8a0,131,same,002cfd40,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateWander; same class size (0x34), cast flags and class flags as the xbox",FUN_1004c8a0
-1004c930,11,new,,,FUN_1004c930
+1004c930,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateWander pointer to the class; ours registers classes without one,FUN_1004c930

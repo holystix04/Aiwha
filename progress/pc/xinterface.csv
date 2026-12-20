@@ -126,7 +126,7 @@ address,size,status,xbox,how,name
 10705bf0,192,same,00244ee9,name,AMenuBase::FillInDefaultProperties(void)
 10705c9f,20,library,,,Catch@10705c9f
 10705cb3,30,library,,,Catch@10705cb3
-10705cf0,17,new,,,FUN_10705cf0
+10705cf0,17,inline,,"reviewed: FStringOutputDevice's destructor, which the compiler writes; ours has the class in Core's header",FUN_10705cf0
 10705d30,196,same,0023a8de,name; reviewed: checked by hand: the differences are build differences,"AMenuBase::DrawMenuSpriteScaled(class UCanvas *, struct FMenuSprite *, struct AMenuBase::FSpriteLayoutInfo &)"
 10705df4,20,library,,,Catch@10705df4
 10705e08,29,library,,,Catch@10705e08
@@ -137,11 +137,11 @@ address,size,status,xbox,how,name
 10705fe0,338,same,0023a3fe,name,"AMenuBase::DrawMenuProgressBar(class UCanvas *, struct FMenuProgressBar *, struct FRenderBounds &)"
 10706132,20,library,,,Catch@10706132
 10706146,30,library,,,Catch@10706146
-107061a0,17,new,,,FUN_107061a0
+107061a0,17,inline,,"reviewed: FStringOutputDevice::Serialize, from our Core header: appends the text; GetKeyName, GetKeyAlias, BindKey and SetMousePos collect Exec's output with it",FUN_107061a0
 10706200,172,same,0023b348,name,"AMenuBase::execLayoutMenuDecoText(struct FFrame &, void *)"
 107062ac,20,library,,,Catch@107062ac
 107062c0,30,library,,,Catch@107062c0
-107062e0,25,new,,,FUN_107062e0
+107062e0,25,inline,,"reviewed: a small helper LayoutMenuScrollBar calls four times to copy a widget's position and size; our LayoutMenuScrollBar sets them itself, as the xbox inlines it",FUN_107062e0
 10706300,572,same,0023a51a,name,AMenuBase::UpdatePageUpDownAreas(struct FMenuScrollBar *)
 1070653c,20,library,,,Catch@1070653c
 10706550,30,library,,,Catch@10706550
@@ -295,8 +295,8 @@ address,size,status,xbox,how,name
 1070c510,127,same,002400a7,name,"AMenuBase::DispatchCallback(class FName, class FName, class FName, class FName)"
 1070c58f,20,library,,,Catch@1070c58f
 1070c5a3,30,library,,,Catch@1070c5a3
-1070c5d0,406,new,,,FUN_1070c5d0
-1070c910,406,new,,,FUN_1070c910
+1070c5d0,406,same,0023fc0d,by hand,AMenuBase::NextLeft
+1070c910,406,same,0023fd99,by hand,AMenuBase::NextUp
 1070cc50,126,same,00240363,name,"AMenuBase::SelectWidget(struct FMenuButtonEnum *, class FName)"
 1070ccce,20,library,,,Catch@1070ccce
 1070cce2,30,library,,,Catch@1070cce2
@@ -630,11 +630,11 @@ address,size,status,xbox,how,name
 10715c90,146,inline,,in our headers,TArray::Remove
 10715d22,20,library,,,Catch@10715d22
 10715d36,29,library,,,Catch@10715d36
-10715d90,51,new,,,FUN_10715d90
+10715d90,51,inline,,"reviewed: TArray's destructor, an instance of our template",FUN_10715d90
 10715dd0,51,unused,,nothing reaches it,FUN_10715dd0
-10715e10,51,new,,,FUN_10715e10
-10715e50,89,new,,,FUN_10715e50
-10715ec0,91,new,,,FUN_10715ec0
+10715e10,51,inline,,"reviewed: TArray's destructor, an instance of our template",FUN_10715e10
+10715e50,89,inline,,"reviewed: TArray<FString>'s destructor, an instance of our template",FUN_10715e50
+10715ec0,91,inline,,"reviewed: a TArray destructor, an instance of our template: destroys each 0x1e4-byte element",FUN_10715ec0
 10715f40,78,unused,,nothing reaches it,FUN_10715f40
 10715f90,124,unused,,nothing reaches it,FUN_10715f90
 10716010,76,unused,,nothing reaches it,FUN_10716010
@@ -645,7 +645,7 @@ address,size,status,xbox,how,name
 107161e0,108,unused,,nothing reaches it,FUN_107161e0
 10716250,106,unused,,nothing reaches it,FUN_10716250
 107162c0,106,unused,,nothing reaches it,FUN_107162c0
-10716330,5,new,,,FUN_10716330
+10716330,5,inline,,reviewed: a jump to TArray<FString>'s destructor (10715e50),FUN_10716330
 10716340,165,same,00239ffb,name: constructor or destructor: calls 3/1; arguments,virtual APreCacheGame::~APreCacheGame(void)
 107163f0,19,same,00239fe9,name,APreCacheGame::APreCacheGame(void)
 10716410,34,unused,,nothing reaches it,FUN_10716410
@@ -856,21 +856,21 @@ address,size,status,xbox,how,name
 1071a9bc,117,inline,,inlined into AMenuBase::GetWrappedTextHeight on the Xbox,FUN_1071a9bc
 1071aa4a,47,library,,,__ArrayUnwind
 1071aaa8,72,library,,,`eh_vector_destructor_iterator'
-1071aaf0,24,new,,,FUN_1071aaf0
+1071aaf0,24,library,,reviewed: the c runtime's DllMain start-up code: an exception filter,FUN_1071aaf0
 1071ab08,74,library,,,`eh_vector_constructor_iterator'
-1071ab52,24,new,,,FUN_1071ab52
+1071ab52,24,library,,reviewed: the c runtime's DllMain start-up code: an exception filter,FUN_1071ab52
 1071ab6a,78,library,,,`eh_vector_copy_constructor_iterator'
-1071abb8,24,new,,,FUN_1071abb8
+1071abb8,24,library,,reviewed: the c runtime's DllMain start-up code: an exception filter,FUN_1071abb8
 1071abd0,38,library,,,__onexit
 1071abf6,18,library,,,_atexit
 1071ac08,190,library,,,__CRT_INIT@12
-1071acc6,208,new,,,entry
+1071acc6,208,library,,reviewed: the c runtime's DLL entry point (_DllMainCRTStartup),entry
 1071adaa,6,library,,,MSVCR71.DLL::type_info::~type_info
 1071adb8,59,library,,,__SEH_prolog
 1071adf3,17,library,,,__SEH_epilog
 1071ae0a,6,library,,,MSVCR71.DLL::__dllonexit
 1071ae16,6,library,,,MSVCR71.DLL::initterm
-1071ae1c,61,new,,,__RTC_Initialize
+1071ae1c,61,library,,reviewed: the c runtime's start-up code: __RTC_Initialize,__RTC_Initialize
 1071aee0,9,library,,,Unwind@1071aee0
 1071aee9,26,library,,,Unwind@1071aee9
 1071aff0,9,library,,,Unwind@1071aff0
@@ -1214,26 +1214,26 @@ address,size,status,xbox,how,name
 1071cd30,8,library,,,Unwind@1071cd30
 1071cd38,14,library,,,Unwind@1071cd38
 1071cd50,136,same,002d0cbc,string,FUN_1071cd50
-1071cde0,11,new,,,FUN_1071cde0
-1071cdf0,21,new,,,FUN_1071cdf0
+1071cde0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAPreCacheGame pointer to the class; ours registers classes without one,FUN_1071cde0
+1071cdf0,21,inline,,"reviewed: a static initializer: APreCacheGame's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_1071cdf0
 1071ce10,136,same,002d0d3b,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071ce10
-1071cea0,11,new,,,FUN_1071cea0
-1071ceb0,21,new,,,FUN_1071ceb0
+1071cea0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuBase pointer to the class; ours registers classes without one,FUN_1071cea0
+1071ceb0,21,inline,,"reviewed: a static initializer: AMenuBase's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_1071ceb0
 1071ced0,134,same,002d0dba,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071ced0
-1071cf60,11,new,,,FUN_1071cf60
+1071cf60,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplate pointer to the class; ours registers classes without one,FUN_1071cf60
 1071cf70,134,same,002d0e25,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071cf70
-1071d000,11,new,,,FUN_1071d000
+1071d000,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitled pointer to the class; ours registers classes without one,FUN_1071d000
 1071d010,134,same,002d0e90,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d010
-1071d0a0,11,new,,,FUN_1071d0a0
+1071d0a0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledA pointer to the class; ours registers classes without one,FUN_1071d0a0
 1071d0b0,134,same,002d0efb,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d0b0
-1071d140,11,new,,,FUN_1071d140
+1071d140,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledB pointer to the class; ours registers classes without one,FUN_1071d140
 1071d150,134,same,002d0f66,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d150
-1071d1e0,11,new,,,FUN_1071d1e0
+1071d1e0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledBA pointer to the class; ours registers classes without one,FUN_1071d1e0
 1071d1f0,134,same,002d0fd1,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d1f0
-1071d280,11,new,,,FUN_1071d280
+1071d280,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledBXA pointer to the class; ours registers classes without one,FUN_1071d280
 1071d290,134,same,002d103c,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d290
-1071d320,11,new,,,FUN_1071d320
-1071d330,21,new,,,FUN_1071d330
+1071d320,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuVirtualKeyboard pointer to the class; ours registers classes without one,FUN_1071d320
+1071d330,21,inline,,"reviewed: a static initializer: AMenuVirtualKeyboard's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_1071d330
 1071d350,134,same,002d10bb,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d350
-1071d3e0,11,new,,,FUN_1071d3e0
-1071d3f0,11,new,,,FUN_1071d3f0
+1071d3e0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledBX pointer to the class; ours registers classes without one,FUN_1071d3e0
+1071d3f0,11,inline,,reviewed: a static destructor IMPLEMENT_CLASS's class object registers with atexit,FUN_1071d3f0
