@@ -163,5 +163,13 @@ void appSystemTime(INT& Year, INT& Month, INT& DayOfWeek, INT& Day, INT& Hour, I
 // 0x0003b5af. a time from FFileManager::GetFileTime as local date and time.
 void appFileTimeToLocal(QWORD Time, INT& Year, INT& Month, INT& DayOfWeek, INT& Day, INT& Hour, INT& Min, INT& Sec, INT& MSec);
 
+// pc (core 0x1016b650): puts the text on the system clipboard. the xbox has none.
+void appClipboardCopy(const TCHAR* Str);
+// pc (core 0x101728c0): the system clipboard's text, empty when it holds none
+FString appClipboardPaste();
+// port only: the host's clipboard, which the port supplies. unset, nothing is copied and nothing pasted.
+extern void (*GClipboardCopyHook)(const TCHAR* Str);
+extern FString (*GClipboardPasteHook)();
+
 // with everything statically linked this just returns a non-null handle, as on the xbox
 void* appGetDllHandle(const TCHAR* Filename);

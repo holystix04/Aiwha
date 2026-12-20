@@ -2,7 +2,7 @@
 """The PC ledger: every function of the PC release's binaries, matched to the Xbox
 executable this project decompiled, and what that says about our source.
 
-usage: tools/pc_ledger.py [--readme] [--show MODULE:ADDRESS]
+usage: tools/pc_ledger.py [--readme] [--show MODULE:ADDRESS [MODULE:ADDRESS ...]]
 
 Needs the game set up with tools/setup_env.py and the PC function lists made by
 tools/pc_functions.sh. Writes progress/pc/<binary>.csv, one row per function:
@@ -23,8 +23,11 @@ tools/pc_functions.sh. Writes progress/pc/<binary>.csv, one row per function:
   name      the function's name, from the PC exports or the Xbox symbols
 
 A person's decision on a function overrides the tools: progress/pc/reviewed.csv
-lists them (binary, address, status, note). --show prints both functions' features
-side by side, for reviewing one.
+lists them (binary, address, status, note), and progress/pc/pairs.csv (binary, address,
+xbox, note) pairs a function with its Xbox counterpart where the tools pair it wrongly or
+not at all; an empty xbox there means it has none. --show prints both functions' features
+side by side, for reviewing one; give it several MODULE:ADDRESS to see them all from
+one run of the ledger.
 """
 
 import bisect
@@ -51,6 +54,7 @@ UNPACKED = CACHE / "pc" / "unpacked"
 FUNCTIONS = CACHE / "pc" / "functions"
 OUT = ROOT / "progress" / "pc"
 REVIEWED = OUT / "reviewed.csv"
+PAIRS = OUT / "pairs.csv"
 README = ROOT / "README.md"
 
 # the binaries the ledger covers, and whether the port carries their code or replaces it
@@ -141,6 +145,7 @@ class Xbox:
         self.platform = progress.load_platform()
         self.lib = {a for a in self.size if progress.is_lib(a, self.name.get(a, ""))}
         self.starts = set(self.size)
+        self._sorted = sorted(self.size)
         self.by_key = collections.defaultdict(list)
         for a, n in self.name.items():
             self.by_key[name_key(n)].append(a)
@@ -158,8 +163,11 @@ class Xbox:
 
     def features(self, a):
         if a not in self._feat:
-            n = self.size.get(a, 0x1000)
-            self._feat[a] = codefeat.features(self.image, a, lambda v: a <= v < a + n, self.starts)
+            # Ghidra's size can stop at the end of the function's first chunk, as LoadMap's
+            # does 4 KB short, so the body may run on to the next function
+            k = bisect.bisect_right(self._sorted, a)
+            end = max(a + self.size.get(a, 0x1000), self._sorted[k] if k < len(self._sorted) else 0)
+            self._feat[a] = codefeat.features(self.image, a, lambda v: a <= v < end, self.starts)
         return self._feat[a]
 
     def vtable(self, cls):
@@ -336,6 +344,7 @@ class Ledger:
         self.match = {}   # (binary, address) -> (xbox address, how)
         self.inlined = {}  # (binary, address) -> the xbox function it is inlined into
         self.xmatched = collections.defaultdict(set)
+        self.unpaired = set()  # (binary, address) a person found has no counterpart
 
     def game_bins(self):
         return [b for b in self.bins.values() if b.role == "game"]
@@ -345,11 +354,40 @@ class Ledger:
 
     def pair(self, b, a, x, how):
         key = (b.name, a)
-        if key in self.match:
+        if key in self.match or key in self.unpaired:
+            return False
+        if how in ("calls", "string", "alike") and self.names_disagree(b, a, x):
             return False
         self.match[key] = (x, how)
         self.xmatched[x].add(key)
         return True
+
+    def names_disagree(self, b, a, x):
+        """Whether the PC function's own name rules out the Xbox one: a constructor or
+        destructor of another class (the Xbox inlined this one and calls its parent's), or
+        an Xbox function another PC function already has by name."""
+        pn = b.name_of(a)
+        if not pn or pn.startswith(("FUN_", "thunk_")):
+            return False
+        k = name_key(pn)
+        xn = self.xbox.name.get(x)
+        if xn and _structor(k) and _structor(name_key(xn)) and _structor(k) != _structor(name_key(xn)):
+            return True
+        named = [name_key(self.bins[ob].name_of(oa)) for ob, oa in self.xmatched.get(x, ())
+                 if self.match[(ob, oa)][1] == "name"]
+        return bool(named) and k not in named
+
+    def by_hand(self):
+        """The pairs a person made in pairs.csv, before any pass."""
+        if not PAIRS.exists():
+            return
+        with PAIRS.open() as f:
+            for row in csv.DictReader(f):
+                b, a = self.bins[row["binary"]], int(row["address"], 16)
+                if row["xbox"].strip():
+                    self.pair(b, a, int(row["xbox"], 16), "by hand")
+                else:
+                    self.unpaired.add((b.name, a))
 
     def resolve(self, b, callee):
         """A PC callee as (binary, address), or None for the C runtime and system DLLs."""
@@ -546,6 +584,7 @@ class Ledger:
                         break
 
     def run(self):
+        self.by_hand()
         self.by_name()
         self.by_vtable()
         while self.by_calls() + self.by_strings() + self.by_fingerprint():
@@ -609,6 +648,12 @@ class Ledger:
         force = self.inlined if force is None else force
         p, pcalls = self.expand_pc(b, a)
         q, xcalls = self.expand_xbox(x)
+        if REGISTER_CLASS <= {c[1] for c in b.features(a).calls if isinstance(c, tuple)}:
+            # IMPLEMENT_CLASS: the PC builds the class's empty FGuid on the stack and copies it
+            # into the arguments, where the xbox passes a static one
+            for k in (0, 4, 8, 12):
+                p["fields"].pop(k, None)
+            p["imms"].pop(0, None)
         # calls in the same place on both sides are the same call; what is left over on one
         # side may be a function the other build inlined, so it is compared inlined
         paired = set()
@@ -652,14 +697,45 @@ class Ledger:
             diffs.append(f"calls {len(pcalls)}/{len(xcalls)}")
         if b.features(a).rets != self.xbox.features(x).rets:
             diffs.append("arguments")
-        if p["vcalls"] != q["vcalls"]:
+        # the PC's UClass has 0x20 more bytes before ClassConstructor, which StaticConstructObject
+        # calls like a virtual function
+        shifted = min(p["vcalls"][CLASS_CONSTRUCTOR[0]] - q["vcalls"][CLASS_CONSTRUCTOR[0]],
+                      q["vcalls"][CLASS_CONSTRUCTOR[1]] - p["vcalls"][CLASS_CONSTRUCTOR[1]])
+        if shifted > 0:
+            p["vcalls"][CLASS_CONSTRUCTOR[0]] -= shifted
+            q["vcalls"][CLASS_CONSTRUCTOR[1]] -= shifted
+            p["vcalls"], q["vcalls"] = +p["vcalls"], +q["vcalls"]
+        # which slots are called, not how often: one build calls a virtual from two branches
+        # where the other merged the calls into one
+        if set(p["vcalls"]) != set(q["vcalls"]):
             diffs.append(f"vcalls {_delta(p['vcalls'], q['vcalls'], hex)}")
         weak = weak_score(p, q)
         if weak < WEAK:
             diffs.append(f"code {weak:.2f}")
+        if diffs and ps == qs and len(ps) == 1 and event_wrapper(b.features(a)):
+            # an event wrapper only packs its parameters and calls the script event its name
+            # names; the builds pack them differently
+            return "same", "event wrapper: " + "; ".join(diffs)
         return ("same" if not diffs else "review"), "; ".join(diffs)
 
 
+def _structor(key):
+    """The class a constructor or destructor name key belongs to, or None."""
+    m = re.fullmatch(r"(?:.*::)?(\w+)::~?(\w+)", key)
+    return m.group(1) if m and m.group(1) == m.group(2) else None
+
+
+def event_wrapper(f):
+    """Whether a PC function only builds FNames and FStrings and calls ProcessEvent."""
+    imps = {c[1] for c in f.calls if isinstance(c, tuple)}
+    return all(isinstance(c, tuple) for c in f.calls) and any(i.startswith("?ProcessEvent@UObject@@") for i in imps) and \
+        all(i.startswith(("?ProcessEvent@UObject@@", "??0FName@@", "??0FString@@", "??1FString@@", "??4FString@@"))
+            for i in imps) and not f.vcalls
+
+
+REGISTER_CLASS = {"??0UClass@@QAE@W4ENativeConstructor@@KKPAV0@1VFGuid@@PBD33KP6IXPAX@ZP8UObject@@AEXXZ@Z",
+                  "??0FGuid@@QAE@KKKK@Z"}
+CLASS_CONSTRUCTOR = (0x100, 0xE0)  # offset of UClass::ClassConstructor on the PC and the Xbox
 SMALL = 64  # bytes: callees this small are compared as if inlined,
 INLINE = 256  # and callees this small too, when the other build has no copy of them
 COMPARED = ("strings", "floats", "loaded", "vcalls", "fields", "imms")
@@ -723,16 +799,28 @@ def _delta(a, b, fmt):
     return " ".join(parts) + (f" +{more} more" if more > 0 else "")
 
 
-TRIVIAL = {0, 1, 2, 3, 4, 8, 0xFFFFFFFF}
+# 0x1FFFFFFF and 0xE0000000 mask an array's packed count word, which the builds also do with shifts
+TRIVIAL = {0, 1, 2, 3, 4, 8, 0xFFFFFFFF, 0x1FFFFFFF, 0xE0000000}
 WEAK = 0.6  # below this, field offsets and constants differ too much to call two functions the same
 
 
 def weak_score(p, q):
     """How alike the field offsets and constants are: the build differences show up here,
-    but so do changes the other features miss (a different offset, a changed number)."""
+    but so do changes the other features miss (a different offset, a changed number). As with
+    floats and strings, which ones appear counts, not how often: one build keeps a field's value
+    or a constant in a register where the other reads it again.
+
+    Offsets under 16 count only when both sides use them. Most are a small struct copied
+    field by field, which the other build copies with movs, or an array's data and count
+    reached through a pointer, which the other build keeps in a register. So do "offsets"
+    of 64 KB and more: those are a global's address, which is never the same in both builds."""
     def keep(c):
-        return collections.Counter({k: v for k, v in c.items() if k not in TRIVIAL})
-    return _jaccard(p["fields"] + keep(p["imms"]), q["fields"] + keep(q["imms"]))
+        return collections.Counter({k: 1 for k in c if k not in TRIVIAL})
+
+    def fields(c, other):
+        return collections.Counter({k: 1 for k in c if k < 0 or 16 <= k < 0x10000 or k in other})
+    return _jaccard(fields(p["fields"], q["fields"]) + keep(p["imms"]),
+                    fields(q["fields"], p["fields"]) + keep(q["imms"]))
 
 
 def _jaccard(a, b):
@@ -905,9 +993,14 @@ def main():
     ledger = Ledger()
     ledger.run()
     if "--show" in args:
-        spec = args[args.index("--show") + 1]
-        bn, addr = spec.split(":")
-        show(ledger, next(b for b in ledger.bins.values() if bn in (b.name, Path(b.name).stem)), int(addr, 16))
+        specs = [s for s in args[args.index("--show") + 1:] if not s.startswith("--")]
+        if not specs:
+            sys.exit("error: --show needs MODULE:ADDRESS")
+        for i, spec in enumerate(specs):
+            bn, addr = spec.split(":")
+            if i:
+                print()
+            show(ledger, next(b for b in ledger.bins.values() if bn in (b.name, Path(b.name).stem)), int(addr, 16))
         return
     totals = write(ledger)
     write_names(ledger)

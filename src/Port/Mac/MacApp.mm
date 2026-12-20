@@ -319,6 +319,9 @@ int port::KeyHeld(int) { return -1; }
 const char* port::KeyName(int) { return nullptr; }
 void port::ReadMouseMotion(float& dx, float& dy) { dx = dy = 0.f; }
 void port::SetMouseCapture(bool) {}
+// no clipboard yet, as no keyboard
+void port::SetClipboardText(const char*) {}
+std::string port::ClipboardText() { return std::string(); }
 bool port::HasFocus(int* changes)
 {
     if (changes)

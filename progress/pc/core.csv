@@ -3,7 +3,7 @@ address,size,status,xbox,how,name
 10101050,35,inline,,compiler-generated,FMemStack::operator=(class FMemStack const &)
 10101080,3,inline,,in our headers,FMemMark::FMemMark(void)
 10101090,1,same,001b3690,calls: constructor or destructor: arguments; code 0.00,FMemMark::~FMemMark(void)
-101010a0,22,review,00164d07,calls: floats -1.0; calls 0/1; code 0.29,FMemMark::FMemMark(class FMemStack &)
+101010a0,22,inline,,inlined into AActor::SetCollision on the Xbox,FMemMark::FMemMark(class FMemStack &)
 101010c0,28,same,000419d6,name,FMemMark::Pop(void)
 101010e0,29,inline,,compiler-generated,FMemMark::operator=(class FMemMark const &)
 10101100,3,new,,,"virtual FErrorOutError::Serialize(char const *, enum EName)"
@@ -13,7 +13,7 @@ address,size,status,xbox,how,name
 10101150,3,new,,,"virtual FNullOutError::Serialize(char const *, enum EName)"
 10101170,29,new,,,FUN_10101170
 101011f0,1,new,,,virtual FOutputDevice::Flush(void)
-10101200,9,same,000af74e,calls: constructor or destructor: calls 0/1; arguments; code 0.06,FOutputDevice::FOutputDevice(void)
+10101200,9,inline,,inlined into APlayerController::execConsoleCommand on the Xbox,FOutputDevice::FOutputDevice(void)
 10101210,11,inline,,compiler-generated,FOutputDevice::FOutputDevice(class FOutputDevice const &)
 10101220,5,inline,,compiler-generated,FOutputDevice::operator=(class FOutputDevice const &)
 10101230,9,inline,,compiler-generated,FOutputDeviceError::FOutputDeviceError(void)
@@ -76,7 +76,7 @@ address,size,status,xbox,how,name
 10101710,3,inline,,compiler-generated,FFileStream::FFileStream(void)
 10101720,1,new,,,FFileStream::~FFileStream(void)
 10101730,5,inline,,compiler-generated,FFileStream::operator=(class FFileStream const &)
-10101740,7,same,002331a5,name: constructor or destructor: arguments; vcalls -0xc; code 0.50,virtual FArchive::~FArchive(void)
+10101740,7,same,002331a5,name: constructor or destructor: arguments; vcalls -0xc,virtual FArchive::~FArchive(void)
 10101750,3,inline,,in our headers,"virtual FArchive::Serialize(void *, int)"
 10101760,3,inline,,in our headers,virtual FArchive::Preload(class UObject *)
 10101770,3,inline,,in our headers,"virtual FArchive::CountBytes(void *, unsigned long)"
@@ -124,14 +124,14 @@ address,size,status,xbox,how,name
 10101b60,15,new,,,FUN_10101b60
 10101b70,13,inline,,compiler-generated,FCompactIndex::operator=(class FCompactIndex const &)
 10101ba0,17,new,,,FUN_10101ba0
-10101c10,9,new,,,FString::operator[](int)
+10101c10,9,inline,,inlined into UCanvas::execWrapStringToArray on the Xbox,FString::operator[](int)
 10101c20,9,new,,,FString::operator[](int) const
 10101c30,3,inline,,in our headers,FString::GetCharArray(void)
 10101c40,102,review,,"in our source, but no Xbox function matched",FBufferReader::FBufferReader(class TArray<unsigned char> const &)
 10101cb0,4,same,00052a97,name,virtual FBufferReader::Tell(void)
 10101cc0,10,same,00052a9b,name,virtual FBufferReader::Seek(int)
 10101cd0,7,new,,,virtual FBufferReader::~FBufferReader(void)
-10101ce0,39,review,00052aa5,name: code 0.57,FBufferReader::FBufferReader(class FBufferReader const &)
+10101ce0,39,same,00052aa5,name,FBufferReader::FBufferReader(class FBufferReader const &)
 10101d10,33,new,,,FUN_10101d10
 10101d40,90,new,,,FUN_10101d40
 10101dc0,16,inline,,in our headers,TArray<char>::TArray<char>(void)
@@ -182,10 +182,10 @@ address,size,status,xbox,how,name
 101024b0,33,new,,,FUN_101024b0
 101024e0,90,new,,,FUN_101024e0
 10102550,20,inline,,compiler-generated,FFileManager::FFileManager(void)
-10102570,78,review,00011093,name: vcalls -0x4; code 0.57,"virtual FArchive::SerializeBits(void *, int)"
-101025c0,13,review,000110dd,name: arguments; vcalls -0x4,"virtual FArchive::SerializeInt(unsigned long &, unsigned long)"
+10102570,78,review,00011093,name: vcalls -0x4,"virtual FArchive::SerializeBits(void *, int)"
+101025c0,13,review,000110dd,name: arguments,"virtual FArchive::SerializeInt(unsigned long &, unsigned long)"
 10102600,89,new,,,FUN_10102600
-10102660,18,review,00035450,calls: arguments; code 0.07,FString::operator*(void) const
+10102660,18,review,00198ead,calls: calls 0/2; arguments; vcalls -0x8; code 0.13,FString::operator*(void) const
 10102680,38,review,000371c7,name: calls 2/1; arguments,FString::operator*=(class FString const &)
 101026b0,58,new,,,FString::operator<=(char const *) const
 101026f0,77,new,,,FString::operator<=(class FString const &) const
@@ -207,7 +207,7 @@ address,size,status,xbox,how,name
 10102ad0,74,new,,,FEdLoadError::operator==(class FEdLoadError const &) const
 10102b20,49,inline,,in our headers,TArray<char>::~TArray<char>(void)
 10102b60,33,new,,,"TArray<char>::Init(int, int)"
-10102b90,276,review,00015a5f,calls: calls 0/2; arguments; vcalls +0x8; code 0.56,"TArray<char>::Realloc(int, int)"
+10102b90,276,review,00015a5f,calls: calls 0/2; arguments,"TArray<char>::Realloc(int, int)"
 10102c79,20,library,,,Catch@10102c79
 10102c8d,29,library,,,Catch@10102c8d
 10102ce0,49,new,,,FUN_10102ce0
@@ -218,11 +218,11 @@ address,size,status,xbox,how,name
 10102f19,20,library,,,Catch@10102f19
 10102f2d,29,library,,,Catch@10102f2d
 10103060,88,same,0007d3ed,name,FString::MakeCharArray(void)
-101030c0,16,same,0022ed41,calls: constructor or destructor: code 0.33,FString::FString(void)
-101030d0,177,review,000111ae,calls: calls 1/1; vcalls -0x8 -0x4; code 0.47,"FString::FString(char const *, bool)"
+101030c0,16,same,0022ed41,calls,FString::FString(void)
+101030d0,177,review,000111ae,calls: calls 1/1; vcalls -0x8 -0x4,"FString::FString(char const *, bool)"
 10103190,5,review,,"in our source, but no Xbox function matched",FString::FString(enum ENoInit)
 101031a0,49,same,0002d8fc,name,FString::~FString(void)
-101031e0,162,review,000113d7,calls: calls 1/1; vcalls -0x8 -0x4; code 0.49,"FStringTemp::FStringTemp(char const *, bool)"
+101031e0,162,review,000113d7,calls: calls 1/1; vcalls -0x8 -0x4,"FStringTemp::FStringTemp(char const *, bool)"
 10103290,49,review,00037d05,calls: floats -2.0; calls 0/1; arguments; vcalls +0xc; code 0.40,FStringTemp::~FStringTemp(void)
 101032d0,183,review,0001158c,name: calls 1/1,FString::Right(int) const
 10103390,3,inline,,in our headers,FStringNoInit::FStringNoInit(void)
@@ -251,19 +251,19 @@ address,size,status,xbox,how,name
 101039f0,33,new,,,FUN_101039f0
 10103a20,10,new,,,FString::Empty(void)
 10103a30,17,new,,,FString::Shrink(void)
-10103a50,124,review,00011282,name: calls 1/1; vcalls -0x8 -0x4; code 0.39,FString::operator+=(char const *)
-10103ad0,38,review,000112f5,name: calls 2/1; arguments; code 0.20,FString::operator+=(class FString const &)
+10103a50,124,review,00011282,name: calls 1/1; vcalls -0x8 -0x4,FString::operator+=(char const *)
+10103ad0,38,review,000112f5,name: calls 2/1; arguments,FString::operator+=(class FString const &)
 10103b00,78,new,,,TArray<char>::Transfer(class TArray<char> &)
-10103b50,96,review,00047d34,calls: calls 2/2; vcalls -0x8 -0x4; code 0.24,"TArray<char>::Set(int, int)"
+10103b50,96,review,00047d34,calls: calls 2/2; vcalls -0x8 -0x4; code 0.50,"TArray<char>::Set(int, int)"
 10103bb0,14,inline,,in our headers,TArray<char>::Set(int)
 10103bc0,107,new,,,TArray<char>::operator+=(class TArray<char> const &)
 10103c30,62,inline,,in our headers,TArray<char>::AddItem(char const &)
 10103c70,92,inline,,in our headers,TArray<char>::AddUniqueItem(char const &)
-10103d10,87,review,00011220,calls: calls 2/2; vcalls -0x8 -0x4; code 0.17,FString::operator=(char const *)
+10103d10,87,review,00011220,calls: calls 2/2; vcalls -0x8 -0x4; code 0.50,FString::operator=(char const *)
 10103d70,19,inline,,inlined into ULevelSummary::PostLoad on the Xbox,FStringNoInit::operator=(char const *)
 10103d90,79,new,,,"FEdLoadError::FEdLoadError(int, char *)"
 10103de0,41,inline,,in our headers,"TArray<char>::TArray<char>(int, bool)"
-10103e10,85,review,000113a2,calls: calls 2/1; arguments; code 0.50,TArray<char>::operator=(class TArray<char> const &)
+10103e10,85,review,000113a2,calls: calls 2/1; arguments; code 0.33,TArray<char>::operator=(class TArray<char> const &)
 10103e70,92,new,,,FUN_10103e70
 10103ed0,86,new,,,FUN_10103ed0
 10103f30,19,review,,"in our source, but no Xbox function matched",FString::operator=(class FString const &)
@@ -279,25 +279,25 @@ address,size,status,xbox,how,name
 101041e0,19,inline,,in our headers,FStringNoInit::operator=(struct FStringNoInit const &)
 10104200,33,inline,,compiler-generated,FEngineSystemsUpdate::operator=(class FEngineSystemsUpdate const &)
 10104230,109,new,,,FEdLoadError::operator=(class FEdLoadError)
-101042a0,38,review,00015a3f,calls: calls 1/1; code 0.25,"TArray<char>::TArray<char>(class TArray<char> const &, bool)"
+101042a0,38,review,00015a3f,calls: calls 1/1,"TArray<char>::TArray<char>(class TArray<char> const &, bool)"
 101042d0,162,new,,,"TArray<char>::Segment(int, int)"
-101043b0,32,review,00011449,name: floats -2.0; calls 1/1; arguments; code 0.47,FString::FString(class FString const &)
+101043b0,32,review,00011449,name: floats -2.0; calls 1/1; arguments; code 0.40,FString::FString(class FString const &)
 101043d0,18,new,,,TArray<char>::`copy ctor closure'(class TArray<char> const &)
 101043f0,39,new,,,FStringTemp::FStringTemp(class FString const &)
 10104420,19,inline,,compiler-generated,FStringTemp::operator=(class FStringTemp const &)
-10104440,32,review,00011449,name: floats -2.0; calls 1/1; arguments; code 0.47,FString::FString(class FStringTemp const &)
-10104460,167,review,00011463,calls: calls 3/3; code 0.46,FString::operator+(char const *) const
-10104510,66,review,00011493,name: calls 2/3; vcalls +0xc; code 0.32,FString::operator+(class FString const &) const
-10104560,167,review,000114d6,calls: calls 3/3; code 0.46,FString::operator*(char const *) const
-10104610,66,review,00011506,calls: calls 2/3; vcalls +0xc; code 0.32,FString::operator*(class FString const &) const
+10104440,32,review,00011449,name: floats -2.0; calls 1/1; arguments; code 0.40,FString::FString(class FStringTemp const &)
+10104460,167,review,00011463,calls: calls 3/3,FString::operator+(char const *) const
+10104510,66,review,00011493,name: calls 2/3,FString::operator+(class FString const &) const
+10104560,167,review,000114d6,calls: calls 3/3,FString::operator*(char const *) const
+10104610,66,review,00011506,calls: calls 2/3,FString::operator*(class FString const &) const
 10104660,32,inline,,in our headers,FStringNoInit::FStringNoInit(struct FStringNoInit const &)
 10104680,46,inline,,compiler-generated,FEngineSystemsUpdate::FEngineSystemsUpdate(class FEngineSystemsUpdate const &)
 101046b0,42,inline,,compiler-generated,FEdLoadError::FEdLoadError(class FEdLoadError const &)
 101046e0,39,inline,,compiler-generated,FStringTemp::FStringTemp(class FStringTemp const &)
 10104710,107,new,,,FUN_10104710
-10104780,86,review,00015b30,calls: vcalls -0xc,FUN_10104780
+10104780,86,same,00015b30,calls,FUN_10104780
 101047e0,38,new,,,FUN_101047e0
-10104810,104,review,00015aaf,calls: calls 3/1; arguments; code 0.23,FUN_10104810
+10104810,104,review,00015aaf,calls: calls 3/1; arguments,FUN_10104810
 10104880,76,new,,,FUN_10104880
 101048d0,55,new,,,FUN_101048d0
 10104910,301,same,00016161,calls,TArray::Realloc
@@ -321,18 +321,18 @@ address,size,status,xbox,how,name
 10104cb0,6,new,,,static FName::GetHighWatermark(void)
 10104cc0,13,inline,,compiler-generated,FName::operator=(class FName const &)
 10104cd0,3,inline,,inlined into UFileChannel::ReceivedBunch on the Xbox,FGuid::FGuid(void)
-10104ce0,32,new,,,"FGuid::FGuid(unsigned long, unsigned long, unsigned long, unsigned long)"
+10104ce0,32,inline,,inlined into 002cd48e on the Xbox,"FGuid::FGuid(unsigned long, unsigned long, unsigned long, unsigned long)"
 10104d00,45,same,00035b40,name,FGuid::String(void) const
 10104d30,35,inline,,compiler-generated,FGuid::operator=(class FGuid const &)
 10104d60,3,inline,,compiler-generated,FScriptDelegate::FScriptDelegate(void)
 10104d70,19,inline,,compiler-generated,FScriptDelegate::operator=(struct FScriptDelegate const &)
-10104d90,6,review,,"in our source, but no Xbox function matched",static UObject::StaticClass(void)
+10104d90,6,inline,,inlined into 002cd48e on the Xbox,static UObject::StaticClass(void)
 10104da0,6,new,,,static UObject::StaticPackageName(void)
 10104db0,35,new,,,"static UObject::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10104de0,3,new,,,"static UObject::operator new(unsigned int, enum EInternal *)"
-10104df0,6,new,,,static UObject::StaticConfigName(void)
+10104df0,6,inline,,inlined into 002cd48e on the Xbox,static UObject::StaticConfigName(void)
 10104e00,10,same,0002302c,name,static UObject::InternalConstructor(void *)
-10104e10,71,review,000313be,calls: calls 0/1; vcalls -0x1c -0xc; code 0.01,"static UObject::operator delete(void *, unsigned int)"
+10104e10,71,review,00034718,calls: calls 0/1; vcalls -0x1c; code 0.10,"static UObject::operator delete(void *, unsigned int)"
 10104e57,20,library,,,Catch@10104e57
 10104e6b,29,library,,,Catch@10104e6b
 10104e90,41,same,00034755,calls,"UObject::ProcessEvent(class FName, void *, void *)"
@@ -348,10 +348,10 @@ address,size,status,xbox,how,name
 10104f60,10,new,,,UObject::SetClass(class UClass *)
 10104f70,4,inline,,inlined into UActorChannel::DestroyedWithConnection on the Xbox,UObject::GetFlags(void) const
 10104f80,15,inline,,in our headers,UObject::SetFlags(unsigned long)
-10104f90,17,inline,,in our headers,UObject::ClearFlags(unsigned long)
-10104fb0,12,review,002400a7,calls: strings +0 -2; calls 0/1; arguments; vcalls -0x4 -0x0 -0xc; code 0.04,UObject::GetFName(void) const
-10104fc0,4,review,00070c3b,calls: arguments; code 0.00,UObject::GetOuter(void) const
-10104fd0,4,review,001441ab,calls: arguments; code 0.14,UObject::GetIndex(void) const
+10104f90,17,inline,,inlined into ULevel::SpawnViewActor on the Xbox,UObject::ClearFlags(unsigned long)
+10104fb0,12,inline,,inlined into FindField<UProperty> on the Xbox,UObject::GetFName(void) const
+10104fc0,4,review,00035450,calls: arguments; code 0.00,UObject::GetOuter(void) const
+10104fd0,4,review,001441ab,calls: arguments; code 0.25,UObject::GetIndex(void) const
 10104fe0,4,inline,,in our headers,UObject::GetLinker(void)
 10104ff0,4,inline,,in our headers,UObject::GetLinkerIndex(void)
 10105000,4,inline,,inlined into UGOAL_WaitForScriptState::UpdateSelf on the Xbox,UObject::GetStateFrame(void)
@@ -432,8 +432,8 @@ address,size,status,xbox,how,name
 10105940,51,review,,"in our source, but no Xbox function matched",UPackage::UPackage(class UPackage const &)
 10105980,45,inline,,compiler-generated,UPackage::operator=(class UPackage const &)
 101059b0,33,new,,,FUN_101059b0
-101059e0,90,same,00026bb2,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UPackage::~UPackage_deleting
-10105a40,6,new,,,static USubsystem::StaticClass(void)
+101059e0,90,same,00026bb2,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.14,UPackage::~UPackage_deleting
+10105a40,6,inline,,inlined into 002c9ede on the Xbox,static USubsystem::StaticClass(void)
 10105a50,6,new,,,static USubsystem::StaticPackageName(void)
 10105a60,35,new,,,"static USubsystem::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10105a90,3,new,,,"static USubsystem::operator new(unsigned int, enum EInternal *)"
@@ -446,7 +446,7 @@ address,size,status,xbox,how,name
 10105b60,39,inline,,compiler-generated,USubsystem::USubsystem(class USubsystem const &)
 10105b90,19,inline,,compiler-generated,USubsystem::operator=(class USubsystem const &)
 10105bb0,33,new,,,FUN_10105bb0
-10105c40,6,new,,,static UCommandlet::StaticClass(void)
+10105c40,6,inline,,inlined into 002ca8a7 on the Xbox,static UCommandlet::StaticClass(void)
 10105c50,6,new,,,static UCommandlet::StaticPackageName(void)
 10105c60,35,new,,,"static UCommandlet::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10105c90,3,new,,,"static UCommandlet::operator new(unsigned int, enum EInternal *)"
@@ -484,7 +484,7 @@ address,size,status,xbox,how,name
 10106400,17,new,,,FUN_10106400
 10106420,19,new,,,FUN_10106420
 10106570,31,review,,"in our source, but no Xbox function matched",FName::FName(enum EName)
-10106590,102,review,,"in our source, but no Xbox function matched","FName::FName(class FString const &, enum EFindName)"
+10106590,102,inline,,inlined into APawn::UpdateMovementAnimation on the Xbox,"FName::FName(class FString const &, enum EFindName)"
 10106600,27,new,,,static FName::SafeString(enum EName)
 10106620,34,review,00035b25,name: code 0.50,static FName::SafeSuppressed(enum EName)
 10106650,12,inline,,in our headers,static FName::GetMaxNames(void)
@@ -500,7 +500,7 @@ address,size,status,xbox,how,name
 10106760,4,new,,,virtual UState::GetInheritanceSuper(void)
 10106770,4,same,00267bc5,vtable,virtual UClass::GetInheritanceSuper(void)
 10106780,13,review,0003ad74,calls: code 0.00,UClass::GetDefaults(void) const
-10106790,13,review,00071ce4,calls: code 0.00,UClass::GetDefaultObject(void) const
+10106790,13,inline,,inlined into ACTSquadNative::GetMemberKilledLine on the Xbox,UClass::GetDefaultObject(void) const
 101067a0,13,review,001983f6,calls: arguments; code 0.00,UClass::GetDefaultActor(void) const
 101067b0,49,new,,,FUN_101067b0
 10106840,121,same,000235fb,calls,FArchiveCountMem::Find
@@ -512,7 +512,7 @@ address,size,status,xbox,how,name
 10106a00,103,same,00099d16,calls,TFieldIterator<UFunction>::TFieldIterator
 10106a80,85,new,,,FUN_10106a80
 10106ae0,33,new,,,FUN_10106ae0
-10106b10,276,review,000365f4,calls: vcalls +0x8,TArray::Realloc
+10106b10,276,same,000365f4,calls,TArray::Realloc
 10106bf9,20,library,,,Catch@10106bf9
 10106c0d,29,library,,,Catch@10106c0d
 10106c60,299,inline,,"inlined into operator<<(FArchive&, TArray<FName>&) on the Xbox",TArray::Realloc
@@ -553,9 +553,9 @@ address,size,status,xbox,how,name
 10107950,17,inline,,in our headers,FName::GetFlags(void) const
 10107970,24,new,,,FName::SetFlags(unsigned long) const
 10107990,30,new,,,FName::ClearFlags(unsigned long) const
-101079b0,117,review,00046b9d,calls: calls 0/1; code 0.55,FName::operator class FString(void) const
+101079b0,117,review,00046b9d,calls: calls 0/1,FName::operator class FString(void) const
 10107a30,34,inline,,compiler-generated,FRegistryObjectInfo::FRegistryObjectInfo(void)
-10107a60,268,same,0002687d,calls: constructor or destructor: vcalls -0xc; code 0.19,FRegistryObjectInfo::~FRegistryObjectInfo(void)
+10107a60,268,same,0002687d,calls: constructor or destructor: code 0.33,FRegistryObjectInfo::~FRegistryObjectInfo(void)
 10107b70,28,inline,,compiler-generated,FPreferencesInfo::FPreferencesInfo(void)
 10107b90,200,new,,,FPreferencesInfo::~FPreferencesInfo(void)
 10107c60,25,same,00023b25,calls,"static UObject::GetObjectHash(class FName, int)"
@@ -564,41 +564,41 @@ address,size,status,xbox,how,name
 10107cc0,236,review,00023b56,calls: code 0.51,FArchiveCountMem::FArchiveCountMem(class UObject *)
 10107db0,87,same,00023bdd,name,"virtual FArchiveCountMem::CountBytes(char, struct FMemCount const &)"
 10107e10,8,new,,,FArchiveCountMem::`default ctor closure'(void)
-10107e20,130,same,00026934,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.43,virtual UStruct::~UStruct(void)
+10107e20,130,same,00026934,name: constructor or destructor: calls 2/1,virtual UStruct::~UStruct(void)
 10107eb0,26,same,0009a1a0,name,UStruct::UStruct(void)
 10107ed0,48,same,0002697f,name,virtual UStruct::GetNameCPP(void) const
 10107f00,33,new,,,FUN_10107f00
-10107f30,90,same,000269af,vtable: constructor or destructor: calls 2/1; code 0.20,UStruct::~UStruct_deleting
+10107f30,90,same,000269af,vtable: constructor or destructor: code 0.33,UStruct::~UStruct_deleting
 10107f90,79,same,0009a1ed,name,virtual UFunction::~UFunction(void)
 10107fe0,32,inline,,inlined into UFunction::InternalConstructor on the Xbox,UFunction::UFunction(void)
 10108000,33,new,,,FUN_10108000
-10108030,93,same,0009a1cc,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.25,UFunction::~UFunction_deleting
+10108030,93,same,0009a1cc,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.14,UFunction::~UFunction_deleting
 10108090,79,same,000269d0,name,virtual UState::~UState(void)
 101080e0,33,new,,,FUN_101080e0
 10108110,93,new,,,FUN_10108110
-10108170,130,same,00026a5b,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.43,virtual UEnum::~UEnum(void)
+10108170,130,same,00026a5b,name: constructor or destructor: calls 2/1,virtual UEnum::~UEnum(void)
 10108200,26,same,00026a29,calls,UEnum::UEnum(void)
 10108220,33,new,,,FUN_10108220
-10108250,90,same,00026a3a,vtable: constructor or destructor: calls 2/1; code 0.20,UEnum::~UEnum_deleting
-101082b0,593,same,00026aa2,name: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.22,virtual UClass::~UClass(void)
+10108250,90,same,00026a3a,vtable: constructor or destructor: code 0.33,UEnum::~UEnum_deleting
+101082b0,593,same,00026aa2,name: constructor or destructor: calls 2/1; code 0.24,virtual UClass::~UClass(void)
 10108510,112,same,00026b19,name,virtual UClass::GetNameCPP(void) const
 10108580,139,new,,,UClass::HasNativesToExport(void)
 10108620,33,new,,,FUN_10108620
-10108650,93,same,00026b87,vtable: constructor or destructor: calls 2/1; code 0.20,UClass::~UClass_deleting
-101086b0,130,same,0009b1b0,name: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.43,virtual UConst::~UConst(void)
+10108650,93,same,00026b87,vtable: constructor or destructor: code 0.33,UClass::~UClass_deleting
+101086b0,130,same,0009b1b0,name: constructor or destructor: calls 2/1,virtual UConst::~UConst(void)
 10108740,26,same,0009b175,name,UConst::UConst(void)
 10108760,33,new,,,FUN_10108760
-10108790,90,same,0009b18f,vtable: constructor or destructor: calls 2/1; code 0.20,UConst::~UConst_deleting
-101087f0,307,same,00026c2c,name: constructor or destructor: code 0.30,virtual UCommandlet::~UCommandlet(void)
+10108790,90,same,0009b18f,vtable: constructor or destructor: code 0.33,UConst::~UConst_deleting
+101087f0,307,same,00026c2c,name: constructor or destructor: code 0.56,virtual UCommandlet::~UCommandlet(void)
 10108930,33,new,,,FUN_10108930
-10108960,93,same,00026c0b,vtable: constructor or destructor: calls 2/1; code 0.20,UCommandlet::~UCommandlet_deleting
+10108960,93,same,00026c0b,vtable: constructor or destructor: code 0.33,UCommandlet::~UCommandlet_deleting
 101089d0,49,new,,,FUN_101089d0
-10108a10,137,same,00026cf5,name: constructor or destructor: code 0.57,virtual UTextBuffer::~UTextBuffer(void)
+10108a10,137,same,00026cf5,name,virtual UTextBuffer::~UTextBuffer(void)
 10108aa0,33,new,,,FUN_10108aa0
-10108b30,145,same,000b3116,name: constructor or destructor: code 0.55,virtual UHelloWorldCommandlet::~UHelloWorldCommandlet(void)
+10108b30,145,same,000b3116,name,virtual UHelloWorldCommandlet::~UHelloWorldCommandlet(void)
 10108bd0,18,same,000b30e3,name,UHelloWorldCommandlet::UHelloWorldCommandlet(void)
 10108bf0,33,new,,,FUN_10108bf0
-10108c20,93,same,000b30f5,vtable: constructor or destructor: calls 2/1; code 0.20,UHelloWorldCommandlet::~UHelloWorldCommandlet_deleting
+10108c20,93,same,000b30f5,vtable: constructor or destructor: code 0.33,UHelloWorldCommandlet::~UHelloWorldCommandlet_deleting
 10108c80,78,new,,,FUN_10108c80
 10108cd0,78,new,,,FUN_10108cd0
 10108d20,78,new,,,FUN_10108d20
@@ -617,7 +617,7 @@ address,size,status,xbox,how,name
 10109140,10,same,00027ab9,name,static UEnum::InternalConstructor(void *)
 10109150,10,same,0009b2d9,name,static UConst::InternalConstructor(void *)
 10109160,10,same,000b3160,name,static UHelloWorldCommandlet::InternalConstructor(void *)
-10109200,85,review,00055d2c,calls: calls 2/1; arguments; code 0.38,FUN_10109200
+10109200,85,review,00055d2c,calls: calls 2/1; arguments; code 0.40,FUN_10109200
 10109260,92,new,,,FUN_10109260
 101092c0,101,new,,,FUN_101092c0
 10109330,92,new,,,FUN_10109330
@@ -638,7 +638,7 @@ address,size,status,xbox,how,name
 10109ce0,33,new,,,FUN_10109ce0
 10109d10,90,new,,,FUN_10109d10
 10109d70,51,inline,,compiler-generated,UHelloWorldCommandlet::operator=(class UHelloWorldCommandlet const &)
-10109ee0,157,review,000279ec,calls: calls 5/5; code 0.17,FRegistryObjectInfo::FRegistryObjectInfo(class FRegistryObjectInfo const &)
+10109ee0,157,review,000279ec,calls: calls 5/5; code 0.20,FRegistryObjectInfo::FRegistryObjectInfo(class FRegistryObjectInfo const &)
 10109f80,125,inline,,compiler-generated,FPreferencesInfo::FPreferencesInfo(class FPreferencesInfo const &)
 1010a000,208,review,,"in our source, but no Xbox function matched",UStruct::UStruct(class UStruct const &)
 1010a0d0,113,inline,,compiler-generated,UFunction::UFunction(class UFunction const &)
@@ -662,11 +662,11 @@ address,size,status,xbox,how,name
 1010a920,6,new,,,static UObjectExporterT3D::StaticPackageName(void)
 1010a930,35,new,,,"static UObjectExporterT3D::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010a960,3,new,,,"static UObjectExporterT3D::operator new(unsigned int, enum EInternal *)"
-1010a980,6,review,001051b9,calls: arguments; code 0.00,static UProperty::StaticClass(void)
+1010a980,6,review,001051b9,calls: arguments,static UProperty::StaticClass(void)
 1010a990,6,new,,,static UProperty::StaticPackageName(void)
 1010a9a0,35,new,,,"static UProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010a9d0,3,new,,,"static UProperty::operator new(unsigned int, enum EInternal *)"
-1010a9e0,79,same,0003af23,calls: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.56,virtual UProperty::~UProperty(void)
+1010a9e0,79,same,0003af23,calls: constructor or destructor: calls 2/1,virtual UProperty::~UProperty(void)
 1010aa30,4,new,,,UProperty::GetOuterUField(void) const
 1010aa40,3,same,0005ec28,vtable,virtual UProperty::CleanupDestroyed(unsigned char *) const
 1010aa50,3,review,000b4157,name: vcalls -0x88; code 0.00,"virtual UProperty::Link(class FArchive &, class UProperty *)"
@@ -683,32 +683,32 @@ address,size,status,xbox,how,name
 1010acc0,6,new,,,static UByteProperty::StaticPackageName(void)
 1010acd0,35,new,,,"static UByteProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010ad00,3,new,,,"static UByteProperty::operator new(unsigned int, enum EInternal *)"
-1010ad10,79,same,0007c070,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UByteProperty::~UByteProperty(void)
+1010ad10,79,same,0007c070,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.10,virtual UByteProperty::~UByteProperty(void)
 1010ad60,18,same,000b3e1f,name,UByteProperty::UByteProperty(void)
 1010ad80,46,new,,,"UByteProperty::UByteProperty(enum ECppProperty, int, char const *, unsigned long, class UEnum *)"
 1010adb0,6,same,00032743,vtable,virtual UByteProperty::GetElementSize(void) const
 1010adc0,33,inline,,compiler-generated,UByteProperty::UByteProperty(class UByteProperty const &)
 1010adf0,83,inline,,compiler-generated,UByteProperty::operator=(class UByteProperty const &)
 1010ae50,33,new,,,FUN_1010ae50
-1010ae80,90,same,0007c070,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UByteProperty::~UByteProperty
+1010ae80,90,same,0007c070,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UByteProperty::~UByteProperty
 1010aee0,6,new,,,static UIntProperty::StaticClass(void)
 1010aef0,6,new,,,static UIntProperty::StaticPackageName(void)
 1010af00,35,same,0003af7c,calls,"static UIntProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010af30,3,new,,,"static UIntProperty::operator new(unsigned int, enum EInternal *)"
-1010af40,79,same,0003afdf,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.04,virtual UIntProperty::~UIntProperty(void)
+1010af40,79,same,0003afdf,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.10,virtual UIntProperty::~UIntProperty(void)
 1010af90,18,same,000b3e31,name,UIntProperty::UIntProperty(void)
 1010afb0,39,inline,,inlined into 000a3c35 on the Xbox,"UIntProperty::UIntProperty(enum ECppProperty, int, char const *, unsigned long)"
 1010afe0,6,same,0003b049,vtable,virtual UIntProperty::GetElementSize(void) const
 1010aff0,25,inline,,compiler-generated,UIntProperty::UIntProperty(class UIntProperty const &)
 1010b010,77,inline,,compiler-generated,UIntProperty::operator=(class UIntProperty const &)
 1010b060,33,new,,,FUN_1010b060
-1010b090,90,same,0003afbe,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UIntProperty::~UIntProperty_deleting
+1010b090,90,same,0003afbe,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UIntProperty::~UIntProperty_deleting
 1010b0f0,102,new,,,FUN_1010b0f0
 1010b160,6,review,,"in our source, but no Xbox function matched",static UBoolProperty::StaticClass(void)
 1010b170,6,new,,,static UBoolProperty::StaticPackageName(void)
 1010b180,35,new,,,"static UBoolProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010b1c0,3,new,,,"static UBoolProperty::operator new(unsigned int, enum EInternal *)"
-1010b1e0,79,same,00052db0,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UBoolProperty::~UBoolProperty(void)
+1010b1e0,79,same,00052db0,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.10,virtual UBoolProperty::~UBoolProperty(void)
 1010b230,7,new,,,FUN_1010b230
 1010b240,18,same,000b3e43,name,UBoolProperty::UBoolProperty(void)
 1010b260,43,new,,,"UBoolProperty::UBoolProperty(enum ECppProperty, int, char const *, unsigned long)"
@@ -717,96 +717,96 @@ address,size,status,xbox,how,name
 1010b2b0,33,inline,,compiler-generated,UBoolProperty::UBoolProperty(class UBoolProperty const &)
 1010b2e0,83,inline,,compiler-generated,UBoolProperty::operator=(class UBoolProperty const &)
 1010b340,33,new,,,FUN_1010b340
-1010b370,90,same,00052db0,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UBoolProperty::~UBoolProperty
+1010b370,90,same,00052db0,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UBoolProperty::~UBoolProperty
 1010b3d0,6,inline,,inlined into UInput::FindAxisName on the Xbox,static UFloatProperty::StaticClass(void)
 1010b3e0,6,new,,,static UFloatProperty::StaticPackageName(void)
 1010b3f0,35,new,,,"static UFloatProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010b420,3,new,,,"static UFloatProperty::operator new(unsigned int, enum EInternal *)"
-1010b430,79,same,00052dfe,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UFloatProperty::~UFloatProperty(void)
+1010b430,79,same,00052dfe,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.10,virtual UFloatProperty::~UFloatProperty(void)
 1010b480,18,same,000b3e73,name,UFloatProperty::UFloatProperty(void)
 1010b4a0,39,new,,,"UFloatProperty::UFloatProperty(enum ECppProperty, int, char const *, unsigned long)"
 1010b4d0,6,same,0003b049,vtable,virtual UFloatProperty::GetElementSize(void) const
 1010b4e0,25,inline,,compiler-generated,UFloatProperty::UFloatProperty(class UFloatProperty const &)
 1010b500,77,inline,,compiler-generated,UFloatProperty::operator=(class UFloatProperty const &)
 1010b550,33,new,,,FUN_1010b550
-1010b580,90,same,00052dfe,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UFloatProperty::~UFloatProperty
+1010b580,90,same,00052dfe,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UFloatProperty::~UFloatProperty
 1010b5e0,6,inline,,inlined into ExportTravelActor on the Xbox,static UObjectProperty::StaticClass(void)
 1010b5f0,6,new,,,static UObjectProperty::StaticPackageName(void)
 1010b600,35,same,000950fe,calls,"static UObjectProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010b630,3,new,,,"static UObjectProperty::operator new(unsigned int, enum EInternal *)"
-1010b640,79,same,000b3180,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.04,virtual UObjectProperty::~UObjectProperty(void)
+1010b640,79,same,000b3180,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.10,virtual UObjectProperty::~UObjectProperty(void)
 1010b690,18,same,000b3e85,name,UObjectProperty::UObjectProperty(void)
 1010b6b0,46,review,000b33bf,calls: arguments,"UObjectProperty::UObjectProperty(enum ECppProperty, int, char const *, unsigned long, class UClass *)"
 1010b6e0,6,same,0003b049,vtable,virtual UObjectProperty::GetElementSize(void) const
 1010b6f0,33,inline,,compiler-generated,UObjectProperty::UObjectProperty(class UObjectProperty const &)
 1010b720,83,inline,,compiler-generated,UObjectProperty::operator=(class UObjectProperty const &)
 1010b780,33,new,,,FUN_1010b780
-1010b7b0,90,same,0009511e,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UObjectProperty::~UObjectProperty
+1010b7b0,90,same,0009511e,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UObjectProperty::~UObjectProperty
 1010b810,6,new,,,static UClassProperty::StaticClass(void)
 1010b820,6,new,,,static UClassProperty::StaticPackageName(void)
 1010b830,35,new,,,"static UClassProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010b860,3,new,,,"static UClassProperty::operator new(unsigned int, enum EInternal *)"
-1010b870,79,same,000b3ecd,name: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.08,virtual UClassProperty::~UClassProperty(void)
+1010b870,79,same,000b3ecd,name: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.20,virtual UClassProperty::~UClassProperty(void)
 1010b8c0,18,same,000b3e97,name,UClassProperty::UClassProperty(void)
 1010b8e0,53,new,,,"UClassProperty::UClassProperty(enum ECppProperty, int, char const *, unsigned long, class UClass *)"
 1010b920,3,same,000b3ea9,name,virtual UClassProperty::GetID(void) const
 1010b930,45,inline,,compiler-generated,UClassProperty::UClassProperty(class UClassProperty const &)
 1010b960,27,inline,,compiler-generated,UClassProperty::operator=(class UClassProperty const &)
 1010b980,33,new,,,FUN_1010b980
-1010b9b0,90,same,000b3eac,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UClassProperty::~UClassProperty_deleting
+1010b9b0,90,same,000b3eac,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UClassProperty::~UClassProperty_deleting
 1010ba10,6,new,,,static UNameProperty::StaticClass(void)
 1010ba20,6,new,,,static UNameProperty::StaticPackageName(void)
 1010ba30,35,new,,,"static UNameProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010ba60,3,new,,,"static UNameProperty::operator new(unsigned int, enum EInternal *)"
-1010ba70,79,same,0003b06e,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.04,virtual UNameProperty::~UNameProperty(void)
+1010ba70,79,same,0003b06e,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.10,virtual UNameProperty::~UNameProperty(void)
 1010bac0,18,same,0003b037,name,UNameProperty::UNameProperty(void)
 1010bae0,39,new,,,"UNameProperty::UNameProperty(enum ECppProperty, int, char const *, unsigned long)"
 1010bb10,6,same,0003b049,vtable,virtual UNameProperty::GetElementSize(void) const
 1010bb20,25,inline,,compiler-generated,UNameProperty::UNameProperty(class UNameProperty const &)
 1010bb40,77,inline,,compiler-generated,UNameProperty::operator=(class UNameProperty const &)
 1010bb90,33,new,,,FUN_1010bb90
-1010bbc0,90,same,0003b04d,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UNameProperty::~UNameProperty_deleting
+1010bbc0,90,same,0003b04d,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UNameProperty::~UNameProperty_deleting
 1010bc20,6,new,,,static UStrProperty::StaticClass(void)
 1010bc30,6,new,,,static UStrProperty::StaticPackageName(void)
 1010bc40,35,same,0003b0a6,calls,"static UStrProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010bc70,3,new,,,"static UStrProperty::operator new(unsigned int, enum EInternal *)"
-1010bc80,79,same,0003b11b,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.04,virtual UStrProperty::~UStrProperty(void)
+1010bc80,79,same,0003b11b,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.10,virtual UStrProperty::~UStrProperty(void)
 1010bcd0,18,same,0003b0c6,name,UStrProperty::UStrProperty(void)
 1010bcf0,39,inline,,inlined into UDemoRecDriver::StaticConstructor on the Xbox,"UStrProperty::UStrProperty(enum ECppProperty, int, char const *, unsigned long)"
 1010bd20,6,same,0003b195,vtable,virtual UStrProperty::GetElementSize(void) const
 1010bd30,25,inline,,compiler-generated,UStrProperty::UStrProperty(class UStrProperty const &)
 1010bd50,77,inline,,compiler-generated,UStrProperty::operator=(class UStrProperty const &)
 1010bda0,33,new,,,FUN_1010bda0
-1010bdd0,90,same,0003b0fa,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UStrProperty::~UStrProperty_deleting
+1010bdd0,90,same,0003b0fa,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UStrProperty::~UStrProperty_deleting
 1010be30,6,inline,,inlined into AMenuBase::FindStructProperty on the Xbox,static UArrayProperty::StaticClass(void)
 1010be40,6,new,,,static UArrayProperty::StaticPackageName(void)
 1010be50,35,new,,,"static UArrayProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010be80,3,new,,,"static UArrayProperty::operator new(unsigned int, enum EInternal *)"
-1010be90,79,same,0003b1ba,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.04,virtual UArrayProperty::~UArrayProperty(void)
+1010be90,79,same,0003b1ba,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.10,virtual UArrayProperty::~UArrayProperty(void)
 1010bee0,18,same,000b3f05,name,UArrayProperty::UArrayProperty(void)
 1010bf00,39,new,,,"UArrayProperty::UArrayProperty(enum ECppProperty, int, char const *, unsigned long)"
 1010bf30,6,same,0003b195,vtable,virtual UArrayProperty::GetElementSize(void) const
 1010bf40,33,inline,,compiler-generated,UArrayProperty::UArrayProperty(class UArrayProperty const &)
 1010bf70,83,inline,,compiler-generated,UArrayProperty::operator=(class UArrayProperty const &)
 1010bfd0,33,new,,,FUN_1010bfd0
-1010c000,90,same,0003b199,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UArrayProperty::~UArrayProperty_deleting
+1010c000,90,same,0003b199,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UArrayProperty::~UArrayProperty_deleting
 1010c060,6,review,,"in our source, but no Xbox function matched",static UMapProperty::StaticClass(void)
 1010c070,6,new,,,static UMapProperty::StaticPackageName(void)
 1010c080,35,new,,,"static UMapProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010c0b0,3,new,,,"static UMapProperty::operator new(unsigned int, enum EInternal *)"
-1010c0c0,79,same,000b3f4e,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.04,virtual UMapProperty::~UMapProperty(void)
+1010c0c0,79,same,000b3f4e,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.10,virtual UMapProperty::~UMapProperty(void)
 1010c110,18,same,000b3f17,name,UMapProperty::UMapProperty(void)
 1010c130,39,new,,,"UMapProperty::UMapProperty(enum ECppProperty, int, char const *, unsigned long)"
 1010c160,6,same,000b3f29,name,virtual UMapProperty::GetElementSize(void) const
 1010c170,39,inline,,compiler-generated,UMapProperty::UMapProperty(class UMapProperty const &)
 1010c1a0,89,inline,,compiler-generated,UMapProperty::operator=(class UMapProperty const &)
 1010c200,33,new,,,FUN_1010c200
-1010c230,90,same,000b3f2d,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UMapProperty::~UMapProperty_deleting
-1010c290,6,review,001328d2,calls: floats -5.0; calls 0/2; arguments; vcalls -0x78 -0x11c -0x104 +9 more; code 0.00,static UStructProperty::StaticClass(void)
+1010c230,90,same,000b3f2d,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UMapProperty::~UMapProperty_deleting
+1010c290,6,inline,,inlined into AMenuBase::FindStructProperty on the Xbox,static UStructProperty::StaticClass(void)
 1010c2a0,6,new,,,static UStructProperty::StaticPackageName(void)
 1010c2b0,35,new,,,"static UStructProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010c2e0,3,new,,,"static UStructProperty::operator new(unsigned int, enum EInternal *)"
-1010c2f0,79,same,000951e1,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.04,virtual UStructProperty::~UStructProperty(void)
+1010c2f0,79,same,000951e1,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.10,virtual UStructProperty::~UStructProperty(void)
 1010c340,18,same,000b3f86,name,UStructProperty::UStructProperty(void)
 1010c360,46,new,,,"UStructProperty::UStructProperty(enum ECppProperty, int, char const *, unsigned long, class UStruct *)"
 1010c390,7,same,000951d3,name,virtual UStructProperty::GetElementSize(void) const
@@ -814,19 +814,19 @@ address,size,status,xbox,how,name
 1010c3b0,33,inline,,compiler-generated,UStructProperty::UStructProperty(class UStructProperty const &)
 1010c3e0,83,inline,,compiler-generated,UStructProperty::operator=(class UStructProperty const &)
 1010c440,33,new,,,FUN_1010c440
-1010c470,90,same,000951e1,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.08,UStructProperty::~UStructProperty
+1010c470,90,same,000951e1,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStructProperty::~UStructProperty
 1010c4d0,6,new,,,static UDelegateProperty::StaticClass(void)
 1010c4e0,6,new,,,static UDelegateProperty::StaticPackageName(void)
 1010c4f0,35,new,,,"static UDelegateProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1010c520,3,new,,,"static UDelegateProperty::operator new(unsigned int, enum EInternal *)"
-1010c530,79,same,000b3fcb,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.04,virtual UDelegateProperty::~UDelegateProperty(void)
+1010c530,79,same,000b3fcb,name: constructor or destructor: calls 2/2; vcalls -0x1c -0xc; code 0.10,virtual UDelegateProperty::~UDelegateProperty(void)
 1010c580,18,same,000b3f98,name,UDelegateProperty::UDelegateProperty(void)
 1010c5a0,39,new,,,"UDelegateProperty::UDelegateProperty(enum ECppProperty, int, char const *, unsigned long)"
 1010c5d0,6,same,0003b195,vtable,virtual UDelegateProperty::GetElementSize(void) const
 1010c5e0,33,inline,,compiler-generated,UDelegateProperty::UDelegateProperty(class UDelegateProperty const &)
 1010c610,83,inline,,compiler-generated,UDelegateProperty::operator=(class UDelegateProperty const &)
 1010c670,33,new,,,FUN_1010c670
-1010c6a0,90,same,000b3faa,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.14,UDelegateProperty::~UDelegateProperty_deleting
+1010c6a0,90,same,000b3faa,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UDelegateProperty::~UDelegateProperty_deleting
 1010c700,42,same,00011619,calls,UObject::IsA(class UClass *) const
 1010c730,38,review,,"in our source, but no Xbox function matched",UObject::IsA(class FName) const
 1010c760,42,inline,,in our headers,UObject::IsIn(class UObject *) const
@@ -867,7 +867,7 @@ address,size,status,xbox,how,name
 1010d3f0,116,new,,,FUN_1010d3f0
 1010d470,108,review,,"in our source, but no Xbox function matched",UObject::IsProbing(class FName)
 1010d4e0,58,new,,,FUN_1010d4e0
-1010d520,205,same,000b6166,name,"virtual UObjectExporterT3D::ExportText(class UObject *, char const *, class FOutputDevice &, class FFeedbackContext *)"
+1010d520,205,review,000b6166,name: code 0.50,"virtual UObjectExporterT3D::ExportText(class UObject *, char const *, class FOutputDevice &, class FFeedbackContext *)"
 1010d5ed,20,library,,,Catch@1010d5ed
 1010d601,29,library,,,Catch@1010d601
 1010d620,22,new,,,FUN_1010d620
@@ -896,13 +896,13 @@ address,size,status,xbox,how,name
 1010df30,90,new,,,FUN_1010df30
 1010df90,79,new,,,virtual UObjectExporterT3D::~UObjectExporterT3D(void)
 1010dfe0,33,new,,,FUN_1010dfe0
-1010e010,90,same,000b6366,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.11,UObjectExporterT3D::~UObjectExporterT3D_deleting
+1010e010,90,same,000b6366,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.12,UObjectExporterT3D::~UObjectExporterT3D_deleting
 1010e070,19,inline,,compiler-generated,FPropertyInstance::operator=(struct FPropertyInstance const &)
 1010e090,18,inline,,in our headers,UExporter::UExporter(void)
 1010e0e0,110,new,,,FUN_1010e0e0
 1010e160,18,same,000b6354,name,UObjectExporterT3D::UObjectExporterT3D(void)
 1010e180,32,inline,,compiler-generated,FPropertyInstance::FPropertyInstance(struct FPropertyInstance const &)
-1010e1a0,491,review,000b63bf,name: calls 6/6; vcalls +0x100 -0xe0,"static UExporter::FindExporter(class UObject *, char const *)"
+1010e1a0,491,review,000b63bf,name: calls 6/6,"static UExporter::FindExporter(class UObject *, char const *)"
 1010e38e,20,library,,,Catch@1010e38e
 1010e3a2,29,library,,,Catch@1010e3a2
 1010e3c0,169,new,,,"static UExporter::ExportToArchive(class UObject *, class UExporter *, class FArchive &, char const *)"
@@ -935,7 +935,7 @@ address,size,status,xbox,how,name
 1010f022,20,library,,,Catch@1010f022
 1010f036,29,library,,,Catch@1010f036
 1010f060,49,new,,,FUN_1010f060
-1010f0c0,299,new,,,TArray::Realloc
+1010f0c0,299,inline,,inlined into UFactory::StaticImportObject on the Xbox,TArray::Realloc
 1010f1bf,20,library,,,Catch@1010f1bf
 1010f1d3,28,library,,,Catch@1010f1d3
 1010f220,392,new,,,Sort
@@ -947,7 +947,7 @@ address,size,status,xbox,how,name
 1010f670,33,new,,,FUN_1010f670
 1010f6a0,90,new,,,FUN_1010f6a0
 1010f700,38,same,000b6832,name,UFactory::UFactory(void)
-1010f730,1498,review,000b6858,name: calls 18/15; vcalls +0xc +0x100 -0xe0 -0x8 -0x4; code 0.57,"static UFactory::StaticImportObject(class ULevel *, class UClass *, class UObject *, class FName, unsigned long, char const *, class UObject *, class UFactory *, char const *, class FFeedbackContext *)"
+1010f730,1498,same,000b6858,name,"static UFactory::StaticImportObject(class ULevel *, class UClass *, class UObject *, class FName, unsigned long, char const *, class UObject *, class UFactory *, char const *, class FFeedbackContext *)"
 1010fd19,20,library,,,Catch@1010fd19
 1010fd2d,29,library,,,Catch@1010fd2d
 1010fd50,158,inline,,compiler-generated,UFactory::operator=(class UFactory const &)
@@ -975,14 +975,14 @@ address,size,status,xbox,how,name
 10110120,24,same,0003adbb,calls,"appQsort(void *, int, int, int (__cdecl *)(void const *, void const *))"
 10110140,39,new,,,FUN_10110140
 10110170,63,new,,,FUN_10110170
-101101d0,113,review,0003add0,name: code 0.43,"appTimestamp(bool, bool)"
+101101d0,113,same,0003add0,name,"appTimestamp(bool, bool)"
 10110250,103,same,0003ae29,name,appSRand(void)
 101102c0,80,same,0003ae89,name,appCeil(float)
 10110310,63,new,,,appCeilFast16(float)
 10110350,103,new,,,"appStrncat(char *, char const *, int)"
 101103b7,20,library,,,Catch@101103b7
 101103cb,29,library,,,Catch@101103cb
-101103f0,30,review,0003aed4,name: code 0.50,"appSprintf(char *, char const *, ...)"
+101103f0,30,same,0003aed4,name,"appSprintf(char *, char const *, ...)"
 10110410,263,new,,,appGetGMTRef(void)
 10110517,20,library,,,Catch@10110517
 1011052b,29,library,,,Catch@1011052b
@@ -995,7 +995,7 @@ address,size,status,xbox,how,name
 101105d0,5,same,001683c3,name,FBitWriter::SetOverflowed(void)
 101105e0,31,same,001683c8,name,FBitReader::ReadInt(unsigned long)
 10110600,24,same,001683e3,name,FBitReader::ReadBit(void)
-10110620,16,review,001683fb,name: arguments; vcalls -0x8,"virtual FBitReader::Serialize(void *, int)"
+10110620,16,review,001683fb,name: arguments,"virtual FBitReader::Serialize(void *, int)"
 10110630,24,same,0016840f,name,virtual FBitReader::AtEnd(void)
 10110650,5,inline,,in our headers,FBitReader::SetOverflowed(void)
 10110660,10,inline,,inlined into UFileChannel::ReceivedBunch on the Xbox,FBitReader::GetNumBytes(void)
@@ -1004,18 +1004,18 @@ address,size,status,xbox,how,name
 10110690,640,same,00168426,calls,appBitsCpy
 10110920,110,same,00168654,name,"virtual FBitWriter::SerializeBits(void *, int)"
 10110990,62,same,001686ac,name,"virtual FBitWriter::Serialize(void *, int)"
-101109d0,119,review,001686df,name: code 0.55,"virtual FBitWriter::SerializeInt(unsigned long &, unsigned long)"
-10110a50,117,review,00168743,name: code 0.53,"FBitWriter::WriteInt(unsigned long, unsigned long)"
+101109d0,119,same,001686df,name,"virtual FBitWriter::SerializeInt(unsigned long &, unsigned long)"
+10110a50,117,same,00168743,name,"FBitWriter::WriteInt(unsigned long, unsigned long)"
 10110ad0,64,same,001687a5,name,FBitWriter::WriteBit(unsigned char)
 10110b10,4,same,00168905,name,FBitWriter::GetData(void)
 10110b20,105,same,001687da,name,FBitWriterMark::Pop(struct FBitWriter &)
-10110b90,136,review,00168840,name: code 0.56,"virtual FBitReader::SerializeBits(void *, int)"
+10110b90,136,same,00168840,name,"virtual FBitReader::SerializeBits(void *, int)"
 10110c20,100,same,001688b3,name,"virtual FBitReader::SerializeInt(unsigned long &, unsigned long)"
 10110c90,4,inline,,inlined into UFileChannel::ReceivedBunch on the Xbox,FBitReader::GetData(void)
 10110ca0,105,inline,,inlined into AActor::ProcessDemoRecFunction on the Xbox,virtual FBitWriter::~FBitWriter(void)
 10110d10,33,new,,,FUN_10110d10
 10110d40,90,new,,,FUN_10110d40
-10110da0,105,new,,,virtual FBitReader::~FBitReader(void)
+10110da0,105,inline,,inlined into UNetConnection::ReceivedRawPacket on the Xbox,virtual FBitReader::~FBitReader(void)
 10110e10,33,new,,,FUN_10110e10
 10110e40,90,new,,,FUN_10110e40
 10110ea0,183,same,00168909,name,"FBitReader::SetData(struct FBitReader &, int)"
@@ -1024,7 +1024,7 @@ address,size,status,xbox,how,name
 10110fc0,45,same,000555fb,calls,FBitWriter::operator=(struct FBitWriter const &)
 10110ff0,45,inline,,compiler-generated,FBitReader::operator=(struct FBitReader const &)
 10111020,229,inline,,inlined into FOutBunch::FOutBunch on the Xbox,FBitWriter::FBitWriter(int)
-10111110,237,review,001689e1,calls: code 0.28,"FBitReader::FBitReader(unsigned char *, int)"
+10111110,237,review,001689e1,calls: code 0.14,"FBitReader::FBitReader(unsigned char *, int)"
 10111200,102,same,00168968,name,FBitWriter::FBitWriter(struct FBitWriter const &)
 10111270,102,same,000566b0,calls,FBitReader::FBitReader(struct FBitReader const &)
 101112e0,10,new,,,FBitReader::`default ctor closure'(void)
@@ -1062,7 +1062,7 @@ address,size,status,xbox,how,name
 10111763,29,library,,,Catch@10111763
 10111790,133,same,00183463,name,FMemCache::CheckState(void)
 10111820,138,same,001834d1,name,"FMemCache::CreateNewFreeSpace(unsigned char *, unsigned char *, class FMemCache::FCacheItem *, class FMemCache::FCacheItem *, int)"
-101118b0,151,review,00183555,name: strings +0 -2; calls 1/3; arguments; code 0.20,"FMemCache::Flush(unsigned __int64, unsigned long, int)"
+101118b0,151,review,00183555,name: strings +0 -2; calls 1/3; arguments,"FMemCache::Flush(unsigned __int64, unsigned long, int)"
 10111900,168,new,,,FUN_10111900
 101119c4,20,library,,,Catch@101119c4
 101119d8,29,library,,,Catch@101119d8
@@ -1129,7 +1129,7 @@ address,size,status,xbox,how,name
 10112e00,6,new,,,static ULinkerLoad::StaticPackageName(void)
 10112e10,35,same,00028baf,name,"static ULinkerLoad::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10112e40,3,new,,,"static ULinkerLoad::operator new(unsigned int, enum EInternal *)"
-10112e50,129,same,0002707f,name,virtual ULinkerLoad::operator<<(class UObject *&)
+10112e50,129,review,0002707f,name: code 0.50,virtual ULinkerLoad::operator<<(class UObject *&)
 10112ed1,20,library,,,Catch@10112ed1
 10112ee5,67,library,,,Catch@10112ee5
 101130b0,3,same,000115f7,calls: constructor or destructor: arguments,FVector::FVector(void)
@@ -1166,7 +1166,7 @@ address,size,status,xbox,how,name
 10113b00,308,new,,,FVector::GridSnap(class FVector const &)
 10113c40,10,new,,,FVector::Component(int)
 10113c50,51,new,,,FVector::Booleanize(void)
-10113c90,17,review,00096f5e,calls: calls 0/5; vcalls -0x20 -0x4 -0x8; code 0.02,FVector::Serialize(class FArchive &)
+10113c90,17,review,00096f5e,calls: calls 0/5; vcalls -0x20 -0x4 -0x8; code 0.14,FVector::Serialize(class FArchive &)
 10113cb0,29,inline,,compiler-generated,FVector::operator=(class FVector const &)
 10113cd0,24,new,,,"static FPackedVector::SetCompressionVectors(class FVector *, class FVector *, class FVector *)"
 10113cf0,18,new,,,static FPackedVector::ClearCompressionVectors(void)
@@ -1206,7 +1206,7 @@ address,size,status,xbox,how,name
 10114790,57,inline,,inlined into UProjectorPrimitive::LineCheck on the Xbox,FPlane::Flip(void) const
 101147d0,75,new,,,FPlane::operator==(class FPlane const &) const
 10114820,75,new,,,FPlane::operator!=(class FPlane const &) const
-10114870,68,review,000436a3,calls: arguments; vcalls -0xdc -0xe8; code 0.09,FPlane::operator+(class FPlane const &) const
+10114870,68,review,000436a3,calls: arguments; vcalls -0xdc -0xe8; code 0.18,FPlane::operator+(class FPlane const &) const
 101148c0,68,inline,,inlined into UCanvas::DrawScreenActor on the Xbox,FPlane::operator-(class FPlane const &) const
 10114910,75,new,,,FPlane::operator/(float) const
 10114960,67,review,0007ee7d,calls: arguments; code 0.00,FPlane::operator*(float) const
@@ -1216,10 +1216,10 @@ address,size,status,xbox,how,name
 10114aa0,65,new,,,FPlane::operator*=(float)
 10114af0,66,new,,,FPlane::operator*=(class FPlane const &)
 10114b40,67,new,,,FPlane::operator/=(float)
-10114b90,17,inline,,inlined into UHardwareShader::Serialize on the Xbox,FPlane::Serialize(class FArchive &)
+10114b90,17,new,,,FPlane::Serialize(class FArchive &)
 10114bb0,35,inline,,compiler-generated,FPlane::operator=(class FPlane const &)
-10114be0,3,inline,,inlined into FActorRenderData::FActorRenderData on the Xbox,FSphere::FSphere(void)
-10114bf0,27,review,001488b7,calls: arguments; code 0.40,FSphere::FSphere(int)
+10114be0,3,inline,,inlined into AActor::execGetRenderBoundingSphere on the Xbox,FSphere::FSphere(void)
+10114bf0,27,review,00038273,calls: arguments; code 0.00,FSphere::FSphere(int)
 10114c10,40,inline,,inlined into UCanvas::DrawScreenActor on the Xbox,"FSphere::FSphere(class FVector const &, float)"
 10114c40,3,new,,,FSphere::Center(void) const
 10114c50,3,new,,,FSphere::Center(void)
@@ -1230,8 +1230,8 @@ address,size,status,xbox,how,name
 10114cd0,47,new,,,"FScale::FScale(class FVector const &, float, enum ESheerAxis)"
 10114d00,83,new,,,FScale::operator==(class FScale const &) const
 10114d60,41,inline,,compiler-generated,FScale::operator=(class FScale const &)
-10114d90,3,inline,,compiler-generated,FCoords::FCoords(void)
-10114da0,98,review,00061abc,calls: code 0.41,"FCoords::FCoords(class FVector const &, class FVector const &, class FVector const &, class FVector const &)"
+10114d90,3,inline,,inlined into ATerrainInfo::ATerrainInfo on the Xbox,FCoords::FCoords(void)
+10114da0,98,same,00061abc,calls,"FCoords::FCoords(class FVector const &, class FVector const &, class FVector const &, class FVector const &)"
 10114e10,85,inline,,inlined into AKConstraint::PostEditMove on the Xbox,FCoords::FCoords(class FVector const &)
 10114e70,17,inline,,inlined into ATerrainInfo::Serialize on the Xbox,FCoords::Serialize(class FArchive &)
 10114e90,22,inline,,compiler-generated,FCoords::operator=(class FCoords const &)
@@ -1240,27 +1240,27 @@ address,size,status,xbox,how,name
 10114ef0,22,inline,,compiler-generated,FModelCoords::operator=(class FModelCoords const &)
 10114f10,17,inline,,"inlined into operator<<(FArchive&, FLodMeshUnknownE8&) on the Xbox",FRotator::Serialize(class FArchive &)
 10114f30,3,same,0002b65d,calls: constructor or destructor: code 0.00,FRotator::FRotator(void)
-10114f40,17,inline,,in our headers,FRotator::FRotator(int)
-10114f60,25,review,0002fe4a,calls: floats -1.0; arguments; code 0.16,"FRotator::FRotator(int, int, int)"
+10114f40,17,inline,,inlined into APawn::GetWeaponRotation on the Xbox,FRotator::FRotator(int)
+10114f60,25,review,0002fe4a,calls: floats -1.0; arguments; code 0.20,"FRotator::FRotator(int, int, int)"
 10114f80,43,same,00041f31,name,FRotator::operator+(class FRotator const &) const
 10114fb0,45,same,000b6c8a,calls,FRotator::operator-(class FRotator const &) const
 10114fe0,61,same,0009dbef,calls,FRotator::operator*(float) const
-10115020,79,review,000b6caf,name: code 0.50,FRotator::operator*=(float)
+10115020,79,same,000b6caf,name,FRotator::operator*=(float)
 10115070,39,same,000dedfd,calls,FRotator::operator==(class FRotator const &) const
 101150a0,39,same,000fd46a,calls,FRotator::operator!=(class FRotator const &) const
-101150d0,37,inline,,inlined into ULevel::MoveActor on the Xbox,FRotator::operator+=(class FRotator const &)
+101150d0,37,inline,,inlined into APlayerController::UpdateRotation on the Xbox,FRotator::operator+=(class FRotator const &)
 10115100,37,new,,,FRotator::operator-=(class FRotator const &)
 10115130,30,same,0003f990,name,FRotator::IsZero(void) const
 10115150,59,new,,,"FRotator::Add(int, int, int)"
 10115190,193,new,,,"FRotator::AddBounded(int, int, int)"
 10115260,314,new,,,FRotator::GridSnap(class FRotator const &)
-101153a0,28,new,,,FRotator::Clamp(void)
+101153a0,28,inline,,inlined into APlayerController::UpdateRotation on the Xbox,FRotator::Clamp(void)
 101153c0,28,new,,,FRotator::ClampPos(void)
 101153e0,29,inline,,compiler-generated,FRotator::operator=(class FRotator const &)
 10115400,3,inline,,compiler-generated,FPosition::FPosition(void)
 10115410,45,new,,,"FPosition::FPosition(class FVector const &, class FCoords const &)"
 10115440,22,inline,,compiler-generated,FPosition::operator=(class FPosition const &)
-10115460,3,inline,,compiler-generated,FRange::FRange(void)
+10115460,3,inline,,inlined into AFluidSurfaceInfo::AFluidSurfaceInfo on the Xbox,FRange::FRange(void)
 10115470,20,new,,,FRange::FRange(float)
 10115490,45,new,,,FRange::operator==(class FRange const &) const
 101154c0,45,new,,,FRange::operator!=(class FRange const &) const
@@ -1294,17 +1294,17 @@ address,size,status,xbox,how,name
 10115b20,96,new,,,FRangeVector::operator*=(class FRangeVector const &)
 10115b80,96,new,,,FRangeVector::operator/=(class FRangeVector const &)
 10115be0,70,new,,,FRangeVector::GetCenter(void) const
-10115c30,153,review,000c5149,calls: code 0.33,FRangeVector::GetRand(void) const
+10115c30,153,same,000c5149,calls,FRangeVector::GetRand(void) const
 10115cd0,88,new,,,FRangeVector::GetSRand(void) const
 10115d30,122,new,,,FRangeVector::IsZero(void) const
 10115db0,10,new,,,FRangeVector::Component(int)
 10115dc0,17,new,,,FRangeVector::Serialize(class FArchive &)
 10115de0,47,inline,,compiler-generated,FRangeVector::operator=(class FRangeVector const &)
-10115e10,3,inline,,inlined into AActor::AActor on the Xbox,FBox::FBox(void)
+10115e10,3,inline,,inlined into AFluidSurfaceInfo::AFluidSurfaceInfo on the Xbox,FBox::FBox(void)
 10115e20,56,review,00136c5a,calls: arguments; code 0.00,"FBox::FBox(class FVector const &, class FVector const &)"
-10115e60,13,new,,,FBox::GetExtrema(int)
+10115e60,13,inline,,inlined into UFluidSurfacePrimitive::GetRenderBoundingSphere on the Xbox,FBox::GetExtrema(int)
 10115e70,13,inline,,inlined into UFluidSurfacePrimitive::LineCheck on the Xbox,FBox::GetExtrema(int) const
-10115e80,71,inline,,inlined into AFluidSurfaceInfo::RebuildBuffers on the Xbox,FBox::Init(void)
+10115e80,71,inline,,inlined into AEmitter::Initialize on the Xbox,FBox::Init(void)
 10115ed0,16,new,,,FBox::operator[](int)
 10115ee0,154,same,00061b3b,name,FBox::ExpandBy(float) const
 10115f80,157,inline,,in our headers,FBox::ExpandBy(class FVector const &) const
@@ -1371,7 +1371,7 @@ address,size,status,xbox,how,name
 1011b960,123,review,,"in our source, but no Xbox function matched","FMatrix::FMatrix(class FVector const &, class FVector const &)"
 1011b9e0,19,inline,,inlined into UVertMeshInstance::GetMeshVerts on the Xbox,FMatrix::Coords(void) const
 1011ba00,19,new,,,FMatrix::SetIdentity(void)
-1011ba20,49,new,,,FMatrix::Col(int) const
+1011ba20,49,inline,,inlined into FLineBatcher::DrawSphere on the Xbox,FMatrix::Col(int) const
 1011ba60,954,review,,"in our source, but no Xbox function matched",FMatrix::operator*(class FMatrix const &) const
 1011be20,951,new,,,FMatrix::operator*=(class FMatrix const &)
 1011c1e0,71,new,,,FMatrix::operator==(class FMatrix const &) const
@@ -1382,7 +1382,7 @@ address,size,status,xbox,how,name
 1011c4b0,205,new,,,FMatrix::Transpose(void) const
 1011c580,183,inline,,in our headers,FMatrix::Determinant(void) const
 1011c640,228,new,,,FMatrix::RemoveScaling(void)
-1011c730,17,review,000427e0,calls: vcalls -0x28; code 0.50,FMatrix::Serialize(class FArchive &)
+1011c730,17,review,000427e0,calls: vcalls -0x28,FMatrix::Serialize(class FArchive &)
 1011c750,22,inline,,compiler-generated,FMatrix::operator=(class FMatrix const &)
 1011c770,641,new,,,FPlane::TransformBy(class FCoords const &) const
 1011ca00,350,new,,,FPlane::TransformPlaneByOrtho(class FMatrix const &) const
@@ -1397,7 +1397,7 @@ address,size,status,xbox,how,name
 1011d340,46,review,,"in our source, but no Xbox function matched","UField::UField(enum EStaticConstructor, char const *, char const *, unsigned long)"
 1011d370,25,same,00099768,name,virtual UField::GetOwnerClass(void)
 1011d390,1,same,00052bf0,vtable,virtual UField::Bind(void)
-1011d3a0,74,review,0009977a,name: vcalls +0x80,virtual UField::PostLoad(void)
+1011d3a0,74,same,0009977a,name,virtual UField::PostLoad(void)
 1011d3ea,20,library,,,Catch@1011d3ea
 1011d3fe,28,library,,,Catch@1011d3fe
 1011d420,71,inline,,inlined into UConst::Serialize on the Xbox,virtual UField::Serialize(class FArchive &)
@@ -1411,12 +1411,12 @@ address,size,status,xbox,how,name
 1011d510,82,same,000997bc,name,virtual UStruct::Register(void)
 1011d562,20,library,,,Catch@1011d562
 1011d576,29,library,,,Catch@1011d576
-1011d5a0,69,review,000997d8,name: code 0.40,UClass::RegisterNatives(void)
+1011d5a0,69,same,000997d8,name,UClass::RegisterNatives(void)
 1011d610,3,inline,,compiler-generated,FDependency::FDependency(void)
-1011d620,62,review,0009982f,name: vcalls +0x80,virtual UStruct::PostLoad(void)
+1011d620,62,same,0009982f,name,virtual UStruct::PostLoad(void)
 1011d65e,20,library,,,Catch@1011d65e
 1011d672,29,library,,,Catch@1011d672
-1011d690,62,review,0009982f,vtable: vcalls +0x80,virtual UFunction::PostLoad(void)
+1011d690,62,same,0009982f,vtable,virtual UFunction::PostLoad(void)
 1011d6ce,20,library,,,Catch@1011d6ce
 1011d6e2,29,library,,,Catch@1011d6e2
 1011d9d0,81,new,,,FUN_1011d9d0
@@ -1457,7 +1457,7 @@ address,size,status,xbox,how,name
 1011eec0,72,new,,,FRange::operator/(float) const
 1011ef10,57,new,,,FRange::operator*(class FRange const &) const
 1011ef50,50,new,,,FRange::operator-(void) const
-1011ef90,30,inline,,inlined into USparkEmitter::Initialize on the Xbox,FRange::GetMax(void) const
+1011ef90,30,inline,,inlined into UMeshEmitter::UpdateParticles on the Xbox,FRange::GetMax(void) const
 1011efb0,30,new,,,FRange::GetMin(void) const
 1011efd0,64,new,,,FRange::Size(void) const
 1011f010,70,new,,,FRange::IsNearlyZero(void) const
@@ -1473,12 +1473,12 @@ address,size,status,xbox,how,name
 1011f850,80,same,0006435b,name,FRangeVector::GetMax(void) const
 1011f8a0,182,review,00147a64,alike: floats +0.0001,FRangeVector::IsNearlyZero(void) const
 1011f960,124,new,,,FRangeVector::GridSnap(class FRangeVector const &)
-1011f9e0,75,review,00038176,name: arguments; code 0.27,FBox::FBox(int)
+1011f9e0,75,review,00038176,name: arguments,FBox::FBox(int)
 1011fa30,208,same,000435b6,calls,FBox::operator+=(class FVector const &)
 1011fb00,55,new,,,FBox::operator+(class FVector const &) const
 1011fb40,183,same,00038536,calls,FBox::operator+=(class FBox const &)
 1011fc00,55,same,000385e7,calls,FBox::operator+(class FBox const &) const
-1011fc40,559,review,000643ab,calls: code 0.34,FBox::TransformBy(class FCoords const &) const
+1011fc40,559,same,000643ab,calls,FBox::TransformBy(class FCoords const &) const
 1011fe70,58,same,000443f2,name,FQuat::RotationAngleFast(void) const
 1011feb0,86,same,0004442f,calls,"static FQuat::AngleDiffFast(class FQuat const &, class FQuat const &)"
 1011ff10,506,inline,,in our headers,FBox::TransformBy(class FMatrix const &) const
@@ -1493,16 +1493,16 @@ address,size,status,xbox,how,name
 101209b0,98,same,00099bc2,calls,"UStruct::UStruct(enum ENativeConstructor, int, char const *, char const *, unsigned long, class UStruct *)"
 10120a20,86,review,,"in our source, but no Xbox function matched","UStruct::UStruct(enum EStaticConstructor, int, char const *, char const *, unsigned long)"
 10120a80,130,same,00099c1b,name,UStruct::UStruct(class UStruct *)
-10120b10,79,review,00099c8a,name: vcalls +0x80,virtual UClass::PostLoad(void)
+10120b10,79,same,00099c8a,name,virtual UClass::PostLoad(void)
 10120b5f,20,library,,,Catch@10120b5f
 10120b73,53,library,,,Catch@10120b73
 10120bb0,80,new,,,UClass::GetClassCRC(void)
-10120c00,65,review,00099ca0,name: code 0.53,virtual UClass::IsDefaultValue(struct FPropertyInstance const &)
+10120c00,65,same,00099ca0,name,virtual UClass::IsDefaultValue(struct FPropertyInstance const &)
 10120c50,45,new,,,"FDependency::FDependency(class UClass *, int)"
 10120c80,78,new,,,FDependency::IsUpToDate(void)
 10120cce,20,library,,,Catch@10120cce
 10120ce2,29,library,,,Catch@10120ce2
-10120d00,1567,review,0009a9d1,name: floats -32.0; vcalls +0x4 +0xa0 +0x34 +2 more; code 0.57,"virtual UStruct::SerializeExpr(int &, class FArchive &)"
+10120d00,1567,review,0009a9d1,name: floats -32.0,"virtual UStruct::SerializeExpr(int &, class FArchive &)"
 10121325,20,library,,,Catch@10121325
 10121339,43,library,,,Catch@10121339
 10121420,106,same,00099cdf,name,virtual UConst::Serialize(class FArchive &)
@@ -1525,7 +1525,7 @@ address,size,status,xbox,how,name
 10121a50,311,same,0006695a,calls,TArray::Realloc
 10121b5c,20,library,,,Catch@10121b5c
 10121b70,29,library,,,Catch@10121b70
-10121bc0,332,review,000406f9,calls: vcalls +0x8,TArray::Realloc
+10121bc0,332,same,000406f9,calls,TArray::Realloc
 10121ce1,20,library,,,Catch@10121ce1
 10121cf5,29,library,,,Catch@10121cf5
 10121d40,299,inline,,inlined into ULinkerLoad::DetachAllLazyLoaders on the Xbox,TArray::Realloc
@@ -1567,11 +1567,11 @@ address,size,status,xbox,how,name
 10122c70,401,new,,,FUN_10122c70
 10122e10,47,new,,,FUN_10122e10
 10122e40,51,new,,,FPackageFileSummary::~FPackageFileSummary(void)
-10122e80,313,same,00026f53,name: constructor or destructor: code 0.23,virtual ULinker::~ULinker(void)
+10122e80,313,same,00026f53,name: constructor or destructor: code 0.44,virtual ULinker::~ULinker(void)
 10122fc0,104,same,00026fcd,name,ULinker::ULinker(void)
 10123030,33,new,,,FUN_10123030
-10123060,93,same,0002701f,vtable: constructor or destructor: calls 2/1; code 0.20,ULinker::~ULinker_deleting
-101230c0,167,same,0002714f,name: constructor or destructor: code 0.59,virtual ULinkerLoad::~ULinkerLoad(void)
+10123060,93,same,0002701f,vtable: constructor or destructor: code 0.33,ULinker::~ULinker_deleting
+101230c0,167,same,0002714f,name,virtual ULinkerLoad::~ULinkerLoad(void)
 10123170,173,review,,"in our source, but no Xbox function matched",ULinkerLoad::ULinkerLoad(void)
 10123220,33,new,,,FUN_10123220
 101232b0,49,new,,,FUN_101232b0
@@ -1584,7 +1584,7 @@ address,size,status,xbox,how,name
 10123630,493,same,0009a40d,name,virtual UStruct::Serialize(class FArchive &)
 10123823,20,library,,,Catch@10123823
 10123837,53,library,,,Catch@10123837
-10123870,249,review,0009a596,name: vcalls +0x94 +0x8c; code 0.37,virtual UStruct::CleanupDestroyed(unsigned char *)
+10123870,249,same,0009a596,name,virtual UStruct::CleanupDestroyed(unsigned char *)
 10123959,20,library,,,Catch@10123959
 1012396d,53,library,,,Catch@1012396d
 101239c0,35,same,0009a5f0,name,UState::UState(class UState *)
@@ -1597,16 +1597,16 @@ address,size,status,xbox,how,name
 10123c0a,20,library,,,Catch@10123c0a
 10123c1e,29,library,,,Catch@10123c1e
 10123c40,81,review,0009a6ea,calls: arguments; code 0.00,UState::FindStruct(class FName) const
-10123ca0,278,review,0009a732,calls: strings +1 -0; calls 4/2,"UClass::FindNativeFunc(char const *, int)"
+10123ca0,278,review,0009a732,calls: strings +1 -0; calls 4/2; code 0.55,"UClass::FindNativeFunc(char const *, int)"
 10123db6,20,library,,,Catch@10123db6
 10123dca,29,library,,,Catch@10123dca
 10123df0,226,same,0009a802,name: constructor or destructor: vcalls -0x88,UClass::UClass(void)
-10123ee0,319,review,,"in our source, but no Xbox function matched","UClass::UClass(enum ENativeConstructor, unsigned long, unsigned long, class UClass *, class UClass *, class FGuid, char const *, char const *, char const *, unsigned long, void (__fastcall *)(void *), void (__thiscall UObject::*)(void))"
+10123ee0,319,inline,,inlined into 002cd48e on the Xbox,"UClass::UClass(enum ENativeConstructor, unsigned long, unsigned long, class UClass *, class UClass *, class FGuid, char const *, char const *, char const *, unsigned long, void (__fastcall *)(void *), void (__thiscall UObject::*)(void))"
 10124020,257,review,0009a85b,alike: arguments,"UClass::UClass(enum EStaticConstructor, unsigned long, unsigned long, class FGuid, char const *, char const *, char const *, unsigned long, void (__fastcall *)(void *), void (__thiscall UObject::*)(void))"
 10124130,85,same,0009a919,calls,UClass::IsDefaultsOverride(void) const
 10124190,143,new,,,UClass::IsUselessName(char const *) const
 10124220,195,same,0009ae1e,name,"UStruct::StructCompare(void const *, void const *)"
-101242f0,25,review,0009a1ba,name: arguments; vcalls +0x88; code 0.38,UFunction::UFunction(class UFunction *)
+101242f0,25,review,0009a1ba,name: arguments; vcalls +0x88; code 0.33,UFunction::UFunction(class UFunction *)
 10124310,367,same,0009ae9c,name,virtual UFunction::Serialize(class FArchive &)
 1012446c,20,library,,,Catch@1012446c
 10124480,29,library,,,Catch@10124480
@@ -1638,11 +1638,11 @@ address,size,status,xbox,how,name
 10124f23,20,library,,,Catch@10124f23
 10124f37,29,library,,,Catch@10124f37
 10124fe0,10,same,00027ae1,name,static ULinker::InternalConstructor(void *)
-10124ff0,10,same,00027aeb,name: constructor or destructor: code 0.10,static ULinkerLoad::InternalConstructor(void *)
+10124ff0,10,same,00027aeb,name: constructor or destructor: code 0.11,static ULinkerLoad::InternalConstructor(void *)
 10125000,3,inline,,compiler-generated,FInterpCurve::FInterpCurve(void)
-10125010,49,new,,,FInterpCurve::~FInterpCurve(void)
+10125010,49,inline,,inlined into 0008ed7d on the Xbox,FInterpCurve::~FInterpCurve(void)
 10125050,49,new,,,FInterpCurveInit::~FInterpCurveInit(void)
-10125090,239,review,0009b1f7,name: code 0.38,virtual UClass::Bind(void)
+10125090,239,same,0009b1f7,name,virtual UClass::Bind(void)
 1012517f,20,library,,,Catch@1012517f
 10125193,53,library,,,Catch@10125193
 101251d0,415,new,,,"UClass::AddDependency(class UClass *, int)"
@@ -1659,13 +1659,13 @@ address,size,status,xbox,how,name
 10125ec0,29,library,,,Catch@10125ec0
 10125edd,20,library,,,Catch@10125edd
 10125ef1,64,library,,,Catch@10125ef1
-10125f40,338,review,0009ba6f,name: vcalls +0x104 -0xe4; code 0.26,virtual UClass::Register(void)
+10125f40,338,review,0009ba6f,name: vcalls +0x104 -0xe4; code 0.29,virtual UClass::Register(void)
 10126092,20,library,,,Catch@10126092
 101260a6,51,library,,,Catch@101260a6
-101260e0,233,review,0009b29f,name: strings +0 -1; calls 7/5; vcalls +0x8 -0x0; code 0.56,virtual UClass::Destroy(void)
+101260e0,233,review,0009b29f,name: strings +0 -1; calls 7/5; vcalls +0x8 -0x0; code 0.24,virtual UClass::Destroy(void)
 101261c9,20,library,,,Catch@101261c9
 101261dd,29,library,,,Catch@101261dd
-10126200,1388,review,0009bb55,name: calls 20/15; vcalls +0x24 +0x28 +0x20 -0xc,virtual UClass::Serialize(class FArchive &)
+10126200,1388,review,0009bb55,name: calls 20/15,virtual UClass::Serialize(class FArchive &)
 1012676c,20,library,,,Catch@1012676c
 10126780,52,library,,,Catch@10126780
 101267c0,354,review,,"in our source, but no Xbox function matched",UClass::UClass(class UClass *)
@@ -1684,7 +1684,7 @@ address,size,status,xbox,how,name
 10126fe0,110,inline,,inlined into UStruct::Link on the Xbox,FUN_10126fe0
 10127060,120,inline,,compiler-generated,FPackageFileSummary::FPackageFileSummary(struct FPackageFileSummary const &)
 101270e0,245,review,,"in our source, but no Xbox function matched",ULinker::ULinker(class ULinker const &)
-101271e0,210,review,00027040,name: calls 3/2; arguments; code 0.41,ULinkerLoad::ULinkerLoad(class ULinkerLoad const &)
+101271e0,210,review,00027040,name: calls 3/2; arguments,ULinkerLoad::ULinkerLoad(class ULinkerLoad const &)
 101272c0,5,inline,,compiler-generated,FInterpCurve::operator=(class FInterpCurve const &)
 101272f0,19,inline,,compiler-generated,FInterpCurveInit::operator=(class FInterpCurveInit const &)
 10127310,1275,same,0009c04c,name,"virtual UStruct::Link(class FArchive &, int)"
@@ -1698,7 +1698,7 @@ address,size,status,xbox,how,name
 10127a30,305,same,0009c50c,name,"virtual UState::Link(class FArchive &, int)"
 10127b4e,20,library,,,Catch@10127b4e
 10127b62,29,library,,,Catch@10127b62
-10127ba0,764,review,0009c60e,name: calls 11/15; vcalls +0x1c -0x0 -0xc -0x8 +1 more; code 0.34,"virtual UClass::Link(class FArchive &, int)"
+10127ba0,764,review,0009c60e,name: calls 11/15; vcalls +0x1c -0x0 -0xc -0x8 +1 more,"virtual UClass::Link(class FArchive &, int)"
 10127ea5,20,library,,,Catch@10127ea5
 10127eb9,28,library,,,Catch@10127eb9
 10127ee0,410,new,,,UClass::EditDefaultProps(void)
@@ -1714,7 +1714,7 @@ address,size,status,xbox,how,name
 101281a0,29,inline,,compiler-generated,FFieldNetCache::operator=(class FFieldNetCache const &)
 101281c0,4,new,,,FClassNetCache::GetRepConditionCount(void)
 101281d0,18,new,,,FPackageInfo::Serialize(class FArchive &)
-101281f0,6,new,,,static UPackageMap::StaticClass(void)
+101281f0,6,inline,,inlined into 002c97a2 on the Xbox,static UPackageMap::StaticClass(void)
 10128200,6,new,,,static UPackageMap::StaticPackageName(void)
 10128210,35,same,00052ec9,calls,"static UPackageMap::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10128240,3,new,,,"static UPackageMap::operator new(unsigned int, enum EInternal *)"
@@ -1757,7 +1757,7 @@ address,size,status,xbox,how,name
 101297c0,299,inline,,inlined into 00024fb1 on the Xbox,TArray::Realloc
 101298bf,20,library,,,Catch@101298bf
 101298d3,28,library,,,Catch@101298d3
-10129920,332,review,00099f62,calls: vcalls +0x8,TArray::Realloc
+10129920,332,same,00099f62,calls,TArray::Realloc
 10129a41,20,library,,,Catch@10129a41
 10129a55,29,library,,,Catch@10129a55
 10129aa0,135,new,,,FUN_10129aa0
@@ -1803,7 +1803,7 @@ address,size,status,xbox,how,name
 1012aa10,202,new,,,TArray::Serialize
 1012aada,20,library,,,Catch@1012aada
 1012aaee,29,library,,,Catch@1012aaee
-1012ab10,238,review,00099eb5,calls: calls 2/2; vcalls +0x24 -0x8 -0x4; code 0.41,TArray::Serialize
+1012ab10,238,review,00099eb5,calls: calls 2/2; vcalls +0x24 -0x8 -0x4; code 0.43,TArray::Serialize
 1012abf5,20,library,,,Catch@1012abf5
 1012ac09,29,library,,,Catch@1012ac09
 1012ac90,238,new,,,TArray::Serialize
@@ -1815,14 +1815,14 @@ address,size,status,xbox,how,name
 1012b110,33,new,,,FUN_1012b110
 1012b140,35,new,,,FUN_1012b140
 1012b170,16,new,,,FUN_1012b170
-1012b180,97,review,000545b8,name: code 0.46,FClassNetCache::GetFromField(class UObject *)
+1012b180,97,review,000545b8,name: code 0.57,FClassNetCache::GetFromField(class UObject *)
 1012b1f0,323,same,000c1d8a,name,"virtual UPackageMap::SerializeName(class FArchive &, class FName &)"
 1012b333,20,library,,,Catch@1012b333
 1012b347,29,library,,,Catch@1012b347
 1012b370,259,same,000c1e55,name,virtual UPackageMap::ObjectToIndex(class UObject *)
 1012b45d,20,library,,,Catch@1012b45d
 1012b471,29,library,,,Catch@1012b471
-1012b4b0,156,review,000c1f14,name: strings +0 -3; calls 0/6; vcalls -0xc -0x0; code 0.05,"virtual UPackageMap::IndexToObject(int, int)"
+1012b4b0,156,review,000c1f14,name: strings +0 -3; calls 0/6; vcalls -0xc -0x0; code 0.24,"virtual UPackageMap::IndexToObject(int, int)"
 1012b537,194,new,,,FUN_1012b537
 1012b5f1,20,library,,,Catch@1012b5f1
 1012b605,28,library,,,Catch@1012b605
@@ -1863,7 +1863,7 @@ address,size,status,xbox,how,name
 1012c440,165,new,,,FClassNetCache::~FClassNetCache(void)
 1012c4f0,49,new,,,FPackageInfo::~FPackageInfo(void)
 1012c530,98,inline,,in our headers,FClassNetCache::FClassNetCache(void)
-1012c5a0,105,review,000c2218,calls: code 0.38,FClassNetCache::FClassNetCache(class UClass *)
+1012c5a0,105,review,000c2218,calls: code 0.56,FClassNetCache::FClassNetCache(class UClass *)
 1012c610,33,new,,,FUN_1012c610
 1012c650,62,new,,,FUN_1012c650
 1012c690,62,new,,,FUN_1012c690
@@ -1881,7 +1881,7 @@ address,size,status,xbox,how,name
 1012cc46,20,library,,,Catch@1012cc46
 1012cc5a,29,library,,,Catch@1012cc5a
 1012cc80,58,same,000c24eb,name,virtual UPackageMap::AddNewPackage(void)
-1012ccc0,187,review,000c26c8,name: vcalls +0x8; code 0.39,virtual UPackageMap::Destroy(void)
+1012ccc0,187,review,000c26c8,name: vcalls +0x8,virtual UPackageMap::Destroy(void)
 1012cd7b,20,library,,,Catch@1012cd7b
 1012cd8f,29,library,,,Catch@1012cd8f
 1012cdb0,88,new,,,FUN_1012cdb0
@@ -1906,7 +1906,7 @@ address,size,status,xbox,how,name
 1012dc9c,29,library,,,Catch@1012dc9c
 1012dcf0,38,same,001d25f8,calls,FUN_1012dcf0
 1012ddb0,86,new,,,FUN_1012ddb0
-1012de10,229,review,000c272f,calls: vcalls -0xc,TArray::Remove
+1012de10,229,same,000c272f,calls,TArray::Remove
 1012def5,20,library,,,Catch@1012def5
 1012df09,28,library,,,Catch@1012df09
 1012dfc0,125,new,,,FUN_1012dfc0
@@ -1917,35 +1917,35 @@ address,size,status,xbox,how,name
 1012e1a0,51,new,,,FUN_1012e1a0
 1012e1e0,86,inline,,compiler-generated,FClassNetCache::operator=(class FClassNetCache const &)
 1012e240,109,inline,,compiler-generated,FPackageInfo::operator=(class FPackageInfo const &)
-1012e2b0,265,same,000589b0,calls: constructor or destructor: vcalls -0xc,virtual UPackageMap::~UPackageMap(void)
+1012e2b0,265,same,000589b0,calls: constructor or destructor: code 0.59,virtual UPackageMap::~UPackageMap(void)
 1012e3c0,33,new,,,FUN_1012e3c0
-1012e3f0,90,same,000589f6,vtable: constructor or destructor: calls 2/1; code 0.20,UPackageMap::~UPackageMap_deleting
+1012e3f0,90,same,000589f6,vtable: constructor or destructor: code 0.33,UPackageMap::~UPackageMap_deleting
 1012e450,81,new,,,"operator<<(class FArchive &, class FClassNetCache &)"
 1012e4a1,20,library,,,Catch@1012e4a1
 1012e4b5,29,library,,,Catch@1012e4b5
 1012e4e0,159,same,000c2889,name,UPackageMap::UPackageMap(void)
 1012e580,18,same,000c2c38,name,virtual UPackageMap::RemovePackage(int)
-1012e5a0,206,review,000c2f57,name: calls 9/9; vcalls -0x20 -0x24 -0xc +1 more; code 0.47,virtual UPackageMap::Serialize(class FArchive &)
+1012e5a0,206,review,000c2f57,name: calls 9/9; vcalls -0x20 -0x24 -0xc +1 more; code 0.38,virtual UPackageMap::Serialize(class FArchive &)
 1012e66e,20,library,,,Catch@1012e66e
 1012e682,29,library,,,Catch@1012e682
 1012e6a0,102,new,,,FUN_1012e6a0
 1012e710,102,new,,,FUN_1012e710
 1012e780,102,new,,,FUN_1012e780
 1012e800,148,inline,,in our headers,FClassNetCache::FClassNetCache(class FClassNetCache const &)
-1012e8a0,122,review,000c2bd7,calls: calls 1/1; code 0.40,FPackageInfo::FPackageInfo(class FPackageInfo const &)
+1012e8a0,122,review,000c2bd7,calls: calls 1/1,FPackageInfo::FPackageInfo(class FPackageInfo const &)
 1012e920,10,same,000c2fac,name,static UPackageMap::InternalConstructor(void *)
 1012e930,191,same,000c2fb6,name,virtual UPackageMap::AddPackage(class FPackageInfo const &)
 1012e9f2,20,library,,,Catch@1012e9f2
 1012ea06,29,library,,,Catch@1012ea06
 1012ea30,105,new,,,FUN_1012ea30
 1012eaa0,133,inline,,compiler-generated,UPackageMap::operator=(class UPackageMap const &)
-1012eb30,268,review,000c308a,name: calls 8/8; vcalls -0x8 -0x4,UPackageMap::Copy(class UPackageMap *)
+1012eb30,268,review,000c308a,name: calls 8/8; code 0.53,UPackageMap::Copy(class UPackageMap *)
 1012ec3c,20,library,,,Catch@1012ec3c
 1012ec50,29,library,,,Catch@1012ec50
 1012eca0,198,inline,,compiler-generated,UPackageMap::UPackageMap(class UPackageMap const &)
 1012ee40,313,new,,,FUN_1012ee40
 1012ef80,13,inline,,inlined into ULevel::Tick on the Xbox,GInitRunaway(void)
-1012ef90,223,review,000b6cf5,name: strings +3 -0; calls 6/0; arguments; vcalls +0x0; code 0.00,"virtual FFrame::Serialize(char const *, enum EName)"
+1012ef90,223,review,000b6cf5,name: strings +3 -0; calls 6/0; arguments; vcalls +0x0; code 0.11,"virtual FFrame::Serialize(char const *, enum EName)"
 1012f06f,20,library,,,Catch@1012f06f
 1012f083,29,library,,,Catch@1012f083
 1012f0b0,34,same,000b6d7d,name,"UObject::execUndefined(struct FFrame &, void *)"
@@ -1959,8 +1959,8 @@ address,size,status,xbox,how,name
 1012f3b0,20,same,000b6fe4,name,"UObject::execEndFunctionParms(struct FFrame &, void *)"
 1012f3d0,14,same,000b6ff5,name,"UObject::execStop(struct FFrame &, void *)"
 1012f3e0,70,same,000b7000,name,"UObject::execCase(struct FFrame &, void *)"
-1012f430,105,review,000b704b,name: strings +2 -0; calls 2/0; vcalls +0x0; code 0.32,"UObject::execJump(struct FFrame &, void *)"
-1012f4a0,146,review,000b7069,name: strings +2 -0; calls 2/0; vcalls +0x0; code 0.41,"UObject::execJumpIfNot(struct FFrame &, void *)"
+1012f430,105,review,000b704b,name: strings +2 -0; calls 2/0; vcalls +0x0; code 0.40,"UObject::execJump(struct FFrame &, void *)"
+1012f4a0,146,review,000b7069,name: strings +2 -0; calls 2/0; vcalls +0x0; code 0.50,"UObject::execJumpIfNot(struct FFrame &, void *)"
 1012f540,82,same,000b70ae,name,"UObject::execAssert(struct FFrame &, void *)"
 1012f5a0,174,same,000b70fc,name,"UObject::execLetBool(struct FFrame &, void *)"
 1012f650,9,same,000b7197,name,"UObject::execSelf(struct FFrame &, void *)"
@@ -1994,7 +1994,7 @@ address,size,status,xbox,how,name
 1012fce0,53,same,000b75be,name,"UObject::execBoolToByte(struct FFrame &, void *)"
 1012fd20,53,same,000b75f0,name,"UObject::execBoolToInt(struct FFrame &, void *)"
 1012fd60,59,same,000b7623,name,"UObject::execBoolToFloat(struct FFrame &, void *)"
-1012fda0,55,review,000b765c,name: code 0.56,"UObject::execFloatToByte(struct FFrame &, void *)"
+1012fda0,55,same,000b765c,name,"UObject::execFloatToByte(struct FFrame &, void *)"
 1012fde0,53,same,000b7692,name,"UObject::execFloatToInt(struct FFrame &, void *)"
 1012fe20,83,same,000b76c8,name,"UObject::execFloatToBool(struct FFrame &, void *)"
 1012fe80,57,review,,"in our source, but no Xbox function matched","UObject::execObjectToBool(struct FFrame &, void *)"
@@ -2075,11 +2075,11 @@ address,size,status,xbox,how,name
 101328b0,146,same,000b9a60,name,"UObject::execFrac(struct FFrame &, void *)"
 10132950,106,same,000b9ae4,name,"UObject::execRound(struct FFrame &, void *)"
 101329c0,54,same,000b9b47,name,"UObject::execRotationConst(struct FFrame &, void *)"
-10132a00,36,review,000b9b7d,name: code 0.38,"UObject::execVectorConst(struct FFrame &, void *)"
+10132a00,36,same,000b9b7d,name,"UObject::execVectorConst(struct FFrame &, void *)"
 10132a30,144,same,000b9b96,name,"UObject::execVectorToBool(struct FFrame &, void *)"
-10132ac0,92,review,000b9c0e,name: code 0.43,"UObject::execVectorToRotator(struct FFrame &, void *)"
+10132ac0,92,same,000b9c0e,name,"UObject::execVectorToRotator(struct FFrame &, void *)"
 10132b20,124,same,000b9c5e,name,"UObject::execRotatorToBool(struct FFrame &, void *)"
-10132ba0,85,review,000b9ca1,name: code 0.43,"UObject::execRotatorToVector(struct FFrame &, void *)"
+10132ba0,85,same,000b9ca1,name,"UObject::execRotatorToVector(struct FFrame &, void *)"
 10132c00,140,same,000b9cea,name,"UObject::execSubtract_PreVector(struct FFrame &, void *)"
 10132c90,184,same,000b9d5f,name,"UObject::execMultiply_VectorFloat(struct FFrame &, void *)"
 10132d50,184,same,000b9dfb,name,"UObject::execMultiply_FloatVector(struct FFrame &, void *)"
@@ -2112,8 +2112,8 @@ address,size,status,xbox,how,name
 10135d00,166,same,000bc28e,name,"UObject::execMultiply_RotatorFloat(struct FFrame &, void *)"
 10135db0,166,same,000bc330,name,"UObject::execMultiply_FloatRotator(struct FFrame &, void *)"
 10135e60,174,same,000bc3d2,name,"UObject::execDivide_RotatorFloat(struct FFrame &, void *)"
-10135f10,225,review,000bc47e,name: code 0.55,"UObject::execMultiplyEqual_RotatorFloat(struct FFrame &, void *)"
-10136000,233,review,000bc528,name: code 0.55,"UObject::execDivideEqual_RotatorFloat(struct FFrame &, void *)"
+10135f10,225,same,000bc47e,name,"UObject::execMultiplyEqual_RotatorFloat(struct FFrame &, void *)"
+10136000,233,same,000bc528,name,"UObject::execDivideEqual_RotatorFloat(struct FFrame &, void *)"
 101360f0,139,same,000bc5de,name,"UObject::execAdd_RotatorRotator(struct FFrame &, void *)"
 10136180,139,same,000bc666,name,"UObject::execSubtract_RotatorRotator(struct FFrame &, void *)"
 10136210,198,same,000bc6e8,name,"UObject::execAddEqual_RotatorRotator(struct FFrame &, void *)"
@@ -2127,7 +2127,7 @@ address,size,status,xbox,how,name
 10136bf0,135,same,000bce94,name,"UObject::execQuatRotateVector(struct FFrame &, void *)"
 10136c80,603,same,000bcf09,name,"UObject::execQuatFindBetween(struct FFrame &, void *)"
 10136ee0,454,same,000bd11a,name,"UObject::execQuatFromAxisAndAngle(struct FFrame &, void *)"
-101370b0,147,review,000bd28c,name: code 0.50,"UObject::execQuatFromRotator(struct FFrame &, void *)"
+101370b0,147,same,000bd28c,name,"UObject::execQuatFromRotator(struct FFrame &, void *)"
 10137150,141,same,000bd305,name,"UObject::execQuatToRotator(struct FFrame &, void *)"
 101371e0,130,review,,"in our source, but no Xbox function matched","UObject::execEqualEqual_ObjectObject(struct FFrame &, void *)"
 10137270,130,review,,"in our source, but no Xbox function matched","UObject::execNotEqual_ObjectObject(struct FFrame &, void *)"
@@ -2148,14 +2148,14 @@ address,size,status,xbox,how,name
 10137750,98,same,000bd800,calls,FUN_10137750
 10137810,270,new,,,FUN_10137810
 10137920,133,same,000bd85e,name,virtual UObject::GotoLabel(class FName)
-101379b0,84,same,000bd8d4,name,"UObject::execDefaultVariable(struct FFrame &, void *)"
-10137a10,235,same,000bd924,name,"UObject::execClassContext(struct FFrame &, void *)"
+101379b0,84,review,000bd8d4,name: code 0.50,"UObject::execDefaultVariable(struct FFrame &, void *)"
+10137a10,235,review,000bd924,name: code 0.56,"UObject::execClassContext(struct FFrame &, void *)"
 10137afb,20,library,,,Catch@10137afb
 10137b0f,74,library,,,Catch@10137b0f
 10137b60,306,review,000bd9ce,name: calls 3/3; vcalls -0x8,"UObject::execDynArrayInsert(struct FFrame &, void *)"
 10137ca0,447,same,000bdaea,name,"UObject::execDynArrayRemove(struct FFrame &, void *)"
 10137e60,376,review,000bdc87,name: calls 3/2; vcalls -0xc8 -0x8,"UObject::execLet(struct FFrame &, void *)"
-10137fe0,175,review,000bdde2,name: vcalls -0x48,"UObject::execDelegateFunction(struct FFrame &, void *)"
+10137fe0,175,same,000bdde2,name,"UObject::execDelegateFunction(struct FFrame &, void *)"
 1013808f,20,library,,,Catch@1013808f
 101380a3,75,library,,,Catch@101380a3
 101380f0,35,same,000bde5c,name,"UObject::execDelegateProperty(struct FFrame &, void *)"
@@ -2173,22 +2173,22 @@ address,size,status,xbox,how,name
 10138930,174,same,000be584,name,"UObject::execClockwiseFrom_IntInt(struct FFrame &, void *)"
 101389e0,129,same,000be619,name,"UObject::execEqualEqual_NameName(struct FFrame &, void *)"
 10138a70,129,same,000be68c,name,"UObject::execNotEqual_NameName(struct FFrame &, void *)"
-10138b00,229,review,000bd41b,name: code 0.33,"UObject::execHighNative0(struct FFrame &, void *)"
-10138bf0,229,review,000bd43c,name: code 0.33,"UObject::execHighNative1(struct FFrame &, void *)"
-10138ce0,229,review,000bd45d,name: code 0.33,"UObject::execHighNative2(struct FFrame &, void *)"
-10138dd0,229,review,000bd47e,name: code 0.33,"UObject::execHighNative3(struct FFrame &, void *)"
-10138ec0,229,review,000bd49f,name: code 0.33,"UObject::execHighNative4(struct FFrame &, void *)"
-10138fb0,229,review,000bd4c0,name: code 0.33,"UObject::execHighNative5(struct FFrame &, void *)"
-101390a0,229,review,000bd4e1,name: code 0.33,"UObject::execHighNative6(struct FFrame &, void *)"
-10139190,229,review,000bd502,name: code 0.33,"UObject::execHighNative7(struct FFrame &, void *)"
-10139280,229,review,000bd523,name: code 0.33,"UObject::execHighNative8(struct FFrame &, void *)"
-10139370,229,review,000bd544,name: code 0.33,"UObject::execHighNative9(struct FFrame &, void *)"
-10139460,229,review,000bd565,name: code 0.33,"UObject::execHighNative10(struct FFrame &, void *)"
-10139550,229,review,000bd586,name: code 0.33,"UObject::execHighNative11(struct FFrame &, void *)"
-10139640,229,review,000bd5a7,name: code 0.33,"UObject::execHighNative12(struct FFrame &, void *)"
-10139730,229,review,000bd5c8,name: code 0.33,"UObject::execHighNative13(struct FFrame &, void *)"
-10139820,229,review,000bd5e9,name: code 0.33,"UObject::execHighNative14(struct FFrame &, void *)"
-10139910,229,review,000bd60a,name: code 0.33,"UObject::execHighNative15(struct FFrame &, void *)"
+10138b00,229,same,000bd41b,name,"UObject::execHighNative0(struct FFrame &, void *)"
+10138bf0,229,same,000bd43c,name,"UObject::execHighNative1(struct FFrame &, void *)"
+10138ce0,229,same,000bd45d,name,"UObject::execHighNative2(struct FFrame &, void *)"
+10138dd0,229,same,000bd47e,name,"UObject::execHighNative3(struct FFrame &, void *)"
+10138ec0,229,same,000bd49f,name,"UObject::execHighNative4(struct FFrame &, void *)"
+10138fb0,229,same,000bd4c0,name,"UObject::execHighNative5(struct FFrame &, void *)"
+101390a0,229,same,000bd4e1,name,"UObject::execHighNative6(struct FFrame &, void *)"
+10139190,229,same,000bd502,name,"UObject::execHighNative7(struct FFrame &, void *)"
+10139280,229,same,000bd523,name,"UObject::execHighNative8(struct FFrame &, void *)"
+10139370,229,same,000bd544,name,"UObject::execHighNative9(struct FFrame &, void *)"
+10139460,229,same,000bd565,name,"UObject::execHighNative10(struct FFrame &, void *)"
+10139550,229,same,000bd586,name,"UObject::execHighNative11(struct FFrame &, void *)"
+10139640,229,same,000bd5a7,name,"UObject::execHighNative12(struct FFrame &, void *)"
+10139730,229,same,000bd5c8,name,"UObject::execHighNative13(struct FFrame &, void *)"
+10139820,229,same,000bd5e9,name,"UObject::execHighNative14(struct FFrame &, void *)"
+10139910,229,same,000bd60a,name,"UObject::execHighNative15(struct FFrame &, void *)"
 10139a00,173,same,000be6ff,name,"UObject::execClassIsChildOf(struct FFrame &, void *)"
 10139ab0,121,same,000be77e,name,"UObject::execStaticSaveConfig(struct FFrame &, void *)"
 10139b29,20,library,,,Catch@10139b29
@@ -2199,7 +2199,7 @@ address,size,status,xbox,how,name
 10139cb0,97,same,000be89d,name,"UObject::execIsInState(struct FFrame &, void *)"
 10139d20,95,same,000be8f5,name,"UObject::execGetStateName(struct FFrame &, void *)"
 10139d80,180,same,000be942,name,"UObject::execIsA(struct FFrame &, void *)"
-10139e40,153,review,000be9d1,name: vcalls -0x4,"virtual UObject::ProcessDelegate(class FName, struct FScriptDelegate *, void *, void *)"
+10139e40,153,same,000be9d1,name,"virtual UObject::ProcessDelegate(class FName, struct FScriptDelegate *, void *, void *)"
 10139ed9,20,library,,,Catch@10139ed9
 10139eed,29,library,,,Catch@10139eed
 10139f10,108,same,000bea31,calls,FUN_10139f10
@@ -2216,9 +2216,9 @@ address,size,status,xbox,how,name
 1013a710,169,same,000bef9d,name,"UObject::execStringToInt(struct FFrame &, void *)"
 1013a7c0,321,same,000bf009,name,"UObject::execStringToBool(struct FFrame &, void *)"
 1013a910,165,same,000bf0ed,name,"UObject::execStringToFloat(struct FFrame &, void *)"
-1013a9c0,261,review,000bf157,name: code 0.56,"UObject::execStringToVector(struct FFrame &, void *)"
-1013aad0,232,review,000bf212,name: code 0.56,"UObject::execStringToRotator(struct FFrame &, void *)"
-1013abc0,131,review,000bf2c7,name: code 0.50,"UObject::execEatString(struct FFrame &, void *)"
+1013a9c0,261,same,000bf157,name,"UObject::execStringToVector(struct FFrame &, void *)"
+1013aad0,232,same,000bf212,name,"UObject::execStringToRotator(struct FFrame &, void *)"
+1013abc0,131,same,000bf2c7,name,"UObject::execEatString(struct FFrame &, void *)"
 1013ac50,303,same,000bf313,name,"UObject::execLess_StringString(struct FFrame &, void *)"
 1013ad80,303,same,000bf3da,name,"UObject::execGreater_StringString(struct FFrame &, void *)"
 1013aeb0,303,same,000bf4a1,name,"UObject::execLessEqual_StringString(struct FFrame &, void *)"
@@ -2227,15 +2227,15 @@ address,size,status,xbox,how,name
 1013b240,302,same,000bf6f4,name,"UObject::execNotEqual_StringString(struct FFrame &, void *)"
 1013b370,301,same,000bf7ba,name,"UObject::execComplementEqual_StringString(struct FFrame &, void *)"
 1013b4a0,191,same,000bf87f,name,"UObject::execLen(struct FFrame &, void *)"
-1013b560,284,review,000bf8fd,name: code 0.55,"UObject::execInStr(struct FFrame &, void *)"
+1013b560,284,same,000bf8fd,name,"UObject::execInStr(struct FFrame &, void *)"
 1013b680,191,same,000bf9a9,name,"UObject::execAsc(struct FFrame &, void *)"
 1013b740,265,same,000bfa2d,name,"UObject::execLog(struct FFrame &, void *)"
 1013b850,199,same,000bfaf5,name,"UObject::execWarn(struct FFrame &, void *)"
-1013b920,337,review,000bfb80,name: calls 3/4; vcalls +0x100 -0xe0; code 0.50,"UObject::execNew(struct FFrame &, void *)"
+1013b920,337,review,000bfb80,name: calls 3/4,"UObject::execNew(struct FFrame &, void *)"
 1013ba80,310,review,000bfca2,name: vcalls +0x0,"UObject::execGotoState(struct FFrame &, void *)"
 1013bbc0,236,same,000bfdba,name,"UObject::execEnable(struct FFrame &, void *)"
 1013bcb0,204,same,000bfe9c,name,"UObject::execDisable(struct FFrame &, void *)"
-1013bd80,244,review,000bff57,name: calls 1/2; code 0.36,"UObject::execSaveConfig(struct FFrame &, void *)"
+1013bd80,244,review,000bff57,name: calls 1/2,"UObject::execSaveConfig(struct FFrame &, void *)"
 1013be77,20,library,,,Catch@1013be77
 1013be8b,29,library,,,Catch@1013be8b
 1013beb0,207,same,000bfffb,name,"UObject::execUnloadInts(struct FFrame &, void *)"
@@ -2247,7 +2247,7 @@ address,size,status,xbox,how,name
 1013c340,93,new,,,FUN_1013c340
 1013c3a0,136,same,00024ffd,calls,FindField<UProperty>
 1013c430,461,same,000c033c,name,"UObject::execStructMember(struct FFrame &, void *)"
-1013c600,315,review,000c04ed,name: vcalls -0xc; code 0.57,"UObject::execSwitch(struct FFrame &, void *)"
+1013c600,315,same,000c04ed,name,"UObject::execSwitch(struct FFrame &, void *)"
 1013c740,244,same,000c0f86,name,"UObject::execInterpCurveEval(struct FFrame &, void *)"
 1013c837,20,library,,,Catch@1013c837
 1013c84b,29,library,,,Catch@1013c84b
@@ -2261,7 +2261,7 @@ address,size,status,xbox,how,name
 1013ce00,52,same,000c06de,name,"UObject::execStringConst(struct FFrame &, void *)"
 1013ce40,68,same,000c070b,name,"UObject::execUnicodeStringConst(struct FFrame &, void *)"
 1013ce90,68,same,000c0739,name,"UObject::execBoolToString(struct FFrame &, void *)"
-1013cee0,86,review,000c077a,name: calls 3/2; code 0.33,"UObject::execObjectToString(struct FFrame &, void *)"
+1013cee0,86,review,000c077a,name: calls 3/2,"UObject::execObjectToString(struct FFrame &, void *)"
 1013cf40,69,same,000c07c2,name,"UObject::execNameToString(struct FFrame &, void *)"
 1013cf90,102,same,000c0af4,name,"UObject::execChr(struct FFrame &, void *)"
 1013d000,442,same,000c0b4f,name,"UObject::execLocalize(struct FFrame &, void *)"
@@ -2270,18 +2270,18 @@ address,size,status,xbox,how,name
 1013d380,160,review,000c0db8,name: calls 2/2,"UObject::execIntToString(struct FFrame &, void *)"
 1013d420,165,review,000c0e22,name: calls 2/2,"UObject::execFloatToString(struct FFrame &, void *)"
 1013d4d0,172,review,000c0e92,name: calls 2/2,"UObject::execVectorToString(struct FFrame &, void *)"
-1013d580,178,review,000c0f0c,name: calls 2/2; code 0.58,"UObject::execRotatorToString(struct FFrame &, void *)"
+1013d580,178,review,000c0f0c,name: calls 2/2,"UObject::execRotatorToString(struct FFrame &, void *)"
 1013d640,312,review,000c1027,name: calls 2/2,"UObject::execMid(struct FFrame &, void *)"
 1013d780,273,review,000c10f9,name: calls 2/2,"UObject::execLeft(struct FFrame &, void *)"
 1013d8a0,273,review,000c11a8,name: calls 2/2,"UObject::execRight(struct FFrame &, void *)"
 1013d9c0,238,review,000c1257,name: calls 2/2,"UObject::execCaps(struct FFrame &, void *)"
-1013dab0,1377,review,000c12e7,name: calls 10/6; vcalls +0x88,"virtual UObject::CallFunction(struct FFrame &, void *, class UFunction *)"
+1013dab0,1377,review,000c12e7,name: calls 10/6,"virtual UObject::CallFunction(struct FFrame &, void *, class UFunction *)"
 1013e020,910,review,000c15f0,name: calls 8/5,"virtual UObject::ProcessEvent(class UFunction *, void *, void *)"
 1013e3ae,20,library,,,Catch@1013e3ae
 1013e3c2,63,library,,,Catch@1013e3c2
 1013e410,260,review,000c18cb,name: calls 2/2,"UObject::execDebugInfo(struct FFrame &, void *)"
 1013e520,333,review,000c1979,name: calls 2/2,"UObject::execConcat_StringString(struct FFrame &, void *)"
-1013e670,401,review,000c1a3c,name: calls 3/5; code 0.57,"UObject::execAt_StringString(struct FFrame &, void *)"
+1013e670,401,review,000c1a3c,name: calls 3/5,"UObject::execAt_StringString(struct FFrame &, void *)"
 1013e810,17,inline,,compiler-generated,FObjectExport::FObjectExport(void)
 1013e830,3,inline,,compiler-generated,FObjectImport::FObjectImport(void)
 1013e840,61,same,000c30d6,name,FObjectImport::FObjectImport(class UObject *)
@@ -2352,7 +2352,7 @@ address,size,status,xbox,how,name
 10140430,129,same,000c3aea,name,virtual ULinkerLoad::DetachLazyLoader(class FLazyLoader *)
 101404b1,20,library,,,Catch@101404b1
 101404c5,29,library,,,Catch@101404c5
-101404f0,607,same,000c3b3a,"calls: strings +0 -1; code 0.35; reviewed: checked by hand: ULinkerSave constructor; ArForEdit follows GIsEditor, which is 0 in the game",ULinkerSave::ULinkerSave
+101404f0,607,same,000c3b3a,"calls: strings +0 -1; code 0.36; reviewed: checked by hand: ULinkerSave constructor; ArForEdit follows GIsEditor, which is 0 in the game",ULinkerSave::ULinkerSave
 101407e0,33,new,,,FUN_101407e0
 10140810,234,new,,,FUN_10140810
 10140900,62,new,,,FUN_10140900
@@ -2360,7 +2360,7 @@ address,size,status,xbox,how,name
 101409b0,545,same,000c3cf9,calls,FPackageFileSummary::Serialize(class FArchive &)
 10140bd1,20,library,,,Catch@10140bd1
 10140be5,29,library,,,Catch@10140be5
-10140c10,736,review,000c3eaf,name: calls 14/12; vcalls +0x100 -0xe0 -0x8 -0x4,ULinkerLoad::CreateExport(int)
+10140c10,736,review,000c3eaf,name: calls 14/12; vcalls -0x8 -0x4,ULinkerLoad::CreateExport(int)
 10140ef0,20,library,,,Catch@10140ef0
 10140f04,95,library,,,Catch@10140f04
 10140f70,15,new,,,ULinker::GetImportFullName
@@ -2371,7 +2371,7 @@ address,size,status,xbox,how,name
 10141e6c,20,library,,,Catch@10141e6c
 10141e80,29,library,,,Catch@10141e80
 10141ea0,395,new,,,ULinker::QuickMD5(void)
-10142040,1765,review,000c43c1,name: strings +0 -1; calls 21/23; vcalls -0x4 -0x8,"ULinkerLoad::ULinkerLoad(class UObject *, char const *, unsigned long)"
+10142040,1765,review,000c43c1,name: strings +0 -1; calls 21/23,"ULinkerLoad::ULinkerLoad(class UObject *, char const *, unsigned long)"
 101422fd,20,library,,,Catch@101422fd
 10142311,11,library,,,Catch@10142311
 10142395,20,library,,,Catch@10142395
@@ -2386,7 +2386,7 @@ address,size,status,xbox,how,name
 101427db,8,library,,,Catch@101427db
 101427e3,20,library,,,Catch@101427e3
 101427f7,29,library,,,Catch@101427f7
-10142820,1412,review,000c48d1,name: calls 24/20; vcalls +0xc,ULinkerLoad::VerifyImport(int)
+10142820,1412,review,000c48d1,name: calls 24/20,ULinkerLoad::VerifyImport(int)
 10142da4,20,library,,,Catch@10142da4
 10142db8,29,library,,,Catch@10142db8
 10142de0,135,same,000c4deb,name,ULinkerLoad::LoadAllObjects(void)
@@ -2411,7 +2411,7 @@ address,size,status,xbox,how,name
 10143400,52,new,,,FUN_10143400
 10143480,650,same,001337ef,name,FGlobalMath::FGlobalMath(void)
 10143710,119,same,001339d0,name,FRotator::Vector(void)
-10143790,209,review,00133a41,name: code 0.33,FVector::Rotation(void)
+10143790,209,same,00133a41,name,FVector::Rotation(void)
 10143870,713,same,00133b0a,name,FCoords::Inverse(void) const
 10143b40,1633,same,00133d79,name,FMatrix::Inverse(void) const
 101441b0,343,same,00134396,name,FMatrix::TransposeAdjoint(void) const
@@ -2434,7 +2434,7 @@ address,size,status,xbox,how,name
 10146a90,230,same,00135f2d,name,FQuat::AlignWith(class FQuat const &)
 10146b80,198,same,00136011,name,FQuat::RotationAngle(void) const
 10146c50,238,new,,,"static FQuat::AngleDiff(class FQuat const &, class FQuat const &)"
-10146d40,154,review,001360c6,name: code 0.38,FQuat::operator^(float) const
+10146d40,154,same,001360c6,name,FQuat::operator^(float) const
 10146de0,122,same,0013612c,name,FInterpCurve::Eval(float)
 10146e60,1885,new,,,"FTexCoordsToVectors(class FVector const &, class FVector const &, class FVector const &, class FVector const &, class FVector const &, class FVector const &, class FVector *, class FVector *, class FVector *)"
 101475c0,15,inline,,in our headers,FSphere::FSphere
@@ -2445,7 +2445,7 @@ address,size,status,xbox,how,name
 10147bd0,1321,new,,,FRotator::operator/(class FRotator const &) const
 10148100,161,new,,,FUN_10148100
 101481b0,102,new,,,FUN_101481b0
-10148220,12,same,001366f2,calls: constructor or destructor: code 0.33,FInterpCurveInit::FInterpCurveInit(void)
+10148220,12,same,001366f2,calls,FInterpCurveInit::FInterpCurveInit(void)
 10148230,206,new,,,"FInterpCurve::AddPoint(float, float)"
 101482fe,20,library,,,Catch@101482fe
 10148312,29,library,,,Catch@10148312
@@ -2453,7 +2453,7 @@ address,size,status,xbox,how,name
 10148340,13,new,,,"FMalloc::Realloc(void *, unsigned long, char const *)"
 10148350,20,same,0015d743,name,FMemStack::Init(int)
 10148370,1,new,,,FMemStack::Tick(void)
-10148380,96,review,0015d76d,name: vcalls +0xc; code 0.00,FMemStack::Exit(void)
+10148380,96,review,0015d76d,name: vcalls +0xc,FMemStack::Exit(void)
 101483cf,20,library,,,Catch@101483cf
 101483e3,29,library,,,Catch@101483e3
 10148420,79,same,0015d777,name,FMemStack::FreeChunks(struct FMemStack::FTaggedMemory *)
@@ -2464,42 +2464,42 @@ address,size,status,xbox,how,name
 10148780,31,same,00034edf,name,virtual FArchive::SerializeText(char const *)
 101487a0,6,new,,,appIsPureAnsi(char const *)
 101487b0,44,same,00034f62,name,appStaticString1024(void)
-101487e0,45,review,00034f8e,calls: code 0.17,appItoa(int)
+101487e0,45,same,00034f8e,calls,appItoa(int)
 10148810,174,new,,,"appStrPrefix(char const *, char const *)"
 101488c0,121,new,,,"appMemswap(void *, void *, unsigned long)"
 10148940,52,new,,,"appMemCrc(void const *, int, unsigned long)"
 10148980,55,new,,,appStrCrc(char const *)
 101489c0,124,new,,,appStrCrcCaps(char const *)
-10148a40,76,review,00035121,name: code 0.33,appCeilLogTwo(unsigned long)
+10148a40,76,same,00035121,name,appCeilLogTwo(unsigned long)
 10148a90,50,same,0003515f,name,appMD5Init(struct FMD5Context *)
 10148ad0,53,same,00035191,name,"appMD5Encode(unsigned char *, unsigned long *, int)"
 10148b10,65,same,000351c6,name,"appMD5Decode(unsigned long *, unsigned char *, int)"
 10148b60,44,same,00035205,name,"appThrowf(char const *, ...)"
 10148b90,434,same,0003583e,name,"appCreateBitmap(char const *, int, int, unsigned long *, class FFileManager *)"
-10148d50,173,same,000359e2,calls,static FFileStream::Init(int)
+10148d50,173,review,000359e2,calls: code 0.33,static FFileStream::Init(int)
 10148e00,33,new,,,FUN_10148e00
 10148e50,375,new,,,"FFileStream::CreateStream(char const *, int, int, void *, enum EFileStreamType, void *)"
 10148fd0,140,new,,,"FFileStream::DestroyStream(int, int)"
 10149060,65,new,,,"FFileStream::RequestChunks(int, int, void *)"
 101490b0,104,new,,,"FFileStream::QueryStream(int, int &)"
 10149120,6,same,00035a9d,name,appCmdLine(void)
-10149130,3,same,0005f111,calls,"appToAnsi(char const *, char *)"
+10149130,3,review,0022d75b,calls: arguments,"appToAnsi(char const *, char *)"
 10149140,3,inline,,inlined into UObject::execStringConst on the Xbox,"appFromAnsi(char const *, char *)"
 10149150,23,new,,,FFileStats::Clear(void)
 10149170,10,new,,,FEngineSystemsUpdate::SetUpdateTimeDelta(double)
 10149210,44,review,,"in our source, but no Xbox function matched","FOutputDevice::Log(enum EName, char const *)"
-10149240,45,review,00035b69,calls: code 0.38,FOutputDevice::Log(char const *)
-10149270,74,review,000369d1,calls: vcalls +0x0,FOutputDevice::Log(class FString const &)
+10149240,45,review,00035b69,calls: code 0.50,FOutputDevice::Log(char const *)
+10149270,74,review,000369d1,calls: code 0.50,FOutputDevice::Log(class FString const &)
 101492c0,71,review,,"in our source, but no Xbox function matched","FOutputDevice::Log(enum EName, class FString const &)"
 10149310,87,same,00035b8d,calls,"FOutputDevice::Logf(enum EName, char const *, ...)"
 10149370,85,same,00035bcd,name,"FOutputDevice::Logf(char const *, ...)"
-101493d0,58,review,00036a08,name: vcalls +0x4,virtual FArchive::SerializeText(class FString const &)
-10149410,78,review,00035c11,calls: code 0.50,FArchiveCountMem::TotalMem(void) const
+101493d0,58,same,00036a08,name,virtual FArchive::SerializeText(class FString const &)
+10149410,78,same,00035c11,calls,FArchiveCountMem::TotalMem(void) const
 10149460,95,same,00035cb2,name,"FString::InStr(char, bool) const"
-101494c0,161,review,00036a37,calls: code 0.27,"FString::InStr(char const *, bool) const"
+101494c0,161,same,00036a37,calls,"FString::InStr(char const *, bool) const"
 10149570,35,new,,,"appFailAssert(char const *, char const *, int)"
 101495a0,2279,same,00035d31,name,"appMD5Transform(unsigned long *, unsigned char *)"
-10149e90,177,review,00036831,calls: strings +1 -0; floats +1.0 +1000.0; vcalls +0x0; code 0.29,static FFileStream::Destroy(void)
+10149e90,177,review,00036831,calls: strings +1 -0; floats +1.0 +1000.0; vcalls +0x0; code 0.17,static FFileStream::Destroy(void)
 10149f50,27,inline,,compiler-generated,FFileStats::FFileStats(void)
 10149f70,125,new,,,"appUnwindf(char const *, ...)"
 10149ff0,75,inline,,compiler-generated,FEngineSystemsUpdate::FEngineSystemsUpdate(void)
@@ -2516,7 +2516,7 @@ address,size,status,xbox,how,name
 1014a350,72,same,00035036,name,appSpc(int)
 1014a3a0,54,new,,,appTrimSpaces(char *)
 1014a3e0,185,same,00036ab1,name,"appMD5Update(struct FMD5Context *, unsigned char *, int)"
-1014a4a0,165,review,00036b61,name: code 0.59,"appMD5Final(unsigned char *, struct FMD5Context *)"
+1014a4a0,165,same,00036b61,name,"appMD5Final(unsigned char *, struct FMD5Context *)"
 1014a550,240,same,00035231,calls,"Parse(char const *, char const *, char *, int)"
 1014a640,20,library,,,Catch@1014a640
 1014a654,29,library,,,Catch@1014a654
@@ -2566,7 +2566,7 @@ address,size,status,xbox,how,name
 1014b270,59,same,00035660,name,ParseNext(char const **)
 1014b2b0,231,same,00035699,name,"ParseToken(char const *&, char *, int, int)"
 1014b3a0,213,same,00035754,name,"ParseLine(char const **, char *, int, int)"
-1014b480,320,review,000366ae,name: vcalls -0x10,"Localize(char const *, char const *, char const *, char const *, int)"
+1014b480,320,same,000366ae,name,"Localize(char const *, char const *, char const *, char const *, int)"
 1014b5c0,20,library,,,Catch@1014b5c0
 1014b5d4,29,library,,,Catch@1014b5d4
 1014b600,25,same,000367d1,name,"LocalizeError(char const *, char const *, char const *)"
@@ -2598,7 +2598,7 @@ address,size,status,xbox,how,name
 1014bc10,87,new,,,FUN_1014bc10
 1014bc70,88,new,,,FUN_1014bc70
 1014bd20,113,new,,,static FString::Chr(char)
-1014bda0,191,review,00036a5a,name: calls 1/1; code 0.29,"static FString::Printf(char const *, ...)"
+1014bda0,191,review,00036a5a,name: calls 1/1,"static FString::Printf(char const *, ...)"
 1014be60,68,new,,,"Parse(char const *, char const *, unsigned __int64 &)"
 1014bea4,20,library,,,Catch@1014bea4
 1014beb8,28,library,,,Catch@1014beb8
@@ -2609,20 +2609,20 @@ address,size,status,xbox,how,name
 1014c070,68,new,,,FEngineSystemsUpdate::Remove(void (__fastcall *)(void))
 1014c0b4,20,library,,,Catch@1014c0b4
 1014c0c8,28,library,,,Catch@1014c0c8
-1014c120,32,review,00036a95,calls: calls 1/1; code 0.29,FString::IntToString
+1014c120,32,review,00036a95,calls: calls 1/1,FString::IntToString
 1014c140,62,new,,,FUN_1014c140
 1014c180,433,review,00036cc9,name: calls 6/5,FString::operator*=(char const *)
-1014c340,263,review,00036e09,calls: calls 4/4; vcalls -0x4 -0x8; code 0.43,FString::Serialize(class FArchive &)
+1014c340,263,review,00036e09,calls: calls 4/4; vcalls -0x4 -0x8,FString::Serialize(class FArchive &)
 1014c447,20,library,,,Catch@1014c447
 1014c45b,29,library,,,Catch@1014c45b
-1014c480,158,review,00036eaf,calls: code 0.50,"Parse(char const *, char const *, class FString &)"
+1014c480,158,same,00036eaf,calls,"Parse(char const *, char const *, class FString &)"
 1014c51e,20,library,,,Catch@1014c51e
 1014c532,29,library,,,Catch@1014c532
 1014c550,75,same,00036f0c,name,"ParseToken(char const *&, class FString &, int)"
 1014c5a0,136,new,,,"ParseLine(char const **, class FString &, int)"
 1014c628,20,library,,,Catch@1014c628
 1014c63c,29,library,,,Catch@1014c63c
-1014c660,651,review,00036f4b,name: calls 5/5; vcalls -0x4 -0x8; code 0.39,"appLoadFileToString(class FString &, char const *, class FFileManager *)"
+1014c660,651,review,00036f4b,name: calls 5/5; vcalls -0x4 -0x8,"appLoadFileToString(class FString &, char const *, class FFileManager *)"
 1014c8eb,20,library,,,Catch@1014c8eb
 1014c8ff,28,library,,,Catch@1014c8ff
 1014c920,177,same,0003715f,name,"appSaveStringToFile(class FString const &, char const *, class FFileManager *)"
@@ -2632,12 +2632,12 @@ address,size,status,xbox,how,name
 1014ca77,20,library,,,Catch@1014ca77
 1014ca8b,29,library,,,Catch@1014ca8b
 1014cab0,292,review,000375e2,name: calls 5/5,"FString::Split(class FString const &, class FString *, class FString *, bool) const"
-1014cbe0,1274,review,00037265,name: strings +0 -3; calls 24/18; vcalls -0x0; code 0.54,"appInit(char const *, char const *, class FOutputDevice *, class FOutputDeviceError *, class FFeedbackContext *, class FConfigCache * (__fastcall *)(void), int)"
+1014cbe0,1274,review,00037265,name: strings +0 -3; calls 24/18,"appInit(char const *, char const *, class FOutputDevice *, class FOutputDeviceError *, class FFeedbackContext *, class FConfigCache * (__fastcall *)(void), int)"
 1014d0e8,20,library,,,Catch@1014d0e8
 1014d0fc,29,library,,,Catch@1014d0fc
 1014d120,310,new,,,FString::LeftPad(int)
 1014d260,313,new,,,FString::RightPad(int)
-1014d3a0,449,review,0003768d,name: floats +-2.0; calls 3/2; code 0.57,FString::Caps(void) const
+1014d3a0,449,review,0003768d,name: floats +-2.0; calls 3/2,FString::Caps(void) const
 1014d570,449,new,,,FString::Locs(void) const
 1014d740,909,review,0003774d,name: floats +-2.0; calls 11/9,"FString::ParseIntoArray(char const *, class TArray<class FString> *)"
 1014dadb,20,library,,,Catch@1014dadb
@@ -2645,14 +2645,14 @@ address,size,status,xbox,how,name
 1014db10,1925,new,,,"appFormat(class FString, class FConfigSection const &)"
 1014e2dd,20,library,,,Catch@1014e2dd
 1014e2f1,29,library,,,Catch@1014e2f1
-1014e310,3219,review,00037888,name: strings +0 -1; floats +-2.0; calls 31/35; vcalls +0xc,"appFindPackageFile(char const *, class FGuid const *, char *)"
+1014e310,3219,review,00037888,name: strings +0 -1; floats +-2.0; calls 31/35; code 0.50,"appFindPackageFile(char const *, class FGuid const *, char *)"
 1014eff5,20,library,,,Catch@1014eff5
 1014f009,29,library,,,Catch@1014f009
 1014f030,533,new,,,"FString::Substitute(class FString const &, class FString const &) const"
 1014f250,433,new,,,FString::Substitute(class FString const &) const
-1014f410,138,review,00037fa3,calls: calls 2/3; code 0.31,FString::ReplaceMark_INT
-1014f4a0,675,review,00037ffb,name: code 0.33,FFileStats::Describe(void) const
-1014f7d0,119,review,00092593,name: code 0.40,static FName::DisplayHash(class FOutputDevice &)
+1014f410,138,review,00037fa3,calls: calls 2/3,FString::ReplaceMark_INT
+1014f4a0,675,review,00037ffb,name: code 0.57,FFileStats::Describe(void) const
+1014f7d0,119,same,00092593,name,static FName::DisplayHash(class FOutputDevice &)
 1014f847,20,library,,,Catch@1014f847
 1014f85b,29,library,,,Catch@1014f85b
 1014f880,126,same,000925d3,calls,"static FName::AllocateNameEntry(char const *, unsigned long, unsigned long, struct FNameEntry *)"
@@ -2667,7 +2667,7 @@ address,size,status,xbox,how,name
 1014fc10,299,same,001709ed,calls,TArray::Realloc
 1014fd0f,20,library,,,Catch@1014fd0f
 1014fd23,28,library,,,Catch@1014fd23
-1014fda0,151,review,00092712,name: code 0.56,static FName::CountMem(class FArchiveCountMem &)
+1014fda0,151,same,00092712,name,static FName::CountMem(class FArchiveCountMem &)
 1014fe40,68,new,,,FUN_1014fe40
 1014ff20,595,same,00092771,name,"FName::FName(char const *, enum EFindName)"
 10150173,17,library,,,Catch@10150173
@@ -2681,7 +2681,7 @@ address,size,status,xbox,how,name
 10150390,300,same,00092a17,name,static FName::Hardcode(struct FNameEntry *)
 101504bc,20,library,,,Catch@101504bc
 101504d0,29,library,,,Catch@101504d0
-101504f0,11434,review,00092afc,name: code 0.50,static FName::StaticInit(void)
+101504f0,11434,same,00092afc,name,static FName::StaticInit(void)
 1015319a,20,library,,,Catch@1015319a
 101531ae,28,library,,,Catch@101531ae
 101531d0,62,new,,,FUN_101531d0
@@ -2726,7 +2726,7 @@ address,size,status,xbox,how,name
 10153ad0,6,new,,,static UObject::GetInitialized(void)
 10153ae0,6,same,00022fca,calls,static UObject::GetTransientPackage(void)
 10153b00,7,review,,"in our source, but no Xbox function matched",UCommandlet::Main
-10153b10,68,review,00022fd0,vtable: arguments; vcalls +0x78,virtual UCommandlet::Main(char const *)
+10153b10,68,review,00022fd0,vtable: arguments,virtual UCommandlet::Main(char const *)
 10153b54,20,library,,,Catch@10153b54
 10153b68,29,library,,,Catch@10153b68
 10153b90,6,same,00022fd5,name,static UObject::GetLanguage(void)
@@ -2746,8 +2746,8 @@ address,size,status,xbox,how,name
 10154800,83,review,,"in our source, but no Xbox function matched","UObject::UObject(enum EStaticConstructor, char const *, char const *, unsigned long)"
 10154860,50,same,000230f5,calls,UObject::GetPackage(void)
 101548a0,29,review,00023172,name: code 0.20,virtual UObject::IsDefaultValue(struct FPropertyInstance const &)
-101548c0,77,review,00022d33,name: code 0.12,"UObject::FindFunction(class FName, int)"
-10154910,37,review,000231b1,name: code 0.27,UObject::FindState(class FName)
+101548c0,77,review,00022d33,name: code 0.30,"UObject::FindFunction(class FName, int)"
+10154910,37,review,000231b1,name: code 0.33,UObject::FindState(class FName)
 10154940,163,new,,,LoadLocalizedProp
 101549e3,20,library,,,Catch@101549e3
 101549f7,29,library,,,Catch@101549f7
@@ -2769,7 +2769,7 @@ address,size,status,xbox,how,name
 10155050,311,same,000448ca,calls,TArray::Realloc
 1015515c,20,library,,,Catch@1015515c
 10155170,29,library,,,Catch@10155170
-101551c0,332,new,,,TArray::Realloc
+101551c0,332,inline,,inlined into UObject::GetRegistryObjects on the Xbox,TArray::Realloc
 101552e1,20,library,,,Catch@101552e1
 101552f5,29,library,,,Catch@101552f5
 10155360,299,inline,,"inlined into operator<<(FArchive&, TArray<INT>&) on the Xbox",TArray::Realloc
@@ -2779,13 +2779,13 @@ address,size,status,xbox,how,name
 10155510,135,same,00024e59,calls,TMap::TMap
 101555a0,49,new,,,FUN_101555a0
 101555e0,121,same,000238c0,calls,FUN_101555e0
-10155670,332,new,,,TArray::Realloc
+10155670,332,inline,,inlined into 00016ec7 on the Xbox,TArray::Realloc
 10155791,20,library,,,Catch@10155791
 101557a5,29,library,,,Catch@101557a5
 101557f0,137,inline,,in our headers,TArray::Remove
 10155879,20,library,,,Catch@10155879
 1015588d,29,library,,,Catch@1015588d
-101559d0,332,review,0001708e,calls: vcalls +0x8,TArray::Realloc
+101559d0,332,same,0001708e,calls,TArray::Realloc
 10155af1,20,library,,,Catch@10155af1
 10155b05,29,library,,,Catch@10155b05
 10155b80,332,inline,,inlined into TMap::Set on the Xbox,TArray::Realloc
@@ -2794,9 +2794,9 @@ address,size,status,xbox,how,name
 10155d30,311,same,0015654b,calls,TArray::Realloc
 10155e3c,20,library,,,Catch@10155e3c
 10155e50,29,library,,,Catch@10155e50
-10155ea0,662,review,00025074,calls: calls 0/1; code 0.02,FObjMemRow::Sort
+10155ea0,662,review,00025074,calls: calls 0/1; code 0.13,FObjMemRow::Sort
 10156140,125,inline,,inlined into UObject::SaveConfig on the Xbox,FUN_10156140
-101561c0,49,review,00033c49,calls: arguments; vcalls -0xc,FUN_101561c0
+101561c0,49,review,00033c49,calls: arguments,FUN_101561c0
 10156220,62,review,00023741,calls: arguments,FObjectProfiler::Remove
 10156260,51,new,,,FUN_10156260
 101562a0,50,new,,,UObject::GetPackage(void) const
@@ -2829,9 +2829,9 @@ address,size,status,xbox,how,name
 10156e90,745,same,0002425a,name,"virtual UObject::ScriptConsoleExec(char const *, class FOutputDevice &, class UObject *)"
 10157179,20,library,,,Catch@10157179
 1015718d,52,library,,,Catch@1015718d
-101571d0,149,review,000244c2,name: code 0.28,"UObject::FindFunctionChecked(class FName, int)"
+101571d0,149,review,000244c2,name: code 0.55,"UObject::FindFunctionChecked(class FName, int)"
 10157270,163,same,0002452f,calls,"static UObject::StaticFindObject(class UClass *, class UObject *, class FName, int)"
-10157320,512,same,00024715,name,"static UObject::InitProperties(unsigned char *, int, class UClass *, unsigned char *, int, class UObject *, class UObject *)"
+10157320,512,review,00024715,name: code 0.57,"static UObject::InitProperties(unsigned char *, int, class UClass *, unsigned char *, int, class UObject *, class UObject *)"
 1015750d,20,library,,,Catch@1015750d
 10157521,29,library,,,Catch@10157521
 10157560,139,same,00022d6a,name,"static UObject::ExitProperties(unsigned char *, class UClass *)"
@@ -2860,7 +2860,7 @@ address,size,status,xbox,how,name
 10158970,273,same,00024ba6,name,"static UObject::MakeUniqueObjectName(class UObject *, class UClass *)"
 10158a81,20,library,,,Catch@10158a81
 10158a95,28,library,,,Catch@10158a95
-10158ac0,48,review,00024c62,name: code 0.55,UObject::HashObject(void)
+10158ac0,48,same,00024c62,name,UObject::HashObject(void)
 10158af0,72,same,00024c9e,name,UObject::UnhashObject(int)
 10158b40,693,same,000231fb,name,static UObject::PurgeGarbage(bool)
 10158d0d,20,library,,,Catch@10158d0d
@@ -2911,7 +2911,7 @@ address,size,status,xbox,how,name
 10159d90,214,same,000251ba,name,"virtual UObject::Rename(char const *, class UObject *)"
 10159e66,20,library,,,Catch@10159e66
 10159e7a,52,library,,,Catch@10159e7a
-10159eb0,444,review,00025258,name: strings +2 -0; calls 12/3; vcalls +0x0,UObject::IsValid(void)
+10159eb0,444,review,00025258,name: strings +2 -0; calls 12/3; code 0.57,UObject::IsValid(void)
 1015a056,20,library,,,Catch@1015a056
 1015a06a,53,library,,,Catch@1015a06a
 1015a0c0,144,same,00023117,vtable,virtual UObject::PostEditChange(void)
@@ -2919,14 +2919,14 @@ address,size,status,xbox,how,name
 1015a164,52,library,,,Catch@1015a164
 1015a1a0,59,same,0002313a,name,"UObject::SetLinker(class ULinkerLoad *, int)"
 1015a1e0,5,new,,,thunk_FUN_101592b0
-1015a1f0,131,review,00025413,calls: code 0.56,ShowClasses
+1015a1f0,131,same,00025413,calls,ShowClasses
 1015a280,38,same,00025482,calls,FObjMemRow::FObjMemRow
 1015a2b0,18,new,,,FUN_1015a2b0
 1015a370,1244,review,0002ac13,calls: strings +0 -2,"static UObject::GetPackageLinker(class UObject *, char const *, unsigned long, class UPackageMap *, class FGuid *)"
 1015a852,190,library,,,Catch@1015a852
 1015a910,20,library,,,Catch@1015a910
 1015a924,29,library,,,Catch@1015a924
-1015a950,411,review,00025530,name: calls 2/3; vcalls -0x8 -0x4; code 0.49,static UObject::EndLoad(void)
+1015a950,411,review,00025530,name: calls 2/3; vcalls -0x8 -0x4,static UObject::EndLoad(void)
 1015aa42,20,library,,,Catch@1015aa42
 1015aa56,11,library,,,Catch@1015aa56
 1015ab09,17,library,,,Catch@1015ab09
@@ -2962,22 +2962,22 @@ address,size,status,xbox,how,name
 1015b841,20,library,,,Catch@1015b841
 1015b855,28,library,,,Catch@1015b855
 1015b880,73,new,,,FUN_1015b880
-1015b8d0,267,review,00025b45,name: calls 2/2; vcalls +0x50 -0x8 -0x4; code 0.14,static UObject::ProcessRegistrants(void)
+1015b8d0,267,review,00025b45,name: calls 2/2; vcalls -0x8 -0x4,static UObject::ProcessRegistrants(void)
 1015b9db,20,library,,,Catch@1015b9db
 1015b9ef,29,library,,,Catch@1015b9ef
 1015ba10,33,new,,,FUN_1015ba10
-1015ba40,105,review,000253aa,calls: vcalls +0x24,static UObject::CountMem(class FArchiveCountMem &)
+1015ba40,105,review,000253aa,calls: code 0.50,static UObject::CountMem(class FArchiveCountMem &)
 1015bab0,84,same,00025d13,calls,static UObject::ResetObjectHistogram(void)
-1015bb10,467,same,0002648b,calls: strings +1 -0; calls 8/7; vcalls -0x8 -0x4; code 0.51; reviewed: checked by hand: FArchiveSaveTagExports::ProcessBaseObject as the xbox,FArchiveSaveTagExports::Process
+1015bb10,467,same,0002648b,calls: strings +1 -0; calls 8/7; vcalls -0x8 -0x4; reviewed: checked by hand: FArchiveSaveTagExports::ProcessBaseObject as the xbox,FArchiveSaveTagExports::Process
 1015bd30,198,new,,,FUN_1015bd30
 1015be00,33,new,,,FUN_1015be00
-1015be90,120,review,00025f20,name: calls 1/1; vcalls -0x8 -0x4; code 0.10,UObject::AddToRoot(void)
+1015be90,120,review,00025f20,name: calls 1/1; vcalls -0x8 -0x4; code 0.50,UObject::AddToRoot(void)
 1015bf08,20,library,,,Catch@1015bf08
 1015bf1c,29,library,,,Catch@1015bf1c
 1015bf40,74,same,00025f59,calls,UObject::RemoveFromRoot(void)
 1015bf8a,20,library,,,Catch@1015bf8a
 1015bf9e,28,library,,,Catch@1015bf9e
-1015bfc0,223,review,00025f70,name: calls 2/2; vcalls -0x8 -0x4; code 0.27,UObject::AddObject(int)
+1015bfc0,223,review,00025f70,name: calls 2/2; vcalls -0x8 -0x4,UObject::AddObject(int)
 1015c09f,20,library,,,Catch@1015c09f
 1015c0b3,29,library,,,Catch@1015c0b3
 1015c0e0,152,same,00025736,calls,"static UObject::SerializeRootSet(class FArchive &, unsigned long, unsigned long)"
@@ -2992,7 +2992,7 @@ address,size,status,xbox,how,name
 1015c320,116,new,,,"static UObject::AttemptDelete(class UObject *&, unsigned long, int)"
 1015c37f,20,library,,,Catch@1015c37f
 1015c393,28,library,,,Catch@1015c393
-1015c3d0,152,review,0002673b,calls: calls 1/1; code 0.38,UTextBuffer::UTextBuffer(char const *)
+1015c3d0,152,review,0002673b,calls: calls 1/1; code 0.40,UTextBuffer::UTextBuffer(char const *)
 1015c470,109,same,00025ffc,name,virtual UEnum::Serialize(class FArchive &)
 1015c4dd,20,library,,,Catch@1015c4dd
 1015c4f1,53,library,,,Catch@1015c4f1
@@ -3004,19 +3004,19 @@ address,size,status,xbox,how,name
 1015c6bb,20,library,,,Catch@1015c6bb
 1015c6cf,53,library,,,Catch@1015c6cf
 1015c710,88,new,,,FUN_1015c710
-1015c770,86,review,00201621,calls: vcalls -0xc,FUN_1015c770
+1015c770,86,same,00201621,calls,FUN_1015c770
 1015c7d0,83,new,,,FUN_1015c7d0
 1015c890,154,same,000260e2,calls,TMap::Set
 1015c960,33,new,,,FUN_1015c960
 1015c990,90,new,,,FUN_1015c990
-1015c9f0,130,same,00026dde,name: constructor or destructor: code 0.55,virtual UBitArray::~UBitArray(void)
+1015c9f0,130,same,00026dde,name,virtual UBitArray::~UBitArray(void)
 1015ca80,17,same,00026e25,name,UBitArray::UBitArray(void)
 1015caa0,147,same,000f43da,name,UBitArray::UBitArray(unsigned long)
 1015cb33,20,library,,,Catch@1015cb33
 1015cb47,29,library,,,Catch@1015cb47
 1015cb70,39,inline,,compiler-generated,UBitArray::operator=(class UBitArray const &)
 1015cba0,33,new,,,FUN_1015cba0
-1015cbd0,90,same,00026e36,vtable: constructor or destructor: calls 2/1; code 0.20,UBitArray::~UBitArray_deleting
+1015cbd0,90,same,00026e36,vtable: constructor or destructor: code 0.33,UBitArray::~UBitArray_deleting
 1015cc30,79,same,00026e8f,name,virtual UBitMatrix::~UBitMatrix(void)
 1015cc80,23,same,00026e57,name,UBitMatrix::UBitMatrix(void)
 1015cca0,38,new,,,UBitMatrix::UBitMatrix(unsigned long)
@@ -3052,7 +3052,7 @@ address,size,status,xbox,how,name
 1015d780,33,new,,,FUN_1015d780
 1015d7b0,86,new,,,FUN_1015d7b0
 1015d850,86,new,,,FUN_1015d850
-1015d930,237,review,00016ec7,calls: calls 1/2; vcalls -0xc -0x8 -0x4; code 0.19,TArray::Remove
+1015d930,237,same,00016ec7,calls,TArray::Remove
 1015da1d,20,library,,,Catch@1015da1d
 1015da31,29,library,,,Catch@1015da31
 1015da50,10,same,00027ac3,name,static UBitArray::InternalConstructor(void *)
@@ -3065,10 +3065,10 @@ address,size,status,xbox,how,name
 1015dbf5,20,library,,,Catch@1015dbf5
 1015dc09,53,library,,,Catch@1015dc09
 1015dc40,181,review,000273dc,name: calls 3/3,virtual UObject::GetDescription(void) const
-1015dd00,601,review,00027453,name: calls 17/14; vcalls -0xc -0x8 -0x4; code 0.23,static UObject::StaticExit(void)
+1015dd00,601,review,00027453,name: calls 17/14,static UObject::StaticExit(void)
 1015df92,20,library,,,Catch@1015df92
 1015dfa6,28,library,,,Catch@1015dfa6
-1015dfd0,418,review,0002755f,calls: calls 7/9; vcalls -0x8 -0x4; code 0.47,FArchiveTraceRoute::FindShortestRootPath
+1015dfd0,418,review,0002755f,calls: calls 7/9; vcalls -0x8 -0x4,FArchiveTraceRoute::FindShortestRootPath
 1015e17a,20,library,,,Catch@1015e17a
 1015e18e,29,library,,,Catch@1015e18e
 1015e1b0,132,new,,,FUN_1015e1b0
@@ -3077,14 +3077,14 @@ address,size,status,xbox,how,name
 1015e360,311,inline,,inlined into TMap::Add on the Xbox,TArray::Realloc
 1015e46c,20,library,,,Catch@1015e46c
 1015e480,29,library,,,Catch@1015e480
-1015e4d0,354,review,000277f7,name: code 0.55,static UObject::BeginLoad(class FString const &)
+1015e4d0,354,same,000277f7,name,static UObject::BeginLoad(class FString const &)
 1015e621,20,library,,,Catch@1015e621
 1015e635,29,library,,,Catch@1015e635
-1015e670,583,review,000278b5,name: calls 4/6; code 0.45,UObject::ParseParms(char const *)
+1015e670,583,review,000278b5,name: calls 4/6,UObject::ParseParms(char const *)
 1015e8b1,20,library,,,Catch@1015e8b1
 1015e8c5,28,library,,,Catch@1015e8c5
 1015e900,134,same,00027a61,calls,FUN_1015e900
-1015e990,40,review,00016010,calls: calls 1/1; code 0.29,FUN_1015e990
+1015e990,40,review,00016010,calls: calls 1/1,FUN_1015e990
 1015e9c0,56,new,,,FUN_1015e9c0
 1015ea00,905,review,0002b11b,name: calls 16/16,"static UObject::StaticLoadObject(class UClass *, class UObject *, char const *, char const *, unsigned long, class UPackageMap *)"
 1015ed89,87,library,,,Catch@1015ed89
@@ -3092,29 +3092,29 @@ address,size,status,xbox,how,name
 1015edf4,97,library,,,Catch@1015edf4
 1015ee60,136,review,00015b69,calls: calls 2/2,FUN_1015ee60
 1015eef0,151,inline,,inlined into UObject::SaveConfig on the Xbox,FUN_1015eef0
-1015ef90,1118,review,00027b09,name: calls 11/11; vcalls -0x8 -0xc,"UObject::LoadConfig(int, class UClass *, char const *)"
+1015ef90,1118,review,00027b09,name: calls 11/11,"UObject::LoadConfig(int, class UClass *, char const *)"
 1015f3e4,20,library,,,Catch@1015f3e4
 1015f3f8,52,library,,,Catch@1015f3f8
 1015f440,408,same,00027f27,calls,static UObject::ResetConfig(class UClass *)
 1015f5c7,20,library,,,Catch@1015f5c7
 1015f5db,29,library,,,Catch@1015f5db
-1015f610,413,review,00025c10,calls: strings +3 -1; floats +2.0; calls 11/1; vcalls +0xc +0x0; code 0.12,static UObject::BindPackage(class UPackage *)
+1015f610,413,review,00025c10,calls: strings +3 -1; floats +2.0; calls 11/1; vcalls +0xc +0x0; code 0.38,static UObject::BindPackage(class UPackage *)
 1015f7ad,20,library,,,Catch@1015f7ad
 1015f7c1,28,library,,,Catch@1015f7c1
-1015f7e0,165,review,0002b5af,name: arguments,"static UObject::StaticLoadClass(class UClass *, class UObject *, char const *, char const *, unsigned long, class UPackageMap *)"
+1015f7e0,165,same,0002b5af,name,"static UObject::StaticLoadClass(class UClass *, class UObject *, char const *, char const *, unsigned long, class UPackageMap *)"
 1015f885,23,library,,,Catch@1015f885
 1015f8b1,20,library,,,Catch@1015f8b1
 1015f8c5,29,library,,,Catch@1015f8c5
 1015f8f0,1274,review,00028087,name: calls 19/17,"static UObject::StaticAllocateObject(class UClass *, class UObject *, class FName, unsigned long, class UObject *, class FOutputDevice *, class UObject *, class UObject *)"
 1015fdea,20,library,,,Catch@1015fdea
 1015fdfe,81,library,,,Catch@1015fdfe
-1015fe50,106,review,000284a6,name: vcalls +0x100 -0xe0,"static UObject::StaticConstructObject(class UClass *, class UObject *, class FName, unsigned long, class UObject *, class FOutputDevice *, class UObject *)"
+1015fe50,106,same,000284a6,name,"static UObject::StaticConstructObject(class UClass *, class UObject *, class FName, unsigned long, class UObject *, class FOutputDevice *, class UObject *)"
 1015feba,20,library,,,Catch@1015feba
 1015fece,28,library,,,Catch@1015fece
-1015fef0,2374,review,000284d9,name: strings +0 -1; calls 33/33; vcalls -0xc -0x8 -0x4; code 0.56,static UObject::CacheDrivers(int)
+1015fef0,2374,review,000284d9,name: strings +0 -1; calls 33/33,static UObject::CacheDrivers(int)
 1016083e,20,library,,,Catch@1016083e
 10160852,28,library,,,Catch@10160852
-10160870,281,review,00028a73,name: code 0.56,"static UObject::GetRegistryObjects(class TArray<class FRegistryObjectInfo> &, class UClass *, class UClass *, int)"
+10160870,281,same,00028a73,name,"static UObject::GetRegistryObjects(class TArray<class FRegistryObjectInfo> &, class UClass *, class UClass *, int)"
 10160976,20,library,,,Catch@10160976
 1016098a,28,library,,,Catch@1016098a
 101609c0,243,new,,,"static UObject::GetPreferences(class TArray<class FPreferencesInfo> &, char const *, int)"
@@ -3135,7 +3135,7 @@ address,size,status,xbox,how,name
 10160db0,1082,same,00028c2e,name,"UObject::SaveConfig(unsigned long, char const *, char const *)"
 101611da,20,library,,,Catch@101611da
 101611ee,52,library,,,Catch@101611ee
-10161240,234,review,00028fea,name: code 0.48,"static UObject::GlobalSetProperty(char const *, class UClass *, class UProperty *, int, int)"
+10161240,234,same,00028fea,name,"static UObject::GlobalSetProperty(char const *, class UClass *, class UProperty *, int, int)"
 1016132a,20,library,,,Catch@1016132a
 1016133e,29,library,,,Catch@1016133e
 10161360,423,review,00029090,name: calls 13/12; vcalls +0x10 -0x4 -0x8,static UObject::StaticInit(void)
@@ -3147,11 +3147,11 @@ address,size,status,xbox,how,name
 10161630,495,same,0002921a,name,"static UObject::ResolveName(class UObject *&, char const *&, int, int)"
 1016181f,20,library,,,Catch@1016181f
 10161833,29,library,,,Catch@10161833
-10161860,474,review,0002b3a3,name: calls 10/9; arguments; vcalls +0xc,"static UObject::LoadPackage(class UObject *, char const *, unsigned long)"
+10161860,474,review,0002b3a3,name: calls 10/9,"static UObject::LoadPackage(class UObject *, char const *, unsigned long)"
 10161a11,53,library,,,Catch@10161a11
 10161a6f,20,library,,,Catch@10161a6f
 10161a83,29,library,,,Catch@10161a83
-10161ab0,2300,changed,00029392,"name: strings +0 -1; calls 33/29; vcalls -0x20; reviewed: checked by hand: UObject::SavePackage, as the xbox's except that a package saved without conforming gets a new GUID from appCreateGuid (the xbox left it unset); also resets the loaders and saves for edit only in the editor","static UObject::SavePackage(class UObject *, class UObject *, unsigned long, char const *, class FFeedbackContext *, class ULinkerLoad *, unsigned long, unsigned long)"
+10161ab0,2300,changed,00029392,"name: strings +0 -1; calls 33/29; reviewed: checked by hand: UObject::SavePackage, as the xbox's except that a package saved without conforming gets a new GUID from appCreateGuid (the xbox left it unset); also resets the loaders and saves for edit only in the editor","static UObject::SavePackage(class UObject *, class UObject *, unsigned long, char const *, class FFeedbackContext *, class ULinkerLoad *, unsigned long, unsigned long)"
 10161f8f,20,library,,,Catch@10161f8f
 10161fa3,12,library,,,Catch@10161fa3
 101622f1,20,library,,,Catch@101622f1
@@ -3183,7 +3183,7 @@ address,size,status,xbox,how,name
 10162880,256,same,00029b21,name,virtual UObject::Register(void)
 10162980,20,library,,,Catch@10162980
 10162994,29,library,,,Catch@10162994
-10162a00,157,review,0009973e,calls: strings +3 -0; calls 1/1; code 0.56,"UObject::UObject(enum ENativeConstructor, class UClass *, char const *, char const *, unsigned long)"
+10162a00,157,review,0009973e,calls: strings +3 -0; calls 1/1,"UObject::UObject(enum ENativeConstructor, class UClass *, char const *, char const *, unsigned long)"
 10162a9d,20,library,,,Catch@10162a9d
 10162ab1,29,library,,,Catch@10162ab1
 10162ad0,185,new,,,static UObject::StaticGetMemoryForClass(char const *)
@@ -3191,7 +3191,7 @@ address,size,status,xbox,how,name
 10163d07,23,library,,,Catch@10163d07
 10163d1e,29,library,,,Catch@10163d1e
 10163d80,48,same,000b31b8,calls,HexDigit
-10163db0,573,review,000b31e8,name: vcalls +0x0,ReadToken
+10163db0,573,same,000b31e8,name,ReadToken
 10163fc8,20,library,,,Catch@10163fc8
 10163fdc,28,library,,,Catch@10163fdc
 10164020,24,same,000b33a7,name,UProperty::UProperty(void)
@@ -3202,7 +3202,7 @@ address,size,status,xbox,how,name
 101641d0,226,same,000b34aa,name,"virtual UProperty::ExportText(int, char *, unsigned char *, unsigned char *, int) const"
 101642b2,20,library,,,Catch@101642b2
 101642c6,52,library,,,Catch@101642c6
-10164300,39,review,000b3b67,name: vcalls +0x8c; code 0.40,"virtual UProperty::CopySingleValue(void *, void *, class UObject *) const"
+10164300,39,review,000b3b67,name: vcalls +0x8c,"virtual UProperty::CopySingleValue(void *, void *, class UObject *) const"
 10164330,3,same,0005ec28,vtable,virtual UProperty::DestroyValue(void *) const
 10164340,30,same,000b3548,name,"virtual UProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const"
 10164360,79,same,000b3562,name,"virtual UProperty::CopyCompleteValue(void *, void *, class UObject *) const"
@@ -3215,7 +3215,7 @@ address,size,status,xbox,how,name
 101644c0,84,same,000b3673,name,virtual UByteProperty::Serialize(class FArchive &)
 10164514,20,library,,,Catch@10164514
 10164528,52,library,,,Catch@10164528
-10164560,75,review,000b3691,name: code 0.38,"virtual UByteProperty::ExportCppItem(class FOutputDevice &, int) const"
+10164560,75,review,000b3691,name: code 0.50,"virtual UByteProperty::ExportCppItem(class FOutputDevice &, int) const"
 101645ab,20,library,,,Catch@101645ab
 101645bf,53,library,,,Catch@101645bf
 10164600,15,same,000b3b67,vtable,"virtual UIntProperty::CopySingleValue(void *, void *, class UObject *) const"
@@ -3223,7 +3223,7 @@ address,size,status,xbox,how,name
 10164640,52,same,000b3ab9,vtable,"virtual UIntProperty::Identical(void const *, void const *) const"
 10164680,19,same,000b36a2,vtable,"virtual UIntProperty::SerializeItem(class FArchive &, void *, int, int) const"
 101646a0,24,same,000b36b4,vtable,"virtual UIntProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const"
-101646c0,75,review,000b36c9,name: code 0.38,"virtual UIntProperty::ExportCppItem(class FOutputDevice &, int) const"
+101646c0,75,review,000b36c9,name: code 0.50,"virtual UIntProperty::ExportCppItem(class FOutputDevice &, int) const"
 1016470b,20,library,,,Catch@1016470b
 1016471f,53,library,,,Catch@1016471f
 10164760,85,same,000b36da,name,"virtual UIntProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const"
@@ -3236,16 +3236,16 @@ address,size,status,xbox,how,name
 101648e0,48,same,000b3740,name,"virtual UDelegateProperty::Identical(void const *, void const *) const"
 10164910,30,same,000b376b,name,"virtual UDelegateProperty::SerializeItem(class FArchive &, void *, int, int) const"
 10164930,35,same,000b377b,name,"virtual UDelegateProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const"
-10164960,75,review,000b378e,name: code 0.38,"virtual UDelegateProperty::ExportCppItem(class FOutputDevice &, int) const"
+10164960,75,review,000b378e,name: code 0.50,"virtual UDelegateProperty::ExportCppItem(class FOutputDevice &, int) const"
 101649ab,20,library,,,Catch@101649ab
 101649bf,53,library,,,Catch@101649bf
 10164a00,84,same,000b3673,vtable,virtual UDelegateProperty::Serialize(class FArchive &)
 10164a54,20,library,,,Catch@10164a54
 10164a68,52,library,,,Catch@10164a68
-10164aa0,100,review,000b379f,name: code 0.50,virtual UBoolProperty::Serialize(class FArchive &)
+10164aa0,100,same,000b379f,name,virtual UBoolProperty::Serialize(class FArchive &)
 10164b04,20,library,,,Catch@10164b04
 10164b18,52,library,,,Catch@10164b18
-10164b50,88,review,000b37cb,name: code 0.38,"virtual UBoolProperty::ExportCppItem(class FOutputDevice &, int) const"
+10164b50,88,review,000b37cb,name: code 0.50,"virtual UBoolProperty::ExportCppItem(class FOutputDevice &, int) const"
 10164ba8,20,library,,,Catch@10164ba8
 10164bbc,53,library,,,Catch@10164bbc
 10164c00,143,same,000b37e9,name,"virtual UBoolProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const"
@@ -3263,7 +3263,7 @@ address,size,status,xbox,how,name
 10164fd0,47,same,000b39e0,name,"virtual UFloatProperty::Identical(void const *, void const *) const"
 10165000,19,same,000b36a2,vtable,"virtual UFloatProperty::SerializeItem(class FArchive &, void *, int, int) const"
 10165020,24,same,000b36b4,vtable,"virtual UFloatProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const"
-10165040,75,review,000b3a0c,name: code 0.38,"virtual UFloatProperty::ExportCppItem(class FOutputDevice &, int) const"
+10165040,75,review,000b3a0c,name: code 0.50,"virtual UFloatProperty::ExportCppItem(class FOutputDevice &, int) const"
 1016508b,20,library,,,Catch@1016508b
 1016509f,53,library,,,Catch@1016509f
 101650e0,90,same,000b3a1d,name,"virtual UFloatProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const"
@@ -3277,7 +3277,7 @@ address,size,status,xbox,how,name
 101652cd,53,library,,,Catch@101652cd
 10165320,15,same,000b3b67,vtable,"virtual UObjectProperty::CopySingleValue(void *, void *, class UObject *) const"
 10165330,52,same,000b3ab9,vtable,"virtual UObjectProperty::Identical(void const *, void const *) const"
-10165370,17,review,000b511a,name: vcalls -0x24; code 0.17,"virtual UObjectProperty::SerializeItem(class FArchive &, void *, int, int) const"
+10165370,17,review,000b511a,name: code 0.25,"virtual UObjectProperty::SerializeItem(class FArchive &, void *, int, int) const"
 10165390,30,same,000b3ad7,name,"virtual UObjectProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const"
 101653b0,115,same,000b3af0,name,virtual UObjectProperty::Serialize(class FArchive &)
 10165423,20,library,,,Catch@10165423
@@ -3291,7 +3291,7 @@ address,size,status,xbox,how,name
 101655c0,15,same,000b3b67,vtable,"virtual UNameProperty::CopySingleValue(void *, void *, class UObject *) const"
 101655d0,48,same,000b3b76,vtable,"virtual UNameProperty::CopyCompleteValue(void *, void *, class UObject *) const"
 10165600,17,same,000b3ba4,name,"virtual UNameProperty::SerializeItem(class FArchive &, void *, int, int) const"
-10165620,75,review,000b3bb4,name: code 0.38,"virtual UNameProperty::ExportCppItem(class FOutputDevice &, int) const"
+10165620,75,review,000b3bb4,name: code 0.50,"virtual UNameProperty::ExportCppItem(class FOutputDevice &, int) const"
 1016566b,20,library,,,Catch@1016566b
 1016567f,53,library,,,Catch@1016567f
 101656c0,137,same,000b3bc5,name,"virtual UNameProperty::ImportText(char const *, unsigned char *, int) const"
@@ -3300,14 +3300,14 @@ address,size,status,xbox,how,name
 101657a0,71,review,000b3c09,name: arguments,virtual UStrProperty::Serialize(class FArchive &)
 101657e7,20,library,,,Catch@101657e7
 101657fb,52,library,,,Catch@101657fb
-10165830,75,review,000b3c0e,name: code 0.38,"virtual UStrProperty::ExportCppItem(class FOutputDevice &, int) const"
+10165830,75,review,000b3c0e,name: code 0.50,"virtual UStrProperty::ExportCppItem(class FOutputDevice &, int) const"
 1016587b,20,library,,,Catch@1016587b
 1016588f,53,library,,,Catch@1016588f
 101658d0,8,same,000b3c98,vtable,"virtual UArrayProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const"
 101658e0,94,same,000b3c1f,name,virtual UArrayProperty::Serialize(class FArchive &)
 1016593e,20,library,,,Catch@1016593e
 10165952,52,library,,,Catch@10165952
-10165990,119,review,000b3c46,name: code 0.44,"virtual UArrayProperty::ExportCppItem(class FOutputDevice &, int) const"
+10165990,119,review,000b3c46,name: code 0.57,"virtual UArrayProperty::ExportCppItem(class FOutputDevice &, int) const"
 10165a07,20,library,,,Catch@10165a07
 10165a1b,52,library,,,Catch@10165a1b
 10165a50,10,same,000b3c88,name,virtual UArrayProperty::AddCppProperty(class UProperty *)
@@ -3317,7 +3317,7 @@ address,size,status,xbox,how,name
 10165a90,95,same,000b3c9e,name,virtual UMapProperty::Serialize(class FArchive &)
 10165aef,20,library,,,Catch@10165aef
 10165b03,53,library,,,Catch@10165b03
-10165b40,131,review,000b3cc7,name: code 0.46,"virtual UMapProperty::ExportCppItem(class FOutputDevice &, int) const"
+10165b40,131,same,000b3cc7,name,"virtual UMapProperty::ExportCppItem(class FOutputDevice &, int) const"
 10165bc3,20,library,,,Catch@10165bc3
 10165bd7,53,library,,,Catch@10165bd7
 10165c10,3,same,000afd8c,vtable,"virtual UMapProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const"
@@ -3333,17 +3333,17 @@ address,size,status,xbox,how,name
 10165dc0,91,same,000b3d57,name,"virtual UStructProperty::ExportCppItem(class FOutputDevice &, int) const"
 10165e1b,20,library,,,Catch@10165e1b
 10165e2f,53,library,,,Catch@10165e2f
-10165e70,199,review,000b3d77,name: vcalls -0xc8,virtual UStructProperty::DestroyValue(void *) const
+10165e70,199,same,000b3d77,name,virtual UStructProperty::DestroyValue(void *) const
 10165f90,77,same,000b3e55,calls,FUN_10165f90
 10165fe0,65,same,000b4003,name,virtual UProperty::Port(void) const
 10166030,59,same,000b4034,name,FPropertyInstance::GetProperty(void) const
 10166070,66,same,000b4071,name,FPropertyInstance::GetAddress(void *) const
 101660c0,95,new,,,"FPropertyInstance::SetObjectValue(void *, void *) const"
-10166120,110,review,000b40bc,name: vcalls +0x9c,"FPropertyInstance::Matches(void *, void *) const"
+10166120,110,same,000b40bc,name,"FPropertyInstance::Matches(void *, void *) const"
 10166190,79,same,000b4110,name,"virtual UByteProperty::Link(class FArchive &, class UProperty *)"
 101661df,20,library,,,Catch@101661df
 101661f3,52,library,,,Catch@101661f3
-10166230,54,review,000b4126,name: code 0.56,"virtual UByteProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const"
+10166230,54,same,000b4126,name,"virtual UByteProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const"
 10166270,87,same,000b4157,vtable,"virtual UIntProperty::Link(class FArchive &, class UProperty *)"
 101662c7,20,library,,,Catch@101662c7
 101662db,52,library,,,Catch@101662db
@@ -3363,7 +3363,7 @@ address,size,status,xbox,how,name
 10166780,124,review,000b4366,name: strings +0 -1,"virtual UObjectProperty::Link(class FArchive &, class UProperty *)"
 101667fc,20,library,,,Catch@101667fc
 10166810,52,library,,,Catch@10166810
-10166850,177,review,000b43a1,name: vcalls +0x100 -0xe0,"virtual UObjectProperty::CopyCompleteValue(void *, void *, class UObject *) const"
+10166850,177,same,000b43a1,name,"virtual UObjectProperty::CopyCompleteValue(void *, void *, class UObject *) const"
 10166910,557,review,000b4431,name: strings +1 -0; calls 12/9,"virtual UObjectProperty::ImportText(char const *, unsigned char *, int) const"
 10166b3d,20,library,,,Catch@10166b3d
 10166b51,53,library,,,Catch@10166b51
@@ -3390,15 +3390,15 @@ address,size,status,xbox,how,name
 1016711b,53,library,,,Catch@1016711b
 10167160,186,same,000b485f,name,"virtual UArrayProperty::Identical(void const *, void const *) const"
 10167220,68,same,000b4904,name,"virtual UArrayProperty::GetAddress(void const *, int) const"
-10167270,184,review,000b493f,name: calls 2/2; vcalls -0x8; code 0.59,"virtual UArrayProperty::SerializeItem(class FArchive &, void *, int, int) const"
+10167270,184,review,000b493f,name: calls 2/2; vcalls -0x8,"virtual UArrayProperty::SerializeItem(class FArchive &, void *, int, int) const"
 10167330,209,same,000b49df,name,"virtual UArrayProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const"
 10167401,20,library,,,Catch@10167401
 10167415,52,library,,,Catch@10167415
 10167450,302,same,000b4a92,name,"virtual UArrayProperty::ImportText(char const *, unsigned char *, int) const"
 10167581,20,library,,,Catch@10167581
 10167595,52,library,,,Catch@10167595
-101675d0,225,review,000b4b40,name: calls 3/2; vcalls -0x8,"virtual UArrayProperty::CopyCompleteValue(void *, void *, class UObject *) const"
-101676c0,49,review,000b523a,calls: arguments; vcalls -0xc,FUN_101676c0
+101675d0,225,review,000b4b40,name: calls 3/2,"virtual UArrayProperty::CopyCompleteValue(void *, void *, class UObject *) const"
+101676c0,49,review,000b523a,calls: arguments,FUN_101676c0
 10167700,156,review,000b4c13,name: strings +0 -1,"virtual UMapProperty::Link(class FArchive &, class UProperty *)"
 1016779c,20,library,,,Catch@1016779c
 101677b0,52,library,,,Catch@101677b0
@@ -3441,8 +3441,8 @@ address,size,status,xbox,how,name
 101690a0,654,same,000b5d43,name,"virtual UDelegateProperty::ImportText(char const *, unsigned char *, int) const"
 10169331,20,library,,,Catch@10169331
 10169345,53,library,,,Catch@10169345
-10169380,54,review,000b5f84,name: vcalls -0xc,virtual UStrProperty::DestroyValue(void *) const
-101693c0,126,review,000b5fb8,name: vcalls -0xc,virtual UArrayProperty::DestroyValue(void *) const
+10169380,54,same,000b5f84,name,virtual UStrProperty::DestroyValue(void *) const
+101693c0,126,same,000b5fb8,name,virtual UArrayProperty::DestroyValue(void *) const
 10169440,210,same,000b6037,name,"virtual UStrProperty::ImportText(char const *, unsigned char *, int) const"
 10169512,20,library,,,Catch@10169512
 10169526,52,library,,,Catch@10169526
@@ -3450,11 +3450,11 @@ address,size,status,xbox,how,name
 101695b0,38,new,,,FStatRecord::~FStatRecord(void)
 101695e0,78,same,0005fb36,name,FStatRecord::AddChild(struct FStatRecord *)
 10169630,121,same,0005fb7a,name,"FStatRecord::FindStat(char const *, bool)"
-101696b0,133,review,0005fbe1,name: code 0.50,FStatRecord::UpdateAverage(float)
-10169740,17,review,0005fc5d,name: arguments; vcalls -0x10,FStats::SaveContextHeader(class FArchive &)
+101696b0,133,same,0005fbe1,name,FStatRecord::UpdateAverage(float)
+10169740,17,review,0005fc5d,name: arguments,FStats::SaveContextHeader(class FArchive &)
 10169830,71,same,0005fca1,name,"FStatRecord::FStatRecord(char const *, struct FStatRecord &)"
 10169880,126,review,0005fce4,name: calls 0/1; code 0.00,static FStatRecord::Main(void)
-10169900,174,review,0005fd30,name: code 0.50,static FStatRecord::Ignore(void)
+10169900,174,same,0005fd30,name,static FStatRecord::Ignore(void)
 101699b0,64,same,0005fd80,name,FStatRecord::Tick(void)
 101699f0,74,same,0005fdbb,calls,"FStatRecord::FStatRecord(char const *, char const *)"
 10169a40,41,same,0005fe0c,name,FStats::FStats(void)
@@ -3462,15 +3462,15 @@ address,size,status,xbox,how,name
 10169aa0,21,same,0005fe5d,name,FStats::Clear(void)
 10169ac0,766,same,0005fe72,name,FStats::Tick(void)
 10169dd0,549,review,00060063,calls: calls 6/10,FStatRecord::FullName(void) const
-1016a000,481,review,00060192,string: calls 9/8; vcalls +0xc,FStatRecord::StatText(void) const
-1016a1f0,694,review,000602c1,name: calls 11/25; code 0.30,"FStats::SaveContextData(class FArchive &, class FString const &)"
-1016a4b0,322,review,00060409,string: calls 3/5; code 0.44,FStats::SaveStatHeader(class FArchive &)
+1016a000,481,review,00060192,string: calls 9/8,FStatRecord::StatText(void) const
+1016a1f0,694,review,000602c1,name: calls 11/25,"FStats::SaveContextData(class FArchive &, class FString const &)"
+1016a4b0,322,review,00060409,string: calls 3/5,FStats::SaveStatHeader(class FArchive &)
 1016a600,32,new,,,FUN_1016a600
-1016a620,140,review,0006049d,calls: calls 2/3; vcalls -0xc; code 0.29,FUN_1016a620
-1016a6b0,139,review,000604f9,calls: calls 2/3; vcalls -0xc; code 0.29,FUN_1016a6b0
-1016a740,735,review,00060551,string: calls 7/12; code 0.35,FStats::SaveStatData(class FArchive &)
-1016aa20,642,review,000606cb,name: calls 9/15; code 0.45,"FStats::SaveStatsToFile(class FString const &, class FString const &, class FString const &)"
-1016acb0,1193,review,0006083a,name: calls 15/27; code 0.48,"FStats::SaveHistoryToFile(class FString const &, class FString const &)"
+1016a620,140,review,0006049d,calls: calls 2/3,FUN_1016a620
+1016a6b0,139,review,000604f9,calls: calls 2/3,FUN_1016a6b0
+1016a740,735,review,00060551,string: calls 7/12,FStats::SaveStatData(class FArchive &)
+1016aa20,642,review,000606cb,name: calls 9/15,"FStats::SaveStatsToFile(class FString const &, class FString const &, class FString const &)"
+1016acb0,1193,review,0006083a,name: calls 15/27,"FStats::SaveHistoryToFile(class FString const &, class FString const &)"
 1016b190,22,new,,,FOutputDeviceAnsiError::LocalPrint(char const *)
 1016b1b0,17,inline,,compiler-generated,FOutputDeviceAnsiError::FOutputDeviceAnsiError(void)
 1016b1d0,27,inline,,compiler-generated,FOutputDeviceAnsiError::FOutputDeviceAnsiError(class FOutputDeviceAnsiError const &)
@@ -3511,10 +3511,10 @@ address,size,status,xbox,how,name
 1016bda3,28,library,,,Catch@1016bda3
 1016bdc0,34,new,,,"appGetProcReturnCode(void *, int *)"
 1016bdf0,75,new,,,FUN_1016bdf0
-1016be40,83,same,0003b629,calls: constructor or destructor: code 0.50,FCriticalSection::FCriticalSection(void)
+1016be40,83,same,0003b629,calls: constructor or destructor: code 0.33,FCriticalSection::FCriticalSection(void)
 1016be93,20,library,,,Catch@1016be93
 1016bea7,28,library,,,Catch@1016bea7
-1016bed0,82,same,00035a7c,calls: constructor or destructor: arguments; vcalls -0xc,FCriticalSection::~FCriticalSection(void)
+1016bed0,82,same,00035a7c,calls: constructor or destructor: arguments,FCriticalSection::~FCriticalSection(void)
 1016bf22,20,library,,,Catch@1016bf22
 1016bf36,29,library,,,Catch@1016bf36
 1016bf60,10,new,,,FCriticalSection::Lock(void)
@@ -3542,13 +3542,13 @@ address,size,status,xbox,how,name
 1016c570,3,new,,,"appMemCPUFastAccess(void *, unsigned long, unsigned long)"
 1016c580,146,new,,,virtual FOutputDeviceAnsiError::HandleError(void)
 1016c612,6,library,,,Catch@1016c612
-1016c630,359,review,0003b8c8,alike: code 0.21,TAllocProfile::Dump5000
+1016c630,359,same,0003b8c8,alike,TAllocProfile::Dump5000
 1016c7a0,359,new,,,FUN_1016c7a0
 1016c930,87,new,,,FUN_1016c930
 1016c9a0,87,same,0003ba4d,alike,TAllocProfile::Reset5000
 1016cad0,287,new,,,"virtual FOutputDeviceAnsiError::Serialize(char const *, enum EName)"
 1016cbf0,150,new,,,FUN_1016cbf0
-1016cc90,250,review,0003bc85,string: vcalls -0x40; code 0.10,FMallocXBContiguous::FMallocXBContiguous
+1016cc90,250,review,0003bc85,string: vcalls -0x40; code 0.19,FMallocXBContiguous::FMallocXBContiguous
 1016cf00,431,new,,,FMallocWindows::DumpAllocs
 1016d0af,20,library,,,Catch@1016d0af
 1016d0c3,29,library,,,Catch@1016d0c3
@@ -3580,7 +3580,7 @@ address,size,status,xbox,how,name
 1016ddc5,29,library,,,Catch@1016ddc5
 1016de10,376,new,,,FUN_1016de10
 1016dfc0,30,new,,,FUN_1016dfc0
-1016dfe0,32,review,0003c885,string: calls 1/1; code 0.29,FUN_1016dfe0
+1016dfe0,32,review,0003c885,string: calls 1/1,FUN_1016dfe0
 1016e000,433,new,,,FUN_1016e000
 1016e1c0,48,new,,,FUN_1016e1c0
 1016e1f0,376,new,,,FUN_1016e1f0
@@ -3597,19 +3597,19 @@ address,size,status,xbox,how,name
 1016ee40,237,new,,,FUN_1016ee40
 1016ef30,103,new,,,FUN_1016ef30
 1016efa0,65,new,,,FUN_1016efa0
-1016f0a0,405,review,00012d6a,string: strings +0 -1; floats -2.0; calls 2/8; vcalls +0x10 -0x58 -0x0 -0xc; code 0.21,FFileManagerWindows::CreateFileReader
+1016f0a0,405,review,00012d6a,string: strings +0 -1; floats -2.0; calls 2/8; vcalls +0x10 -0x58 -0x0 -0xc; code 0.23,FFileManagerWindows::CreateFileReader
 1016f235,20,library,,,Catch@1016f235
 1016f249,28,library,,,Catch@1016f249
 1016f270,238,new,,,FArchiveFileReaderWindows::FArchiveFileReaderWindows
 1016f35e,20,library,,,Catch@1016f35e
 1016f372,28,library,,,Catch@1016f372
 1016f3c0,36,new,,,FUN_1016f3c0
-1016f440,412,review,000123b0,string: strings +0 -1; code 0.49,FUN_1016f440
+1016f440,412,review,000123b0,string: strings +0 -1,FUN_1016f440
 1016f6e0,33,new,,,FUN_1016f6e0
 1016f710,143,new,,,FArchiveFileReaderWindows::~FArchiveFileReaderWindows
 1016f79f,20,library,,,Catch@1016f79f
 1016f7b3,28,library,,,Catch@1016f7b3
-1016f7d0,473,review,00012e91,string: strings +0 -2; floats --2.0; calls 2/8; vcalls -0xc -0x0; code 0.27,FFileManagerWindows::CreateFileWriter
+1016f7d0,473,review,00012e91,string: strings +0 -2; floats --2.0; calls 2/8; vcalls -0xc -0x0; code 0.37,FFileManagerWindows::CreateFileWriter
 1016f9a9,20,library,,,Catch@1016f9a9
 1016f9bd,28,library,,,Catch@1016f9bd
 1016f9e0,205,new,,,FUN_1016f9e0
@@ -3644,19 +3644,19 @@ address,size,status,xbox,how,name
 101709f9,28,library,,,Catch@101709f9
 10170a60,39,same,0003deaa,name,USystem::USystem(void)
 10170a90,59,new,,,EdClearLoadErrors(void)
-10170ae0,1490,review,0003de82,name: strings +8 -2; calls 31/1; vcalls +0xc; code 0.04,appPlatformPreInit
+10170ae0,1490,review,0003de82,name: strings +8 -2; calls 31/1; vcalls +0xc; code 0.29,appPlatformPreInit
 101710c3,17,library,,,Catch@101710c3
 101710d4,7,library,,,Catch@101710d4
 101710db,20,library,,,Catch@101710db
 101710ef,28,library,,,Catch@101710ef
-10171110,748,review,0003df75,name: strings +3 -20; floats -1.36426e-09 -1e-06 -1.0; calls 12/15; vcalls -0x0 -0xc -0x8 +1 more; code 0.25,appPlatformInit
+10171110,748,review,0003df75,name: strings +3 -20; floats -1.36426e-09 -1e-06 -1.0; calls 12/15; vcalls -0x0 -0xc -0x8 +1 more; code 0.27,appPlatformInit
 101713fc,26,library,,,Catch@101713fc
 10171416,29,library,,,Catch@10171416
 10171433,964,new,,,FUN_10171433
 101717f7,46,library,,,Catch@101717f7
-10171825,690,review,0003e522,string: floats +3.14 +1000.0 -1.36426e-09; calls 6/4; code 0.44,appLogPlatformInfoXbox_part2
+10171825,690,review,0003e522,string: floats +3.14 +1000.0 -1.36426e-09; calls 6/4; code 0.29,appLogPlatformInfoXbox_part2
 10171ad7,58,library,,,Catch@10171ad7
-10171b11,323,review,0003e637,string: strings +0 -1; calls 7/8; vcalls -0x0 -0xc,appLogPlatformInfoXbox_part4
+10171b11,323,review,0003e637,string: strings +0 -1; calls 7/8; code 0.44,appLogPlatformInfoXbox_part4
 10171c54,29,library,,,Catch@10171c54
 10171c71,28,library,,,Catch@10171c71
 10171c8d,240,new,,,FUN_10171c8d
@@ -3672,9 +3672,9 @@ address,size,status,xbox,how,name
 10171ef0,1722,new,,,FFileManagerGeneric::Copy
 101725bc,20,library,,,Catch@101725bc
 101725d0,29,library,,,Catch@101725d0
-101725f0,372,review,00012bd7,string: strings +0 -1; calls 3/16; vcalls -0xc; code 0.11,XboxFileManagerShutdown
+101725f0,372,review,00012bd7,string: strings +0 -1; calls 3/16,XboxFileManagerShutdown
 10172770,323,new,,,FUN_10172770
-101728c0,637,review,0003e85c,name: floats +-2.0; calls 7/1; vcalls +0xc; code 0.15,appClipboardPaste(void)
+101728c0,637,changed,0003e85c,name: floats +-2.0; calls 7/1; reviewed: returns the system clipboard's text; the xbox's always returns an empty string,appClipboardPaste(void)
 10172b47,20,library,,,Catch@10172b47
 10172b5b,29,library,,,Catch@10172b5b
 10172b80,617,review,0003b4cf,name: strings +1 -0; floats +2.0; calls 6/0; vcalls +0xc; code 0.00,appGetDllHandle(char const *)
@@ -3689,7 +3689,7 @@ address,size,status,xbox,how,name
 101735e0,445,new,,,FFileManagerWindows::FindFiles
 1017379d,20,library,,,Catch@1017379d
 101737b1,28,library,,,Catch@101737b1
-101737d0,1366,review,0003e8a8,name: strings +4 -1; calls 28/25; vcalls -0xc,"virtual USystem::Exec(char const *, class FOutputDevice &)"
+101737d0,1366,review,0003e8a8,name: strings +4 -1; calls 28/25,"virtual USystem::Exec(char const *, class FOutputDevice &)"
 10173d30,1551,new,,,appCleanFileCache(void)
 1017436d,17,library,,,Catch@1017436d
 1017437e,7,library,,,Catch@1017437e
@@ -3715,7 +3715,7 @@ address,size,status,xbox,how,name
 10175ff0,26,same,0001fcd0,calls,deflateInit_
 10176010,59,same,0001e823,alike,inflateReset
 10176050,62,same,0001e85c,calls,inflateEnd
-10176090,251,review,0001e896,calls: vcalls +0x24,inflateInit2_
+10176090,251,same,0001e896,calls,inflateInit2_
 10176190,19,same,0001e97c,calls,inflateInit_
 101761b0,953,same,0001e98c,string,inflate
 101765b0,134,new,,,FUN_101765b0
@@ -3749,7 +3749,7 @@ address,size,status,xbox,how,name
 101790a0,1728,review,00021d83,calls: calls 6/5,inflate_codes
 10179790,10,same,000222de,calls,inflate_codes_free
 101797a0,1244,review,000222e8,calls: arguments,huft_build
-10179c90,159,review,0002266e,string: vcalls +0x24,inflate_trees_bits
+10179c90,159,same,0002266e,string,inflate_trees_bits
 10179d30,346,review,000226ec,string: vcalls -0x20 -0x24,inflate_trees_dynamic
 10179e90,40,same,000227e8,calls,inflate_trees_fixed
 10179ec0,320,same,0002280f,calls,inflate_flush
@@ -3770,7 +3770,7 @@ address,size,status,xbox,how,name
 1017a662,6,library,,,MSVCR71.DLL::_CIpow
 1017a668,6,library,,,MSVCR71.DLL::_CIfmod
 1017a670,61,library,,,__chkstk
-1017a6b0,117,inline,,inlined into FCoords::OrthoRotation on the Xbox,FUN_1017a6b0
+1017a6b0,117,inline,,inlined into UObject::execFloatToByte on the Xbox,FUN_1017a6b0
 1017a730,52,library,,,__allmul
 1017a764,74,library,,,`eh_vector_constructor_iterator'
 1017a7ae,24,new,,,FUN_1017a7ae

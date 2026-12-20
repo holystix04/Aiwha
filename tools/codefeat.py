@@ -201,9 +201,16 @@ def _collect(img, f, ordered, entry, bounds, starts):
                 f.tail.append(t)
             continue
         if m == "jmp" and ops and ops[0].type == x86.X86_OP_MEM:
-            a = _operand_addr(img, ops[0])
+            op = ops[0]
+            a = _operand_addr(img, op)
             if a is not None and a in img.imports:
                 f.calls.append(("imp",) + img.imports[a])
+            elif a is None and op.mem.base and op.mem.base not in STACK and not op.mem.index:
+                # a virtual call made as a tail call: jmp [vtable + slot]
+                if op.mem.base in imp_regs:
+                    f.imports[(imp_regs[op.mem.base], op.mem.disp)] += 1
+                else:
+                    f.vcalls[op.mem.disp] += 1
             continue
         if m in BRANCH:
             continue
@@ -343,12 +350,14 @@ SSE_FLOAT = {"movss", "movsd", "addss", "subss", "mulss", "divss", "minss", "max
 
 
 def _data_ref(img, f, a, mnemonic, size, dest=False):
-    s = img.string(a)
+    sse = mnemonic in SSE_FLOAT and not dest
+    fpu = mnemonic.startswith("f") and mnemonic not in ("fstp", "fst", "fistp", "fist", "fnstcw", "fldcw", "fnstsw")
+    # a float load reads a float, even one whose bytes spell a short string: 0.95f is "33s?"
+    s = None if fpu or sse else img.string(a)
     if s is not None:
         f.strings[s] += 1
         return
-    sse = mnemonic in SSE_FLOAT and not dest
-    if mnemonic.startswith("f") and mnemonic not in ("fstp", "fst", "fistp", "fist", "fnstcw", "fldcw", "fnstsw") or sse:
+    if fpu or sse:
         b = img.read(a, 8)
         if size in (4, 8) and len(b) == 8:
             v = struct.unpack("<d" if size == 8 else "<f", b[:size])[0]

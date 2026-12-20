@@ -799,6 +799,25 @@ bool port::HasFocus(int* changes)
     return GFocus;
 }
 
+// sdl's clipboard belongs to the main thread, so the game thread waits for it there
+void port::SetClipboardText(const char* text)
+{
+    SDL_RunOnMainThread([](void* Arg) { SDL_SetClipboardText(static_cast<const char*>(Arg)); }, const_cast<char*>(text), true);
+}
+
+std::string port::ClipboardText()
+{
+    std::string Text;
+    SDL_RunOnMainThread([](void* Arg) {
+        if (char* Got = SDL_GetClipboardText())
+        {
+            *static_cast<std::string*>(Arg) = Got;
+            SDL_free(Got);
+        }
+    }, &Text, true);
+    return Text;
+}
+
 bool port::PadConnected(int index)
 {
     if (index == 0)

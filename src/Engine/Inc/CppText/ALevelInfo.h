@@ -8,12 +8,12 @@
     void CheckForErrors() override;
     // 0x001293dc. spawns the level's default physics volume the first time.
     APhysicsVolume* GetDefaultPhysicsVolume();
-    // 0x000a69a5. CT's name. whether the client has more than one viewport.
+    // 0x000a69a5. CT's name. always false on the pc.
     UBOOL IsSplitScreen() const;
-    // 0x000a70a9. CT's name. whether the game engine's last url has the LAN option.
+    // 0x000a70a9. CT's name. always false on the pc.
     UBOOL IsSystemLink();
-    // 0x000a5e13. CT's name.
-    void DeterminePlatform() { bIsConsole = 1; }
+    // 0x000a5e13. CT's name. pc (engine 0x10446350): clears bIsConsole, which the xbox sets.
+    void DeterminePlatform() { bIsConsole = 0; }
     // 0x00129484. the highest priority volume at the location, from the actor's touch list or the collision hash.
     APhysicsVolume* GetPhysicsVolume(const FVector& Loc, AActor* A, UBOOL bUseTouch);
     // 0x001218a4

@@ -63,7 +63,7 @@ address,size,status,xbox,how,name
 10903312,20,library,,,Catch@10903312
 10903326,29,library,,,Catch@10903326
 10903420,35,new,,,FUN_10903420
-10903460,9,same,000168d5,calls: arguments; vcalls -0xc; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10903460
+10903460,9,same,000168d5,calls: arguments; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10903460
 109035b0,17,new,,,FUN_109035b0
 109035d0,52,new,,,FUN_109035d0
 10903650,19,new,,,FUN_10903650
@@ -101,7 +101,7 @@ address,size,status,xbox,how,name
 10904c26,29,library,,,Catch@10904c26
 10904c70,89,new,,,FUN_10904c70
 10904d40,26,new,,,FUN_10904d40
-10904d60,44,new,,,FUN_10904d60
+10904d60,44,inline,,inlined into TMap::Empty_Section on the Xbox,FUN_10904d60
 10904de0,3506,new,,,FExecHook::Exec
 10905b92,20,library,,,Catch@10905b92
 10905ba6,29,library,,,Catch@10905ba6
@@ -125,16 +125,16 @@ address,size,status,xbox,how,name
 10906abd,7,library,,,Catch@10906abd
 10906ac4,23,library,,,Catch@10906ac4
 10906adb,29,library,,,Catch@10906adb
-10906b00,88,same,00016393,calls: vcalls -0xc; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10906b00
+10906b00,88,same,00016393,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10906b00
 10906b90,476,new,,,MainLoopCtor
 10906cdf,20,library,,,Catch@10906cdf
 10906cf3,12,library,,,Catch@10906cf3
 10906d8c,20,library,,,Catch@10906d8c
 10906da0,30,library,,,Catch@10906da0
-10906dc0,127,changed,00014b7f,name: floats -4294970000.0 -0.001; calls 3/2; arguments; vcalls -0x80; code 0.00; reviewed: sleeps out each frame to the engine's max tick rate and takes -FIXEDFPS=; the xbox loop never sleeps,MainLoop
+10906dc0,127,changed,00014b7f,name: floats -4294970000.0 -0.001; calls 3/2; arguments; vcalls -0x80; reviewed: sleeps out each frame to the engine's max tick rate and takes -FIXEDFPS=; the xbox loop never sleeps,MainLoop
 10906e3f,20,library,,,Catch@10906e3f
 10906e53,30,library,,,Catch@10906e53
-10906e80,99,same,00015c0b,calls: calls 1/1; vcalls -0xc; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10906e80
+10906e80,99,same,00015c0b,calls: calls 1/1; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10906e80
 10906f00,5,new,,,FUN_10906f00
 10906f10,78,new,,,FUN_10906f10
 10906f60,34,new,,,FUN_10906f60
@@ -170,21 +170,21 @@ address,size,status,xbox,how,name
 10907720,94,same,00014aa7,name,FConfigCacheIni::SetBool
 1090777e,20,library,,,Catch@1090777e
 10907792,29,library,,,Catch@10907792
-109077b0,86,same,00014840,name: code 0.38; reviewed: checked by hand,FConfigCacheIni::Dump
+109077b0,86,same,00014840,name: code 0.50; reviewed: checked by hand,FConfigCacheIni::Dump
 10907806,20,library,,,Catch@10907806
 1090781a,30,library,,,Catch@1090781a
 10907840,140,same,00015fae,name,TMap::Dump
 109078b9,20,library,,,Catch@109078b9
 109078cd,30,library,,,Catch@109078cd
-10907900,241,same,00014412,name: vcalls +0x8; code 0.49; reviewed: checked by hand,FConfigCacheIni::Flush
+10907900,241,same,00014412,name; reviewed: checked by hand,FConfigCacheIni::Flush
 109079f1,20,library,,,Catch@109079f1
 10907a05,30,library,,,Catch@10907a05
-10907a30,52,new,,,FUN_10907a30
+10907a30,52,inline,,inlined into FConfigCacheIni::Flush on the Xbox,FUN_10907a30
 10907a70,15,library,,"in our source, but no Xbox function matched; reviewed: checked by hand: exception unwind for Write's temporary array, named by Write's guard",FConfigFile::Write
-10907a80,812,same,00013c10,name: strings +0 -1; calls 21/26; vcalls +0x8 -0xc -0x44; reviewed: checked by hand: the pc has no check for an unset settings folder; our launcher sets it before the config cache exists,FConfigFile::Write
+10907a80,812,same,00013c10,name: strings +0 -1; calls 21/26; vcalls +0x8 -0xc -0x44; code 0.38; reviewed: checked by hand: the pc has no check for an unset settings folder; our launcher sets it before the config cache exists,FConfigFile::Write
 10907dac,20,library,,,Catch@10907dac
 10907dc0,30,library,,,Catch@10907dc0
-10907de0,52,same,000162b7,calls: code 0.38; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,thunk_FUN_000162c4 (ghidra text)
+10907de0,52,same,000162b7,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,thunk_FUN_000162c4 (ghidra text)
 10907e20,146,same,00016238,calls,TMap::Rehash
 10907ec0,52,new,,,FUN_10907ec0
 10907f00,256,new,,,FUN_10907f00
@@ -193,8 +193,8 @@ address,size,status,xbox,how,name
 10908030,66,new,,,FUN_10908030
 10908080,44,new,,,FUN_10908080
 109080b0,139,same,00015b69,calls: calls 2/2; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_109080b0
-10908140,28,same,00016010,calls: calls 1/1; code 0.29; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10908140
-10908160,333,same,0001708e,calls: vcalls +0x8; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,TArray::Realloc
+10908140,28,same,00016010,calls: calls 1/1; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10908140
+10908160,333,same,0001708e,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,TArray::Realloc
 10908282,20,library,,,Catch@10908282
 10908296,30,library,,,Catch@10908296
 109082e0,46,same,00015da3,calls,TMap::Empty
@@ -202,7 +202,7 @@ address,size,status,xbox,how,name
 1090841d,20,library,,,Catch@1090841d
 10908431,30,library,,,Catch@10908431
 10908480,140,same,00015e73,calls,TMap::Remove_FString
-10908510,238,same,0001678d,calls: vcalls +0xc; code 0.45; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,TArray::Remove
+10908510,238,same,0001678d,calls: code 0.50; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,TArray::Remove
 109085fe,20,library,,,Catch@109085fe
 10908612,29,library,,,Catch@10908612
 10908630,90,new,,,FUN_10908630
@@ -216,7 +216,7 @@ address,size,status,xbox,how,name
 109093b4,20,library,,,Catch@109093b4
 109093c8,30,library,,,Catch@109093c8
 109093f0,201,same,00015ecf,calls,TMap::Find_FString
-109094c0,239,same,00013bb3,name: vcalls +0x8; code 0.16; reviewed: checked by hand,FConfigFile::ClearDirty
+109094c0,239,same,00013bb3,name: vcalls +0x8; code 0.32; reviewed: checked by hand,FConfigFile::ClearDirty
 109095af,20,library,,,Catch@109095af
 109095c3,30,library,,,Catch@109095c3
 109095f0,73,new,,,FUN_109095f0
@@ -225,13 +225,13 @@ address,size,status,xbox,how,name
 10909893,30,library,,,Catch@10909893
 109098c0,201,new,,,FUN_109098c0
 10909990,73,same,00015bee,calls,FUN_10909990
-109099e0,334,same,00013ff7,name: calls 6/6; vcalls +0xc; code 0.48; reviewed: checked by hand: the same nonzero number written differently is still no change,FConfigFile::SetString
+109099e0,334,same,00013ff7,name: calls 6/6; reviewed: checked by hand: the same nonzero number written differently is still no change,FConfigFile::SetString
 10909b2e,20,library,,,Catch@10909b2e
 10909b42,29,library,,,Catch@10909b42
 10909b60,88,new,,,FUN_10909b60
 10909bc0,154,new,,,FUN_10909bc0
 10909c60,44,new,,,FUN_10909c60
-10909c90,333,new,,,TArray::Realloc
+10909c90,333,inline,,inlined into TMap::Empty_Section on the Xbox,TArray::Realloc
 10909db2,20,library,,,Catch@10909db2
 10909dc6,30,library,,,Catch@10909dc6
 10909e10,237,same,00015cae,calls,TMap::Set_FConfigSection
@@ -261,7 +261,7 @@ address,size,status,xbox,how,name
 1090a9d0,86,new,,,FUN_1090a9d0
 1090aa30,115,new,,,FUN_1090aa30
 1090aab0,38,new,,,FUN_1090aab0
-1090aae0,209,same,000144ca,alike: code 0.50; reviewed: checked by hand: UnloadLocalizedFiles,FConfigCacheIni::UnloadInts
+1090aae0,209,same,000144ca,alike; reviewed: checked by hand: UnloadLocalizedFiles,FConfigCacheIni::UnloadInts
 1090abb1,20,library,,,Catch@1090abb1
 1090abc5,30,library,,,Catch@1090abc5
 1090abf0,78,same,0001456a,name,FConfigCacheIni::Detach
@@ -270,16 +270,16 @@ address,size,status,xbox,how,name
 1090ac70,383,same,00014580,"name: calls 4/3; vcalls +0x8; reviewed: checked by hand: only the key length is checked against the size, as ours",FConfigCacheIni::GetSection
 1090adef,20,library,,,Catch@1090adef
 1090ae03,30,library,,,Catch@1090ae03
-1090ae30,221,same,0001466c,name: calls 6/6; vcalls -0xc; reviewed: checked by hand,FConfigCacheIni::GetSectionPrivate
+1090ae30,221,same,0001466c,name: calls 6/6; reviewed: checked by hand,FConfigCacheIni::GetSectionPrivate
 1090af0d,20,library,,,Catch@1090af0d
 1090af21,29,library,,,Catch@1090af21
-1090af40,177,same,000146fc,name: calls 7/7; vcalls -0xc; reviewed: checked by hand,FConfigCacheIni::SetString
+1090af40,177,same,000146fc,name: calls 7/7; reviewed: checked by hand,FConfigCacheIni::SetString
 1090aff1,20,library,,,Catch@1090aff1
 1090b005,29,library,,,Catch@1090b005
 1090b030,201,same,00014770,name,FConfigCacheIni::EmptySection
 1090b0f9,20,library,,,Catch@1090b0f9
 1090b10d,30,library,,,Catch@1090b10d
-1090b130,46,same,00015c2c,calls: vcalls -0xc; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,TMap::Empty_Section
+1090b130,46,same,00015c2c,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,TMap::Empty_Section
 1090b160,107,same,000147fb,name,FConfigCacheIni::Init
 1090b1cb,20,library,,,Catch@1090b1cb
 1090b1df,30,library,,,Catch@1090b1df
@@ -296,7 +296,7 @@ address,size,status,xbox,how,name
 1090b4e0,20,library,,,Catch@1090b4e0
 1090b4f4,29,library,,,Catch@1090b4f4
 1090b520,34,new,,,FUN_1090b520
-1090b550,130,same,00014ae8,name: constructor or destructor: arguments; vcalls -0xc,FConfigCacheIni::~FConfigCacheIni
+1090b550,130,same,00014ae8,name: constructor or destructor: arguments,FConfigCacheIni::~FConfigCacheIni
 1090b5d2,20,library,,,Catch@1090b5d2
 1090b5e6,30,library,,,Catch@1090b5e6
 1090b660,310,new,,,TArray::Serialize

@@ -1429,3 +1429,182 @@ ctgame.dll,1004c6c0,same,"checked by hand: IMPLEMENT_CLASS static constructor of
 ctgame.dll,1004c760,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateSquad; same class size (0x38), cast flags and class flags as the xbox"
 ctgame.dll,1004c800,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateTether; same class size (0x38), cast flags and class flags as the xbox"
 ctgame.dll,1004c8a0,same,"checked by hand: IMPLEMENT_CLASS static constructor of UStateWander; same class size (0x34), cast flags and class flags as the xbox"
+engine.dll,10446360,changed,returns 0; the xbox asks whether the last url has the LAN option
+engine.dll,10446370,changed,returns 0; the xbox asks whether the client has more than one viewport
+engine.dll,10446350,changed,"clears bIsConsole, which the xbox sets"
+engine.dll,1030a820,same,checked by hand: the xbox inlined IsSystemLink
+engine.dll,104e9110,same,checked by hand: the xbox inlined IsSplitScreen
+engine.dll,103ba680,same,"checked by hand: jumps to AnimEnd, the event the xbox inlined"
+engine.dll,1044a7a0,changed,returns IsLocallyControlled(); the xbox tests the controller's bIsPlayer
+engine.dll,1030b3d0,same,checked by hand: StaticClass; the pair is wrong
+engine.dll,1030b450,same,checked by hand: StaticClass; the pair is wrong
+engine.dll,1044a770,same,checked by hand: tail call through the same vtable slot
+engine.dll,10328b60,same,checked by hand
+engine.dll,10328b70,same,checked by hand
+engine.dll,10354eb0,same,"checked by hand: Params[StimType].Group, as our inline; the xbox pair is ACTBot::CanDodge, which is wrong"
+engine.dll,10446c40,same,"checked by hand: CleanupRegions, which the xbox inlined, then AActor::Destroy"
+engine.dll,1047ad10,same,checked by hand: empties NavPts; the xbox inlined TArray::Empty
+engine.dll,10563f40,same,checked by hand: a tail call to ReceiveStimulus
+engine.dll,10354dd0,same,"checked by hand: drops a reference and deletes at none, as our callers do inline; the xbox pair is ACTBot::SetGestureSuite, which is wrong"
+engine.dll,103b1ee0,same,checked by hand
+engine.dll,10354e20,same,checked by hand
+engine.dll,103b1100,same,checked by hand: a tail call through the same vtable slot
+engine.dll,10321790,same,"checked by hand: AActor::DebugOutput, which the xbox inlined"
+engine.dll,10329500,same,checked by hand
+engine.dll,103b2040,same,"checked by hand: UObject::DebugOutput calls DebugOutputSelf, which the xbox calls directly"
+engine.dll,10446320,same,checked by hand: our ALevelInfo::Destroy has it inline
+engine.dll,104e9fe0,same,checked by hand
+engine.dll,1043e590,same,checked by hand
+engine.dll,1033d530,same,checked by hand: the xbox's LightLifeRatio
+engine.dll,104848d0,same,checked by hand: our HasCue
+engine.dll,10484ae0,same,checked by hand: the music code the xbox inlined
+engine.dll,104e97d0,same,checked by hand: a tail call through the same vtable slot
+engine.dll,103b1130,same,checked by hand: a tail call through the same vtable slot
+engine.dll,103ec190,same,checked by hand
+engine.dll,1043e290,same,checked by hand: the event wrappers the xbox inlined
+engine.dll,103b1d40,same,checked by hand
+engine.dll,103c2610,same,"checked by hand: an assertion loop the pc build keeps, then Empty"
+engine.dll,1032cc00,same,checked by hand
+engine.dll,103c4cf0,same,checked by hand
+engine.dll,103ca020,same,checked by hand
+engine.dll,1032cce0,same,checked by hand
+engine.dll,10328f90,same,"checked by hand: calls AActor::DebugOutputSelf, as the xbox; our source called UObject's"
+engine.dll,103f0280,same,checked by hand
+engine.dll,104efca0,same,checked by hand
+engine.dll,10621ef4,library,checked by hand: the c runtime's float to integer conversion; the xbox pair is wrong
+engine.dll,104f6730,same,checked by hand
+engine.dll,10422610,same,checked by hand
+engine.dll,103ecef0,same,checked by hand
+engine.dll,1033bd50,same,checked by hand: the AnimEnd event
+engine.dll,103ed300,same,checked by hand
+engine.dll,103ed3b0,same,checked by hand
+engine.dll,103ecd50,same,checked by hand
+engine.dll,103ecfa0,same,checked by hand
+engine.dll,103ed140,same,checked by hand
+engine.dll,104ede40,same,checked by hand: the pc times script into a cycle counter nothing shows; the xbox stub stands
+engine.dll,104edef0,same,checked by hand: the pc times script into a cycle counter nothing shows; the xbox stub stands
+engine.dll,104814a0,same,checked by hand
+engine.dll,104ee8b0,same,checked by hand
+engine.dll,103ec0b0,same,checked by hand
+engine.dll,104e98a0,same,checked by hand
+engine.dll,1032d130,same,"checked by hand: PlayerShootingGhosts, inlined"
+engine.dll,103f0c60,new,"checked by hand: SetFocus(FVector), which sets FocalPoint; our source has only the actor overload, which the xbox pair is"
+engine.dll,103f0d30,same,"checked by hand: our SetFocus(AActor*), xbox 0x000fdb03"
+engine.dll,104ee940,same,checked by hand
+engine.dll,104e9680,same,checked by hand: the flag tested is bHidden
+engine.dll,10309f80,same,"checked by hand: X_ClientValidate, which the xbox inlined"
+engine.dll,10360650,same,checked by hand: the event wrapper
+engine.dll,10360700,same,checked by hand: the event wrapper
+engine.dll,104f8600,same,checked by hand: our execX_ClientValidate has it inline
+engine.dll,103eb700,same,checked by hand
+engine.dll,1032c9f0,same,checked by hand
+engine.dll,10360ac0,same,checked by hand: the event wrapper
+engine.dll,104e95a0,same,checked by hand
+engine.dll,103607b0,same,checked by hand: the pc's name for eventClientHearSound; our ClientHearSound is the pc's X_ClientHearSound
+engine.dll,104f7050,same,checked by hand: our ClientHearSound; the pc also passes viewport 0 in the editor
+engine.dll,105773a0,same,checked by hand
+engine.dll,104eee00,same,"checked by hand: the pc reads GAudioMaxRadiusMultiplier, which core.dll sets to 100 and nothing writes"
+engine.dll,1044b110,same,"checked by hand: the pc reads GAudioMaxRadiusMultiplier, which core.dll sets to 100 and nothing writes"
+engine.dll,1044b3c0,same,"checked by hand: the pc reads GAudioMaxRadiusMultiplier, which core.dll sets to 100 and nothing writes"
+engine.dll,10481eb0,same,"checked by hand: the pc also skips the teleporter test and takes every goal's radius in the editor"
+engine.dll,104efbb0,same,"checked by hand"
+engine.dll,10309570,same,"checked by hand: StaticClass"
+engine.dll,10309880,same,"checked by hand: StaticClass"
+engine.dll,10354f20,same,"checked by hand: compiler-generated member-wise copy"
+engine.dll,1039b170,same,"checked by hand: compiler-generated member-wise copy"
+engine.dll,10359d00,same,"checked by hand"
+engine.dll,103ec4e0,same,"checked by hand"
+engine.dll,103c6dd0,changed,"warns in a message box, after leaving fullscreen, when system.ini's [Warnings] DisplayZeroScaleWarning is set (False as shipped), and keeps bSelected in the editor; not ported, we have no editor and no message box"
+engine.dll,103c24b0,same,"checked by hand: the InitInputSystem event wrapper, which the xbox inlined"
+engine.dll,1032b070,same,"checked by hand"
+engine.dll,1032c1c0,same,"checked by hand"
+engine.dll,1032cef0,same,"checked by hand"
+engine.dll,103609d0,same,"checked by hand: the event wrapper"
+engine.dll,10360eb0,same,"checked by hand: the event wrapper"
+engine.dll,10361610,same,"checked by hand: the event wrapper"
+engine.dll,10361700,same,"checked by hand: the event wrapper"
+engine.dll,103b1180,same,"checked by hand"
+engine.dll,103c7620,same,"checked by hand"
+engine.dll,103c4d90,same,"checked by hand"
+engine.dll,103ba470,same,"checked by hand"
+engine.dll,103bbfa0,same,"checked by hand: the same constants, loaded more often"
+engine.dll,10319a10,same,"checked by hand: the pc inverts FMatrix(Rotation) where the xbox builds the inverse rotation, and divides the scale by DrawScale where the xbox multiplies by its inverse; the same matrix up to rounding"
+engine.dll,103b4420,same,"checked by hand: the same properties in the same order; the pc calls StaticFindObjectChecked through a register"
+engine.dll,103b5ca0,same,"checked by hand: the same properties in the same order; the pc calls StaticFindObjectChecked through a register"
+engine.dll,103b7040,same,"checked by hand: the same properties in the same order; the pc calls StaticFindObjectChecked through a register"
+engine.dll,103b7af0,same,"checked by hand: the same properties in the same order; the pc calls StaticFindObjectChecked through a register"
+engine.dll,103eee70,same,"checked by hand"
+engine.dll,103f3d20,same,"checked by hand"
+engine.dll,103f3e60,same,"checked by hand"
+engine.dll,103f3fe0,same,"checked by hand"
+engine.dll,103f46f0,same,"checked by hand"
+engine.dll,103f4b80,same,"checked by hand"
+engine.dll,103f65d0,same,"checked by hand"
+engine.dll,103f66b0,same,"checked by hand"
+engine.dll,10424480,same,"checked by hand"
+engine.dll,10424650,same,"checked by hand"
+engine.dll,10406ab0,same,"checked by hand"
+engine.dll,1047c180,same,"checked by hand"
+engine.dll,10428300,same,"checked by hand"
+engine.dll,10425050,same,"checked by hand: finds the current map with appStrcmp, as the xbox; our source used appStricmp"
+engine.dll,10428010,same,"checked by hand"
+engine.dll,10423940,same,"checked by hand"
+engine.dll,10423b20,same,"checked by hand"
+engine.dll,10423e30,same,"checked by hand"
+engine.dll,104498a0,same,"checked by hand"
+engine.dll,1044b890,same,"checked by hand: UpdateTimers, inlined"
+engine.dll,1047ad20,same,"checked by hand: the pc also destroys the markers in the editor"
+engine.dll,1044a860,same,"checked by hand"
+engine.dll,104809e0,same,"checked by hand"
+engine.dll,10484910,same,"checked by hand"
+engine.dll,10488170,changed,"a jump with no goal actor aims at the destination itself, where the xbox reads the missing goal's height; in the editor it also steps 16 and checks headroom after each step"
+engine.dll,105824a0,same,"checked by hand"
+engine.dll,10583390,same,"checked by hand"
+engine.dll,10585cd0,same,"checked by hand"
+engine.dll,10588710,same,"checked by hand"
+engine.dll,10489960,same,"checked by hand"
+engine.dll,104900b0,same,"checked by hand"
+engine.dll,10490a30,same,"checked by hand: the FellOutOfWorld event wrapper, which the xbox inlined"
+engine.dll,104ee690,same,"checked by hand"
+engine.dll,104ee7b0,same,"checked by hand"
+engine.dll,104f5bf0,same,"checked by hand"
+engine.dll,104efd70,same,"checked by hand"
+engine.dll,104f63c0,same,"checked by hand"
+engine.dll,104f64f0,same,"checked by hand"
+engine.dll,104f5e20,same,"checked by hand"
+engine.dll,104f6ce0,same,"checked by hand"
+engine.dll,104f95f0,same,"checked by hand"
+engine.dll,104f88d0,same,"checked by hand"
+engine.dll,104f8b20,same,"checked by hand"
+engine.dll,10483550,same,"checked by hand: every constant, trace and adjust target"
+engine.dll,10486f20,same,"checked by hand: every constant, trace and the jump branch"
+engine.dll,1048e180,same,"checked by hand"
+engine.dll,1048e630,same,"checked by hand"
+engine.dll,1048f900,same,"checked by hand"
+engine.dll,10495fe0,same,"checked by hand"
+engine.dll,10493e90,same,"checked by hand"
+engine.dll,10492300,same,"checked by hand"
+engine.dll,10492b60,same,"checked by hand: every constant and branch"
+engine.dll,104942d0,same,"checked by hand"
+engine.dll,10491710,same,"checked by hand: calcVelocity as a fluid, and the moved test from the stepped height, as the xbox; our source passed bFluid 0 and tested the unstepped height"
+engine.dll,10495a50,same,"checked by hand: the sink speed in double, as the xbox; our source used float"
+engine.dll,10496dc0,same,"checked by hand: the three floor tests against 0.7 in double, as the xbox; our source used float"
+engine.dll,103ce7d0,same,"checked by hand"
+engine.dll,103f0330,same,"checked by hand"
+engine.dll,103f0840,same,"checked by hand"
+engine.dll,103f1990,same,"checked by hand: 0.8 and 0.9 in double and the pitch rounded half to even, as the xbox; our source used floats and lround"
+engine.dll,10406bf0,same,"checked by hand"
+engine.dll,1047fa40,same,"checked by hand: SearchPath; empties the caller's path, as the xbox; our source emptied the heap instead"
+engine.dll,10482880,same,"checked by hand: the pc also returns SuggestFallVelocity at once in the editor"
+engine.dll,10484480,same,"checked by hand: our APawn::UpdateAim"
+engine.dll,10486040,same,"checked by hand"
+engine.dll,10487df0,same,"checked by hand"
+engine.dll,10489c90,same,"checked by hand: our DrawTeamBeacon; measures the label in SmallFont, as the xbox; our source used TinyFont"
+engine.dll,1048ae50,same,"checked by hand"
+engine.dll,104b85c0,same,"checked by hand: sizes the ambient sound sphere to the screen (-1 sides), as the xbox; our source drew 32"
+engine.dll,104ba540,same,"checked by hand"
+engine.dll,104ba650,same,"checked by hand"
+engine.dll,1058c9b0,same,"checked by hand: the KSkelConvulse event wrapper, which the xbox inlined"
+engine.dll,104e8e30,changed,"copies the string to the system clipboard; the xbox does nothing"
+engine.dll,104e8f10,changed,"returns the system clipboard's text; the xbox returns an empty string"
+core.dll,101728c0,changed,"returns the system clipboard's text; the xbox's always returns an empty string"

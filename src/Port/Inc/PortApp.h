@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 namespace port {
 
@@ -96,6 +97,9 @@ const char* KeyName(int key);
 void ReadMouseMotion(float& dx, float& dy);
 // captured, the pointer is hidden and held in the window, and only motion is read
 void SetMouseCapture(bool capture);
+// the system clipboard's text, in UTF-8: replaced, and read (empty when it holds no text)
+void SetClipboardText(const char* text);
+std::string ClipboardText();
 // whether the window has the keyboard focus. the count goes up every time the focus moves.
 bool HasFocus(int* changes);
 

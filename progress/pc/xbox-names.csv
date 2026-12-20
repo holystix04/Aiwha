@@ -68,10 +68,9 @@ xbox,xbox_name,pc_name
 00032258,ACoverPoint::IsNodeFree,ACoverPoint::IsAvailable(void) const
 000328f7,,AProjector::PostEditLoad(void)
 00032986,,AProjector::TickSpecial(float)
-00034718,,UCameraEffect::~UCameraEffect(void)
 0003480c,HasRendMap8,UViewport::IsDepthComplexity(void)
 00034f8e,,appItoa(int)
-00035450,Parse_INT,FString::operator*(void) const
+00035450,Parse_INT,UObject::GetOuter(void) const
 0003547d,ParseBool,"ParseUBOOL(char const *, char const *, int &)"
 000359ae,MakeTempFilename,"appCreateTempFilename(char const *, char *)"
 000359e2,,FFileStream::Init(int)
@@ -90,14 +89,12 @@ xbox,xbox_name,pc_name
 00036eaf,Parse_FString,"Parse(char const *, char const *, class FString &)"
 000375b0,TArray::AddItem,FEngineSystemsUpdate::Add(void (__fastcall *)(void))
 00037d05,,FStringTemp::~FStringTemp(void)
-00038273,ViewportHasDynamicLights,UViewport::IsLit(void)
 00038438,UVertMesh::NumAnimSeqs,UVertMesh::GetAnimCount(void)
 00038445,UVertMesh::GetAnimSeq,UVertMesh::GetAnimIndexed(int)
 00038536,FBox::operator+=_FBox,FBox::operator+=(class FBox const &)
 000385e7,,FBox::operator+(class FBox const &) const
 00038616,,TArray::Realloc
 0003888d,,TArray::Realloc
-00038b58,UPrimitive::UPrimitive (ghidra text),UFluidSurfacePrimitive::UFluidSurfacePrimitive(void)
 00038bce,FPlayAnim::FPlayAnim,UMeshInstance::GetActiveAnim(class FName)
 00038cb1,FRigidVertexStream::GetStreamData,FAnimMeshVertexStream::GetStreamData(void *)
 00038cd5,,TVertexStream<class FLineVertex>::~TVertexStream<class FLineVertex>(void)
@@ -157,7 +154,6 @@ xbox,xbox_name,pc_name
 00042567,AWeapon::eventReleaseGrenade,AWeapon::ReleaseGrenade(void)
 000425d5,UAnimNotify_Scripted::eventNotifyScript,UAnimNotify_Scripted::NotifyScript(class AActor *)
 000427e0,"operator<<(FArchive&, FAttachAlias&)",FMatrix::Serialize(class FArchive &)
-0004284b,FPackedQuat::FPackedQuat,FAnimRot::FAnimRot(class FQuat const &)
 00042d41,FPackedQuat::ToQuat,FAnimRot::operator class FQuat(void) const
 0004352e,USkeletalMesh::NumAnimSeqs,USkeletalMesh::GetAnimCount(void)
 00043567,USkeletalMesh::GetAnimSeq,USkeletalMesh::GetAnimIndexed(int)
@@ -165,14 +161,12 @@ xbox,xbox_name,pc_name
 00043b89,,"USkeletalMeshInstance::GetBonePosition(unsigned long, enum ESpace)"
 000443d8,USkeletalMeshInstance::GetSkinnedVertexCount,USkeletalMeshInstance::ActiveVertStreamSize(void)
 0004442f,FQuatError,"FQuat::AngleDiffFast(class FQuat const &, class FQuat const &)"
-000446f8,,TArray::Realloc
 000447e4,,TArray::Realloc
 000448ca,,TArray::Realloc
 000449b0,,TArray::Realloc
 00044aaf,,TArray::Realloc
 00044bc3,,TArray::Remove
 00044c17,AActor::eventTakeDamage,"AActor::TakeDamage(float, class APawn *, class FVector const &, class FVector const &, class UClass *, class FName)"
-00044cba,,TArray::Remove
 00044fed,"operator<<(FArchive&, TArray<FMatrix>&)",TArray::Serialize
 0004509f,"operator<<(FArchive&, TArray<FQuat>&)",TArray::Serialize
 00045246,,TArray::Realloc
@@ -180,7 +174,6 @@ xbox,xbox_name,pc_name
 0004557d,,USkeletalMeshInstance::BoneName(int)
 00046b9d,,FName::operator class FString(void) const
 00046e13,"operator<<(FArchive&, TArray<BYTE>&)",TArray<unsigned char>::Serialize(class FArchive &)
-00046e80,,TArray::Remove
 00046f16,,TArray::Remove
 0004706f,,TArray::Remove
 000470c3,,AnalogTrack::~AnalogTrack(void)
@@ -219,6 +212,7 @@ xbox,xbox_name,pc_name
 000589b0,,UPackageMap::~UPackageMap(void)
 00058b2f,,FInBunch::FInBunch(class FInBunch const &)
 00058b80,,FOutBunch::FOutBunch(class FOutBunch const &)
+0005a1d0,,FURL::FURL(class FURL const &)
 0005c674,Pack565,FColor::HiColor565(void) const
 0005ca8b,UTexture::LoadMips,UTexture::Load(void)
 0005df08,UTexture::ClearMips,UTexture::Clear(unsigned long)
@@ -258,6 +252,7 @@ xbox,xbox_name,pc_name
 000768a0,AProjector::RenderEditorSelected_inlined,AProjector::RenderWireframe(class FRenderInterface *)
 00077a1b,AProjector::FillParticleProjector,"AProjector::UpdateParticleMaterial(class UParticleMaterial *, int)"
 0007ad2d,FStaticMeshProjectorBuilder::Build,FTriangleClipper::FTriangleClipper
+0007bc4e,AProjector::UpdateAttachment,AProjector::Update(void)
 0007be24,"operator<<(FArchive&, TArray<FMeshAnimNotify>&)",TArray::Serialize
 0007d13c,UClient::IsLostLinkMenuOpen,UClient::WarningLostLink(void)
 0007d4db,MstBridgeBuffersCreate,KBatchContextCreate
@@ -331,12 +326,14 @@ xbox,xbox_name,pc_name
 000951aa,,UEnum::StaticClass(void)
 000956c3,,TArray::Realloc
 000957c2,,TArray::Remove
+000960a3,UpdateStaticMeshInstanceLighting,"UStaticMeshInstance::CalculateStaticMeshLighting(class AActor *, int)"
 00096f5e,"operator<<(FArchive&, TArray<FStaticMeshCollisionTriangle>&)",FVector::Serialize(class FArchive &)
 0009711b,"operator<<(FArchive&, TArray<FStaticMeshTriangle>&)",TArray::Serialize
 000971f0,"operator<<(FArchive&, TArray<FStaticMeshLegacyCollisionTriangle>&)",TArray::Serialize
 000972b2,"operator<<(FArchive&, TArray<FStaticMeshLegacyCollisionNode>&)",TArray::Serialize
 00097bb9,UStaticMesh::UpdateShaderUsage,UStaticMesh::DetermineShaderUsage(class AActor *)
 00097cda,TVertexStream<FStaticMeshUV>::TVertexStream,TVertexStream<struct FStaticMeshUV>::TVertexStream<struct FStaticMeshUV>(void)
+00098036,TLazyArray<FStaticMeshTriangle>::Serialize,TLazyArray::Serialize
 00098e5d,"operator<<(FArchive&, FStaticMeshTangentStream&)",TArray::Serialize
 0009973e,UField::UField_Native,"UObject::UObject(enum ENativeConstructor, class UClass *, char const *, char const *, unsigned long)"
 000999f0,"operator<<(FArchive&, FPropertyTag&)",FPropertyTag<<
@@ -400,7 +397,6 @@ xbox,xbox_name,pc_name
 000ae5ed,"operator<<(FArchive&, TArray<FLightMap>&)",TArray::Serialize
 000ae8fe,"operator<<(FArchive&, TArray<FLightMapTexture>&)",TArray::Serialize
 000af666,APlayerController::eventPlayerCalcView,"APlayerController::PlayerCalcView(class AActor *&, class FVector &, class FRotator &)"
-000af74e,FStringOutputDevice::FStringOutputDevice,FOutputDevice::FOutputDevice(void)
 000afaad,UInteractionMaster::eventAddInteraction,"UInteractionMaster::AddInteraction(class FString const &, class UPlayer *)"
 000b122c,UCubemapManager::SetActor,"UCubemapManager::SetCurrentActor(class AActor *, class TList<class FDynamicLight *> *)"
 000b1243,UCubemapManager::SetView,"UCubemapManager::SetCamera(class FVector const &, class FRotator const &)"
@@ -429,6 +425,7 @@ xbox,xbox_name,pc_name
 000c6e11,TArray_FParticle::Remove,TArray::Remove
 000c88e2,UMovieTexture::InitializeMovie,UMovieTexture::InitMovie(void)
 000c8e6f,UScriptedTexture::eventRenderTexture,AActor::RenderTexture(class UScriptedTexture *)
+000c9ab1,UInteractionMaster::ConsoleCommand,"UInteractionMaster::Exec(char const *, class FOutputDevice &)"
 000c9ad2,UInteractionMaster::eventProcess_KeyType,"UInteractionMaster::Process_KeyType(class TArray<class UInteraction *>, unsigned char &, class FString const &)"
 000c9b71,UInteractionMaster::eventProcess_KeyEvent,"UInteractionMaster::Process_KeyEvent(class TArray<class UInteraction *>, unsigned char &, unsigned char &, float)"
 000c9c08,UInteractionMaster::eventProcess_PreRender,"UInteractionMaster::Process_PreRender(class TArray<class UInteraction *>, class UCanvas *)"
@@ -668,7 +665,6 @@ xbox,xbox_name,pc_name
 00137799,FLevelSceneNode::FLevelSceneNode_Child,"FLevelSceneNode::FLevelSceneNode(class FLevelSceneNode *, int, class FMatrix const &)"
 001391ae,FCoronaRender::Update,FCoronaRender::AddCoronaLight
 00139320,ActorIsTranslucent,RequiresSorting
-001394ed,FActorRenderData::FActorRenderData,FDynamicActor::FDynamicActor(class AActor *)
 001397a5,FActorRenderData::Update,FDynamicActor::Update(void)
 0013d0ec,FCoronaRender::Render,FCoronaRender::RenderCoronas
 00140109,RenderSpriteActor,DrawSprite
@@ -690,7 +686,6 @@ xbox,xbox_name,pc_name
 00147a64,,FRangeVector::IsNearlyZero(void) const
 00147a9d,AActor::eventTrigger,"AActor::Trigger(class AActor *, class APawn *)"
 00147c22,UBeamEmitter::FindBeamEndActors,UBeamEmitter::UpdateActorHitList(void)
-001488b7,FBeamVertexStream::FBeamVertexStream,FSphere::FSphere(int)
 0014d418,,URibbonEmitter::Scale(float)
 0014d428,URibbonEmitter::GetPointWidthScale,"URibbonEmitter::GetPointScale(float, int)"
 0014d488,URibbonEmitter::GetWidthScale,URibbonEmitter::GetGlobalScale(float)
@@ -716,7 +711,7 @@ xbox,xbox_name,pc_name
 0015eaca,UxUtil::ParseMap,CacheParseLine
 0015ef73,UCacheGameTypes::LoadRecords,CacheFileData
 0015f362,UCacheMaps::LoadRecords,CacheFileData
-0015f7f5,UxUtil::AddContentPaths,AMenuBase::CacheGet
+0015fa7a,UCacheGameTypes::CreateGameTypeCache,AMenuBase::CacheGet
 0015fb06,UCacheMaps::CreateMapCache,AMenuBase::CacheGet
 0015feb3,UCacheMaps::SortRecords,Sort
 00160478,SerializeDynamicVertexBuffers,FVertexPool::Serialize(class FArchive &)
@@ -748,7 +743,6 @@ xbox,xbox_name,pc_name
 00181d5c,FProfileManager::SetPlayerName,"UProfileManager::UpdateURL(class FURL &, class FString const &, class FString const &)"
 00181e5c,TArray<FProfileInfo>::Remove,TArray::Remove
 00181eb9,APlayerController::eventUpdateName,APlayerController::UpdateName(class FString const &)
-00181f15,FProfileManager::FProfileManager,UProfileManager::UProfileManager(void)
 00181fd2,FProfileManager::Apply,"UProfileManager::LoadProfileConfig(int, int)"
 00182375,FProfileManager::Verify,UProfileManager::VerifyProfile(class FString const &)
 001826cb,FProfileManager::Delete,"UProfileManager::DeleteProfile(int, int, int)"
@@ -764,10 +758,9 @@ xbox,xbox_name,pc_name
 00184400,USubActionOrientation::GetOrientationDesc,FMatineeTools::GetOrientationDesc(int)
 00186e00,MeWarning,KSphereDraw
 00192220,thunk_FUN_001895b0 (ghidra text),TArray::Realloc
-00192880,FCollisionCache::Init,FCachedCollisionData::FCachedCollisionData
-00193328,FCachedTreeCheck::FCachedTreeCheck,FBoxCollisionCheck::FBoxCollisionCheck
 001983f6,TArray::FindItem,UClass::GetDefaultActor(void) const
 001985b7,,TArray::Realloc
+00198ead,,FString::operator*(void) const
 00198fec,FStatGraph::AddAutoScaledLine,"FStatGraph::AddLineAutoRange(class FString, class FColor)"
 0019a2a8,UInput::FInputReplay::ReadEvent,FReplay::Stop(void)
 0019a3e5,"UInput,FInputReplay::Sync",FReplay::SerializeFrameTick(float &)
@@ -794,6 +787,7 @@ xbox,xbox_name,pc_name
 00202626,ASquadMarker::eventExecuteMarker,ASquadMarker::ExecuteMarker(class APawn *)
 00202c0d,,"ACTSquadNative::FindAssignmentIndex(class UGoalObject const *, int) const"
 00202d5d,APawn::eventBleedOut,APawn::BleedOut(void)
+00202e91,ACTSquadNative::IsBattleRestricted,ACTSquadNative::ClearanceToFire(void)
 002038ed,,TArray::Remove
 0020408b,ACTSquadNative::PostBeginPlay,ACTSquadNative::PostBeginPlayEx(void)
 0020432a,ACTSquadNative::RemoveAssignmentsByOwnerAll,ACTSquadNative::PostMarkerCleanup(class ASquadMarker *)
@@ -802,6 +796,7 @@ xbox,xbox_name,pc_name
 00205b02,ASquadMarker::eventMarkersActive,ASquadMarker::MarkersActive(void)
 00206640,ACTPlayer::CrossesLineOfFire,"ACTPlayer::CrossesMyFire(class FVector const &, class FVector const &)"
 00206991,ACTBot::CanSeeOrRemember,ACTBot::CanSeeEnemy(class AActor *)
+00206c35,ACTBot::IsSquadInCombat,ATurret::StaticClass(void)
 00206d24,ACTBot::HasPathTo,ACTBot::CanPathNear(class AActor *)
 00206eff,AWeapon::eventServerFire,AWeapon::ServerFire(void)
 00206f36,AWeapon::eventServerStopFire,AWeapon::ServerStopFire(void)
@@ -812,7 +807,6 @@ xbox,xbox_name,pc_name
 0020731b,,"UGOAL_PlayAnim::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 00207874,ACTBot::SetTetherTarget,ACTBot::ChangeSquadTether(class AActor *)
 00207a33,ACTBot::GetOffsetLocation,ACTBot::GetModifiedDestination(class ANavigationPoint *) const
-00207ab7,ACTBot::MoveWithinRangeOf,"ACTBot::MaintainDistance(class FVector const &, class FVector const &, float, float, bool)"
 00209038,ACTBot::CanPerceive,ACTBot::CanSeeOrHear(class APawn *)
 0020927f,ACTBot::InsidePreventTether,ACTBot::AllowedByPreventTether(class AActor *)
 0020a420,ACTBot::PickCombatRole,ACTBot::DetermineStackRole(void)
@@ -854,12 +848,14 @@ xbox,xbox_name,pc_name
 002213c5,UStateInvestigate::Plan,UStateInvestigate::AddStimulusGoals(void)
 00223d7a,AScriptedSequence::RenderEditorInfo,"AScriptedSequence::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)"
 00225435,ULocalSituation::Update,"ULocalSituation::Assess(class ACTBot *, float)"
+00225920,ACTBot::MoveWithinRangeOfPoint,"ACTBot::MaintainDistance(class FVector const &, class FVector const &, float, float, bool)"
 002295ca,CTMarkers::IsAvailableFor,ATurret::IsAvailableFor(class APawn *)
 00229d10,,FKeyValuePair::~FKeyValuePair(void)
 00229db2,,FPlayerResponseLine::~FPlayerResponseLine(void)
 00229e2d,,FServerResponseLine::~FServerResponseLine(void)
 00229e61,,FServerResponseLine::FServerResponseLine(void)
 0022b145,UTcpipConnection::MarkClosed,UTcpipConnection::AjaxSocket(void)
+0022d75b,FIpAddr::MakeIpAddr,"appToAnsi(char const *, char *)"
 0022d7a0,,AServerQueryClient::PostScriptDestroyed(void)
 0022d814,,AMasterServerClient::PostScriptDestroyed(void)
 0022db82,,TArray::Remove

@@ -197,6 +197,22 @@ void appFileTimeToLocal(QWORD Time, INT& Year, INT& Month, INT& DayOfWeek, INT& 
     MSec = 0;
 }
 
+void (*GClipboardCopyHook)(const TCHAR* Str) = nullptr;
+FString (*GClipboardPasteHook)() = nullptr;
+
+// pc (core 0x1016b650). the pc puts the text on windows' clipboard as CF_TEXT.
+void appClipboardCopy(const TCHAR* Str)
+{
+    if (GClipboardCopyHook)
+        GClipboardCopyHook(Str);
+}
+
+// pc (core 0x101728c0)
+FString appClipboardPaste()
+{
+    return GClipboardPasteHook ? GClipboardPasteHook() : FString(TEXT(""));
+}
+
 // 0x0003b552. the local date and time, as the xbox's GetLocalTime gives it.
 void appSystemTime(INT& Year, INT& Month, INT& DayOfWeek, INT& Day, INT& Hour, INT& Min, INT& Sec, INT& MSec)
 {
