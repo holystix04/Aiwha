@@ -284,6 +284,12 @@ class Installing(Sandbox):
                 self.assertEqual(tree(self.top), before)
                 (self.system / name).unlink()
 
+    def test_refuses_to_write_over_a_temporary_file(self):
+        write(self.system / ".Aiwha.ini.aiwha-tmp", b"someone else's")
+        before = tree(self.top)
+        self.assertRaisesRegex(install.InstallError, "in the way", self.install)
+        self.assertEqual(tree(self.top), before)
+
     def test_refuses_a_folder_in_the_way(self):
         write(self.payload / "lib" / "libopenal.so.1", b"a library")
         write(self.system / "lib" / "theirs.txt", b"someone else's")

@@ -499,6 +499,8 @@ def launch_option(game, files, platform):
 
 def write_atomically(path, data=None, source=None):
     temp = path.with_name(f".{path.name}.aiwha-tmp")
+    if temp.exists() or temp.is_symlink():
+        raise InstallError(f"{temp} is in the way. Remove it if an earlier installation left it there.")
     try:
         if source is not None:
             shutil.copyfile(source, temp)
