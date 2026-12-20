@@ -51,6 +51,8 @@ enum MouseButton
     MOUSE_Left = 1,
     MOUSE_Right = 2,
     MOUSE_Middle = 4,
+    MOUSE_X1 = 8,
+    MOUSE_X2 = 16,
 };
 
 struct MouseState
@@ -68,6 +70,38 @@ struct MouseState
 void ReadMouse(MouseState* state);
 // whether the host has a pointer; without one the menus run the xbox way, with no windows mouse
 bool HasPointer();
+
+// the keyboard and mouse as the pc's windows viewport read them, for the pc release. keys are windows virtual key
+// codes, which the game's EInputKey follows.
+enum KeyEventType
+{
+    KEY_Down,   // a press, sent again while the key repeats
+    KEY_Up,
+    KEY_Char,   // a typed character, as windows' WM_CHAR: Code is its Latin-1 value
+};
+
+struct KeyEvent
+{
+    KeyEventType Type;
+    int Code;
+    // for KEY_Down, whether alt was held: alt+enter is the window's own
+    bool Alt;
+};
+
+// while on, the keyboard is no longer part of pad 0 and its keys and typed characters queue up for ReadKeyEvent
+void SetKeyboardEvents(bool on);
+// the next queued key event; false once the queue is empty
+bool ReadKeyEvent(KeyEvent* event);
+// whether a key is down now: 1 down, 0 up, -1 for a code the keyboard has no key for
+int KeyHeld(int key);
+// the host's name for a key, in the user's keyboard layout; null when it has none
+const char* KeyName(int key);
+// the mouse's movement since the last read, in the host's raw counts (right and down positive)
+void ReadMouseMotion(float& dx, float& dy);
+// captured, the pointer is hidden and held in the window, and only motion is read
+void SetMouseCapture(bool capture);
+// whether the window has the keyboard focus. the count goes up every time the focus moves.
+bool HasFocus(int* changes);
 
 // true once the host has asked the app to quit. the game thread polls it and shuts down the normal way.
 bool QuitRequested();

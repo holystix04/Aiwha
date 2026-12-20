@@ -40,6 +40,11 @@ public:
     // port: frames per second the main loop keeps to, 0 for no limit, and when the last frame ended
     INT FrameLimit = 0;
     DOUBLE LastFrameEnd = 0.0;
+    // the pc release's keyboard and mouse, as its windows viewport read them, instead of the xbox's pads
+    UBOOL bPCControls = 0;
+    // the windows client's MouseXMultiplier and MouseYMultiplier; 0 counts as 1
+    FLOAT MouseXMultiplier = 1.f;
+    FLOAT MouseYMultiplier = 1.f;
 
     UPortClient() { memset(static_cast<void*>(Pads), 0, sizeof(Pads)); }
     void Destroy() override
@@ -51,6 +56,14 @@ public:
     void Init(UEngine* InEngine) override
     {
         Engine = InEngine;
+
+        const TCHAR* Section = TEXT("PortDrv.PortClient");
+        bPCControls = GIsPCRelease;
+        if (!GConfig->GetFloat(Section, TEXT("MouseXMultiplier"), MouseXMultiplier) || MouseXMultiplier == 0.f)
+            MouseXMultiplier = 1.f;
+        if (!GConfig->GetFloat(Section, TEXT("MouseYMultiplier"), MouseYMultiplier) || MouseYMultiplier == 0.f)
+            MouseYMultiplier = 1.f;
+        port::SetKeyboardEvents(bPCControls != 0);
 
         // textures loaded before any client existed left all their mips lazy, and Draw's ResetLoaders would drop them
         for (INT i = 0; i < GObjObjects.Num(); i++)
@@ -83,7 +96,7 @@ public:
     QWORD GetProfileDiscSpaceRequired() override { return 0xc000; }
     QWORD GetXboxLiveDiscSpaceRequired() override { return 0x64000; }
     DWORD GetSaveGamePadSize() const override { return 0xeffd8; }
-    UBOOL CheckPad(BYTE Pad) override { return port::PadConnected(Pad); }
+    UBOOL CheckPad(BYTE Pad) override { return bPCControls || port::PadConnected(Pad); }
     void DisassociateViewportPads() override;
     void GetPadState(BYTE Pad, TArray<BYTE>& Buttons, FVector& LeftStick, FVector& RightStick) override;
     UBOOL Exec(const TCHAR* Cmd, FOutputDevice& Ar) override;
@@ -104,32 +117,69 @@ class UPortViewport : public UViewport
     DECLARE_CLASS(UPortViewport, UViewport, 0x8, UPortClient)
 public:
     BYTE bIgnoreInput = 0;
+    // the pc release's windows viewport state: whether the game wants the mouse captured (0x1e0), the host mouse
+    // buttons last sent, the focus changes seen, and whether the window was full screen at the last tick
+    UBOOL bMouseCaptured = 0;
+    INT PCMouseButtons = 0;
+    INT FocusChanges = 0;
+    INT bWasFullscreen = -1;
+    // wheel notches the message pump read, for UpdateInput to send, and whether the host holds the pointer
+    INT PendingWheel = 0;
+    UBOOL bHostCaptured = 0;
+    // where the host pointer was at the last pump, so only a move of it counts
+    float HostMouseX = -1.f, HostMouseY = -1.f;
 
     UPortViewport() {}
+    UBOOL Exec(const TCHAR* Cmd, FOutputDevice& Ar) override;
     void Destroy() override;
     bool CheckPad() override { return true; }
-    UBOOL IsFullscreen() override { return 1; }
+    UBOOL IsFullscreen() override;
     void ResizeViewport(DWORD BlitFlags, INT NewX, INT NewY, INT NewFullscreen) override;
     void OpenWindow(DWORD ParentWindow, UBOOL Temporary, INT NewX, INT NewY, INT OpenX, INT OpenY) override;
     void Serialize(const TCHAR* Data, EName MsgType) override { GLog->Serialize(Data, MsgType); }
     void UpdateInput(UBOOL Reset, FLOAT DeltaSeconds) override;
+    void SetMouseCapture(UBOOL Capture, UBOOL Clip, UBOOL FocusOnly) override;
     void UpdateMouse(UPortClient::FPad* State, FLOAT DeltaSeconds);
     void IgnoreInput(bool Ignore) override { bIgnoreInput = Ignore; }
     bool IgnoringInput() override { return bIgnoreInput != 0; }
     const TCHAR* GetLocalizedKeyName(BYTE Key) override;
+
+    UBOOL PCControls() const { return static_cast<UPortClient*>(GetOuter())->bPCControls; }
+    void PumpPCMessages();
+    void UpdatePCInput(UBOOL Reset, FLOAT DeltaSeconds);
 };
 
-// as 0x0023828b, except a pad key the host names itself takes that name
+static void CopyHostName(TCHAR* Result, const char* HostName)
+{
+    INT i = 0;
+    for (; HostName[i] && i < 1023; i++)
+        Result[i] = static_cast<TCHAR>(HostName[i]);
+    Result[i] = 0;
+}
+
+// as 0x0023828b, except a pad key the host names itself takes that name. the pc release names keys as its windows
+// viewport did (0x11106f40): the keyboard layout's name for the key, else the engine's localized key name.
 const TCHAR* UPortViewport::GetLocalizedKeyName(BYTE Key)
 {
     TCHAR* Result = appStaticString1024();
     appStrncpy(Result, TEXT(""), 1024);
+    if (PCControls())
+    {
+        // port: the host's key names stand in for windows' GetKeyNameText, which gave the arrows and the keys above
+        // them their keypad names ("Num 4")
+        if (const char* HostName = port::KeyName(Key))
+        {
+            CopyHostName(Result, HostName);
+            return Result;
+        }
+        UGameEngine* GameEngine = Cast<UGameEngine>(GEngine);
+        if (GameEngine && Key < ARRAY_COUNT(GameEngine->LocalizedKeyNames))
+            appStrncpy(Result, *GameEngine->LocalizedKeyNames[Key], 1024);
+        return Result;
+    }
     if (const char* HostName = port::ButtonKeyName(Key))
     {
-        INT i = 0;
-        for (; HostName[i] && i < 1023; i++)
-            Result[i] = static_cast<TCHAR>(HostName[i]);
-        Result[i] = 0;
+        CopyHostName(Result, HostName);
         return Result;
     }
     UGameEngine* GameEngine = Cast<UGameEngine>(GEngine);
@@ -745,6 +795,9 @@ void UPortClient::Tick()
 {
     if (port::QuitRequested() && !GIsRequestingExit)
         appRequestExit(0);
+    // the pc's window messages, which its main loop ran between frames
+    if (bPCControls && Viewports.Num())
+        static_cast<UPortViewport*>(Viewports[0])->PumpPCMessages();
 
     for (INT Pad = 0; Pad < 4; Pad++)
     {
@@ -1079,6 +1132,9 @@ static void ApplyStickCurve(FLOAT& Value, FLOAT Direction, const FLOAT* Points, 
 // as the xbox's 0x00235c22: frees the controllers that viewports claim, for pad selection to run again
 void UPortClient::DisassociateViewportPads()
 {
+    // the pc's client has none: its one view keeps the keyboard and mouse
+    if (bPCControls)
+        return;
     for (INT i = 0; i < Viewports.Num(); i++)
     {
         UViewport* Viewport = Viewports[i];
@@ -1154,6 +1210,9 @@ void UPortViewport::UpdateInput(UBOOL Reset, FLOAT DeltaSeconds)
     if (!Input->Viewport || !Actor || !Actor->PlayerInput)
         return;
     UPortClient* Client = static_cast<UPortClient*>(GetOuter());
+    // the pc release: the keyboard and mouse as its windows viewport read them. a controller still plays as pad 0.
+    if (Client->bPCControls)
+        UpdatePCInput(Reset, DeltaSeconds);
     if (GamePadIndex > 0xfa)
     {
         for (INT Index = 0; Index < 4; Index++)
@@ -1189,9 +1248,12 @@ void UPortViewport::UpdateInput(UBOOL Reset, FLOAT DeltaSeconds)
     // port: the pc build's windows mouse path drives the menus. the pointer belongs to the view pad 0 plays, or to the
     // first view while no pad holds it. a host without a pointer has none, as on the xbox: otherwise the console puts
     // the menu's mouse back over the old item every tick and pad focus never moves.
-    bWindowsMouseAvailable = port::HasPointer() && (GamePadIndex == 0 || (GamePadIndex >= 4 && Client->Viewports[0] == this));
-    if (bWindowsMouseAvailable)
-        UpdateMouse(GamePadIndex == 0 ? &Client->Pads[0] : nullptr, DeltaSeconds);
+    if (!Client->bPCControls)
+    {
+        bWindowsMouseAvailable = port::HasPointer() && (GamePadIndex == 0 || (GamePadIndex >= 4 && Client->Viewports[0] == this));
+        if (bWindowsMouseAvailable)
+            UpdateMouse(GamePadIndex == 0 ? &Client->Pads[0] : nullptr, DeltaSeconds);
+    }
     // port: which pad the view listens to, for logs from hardware
     static BYTE LoggedPad = 0xfe;
     if (GamePadIndex != LoggedPad)
@@ -1288,6 +1350,194 @@ void UPortViewport::UpdateInput(UBOOL Reset, FLOAT DeltaSeconds)
     State.bRightSent = bRightMoved;
 }
 
+UBOOL UPortViewport::IsFullscreen()
+{
+    // the xbox's is always full screen; the pc's tells, and its menus and mouse capture follow
+    return PCControls() ? port::gfx::IsFullscreen() : 1;
+}
+
+// as the pc's 0x111070e0: captured, the pointer is hidden and held in the window and only its motion counts. a capture
+// for the focus only waits for the window to have it.
+void UPortViewport::SetMouseCapture(UBOOL Capture, UBOOL Clip, UBOOL FocusOnly)
+{
+    if (!PCControls() || (FocusOnly && !port::HasFocus(nullptr)))
+        return;
+    if ((Capture != 0) != (bHostCaptured != 0))
+        GLog->Logf(TEXT("PortInput: mouse %s"), Capture ? TEXT("captured") : TEXT("released"));
+    bHostCaptured = Capture != 0;
+    port::SetMouseCapture(bHostCaptured != 0);
+    bMouseCaptured = Capture;
+}
+
+// the pc's window messages (0x11108760), once a tick as its main loop ran them: focus, full screen, keys and typed
+// characters, and the pointer while it is free
+void UPortViewport::PumpPCMessages()
+{
+    UPortClient* Client = static_cast<UPortClient*>(GetOuter());
+
+    // WM_SETFOCUS takes the mouse back if the game had it; WM_KILLFOCUS lets it go but remembers. both reset the input.
+    int Changes;
+    const bool bFocus = port::HasFocus(&Changes);
+    if (Changes != FocusChanges)
+    {
+        FocusChanges = Changes;
+        if (bFocus)
+        {
+            if (bMouseCaptured)
+                SetMouseCapture(1, 1, 0);
+        }
+        else
+        {
+            const UBOOL bWanted = bMouseCaptured;
+            SetMouseCapture(0, 0, 0);
+            bMouseCaptured = bWanted;
+        }
+        if (Actor)
+            Input->ResetInput();
+    }
+
+    // as ResizeViewport (0x11107fe0): a windowed view has the windows mouse, and going full screen captures the mouse,
+    // where the menus draw their own pointer and move it by the mouse axes
+    const INT bFullscreen = port::gfx::IsFullscreen() ? 1 : 0;
+    if (bFullscreen != bWasFullscreen)
+    {
+        bWindowsMouseAvailable = !bFullscreen;
+        if (bFullscreen)
+            SetMouseCapture(1, 1, 0);
+        // port: back in a window over a menu, the pointer is let go at once instead of at the next pause
+        else if (bWasFullscreen == 1 && bShowWindowsMouse)
+            SetMouseCapture(0, 0, 0);
+        bWasFullscreen = bFullscreen;
+    }
+
+    // WM_KEYDOWN and WM_SYSKEYDOWN, with delta 0; alt+enter is the window's own. WM_CHAR goes to Key, except enter.
+    port::KeyEvent Event;
+    while (port::ReadKeyEvent(&Event))
+    {
+        if (bIgnoreInput)
+            continue;
+        switch (Event.Type)
+        {
+        case port::KEY_Down:
+            if (Event.Code == 0x0d && Event.Alt)
+                port::gfx::SetFullscreen(!port::gfx::IsFullscreen());
+            else
+                Client->Engine->InputEvent(this, Event.Code, 1, 0.f);
+            break;
+        case port::KEY_Up:
+            Client->Engine->InputEvent(this, Event.Code, 5, 0.f);
+            break;
+        case port::KEY_Char:
+            if (Event.Code != 0x0d)
+                Client->Engine->Key(this, static_cast<BYTE>(Event.Code), static_cast<TCHAR>(Event.Code));
+            break;
+        }
+    }
+
+    // WM_MOUSEMOVE: the pointer's place when it moves, unless the mouse is captured or the view is full screen
+    port::MouseState Mouse;
+    port::ReadMouse(&Mouse);
+    PendingWheel += Mouse.Wheel;
+    if (bIgnoreInput || bFullscreen || bHostCaptured || !Mouse.Inside || (Mouse.X == HostMouseX && Mouse.Y == HostMouseY))
+        return;
+    HostMouseX = Mouse.X;
+    HostMouseY = Mouse.Y;
+    FLOAT X = Mouse.X * Client->WindowedViewportX - Unknown88;
+    const FLOAT Y = Mouse.Y * Client->WindowedViewportY - Unknown8C;
+    // the 2D is laid out in a 4:3 width and re-anchored on a wide screen
+    if (Canvas && Canvas->pCanvasUtil)
+        X = Canvas->pCanvasUtil->PortScreenToLayoutX(X, Y);
+    if (X != WindowsMouseX || Y != WindowsMouseY)
+        Client->Engine->MousePosition(this, Mouse.Buttons, X, Y);
+}
+
+// the pc's windows viewport (0x11105ec0) takes SETMOUSE, which a menu sends to put the pointer on the widget it focuses,
+// by moving the windows cursor there; the WM_MOUSEMOVE that follows tells the engine. port: the host pointer stays where
+// it is (wayland lets no program move it), and the engine is told at once.
+UBOOL UPortViewport::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
+{
+    const TCHAR* Str = Cmd;
+    if (PCControls() && ParseCommand(&Str, TEXT("SETMOUSE")))
+    {
+        const INT X = appAtoi(Str);
+        while (appIsDigit(*Str) || *Str == '-')
+            Str++;
+        while (*Str == ' ' || *Str == '\t')
+            Str++;
+        const INT Y = appAtoi(Str);
+        if (!bIgnoreInput)
+            static_cast<UPortClient*>(GetOuter())->Engine->MousePosition(this, PCMouseButtons, (FLOAT)X, (FLOAT)Y);
+        return 1;
+    }
+    return UViewport::Exec(Cmd, Ar);
+}
+
+// as the pc's 0x11107340: the mouse as directinput read it (its motion as counts a second, its buttons and wheel), then
+// a sweep that lets go of keys the keyboard no longer holds, and on a reset with the focus presses the ones it does
+void UPortViewport::UpdatePCInput(UBOOL Reset, FLOAT DeltaSeconds)
+{
+    UPortClient* Client = static_cast<UPortClient*>(GetOuter());
+    UEngine* Engine = Client->Engine;
+
+    port::MouseState Mouse;
+    port::ReadMouse(&Mouse);
+    const INT Wheel = Mouse.Wheel + PendingWheel;
+    PendingWheel = 0;
+    float MotionX, MotionY;
+    port::ReadMouseMotion(MotionX, MotionY);
+    const INT ChangedButtons = Mouse.Buttons ^ PCMouseButtons;
+    PCMouseButtons = Mouse.Buttons;
+    if (bIgnoreInput)
+        return;
+
+    // port: one event a frame for each axis carries the frame's motion, where directinput sent one per reading. the
+    // bindings add them up, so it comes to the same.
+    if (DeltaSeconds > 0.f)
+    {
+        if (MotionX != 0.f)
+            Engine->InputEvent(this, 0xe4, 8, MotionX / DeltaSeconds * Client->MouseXMultiplier);
+        if (MotionY != 0.f)
+            Engine->InputEvent(this, 0xe5, 8, 0.f - MotionY / DeltaSeconds * Client->MouseYMultiplier);
+    }
+    // MouseW in directinput's 120 a notch, then a press and release of MouseWheelUp or MouseWheelDown
+    for (INT i = 0; i < abs(Wheel); i++)
+    {
+        Engine->InputEvent(this, 0xe7, 8, Wheel > 0 ? 120.f : -120.f);
+        const INT Key = Wheel > 0 ? 0xec : 0xed;
+        Engine->InputEvent(this, Key, 1, DeltaSeconds);
+        Engine->InputEvent(this, Key, 5, DeltaSeconds);
+    }
+    // LeftMouse, RightMouse, MiddleMouse, Mouse4 and Mouse5
+    static const struct { INT Bit; BYTE Key; } Buttons[] = {
+        {port::MOUSE_Left, 0x01}, {port::MOUSE_Right, 0x02}, {port::MOUSE_Middle, 0x04}, {port::MOUSE_X1, 0xc1}, {port::MOUSE_X2, 0xc2},
+    };
+    for (const auto& Button : Buttons)
+    {
+        if (ChangedButtons & Button.Bit)
+            Engine->InputEvent(this, Button.Key, (Mouse.Buttons & Button.Bit) ? 1 : 5, DeltaSeconds);
+    }
+
+    // the keyboard's keys only: the mouse's are its own, and a controller's are not the keyboard's
+    const UBOOL bPressHeld = Reset && port::HasFocus(nullptr);
+    for (INT Key = 0; Key < 255; Key++)
+    {
+        if (Key == 0x01 || Key == 0x02 || Key == 0x04 || (Key >= 0xc1 && Key <= 0xc5))
+            continue;
+        const int Held = port::KeyHeld(Key);
+        if (Held < 0)
+            continue;
+        if (Input->KeyDown(Key))
+        {
+            if (!Held)
+                Engine->InputEvent(this, Key, 5, DeltaSeconds);
+        }
+        else if (bPressHeld && Held)
+        {
+            Engine->InputEvent(this, Key, 1, DeltaSeconds);
+        }
+    }
+}
+
 void UPortViewport::ResizeViewport(DWORD BlitFlags, INT NewX, INT NewY, INT NewFullscreen)
 {
     UClient* Client = static_cast<UClient*>(GetOuter());
@@ -1318,6 +1568,9 @@ void UPortViewport::OpenWindow(DWORD ParentWindow, UBOOL Temporary, INT NewX, IN
         if (GIsRunning)
             Actor->XLevel->DetailChange(RenDev->SuperHighDetailActors ? 2 : (RenDev->HighDetailActors != 0));
     }
+    // the pc's view keeps pad 0, which the viewport's constructor gave it
+    if (Client->bPCControls)
+        return;
     // as the xbox's 0x00238b71: the first pad pressed claims the view, unless the command line names one
     INT Index = INDEX_NONE;
     Client->Viewports.FindItem(this, Index);
