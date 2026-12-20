@@ -461,18 +461,18 @@ ctgame.dll,100014b0,inline,checked by hand: UStateMarker::StaticClass from DECLA
 ctgame.dll,100014c0,same,checked by hand: the xbox inlines PostMarkerCleanup; the static names are made in a different order
 ctgame.dll,100019e0,inline,"copies array elements, from our headers' templates"
 ctgame.dll,10001a50,same,"checked by hand: the pc ends in a jump to CancelMarker, which the comparison did not count as a virtual call"
-ctgame.dll,10001c80,new,"not needed: exported, but nothing in the pc's files calls it; answers the refusal cue 0x5d"
+ctgame.dll,10001c80,unused,"not needed: exported, but nothing in the pc's files calls it; answers the refusal cue 0x5d"
 ctgame.dll,10001c90,same,checked by hand: the xbox inlines GetRelationTowards
-ctgame.dll,10001ff0,new,"not needed: only GetViableMemberExcluding calls it, and nothing calls that"
+ctgame.dll,10001ff0,unused,"not needed: only GetViableMemberExcluding calls it, and nothing calls that"
 ctgame.dll,10002060,inline,"Cast<ANavigationPoint>, from our headers' templates"
 ctgame.dll,100020a0,inline,"Cast<ASquadMarker>, from our headers' templates"
 ctgame.dll,10002160,inline,"copies array elements, from our headers' templates"
-ctgame.dll,10002180,new,"not needed: exported, but nothing in the pc's files calls it; the bot's current state"
+ctgame.dll,10002180,unused,"not needed: exported, but nothing in the pc's files calls it; the bot's current state"
 ctgame.dll,100021d0,same,"checked by hand: our inline OutsidePreventTether(AActor*), the xbox's 002026a7"
-ctgame.dll,100021f0,new,"not needed: exported, but nothing in the pc's files calls it; the bot's reserved node"
-ctgame.dll,10002200,new,"not needed: exported, but nothing in the pc's files calls it; the controller of the squad member at an index"
+ctgame.dll,100021f0,unused,"not needed: exported, but nothing in the pc's files calls it; the bot's reserved node"
+ctgame.dll,10002200,unused,"not needed: exported, but nothing in the pc's files calls it; the controller of the squad member at an index"
 ctgame.dll,10002220,inline,DECLARE_CLASS in our headers makes it
-ctgame.dll,100022a0,new,"not needed: exported, but nothing in the pc's files calls it; the queue's head"
+ctgame.dll,100022a0,unused,"not needed: exported, but nothing in the pc's files calls it; the queue's head"
 ctgame.dll,100024f0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10002500,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10002620,inline,DECLARE_CLASS in our headers makes it
@@ -482,13 +482,13 @@ ctgame.dll,10002650,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10002680,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10002690,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10002740,inline,"Cast<APlayerController>, from our headers' templates"
-ctgame.dll,100029b0,new,"not needed: exported, but nothing in the pc's files calls it; copies each member's HUD icon from its marker or the stance"
-ctgame.dll,10002c80,new,"not needed: exported, but nothing in the pc's files calls it; the first living squad member other than the given pawn"
+ctgame.dll,100029b0,unused,"not needed: exported, but nothing in the pc's files calls it; copies each member's HUD icon from its marker or the stance"
+ctgame.dll,10002c80,unused,"not needed: exported, but nothing in the pc's files calls it; the first living squad member other than the given pawn"
 ctgame.dll,10002c90,same,checked by hand: the xbox inlines GetClosestSquadMemberTo
-ctgame.dll,100033f0,new,not needed: an overload nothing in the pc release calls or imports; the xbox linker dropped it
-ctgame.dll,10003530,new,not needed: an overload nothing in the pc release calls or imports; the xbox linker dropped it
+ctgame.dll,100033f0,unused,not needed: an overload nothing in the pc release calls or imports; the xbox linker dropped it
+ctgame.dll,10003530,unused,not needed: an overload nothing in the pc release calls or imports; the xbox linker dropped it
 ctgame.dll,10003570,same,"checked by hand: both builds call AActor::DebugOutputSelf first, inlined on the xbox (our source called UObject's)"
-ctgame.dll,10003870,new,"editor only: fills the objectives' textures; only PostEditChange calls it, and the port has no editor"
+ctgame.dll,10003870,unused,"editor only: fills the objectives' textures; only PostEditChange calls it, and the port has no editor"
 ctgame.dll,100038e0,inline,"a TArray's destructor, from our headers' templates"
 ctgame.dll,10003b40,same,"checked by hand: TArray<FSquadVoiceLine>::Realloc, the port's TArray"
 ctgame.dll,10004040,same,"checked by hand: a pc override that calls UpdateObjectiveTextures, which does nothing outside the editor, and then AActor::PostEditChange as the xbox does"
@@ -523,7 +523,7 @@ ctgame.dll,10007440,same,"checked by hand: FMoveModeAmbush::Deactivate from the 
 ctgame.dll,10007470,same,"checked by hand: FMoveModeSnipe::Activate from the vtable, xbox 00225864 in our source: FinishedMovement set"
 ctgame.dll,10007490,same,"checked by hand: FMoveModeSnipe::Deactivate from the vtable, xbox 0022586f in our source: the cover given up"
 ctgame.dll,100074c0,same,"checked by hand: FMoveModeSnipe::Update from the vtable, xbox 00225874 in our source: turning on and Stop"
-ctgame.dll,100076a0,new,"not needed: exported, but nothing in the pc's files calls it; the 6-argument MaintainDistance with a zero vector; our MoveWithinRangeOfPoint is the same and is called where the xbox inlines it"
+ctgame.dll,100076a0,unused,"not needed: exported, but nothing in the pc's files calls it; the 6-argument MaintainDistance with a zero vector; our MoveWithinRangeOfPoint is the same and is called where the xbox inlines it"
 ctgame.dll,10007700,inline,checked by hand: ACTPawn::StaticClass from DECLARE_CLASS; the xbox inlines it
 ctgame.dll,10007710,inline,checked by hand: a one-line accessor the xbox inlines; the pairing with DoReload was wrong
 ctgame.dll,10007760,inline,DECLARE_CLASS in our headers makes it
@@ -560,10 +560,10 @@ ctgame.dll,10009b60,same,checked by hand: the xbox inlines IsHostile's GetRelati
 ctgame.dll,10009d70,same,"checked by hand: paired with the xbox's MoveWithinRangeOf; it is our MoveWithinRange, the xbox's 00206afe, the same down to the Y difference that is always zero"
 ctgame.dll,10009ef0,same,"checked by hand: our ACTBot::IsSquadInCombat: 1 without a squad, else the squad's ClearanceToFire"
 ctgame.dll,10009f40,same,checked by hand: the pc calls SetFocus where the xbox inlines it
-ctgame.dll,10009fa0,new,"not needed: exported, but nothing in the pc's files calls it; releases the suggested combat position and reserves the new one"
+ctgame.dll,10009fa0,unused,"not needed: exported, but nothing in the pc's files calls it; releases the suggested combat position and reserves the new one"
 ctgame.dll,1000a000,same,checked by hand: the pc also calls UseWoundedAnims and drops the result
 ctgame.dll,1000a030,same,checked by hand: the pc's APawn::SetWalking is the xbox's eventSetWalking
-ctgame.dll,1000a470,new,"not needed: exported, but nothing in the pc's files calls it; whether the bot may melee a target"
+ctgame.dll,1000a470,unused,"not needed: exported, but nothing in the pc's files calls it; whether the bot may melee a target"
 ctgame.dll,1000a5f0,same,checked by hand
 ctgame.dll,1000aac0,inline,"checked by hand: a one-line setter of the shot counter that nothing in ctgame.dll calls and the xbox has no copy of; the xbox's 00207cf9, which our source had named SetShotCounter, is StartShooting (1000cb20). both are in our header now"
 ctgame.dll,1000ab10,inline,DECLARE_CLASS in our headers makes it
@@ -587,26 +587,26 @@ ctgame.dll,1000b290,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1000b3b0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1000b3c0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1000b4d0,inline,DECLARE_CLASS in our headers makes it
-ctgame.dll,1000b500,new,"not needed: exported, but nothing in the pc's files calls it; calls the state's OnActivate"
-ctgame.dll,1000b510,new,"not needed: exported, but nothing in the pc's files calls it; calls the state's OnShutdown"
-ctgame.dll,1000b520,new,"not needed: exported, but nothing in the pc's files calls it; calls the state's OnResume"
-ctgame.dll,1000b530,new,"not needed: exported, but nothing in the pc's files calls it; -1 for a disabled state, else its EstimateUtility"
+ctgame.dll,1000b500,unused,"not needed: exported, but nothing in the pc's files calls it; calls the state's OnActivate"
+ctgame.dll,1000b510,unused,"not needed: exported, but nothing in the pc's files calls it; calls the state's OnShutdown"
+ctgame.dll,1000b520,unused,"not needed: exported, but nothing in the pc's files calls it; calls the state's OnResume"
+ctgame.dll,1000b530,unused,"not needed: exported, but nothing in the pc's files calls it; -1 for a disabled state, else its EstimateUtility"
 ctgame.dll,1000b550,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1000b660,inline,"copies array elements, from our headers' templates"
 ctgame.dll,1000b680,inline,"copies array elements, from our headers' templates"
 ctgame.dll,1000b6a0,inline,"copies array elements, from our headers' templates"
 ctgame.dll,1000bb20,same,checked by hand: the pc inlines ResetTether; our SetTetherTarget
 ctgame.dll,1000c160,same,checked by hand: the pc unrolls the first loop; the xbox inlines the UGOAL_FollowLink constructor
-ctgame.dll,1000c2f0,new,"not needed: exported, but nothing in the pc's files calls it; the direction to the next objective in the pawn's frame"
+ctgame.dll,1000c2f0,unused,"not needed: exported, but nothing in the pc's files calls it; the direction to the next objective in the pawn's frame"
 ctgame.dll,1000c590,same,"checked by hand: the xbox's 0020a624, which our source had named ResetMovement and now calls DefaultStance; the pc inlines Crouch and Run"
 ctgame.dll,1000c630,same,"checked by hand: our MoveWithinRangeOf: Stop without a target, else the 6-argument MaintainDistance with the target's radius added to both distances"
 ctgame.dll,1000cb20,same,"checked by hand: this is xbox 00207cf9 (wants to fire, gun safety check at once, shot counter when there is a weapon), which our source had named SetShotCounter; renamed StartShooting"
-ctgame.dll,1000d150,new,"not needed: exported, but nothing in the pc's files calls it; a line check between two points"
+ctgame.dll,1000d150,unused,"not needed: exported, but nothing in the pc's files calls it; a line check between two points"
 ctgame.dll,1000d300,same,checked by hand: our DoDodge; the xbox inlines the goal constructors
 ctgame.dll,1000d530,changed,takes a null queue as the state's goals; the xbox's (our DoCornerStep) does not check
 ctgame.dll,1000d780,same,checked by hand: the xbox inlines the goal constructors
 ctgame.dll,1000d940,same,"checked by hand: our DoStep, the xbox's 0020bcbd, which the name pass gave to the pc's unused DoStep(EDirection, UGoalQueue*)"
-ctgame.dll,1000dc00,new,"not needed: a step without the shot that nothing in the pc release calls or imports; the name pass paired it with the xbox's 0020bcbd, which is the pc's DoStepAndShoot"
+ctgame.dll,1000dc00,unused,"not needed: a step without the shot that nothing in the pc release calls or imports; the name pass paired it with the xbox's 0020bcbd, which is the pc's DoStepAndShoot"
 ctgame.dll,1000ddc0,inline,FDist from Core's headers; nothing calls this copy
 ctgame.dll,1000df10,same,checked by hand: our DoLean; the xbox inlines the goal constructors
 ctgame.dll,1000e1b0,same,checked by hand: the xbox inlines the goal constructors
@@ -619,26 +619,26 @@ ctgame.dll,1000f7c0,same,checked by hand: same seven goals in the same order wit
 ctgame.dll,1000faa0,same,checked by hand: same two goals on the reflex queue; the xbox inlines the goal constructors
 ctgame.dll,1000fb70,same,checked by hand: the xbox inlines the UGOAL_Sleep constructor
 ctgame.dll,1000fbe0,same,"checked by hand: same lines in the same order; the xbox formats the focus and move target names in place. both call AActor::DebugOutputSelf, our source called UObject's and now calls AActor's"
-ctgame.dll,1000fec0,new,not needed: nothing references it; fills a small defaulted struct
+ctgame.dll,1000fec0,unused,not needed: nothing references it; fills a small defaulted struct
 ctgame.dll,1000ffe0,inline,"a TArray's destructor, from our headers' templates"
 ctgame.dll,100113c0,same,"checked by hand: same test for a grenade to throw back (-1.2 and -0.5 of the height, 3 radii, 0.75 facing), same dive goals; the xbox inlines SetPawnIdle, StopShooting and the goal constructors"
 ctgame.dll,10011900,same,"checked by hand: the pc's CanSeeOrHear is our CanPerceive; same blind-enemies, visibility, 0.1 s last-hit and auto-detect radius tests; the pc inlines IsClearTo's line check, and its CanSeeEnemy is our CanSeeOrRemember"
 ctgame.dll,10011de0,same,"checked by hand: -1 when not reachable, else FindPath and GenerateGoalsFromPath with 1e20; the float differs only in how it is loaded"
 ctgame.dll,10011ee0,same,"checked by hand: same filters and score (cover fit, radius, far side over 200 units scored 4 times, prevent tether one way); the pc calls GetAnchor through the vtable where the xbox inlines it"
 ctgame.dll,10012310,same,"checked by hand: same filters and score (combat node 4 times or 0.9 for a teammate's, plus 360000, 4 times with a stacker); the pc calls GetAnchor through the vtable. both start the best score at 1e20, our source had 1e10 and now has 1e20"
-ctgame.dll,10012b00,new,"not needed: only the helper of FindSquadCombatPoint calls it, and nothing calls that"
-ctgame.dll,10012fd0,new,"not needed: exported, but nothing in the pc's files calls it; picks the best weapon for the enemy"
+ctgame.dll,10012b00,unused,"not needed: only the helper of FindSquadCombatPoint calls it, and nothing calls that"
+ctgame.dll,10012fd0,unused,"not needed: exported, but nothing in the pc's files calls it; picks the best weapon for the enemy"
 ctgame.dll,10013160,same,"checked by hand: the xbox's 0020a6f8, which our source had named PickEnemy; renamed GetBestEnemy, and the ledger no longer pairs it with the wrapper 0020d6f3"
 ctgame.dll,10013310,same,"checked by hand: same ally cylinder test (1.25 radius), lead by projectile speed, pitch and angle tests against the aim error; the pc inlines MaxAimError and Size"
 ctgame.dll,10013b50,same,"checked by hand: same step destination from the step animation's root translation, same strafe distance test and line check from the enemy with 0x286"
-ctgame.dll,100141d0,new,"not needed: only FindSquadCombatPoint calls it, and nothing calls that"
-ctgame.dll,10014550,new,not needed: nothing references it; fills a small defaulted struct
+ctgame.dll,100141d0,unused,"not needed: only FindSquadCombatPoint calls it, and nothing calls that"
+ctgame.dll,10014550,unused,not needed: nothing references it; fills a small defaulted struct
 ctgame.dll,100146a0,same,"checked by hand: SetEnemy(GetBestEnemy()), the xbox's 0020d6f3, which our source had named SelectEnemy; renamed SetBestEnemy. ctmarkers.dll imports it"
 ctgame.dll,100146c0,same,"checked by hand: the pc calls TArray::Remove and UStimulus::Unref, inlined on the xbox"
 ctgame.dll,100147c0,same,"checked by hand: the pc's MakeDecision is our DecideNextState; the pc calls EstimateUtility through the vtable where the xbox calls a small wrapper (0020751c), a disabled state scores -1 in both"
 ctgame.dll,10014900,same,"checked by hand: same idle states 1, 2 and 9 with the same times, thresholds (0.05 to 0.9) and sequences; the xbox inlines the goal constructors and UseWoundedAnims"
 ctgame.dll,10015050,same,"checked by hand: same gesture suites 1 to 3, same sound, animation and 4 to 8 s wait; the xbox inlines the goal constructors"
-ctgame.dll,100154e0,new,"not needed: exported, but nothing in the pc's files calls it; a combat point near a place within the squad's range"
+ctgame.dll,100154e0,unused,"not needed: exported, but nothing in the pc's files calls it; a combat point near a place within the squad's range"
 ctgame.dll,10015560,same,"checked by hand: same enemy choice, 0.4 facing test, melee inside 150 units and finishing move for a CTPawn; the pc's ClearanceToFire is our IsBattleRestricted (xbox 00202e91, the ledger pairs it with the wrapper 00206c35) and the pc inlines the wrapper"
 ctgame.dll,100158d0,same,"checked by hand: same three reload animations (wall stand, standing, spine1 while moving or crouched), voice line 0x1b and ForceReload; the xbox inlines StopShooting, the goal constructors and the ForceReload event"
 ctgame.dll,10015c40,same,"checked by hand: same cleanup in the same order; the pc inlines ReserveNode(null) and SetGestureSuite(0), the xbox inlines StopShooting and Clear"
@@ -648,7 +648,7 @@ ctgame.dll,10016a00,inline,"TArray::AddItem, from our headers' templates"
 ctgame.dll,10016a40,inline,"TArray::AddItem, from our headers' templates"
 ctgame.dll,10016a80,inline,"TArray::AddItem, from our headers' templates"
 ctgame.dll,10016ac0,same,"checked by hand: constructs the state, adds it and calls its two setup virtuals; the pc inlines UStateObject::Setup (xbox 002074fc)"
-ctgame.dll,10016c10,new,"not needed: exported, but nothing in the pc's files calls it; sets the priority of the bot's squad state"
+ctgame.dll,10016c10,unused,"not needed: exported, but nothing in the pc's files calls it; sets the priority of the bot's squad state"
 ctgame.dll,10017130,same,"checked by hand: same node filters, reachability and line check, random pick among the candidates; the pc calls GetAnchor through the vtable and inlines IsClearTo"
 ctgame.dll,100173f0,same,"checked by hand: situation, four goal queues and the eight required states; the pc calls the empty AActor::Spawned first, the xbox inlines the constructors"
 ctgame.dll,10017560,inline,"Cast<ACoverPoint>, from our headers' templates"
@@ -666,7 +666,7 @@ ctgame.dll,10018400,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10018410,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10018440,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10018720,inline,compiler-generated deleting destructor of AActivateTrap
-ctgame.dll,100187b0,new,"not needed: exported, but nothing in the pc's files calls it; calls the script event DepleteBacta"
+ctgame.dll,100187b0,unused,"not needed: exported, but nothing in the pc's files calls it; calls the script event DepleteBacta"
 ctgame.dll,10018830,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10018840,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10018850,inline,DECLARE_CLASS in our headers makes it
@@ -680,12 +680,12 @@ ctgame.dll,10018da0,inline,compiler-generated deleting destructor of AHackTermin
 ctgame.dll,10018fe0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10018ff0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10019020,inline,DECLARE_CLASS in our headers makes it
-ctgame.dll,10019060,new,"not needed: exported, but nothing in the pc's files calls it; whether the pawn was attacked in the last 5 s"
-ctgame.dll,10019080,new,"not needed: exported, but nothing in the pc's files calls it; whether the bot has a reserved node"
-ctgame.dll,10019090,new,not needed: nothing in the pc's files calls it; ReserveNode under another name
-ctgame.dll,100190a0,new,not needed: nothing in the pc's files calls it; ReserveNode under another name
-ctgame.dll,100190b0,new,"not needed: exported, but nothing in the pc's files calls it; whether shots are left in the burst"
-ctgame.dll,10019100,new,"not needed: exported, but nothing in the pc's files calls it; calls the script event ServerRevive"
+ctgame.dll,10019060,unused,"not needed: exported, but nothing in the pc's files calls it; whether the pawn was attacked in the last 5 s"
+ctgame.dll,10019080,unused,"not needed: exported, but nothing in the pc's files calls it; whether the bot has a reserved node"
+ctgame.dll,10019090,unused,not needed: nothing in the pc's files calls it; ReserveNode under another name
+ctgame.dll,100190a0,unused,not needed: nothing in the pc's files calls it; ReserveNode under another name
+ctgame.dll,100190b0,unused,"not needed: exported, but nothing in the pc's files calls it; whether shots are left in the burst"
+ctgame.dll,10019100,unused,"not needed: exported, but nothing in the pc's files calls it; calls the script event ServerRevive"
 ctgame.dll,10019180,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10019190,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,100191a0,inline,DECLARE_CLASS in our headers makes it
@@ -719,7 +719,7 @@ ctgame.dll,10019e40,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10019e50,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10019e60,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10019e90,inline,DECLARE_CLASS in our headers makes it
-ctgame.dll,10019f10,new,"not needed: exported, but nothing in the pc's files calls it; adds a marker goal for a pawn through the squad"
+ctgame.dll,10019f10,unused,"not needed: exported, but nothing in the pc's files calls it; adds a marker goal for a pawn through the squad"
 ctgame.dll,10019fd0,inline,compiler-generated deleting destructor of ACTMarker
 ctgame.dll,1001a060,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001a070,inline,DECLARE_CLASS in our headers makes it
@@ -759,11 +759,11 @@ ctgame.dll,1001acd0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001ace0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001acf0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001ad20,inline,DECLARE_CLASS in our headers makes it
-ctgame.dll,1001ad30,new,"not needed: exported, but nothing in the pc's files calls it; sets the goal in progress and calls OnActivate"
+ctgame.dll,1001ad30,unused,"not needed: exported, but nothing in the pc's files calls it; sets the goal in progress and calls OnActivate"
 ctgame.dll,1001ae10,inline,compiler-generated deleting destructor of UGoalObject
 ctgame.dll,1001ae40,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001ae50,inline,DECLARE_CLASS in our headers makes it
-ctgame.dll,1001ae60,new,"not needed: exported, but nothing in the pc's files calls it; a ChangeAimTurn goal at a point; our header has the actor one, which is the one used"
+ctgame.dll,1001ae60,unused,"not needed: exported, but nothing in the pc's files calls it; a ChangeAimTurn goal at a point; our header has the actor one, which is the one used"
 ctgame.dll,1001b130,inline,compiler-generated deleting destructor of UGOAL_ChangeAimTurn
 ctgame.dll,1001b180,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001b190,inline,DECLARE_CLASS in our headers makes it
@@ -789,7 +789,7 @@ ctgame.dll,1001b830,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001b840,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001b850,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001b880,inline,DECLARE_CLASS in our headers makes it
-ctgame.dll,1001b8f0,new,"not needed: exported, but nothing in the pc's files calls it; an ExecuteMarker goal with a time"
+ctgame.dll,1001b8f0,unused,"not needed: exported, but nothing in the pc's files calls it; an ExecuteMarker goal with a time"
 ctgame.dll,1001b9f0,inline,compiler-generated deleting destructor of UGOAL_ExecuteMarker
 ctgame.dll,1001ba80,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001ba90,inline,DECLARE_CLASS in our headers makes it
@@ -814,7 +814,7 @@ ctgame.dll,1001c3f0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001c400,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001c410,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001c440,inline,DECLARE_CLASS in our headers makes it
-ctgame.dll,1001c4b0,new,"not needed: exported, but nothing in the pc's files calls it; a GoThroughDoor goal from a reach spec"
+ctgame.dll,1001c4b0,unused,"not needed: exported, but nothing in the pc's files calls it; a GoThroughDoor goal from a reach spec"
 ctgame.dll,1001c590,inline,compiler-generated deleting destructor of UGOAL_GoThroughDoor
 ctgame.dll,1001c620,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001c630,inline,DECLARE_CLASS in our headers makes it
@@ -838,7 +838,7 @@ ctgame.dll,1001cd80,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001cd90,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001cda0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001cdd0,inline,DECLARE_CLASS in our headers makes it
-ctgame.dll,1001ce80,new,"not needed: exported, but nothing in the pc's files calls it; a JumpTo goal to a point; our header has the actor one, which is the one used"
+ctgame.dll,1001ce80,unused,"not needed: exported, but nothing in the pc's files calls it; a JumpTo goal to a point; our header has the actor one, which is the one used"
 ctgame.dll,1001cfd0,inline,compiler-generated deleting destructor of UGOAL_JumpTo
 ctgame.dll,1001d060,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001d070,inline,DECLARE_CLASS in our headers makes it
@@ -866,7 +866,7 @@ ctgame.dll,1001d970,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001dac0,inline,compiler-generated deleting destructor of UGOAL_PlayAnim
 ctgame.dll,1001db50,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001db60,inline,DECLARE_CLASS in our headers makes it
-ctgame.dll,1001db70,new,"not needed: exported, but nothing in the pc's files calls it; a PlaySound goal from a sound; our header has the cue ones, which are the ones used"
+ctgame.dll,1001db70,unused,"not needed: exported, but nothing in the pc's files calls it; a PlaySound goal from a sound; our header has the cue ones, which are the ones used"
 ctgame.dll,1001dd20,inline,compiler-generated deleting destructor of UGOAL_PlaySound
 ctgame.dll,1001dd50,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001dd60,inline,DECLARE_CLASS in our headers makes it
@@ -880,7 +880,7 @@ ctgame.dll,1001df80,inline,compiler-generated deleting destructor of UGOAL_Sleep
 ctgame.dll,1001e010,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001e020,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001e030,inline,"checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor"
-ctgame.dll,1001e090,new,"not needed: exported, but nothing in the pc's files calls it; the compiler's wrapper that constructs a ThrowGrenade goal with its default animation"
+ctgame.dll,1001e090,unused,"not needed: exported, but nothing in the pc's files calls it; the compiler's wrapper that constructs a ThrowGrenade goal with its default animation"
 ctgame.dll,1001e0b0,inline,compiler-generated deleting destructor of UGOAL_ThrowGrenade
 ctgame.dll,1001e0e0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001e0f0,inline,DECLARE_CLASS in our headers makes it
@@ -898,7 +898,7 @@ ctgame.dll,1001e590,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001e5a0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001e5b0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001e5e0,inline,DECLARE_CLASS in our headers makes it
-ctgame.dll,1001e640,new,"not needed: exported, but nothing in the pc's files calls it; a UseActor goal"
+ctgame.dll,1001e640,unused,"not needed: exported, but nothing in the pc's files calls it; a UseActor goal"
 ctgame.dll,1001e710,inline,compiler-generated deleting destructor of UGOAL_UseActor
 ctgame.dll,1001e7a0,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,1001e7b0,inline,DECLARE_CLASS in our headers makes it
@@ -975,8 +975,8 @@ ctgame.dll,1001ff90,inline,compiler-generated deleting destructor of UStanceSecu
 ctgame.dll,10020020,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10020030,inline,DECLARE_CLASS in our headers makes it
 ctgame.dll,10020060,inline,DECLARE_CLASS in our headers makes it
-ctgame.dll,100200f0,new,"not needed: exported, but nothing in the pc's files calls it; enables or disables the state"
-ctgame.dll,10020110,new,"not needed: exported, but nothing in the pc's files calls it; whether the state is enabled"
+ctgame.dll,100200f0,unused,"not needed: exported, but nothing in the pc's files calls it; enables or disables the state"
+ctgame.dll,10020110,unused,"not needed: exported, but nothing in the pc's files calls it; whether the state is enabled"
 ctgame.dll,100201f0,same,"checked by hand: paired by the xbox's guessed name with 002175fc, which is the pc's SetupGoals; the pc's OnSetup is an empty virtual in every state class"
 ctgame.dll,100202d0,inline,compiler-generated deleting destructor of UStateObject
 ctgame.dll,10020360,inline,DECLARE_CLASS in our headers makes it
@@ -1219,7 +1219,7 @@ ctgame.dll,1002c940,same,"checked by hand: the pc's GetDesiredFuturePosition is 
 ctgame.dll,1002cbc0,same,"checked by hand: same lead (0.25 to 5 s), move conditions, direct move test every 0.5 s (512 units in formation), path goals with a third of the length, focus 3000 units ahead in formation and the success tests; the pc calls GetAnchor through the vtable"
 ctgame.dll,1002d760,same,"checked by hand: same turn goals, link direction, move setup, jump goal, deceleration on the last link and crouch rule; the xbox inlines the goal constructors"
 ctgame.dll,1002e5c0,same,"checked by hand: same cleanup, AbortSetup below stage 3; the xbox inlines the AbortSetup event and Clear"
-ctgame.dll,1002e690,new,not needed: nothing references it; fills a small defaulted struct
+ctgame.dll,1002e690,unused,not needed: nothing references it; fills a small defaulted struct
 ctgame.dll,1002e6f0,same,"checked by hand: same three stages with the same animations, StartSetup, wait for Recharging and voice line 0x52; the xbox inlines the goal constructors"
 ctgame.dll,1002ea80,same,checked by hand: a goto to the link's start and a follow-link goal; the xbox inlines the constructors
 ctgame.dll,1002f320,inline,"copies array elements, from our headers' templates"
@@ -1229,8 +1229,8 @@ ctgame.dll,1002f540,inline,"TArray::Realloc, from our headers' templates"
 ctgame.dll,1002f6f0,inline,"FPathHeap's re-sift of a node already in the heap, from the engine's header in our source (UnPath.h)"
 ctgame.dll,1002f730,inline,"zeroes new array elements, from our headers' templates; nothing calls this copy"
 ctgame.dll,1002f9e0,inline,"a TArray's destructor, from our headers' templates"
-ctgame.dll,1002fb60,new,"not needed: exported, but nothing in the pc's files calls it; a GotoCautious goal that matches the node's orientation"
-ctgame.dll,1002fbe0,new,"not needed: exported, but nothing in the pc's files calls it; a GotoCautious goal to a point"
+ctgame.dll,1002fb60,unused,"not needed: exported, but nothing in the pc's files calls it; a GotoCautious goal that matches the node's orientation"
+ctgame.dll,1002fbe0,unused,"not needed: exported, but nothing in the pc's files calls it; a GotoCautious goal to a point"
 ctgame.dll,1002fc60,inline,"FPathHeap emptied for a new search, from the engine's header in our source (UnPath.h); nothing calls this copy"
 ctgame.dll,1002fc90,inline,"FPathHeap's pop of the cheapest node, from the engine's header in our source (UnPath.h)"
 ctgame.dll,1002fd40,inline,"TArray::AddItem, from our headers' templates"
@@ -1239,7 +1239,7 @@ ctgame.dll,1002fde0,same,"checked by hand: xbox 002242f5, our AddCoverWeighted: 
 ctgame.dll,1002ffb0,same,"checked by hand: the same best-first search over the reach specs with the cover-weighted cost, links returned end to start, -1 for no path; the pc calls AdditionalCosts and LinkCost, which only read ExtraCost and Distance"
 ctgame.dll,100301f0,inline,"the cover-weighted search between its stat timers and the summed link costs of the path, -1 without one; the xbox inlines it into Replan, where our source has it"
 ctgame.dll,10030620,same,"checked by hand: same move timer, moveToward and the stop on completion; only the order of the tests differs"
-ctgame.dll,100309b0,new,"not needed: exported, but nothing in the pc's files calls it; the last approach of a goto-special goal"
+ctgame.dll,100309b0,unused,"not needed: exported, but nothing in the pc's files calls it; the last approach of a goto-special goal"
 ctgame.dll,10030cf0,same,"checked by hand: same goto with the slow-down animation beyond 500 units, crouch, knock-over cover, back-to-wall move and turn to the cover's rotation; the xbox inlines the goal constructors and Clear"
 ctgame.dll,10031720,same,"checked by hand: same voice line (the ally's cue, or 190 for the player while on a marker with the enemy in sight) and Replan; the vcall differs only in how Replan is reached"
 ctgame.dll,10031870,same,"checked by hand: same failure, success and commanded-enemy rule; the pc calls IsUnderAttack(2 s) where the xbox compares the last hit time itself"
@@ -1255,12 +1255,12 @@ ctgame.dll,10034cc0,inline,UGOAL_WaitForEvent's constructor in our header (xbox 
 ctgame.dll,10034d50,same,"checked by hand: the same test, compiled without a branch"
 ctgame.dll,10034e00,inline,UGOAL_WaitForScriptState's constructor in our header (xbox 002174e3)
 ctgame.dll,10034e40,inline,UGOAL_WaitUntilNear's constructor in our header (xbox 0021756e)
-ctgame.dll,10035330,new,"not needed: exported, but nothing in the pc's files calls it; drops the goals queued behind the head"
+ctgame.dll,10035330,unused,"not needed: exported, but nothing in the pc's files calls it; drops the goals queued behind the head"
 ctgame.dll,10035390,same,checked by hand: same loop over the head goal with the same results for each status; the vcall offsets differ by the two virtuals the pc's UGoalObject has more
 ctgame.dll,10035540,same,"checked by hand: the pc's Assess is our Update; same counts, melee-only rule, additional targets and suggested enemy. both builds post stimulus 0x15 from the spotted enemy and skip everything under bBlindAI; our source posted it from the bot and still took the suggested enemy, both corrected"
-ctgame.dll,10035c10,new,"not needed: exported, but nothing in the pc's files calls it; leaves the offensive mode for 2 s"
+ctgame.dll,10035c10,unused,"not needed: exported, but nothing in the pc's files calls it; leaves the offensive mode for 2 s"
 ctgame.dll,10035d40,same,checked by hand: same change of move mode by id; the xbox-only strings are the move mode table addresses read as text
-ctgame.dll,10035e60,new,"not needed: exported, but nothing in the pc's files calls it; the maneuvers a cover point allows"
+ctgame.dll,10035e60,unused,"not needed: exported, but nothing in the pc's files calls it; the maneuvers a cover point allows"
 ctgame.dll,10035f10,same,checked by hand: the same three lines; the comparison lost the pc's Logf calls
 ctgame.dll,10035f70,same,checked by hand: the xbox inlines SetFocus and eventChangeAnimation
 ctgame.dll,10036060,same,"checked by hand: the pc's ExecuteManeuver is our PerformManeuver; same maneuvers. both builds answer 0 for maneuver 0x200 after adding its follow goal, our source answered 1 and now answers 0"
@@ -1278,7 +1278,7 @@ ctgame.dll,10037890,same,"checked by hand: same enemy choice, focus, idle state 
 ctgame.dll,100379d0,same,"checked by hand: same choice among grenade, follow, lunge (386 units, 0.8 chance) and melee with the same goals; the xbox inlines StopShooting and the goal constructors"
 ctgame.dll,10037fa0,same,"checked by hand: standing dodge from a hostile within 2000 units for groups 0, 5 and 14, emote for group 16 from the enemy; the vcall is GetRelationTowards reached differently"
 ctgame.dll,10038180,same,"checked by hand: same idle state, flashlight on, and the take-off goals when walking; the xbox inlines SetPawnIdle and the TurnOn event"
-ctgame.dll,10038420,new,not needed: nothing references it; fills a small defaulted struct
+ctgame.dll,10038420,unused,not needed: nothing references it; fills a small defaulted struct
 ctgame.dll,100386d0,same,"checked by hand: same choice among head attach, follow, fly-and-shoot, fly and shoot with the same goals. both builds shoot for 3 s and sleep 3 s less the flight time (xbox 0x429af8, pc 0x1004db18); our source had 1.5 in both places and now has 3"
 ctgame.dll,10039860,same,"checked by hand: same enemy choice, focus, idle state, emote or spotted cue and the cleared jump flag; the xbox inlines SetPawnIdle"
 ctgame.dll,100399a0,same,"checked by hand: same nearer of perch and jump destination, jump or goto, turn back to the enemy and follow to 500 units or return to the anchor; the xbox inlines the goal constructors"

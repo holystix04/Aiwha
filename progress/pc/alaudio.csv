@@ -66,6 +66,7 @@ address,size,status,xbox,how,name
 10001e00,100,replaced,,,FUN_10001e00
 10001e70,242,replaced,,,virtual UALAudioSubsystem::~UALAudioSubsystem(void)
 10001f70,34,replaced,,,FUN_10001f70
+10001fa0,96,replaced,,,FUN_10001fa0
 10002020,92,replaced,,,FUN_10002020
 10002080,92,replaced,,,FUN_10002080
 10002180,329,replaced,,,UALAudioSubsystem::operator=(class UALAudioSubsystem const &)
@@ -114,6 +115,10 @@ address,size,status,xbox,how,name
 10004dc3,30,library,,,Catch@10004dc3
 10004df0,214,replaced,,,"static UALAudioSubsystem::alError(char *, int)"
 10004ee0,85,replaced,,,FUN_10004ee0
+10004f40,4,replaced,,,FUN_10004f40
+10004f50,3,replaced,,,FUN_10004f50
+10004f60,4,replaced,,,FUN_10004f60
+10004f70,32,replaced,,,FUN_10004f70
 10004f90,116,replaced,,,FALSource::Play
 10004ff1,20,library,,,Catch@10004ff1
 10005005,29,library,,,Catch@10005005
@@ -223,6 +228,7 @@ address,size,status,xbox,how,name
 10007e9a,7,library,,,Catch@10007e9a
 10007ea1,20,library,,,Catch@10007ea1
 10007eb5,29,library,,,Catch@10007eb5
+10007ee0,37,replaced,,,FUN_10007ee0
 10007f10,151,replaced,,,FALSoundBuffer::~FALSoundBuffer
 10007fa7,20,library,,,Catch@10007fa7
 10007fbb,30,library,,,Catch@10007fbb
@@ -249,6 +255,22 @@ address,size,status,xbox,how,name
 10008db4,6,library,,,VORBISFILE.DLL::ov_open
 10008dba,6,library,,,VORBISFILE.DLL::ov_time_seek
 10008dc0,6,library,,,VORBISFILE.DLL::ov_read
+10008df0,6,library,,,FUN_10008df0
+10008e20,6,library,,,FUN_10008e20
+10008e50,6,library,,,FUN_10008e50
+10008e80,6,library,,,FUN_10008e80
+10008ee0,6,library,,,FUN_10008ee0
+10008f10,6,library,,,FUN_10008f10
+10008f40,6,library,,,FUN_10008f40
+10008f70,6,library,,,FUN_10008f70
+10008fa0,6,library,,,FUN_10008fa0
+10008fd0,6,library,,,FUN_10008fd0
+10009000,6,library,,,FUN_10009000
+100090c0,6,library,,,FUN_100090c0
+100090f0,6,library,,,FUN_100090f0
+10009120,6,library,,,FUN_10009120
+10009150,6,library,,,FUN_10009150
+10009180,6,library,,,FUN_10009180
 100091aa,6,library,,,ENGINE.DLL::FListener::Init
 100091d0,6,library,,,FUN_100091d0
 100091e8,47,library,,,__ArrayUnwind
@@ -298,3 +320,4 @@ address,size,status,xbox,how,name
 10009a6b,9,library,,,Unwind@10009a6b
 10009a74,9,library,,,Unwind@10009a74
 10009ac0,132,replaced,,,FUN_10009ac0
+10009b50,11,replaced,,,FUN_10009b50

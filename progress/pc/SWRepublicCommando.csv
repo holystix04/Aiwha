@@ -17,28 +17,28 @@ address,size,status,xbox,how,name
 109016ff,20,library,,,Catch@109016ff
 10901713,29,library,,,Catch@10901713
 10901740,34,new,,,FUN_10901740
-10901770,301,new,,,FUN_10901770
+10901770,301,unused,,nothing reaches it,FUN_10901770
 109018d0,136,new,,,FUN_109018d0
 10901980,453,new,,,FUN_10901980
 10901b50,34,new,,,FUN_10901b50
 10901b80,163,new,,,FUN_10901b80
-10901c40,109,new,,,FUN_10901c40
-10901d00,45,new,,,FUN_10901d00
-10901d70,16,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated default constructor of GameSpyMgr, from gamespymgr.dll's header; nothing calls it",GameSpyMgr::GameSpyMgr(void)
+10901c40,109,unused,,nothing reaches it,FUN_10901c40
+10901d00,45,unused,,nothing reaches it,FUN_10901d00
+10901d70,16,inline,,"compiler-generated; reviewed: compiler-generated default constructor of GameSpyMgr, from gamespymgr.dll's header; nothing calls it",GameSpyMgr::GameSpyMgr(void)
 10901d80,123,inline,,"in our source, but no Xbox function matched; reviewed: GameSpyMgr's constructor, from gamespymgr.dll's header; nothing in the exe calls it. our stand-in in IpDrv has it","GameSpyMgr::GameSpyMgr(class UEngine *, int)"
 10901e00,10,inline,,in our headers,GameSpyMgr::GetLocalID(void)
 10901e10,19,inline,,in our headers,"GameSpyMgr::SetUplinkCB(void (__cdecl *)(int, bool, void *), void *)"
-10901e30,98,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated copy constructor of GameSpyMgr, from gamespymgr.dll's header",GameSpyMgr::GameSpyMgr(class GameSpyMgr const &)
+10901e30,98,inline,,"compiler-generated; reviewed: compiler-generated copy constructor of GameSpyMgr, from gamespymgr.dll's header",GameSpyMgr::GameSpyMgr(class GameSpyMgr const &)
 10901ea0,134,inline,,compiler-generated,GameSpyMgr::operator=(class GameSpyMgr const &)
 10901f30,6,library,,,GameSpyCDKeyResponseInterface::~GameSpyCDKeyResponseInterface(void)
 10901f40,26,inline,,compiler-generated,GameSpyCDKeyResponseInterface::GameSpyCDKeyResponseInterface(class GameSpyCDKeyResponseInterface const &)
 10901f60,20,inline,,compiler-generated,GameSpyCDKeyResponseInterface::operator=(class GameSpyCDKeyResponseInterface const &)
-10901f80,39,new,,,FUN_10901f80
-10901fb0,79,new,,,FUN_10901fb0
+10901f80,39,unused,,nothing reaches it,FUN_10901f80
+10901fb0,79,unused,,nothing reaches it,FUN_10901fb0
 10902000,15,new,,,FUN_10902000
-10902010,27,new,,,FUN_10902010
+10902010,27,unused,,nothing reaches it,FUN_10902010
 10902030,365,new,,,FUN_10902030
-109021b0,53,new,,,FUN_109021b0
+109021b0,53,unused,,nothing reaches it,FUN_109021b0
 109021f0,167,new,,,FFeedbackContextWindows::Serialize
 10902297,20,library,,,Catch@10902297
 109022ab,30,library,,,Catch@109022ab
@@ -54,7 +54,7 @@ address,size,status,xbox,how,name
 10902620,360,new,,,FFeedbackContextWindows::StatusUpdatef
 10902788,20,library,,,Catch@10902788
 1090279c,30,library,,,Catch@1090279c
-109027d0,9,new,,,FUN_109027d0
+109027d0,9,unused,,nothing reaches it,FUN_109027d0
 109027e0,6,library,,,CORE.DLL::FString::~FString
 10902800,1430,new,,,TestPerformance
 10902d9c,23,library,,,Catch@10902d9c
@@ -62,11 +62,11 @@ address,size,status,xbox,how,name
 10902de0,1330,new,,,CopyToCurrentConfig
 10903312,20,library,,,Catch@10903312
 10903326,29,library,,,Catch@10903326
-10903420,35,new,,,FUN_10903420
+10903420,35,unused,,nothing reaches it,FUN_10903420
 10903460,9,same,000168d5,calls: arguments; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10903460
-109035b0,17,new,,,FUN_109035b0
-109035d0,52,new,,,FUN_109035d0
-10903650,19,new,,,FUN_10903650
+109035b0,17,unused,,nothing reaches it,FUN_109035b0
+109035d0,52,unused,,nothing reaches it,FUN_109035d0
+10903650,19,unused,,nothing reaches it,FUN_10903650
 109036a0,219,new,,,FUN_109036a0
 109037c0,34,new,,,FUN_109037c0
 109037f0,129,new,,,FUN_109037f0
@@ -81,7 +81,7 @@ address,size,status,xbox,how,name
 10903fe0,136,new,,,FFeedbackContextWindows::MapCheck_Add
 10904068,20,library,,,Catch@10904068
 1090407c,30,library,,,Catch@1090407c
-109040a0,9,new,,,SetInitialConfiguration
+109040a0,9,new,,,FUN_109040a0
 109040b0,1574,new,,,SetInitialConfiguration
 109046d6,17,library,,,Catch@109046d6
 109046e7,8,library,,,Catch@109046e7
@@ -95,12 +95,12 @@ address,size,status,xbox,how,name
 109048e4,29,library,,,Catch@109048e4
 10904930,124,new,,,FUN_10904930
 109049b0,256,same,0001661e,calls,thunk_FUN_0001662b (ghidra text)
-10904ac0,34,new,,,FUN_10904ac0
+10904ac0,34,unused,,nothing reaches it,FUN_10904ac0
 10904b10,302,new,,,TArray::Realloc
 10904c12,20,library,,,Catch@10904c12
 10904c26,29,library,,,Catch@10904c26
 10904c70,89,new,,,FUN_10904c70
-10904d40,26,new,,,FUN_10904d40
+10904d40,26,unused,,nothing reaches it,FUN_10904d40
 10904d60,44,inline,,inlined into TMap::Empty_Section on the Xbox,FUN_10904d60
 10904de0,3506,new,,,FExecHook::Exec
 10905b92,20,library,,,Catch@10905b92
@@ -137,18 +137,18 @@ address,size,status,xbox,how,name
 10906e80,99,same,00015c0b,calls: calls 1/1; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10906e80
 10906f00,5,new,,,FUN_10906f00
 10906f10,78,new,,,FUN_10906f10
-10906f60,34,new,,,FUN_10906f60
+10906f60,34,unused,,nothing reaches it,FUN_10906f60
 10906f90,41,new,,,FUN_10906f90
 10906fc0,88,new,,,FUN_10906fc0
 10907020,99,new,,,FUN_10907020
 10907090,5,new,,,FUN_10907090
 109070a0,78,new,,,FUN_109070a0
-109070f0,34,new,,,FUN_109070f0
+109070f0,34,unused,,nothing reaches it,FUN_109070f0
 10907120,41,inline,,inlined into TMap::Empty on the Xbox,FUN_10907120
 10907150,88,new,,,FUN_10907150
-109071b0,73,new,,,FUN_109071b0
+109071b0,73,unused,,nothing reaches it,FUN_109071b0
 10907200,99,new,,,FUN_10907200
-10907270,127,new,,,FUN_10907270
+10907270,127,unused,,nothing reaches it,FUN_10907270
 109072f0,68,same,00014834,name,FConfigCacheIni::Exit
 10907334,20,library,,,Catch@10907334
 10907348,29,library,,,Catch@10907348
@@ -180,7 +180,7 @@ address,size,status,xbox,how,name
 109079f1,20,library,,,Catch@109079f1
 10907a05,30,library,,,Catch@10907a05
 10907a30,52,inline,,inlined into FConfigCacheIni::Flush on the Xbox,FUN_10907a30
-10907a70,15,library,,"in our source, but no Xbox function matched; reviewed: checked by hand: exception unwind for Write's temporary array, named by Write's guard",FConfigFile::Write
+10907a70,15,library,,"reviewed: checked by hand: exception unwind for Write's temporary array, named by Write's guard",FUN_10907a70
 10907a80,812,same,00013c10,name: strings +0 -1; calls 21/26; vcalls +0x8 -0xc -0x44; code 0.38; reviewed: checked by hand: the pc has no check for an unset settings folder; our launcher sets it before the config cache exists,FConfigFile::Write
 10907dac,20,library,,,Catch@10907dac
 10907dc0,30,library,,,Catch@10907dc0
@@ -205,7 +205,7 @@ address,size,status,xbox,how,name
 10908510,238,same,0001678d,calls: code 0.50; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,TArray::Remove
 109085fe,20,library,,,Catch@109085fe
 10908612,29,library,,,Catch@10908612
-10908630,90,new,,,FUN_10908630
+10908630,90,unused,,nothing reaches it,FUN_10908630
 10908690,2257,new,,,FUN_10908690
 10908f61,20,library,,,Catch@10908f61
 10908fc0,35,new,,,FUN_10908fc0
@@ -299,18 +299,18 @@ address,size,status,xbox,how,name
 1090b550,130,same,00014ae8,name: constructor or destructor: arguments,FConfigCacheIni::~FConfigCacheIni
 1090b5d2,20,library,,,Catch@1090b5d2
 1090b5e6,30,library,,,Catch@1090b5e6
-1090b660,310,new,,,TArray::Serialize
+1090b660,310,unused,,nothing reaches it,TArray::Serialize
 1090b797,20,library,,,Catch@1090b797
 1090b7ab,30,library,,,Catch@1090b7ab
 1090b7d0,1,new,,,FUN_1090b7d0
-1090b7e0,88,new,,,FUN_1090b7e0
-1090b840,51,new,,,FUN_1090b840
-1090b880,353,new,,,TArray::Serialize
+1090b7e0,88,unused,,nothing reaches it,FUN_1090b7e0
+1090b840,51,unused,,nothing reaches it,FUN_1090b840
+1090b880,353,unused,,nothing reaches it,TArray::Serialize
 1090b9e1,20,library,,,Catch@1090b9e1
 1090b9f5,29,library,,,Catch@1090b9f5
-1090ba20,73,new,,,FUN_1090ba20
-1090ba70,51,new,,,FUN_1090ba70
-1090bab0,332,new,,,TArray::Serialize
+1090ba20,73,unused,,nothing reaches it,FUN_1090ba20
+1090ba70,51,unused,,nothing reaches it,FUN_1090ba70
+1090bab0,332,unused,,nothing reaches it,TArray::Serialize
 1090bbfc,20,library,,,Catch@1090bbfc
 1090bc10,30,library,,,Catch@1090bc10
 1090bc30,6,library,,,FUN_1090bc30
@@ -1319,5 +1319,5 @@ address,size,status,xbox,how,name
 109420d9,10,library,,,Unwind@109420d9
 109420e3,10,library,,,Unwind@109420e3
 109420ed,10,library,,,Unwind@109420ed
-109421a0,91,new,,,FUN_109421a0
-10942200,10,new,,,FUN_10942200
+109421a0,91,unused,,nothing reaches it,FUN_109421a0
+10942200,10,unused,,nothing reaches it,FUN_10942200

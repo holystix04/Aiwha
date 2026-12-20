@@ -55,6 +55,19 @@ def _is_definition(text, k):
     return False
 
 
+def _keys(name, params):
+    """The index's keys for a definition: its name, name + '()' when it takes no parameters,
+    and name + '(copy)' when it takes only a const reference to its own class."""
+    keys = [name]
+    params = params.strip()
+    if params in ("", "void"):
+        keys.append(name + "()")
+    cls = name.rsplit("::", 2)[-2] if name.count("::") else ""
+    if cls and re.fullmatch(rf"(const\s+)?{re.escape(cls)}\s*(const\s*)?&\s*\w*", params):
+        keys.append(name + "(copy)")
+    return keys
+
+
 def _members(out, cls, body, kind):
     """The member functions defined in a class body, at the class's own level."""
     # blank out nested bodies
@@ -71,13 +84,17 @@ def _members(out, cls, body, kind):
     flat = "".join(flat)
     for mm in _MEMBER.finditer(flat):
         k = flat.find("(", mm.start(1))
-        if _is_definition(flat, _close(flat, k)):
-            name = f"{cls}::{mm.group(1).replace(' ', '')}"
-            out.setdefault(name, kind)
+        end = _close(flat, k)
+        if _is_definition(flat, end):
+            name = f"{cls}::{re.sub(r'\s', '', mm.group(1))}"
+            for key in _keys(name, flat[k + 1:end - 1]):
+                out.setdefault(key, kind)
 
 
 def index():
-    """{name: 'h' or 'cpp'} of every function defined, by qualified name without template arguments."""
+    """{name: 'h' or 'cpp'} of every function defined, by qualified name without template arguments
+    or parameters; a definition with no parameters is also listed as name + '()', and a copy
+    constructor or assignment as name + '(copy)'."""
     out = {}
     for path in sorted((ROOT / "src").rglob("*")):
         if path.suffix not in (".h", ".cpp", ".c", ".inl") or any(s in path.parts for s in SKIP):
@@ -88,8 +105,9 @@ def index():
             end = _close(text, m.end() - 1)
             if _is_definition(text, end):
                 name = strip_templates(m.group(1))
-                if out.get(name) != "cpp":
-                    out[name] = kind
+                for key in _keys(name, text[m.end():end - 1]):
+                    if out.get(key) != "cpp":
+                        out[key] = kind
         for m in _CLASS.finditer(text):
             start = m.end() - 1
             end = _close(text, start, "{", "}")

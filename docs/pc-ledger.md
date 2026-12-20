@@ -33,8 +33,9 @@ with that environment's Python.
 | `same` | It does what its Xbox counterpart does, so our source stands. |
 | `review` | It has an Xbox counterpart, but the code differs in a way that may matter. Or our source has it and no Xbox function matched. A person has to look. |
 | `changed` | Set by a person: it really differs, and our source needs the PC behaviour. |
-| `new` | No Xbox function matches it, and our source does not have it. |
-| `inline` | A function from our headers, or one the compiler generates (copy constructor, `operator=`), that the Xbox build inlined everywhere. This includes PC functions whose matched callers only match their Xbox counterparts once the function is inlined into them. |
+| `new` | No Xbox function matches it, our source does not have it, and the game reaches it: still to write. |
+| `unused` | As `new`, but nothing the game runs reaches it. Either nothing reaches it at all, or only the editor does, or only the binaries the port replaces do. The `how` column says which. |
+| `inline` | A function from our headers, or one the compiler generates (copy constructor, `operator=`, the static constructor `IMPLEMENT_CLASS` makes), that the Xbox build inlined everywhere. This includes PC functions whose matched callers only match their Xbox counterparts once the function is inlined into them. |
 | `replaced` | It is in a binary the port replaces with its own code: `d3ddrv.dll`, `windrv.dll`, `alaudio.dll` and `gamespymgr.dll`. |
 | `library` | Exception-handling funclets, import thunks, the C runtime's start-up code, and the D3DX library in the exe. |
 
@@ -46,6 +47,43 @@ Where the tools pair a function with the wrong Xbox function, or miss its counte
 add a row to `progress/pc/pairs.csv` with its binary, its address, the Xbox address and a
 note. The pair is made before any pass, so the rest of the matching builds on it. An empty
 Xbox address says the function has no counterpart, and no pass will pair it.
+
+## What the game reaches
+
+A function is `unused` rather than `new` when no path leads to it from what the game runs.
+The ledger builds the graph over all the PC binaries:
+
+- **Edges:** direct calls and jumps, calls through imports (including `call reg` after
+  `mov reg, [__imp_X]`), and pointers to functions inside code, which the relocation table
+  lists (a callback pushed as an argument, a vtable stored by a constructor).
+- **Roots:** pointers to functions in data, such as vtables, native function tables,
+  static initializer lists and exception tables. Also each binary's entry point, every
+  exported `exec` native, and whatever the binaries the port replaces import.
+
+The exe has no relocations, so there every constant and every aligned word in data that
+equals a function's address counts instead.
+
+- **Editor only.** The editor's roots are counted apart: the vtables of `UEditor*`,
+  commandlet, factory, exporter and brush builder classes, and the editor's virtual
+  functions (`PostEditChange`, `PreEditChange`, `PostEditMove`, `PreEditUndo`,
+  `PostEditUndo`, `CheckForErrors`, `RenderEditorInfo`, `RenderEditorSelected`). A
+  function only they reach is "only the editor reaches it".
+- **Replaced binaries only.** A function only the replaced binaries' imports reach
+  (`d3ddrv.dll`, `windrv.dll`, `alaudio.dll`, `gamespymgr.dll`) is "only the binaries the
+  port replaces reach it".
+
+A virtual function counts as reached whenever its vtable is, since what calls it through
+the vtable can't be followed.
+
+On the 54 `ctgame.dll` functions its reviewer had found by hand to be exported but never
+called, or editor only, the graph agreed on all 54. Those rows are now `unused` in
+`reviewed.csv`.
+
+The function lists come from Ghidra, which misses functions that only a data pointer
+reaches, such as the methods of classes whose vtables are not exported (the AI's move
+modes). A relocated pointer from data to code that no listed function covers, aligned on 16
+bytes as the builds start functions, is added as a function. What is not aligned is an
+exception handler's unwind code.
 
 ## The game's exe
 
@@ -248,10 +286,11 @@ renaming: matches found by calls or similarity can be wrong.
   `xgame.dll` and `xinterface.dll` are done.
 - `UProfileManager` and the save code were checked by hand with the saves work: 20 of
   `UProfileManager`'s rows are `same`, and four are still `new`.
-- Write the `new` gameplay functions. Many large `new` functions in `engine.dll` are
-  editor or build tools that the game never calls, such as `ABrush::OldBuildCoords`,
-  `UStaticMesh::Build` and `UTexture::CreateMips`. Some, like `ATerrainInfo::Render`
-  and the light map scene nodes, belong to the PC renderer, which the port replaces.
+- Write the `new` gameplay functions. Since `unused` was split off, `engine.dll` has 2,205
+  `new` functions (about 320 KB) against 3,682 `unused` ones (about 390 KB). The largest
+  `new` ones, like `ATerrainInfo::Render` and the light map scene nodes, belong to the PC
+  renderer, which the port replaces. The graph can't see that, because the engine calls
+  them itself, so sorting them is still by hand.
 - In the exe, the ini code is worth reviewing first, since it decides how settings are saved.
   Most of its `new` rows are the launcher's Windows parts, which `src/Launch` and `src/Port`
   replace. What the port's launcher may still want from them is the limit on the tick rate,

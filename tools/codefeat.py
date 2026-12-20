@@ -81,7 +81,7 @@ def xbe_image(data):
 
 class Features:
     __slots__ = ("calls", "vcalls", "fields", "imms", "strings", "floats", "loaded", "globals", "imports", "insns",
-                 "blocks", "size", "tail", "rets")
+                 "blocks", "size", "tail", "rets", "regcalls")
 
     def __init__(self):
         self.calls = []                          # callee addresses or ("imp", name) in order of address
@@ -98,6 +98,7 @@ class Features:
         self.size = 0
         self.tail = []                           # tail-call targets
         self.rets = set()                        # bytes of arguments popped by ret n
+        self.regcalls = []                       # imported functions called through a register (PC)
 
 
 def _operand_addr(img, op):
@@ -191,6 +192,10 @@ def _collect(img, f, ordered, entry, bounds, starts):
                         f.imports[(imp_regs[op.mem.base], op.mem.disp)] += 1
                     else:
                         f.vcalls[op.mem.disp] += 1
+            elif op.type == x86.X86_OP_REG and _full(op.reg) in imp_regs:
+                # mov reg, [__imp_X] / call reg: kept apart from calls, which the builds
+                # compare, since the Xbox has no imports
+                f.regcalls.append(imp_regs[_full(op.reg)])
             for r in (x86.X86_REG_EAX, x86.X86_REG_ECX, x86.X86_REG_EDX):
                 imp_regs.pop(r, None)
             continue
@@ -248,7 +253,7 @@ def _collect(img, f, ordered, entry, bounds, starts):
                     if a in img.imports:
                         held = img.imports[a][0]
                         continue
-                    _data_ref(img, f, a, m, op.size, k == 0 and len(ops) == 2)
+                    _data_ref(img, f, a, m, op.size, k == 0 and len(ops) == 2, starts)
                     continue
                 base = _full(op.mem.base)
                 if base in STACK or base == 0 and op.mem.index in STACK or offsets.get(base) == "stack":
@@ -281,7 +286,7 @@ def _collect(img, f, ordered, entry, bounds, starts):
             elif op.type == x86.X86_OP_IMM:
                 v = op.imm & 0xFFFFFFFF
                 if img.lo <= v < img.hi:
-                    _data_ref(img, f, v, m, 0)
+                    _data_ref(img, f, v, m, 0, starts=starts)
                     continue
                 if m in ("add", "sub", "and") and ops[0].type == x86.X86_OP_REG and ops[0].reg in STACK:
                     continue
@@ -349,11 +354,14 @@ SSE_FLOAT = {"movss", "movsd", "addss", "subss", "mulss", "divss", "minss", "max
              "cvtss2sd", "addsd", "subsd", "mulsd", "divsd", "comisd", "ucomisd", "cvtsd2ss"}
 
 
-def _data_ref(img, f, a, mnemonic, size, dest=False):
+def _data_ref(img, f, a, mnemonic, size, dest=False, starts=()):
     sse = mnemonic in SSE_FLOAT and not dest
     fpu = mnemonic.startswith("f") and mnemonic not in ("fstp", "fst", "fistp", "fist", "fnstcw", "fldcw", "fnstsw")
     # a float load reads a float, even one whose bytes spell a short string: 0.95f is "33s?"
     s = None if fpu or sse else img.string(a)
+    if s is not None and len(s) <= 3 and img.u32(a) in starts and img.u32(a + 4) in starts:
+        # a table of function pointers: an Xbox address such as 0x00244142 reads as "BA$"
+        s = None
     if s is not None:
         f.strings[s] += 1
         return
