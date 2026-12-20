@@ -4,6 +4,7 @@
 #include <cstring>
 #include <filesystem>
 #include <random>
+#include <string>
 #include <vector>
 
 #include "Core.h"
@@ -327,7 +328,8 @@ namespace
         const std::filesystem::path Dir = std::filesystem::temp_directory_path() / ("aiwha-test-" + std::to_string(std::random_device()()));
         std::filesystem::create_directory(Dir);
         const FString OldDir = GSystemIniDir;
-        GSystemIniDir = FString(Dir.string().c_str());
+        // with slashes: the file manager reads a backslash after a drive letter as an xbox drive
+        GSystemIniDir = FString(Dir.generic_string().c_str());
 
         const auto Save = [](const TCHAR* Section)
         {
