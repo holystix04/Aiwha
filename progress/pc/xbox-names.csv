@@ -26,7 +26,6 @@ xbox,xbox_name,pc_name
 00022f1f,UObject::DumpObjectProfile,UObject::DumpObjectHistogram(void)
 00022fca,,UObject::GetTransientPackage(void)
 00022fd0,,UCommandlet::Main(char const *)
-00023037,UStruct::IsChildOf (ghidra text),ATcpLink::Accepted(void)
 000230f5,UObject::GetOutermostPackage (ghidra text),UObject::GetPackage(void)
 00023454,"operator<<(FArchive&, FCompactIndex&)",FCompactIndex::Serialize(class FArchive &)
 00023b25,,"UObject::GetObjectHash(class FName, int)"
@@ -855,7 +854,6 @@ xbox,xbox_name,pc_name
 00229e2d,,FServerResponseLine::~FServerResponseLine(void)
 00229e61,,FServerResponseLine::FServerResponseLine(void)
 0022b145,UTcpipConnection::MarkClosed,UTcpipConnection::AjaxSocket(void)
-0022d75b,FIpAddr::MakeIpAddr,"appToAnsi(char const *, char *)"
 0022d7a0,,AServerQueryClient::PostScriptDestroyed(void)
 0022d814,,AMasterServerClient::PostScriptDestroyed(void)
 0022db82,,TArray::Remove
@@ -863,10 +861,13 @@ xbox,xbox_name,pc_name
 0022ddb3,,FPlayerResponseLine::operator=(struct FPlayerResponseLine const &)
 0022dfa2,,FServerResponseLine::operator=(struct FServerResponseLine const &)
 0022e01b,FServerQueryLink::SendPing,FServerQueryLink::PingServer
+0022ebb9,FQueryData::operator<<,"operator<<(class FArchive &, struct FQueryData &)"
 0022ebe2,,TArray::Realloc
 0022ed41,,FString::FString(void)
 0022f210,,FServerQueryLink::CancelPings
+0022fac3,,TArray::Remove
 0022fb20,AServerQueryClient::CreatePingLink,AServerQueryClient::Init(void)
+0022fcfc,AMasterServerClient::CreateQueryLink,AMasterServerClient::Init(void)
 0022fe4f,,AMasterServerUplink::PostScriptDestroyed(void)
 002300c8,FMasterServerUplinkLink::CheckResponses,FMasterServerUplinkLink::CheckOutstandingChallenges
 0023029f,FMasterServerUplinkLink::RefreshConnections,FMasterServerUplinkLink::CheckRefresh
@@ -880,6 +881,7 @@ xbox,xbox_name,pc_name
 002330c1,AInternetLink::eventResolved,AInternetLink::Resolved(struct FIpAddr const &)
 00234521,,TArray<unsigned char>::~TArray<unsigned char>(void)
 0023466a,,TArray::Serialize
+00234d7a,IpSetInt,IpString
 00234ded,FIpAddr::MakeIpAddr,FIpAddr::FIpAddr(struct sockaddr_in)
 0023afa1,AMenuBase::RemapFont,"AMenuBase::ApplyFontMappings(class UFont *&, float &, float &)"
 0023c1cc,AMenuBase::eventInit,AMenu::Init(class FString const &)

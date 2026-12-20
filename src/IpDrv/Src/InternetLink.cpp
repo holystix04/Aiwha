@@ -114,13 +114,14 @@ void AInternetLink::execStringToIpAddr(FFrame& Stack, RESULT_DECL)
     }
 }
 
-// 0x00233487
+// 0x00233487; the pc's 0x107047a0 gives the machine's address. the xbox's gave 0 unless PRIMARYNET was set.
 void AInternetLink::execGetLocalIP(FFrame& Stack, RESULT_DECL)
 {
     P_GET_STRUCT_REF(FIpAddr, Arg);
     P_FINISH;
 
-    in_addr HostAddr = GetLocalHostAddr(Stack);
+    in_addr HostAddr;
+    GetLocalHostAddr(Stack, HostAddr);
     Arg->Addr = ntohl(HostAddr.s_addr);
     Arg->Port = 0;
 }
@@ -198,10 +199,8 @@ void AUdpLink::execBindPort(FFrame& Stack, RESULT_DECL)
         {
             sockaddr_in Addr = {};
             Addr.sin_family = AF_INET;
-            if (UNetDriver::GetNetworkState() == 2)
-                IpSetInt(Addr.sin_addr, 0);
-            else
-                Addr.sin_addr = GetLocalHostAddr(Stack);
+            // the pc's getlocalbindaddr; the xbox's system link bound any address
+            Addr.sin_addr = GetLocalBindAddr(Stack);
             Addr.sin_port = htons(static_cast<_WORD>(InPort));
 
             // with bUseNextAvailable the next 19 ports up are tried as well
@@ -325,10 +324,8 @@ void ATcpLink::execBindPort(FFrame& Stack, RESULT_DECL)
     {
         sockaddr_in Addr = {};
         Addr.sin_family = AF_INET;
-        if (UNetDriver::GetNetworkState() == 2)
-            IpSetInt(Addr.sin_addr, 0);
-        else
-            Addr.sin_addr = GetLocalHostAddr(Stack);
+        // the pc's getlocalbindaddr; the xbox's system link bound any address
+        Addr.sin_addr = GetLocalBindAddr(Stack);
         Addr.sin_port = htons(static_cast<_WORD>(InPort));
 
         const INT Tries = bUseNextAvailable ? 20 : 1;
@@ -883,15 +880,8 @@ UBOOL AUdpLink::Tick(FLOAT DeltaTime, ELevelTick TickType)
     if (Socket == INVALID_SOCKET)
         return Ret;
 
-    if (UNetDriver::GetNetworkState() == 2 && XLevel && XLevel->NetDriver)
-    {
-        if (FSessionKey* Key = GetHostSessionKey())
-        {
-            LocalXSessionID = BytesToString(Key->Id, sizeof(Key->Id));
-            LocalXExchangeKey = BytesToString(Key->Key, sizeof(Key->Key));
-            LocalXHostAddr = BytesToString(Key->XnAddr, sizeof(Key->XnAddr));
-        }
-    }
+    // the xbox filled LocalXSessionID, LocalXExchangeKey and LocalXHostAddr with its system link key here; the pc
+    // (0x10713fe0) leaves them empty
 
     if (ReceiveMode == 1)
     {

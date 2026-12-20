@@ -25,6 +25,20 @@ sockaddr_in GetSockAddr(const FIpAddr& Addr);
 // 0x00234f02
 FString IpAddrString(const FIpAddr& Addr, UBOOL bShowPort);
 
+// the pc's FIpAddr::operator== (0x107067b0). nothing on the pc calls it.
+inline UBOOL operator==(const FIpAddr& A, const FIpAddr& B)
+{
+    return A.Addr == B.Addr && A.Port == B.Port;
+}
+
+// the pc's 0x107067d0. nothing on the pc calls it.
+inline FArchive& operator<<(FArchive& Ar, FIpAddr& Addr)
+{
+    Ar.Serialize(&Addr.Addr, 4);
+    Ar.Serialize(&Addr.Port, 4);
+    return Ar;
+}
+
 class FInternetLink
 {
 public:
@@ -35,9 +49,24 @@ public:
     static INT BandwidthSendBudget;
     static INT BandwidthReceiveBudget;
 
+    FInternetLink() {}
+    // the pc's 0x10704020. nothing on the pc calls it.
+    explicit FInternetLink(const FSocketData& InData) : Data(InData) {}
+
     // 0x0022f263
     virtual UBOOL HasBudgetToRecv();
     virtual ~FInternetLink() {}
+
+    // the pc's 0x107048b0. nothing on the pc calls it, so the links are never throttled there either.
+    static void ThrottleBandwidth(INT SendBudget, INT ReceiveBudget)
+    {
+        BandwidthSendBudget = SendBudget;
+        ThrottleSend = SendBudget != 0;
+        ThrottleReceive = ReceiveBudget != 0;
+        BandwidthReceiveBudget += ReceiveBudget;
+        if (ReceiveBudget < BandwidthReceiveBudget)
+            BandwidthReceiveBudget = ReceiveBudget;
+    }
 };
 
 // connect state of a tcp link. numbers are the xbox's.
@@ -78,6 +107,8 @@ public:
 
     // 0x00233661
     FTcpLink();
+    // the pc's 0x107049d0: a link on a socket that is already connected. nothing on the pc calls it.
+    explicit FTcpLink(const FSocketData& InData);
 
     // 0x0022d949
     UBOOL HasBudgetToRecv() override;
@@ -134,6 +165,8 @@ public:
 
     // 0x00234048
     FUdpLink();
+    // the pc's 0x10705920: a link on a socket someone else owns. nothing on the pc calls it.
+    explicit FUdpLink(const FSocketData& InData) : FInternetLink(InData), bKeepSocket(1), BytesSent(0), BytesRecvd(0) {}
     // 0x00232b1c
     ~FUdpLink() override;
 
@@ -154,6 +187,12 @@ struct FArchiveTcpSocket : public FArchive
 
     // 0x00232bed
     FArchiveTcpSocket(FTcpLink* InLink) : Link(InLink) {}
+    // the pc's 0x10706840. nothing on the pc calls it.
+    void SetArVer(INT InVer)
+    {
+        ArVer = InVer;
+        ArNetVer = InVer | 0x80000000;
+    }
 };
 
 // vtable 0x003fadc0
@@ -230,4 +269,6 @@ struct FArchiveUdpWriter : public FArchive
     void Serialize(void* V, INT Length) override;
     // 0x0023443b
     void Flush() override;
+    // the pc's 0x10703d10: the bytes written so far, the version word included
+    INT Tell() override { return Buffer.Num(); }
 };

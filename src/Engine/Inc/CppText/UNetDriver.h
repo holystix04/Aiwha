@@ -57,6 +57,8 @@
 
     // 0x00052d76. 2 while hosting or joining a system link game.
     static INT GetNetworkState() { return NetworkState; }
+    // the pc's 0x105679a0. its InitSockets sets 1 once the sockets are up.
+    static void SetNetworkState(INT InState) { NetworkState = InState; }
 
 private:
     // 0x0045fd88

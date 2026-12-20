@@ -1,127 +1,16 @@
 #include <cstdio>
 #include <cstring>
 
-#include "IpDrvClasses.h"
+#include "UnInternetLink.h"
 #include "UnNetBunch.h"
 
 #define CPP_PROPERTY(Name) static_cast<INT>(reinterpret_cast<BYTE*>(&this->Name) - reinterpret_cast<BYTE*>(static_cast<UObject*>(this)))
 
-namespace
-{
-    // 0x004e7348 and on. the ports client drivers hold, so two clients on one machine get different ones.
-    INT  GNumUsedPorts;
-    INT  GUsedPorts[10];
-    // 0x004e7379
-    UBOOL GUsedPortsInited;
+// the pc's net driver. the xbox's also ran system link: session keys, a table of the ports its clients held and host
+// keys stored for a server travel. the pc has none of that.
 
-    // 0x004e7288, the two remote keys a client can hold
-    FSessionKey GRemoteKeys[2];
-    // 0x004e7308, the host's own key
-    FSessionKey GHostKey;
-    // 0x004e7378, set when translating the host's address failed
-    UBOOL GNeedRetryXNet;
-
-    UTcpNetDriver* DriverDefaults(UTcpNetDriver* Driver)
-    {
-        return static_cast<UTcpNetDriver*>(Driver->GetClass()->GetDefaultObject());
-    }
-
-    // 0x0022b5b3
-    void StringToBytes(BYTE* Out, DWORD Size, const FString& Text)
-    {
-        TCHAR Buffer[1024];
-        appStrncpy(Buffer, *Text, ARRAY_COUNT(Buffer));
-        TCHAR* Field = appStrstr(Buffer, TEXT("."));
-        if (!Field)
-        {
-            GLog->Logf(TEXT("StringToBytes failed: insufficient data."));
-            return;
-        }
-        *Field = 0;
-        DWORD Got = 0;
-        sscanf(Buffer, "%X", &Got);
-        if (Got != Size)
-        {
-            GLog->Logf(TEXT("StringToBytes failed: expected %d bytes got %d"), Size, Got);
-            return;
-        }
-        Field++;
-        DWORD Words = Size >> 2;
-        for (DWORD i = 0; i < Words; i++)
-        {
-            TCHAR* End = appStrstr(Field, TEXT("."));
-            if (End)
-                *End = 0;
-            DWORD Word = 0;
-            sscanf(Field, "%X", &Word);
-            memcpy(Out, &Word, 4);
-            Out += 4;
-            Field = End + 1;
-        }
-        DWORD Left = Size - Words * 4;
-        if (Left != 0)
-        {
-            TCHAR* End = appStrstr(Field, TEXT("."));
-            if (End)
-                *End = 0;
-            DWORD Word = 0;
-            sscanf(Field, "%X", &Word);
-            memcpy(Out, &Word, Left);
-        }
-    }
-
-    // 0x0022b1b6
-    void ReleaseKey(FSessionKey* Key)
-    {
-        if (UNetDriver::GetNetworkState() == 2 && Key && Key->RefCount && --Key->RefCount == 0)
-        {
-            GLog->Logf(NAME_Log, TEXT("XNetUnregisterKey(HostKey)"));
-            XNetUnregisterKey(Key->Id);
-        }
-    }
-
-    // 0x0022b4d4
-    void ReleaseHostKey()
-    {
-        ReleaseKey(GHostKey.RefCount ? &GHostKey : nullptr);
-    }
-
-    void WaitForTitleAddr(BYTE* Addr)
-    {
-        INT Status;
-        do
-            Status = XNetGetTitleXnAddr(Addr);
-        while (Status == 0);
-        if (Status == 1)
-            GLog->Logf(NAME_Error, TEXT("XNetGetTitleXnAddr failed!"));
-    }
-
-    // 0x0022b3ee
-    void RegisterHostKey(const BYTE* Id, const BYTE* Key)
-    {
-        if (UNetDriver::GetNetworkState() != 2)
-            return;
-        if (GHostKey.RefCount != 0)
-        {
-            if (memcmp(GHostKey.Id, Id, 8) == 0 && memcmp(GHostKey.Key, Key, 16) == 0)
-            {
-                GHostKey.RefCount++;
-                return;
-            }
-            GLog->Logf(NAME_Log, TEXT("XNetUnregisterKey(HostKey) and release QOS listen."));
-            XNetQosListen(GHostKey.Id, 0, 0, 0, 0x10);
-            XNetUnregisterKey(GHostKey.Id);
-        }
-        memcpy(GHostKey.Id, Id, 8);
-        memcpy(GHostKey.Key, Key, 16);
-        GHostKey.RefCount = 1;
-        WaitForTitleAddr(GHostKey.XnAddr);
-        if (XNetQosListen(GHostKey.Id, 0, 0, 0, 1) == 0)
-            GLog->Logf(TEXT("Host is listening for QOS packets."));
-    }
-}
-
-// 0x0022c222. "SIZE.WORD.WORD...", in hex.
+// 0x0022c222; the pc's 0x107111d0, which gives the text through an argument. "SIZE.WORD.WORD...", in hex.
+// the system link's key text; nothing on the pc calls it.
 FString BytesToString(const BYTE* Data, DWORD Size)
 {
     FString Out = FString::Printf(TEXT("%X"), Size);
@@ -143,100 +32,51 @@ FString BytesToString(const BYTE* Data, DWORD Size)
     return Out;
 }
 
-// 0x0022b1a0. null until a host key was created.
-FSessionKey* GetHostSessionKey()
+// 0x0022b5b3; the pc's 0x10711310. the reverse of BytesToString. nothing on the pc calls it.
+void StringToBytes(BYTE* Out, DWORD Size, const FString& Text)
 {
-    return GHostKey.RefCount ? &GHostKey : nullptr;
-}
-
-// 0x0022bb8a
-void UTcpNetDriver::ClearStoredHostInfo()
-{
-    if (GetNetworkState() != 2)
+    TCHAR Buffer[1024];
+    appStrncpy(Buffer, *Text, ARRAY_COUNT(Buffer));
+    TCHAR* Field = appStrstr(Buffer, TEXT("."));
+    if (!Field)
+    {
+        GLog->Logf(TEXT("StringToBytes failed: insufficient data."));
         return;
-    UTcpNetDriver* Defaults = DriverDefaults(this);
-    Defaults->StoredHostInfo = 0;
-    Defaults->StoredHostSessionID = FString();
-    Defaults->StoredHostExchangeKey = FString();
-    Defaults->SaveConfig();
-}
-
-// 0x0022bbda. true when a stored host key is loaded.
-UBOOL UTcpNetDriver::LoadStoredHostInfo()
-{
-    if (GetNetworkState() != 2)
-        return 1;
-    UTcpNetDriver* Defaults = DriverDefaults(this);
-    if (!Defaults->StoredHostInfo)
-        return 0;
-    StringToBytes(GHostKey.Id, 8, Defaults->StoredHostSessionID);
-    StringToBytes(GHostKey.Key, 16, Defaults->StoredHostExchangeKey);
-    if (XNetRegisterKey(GHostKey.Id, GHostKey.Key) != 0)
-        GLog->Logf(NAME_Error, TEXT("XNetRegisterKey failed."));
-    GHostKey.RefCount++;
-    WaitForTitleAddr(GHostKey.XnAddr);
-    ClearStoredHostInfo();
-    return 1;
-}
-
-// 0x0022ba72
-void UTcpNetDriver::RegisterRemoteKey(const FString& InSessionID, const FString& InExchangeKey, const FString& InHostAddr)
-{
-    BYTE Id[8];
-    BYTE Key[16];
-    BYTE XnAddr[36];
-    StringToBytes(Id, 8, InSessionID);
-    StringToBytes(Key, 16, InExchangeKey);
-    StringToBytes(XnAddr, 36, InHostAddr);
-    for (INT i = 0; i < 2; i++)
-    {
-        if (GRemoteKeys[i].RefCount != 0 && memcmp(GRemoteKeys[i].Id, Id, 8) == 0 && memcmp(GRemoteKeys[i].Key, Key, 16) == 0)
-        {
-            RemoteKey = &GRemoteKeys[i];
-            GRemoteKeys[i].RefCount++;
-            return;
-        }
     }
-    RemoteKey = nullptr;
-    for (INT i = 0; i < 2; i++)
+    *Field = 0;
+    DWORD Got = 0;
+    sscanf(Buffer, "%X", &Got);
+    if (Got != Size)
     {
-        if (GRemoteKeys[i].RefCount == 0)
-        {
-            RemoteKey = &GRemoteKeys[i];
-            break;
-        }
+        GLog->Logf(TEXT("StringToBytes failed: expected %d bytes got %d"), Size, Got);
+        return;
     }
-    // a third distinct key leaves RemoteKey null and the writes below fault, as on the xbox
-    memcpy(RemoteKey->Id, Id, 8);
-    memcpy(RemoteKey->Key, Key, 16);
-    memcpy(RemoteKey->XnAddr, XnAddr, 36);
-    if (XNetRegisterKey(Id, Key) != 0)
-        GLog->Logf(TEXT("RegisterRemoteKey: failed registering remote key!"));
-    RemoteKey->RefCount = 1;
+    Field++;
+    DWORD Words = Size >> 2;
+    for (DWORD i = 0; i < Words; i++)
+    {
+        TCHAR* End = appStrstr(Field, TEXT("."));
+        if (End)
+            *End = 0;
+        DWORD Word = 0;
+        sscanf(Field, "%X", &Word);
+        memcpy(Out, &Word, 4);
+        Out += 4;
+        Field = End + 1;
+    }
+    DWORD Left = Size - Words * 4;
+    if (Left != 0)
+    {
+        TCHAR* End = appStrstr(Field, TEXT("."));
+        if (End)
+            *End = 0;
+        DWORD Word = 0;
+        sscanf(Field, "%X", &Word);
+        memcpy(Out, &Word, Left);
+    }
 }
 
-// the system link half shared by InitConnect and the RETRY_XNET command
-void UTcpNetDriver::DecodeSessionKey(FURL& URL, UBOOL bFlagFailure)
-{
-    FString SessionID(URL.GetOption(TEXT("XSessionID="), TEXT("")));
-    FString ExchangeKey(URL.GetOption(TEXT("XExchangeKey="), TEXT("")));
-    FString HostAddr(URL.GetOption(TEXT("XHostAddr="), TEXT("")));
-    GLog->Logf(NAME_Log, TEXT("Session key decoded (for connect!): "));
-    GLog->Logf(NAME_Log, TEXT("SessionID: %s"), *SessionID);
-    GLog->Logf(NAME_Log, TEXT("ExchangeKey: %s"), *ExchangeKey);
-    GLog->Logf(NAME_Log, TEXT("HostAddr: %s"), *HostAddr);
-    RegisterRemoteKey(SessionID, ExchangeKey, HostAddr);
-    in_addr Addr;
-    if (XNetXnAddrToInAddr(RemoteKey->XnAddr, RemoteKey->Id, &Addr) != 0)
-    {
-        GLog->Logf(NAME_Error, TEXT("XNetXnAddrToInAddr: failed translating remote addr!"));
-        if (bFlagFailure)
-            GNeedRetryXNet = 1;
-    }
-    URL.Host = IpString(Addr);
-    GLog->Logf(TEXT("XNet translated host to: %s"), *URL.Host);
-}
-
+// the pc's 0x10711040
 void UTcpNetDriver::StaticConstructor()
 {
     UClass* Class = GetClass();
@@ -244,26 +84,17 @@ void UTcpNetDriver::StaticConstructor()
     new(Class, TEXT("LogPortUnreach"), RF_Public) UBoolProperty(CPP_PROPERTY(LogPortUnreach), TEXT("Client"), CPF_Config);
     new(Class, TEXT("MaxConnPerIPPerMinute"), RF_Public) UIntProperty(CPP_PROPERTY(MaxConnPerIPPerMinute), TEXT("Client"), CPF_Config);
     new(Class, TEXT("LogMaxConnPerIPPerMin"), RF_Public) UBoolProperty(CPP_PROPERTY(LogMaxConnPerIPPerMin), TEXT("Client"), CPF_Config);
-    new(Class, TEXT("StoredHostInfo"), RF_Public) UBoolProperty(CPP_PROPERTY(StoredHostInfo), TEXT("UTcpNetDriver"), CPF_Config);
-    new(Class, TEXT("StoredHostSessionID"), RF_Public) UStrProperty(CPP_PROPERTY(StoredHostSessionID), TEXT("UTcpNetDriver"), CPF_Config);
-    new(Class, TEXT("StoredHostExchangeKey"), RF_Public) UStrProperty(CPP_PROPERTY(StoredHostExchangeKey), TEXT("UTcpNetDriver"), CPF_Config);
 }
 
+// the pc's 0x10710e80. the xbox's command for redoing a system link address is taken and does nothing.
 UBOOL UTcpNetDriver::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
 {
     if (ParseCommand(&Cmd, TEXT("RETRY_XNET")))
-    {
-        if (GetNetworkState() == 2 && ServerConnection && GNeedRetryXNet)
-        {
-            ClearStoredHostInfo();
-            FURL RetryURL(ServerConnection->URL);
-            DecodeSessionKey(RetryURL, 0);
-        }
         return 1;
-    }
     return UNetDriver::Exec(Cmd, Ar);
 }
 
+// the pc's 0x10710f60
 void UTcpNetDriver::LowLevelDestroy()
 {
     if (Socket)
@@ -273,23 +104,17 @@ void UTcpNetDriver::LowLevelDestroy()
         Socket = 0;
         GLog->Logf(NAME_Exit, TEXT("WinSock shut down"));
     }
-    // a system link driver also gives its port back and releases its session key
-    if (GetNetworkState() == 2)
-    {
-        INT Port = ntohs(LocalAddr.sin_port);
-        UBOOL bFound = 0;
-        for (INT i = 0; i < GNumUsedPorts; i++)
-        {
-            if (bFound)
-                GUsedPorts[i - 1] = GUsedPorts[i];
-            else
-                bFound = (Port == GUsedPorts[i]);
-        }
-        if (bFound)
-            GNumUsedPorts--;
-        ReleaseHostKey();
-        ReleaseKey(RemoteKey);
-    }
+}
+
+// the pc's 0x10711f10. nothing on the pc calls it.
+FSocketData UTcpNetDriver::GetSocketData()
+{
+    FSocketData Data;
+    socklen_t Size = sizeof(Data.Addr);
+    getsockname(Socket, reinterpret_cast<sockaddr*>(&Data.Addr), &Size);
+    Data.Port = ntohs(Data.Addr.sin_port);
+    Data.Socket = Socket;
+    return Data;
 }
 
 FString UTcpNetDriver::LowLevelGetNetworkNumber()
@@ -297,14 +122,12 @@ FString UTcpNetDriver::LowLevelGetNetworkNumber()
     return IpString(LocalAddr.sin_addr);
 }
 
-// 0x0022c527
+// the pc's 0x10712150
 UBOOL UTcpNetDriver::InitConnect(FNetworkNotify* InNotify, FURL& ConnectURL, FString& Error)
 {
     if (!UNetDriver::InitConnect(InNotify, ConnectURL, Error) || !InitBase(1, InNotify, ConnectURL, Error))
         return 0;
-    ClearStoredHostInfo();
-    if (GetNetworkState() == 2)
-        DecodeSessionKey(ConnectURL, 1);
+    // the address is filled in by the connection, from the url's host
     sockaddr_in Remote;
     memset(&Remote, 0, sizeof(Remote));
     Remote.sin_family = AF_INET;
@@ -317,6 +140,7 @@ UBOOL UTcpNetDriver::InitConnect(FNetworkNotify* InNotify, FURL& ConnectURL, FSt
     return 1;
 }
 
+// the pc's 0x107122d0
 UBOOL UTcpNetDriver::InitListen(FNetworkNotify* InNotify, FURL& ListenURL, FString& Error)
 {
     if (!UNetDriver::InitListen(InNotify, ListenURL, Error) || !InitBase(0, InNotify, ListenURL, Error))
@@ -324,38 +148,15 @@ UBOOL UTcpNetDriver::InitListen(FNetworkNotify* InNotify, FURL& ListenURL, FStri
     ListenURL.Host = IpString(LocalAddr.sin_addr);
     ListenURL.Port = ntohs(LocalAddr.sin_port);
     GLog->Logf(NAME_DevNet, TEXT("TcpNetDriver on port %i"), ListenURL.Port);
-    // a system link host registers its session key
-    if (!ParseParam(appCmdLine(), TEXT("XREBOOTLIVE")) && GetNetworkState() == 2)
-    {
-        if (!LoadStoredHostInfo())
-        {
-            FSessionKey Key;
-            if (XNetCreateKey(Key.Id, Key.Key) != 0)
-                GLog->Logf(NAME_Error, TEXT("XNetCreateKey failed."));
-            if (XNetRegisterKey(Key.Id, Key.Key) != 0)
-                GLog->Logf(NAME_Error, TEXT("XNetRegisterKey failed."));
-            RegisterHostKey(Key.Id, Key.Key);
-            GLog->Logf(NAME_Log, TEXT("Session key registered (for system-link listen!): "));
-        }
-        else
-        {
-            GLog->Logf(NAME_Log, TEXT("Session key loaded (for system-link listen!): "));
-        }
-        FString SessionID = BytesToString(GHostKey.Id, 8);
-        FString ExchangeKey = BytesToString(GHostKey.Key, 16);
-        FString HostAddr = BytesToString(GHostKey.XnAddr, 36);
-        GLog->Logf(NAME_Log, TEXT("SessionID: %s"), *SessionID);
-        GLog->Logf(NAME_Log, TEXT("ExchangeKey: %s"), *ExchangeKey);
-        GLog->Logf(NAME_Log, TEXT("HostAddr: %s"), *HostAddr);
-    }
     return 1;
 }
 
+// 0x0022c9a0; the pc's 0x10712460 is the same
 void UTcpNetDriver::TickDispatch(FLOAT DeltaTime)
 {
     UNetDriver::TickDispatch(DeltaTime);
 
-    // read every waiting packet. the xbox charges the reads to RecvCycles.
+    // read every waiting packet. the pc charges the reads to RecvCycles.
     for (;;)
     {
         BYTE Data[1024];
@@ -429,38 +230,13 @@ void UTcpNetDriver::TickDispatch(FLOAT DeltaTime)
     }
 }
 
-// 0x0022ce95
-void UTcpNetDriver::PreServerTravel()
-{
-    if (GetNetworkState() != 2)
-        return;
-    if (GHostKey.RefCount == 0)
-    {
-        GLog->Logf(NAME_Error, TEXT("Can't PreServerTravel without a registered host key."));
-        return;
-    }
-    UTcpNetDriver* Defaults = DriverDefaults(this);
-    Defaults->StoredHostInfo = 1;
-    Defaults->StoredHostSessionID = BytesToString(GHostKey.Id, 8);
-    Defaults->StoredHostExchangeKey = BytesToString(GHostKey.Key, 16);
-    Defaults->SaveConfig();
-}
-
+// the pc's 0x10711be0
 UBOOL UTcpNetDriver::InitBase(UBOOL Connect, FNetworkNotify* InNotify, FURL& URL, FString& Error)
 {
     if (!InitSockets(Error))
         return 0;
-    // the xbox also clears its system link key buffers here
-    if (!GUsedPortsInited)
-    {
-        GNumUsedPorts = 0;
-        for (INT i = 0; i < 10; i++)
-            GUsedPorts[i] = 0;
-        GUsedPortsInited = 1;
-    }
-    RemoteKey = nullptr;
 
-    // port: the error codes are printed as numbers. the xbox passes the error's name to %i, which prints its address.
+    // port: the error codes are printed as numbers. the pc passes the error's name to %i, which prints its address.
     Socket = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (Socket == INVALID_SOCKET)
     {
@@ -476,7 +252,7 @@ UBOOL UTcpNetDriver::InitBase(UBOOL Connect, FNetworkNotify* InNotify, FURL& URL
     }
     if (!SetSocketReuseAddr(Socket))
         GLog->Logf(TEXT("setsockopt with SO_REUSEADDR failed"));
-    // the xbox checks for IP_RECVERR here too, but its check always succeeds
+    // the pc checks for IP_RECVERR here too, but its check (0x10714700) always succeeds
 
     INT RecvSize = Connect ? 0x8000 : 0x20000;
     INT SendSize = RecvSize;
@@ -487,14 +263,9 @@ UBOOL UTcpNetDriver::InitBase(UBOOL Connect, FNetworkNotify* InNotify, FURL& URL
     getsockopt(Socket, SOL_SOCKET, SO_SNDBUF, &SendSize, &SizeSize);
     GLog->Logf(NAME_Init, TEXT("%s: Socket queue %i / %i"), SOCKET_API, RecvSize, SendSize);
 
-    // system link binds any address
+    // servers take PORT= or the url's port. clients let the system pick one.
     LocalAddr.sin_family = AF_INET;
-    if (GetNetworkState() == 2)
-        IpSetInt(LocalAddr.sin_addr, 0);
-    else
-        LocalAddr.sin_addr = GetLocalHostAddr(*GLog);
-
-    // servers take PORT= or the url's port, clients the lowest port from 2000 no other client holds
+    LocalAddr.sin_addr = GetLocalBindAddr(*GLog);
     LocalAddr.sin_port = 0;
     UBOOL HardcodedPort = 0;
     if (!Connect)
@@ -502,52 +273,11 @@ UBOOL UTcpNetDriver::InitBase(UBOOL Connect, FNetworkNotify* InNotify, FURL& URL
         HardcodedPort = Parse(appCmdLine(), TEXT("PORT="), URL.Port);
         LocalAddr.sin_port = htons(static_cast<_WORD>(URL.Port));
     }
-    else if (GNumUsedPorts != 10)
-    {
-        INT Port = 2000;
-        for (INT i = 0; i < GNumUsedPorts; )
-        {
-            if (GUsedPorts[i] == Port)
-            {
-                Port++;
-                i = 0;
-            }
-            else
-            {
-                i++;
-            }
-        }
-        GUsedPorts[GNumUsedPorts++] = Port;
-        LocalAddr.sin_port = htons(static_cast<_WORD>(Port));
-    }
 
     // try the next ports up when it is taken
     const INT AttemptPort = ntohs(LocalAddr.sin_port);
-    const INT Tries = HardcodedPort ? 1 : 20;
-    INT BoundPort = 0;
-    for (INT i = 0; i < Tries; i++)
-    {
-        if (!bind(Socket, reinterpret_cast<sockaddr*>(&LocalAddr), sizeof(LocalAddr)))
-        {
-            if (ntohs(LocalAddr.sin_port) != 0)
-            {
-                BoundPort = ntohs(LocalAddr.sin_port);
-            }
-            else
-            {
-                // port 0 lets the system pick one
-                sockaddr_in BoundAddr;
-                socklen_t AddrSize = sizeof(BoundAddr);
-                getsockname(Socket, reinterpret_cast<sockaddr*>(&BoundAddr), &AddrSize);
-                BoundPort = ntohs(BoundAddr.sin_port);
-            }
-            break;
-        }
-        if (LocalAddr.sin_port == 0)
-            break;
-        LocalAddr.sin_port = htons(static_cast<_WORD>(ntohs(LocalAddr.sin_port) + 1));
-    }
-    if (!BoundPort)
+    const INT BoundPort = BindNextPort(Socket, LocalAddr, HardcodedPort ? 1 : 20, 1);
+    if (BoundPort == 0)
     {
         Error = FString::Printf(TEXT("%s: binding to port %i failed (%i)"), SOCKET_API, AttemptPort, WSAGetLastError());
         return 0;
@@ -560,7 +290,7 @@ UBOOL UTcpNetDriver::InitBase(UBOOL Connect, FNetworkNotify* InNotify, FURL& URL
     return 1;
 }
 
-// 0x0022c342
+// the pc's 0x10711540. its packets carry 0x20 bytes of headers; the xbox's secure ones 0x30.
 UTcpipConnection::UTcpipConnection(SOCKET InSocket, UNetDriver* InDriver, const sockaddr_in& InRemoteAddr, INT InState, UBOOL InOpenedLocally, const FURL& InURL)
     : UNetConnection(InDriver, InURL)
 {
@@ -569,7 +299,7 @@ UTcpipConnection::UTcpipConnection(SOCKET InSocket, UNetDriver* InDriver, const 
     OpenedLocally = InOpenedLocally;
     State = InState;
     MaxPacket = 0x3c0;
-    PacketOverhead = 0x30;
+    PacketOverhead = 0x20;
     OpenedTime = appSeconds();
     ResolveInfo = nullptr;
     InitOut();
@@ -612,21 +342,27 @@ FString UTcpipConnection::LowLevelGetRemoteAddress()
     return IpString(RemoteAddr.sin_addr, ntohs(RemoteAddr.sin_port));
 }
 
-// the xbox unregisters the peer's secure address (XNetUnregisterInAddr) when the driver is in network state 2.
+// the pc's 0x10710c00. the xbox's also unregistered the peer's secure address.
 void UTcpipConnection::Destroy()
 {
     Super::Destroy();
 }
 
-// 0x0022b145
-void UTcpipConnection::MarkClosed()
+// the pc's 0x10710d40
+DWORD UTcpipConnection::LowLevelGetRemoteAddressUInt()
+{
+    return RemoteAddr.sin_addr.s_addr;
+}
+
+// 0x0022b145; the pc's name
+void UTcpipConnection::AjaxSocket()
 {
     State = USOCK_Closed;
     if (Driver->ServerConnection)
         Driver->ServerConnection->State = USOCK_Closed;
 }
 
-// 0x0022b6f7
+// the pc's 0x107116f0
 void UTcpipConnection::LowLevelSend(void* Data, INT Count)
 {
     if (ResolveInfo)
@@ -646,7 +382,7 @@ void UTcpipConnection::LowLevelSend(void* Data, INT Count)
         delete ResolveInfo;
         ResolveInfo = nullptr;
     }
-    // the xbox charges the send to SendCycles
+    // the pc charges the send to SendCycles
     if (sendto(Socket, Data, Count, 0, reinterpret_cast<sockaddr*>(&RemoteAddr), sizeof(RemoteAddr)) != -1)
         return;
     const INT Code = WSAGetLastError();
@@ -668,10 +404,12 @@ void UTcpipConnection::LowLevelSend(void* Data, INT Count)
         GLog->Logf(NAME_Error, TEXT("A socket was refused a connection: %s"), *LowLevelDescribe());
         break;
     case WSAEHOSTUNREACH:
-        return;
+        // the xbox let this one pass in silence
+        GLog->Logf(NAME_Error, TEXT("A socket operation was attempted to an unreachable host: %s"), *LowLevelDescribe());
+        break;
     default:
         GLog->Logf(NAME_Error, TEXT("SOCKET_ERROR: %s"), *LowLevelDescribe());
         return;
     }
-    MarkClosed();
+    AjaxSocket();
 }

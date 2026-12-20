@@ -1,6 +1,11 @@
+#include <atomic>
+#include <chrono>
+#include <cstdio>
 #include <cstring>
+#include <string>
+#include <thread>
 
-#include "UnSocket.h"
+#include "IpDrvClasses.h"
 
 #if defined(_WIN32)
 // the crt has posix names too, with other values
@@ -11,18 +16,93 @@
 #define SOCKET_CODE(Name) Name
 #endif
 
-UBOOL InitSockets(FString& Error)
+namespace
 {
-#if defined(_WIN32)
-    WSADATA Data;
-    static const INT Code = WSAStartup(MAKEWORD(2, 2), &Data);
-    if (Code != 0)
+    // port: gethostbyname through getaddrinfo, which needs no lock (the pc holds gethostbyname_mutex around its
+    // calls). Addr gets the name's first ipv4 address. 0, or the lookup's winsock error.
+    INT LookupHost(const char* Name, in_addr& Addr)
     {
-        Error = FString::Printf(TEXT("WSAStartup failed (%s)"), SocketError(Code));
-        return 0;
+        addrinfo Hints = {}, *List = nullptr;
+        Hints.ai_family = AF_INET;
+        const INT Code = getaddrinfo(Name, nullptr, &Hints, &List);
+        if (Code == 0 && List)
+        {
+            Addr = reinterpret_cast<sockaddr_in*>(List->ai_addr)->sin_addr;
+            freeaddrinfo(List);
+            return 0;
+        }
+        if (List)
+            freeaddrinfo(List);
+#if defined(_WIN32)
+        // winsock's getaddrinfo answers with the winsock error
+        return Code ? Code : WSANO_DATA;
+#else
+        switch (Code)
+        {
+        case 0:          return WSANO_DATA;
+        case EAI_NONAME: return WSAHOST_NOT_FOUND;
+        case EAI_AGAIN:  return WSATRY_AGAIN;
+#if defined(EAI_NODATA)
+        case EAI_NODATA: return WSANO_DATA;
+#endif
+        default:         return WSANO_RECOVERY;
+        }
+#endif
+    }
+
+#if !defined(_WIN32)
+    // port: the first address of an interface that is up and not the loopback one. 0 when there is none.
+    in_addr FirstInterfaceAddr()
+    {
+        in_addr Result;
+        Result.s_addr = 0;
+        ifaddrs* List = nullptr;
+        if (getifaddrs(&List) != 0)
+            return Result;
+        for (ifaddrs* It = List; It; It = It->ifa_next)
+        {
+            if (It->ifa_addr && It->ifa_addr->sa_family == AF_INET && (It->ifa_flags & IFF_UP) && !(It->ifa_flags & IFF_LOOPBACK))
+            {
+                Result = reinterpret_cast<sockaddr_in*>(It->ifa_addr)->sin_addr;
+                break;
+            }
+        }
+        freeifaddrs(List);
+        return Result;
     }
 #endif
-    return 1;
+}
+
+// the pc's 0x10714900
+UBOOL InitSockets(FString& Error)
+{
+    // 0x1072b3a8 and 0x1072af30
+    static UBOOL Tried = 0;
+    static UBOOL Initialized = 0;
+    if (!Tried)
+    {
+        Tried = 1;
+#if defined(_WIN32)
+        // port: winsock 2.2 for getaddrinfo; the pc asks for 1.1
+        WSADATA Data;
+        const INT Code = WSAStartup(MAKEWORD(2, 2), &Data);
+        if (Code != 0)
+        {
+            Error = FString::Printf(TEXT("WSAStartup failed (%s)"), SocketError(Code));
+            return Initialized;
+        }
+        Initialized = 1;
+        UNetDriver::SetNetworkState(1);
+        GLog->Logf(NAME_Init, TEXT("WinSock: version %i.%i (%i.%i), MaxSocks=%i, MaxUdp=%i"), Data.wVersion >> 8, Data.wVersion & 0xff,
+                   Data.wHighVersion >> 8, Data.wHighVersion & 0xff, Data.iMaxSockets, Data.iMaxUdpDg);
+#else
+        // port: posix sockets need no startup and have no version to log
+        Initialized = 1;
+        UNetDriver::SetNetworkState(1);
+        GLog->Logf(NAME_Init, TEXT("%s: the host's sockets"), SOCKET_API);
+#endif
+    }
+    return Initialized;
 }
 
 const TCHAR* SocketError(INT Code)
@@ -77,6 +157,16 @@ const TCHAR* SocketError(INT Code)
     case SOCKET_CODE(EDQUOT):          return TEXT("WSAEDQUOT");
     case SOCKET_CODE(ESTALE):          return TEXT("WSAESTALE");
     case SOCKET_CODE(EREMOTE):         return TEXT("WSAEREMOTE");
+#if defined(_WIN32)
+    case WSASYSNOTREADY:     return TEXT("WSASYSNOTREADY");
+    case WSAVERNOTSUPPORTED: return TEXT("WSAVERNOTSUPPORTED");
+    case WSANOTINITIALISED:  return TEXT("WSANOTINITIALISED");
+    case WSAEDISCON:         return TEXT("WSAEDISCON");
+#endif
+    case WSAHOST_NOT_FOUND:  return TEXT("WSAHOST_NOT_FOUND");
+    case WSATRY_AGAIN:       return TEXT("WSATRY_AGAIN");
+    case WSANO_RECOVERY:     return TEXT("WSANO_RECOVERY");
+    case WSANO_DATA:         return TEXT("WSANO_DATA");
     default:              return TEXT("WSA_Unknown");
     }
 }
@@ -107,10 +197,15 @@ FString IpString(in_addr Addr, INT Port)
     return Result;
 }
 
-in_addr GetLocalHostAddr(FOutputDevice& Out)
+// the pc's 0x10701690
+UBOOL GetLocalHostAddr(FOutputDevice& Out, in_addr& HostAddr)
 {
-    in_addr HostAddr;
+    UBOOL CanBindAll = 0;
     IpSetInt(HostAddr, 0);
+    char HostName[256] = "";
+    if (gethostname(HostName, sizeof(HostName)))
+        Out.Logf(TEXT("%s: gethostname failed (%s)"), SOCKET_API, SocketError());
+
     TCHAR Home[256] = TEXT("");
     if (Parse(appCmdLine(), TEXT("MULTIHOME="), Home, ARRAY_COUNT(Home)))
     {
@@ -121,50 +216,44 @@ in_addr GetLocalHostAddr(FOutputDevice& Out)
             IpSetBytes(HostAddr, appAtoi(Home), appAtoi(B + 1), appAtoi(C + 1), appAtoi(D + 1));
         else
             Out.Logf(TEXT("Invalid multihome IP address %s"), Home);
-        return HostAddr;
+        return CanBindAll;
     }
-    HostAddr = GetTitleAddr();
-    const UBOOL AnyAddr = !ParseParam(appCmdLine(), TEXT("PRIMARYNET"));
-    // 0x004e7194
-    static UBOOL First = 1;
-    if (First)
+
+    // the pc also reports a name that resolves to something other than an ipv4 address; we only ask for those
+    const INT Code = LookupHost(HostName, HostAddr);
+    if (Code)
     {
-        First = 0;
-        GLog->Logf(NAME_Init, TEXT("%s: XBox doesn't support gethostname() (%s)"), SOCKET_API, *IpString(HostAddr));
+        Out.Logf(TEXT("gethostbyname failed (%s)"), SocketError(Code));
+        return CanBindAll;
     }
-    if (AnyAddr)
-        IpSetInt(HostAddr, 0);
-    return HostAddr;
+#if !defined(_WIN32)
+    // port: a linux machine's name usually resolves to a loopback address; the others it has are on its interfaces
+    if ((ntohl(HostAddr.s_addr) >> 24) == 127)
+    {
+        const in_addr Found = FirstInterfaceAddr();
+        if (Found.s_addr)
+            HostAddr = Found;
+    }
+#endif
+    if (!ParseParam(appCmdLine(), TEXT("PRIMARYNET")))
+        CanBindAll = 1;
+    // 0x1072a478
+    static UBOOL First = 0;
+    if (!First)
+    {
+        First = 1;
+        GLog->Logf(NAME_Init, TEXT("%s: I am %s (%s)"), SOCKET_API, HostName, *IpString(HostAddr));
+    }
+    return CanBindAll;
 }
 
-in_addr GetTitleAddr()
+// the pc's 0x10701990
+in_addr GetLocalBindAddr(FOutputDevice& Out)
 {
-    in_addr Result;
-    Result.s_addr = 0;
-#if defined(_WIN32)
-    char Name[256];
-    addrinfo Hints = {}, *List = nullptr;
-    Hints.ai_family = AF_INET;
-    if (gethostname(Name, sizeof(Name)) != 0 || getaddrinfo(Name, nullptr, &Hints, &List) != 0)
-        return Result;
-    if (List)
-        Result = reinterpret_cast<sockaddr_in*>(List->ai_addr)->sin_addr;
-    freeaddrinfo(List);
-#else
-    ifaddrs* List = nullptr;
-    if (getifaddrs(&List) != 0)
-        return Result;
-    for (ifaddrs* It = List; It; It = It->ifa_next)
-    {
-        if (It->ifa_addr && It->ifa_addr->sa_family == AF_INET && !(It->ifa_flags & IFF_LOOPBACK))
-        {
-            Result = reinterpret_cast<sockaddr_in*>(It->ifa_addr)->sin_addr;
-            break;
-        }
-    }
-    freeifaddrs(List);
-#endif
-    return Result;
+    in_addr BindAddr;
+    if (GetLocalHostAddr(Out, BindAddr))
+        IpSetInt(BindAddr, 0);
+    return BindAddr;
 }
 
 UBOOL SetSocketLinger(SOCKET Socket)
@@ -173,13 +262,55 @@ UBOOL SetSocketLinger(SOCKET Socket)
     return setsockopt(Socket, SOL_SOCKET, SO_LINGER, &Value, sizeof(Value)) == 0;
 }
 
+// what the lookup thread and its FResolveInfo share
+struct FResolveLookup
+{
+    std::string       HostName;
+    in_addr           Addr;
+    char              Error[256];
+    std::atomic<bool> Done{false};
+};
+
+// the pc's 0x10714820: up to three tries a second apart, unless the name is known not to exist
+static void ResolveThread(std::shared_ptr<FResolveLookup> Lookup)
+{
+    Lookup->Addr.s_addr = 0;
+    Lookup->Error[0] = 0;
+    INT Code = 0;
+    for (INT Tries = 0; Tries < 3; Tries++)
+    {
+        Code = LookupHost(Lookup->HostName.c_str(), Lookup->Addr);
+        if (Code == 0 || Code == WSAHOST_NOT_FOUND || Code == WSANO_DATA)
+            break;
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+    }
+    if (Code)
+        snprintf(Lookup->Error, sizeof(Lookup->Error), "Can't find host %s (%s)", Lookup->HostName.c_str(), SocketError(Code));
+    Lookup->Done = true;
+}
+
 FResolveInfo::FResolveInfo(const TCHAR* InHostName)
 {
     GLog->Logf(TEXT("Resolving %s..."), InHostName);
-    memcpy(HostName, InHostName, appStrlen(InHostName) + 1);
+    appStrncpy(HostName, InHostName, ARRAY_COUNT(HostName));
+    IpSetInt(Addr, 0);
     Error[0] = 0;
-    // port: no thread, it would do nothing
     ThreadId = 1;
+    // port: a detached host thread where the pc calls CreateThread
+    Lookup = std::make_shared<FResolveLookup>();
+    Lookup->HostName = HostName;
+    std::thread(ResolveThread, Lookup).detach();
+}
+
+UBOOL FResolveInfo::Resolved()
+{
+    if (ThreadId && Lookup->Done)
+    {
+        Addr = Lookup->Addr;
+        appStrncpy(Error, Lookup->Error, ARRAY_COUNT(Error));
+        ThreadId = 0;
+    }
+    return ThreadId == 0;
 }
 
 INT BindNextPort(SOCKET Socket, sockaddr_in& Addr, INT Tries, INT Step)
@@ -199,31 +330,5 @@ INT BindNextPort(SOCKET Socket, sockaddr_in& Addr, INT Tries, INT Step)
             break;
         Addr.sin_port = htons(ntohs(Addr.sin_port) + Step);
     }
-    return 0;
-}
-
-INT XNetCreateKey(BYTE* Id, BYTE* Key)
-{
-    memset(Id, 0, 8);
-    memset(Key, 0, 16);
-    return 0;
-}
-
-INT XNetRegisterKey(const BYTE* Id, const BYTE* Key) { return 0; }
-INT XNetUnregisterKey(const BYTE* Id) { return 0; }
-INT XNetQosListen(const BYTE* Id, const void* Data, DWORD DataSize, DWORD BitsPerSec, DWORD Flags) { return 0; }
-
-// the stand-in xnaddr holds the machine's address in its first four bytes, as a real one does
-INT XNetGetTitleXnAddr(BYTE* XnAddr)
-{
-    memset(XnAddr, 0, 36);
-    in_addr Addr = GetTitleAddr();
-    memcpy(XnAddr, &Addr, sizeof(Addr));
-    return 2;
-}
-
-INT XNetXnAddrToInAddr(const BYTE* XnAddr, const BYTE* Id, in_addr* Addr)
-{
-    memcpy(Addr, XnAddr, sizeof(*Addr));
     return 0;
 }

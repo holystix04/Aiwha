@@ -24,11 +24,11 @@ address,size,status,xbox,how,name
 10901b80,163,new,,,FUN_10901b80
 10901c40,109,new,,,FUN_10901c40
 10901d00,45,new,,,FUN_10901d00
-10901d70,16,inline,,compiler-generated,GameSpyMgr::GameSpyMgr(void)
-10901d80,123,new,,,"GameSpyMgr::GameSpyMgr(class UEngine *, int)"
-10901e00,10,new,,,GameSpyMgr::GetLocalID(void)
-10901e10,19,new,,,"GameSpyMgr::SetUplinkCB(void (__cdecl *)(int, bool, void *), void *)"
-10901e30,98,inline,,compiler-generated,GameSpyMgr::GameSpyMgr(class GameSpyMgr const &)
+10901d70,16,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated default constructor of GameSpyMgr, from gamespymgr.dll's header; nothing calls it",GameSpyMgr::GameSpyMgr(void)
+10901d80,123,inline,,"in our source, but no Xbox function matched; reviewed: GameSpyMgr's constructor, from gamespymgr.dll's header; nothing in the exe calls it. our stand-in in IpDrv has it","GameSpyMgr::GameSpyMgr(class UEngine *, int)"
+10901e00,10,inline,,in our headers,GameSpyMgr::GetLocalID(void)
+10901e10,19,inline,,in our headers,"GameSpyMgr::SetUplinkCB(void (__cdecl *)(int, bool, void *), void *)"
+10901e30,98,inline,,"in our source, but no Xbox function matched; reviewed: compiler-generated copy constructor of GameSpyMgr, from gamespymgr.dll's header",GameSpyMgr::GameSpyMgr(class GameSpyMgr const &)
 10901ea0,134,inline,,compiler-generated,GameSpyMgr::operator=(class GameSpyMgr const &)
 10901f30,6,library,,,GameSpyCDKeyResponseInterface::~GameSpyCDKeyResponseInterface(void)
 10901f40,26,inline,,compiler-generated,GameSpyCDKeyResponseInterface::GameSpyCDKeyResponseInterface(class GameSpyCDKeyResponseInterface const &)

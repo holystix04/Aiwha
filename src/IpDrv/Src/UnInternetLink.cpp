@@ -55,6 +55,8 @@ FString IpAddrString(const FIpAddr& Addr, UBOOL bShowPort)
 }
 
 // ---------------------------------------------------------------------------------------------- links
+// both builds send the links' messages to GWarn. the links bind the address GetLocalBindAddr gives; the xbox's
+// system link bound any.
 
 INT FInternetLink::ThrottleSend = 0;
 INT FInternetLink::ThrottleReceive = 0;
@@ -79,6 +81,19 @@ FTcpLink::FTcpLink()
     FString Error;
     InitSockets(Error);
     Data.Socket = INVALID_SOCKET;
+    LastActivity = static_cast<INT>(appSeconds());
+}
+
+FTcpLink::FTcpLink(const FSocketData& InData)
+    : FInternetLink(InData)
+    , ResolveInfo(nullptr)
+    , BytesSent(0)
+    , BytesRecvd(0)
+    , State(TCPSTATE_Connected)
+    , LinkMode(TCPMODE_Stream)
+    , Writer(nullptr)
+    , Reader(nullptr)
+{
     LastActivity = static_cast<INT>(appSeconds());
 }
 
@@ -123,7 +138,7 @@ INT FTcpLink::Send(BYTE* Buffer, INT Count)
         {
             const INT Code = LastSocketError();
             if (!WouldBlock(Code))
-                GLog->Logf(TEXT("!!Send() got SOCKET_ERROR %d for %s"), Code, *Data.GetString(1));
+                GWarn->Logf(TEXT("!!Send() got SOCKET_ERROR %d for %s"), Code, *Data.GetString(1));
             Sent = 0;
         }
     }
@@ -199,15 +214,12 @@ void FTcpLink::Listen(INT InPort)
     SetSocketReuseAddr(Data.Socket);
     Data.Port = InPort;
     Data.Addr.sin_port = htons(static_cast<_WORD>(InPort));
-    if (UNetDriver::GetNetworkState() == 2)
-        IpSetInt(Data.Addr.sin_addr, 0);
-    else
-        Data.Addr.sin_addr = GetLocalHostAddr(*GLog);
+    Data.Addr.sin_addr = GetLocalBindAddr(*GWarn);
     if (bind(Data.Socket, reinterpret_cast<sockaddr*>(&Data.Addr), sizeof(Data.Addr)) == SOCKET_ERROR)
         GError->Logf(TEXT("Failed to bind listen socket"));
     if (listen(Data.Socket, 200) == SOCKET_ERROR)
         GError->Logf(TEXT("Failed to listen on TCP socket"));
-    GLog->Logf(TEXT("TCP socket %d listening on port %d"), Data.Socket, Data.Port);
+    GWarn->Logf(TEXT("TCP socket %d listening on port %d"), Data.Socket, Data.Port);
     State = TCPSTATE_Listening;
 }
 
@@ -222,10 +234,7 @@ void FTcpLink::Connect(FIpAddr Addr)
     Data.Addr.sin_family = AF_INET;
     Data.Socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     SetNonBlocking(Data.Socket);
-    if (UNetDriver::GetNetworkState() == 2)
-        IpSetInt(Data.Addr.sin_addr, 0);
-    else
-        Data.Addr.sin_addr = GetLocalHostAddr(*GLog);
+    Data.Addr.sin_addr = GetLocalBindAddr(*GWarn);
     Data.Addr.sin_port = 0;
     Data.Port = 0;
     SetSocketReuseAddr(Data.Socket);
@@ -238,7 +247,7 @@ void FTcpLink::Connect(FIpAddr Addr)
     {
         const INT Code = LastSocketError();
         if (!WouldBlock(Code))
-            GLog->Logf(TEXT("Connect() returned SOCKET_ERROR: %d"), Code);
+            GWarn->Logf(TEXT("Connect() returned SOCKET_ERROR: %d"), Code);
     }
     State = TCPSTATE_Connecting;
 }
@@ -291,7 +300,7 @@ UBOOL FTcpLink::Poll(INT WaitTime)
             }
             return 1;
         }
-        GLog->Logf(TEXT("!! Error checking socket status: %i"), LastSocketError());
+        GWarn->Logf(TEXT("!! Error checking socket status: %i"), LastSocketError());
         return 0;
     }
 
@@ -317,7 +326,7 @@ UBOOL FTcpLink::Poll(INT WaitTime)
     const INT Ready = select(Data.Socket + 1, bRead ? &ReadSet : nullptr, bWrite ? &WriteSet : nullptr, nullptr, &Timeout);
     if (Ready == SOCKET_ERROR)
     {
-        GLog->Logf(TEXT("!! Error checking socket status: %i"), LastSocketError());
+        GWarn->Logf(TEXT("!! Error checking socket status: %i"), LastSocketError());
         return 0;
     }
     if (Ready == 0)
@@ -345,7 +354,7 @@ void FTcpLink::WaitForConnections(INT WaitTime)
     const INT Ready = select(Data.Socket + 1, &ReadSet, nullptr, nullptr, &Timeout);
     if (Ready == SOCKET_ERROR)
     {
-        GLog->Logf(TEXT("!! Error checking socket status: %i"), LastSocketError());
+        GWarn->Logf(TEXT("!! Error checking socket status: %i"), LastSocketError());
         return;
     }
     if (Ready == 0)
@@ -359,7 +368,7 @@ void FTcpLink::WaitForConnections(INT WaitTime)
     if (Incoming.Socket != INVALID_SOCKET)
         OnIncomingConnection(Incoming);
     else
-        GLog->Logf(TEXT("!! Failed to accept queued connection: %i"), LastSocketError());
+        GWarn->Logf(TEXT("!! Failed to accept queued connection: %i"), LastSocketError());
 }
 
 void FTcpLink::ReceivePendingData()
@@ -436,7 +445,7 @@ void FTcpLink::SendPendingData()
             const INT Code = LastSocketError();
             if (WouldBlock(Code))
                 break;
-            GLog->Logf(TEXT("!!SendPendingData() got SOCKET_ERROR: %d"), Code);
+            GWarn->Logf(TEXT("!!SendPendingData() got SOCKET_ERROR: %d"), Code);
             State = TCPSTATE_Closing;
             SendBuffer.Empty();
         }
@@ -507,10 +516,7 @@ INT FUdpLink::BindPort(INT InPort)
 {
     Data.Port = InPort;
     Data.Addr.sin_port = htons(static_cast<_WORD>(InPort));
-    if (UNetDriver::GetNetworkState() == 2)
-        IpSetInt(Data.Addr.sin_addr, 0);
-    else
-        Data.Addr.sin_addr = GetLocalHostAddr(*GLog);
+    Data.Addr.sin_addr = GetLocalBindAddr(*GWarn);
     INT TrueValue = 1;
     if (setsockopt(Data.Socket, SOL_SOCKET, SO_BROADCAST, &TrueValue, sizeof(TrueValue)))
         GError->Logf(TEXT("FUdpLink::BindPort: setsockopt failed"));
@@ -537,7 +543,7 @@ void FUdpLink::Poll()
             // winsock's connection reset; posix reports it as connection refused
             if (Code == WSAECONNRESET || Code == WSAECONNREFUSED)
                 continue;
-            GLog->Logf(TEXT("RecvFrom returned SOCKET_ERROR %d"), Code);
+            GWarn->Logf(TEXT("RecvFrom returned SOCKET_ERROR %d"), Code);
             return;
         }
         if (Count < 1)
@@ -552,7 +558,7 @@ INT FUdpLink::SendTo(FIpAddr Addr, BYTE* Buffer, INT Count)
     sockaddr_in To = GetSockAddr(Addr);
     const INT Sent = static_cast<INT>(sendto(Data.Socket, Buffer, Count, 0, reinterpret_cast<sockaddr*>(&To), sizeof(To)));
     if (Sent < 0)
-        GLog->Logf(TEXT("SendTo: %s returned %d: %d"), *IpAddrString(Addr, 1), Sent, LastSocketError());
+        GWarn->Logf(TEXT("SendTo: %s returned %d: %d"), *IpAddrString(Addr, 1), Sent, LastSocketError());
     BytesSent += Count;
     return Sent;
 }
