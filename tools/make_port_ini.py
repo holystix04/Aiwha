@@ -9,6 +9,11 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SYSTEM = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "game" / "System"
 INI = "Aiwha.ini"
+# which release the files are, by their own viewport manager; the port reads it from [Aiwha] Release
+RELEASES = {
+    "windrv.windowsclient": "PC",
+    "xboxdrv.xboxclient": "Xbox",
+}
 # the port's audio device for each release's: the pc's openal one, the xbox's xact banks
 AUDIO_DEVICES = {
     "alaudio.alaudiosubsystem": "PortDrv.ALAudioSubsystem",
@@ -45,11 +50,15 @@ data = source.read_bytes().decode("latin-1")
 output = []
 section = None
 done = set()
+release = None
 for line in data.splitlines(keepends=True):
     body = line.rstrip("\r\n")
     ending = line[len(body):]
     # the client, render device and audio read their config under their own class names
     if section_of(body) == "xboxdrv.xboxclient":
+        body = "[PortDrv.PortClient]"
+    # the pc's windows client, whose settings the port's client takes
+    if section_of(body) == "windrv.windowsclient":
         body = "[PortDrv.PortClient]"
     if section_of(body) == "d3ddrv.d3drenderdevice":
         body = "[PortDrv.PortRenderDevice]"
@@ -63,6 +72,8 @@ for line in data.splitlines(keepends=True):
         key = body.split("=", 1)[0]
         name = (section, key.lower())
         base = (section, key.rstrip("+").lower())
+        if name == ("engine.engine", "viewportmanager"):
+            release = RELEASES.get(body.split("=", 1)[1].strip().lower(), release)
         if base in inserts and base not in done:
             output += [extra + ending for extra in inserts[base]]
             done.add(base)
@@ -78,5 +89,11 @@ for line in data.splitlines(keepends=True):
 missing = (set(overrides) | set(inserts)) - done
 if missing:
     sys.exit(f"keys not found in System.ini: {sorted(missing)}")
+if release is None:
+    sys.exit("System.ini names neither the pc's nor the xbox's viewport manager")
+ending = "\r\n" if "\r\n" in data else "\n"
+if output and not output[-1].endswith(("\n", "\r")):
+    output.append(ending)
+output.append(f"{ending}[Aiwha]{ending}Release={release}{ending}")
 (SYSTEM / INI).write_bytes("".join(output).encode("latin-1"))
 print(f"wrote {SYSTEM / INI}")

@@ -15515,7 +15515,7 @@ address,size,status,xbox,how,name
 10595c30,397,same,00185f60,alike,MdtBodySetInertiaTensor
 10595dc0,250,same,00185e70,alike,MdtBodyUpdateInvInertia
 10595f40,128,same,00186110,calls,MdtBodySetCenterOfMassRelativePosition
-10595fc0,148,new,,,FUN_10595fc0
+10595fc0,148,review,002119ab,alike: floats +0.0; calls 1/1; arguments; code 0.21,UGOAL_Follow::GetFollowLocation
 10596120,108,same,00186190,calls,MdtBodyDisable
 10596190,120,same,00186200,calls,MdtBodyEnable
 10596210,16,same,00186280,calls,MdtBodyIsEnabled

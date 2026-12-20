@@ -32,6 +32,9 @@ extern QWORD   GFrameCounter;
 extern FString GPlatformName;
 // the processor description appPlatformInit logs
 extern FString GMachineCPU;
+// port: the files are the pc release's, not the xbox's, so the code takes the pc's ways where they differ. read by
+// appInit from [Aiwha] Release in the port's ini, which tools/make_port_ini.py writes.
+extern UBOOL   GIsPCRelease;
 
 // starts Core: logging, files, config, names, objects and GSys
 UBOOL appCreateBitmap(const TCHAR* Pattern, INT Width, INT Height, DWORD* Data, class FFileManager* FileManager = nullptr);

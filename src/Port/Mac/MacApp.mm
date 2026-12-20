@@ -343,6 +343,20 @@ bool port::HasPointer()
     return true;
 }
 
+// the pc release's keyboard and mouse are not done on the mac: the keyboard stays part of pad 0
+void port::SetKeyboardEvents(bool) {}
+bool port::ReadKeyEvent(KeyEvent*) { return false; }
+int port::KeyHeld(int) { return -1; }
+const char* port::KeyName(int) { return nullptr; }
+void port::ReadMouseMotion(float& dx, float& dy) { dx = dy = 0.f; }
+void port::SetMouseCapture(bool) {}
+bool port::HasFocus(int* changes)
+{
+    if (changes)
+        *changes = 0;
+    return true;
+}
+
 void port::ReadMouse(MouseState* State)
 {
     {

@@ -45,6 +45,18 @@ void port::ReadPad(int, PadState* state) { memset(state, 0, sizeof(*state)); }
 bool port::PadConnected(int index) { return index == 0; }
 void port::ReadMouse(MouseState* state) { *state = MouseState{}; }
 bool port::HasPointer() { return false; }
+void port::SetKeyboardEvents(bool) {}
+bool port::ReadKeyEvent(KeyEvent*) { return false; }
+int port::KeyHeld(int) { return -1; }
+const char* port::KeyName(int) { return nullptr; }
+void port::ReadMouseMotion(float& dx, float& dy) { dx = dy = 0.f; }
+void port::SetMouseCapture(bool) {}
+bool port::HasFocus(int* changes)
+{
+    if (changes)
+        *changes = 0;
+    return false;
+}
 
 const char* port::IniName() { return "Aiwha.ini"; }
 const char* port::SettingsName() { return "PortSettings.ini"; }

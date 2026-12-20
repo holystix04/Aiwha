@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <cmath>
 #include <csignal>
 #include <cstdlib>
@@ -42,6 +43,163 @@ std::atomic<bool> GKeys[SDL_SCANCODE_COUNT];
 std::mutex GInputLock;
 MouseState GMouse;
 float GWheelRest;
+// the pc release's keyboard: queued key events, raw mouse motion, and whether the pointer is captured
+std::atomic<bool> GKeyEvents{false};
+std::vector<KeyEvent> GKeyQueue;
+float GMotionX, GMotionY;
+std::atomic<bool> GCaptured{false};
+std::atomic<bool> GFocus{false};
+std::atomic<int> GFocusChanges{0};
+// each virtual key's name in the keyboard layout, filled on the main thread
+char GKeyNames[256][32];
+
+// the windows virtual key for a scancode, by its place on a us keyboard as windows' own scan code table has it; 0 for
+// none. both shifts, controls and alts are the one key, as WM_KEYDOWN reports them.
+int VirtualKey(SDL_Scancode Code)
+{
+    if (Code >= SDL_SCANCODE_A && Code <= SDL_SCANCODE_Z)
+        return 'A' + (Code - SDL_SCANCODE_A);
+    if (Code >= SDL_SCANCODE_1 && Code <= SDL_SCANCODE_9)
+        return '1' + (Code - SDL_SCANCODE_1);
+    if (Code >= SDL_SCANCODE_F1 && Code <= SDL_SCANCODE_F12)
+        return 0x70 + (Code - SDL_SCANCODE_F1);
+    if (Code >= SDL_SCANCODE_F13 && Code <= SDL_SCANCODE_F24)
+        return 0x7c + (Code - SDL_SCANCODE_F13);
+    if (Code >= SDL_SCANCODE_KP_1 && Code <= SDL_SCANCODE_KP_9)
+        return 0x61 + (Code - SDL_SCANCODE_KP_1);
+    switch (Code)
+    {
+    case SDL_SCANCODE_0: return '0';
+    case SDL_SCANCODE_BACKSPACE: return 0x08;
+    case SDL_SCANCODE_TAB: return 0x09;
+    case SDL_SCANCODE_RETURN: case SDL_SCANCODE_KP_ENTER: return 0x0d;
+    case SDL_SCANCODE_LSHIFT: case SDL_SCANCODE_RSHIFT: return 0x10;
+    case SDL_SCANCODE_LCTRL: case SDL_SCANCODE_RCTRL: return 0x11;
+    case SDL_SCANCODE_LALT: case SDL_SCANCODE_RALT: return 0x12;
+    case SDL_SCANCODE_PAUSE: return 0x13;
+    case SDL_SCANCODE_CAPSLOCK: return 0x14;
+    case SDL_SCANCODE_ESCAPE: return 0x1b;
+    case SDL_SCANCODE_SPACE: return 0x20;
+    case SDL_SCANCODE_PAGEUP: return 0x21;
+    case SDL_SCANCODE_PAGEDOWN: return 0x22;
+    case SDL_SCANCODE_END: return 0x23;
+    case SDL_SCANCODE_HOME: return 0x24;
+    case SDL_SCANCODE_LEFT: return 0x25;
+    case SDL_SCANCODE_UP: return 0x26;
+    case SDL_SCANCODE_RIGHT: return 0x27;
+    case SDL_SCANCODE_DOWN: return 0x28;
+    case SDL_SCANCODE_PRINTSCREEN: return 0x2c;
+    case SDL_SCANCODE_INSERT: return 0x2d;
+    case SDL_SCANCODE_DELETE: return 0x2e;
+    case SDL_SCANCODE_KP_0: return 0x60;
+    case SDL_SCANCODE_KP_MULTIPLY: return 0x6a;
+    case SDL_SCANCODE_KP_PLUS: return 0x6b;
+    case SDL_SCANCODE_KP_MINUS: return 0x6d;
+    case SDL_SCANCODE_KP_PERIOD: return 0x6e;
+    case SDL_SCANCODE_KP_DIVIDE: return 0x6f;
+    case SDL_SCANCODE_NUMLOCKCLEAR: return 0x90;
+    case SDL_SCANCODE_SCROLLLOCK: return 0x91;
+    case SDL_SCANCODE_SEMICOLON: return 0xba;
+    case SDL_SCANCODE_EQUALS: return 0xbb;
+    case SDL_SCANCODE_COMMA: return 0xbc;
+    case SDL_SCANCODE_MINUS: return 0xbd;
+    case SDL_SCANCODE_PERIOD: return 0xbe;
+    case SDL_SCANCODE_SLASH: return 0xbf;
+    case SDL_SCANCODE_GRAVE: return 0xc0;
+    case SDL_SCANCODE_LEFTBRACKET: return 0xdb;
+    case SDL_SCANCODE_BACKSLASH: return 0xdc;
+    case SDL_SCANCODE_RIGHTBRACKET: return 0xdd;
+    case SDL_SCANCODE_APOSTROPHE: return 0xde;
+    default: return 0;
+    }
+}
+
+// whether another scancode for the same virtual key is still down
+bool OtherHeld(SDL_Scancode Code, int Key)
+{
+    for (int i = 0; i < SDL_SCANCODE_COUNT; i++)
+    {
+        if (i != Code && GKeys[i] && VirtualKey(static_cast<SDL_Scancode>(i)) == Key)
+            return true;
+    }
+    return false;
+}
+
+void QueueKey(KeyEventType Type, int Code, bool Alt = false)
+{
+    std::lock_guard<std::mutex> Guard(GInputLock);
+    // a game that stopped reading loses the oldest
+    if (GKeyQueue.size() >= 512)
+        GKeyQueue.erase(GKeyQueue.begin());
+    GKeyQueue.push_back({Type, Code, Alt});
+}
+
+// as windows' WM_KEYDOWN, WM_KEYUP and the WM_CHAR its TranslateMessage makes for keys that type a control character
+void OnKey(const SDL_KeyboardEvent& Event)
+{
+    const int Key = VirtualKey(Event.scancode);
+    if (!GKeyEvents || !Key)
+        return;
+    if (Event.down)
+    {
+        QueueKey(KEY_Down, Key, (Event.mod & SDL_KMOD_ALT) != 0);
+        if (Key == 0x08 || Key == 0x09 || Key == 0x1b)
+            QueueKey(KEY_Char, Key);
+    }
+    else if (!OtherHeld(Event.scancode, Key))
+    {
+        QueueKey(KEY_Up, Key);
+    }
+}
+
+// typed text as Latin-1 characters; the game's text is 8-bit
+void OnText(const char* Text)
+{
+    if (!GKeyEvents)
+        return;
+    while (*Text)
+    {
+        const Uint32 Code = SDL_StepUTF8(&Text, nullptr);
+        if (Code >= 0x20 && Code < 0x100 && Code != 0x7f)
+            QueueKey(KEY_Char, static_cast<int>(Code));
+    }
+}
+
+// main thread: the layout's name for each virtual key
+void ReadKeyNames()
+{
+    char Names[256][32] = {};
+    for (int i = 0; i < SDL_SCANCODE_COUNT; i++)
+    {
+        const SDL_Scancode Code = static_cast<SDL_Scancode>(i);
+        const int Key = VirtualKey(Code);
+        if (!Key || Names[Key][0])
+            continue;
+        const char* Name = SDL_GetKeyName(SDL_GetKeyFromScancode(Code, SDL_KMOD_NONE, false));
+        if (Key == 0x10)
+            Name = "Shift";
+        else if (Key == 0x11)
+            Name = "Ctrl";
+        else if (Key == 0x12)
+            Name = "Alt";
+        if (Name)
+            SDL_strlcpy(Names[Key], Name, sizeof(Names[Key]));
+    }
+    std::lock_guard<std::mutex> Guard(GInputLock);
+    memcpy(GKeyNames, Names, sizeof(GKeyNames));
+}
+
+// main thread: text input follows the keyboard events, and relative mode the capture
+void ApplyKeyboardMode()
+{
+    if (!GWindow)
+        return;
+    if (GKeyEvents)
+        SDL_StartTextInput(GWindow);
+    else
+        SDL_StopTextInput(GWindow);
+    SDL_SetWindowRelativeMouseMode(GWindow, GCaptured);
+}
 // the controllers in the order they arrived, read into pad states by the main thread
 std::vector<SDL_Gamepad*> GGamepads;
 PadState GPads[4];
@@ -120,16 +278,19 @@ void OnMouse(const SDL_Event& Event)
     {
         PointX = Event.motion.x;
         PointY = Event.motion.y;
+        GMotionX += Event.motion.xrel;
+        GMotionY += Event.motion.yrel;
     }
     GMouse.X = (PointX - X) / W;
     GMouse.Y = (PointY - Y) / H;
     GMouse.Inside = GMouse.X >= 0.f && GMouse.X < 1.f && GMouse.Y >= 0.f && GMouse.Y < 1.f;
     if (Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || Event.type == SDL_EVENT_MOUSE_BUTTON_UP)
     {
-        const int Bit = Event.button.button == SDL_BUTTON_LEFT ? MOUSE_Left : Event.button.button == SDL_BUTTON_RIGHT ? MOUSE_Right
-            : Event.button.button == SDL_BUTTON_MIDDLE ? MOUSE_Middle : 0;
-        // a press on the bars beside the image is not the game's
-        if (Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && GMouse.Inside)
+        const Uint8 Button = Event.button.button;
+        const int Bit = Button == SDL_BUTTON_LEFT ? MOUSE_Left : Button == SDL_BUTTON_RIGHT ? MOUSE_Right
+            : Button == SDL_BUTTON_MIDDLE ? MOUSE_Middle : Button == SDL_BUTTON_X1 ? MOUSE_X1 : Button == SDL_BUTTON_X2 ? MOUSE_X2 : 0;
+        // a press on the bars beside the image is not the game's, unless the pointer is captured and has no place
+        if (Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && (GMouse.Inside || GCaptured))
             GMouse.Buttons |= Bit;
         else if (Event.type == SDL_EVENT_MOUSE_BUTTON_UP)
             GMouse.Buttons &= ~Bit;
@@ -154,12 +315,28 @@ void OnEvent(const SDL_Event& Event)
     case SDL_EVENT_KEY_DOWN:
     case SDL_EVENT_KEY_UP:
         if (Event.key.scancode < SDL_SCANCODE_COUNT)
+        {
             GKeys[Event.key.scancode] = Event.type == SDL_EVENT_KEY_DOWN;
+            OnKey(Event.key);
+        }
+        break;
+    case SDL_EVENT_TEXT_INPUT:
+        OnText(Event.text.text);
+        break;
+    case SDL_EVENT_KEYMAP_CHANGED:
+        ReadKeyNames();
+        break;
+    case SDL_EVENT_WINDOW_FOCUS_GAINED:
+        GFocus = true;
+        GFocusChanges++;
+        ApplyKeyboardMode();
         break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:
-        // a key let go in another window never arrives here
+        // a key let go in another window never arrives here; the game's sweep of held keys sends the releases
         for (auto& Key : GKeys)
             Key = false;
+        GFocus = false;
+        GFocusChanges++;
         break;
     case SDL_EVENT_MOUSE_MOTION:
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
@@ -342,6 +519,8 @@ SDL_Window* port::sdl::OpenWindow(int width, int height)
         SDL_SetWindowMinimumSize(GWindow, 320, 240);
         FitWindow(Size->Width, Size->Height);
         SDL_SetWindowPosition(GWindow, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+        ReadKeyNames();
+        ApplyKeyboardMode();
     }, &Open, true);
     return GWindow;
 }
@@ -481,6 +660,161 @@ void port::ReadMouse(MouseState* state)
     }
 }
 
+namespace {
+
+// dev aid: AIWHA_KEY_SEQ="w@30-32,0x20@33-33.2" holds a key, named by its letter or digit or by its virtual key code,
+// between two times in seconds. it reaches the game as key events, as typing would.
+struct FKeySeqItem
+{
+    int Key;
+    double Start, End;
+    bool Down;
+};
+
+std::vector<FKeySeqItem>& KeySequence()
+{
+    static std::vector<FKeySeqItem> Items = [] {
+        std::vector<FKeySeqItem> Out;
+        const char* Text = getenv("AIWHA_KEY_SEQ");
+        std::string Rest = Text ? Text : "";
+        while (!Rest.empty())
+        {
+            const size_t Comma = Rest.find(',');
+            const std::string Body = Rest.substr(0, Comma);
+            Rest = Comma == std::string::npos ? "" : Rest.substr(Comma + 1);
+            const size_t At = Body.find('@');
+            const size_t Dash = Body.find('-', At);
+            if (At == std::string::npos || Dash == std::string::npos || At == 0)
+                continue;
+            const std::string Name = Body.substr(0, At);
+            int Key = Name.size() == 1 ? toupper(static_cast<unsigned char>(Name[0])) : static_cast<int>(strtol(Name.c_str(), nullptr, 0));
+            Out.push_back({Key, atof(Body.c_str() + At + 1), atof(Body.c_str() + Dash + 1), false});
+        }
+        return Out;
+    }();
+    return Items;
+}
+
+// queues the presses and releases of the scripted keys that are due
+void StepKeySequence()
+{
+    const double Now = Seconds();
+    for (FKeySeqItem& Item : KeySequence())
+    {
+        const bool Down = Now >= Item.Start && Now < Item.End;
+        if (Down == Item.Down)
+            continue;
+        Item.Down = Down;
+        QueueKey(Down ? KEY_Down : KEY_Up, Item.Key);
+        if (Down && Item.Key >= 'A' && Item.Key <= 'Z')
+            QueueKey(KEY_Char, tolower(Item.Key));
+        else if (Down && (Item.Key == 0x08 || Item.Key == 0x09 || Item.Key == 0x1b || Item.Key == 0x20 || (Item.Key >= '0' && Item.Key <= '9')))
+            QueueKey(KEY_Char, Item.Key);
+    }
+}
+
+}
+
+void port::SetKeyboardEvents(bool on)
+{
+    if (GKeyEvents == on)
+        return;
+    GKeyEvents = on;
+    SDL_RunOnMainThread([](void*) { ApplyKeyboardMode(); }, nullptr, false);
+}
+
+bool port::ReadKeyEvent(KeyEvent* event)
+{
+    StepKeySequence();
+    std::lock_guard<std::mutex> Guard(GInputLock);
+    if (GKeyQueue.empty())
+        return false;
+    *event = GKeyQueue.front();
+    GKeyQueue.erase(GKeyQueue.begin());
+    return true;
+}
+
+int port::KeyHeld(int key)
+{
+    for (const FKeySeqItem& Item : KeySequence())
+    {
+        if (Item.Key == key && Item.Down)
+            return 1;
+    }
+    int Result = -1;
+    for (int i = 0; i < SDL_SCANCODE_COUNT; i++)
+    {
+        if (VirtualKey(static_cast<SDL_Scancode>(i)) != key)
+            continue;
+        if (GKeys[i])
+            return 1;
+        Result = 0;
+    }
+    return Result;
+}
+
+const char* port::KeyName(int key)
+{
+    if (key < 0 || key >= 256)
+        return nullptr;
+    std::lock_guard<std::mutex> Guard(GInputLock);
+    return GKeyNames[key][0] ? GKeyNames[key] : nullptr;
+}
+
+void port::ReadMouseMotion(float& dx, float& dy)
+{
+    {
+        std::lock_guard<std::mutex> Guard(GInputLock);
+        dx = GMotionX;
+        dy = GMotionY;
+        GMotionX = GMotionY = 0.f;
+    }
+    // dev aid: AIWHA_MOTION_SEQ="40,0@30-31" moves the mouse by x,y counts on every read between two times
+    static const std::vector<std::pair<std::pair<float, float>, std::pair<double, double>>> Items = [] {
+        std::vector<std::pair<std::pair<float, float>, std::pair<double, double>>> Out;
+        const char* Text = getenv("AIWHA_MOTION_SEQ");
+        std::string Rest = Text ? Text : "";
+        while (!Rest.empty())
+        {
+            const size_t At = Rest.find('@');
+            const size_t Dash = Rest.find('-', At);
+            if (At == std::string::npos || Dash == std::string::npos)
+                break;
+            const size_t Next = Rest.find(',', Dash);
+            const std::string Body = Rest.substr(0, At);
+            const float X = static_cast<float>(atof(Body.c_str()));
+            const float Y = static_cast<float>(atof(Body.c_str() + Body.find(',') + 1));
+            Out.push_back({{X, Y}, {atof(Rest.c_str() + At + 1), atof(Rest.c_str() + Dash + 1)}});
+            Rest = Next == std::string::npos ? "" : Rest.substr(Next + 1);
+        }
+        return Out;
+    }();
+    const double Now = Seconds();
+    for (const auto& Item : Items)
+    {
+        if (Now >= Item.second.first && Now < Item.second.second)
+        {
+            dx += Item.first.first;
+            dy += Item.first.second;
+        }
+    }
+}
+
+void port::SetMouseCapture(bool capture)
+{
+    if (GCaptured == capture)
+        return;
+    GCaptured = capture;
+    SDL_RunOnMainThread([](void*) { ApplyKeyboardMode(); }, nullptr, false);
+}
+
+bool port::HasFocus(int* changes)
+{
+    if (changes)
+        *changes = GFocusChanges;
+    return GFocus;
+}
+
 bool port::PadConnected(int index)
 {
     if (index == 0)
@@ -517,7 +851,8 @@ void port::ReadPad(int index, PadState* state)
         if (Item.Pad == index && Now >= Item.Start && Now < Item.End)
             Press(state, Item.Name);
     }
-    if (index != 0)
+    // the pc release reads the keyboard as keys
+    if (index != 0 || GKeyEvents)
         return;
 
     // the mac's layout: space, q, e and r are a, b, x and y; ijkl the dpad; wasd the left stick and the arrows the right

@@ -2977,7 +2977,8 @@ void UObject::execFindObject(FFrame& Stack, RESULT_DECL)
 void UObject::execIsOnConsole(FFrame& Stack, RESULT_DECL)
 {
     P_FINISH;
-    *static_cast<DWORD*>(Result) = 1;
+    // the pc's (core.dll 0x10137300) says no
+    *static_cast<DWORD*>(Result) = !GIsPCRelease;
 }
 
 // 0x000bd72b. writes a zero result although the function returns nothing.
