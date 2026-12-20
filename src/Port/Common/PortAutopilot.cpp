@@ -475,6 +475,10 @@ struct FAutopilot
             LastWants = Wants;
             GLog->Logf(TEXT("AT: drive wants %d: %s"), (INT)Goals.size(), Wants.substr(0, 900).c_str());
         }
+        // the objective tracker's thing, once close, is finished before anything else
+        if (Goal.Kind != FGoal::None && Goal.Why == "objective tracker" && PC->Helmet && PC->Helmet->bShowObjectiveTracker && Goal.Target == PC->Helmet->ObjectiveActor &&
+            !Done.count(Goal.Target) && (Goal.Target->Location - Player->Location).Size() < 600.f)
+            return;
         // the current goal is kept while it is still wanted, so the player does not swing between two
         for (const FGoal& G : Goals)
         {
@@ -752,7 +756,9 @@ struct FAutopilot
                 Goal = FGoal();
                 GoalKey.clear();
             }
-            ChooseGoal();
+            // a use under way is seen through: letting go of the key part way undoes it
+            if (!(Goal.Kind == FGoal::Use && UseSince))
+                ChooseGoal();
             Enemy = PickEnemy();
         }
         if (Now >= NextReport)
@@ -783,6 +789,9 @@ struct FAutopilot
         // aim: at the enemy in sight, else where it walks
         FRotator View = PC->Rotation;
         AActor* Aim = Enemy && Alive(Enemy) ? Enemy : (Goal.Kind == FGoal::Kill && Alive(Goal.Target) && CanSee(Goal.Target, Goal.Target->Location) ? Goal.Target : nullptr);
+        // while it works something with its hands it looks at that, and god mode keeps it alive
+        if (Goal.Kind == FGoal::Use && UseSince)
+            Aim = nullptr;
         if (Aim)
         {
             View = (Aim->Location + FVector(0, 0, Aim->CollisionHeight * 0.4f) - Eye()).Rotation();
