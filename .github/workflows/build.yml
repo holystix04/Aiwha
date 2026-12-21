@@ -51,6 +51,11 @@ jobs:
       - name: Build
         run: cmake --build build --parallel -- -k 0
       # the runner has no game files, so this covers only what needs none
+      # needs no game files: only that each row of progress/pc/read.csv is well formed and names a function of the ledger.
+      - name: Check the reading record
+        if: runner.os == 'Linux'
+        run: python3 tools/pc_read.py --check
+
       - name: Test
         run: ctest --test-dir build --output-on-failure --timeout 60
       # the folder a release is packed from: the installer, and in game/ what it puts beside the game

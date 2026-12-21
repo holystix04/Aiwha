@@ -75,8 +75,8 @@
     virtual UBOOL SortParticipants(INT Count, INT Sorted);
     // 0x000f82dc, slot 0x1f8. CT's name.
     virtual void CompleteMarker();
-    // slot 0x200, true in the engine. CT's name.
-    virtual UBOOL CancelMarker(APawn* Instigator) { return 1; }
+    // pc (engine 0x103200c0): slot 0x200, false in the engine.
+    virtual UBOOL CancelMarker(APawn* Instigator) { return 0; }
     // slot 0x204, empty in the engine. CT's name.
     virtual void OnCancel(APawn* Instigator) {}
     // slot 0x208, empty in the engine. CT's name.
