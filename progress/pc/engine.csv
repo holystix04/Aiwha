@@ -9365,8 +9365,8 @@ address,size,status,xbox,how,name
 10407f32,30,library,,,Catch@10407f32
 10407f60,40,same,,"reviewed: FFluidSurfaceVertexStream::GetComponents: position, normal, color and one uv, four components, as ours in UnRenderLevel.cpp (the xbox's 0x001a1a8c)",FUN_10407f60
 10407f90,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10407f90
-10407fa0,51,replaced,,"reviewed: the PC renderer's: the port draws with its own renderer, which does this its own way (see docs/pc-renderer.md)",AFluidSurfaceInfo::SimpleFillIndexBuffer(void *)
-10407fe0,648,replaced,,"reviewed: the PC renderer's: the port draws with its own renderer, which does this its own way (see docs/pc-renderer.md)",AFluidSurfaceInfo::FillIndexBuffer(void *)
+10407fa0,51,same,,"reviewed: checked by hand: AFluidSurfaceInfo::SimpleFillIndexBuffer, the flat sheet's two triangles, as our FFluidSurfaceIndexBuffer's",AFluidSurfaceInfo::SimpleFillIndexBuffer(void *)
+10407fe0,648,same,,"reviewed: checked by hand: AFluidSurfaceInfo::FillIndexBuffer as our FFluidSurfaceIndexBuffer: the square and hexagonal grids' triangles, without the clamped quads",AFluidSurfaceInfo::FillIndexBuffer(void *)
 10408320,107,same,,"reviewed: FFluidSurfaceVertexStream's constructor: the fluid, a vertex stream cache id and revision 0, as ours in UnRenderLevel.cpp",FUN_10408320
 10408390,6,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10408390
 104083a0,7,inline,,"reviewed: a render resource's destructor, which only restores FRenderResource's vtable; from our headers",FUN_104083a0
@@ -9380,8 +9380,8 @@ address,size,status,xbox,how,name
 10408a80,118,same,000a2409,name,virtual AFluidSurfaceInfo::GetPrimitive(void)
 10408af6,20,library,,,Catch@10408af6
 10408b0a,30,library,,,Catch@10408b0a
-10408b30,477,replaced,,"reviewed: the PC renderer's: the port draws with its own renderer, which does this its own way (see docs/pc-renderer.md)",AFluidSurfaceInfo::SimpleFillVertexBuffer(void *)
-10408d10,3413,replaced,,"reviewed: the PC renderer's: the port draws with its own renderer, which does this its own way (see docs/pc-renderer.md)",AFluidSurfaceInfo::FillVertexBuffer(void *)
+10408b30,477,same,,"reviewed: checked by hand: AFluidSurfaceInfo::SimpleFillVertexBuffer, the flat sheet drawn in the distance, as our FFluidSurfaceVertexStream's",AFluidSurfaceInfo::SimpleFillVertexBuffer(void *)
+10408d10,3413,same,,"reviewed: checked by hand: AFluidSurfaceInfo::FillVertexBuffer as our FFluidSurfaceVertexStream: the grid, the clamped edges, the normals from the neighbours' heights, the alpha and both sets of coordinates, constants included; the pc only adds its cycle counts",AFluidSurfaceInfo::FillVertexBuffer(void *)
 10409b40,34,inline,,reviewed: compiler-generated deleting destructor of a fluid surface stream,FUN_10409b40
 10409b70,100,same,,"reviewed: FFluidSurfaceIndexBuffer's constructor: the fluid, an index buffer cache id and revision 1, as ours in UnRenderLevel.cpp",FUN_10409b70
 10409be0,6,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10409be0
@@ -9435,7 +9435,7 @@ address,size,status,xbox,how,name
 1040bd40,92,same,000a3384,name,virtual AFluidSurfaceOscillator::Destroy(void)
 1040bd9c,20,library,,,Catch@1040bd9c
 1040bdb0,30,library,,,Catch@1040bdb0
-1040bdd0,1282,replaced,,"reviewed: the PC renderer's: the port draws with its own renderer, which does this its own way (see docs/pc-renderer.md)","AFluidSurfaceInfo::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)"
+1040bdd0,1282,changed,,"reviewed: checked by hand: AFluidSurfaceInfo::Render as our RenderFluidSurfaceActor, except that the pc asks the real UViewport::IsWire for its wireframe shader: ported","AFluidSurfaceInfo::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)"
 1040c2d2,20,library,,,Catch@1040c2d2
 1040c2e6,29,library,,,Catch@1040c2e6
 1040c550,32,unused,,nothing reaches it,FUN_1040c550
@@ -10763,7 +10763,7 @@ address,size,status,xbox,how,name
 104581b0,551,same,0014964c,name,virtual UMeshEmitter::UpdateParticles(float)
 104583d7,20,library,,,Catch@104583d7
 104583eb,30,library,,,Catch@104583eb
-10458410,13963,same,00149823,"name: vcalls +0x50 -0xc8; reviewed: checked by hand against ours (xbox 0x00149823): lit only with UseMeshBlendMode and IsLit and not wireframe, EnableLighting with the box sphere, ambient and lights, the static mesh's vertex and uv streams and index buffer; per section the skin or Texture or the mesh material or the default; materials with cached type 0x300 or hardware shaders set per particle; otherwise the particle material set up as SetupParticleMaterial does with the bitmap (none in RendMap 7), UseTFactor 1 and cached type 0x40, or with UseMeshBlendMode the wire shader / UseParticleColor colour modifier / the material; per live particle the matrix T(-PrePivot) * Scale(Size) * Spin rotation * T(Location) (* owner rotation and location when relative), then the material or SetGlobalColor(Color). two things not ported: IsWire is the PC's real check (PR #21; ours uses IsPendingKill as for 0x00070cad), and the pc always calls DrawPrimitive(5 or 6 for strips, FirstIndex, NumTriangles, Min, Max) where ours, as the xbox, plays the section's compiled push buffer when it has one (a triangle list of NumPrimitives*3 indices from FirstIndex, made at load), a port renderer path rather than a pc difference to port","virtual UMeshEmitter::RenderParticles(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)"
+10458410,13963,same,00149823,"name: vcalls +0x50 -0xc8; reviewed: checked by hand against ours (xbox 0x00149823): lit only with UseMeshBlendMode and IsLit and not wireframe, EnableLighting with the box sphere, ambient and lights, the static mesh's vertex and uv streams and index buffer; per section the skin or Texture or the mesh material or the default; materials with cached type 0x300 or hardware shaders set per particle; otherwise the particle material set up as SetupParticleMaterial does with the bitmap (none in RendMap 7), UseTFactor 1 and cached type 0x40, or with UseMeshBlendMode the wire shader / UseParticleColor colour modifier / the material; per live particle the matrix T(-PrePivot) * Scale(Size) * Spin rotation * T(Location) (* owner rotation and location when relative), then the material or SetGlobalColor(Color). the pc asks the real UViewport::IsWire: ported. not ported: the pc always calls DrawPrimitive(5 or 6 for strips, FirstIndex, NumTriangles, Min, Max) where ours, as the xbox, plays the section's compiled push buffer when it has one (a triangle list of NumPrimitives*3 indices from FirstIndex, made at load), a port renderer path rather than a pc difference to port","virtual UMeshEmitter::RenderParticles(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)"
 1045baa1,29,library,,,Catch@1045baa1
 1045babe,30,library,,,Catch@1045babe
 1045baf0,1,unused,,nothing reaches it,UModel::Validate(void) const
@@ -10864,7 +10864,7 @@ address,size,status,xbox,how,name
 1045eae0,386,same,000ab9e6,"calls: calls 6/5; reviewed: checked by hand: operator<<(FArchive&, TArray<FBspNode>) (100 bytes, sphere constructed and projector array cleared on load); same as our template",TArray::Serialize
 1045ec6b,20,library,,,Catch@1045ec6b
 1045ec7f,29,library,,,Catch@1045ec7f
-1045eca0,3507,changed,000ac98d,"string; reviewed: pc: UModel::Render asks the real UViewport::IsWire (true when the level has no BSP nodes or RendMap is 1, 13, 14 or 15). the xbox calls a stub that returns 0, and our source uses IsPendingKill. not ported: IsWire has 6 callers on the pc (the particle wireframe among them), so this is a cross-cutting change. the editor builder-brush branch is editor-only. both builds scale the colour bytes by the float 1/255; our source divided by 255 and is fixed","UModel::Render(class FDynamicActor *, class FLevelSceneNode *, class FRenderInterface *)"
+1045eca0,3507,changed,000ac98d,"string; reviewed: pc: UModel::Render asks the real UViewport::IsWire (true when the level has no BSP nodes or RendMap is 1, 13, 14 or 15). the xbox calls a stub that returns 0. ported. the editor builder-brush branch is editor-only. both builds scale the colour bytes by the float 1/255; our source divided by 255 and is fixed","UModel::Render(class FDynamicActor *, class FLevelSceneNode *, class FRenderInterface *)"
 1045fa53,29,library,,,Catch@1045fa53
 1045fa70,30,library,,,Catch@1045fa70
 1045fa90,2442,same,000ad53f,"name: calls 15/12; reviewed: the pc matches the xbox in UModel::AttachProjector: the facing sum (negated direction, summed z, y, x), the base UVs (axes scaled by the material's size first, then summed z, y, x) and the clip distances (summed z, y, x). our source summed in another order and is fixed to match both builds","UModel::AttachProjector(int, struct FProjectorRenderInfo *, class FPlane *)"
@@ -12035,8 +12035,8 @@ address,size,status,xbox,how,name
 104b2769,20,library,,,Catch@104b2769
 104b277d,30,library,,,Catch@104b277d
 104b2820,125,same,0019ab6a,calls,FSortedBatchIndices::FSortedBatchIndices
-104b28a0,4,replaced,,"reviewed: renderer: FSortedStaticMeshBatchIndexBuffer and FCompositeIndexBuffer, the merged and sorted index buffers of static mesh batches; UnRenderLevel.cpp's RenderStaticMeshBatches covers them for the port, with each batch's own index buffer and, for sorted batches, FSortedBatchIndices",FUN_104b28a0
-104b28b0,6,replaced,,"reviewed: renderer: FSortedStaticMeshBatchIndexBuffer and FCompositeIndexBuffer, the merged and sorted index buffers of static mesh batches; UnRenderLevel.cpp's RenderStaticMeshBatches covers them for the port, with each batch's own index buffer and, for sorted batches, FSortedBatchIndices",FSortedStaticMeshBatchIndexBuffer::GetContents
+104b28a0,4,replaced,,"reviewed: renderer: a getter of FSortedStaticMeshBatchIndexBuffer, a batch's indices sorted back to front, whose GetContents (104b28c0) is our FSortedBatchIndices's (UnRenderLevel.cpp, xbox 0019b531)",FUN_104b28a0
+104b28b0,6,replaced,,"reviewed: renderer: a getter of FSortedStaticMeshBatchIndexBuffer, a batch's indices sorted back to front, whose GetContents (104b28c0) is our FSortedBatchIndices's (UnRenderLevel.cpp, xbox 0019b531)",FSortedStaticMeshBatchIndexBuffer::GetContents
 104b28c0,1580,same,0019b531,alike,FSortedStaticMeshBatchIndexBuffer::GetContents
 104b2e40,23,library,,,Catch@104b2e40
 104b2e57,30,library,,,Catch@104b2e57
@@ -12237,11 +12237,11 @@ address,size,status,xbox,how,name
 104c182a,29,library,,,Catch@104c182a
 104c1850,656,replaced,,"reviewed: renderer: FStaticMeshSectionSortedIndices and FSortedIndexBuffer, which sort a translucent static mesh section's triangles back to front each frame; UnRenderLevel.cpp's FStaticMeshSectionSortedIndices (unbatched static meshes) and FSortedBatchIndices (sorted batches) cover it for the port",FUN_104c1850
 104c1ae0,34,inline,,reviewed: compiler-generated deleting destructor,FUN_104c1ae0
-104c1b10,1394,replaced,,"reviewed: renderer: RenderBatchedStaticMesh, the PC's batched static mesh drawing; the port draws static meshes from UnRenderLevel.cpp's FStaticMeshBatch and DrawStaticMeshSection",RenderBatchedStaticMesh
+104c1b10,1394,changed,,"reviewed: checked by hand: not the drawing of the batches, as an earlier note said, but the filing of one actor's sections into them, with its projectors, karma and collision views: our AddStaticMeshToBatches (xbox 0019e9f4). it leaves the projectors out of a wire view, where neither build files actors here. the batches are drawn by 104b2f50, our RenderStaticMeshBatches",RenderBatchedStaticMesh
 104c2082,20,library,,,Catch@104c2082
 104c2096,30,library,,,Catch@104c2096
 104c2110,5086,same,0019ee6c,"alike: floats +0.166016 -255.0 -0.000651042; reviewed: SetupMarkerDraw: the squad marker and icon modes, the hud marker slots, the view cone test (rotation applied roll, pitch, yaw), the ambient pulse and the hologram constants match; the pc adds an editor gate.",SetupMarkerDraw
-104c3510,10573,changed,0019fe7c,"string: strings +0 -1; floats -0.000977517 -0.00195695; calls 81/51; vcalls +0x28 +0x24 +0x4 -0xc8 +12 more; reviewed: RenderStaticMesh: in a wireframe view (UViewport::IsWire) the pc skips the lighting and the projectors and draws each section flat in the engine colour for the actor class (mover, pickup, karma, prop or static mesh) with the fill mode set to wireframe; the xbox IsWire always returns 0, so our source has no such branch. not ported: the port render device has no fill mode. the lit draw, batching, projectors, marker reset, normals view, karma and collision views match; the pc mesh normals are three floats.",RenderStaticMesh
+104c3510,10573,changed,0019fe7c,"string: strings +0 -1; floats -0.000977517 -0.00195695; calls 81/51; vcalls +0x28 +0x24 +0x4 -0xc8 +12 more; reviewed: RenderStaticMesh: in a wireframe view (UViewport::IsWire) the pc skips the lighting and the projectors and draws each section flat in the engine colour for the actor class (mover, pickup, karma, prop or static mesh) with the fill mode set to wireframe; the xbox IsWire always returns 0. ported (DrawWireStaticMesh); where the pc calls SetFillMode(0), ours sets Wireframe on the material. the lit draw, batching, projectors, marker reset, normals view, karma and collision views match; the pc mesh normals are three floats.",RenderStaticMesh
 104c5e6e,29,library,,,Catch@104c5e6e
 104c5e8b,30,library,,,Catch@104c5e8b
 104c5eb0,87,unused,,nothing reaches it,FUN_104c5eb0
@@ -14000,7 +14000,7 @@ address,size,status,xbox,how,name
 10543420,171,unused,,nothing reaches it,ATerrainInfo::ResetMove(void)
 105434ce,20,library,,,Catch@105434ce
 105434e2,29,library,,,Catch@105434e2
-10543500,7334,replaced,,reviewed: renderer: the PC's ATerrainInfo::Render; the port draws terrain with UnRenderLevel.cpp's FTerrainPassIndices path,"ATerrainInfo::Render(class FLevelSceneNode *, class FRenderInterface *, class FVisibilityInterface *, class FDynamicLight **, int, struct FProjectorRenderInfo **, int)"
+10543500,7334,changed,,"reviewed: checked by hand: ATerrainInfo::Render as our RenderTerrain (xbox 0006ce7d): the sector test, the wire shader mode, the collapsed layers, the projector sectors, the lights, the pass keys and their sort, each layer's material for the three render methods, the draws and the decals. the pc leaves the projectors out of a wire view (UViewport::IsWire): ported. the pc compares eight lights where a pass keeps four when it joins passes, so it seldom joins any: speed only. the editor's part is left out","ATerrainInfo::Render(class FLevelSceneNode *, class FRenderInterface *, class FVisibilityInterface *, class FDynamicLight **, int, struct FProjectorRenderInfo **, int)"
 10544baf,26,library,,,Catch@10544baf
 10544bc9,11,library,,,Catch@10544bc9
 105451f0,29,library,,,Catch@105451f0
@@ -14258,7 +14258,7 @@ address,size,status,xbox,how,name
 1054ff4e,20,library,,,Catch@1054ff4e
 1054ff62,53,library,,,Catch@1054ff62
 1054ffa0,1105,unused,,nothing reaches it,UTexture::Decompress(enum ETextureFormat)
-10550400,291,changed,0005f7d1,"name: calls 6/7; code 0.33; reviewed: every mip is left lazy unless GUglyHackFlags has 8, whatever the client and the first used mip; the xbox (0005f7d1) loads the used mips at once when a client exists. not ported: our UGameEngine::Draw resets every loader after each frame, as the xbox's does, which would drop mips that were never loaded",SerializeMips
+10550400,291,changed,0005f7d1,"name: calls 6/7; code 0.33; reviewed: checked by hand: every mip is left lazy unless GUglyHackFlags has 8, whatever the client and the first used mip: ported, now that UGameEngine::Draw keeps the packages' loaders. the xbox (0005f7d1) loads the used mips at once when a client exists",SerializeMips
 10550510,20,library,,,Catch@10550510
 10550524,29,library,,,Catch@10550524
 10550560,490,same,0005f8d1,name,virtual UTexture::Serialize(class FArchive &)

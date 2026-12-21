@@ -151,7 +151,8 @@ FArchive& operator<<(FArchive& Ar, FMipmap& M)
     return Ar;
 }
 
-// 0x0005f7d1. mips below the texture's first used mip stay in the file. with no client, none load yet.
+// pc (engine 0x10550400): every mip stays in the file until something reads it, whatever the detail setting. the xbox
+// (0x0005f7d1) loads those from the texture's first used mip on, because it throws the loaders away every frame.
 static void SerializeMips(UTexture* Texture, FArchive& Ar, TArray<FMipmap>& Mips)
 {
     Mips.CountBytes(Ar);
@@ -172,14 +173,12 @@ static void SerializeMips(UTexture* Texture, FArchive& Ar, TArray<FMipmap>& Mips
     else
         Mips.AddZeroed(NewNum - Mips.Num());
 
-    const INT FirstMip = Texture->DefaultLOD();
+    // both builds ask for the first mip here; the pc does nothing with it
+    Texture->DefaultLOD();
     for (INT i = 0; i < NewNum; i++)
     {
         const UBOOL SavedLazyLoad = GLazyLoad;
-        if (GUglyHackFlags & 8)
-            GLazyLoad = 0;
-        else
-            GLazyLoad = !UTexture::__Client || i < FirstMip;
+        GLazyLoad = !(GUglyHackFlags & 8);
         new (&Mips[i]) FMipmap;
         Ar << Mips[i];
         GLazyLoad = SavedLazyLoad;

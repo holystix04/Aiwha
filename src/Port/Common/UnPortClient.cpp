@@ -166,16 +166,6 @@ public:
             WindowedViewportX = FullscreenViewportX = 640;
             WindowedViewportY = FullscreenViewportY = 480;
         }
-
-        // textures loaded before any client existed left all their mips lazy, and Draw's ResetLoaders would drop them
-        for (INT i = 0; i < GObjObjects.Num(); i++)
-        {
-            UTexture* Texture = Cast<UTexture>(GObjObjects[i]);
-            if (!Texture || Texture->bParametric)
-                continue;
-            for (INT Mip = Texture->DefaultLOD(); Mip < Texture->Mips.Num(); Mip++)
-                Texture->Mips[Mip].DataArray.Load();
-        }
     }
     void ShowViewportWindows(DWORD ShowFlags, INT DoShow) override {}
     void EnableViewportWindows(DWORD ShowFlags, INT DoEnable) override {}
