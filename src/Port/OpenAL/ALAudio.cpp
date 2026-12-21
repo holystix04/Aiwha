@@ -914,6 +914,8 @@ public:
         }
         Spare->BufferHandle = Handle;
         const ALuint AL = Spare->Source;
+        // an error an earlier call left is not this sound's
+        ALFailed(TEXT("before PlaySound"));
         Spare->SetGain();
         alSourcef(AL, AL_PITCH, std::clamp(Spare->Pitch, 0.7f, 1.2f));
         alSourcei(AL, AL_LOOPING, (Spare->Flags & 2) ? AL_TRUE : AL_FALSE);
@@ -923,7 +925,9 @@ public:
         if (EffectSlot)
             alSource3i(AL, AL_AUXILIARY_SEND_FILTER, (Spare->Flags & 0x18) ? AL_EFFECTSLOT_NULL : static_cast<ALint>(EffectSlot), 0,
                 static_cast<ALint>(Spare->SendFilter));
-        ALFailed(TEXT("PlaySound"));
+        if (ALFailed(TEXT("PlaySound")))
+            GLog->Logf(TEXT("ALAudio: PlaySound: %s flags %x volume %.3f pitch %.3f at %.0f,%.0f,%.0f radius %.1f smoothed %.1f base %.1f"), Spare->Sound->GetPathName(), Spare->Flags, Spare->Volume, Spare->Pitch,
+                Spare->Location.X, Spare->Location.Y, Spare->Location.Z, Spare->Radius, Spare->SmoothedRadius, Spare->BaseRadius);
 
         const FALSoundBuffer* Entry = BufferFor(Handle);
         if (Entry->bStream)
@@ -1187,7 +1191,11 @@ void FALSource::SetPlace(bool bStart)
     ToAL(Location, UnitScale, Position);
     alSourcefv(Source, AL_POSITION, Position);
     const FLOAT Reach = (Flags & 0x1000) ? (Location - Audio->GetListener(ViewportIndex)->Location).Size() * UnitScale : SmoothedRadius * UnitScale;
-    alSourcef(Source, AL_REFERENCE_DISTANCE, Reach);
+    // the smoothed radius swings below 0 for a few frames when the way to the listener opens or shuts a second or more
+    // after it last did (FAbstractSource::UpdateRadii, the same on the pc). openal refuses a distance below 0, so the
+    // source keeps the last one. port: not given at all, or the refusal is logged as the next PlaySound's error.
+    if (Reach >= 0.f)
+        alSourcef(Source, AL_REFERENCE_DISTANCE, Reach);
     if (Flags & 0x800)
     {
         if (bStart)
