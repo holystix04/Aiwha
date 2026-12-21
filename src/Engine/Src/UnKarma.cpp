@@ -3656,7 +3656,7 @@ namespace
             return;
         // unreal angle units to radians
         const FVector Lin = LinVel * (1.f / K_ME2UScale);
-        const FVector Ang = AngVel * (3.14159265f / 32768.f);
+        const FVector Ang = AngVel * K_U2Rad;
         const INT First = Max(Inst->KSkelFirstBone, 0);
         const INT Last = Min(Inst->KSkelLastBone, Inst->KSkelJoints.Num() - 1);
         for (INT i = First; i <= Last; i++)
@@ -4393,7 +4393,7 @@ void AKHinge::KUpdateConstraintParams()
         return;
     MdtLimit* Limit = MdtHingeGetLimit(Hinge);
     // unreal angle units to radians
-    const FLOAT Angle = (KUseAltDesired ? KAltDesiredAngle : KDesiredAngle) * (3.14159265f / 32768.f);
+    const FLOAT Angle = (KUseAltDesired ? KAltDesiredAngle : KDesiredAngle) * K_U2Rad;
     MdtSingleLimitSetStop(MdtLimitGetLowerLimit(Limit), Angle);
     MdtSingleLimitSetStiffness(MdtLimitGetLowerLimit(Limit), KStiffness);
     MdtSingleLimitSetDamping(MdtLimitGetLowerLimit(Limit), KDamping);
@@ -4411,7 +4411,7 @@ void AKHinge::KUpdateConstraintParams()
         break;
     case 2:
         MdtLimitSetLimited(Limit, 0);
-        MdtLimitSetLimitedForceMotor(Limit, KDesiredAngVel * (3.14159265f / 32768.f), KMaxTorque);
+        MdtLimitSetLimitedForceMotor(Limit, KDesiredAngVel * K_U2Rad, KMaxTorque);
         break;
     }
 }
@@ -4428,9 +4428,9 @@ void AKHinge::preKarmaStep(FLOAT DeltaTime)
     const FLOAT Desired = KUseAltDesired ? KAltDesiredAngle : KDesiredAngle;
     // HT_Controlled
     if (KHingeType == 3)
-        MdtLimitDriveToPosition(Limit, Desired * (3.14159265f / 32768.f), KProportionalGap * (3.14159265f / 32768.f),
-            KDesiredAngVel * (3.14159265f / 32768.f), KMaxTorque);
-    KCurrentAngle = MdtLimitGetPosition(Limit) * (32768.f / 3.14159265f);
+        MdtLimitDriveToPosition(Limit, Desired * K_U2Rad, KProportionalGap * K_U2Rad,
+            KDesiredAngVel * K_U2Rad, KMaxTorque);
+    KCurrentAngle = MdtLimitGetPosition(Limit) * K_Rad2U;
 }
 
 void AKConeLimit::KUpdateConstraintParams()
@@ -4441,7 +4441,7 @@ void AKConeLimit::KUpdateConstraintParams()
     if (!Cone)
         return;
     // unreal angle units to radians
-    MdtConeLimitSetConeHalfAngle(Cone, KHalfAngle * (3.14159265f / 32768.f));
+    MdtConeLimitSetConeHalfAngle(Cone, KHalfAngle * K_U2Rad);
     MdtConeLimitSetStiffness(Cone, KStiffness);
     MdtConeLimitSetDamping(Cone, KDamping);
 }
@@ -5068,8 +5068,8 @@ void AActor::execKSetSkelVel(FFrame& Stack, RESULT_DECL)
     FLOAT Spin[3];
     MdtBodyGetAngularVelocity(McdModelGetBody(Inst->KSkelModels[Inst->KSkelFirstBone]), Spin);
     // radians to unreal angle units
-    const FVector Ang(Spin[0] * (32768.f / 3.14159265f) + AngVelocity.X, Spin[1] * (32768.f / 3.14159265f) + AngVelocity.Y,
-        Spin[2] * (32768.f / 3.14159265f) + AngVelocity.Z);
+    const FVector Ang(Spin[0] * K_Rad2U + AngVelocity.X, Spin[1] * K_Rad2U + AngVelocity.Y,
+        Spin[2] * K_Rad2U + AngVelocity.Z);
     KSetRagdollVelocity(Inst, Velocity + LinVelocity, Ang);
 }
 

@@ -2199,11 +2199,12 @@ void AActor::processHitWall(const FVector& HitNormal, AActor* HitActor, BYTE Unk
     eventHitWall(HitNormal, HitActor, Unknown);
 }
 
-// a bouncing volume throws the actor back up; otherwise a falling actor stops
+// a bouncing volume throws the actor back up; otherwise a falling actor stops. the kill height is the actor's zone's,
+// with no soft kill margin (xbox 0x00114cf8, pc 0x104906c0)
 void AActor::processLanded(const FVector& HitNormal, AActor* HitActor, FLOAT RemainingTime, INT Iterations)
 {
-    if (Level->KillZ > Location.Z)
-        eventFellOutOfWorld(Level->KillZType);
+    if (Region.Zone->KillZ > Location.Z)
+        eventFellOutOfWorld(Region.Zone->KillZType);
     if (bDeleteMe)
         return;
     if (CurrentPhysicsVolume->bBounceVelocity && !CurrentPhysicsVolume->ZoneVelocity.IsZero())
