@@ -38,6 +38,16 @@ namespace
         return Handle && Handle != INVALID_HANDLE_VALUE && GetFileType(Handle) != FILE_TYPE_UNKNOWN;
     }
 
+    // stderr goes where stdout goes. a program started with no console has no file behind stderr, and _dup2 cannot put
+    // one there, so it is opened on nothing first.
+    void ShareOutput()
+    {
+        if (_fileno(stderr) < 0)
+            freopen("NUL", "w", stderr);
+        _dup2(_fileno(stdout), _fileno(stderr));
+        setvbuf(stderr, nullptr, _IONBF, 0);
+    }
+
     void ShowBox(const char* Text)
     {
         // a scripted run has nobody to close the box, and would wait for them forever
@@ -144,7 +154,7 @@ void winhost::Start()
     else if (GHasOutput && !IsUsable(STD_ERROR_HANDLE))
     {
         // stdout alone was redirected: errors go to the same place
-        _dup2(_fileno(stdout), _fileno(stderr));
+        ShareOutput();
     }
     SetUnhandledExceptionFilter(OnCrash);
     signal(SIGABRT, OnAbort);
@@ -162,7 +172,7 @@ void winhost::UseUserFolder(const char* UserDir)
     if (freopen(GLogPath, "w", stdout))
     {
         setvbuf(stdout, nullptr, _IONBF, 0);
-        _dup2(_fileno(stdout), _fileno(stderr));
+        ShareOutput();
     }
     else
         GLogPath[0] = 0;
