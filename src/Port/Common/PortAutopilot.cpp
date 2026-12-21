@@ -41,6 +41,8 @@
 
 void PortAutopilotKey(UEngine* Engine, UViewport* Viewport, INT Key, UBOOL bDown);
 
+extern INT GPortLevelLoads;
+
 namespace
 {
 
@@ -142,6 +144,7 @@ struct FAutopilot
     UEngine* Engine = nullptr;
     UViewport* Viewport = nullptr;
     ULevel* Level = nullptr;
+    INT LevelLoad = -1;
     APlayerController* PC = nullptr;
     APawn* Player = nullptr;
     bool Held[256] = {};
@@ -212,6 +215,7 @@ struct FAutopilot
     {
         ReleaseAll();
         Level = NewLevel;
+        LevelLoad = GPortLevelLoads;
         MapName = Level->GetOuter()->GetName();
         LevelStart = LastProgress = Now;
         NextThink = NextReport = 0.0;
@@ -2071,11 +2075,13 @@ struct FAutopilot
         Engine = InEngine;
         Viewport = InViewport;
         // the map's own clock, so a run with AIWHA_FIXED_STEP plays the same map in less real time. a map started again
-        // (a load, or a new level where the last one was in memory) turns it back
+        // (a load, or a new level where the last one was in memory) turns it back. A map opened again has the last
+        // one's name, and now and then its level is allocated where the last one was: the engine's count of loads
+        // tells a new level (UnGame.cpp)
         const double Clock = InLevel->GetLevelInfo()->TimeSeconds;
         const bool bAgain = Clock < Now;
         Now = Clock;
-        if (InLevel != Level || bAgain || MapName != InLevel->GetOuter()->GetName())
+        if (InLevel != Level || bAgain || GPortLevelLoads != LevelLoad || MapName != InLevel->GetOuter()->GetName())
             Begin(InLevel);
         PC = Viewport->Actor;
         Player = PC ? PC->Pawn : nullptr;
