@@ -4676,3 +4676,4 @@ core.dll,10156e90,same,"UObject::ScriptConsoleExec, read against ours: the same 
 engine.dll,103f2eb0,changed,"APlayerController::UpdateRotation: the xbox slows the view on enemies, markers, panels, charges and props by XTurnSlowdown and XLookUpSlowdown, and scales the kick by XRecoilMultiplier; the pc does neither. ported. the row had been paired by name only"
 engine.dll,10488910,same,"APawn::UpdateMovementAnimation: misread source, corrected: both builds judge the way a pawn moves from DesiredRotation, and limit a turning flyer's pitch by its yaw rate; the port used Rotation and the pitch rate"
 engine.dll,104ed690,same,"AHUD::Destroy: misread source, corrected: ends with AActor's Destroy, as both builds do; the port called UObject's"
+engine.dll,10484b60,same,"APawn::execPlayJumpSoundOnCurrentMaterial: misread source, corrected: both builds call slot 0x13c, PlayOwnedFootstepSound; the port called PlayFootstepSound, which only the local viewport hears"

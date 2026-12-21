@@ -6080,8 +6080,9 @@ void UPawnAudioTable::execGetSound(FFrame& Stack, RESULT_DECL)
 void APawn::execPlayJumpSoundOnCurrentMaterial(FFrame& Stack, RESULT_DECL)
 {
     P_FINISH;
-    // footstep type 8 is the jump
-    PlayFootstepSound(LastTouchedMaterialType, 8, nullptr);
+    // footstep type 8 is the jump. pc (engine 0x10484b60), as the xbox: an owned sound, which a server sends to the other
+    // players
+    PlayOwnedFootstepSound(LastTouchedMaterialType, 8, nullptr);
 }
 
 // 0x000f4276
