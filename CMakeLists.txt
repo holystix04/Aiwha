@@ -18,7 +18,8 @@ if(MSVC)
     add_compile_options(/W3 /utf-8 /Zc:__cplusplus /wd4068 /wd4244 /wd4267 /wd4291 /wd4305)
     add_compile_definitions(_CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS _WINSOCK_DEPRECATED_NO_WARNINGS NOMINMAX WIN32_LEAN_AND_MEAN)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-        add_compile_options(-fno-strict-aliasing)
+        # signed sums wrap as the 32-bit original's did; see the note at the gcc and clang options below
+        add_compile_options(-fno-strict-aliasing /clang:-fwrapv)
     else()
         # two phase lookup and the other standard rules gcc and clang apply
         add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/permissive-> /MP)
@@ -33,6 +34,9 @@ else()
     add_compile_options(-Wall -Wextra -Wno-unused-parameter)
     # decomp code puns between types, so optimised builds must not assume strict aliasing
     add_compile_options(-fno-strict-aliasing)
+    # the original was built by a compiler whose signed sums wrap, and its code counts on it: rotators added past
+    # a full turn, sort keys, the login challenge. without this an optimised build may assume no sum overflows.
+    add_compile_options(-fwrapv)
 endif()
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     # gcc rejects members named after their own type (UMovie::FMovie), which the decomp keeps
