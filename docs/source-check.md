@@ -118,3 +118,15 @@ address,kind,side,value,note
 ## Failing
 
 `--strict` exits 1 while anything is left: a row shown, a settled file's problem, or a stale settled row. With `--files`, `--kind` or `--functions`, only the rows shown count, plus the stale settled rows on addresses the chosen files claim. So once a reader's area is triaged, they can run, for example, `--strict --files Engine/Src/UnOctree.cpp Engine/Src/UnModel.cpp` before each PR, while other areas still have rows. CI cannot run it, because it needs the Xbox executable. A run with no filters becomes a required local check once the whole report is settled.
+
+## The functions table itself
+
+The rows come from the Xbox functions as `progress/functions.csv` gives them, so a wrong start or size there makes false rows: a body read short misses its own constants and callees, and a start in the middle of a function reads someone else's. `tools/functions_check.py` checks the whole table against the executable in about 30 seconds.
+
+- It decodes every entry and flags bytes of code between entries (`gap`), an entry running into the next one (`overlap`) or over its own end (`straddle`).
+- It also flags calls and jumps from one entry that land inside another, either on its instruction boundaries (`inside`) or between them (`midway`).
+- `--list <kind>` (or `--list all`) prints each flagged entry once, with its first case.
+
+On e8a0a64 it flags 588 of the 13275 entries: 529 gaps, 16 overlaps, 47 inside and 1 midway. Our source comments name 211 of them. Readers had already found three by hand: `UEngine::UpdateGamma` starts at 0x000a3b24, not 0x000a3b29, and 0x0021ff40 and 0x00202024 run on past their sizes. All three are flagged.
+
+The table is not corrected yet. A fix moves starts and sizes, and these are also used by `progress/done.txt`, the source comments and the PC ledger. Until then, when a row's Xbox address is flagged, check the function's real extent with `tools/xbe_disasm.py ADDRESS SIZE` before trusting the row.
