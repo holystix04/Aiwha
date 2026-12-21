@@ -88,20 +88,20 @@ The PC ledger compares every function of the PC release with the Xbox executable
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `core.dll` | 1,357 | 0 | 36 | 3 | 559 | 1,110 | 0 | 1,824 |
 | `engine.dll` | 5,375 | 0 | 103 | 787 | 2,587 | 3,921 | 268 | 9,914 |
-| `ctgame.dll` | 1,117 | 0 | 1 | 131 | 54 | 950 | 0 | 545 |
-| `ctmarkers.dll` | 83 | 0 | 0 | 11 | 0 | 106 | 0 | 207 |
-| `gameplay.dll` | 38 | 0 | 3 | 10 | 0 | 84 | 0 | 211 |
+| `ctgame.dll` | 1,122 | 0 | 1 | 0 | 54 | 1,076 | 0 | 545 |
+| `ctmarkers.dll` | 83 | 0 | 0 | 0 | 0 | 117 | 0 | 207 |
+| `gameplay.dll` | 38 | 0 | 3 | 0 | 0 | 94 | 0 | 211 |
 | `ipdrv.dll` | 194 | 0 | 43 | 22 | 0 | 257 | 0 | 729 |
-| `xgame.dll` | 65 | 0 | 3 | 9 | 0 | 91 | 0 | 264 |
-| `xinterface.dll` | 209 | 0 | 13 | 29 | 59 | 155 | 0 | 773 |
-| `SWRepublicCommando.exe` | 43 | 0 | 1 | 86 | 25 | 24 | 0 | 1,141 |
+| `xgame.dll` | 65 | 0 | 3 | 0 | 0 | 100 | 0 | 264 |
+| `xinterface.dll` | 211 | 0 | 13 | 0 | 59 | 177 | 0 | 778 |
+| `SWRepublicCommando.exe` | 43 | 0 | 8 | 1 | 27 | 70 | 29 | 1,142 |
 | `d3ddrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,219 | 681 |
 | `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,740 | 614 |
 | `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 140 | 182 |
 | `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 255 | 99 |
-| **Total** | **8,481** | **0** | **203** | **1,088** | **3,284** | **6,698** | **3,622** | **17,184** |
+| **Total** | **8,488** | **0** | **210** | **813** | **3,286** | **6,922** | **3,651** | **17,190** |
 
-By size, the game binaries' code is same 60.7%, inline 15.8%, review 0.0%, changed 8.0%, new 2.6%, unused 12.9%. 7,699 of the Xbox executable's 12,356 game functions (71.0% of its bytes) have a PC counterpart.
+By size, the game binaries' code is same 60.9%, inline 16.0%, review 0.0%, changed 8.2%, new 1.9%, unused 12.9%. 7,701 of the Xbox executable's 12,356 game functions (71.0% of its bytes) have a PC counterpart.
 <!-- /pc-ledger -->
 
 `same` is an automatic judgement and can be wrong. `review` rows are waiting for a person to look at them. Most are differences in how the two builds were compiled, not in what the code does.
