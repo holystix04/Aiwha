@@ -25,6 +25,10 @@ SYSTEM_INI = (b"[Engine.Engine]\r\n"
               b"[WinDrv.WindowsClient]\r\n"
               b"Brightness=0.5\r\n"
               b"\r\n"
+              b"[Karma]\r\n"
+              b"ME_MAX_TIMESTEP=0.1\r\n"
+              b"ME_DO_DOUBLETICK_TIMESTEP=0.05\r\n"
+              b"\r\n"
               b"[Core.System]\r\n"
               b"SavePath=../Save\r\n")
 ORIGINALS = {
@@ -606,6 +610,7 @@ class PortIni(unittest.TestCase):
         self.assertIn(b"RenderDevice=PortDrv.PortRenderDevice\r\n;RenderDevice=Engine.NullRenderDevice\r\n", ini)
         self.assertIn(b"AudioDevice=PortDrv.ALAudioSubsystem\r\n", ini)
         self.assertIn(b"[PortDrv.PortClient]\r\n", ini)
+        self.assertIn(b"ME_MAX_TIMESTEP=0.1\r\nME_DO_DOUBLETICK_TIMESTEP=0.025\r\n", ini)
         self.assertIn(b"SavePath=../Save\r\n", ini)
 
     def test_user_folder(self):

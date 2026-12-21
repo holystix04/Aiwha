@@ -184,6 +184,10 @@ Ghidra's first pass missed about 15% of the code (functions reached only through
 - The network driver uses POSIX sockets in place of the Xbox's Winsock. The calls and messages keep their Winsock names.
 - Only the PC version's files are played. The Xbox disc reader, `.xmv` movies, sound banks, controller menus and memory allocators were removed after commit `3b9eb02`. The notes on them here are for comparing with the PC version.
 - Hardware shaders use the PC's texts (`VertexShaderText` and `PixelShaderText`), the only ones `d3ddrv.dll` assembles. The files hold Xbox texts as well.
+- Karma splits a frame into two steps once the frame takes 0.025 s (`ME_DO_DOUBLETICK_TIMESTEP` in `Aiwha.ini`). That is the engine's compiled default. The game's `System.ini`, the PC's and the Xbox's alike, raises it to about 1/15 s. So above 15 fps every frame is one step of the whole frame, and below 40 fps that step is longer than the engine's default allows. A part thrown at the floor then moves its own thickness in a step: a droid knee thrown down at about 1,150 units a second moves 40 to 50 units per step at 30 fps. Its centre lands below the floor's plane, and the box against triangle test then pushes it down, not up: the contact normal points 30 degrees off straight down, with 37 units of penetration. It falls out of the world. On the PC this only shows at low frame rates.
+  - **What the split fixed:** two driven runs each of RAS_04D and GEO_01C at about 30 fps. With the game's value, 7 parts fell out of the world; with the split, 1 did.
+  - **What it costs:** Karma took 0.23 to 0.27% of the frame before, and 0.57 to 0.75% after. In the busiest 5 second windows it took 1.4 to 1.6% before and 2.2 to 3.0% after: about 0.5 ms more a frame at 30 fps.
+  - **What it does not fix:** a part that has just become solid gets no level contacts on its first step. It starts with null geometry and gets its real one in `KSetActorCollision`, with no box update until `physKarma` moves it. The PC does the same (engine `0x1058b5c0`).
 
 ## Generated native classes
 
