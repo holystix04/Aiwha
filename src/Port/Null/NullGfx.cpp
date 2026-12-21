@@ -45,8 +45,8 @@ void EndFrame(bool) {}
 
 void* CreateTexture(Format, int, int, int) { return new FHandle; }
 void UploadTexture(void*, int, int, int, const void*, int) {}
-void* CreateCubeTexture(Format, int) { return new FHandle; }
-void UploadCubeFace(void*, int, int, const void*, int) {}
+void* CreateCubeTexture(Format, int, int) { return new FHandle; }
+void UploadCubeFace(void*, int, int, int, const void*, int) {}
 void DestroyTexture(void* texture) { delete static_cast<FHandle*>(texture); }
 
 void* CreateBuffer(const void*, int) { return new FHandle; }
