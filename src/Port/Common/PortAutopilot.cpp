@@ -184,6 +184,7 @@ struct FAutopilot
 
     std::vector<FVector> Route;
     size_t RouteAt = 0;
+    bool bClimbs = false; // on the way over what a jump is needed for: jumps at once, and does not step aside
     double NextRoute = 0.0, NodeSince = 0.0, JumpUntil = 0.0, PossessedSince = 0.0;
     FLOAT NodeBest = 1e10f;
     FVector StuckAt = FVector(0, 0, 0);
@@ -1874,13 +1875,15 @@ struct FAutopilot
     {
         Route.clear();
         RouteAt = 0;
+        bClimbs = false;
         NodeBest = 1e10f;
         NodeSince = Now;
         ReachedAt = -1.0;
         ANavigationPoint* End = (Dest - Player->Location).Size() < 200.f ? nullptr : ReachedNear(Dest);
         // where the paths end short of an exit the game's own icon shows the way out: over crates that only a player
-        // climbs (yyy_06b). from a node with a clear way to it at the height of a jump
-        FVector Sign(0.f, 0.f, 0.f);
+        // climbs (yyy_06b). from a node with a clear way at the height of a jump to a place before it, from where one more
+        // jump is enough
+        FVector Sign(0.f, 0.f, 0.f), Before(0.f, 0.f, 0.f);
         if (Goal.Kind == FGoal::Exit && End && Off(End, Dest) > 700.f)
         {
             for (INT i = 0; i < Level->Actors.Num(); i++)
@@ -1891,19 +1894,38 @@ struct FAutopilot
                 FLOAT Nearest = 1200.f;
                 for (const auto& Item : Reached)
                 {
-                    const FVector From = Item.first->Location + FVector(0.f, 0.f, 70.f);
+                    const FVector From = Item.first->Location + FVector(0.f, 0.f, 90.f);
                     const FLOAT D = Dist2D(From, Icon->Location);
                     if (D >= Nearest || fabsf(From.Z - Icon->Location.Z) > 300.f)
                         continue;
+                    const FVector At(Icon->Location.X, Icon->Location.Y, From.Z);
                     FCheckResult Hit(1.f);
-                    Level->SingleLineCheck(Hit, Player, FVector(Icon->Location.X, Icon->Location.Y, From.Z), From, 0x86, FVector(20.f, 20.f, 20.f));
-                    if (Hit.Actor && Hit.Actor != Icon)
-                        continue;
-                    Nearest = D;
-                    End = Item.first;
-                    Sign = FVector(Icon->Location.X, Icon->Location.Y, Item.first->Location.Z);
+                    Level->SingleLineCheck(Hit, Player, At - FVector(0.f, 0.f, 250.f), At, 0x86, FVector(20.f, 20.f, 2.f));
+                    const FLOAT Top = Hit.Location.Z;
+                    Level->SingleLineCheck(Hit, Player, From - FVector(0.f, 0.f, 250.f), From, 0x86, FVector(20.f, 20.f, 2.f));
+                    const FLOAT Floor = Hit.Location.Z;
+                    for (INT k = 0; k < 48; k++)
+                    {
+                        const FVector Front = At + FRotator(0, (k % 16) * 4096, 0).Vector() * (150.f + 50.f * static_cast<FLOAT>(k / 16));
+                        Level->SingleLineCheck(Hit, Player, Front - FVector(0.f, 0.f, 250.f), Front, 0x86, FVector(20.f, 20.f, 2.f));
+                        if (!Hit.Actor || Hit.Location.Z < Top - 95.f || Hit.Location.Z > Floor + 95.f)
+                            continue;
+                        Level->SingleLineCheck(Hit, Player, At, Front, 0x86, FVector(20.f, 20.f, 20.f));
+                        if (Hit.Actor && Hit.Actor != Icon)
+                            continue;
+                        Level->SingleLineCheck(Hit, Player, Front, From, 0x86, FVector(20.f, 20.f, 20.f));
+                        if (Hit.Actor && Hit.Actor != Icon)
+                            continue;
+                        Nearest = D;
+                        End = Item.first;
+                        Before = FVector(Front.X, Front.Y, Item.first->Location.Z);
+                        Sign = FVector(At.X, At.Y, Item.first->Location.Z);
+                        break;
+                    }
                 }
             }
+            if (!Sign.IsZero() && NoSightSaid.insert(GoalKey + "/sign").second)
+                GLog->Logf(TEXT("AT: drive the way out's sign is at %.0f,%.0f, reached from %s by %.0f,%.0f"), Sign.X, Sign.Y, End->GetName(), Before.X, Before.Y);
             // once past it, or on the way over, not back to the node
             if (!Sign.IsZero() && Dist2D(Sign, Player->Location) < Dist2D(Sign, End->Location) - 50.f)
                 End = nullptr;
@@ -1923,7 +1945,14 @@ struct FAutopilot
                 Route.erase(Route.begin());
         }
         if (!Sign.IsZero() && Dist2D(Sign, Dest) < Dist2D(Player->Location, Dest) + 50.f)
+        {
+            // it may be a narrow gap: no corner is cut
+            TightUntil = Now + 3.0;
+            bClimbs = Dist2D(Player->Location, Sign) < 700.f;
+            if (End || Dist2D(Player->Location, Sign) > 100.f)
+                Route.push_back(Before);
             Route.push_back(Sign);
+        }
         Route.push_back(Dest);
     }
 
@@ -1962,9 +1991,10 @@ struct FAutopilot
         }
         // the keys move relative to where the player looks, which may be at an enemy
         const FLOAT Yaw = atan2f(Dir.Y, Dir.X) - View.Yaw * (3.14159265f / 32768.f);
-        // never over the edge of a chasm: what is wanted may be on the other side, or hang over it
+        // never over the edge of a chasm: what is wanted may be on the other side, or hang over it. a drop is taken only
+        // where the way goes down as far
         const FVector Ahead = Player->Location + Dir.SafeNormal() * 90.f;
-        if (Player->Physics == 1 /* walking */ && !Grounded(Ahead, 3000.f) && Grounded(Player->Location, 200.f))
+        if (Player->Physics == 1 /* walking */ && !Grounded(Ahead, Clamp(Player->Location.Z - Dest.Z + 400.f, 700.f, 3000.f)) && Grounded(Player->Location, 200.f))
         {
             Stop();
             return;
@@ -3420,7 +3450,7 @@ struct FAutopilot
                     NodeSince = Now;
                 }
                 // a ledge or a step: jump; longer: plan again from where it stands
-                if (Now - NodeSince > 2.0 && Now >= JumpUntil + 1.0)
+                if (Now - NodeSince > (bClimbs ? 0.5 : 2.0) && Now >= JumpUntil + 1.0)
                     JumpUntil = Now + 0.3;
                 if (Now - NodeSince > 6.0)
                 {
@@ -3462,7 +3492,7 @@ struct FAutopilot
                         Clear(Block);
                 }
                 // something that a plan and a jump do not get past is walked around
-                if (Now < TightUntil && Now >= NextSide && Now - StuckSince > 1.0 && Dist2D(Next, Player->Location) > 60.f)
+                if (!bClimbs && Now < TightUntil && Now >= NextSide && Now - StuckSince > 1.0 && Dist2D(Next, Player->Location) > 60.f)
                 {
                     NextSide = Now + 2.0;
                     AActor* Block = BlockedBy(Next);
