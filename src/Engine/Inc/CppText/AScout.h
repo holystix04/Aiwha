@@ -3,3 +3,5 @@
     UBOOL findStart(const FVector& Start);
     // 0x0019d573
     void InitForPathing();
+    // 0x00070cb0, pc 0x10480bf0. the scout that builds paths is never hurt by a volume.
+    UBOOL HurtByVolume(AActor* P) override { return 0; }

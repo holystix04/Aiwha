@@ -5,3 +5,5 @@
     virtual UHardwareShader* GetVisionShader(UViewport* Viewport, UBitmapMaterial* Scene, UBitmapMaterial* Blur, INT Width, INT Height, FLOAT Fade) { return VisionShader; }
     // 0x0003edcf, slot 0xb0. the shader pass this mode draws over an actor, if any.
     virtual UHardwareShader* GetActorShader(UViewport* Viewport, AActor* Actor, FLOAT Fade) { return nullptr; }
+    // 0x0002cede, pc 0x10310280. as its vision shader.
+    UBOOL RequiresSorting() override { return VisionShader ? VisionShader->RequiresSorting() : 0; }

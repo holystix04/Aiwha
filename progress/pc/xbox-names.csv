@@ -540,6 +540,7 @@ xbox,xbox_name,pc_name
 000fb067,UMatSubAction::IsRunning,USubActionOrientation::IsRunning(void)
 000fb2b5,ASceneManager::GetPathSample,"FMatineeTools::GetNextAction(class ASceneManager *, class UMatAction *)"
 000fbe8c,ASceneManager::RefreshSceneTimes,ASceneManager::SetSceneStartTime(void)
+000fc11a,ASceneManager::SceneStarted,ASceneManager::SceneStartedEx(void)
 000fc1e7,ASceneManager::PostBeginPlay,ASceneManager::PostBeginPlayEx(void)
 000fcb70,,AEmitter::Spawned(void)
 000fcc63,RenderEmitterActor,"AEmitter::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)"

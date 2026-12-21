@@ -1,5 +1,7 @@
     // 0x00032971
     void Destroy() override;
+    // 0x000328d8, pc 0x10321ed0. projects again with the changed settings.
+    void PostEditChange() override;
     // 0x00032911
     void PostEditMove() override;
     // 0x00032986, slot 0x118. a rotating projector rebuilds its frustum every tick.

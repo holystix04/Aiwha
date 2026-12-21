@@ -11,6 +11,9 @@
     void postKarmaStep() override {}
     // 0x0007f3d9
     void PostEditMove() override;
+    // 0x0007d6e4, pc 0x10574da0. the joint takes its changed settings; the pc's editor also moves it first.
+    // AActor's is not called.
+    void PostEditChange() override { KUpdateConstraintParams(); }
     // 0x0007d6dd
     virtual MdtConstraint* getKConstraint() const { return KConstraintData; }
     // 0x0007f218

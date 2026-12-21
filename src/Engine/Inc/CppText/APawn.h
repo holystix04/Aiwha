@@ -292,3 +292,7 @@
     UBOOL Tick(FLOAT DeltaTime, ELevelTick TickType) override;
     // 0x000eb8b9
     FLOAT GetNetPriority(FVector& ViewPos, FVector& ViewDir, AActor* Sent, FLOAT Time, FLOAT Lag) override;
+    // 0x000326ee, pc 0x10321790. the actor's lines, then its controller's.
+    void DebugOutput(FOutputDevice& Ar) override;
+    // 0x000326d7, pc 0x10321770
+    void DebugWindowSizeGet(INT& Width, INT& Height) const override { Width = 0x200; Height = 0x190; }

@@ -343,6 +343,17 @@ void UClient::RestoreGamma()
     }
 }
 
+void UClient::PostEditChange()
+{
+    UObject::PostEditChange();
+    Gamma = Clamp(Gamma, 0.5f, 2.5f);
+    Engine->UpdateGamma();
+    for (INT i = 0; i < GObjObjects.Num(); i++)
+        if (UTexture* Texture = Cast<UTexture>(GObjObjects[i]))
+            Texture->bRealtimeChanged = 1;
+    SaveConfig(CPF_Config);
+}
+
 UBOOL UClient::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
 {
     if (ParseCommand(&Cmd, TEXT("GAMMA")))

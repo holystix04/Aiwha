@@ -59,6 +59,9 @@
     void Serialize(FArchive& Ar) override;
     // pc 0x103e24d0: the textures stop asking this client for their detail
     void Destroy() override;
+    // 0x0007d1cf, pc 0x103e4320. a setting changed by SET or a config reload: the gamma is clamped and applied,
+    // every texture is uploaded again and the settings are saved.
+    void PostEditChange() override;
     // 0x0007c29b. the detail setting for LODSet, with the middle of ETextureDetail as zero.
     INT GetTextureLODBias(BYTE LODSet);
 

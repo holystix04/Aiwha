@@ -20,3 +20,5 @@
     BYTE GetFadeInType() override { return DoOverrideFades ? OverrideFadeInType : FadeInType; }
     // 0x00076323
     BYTE GetFadeOutType() override { return DoOverrideFades ? OverrideFadeOutType : FadeOutType; }
+    // 0x0007068f, pc 0x103d0a10. a streamed sound has no data to load.
+    void Load() override { Streaming = 1; }

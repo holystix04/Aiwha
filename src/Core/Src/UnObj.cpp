@@ -1735,6 +1735,17 @@ UBOOL UObject::ScriptConsoleExec(const TCHAR* Str, FOutputDevice& Ar, UObject* E
             break;
         }
         Str = It->ImportText(Str, Parms + It->Offset, 1);
+        // port: an argument that does not parse ends the parsing, as a missing one does. the pc (0x10156e90) goes
+        // on to the next parameter with a null text and crashes in ParseNext (viewclass Pawn maybe).
+        if (!Str)
+        {
+            if (!(It->PropertyFlags & CPF_OptionalParm))
+            {
+                Ar.Logf(LocalizeError(TEXT("BadProperty"), TEXT("Core")), *Message, It->GetName());
+                Call = 0;
+            }
+            break;
+        }
     }
 
     if (Call)
@@ -2078,10 +2089,15 @@ namespace
     class FArchiveCountMem : public FArchive
     {
     public:
-        explicit FArchiveCountMem(UObject* Object)
+        // counting, with the object kept for the render resources that ask for it (pc 0x10105060, the xbox's slot 0x60)
+        explicit FArchiveCountMem(UObject* InObject)
+            : Object(InObject)
         {
+            ArIsCountingMem = 1;
             Object->Serialize(*this);
         }
+
+        UObject* GetResourceObject() override { return Object; }
 
         // 0x00023bb2
         void CountBytes(void* Data, DWORD Max) override
@@ -2133,6 +2149,7 @@ namespace
             To.Slack += Count.Slack;
         }
 
+        UObject*  Object;
         FMemCount Total{};
         INT       NumCategories = 0;
         char      Categories[6]{};

@@ -45,3 +45,11 @@ void UHardwareShader::Destroy()
     PixelShader = nullptr;
     UMaterial::Destroy();
 }
+
+void UHardwareShader::PostEditChange()
+{
+    VertexShader->Revision++;
+    PixelShader->Revision++;
+    NumVSConstants = -2;
+    NumPSConstants = -3;
+}

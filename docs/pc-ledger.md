@@ -320,6 +320,84 @@ nothing about our source.
 does not model, not real changes. The column `how` says what differed, for example
 `calls 5/4` or `floats -4.0`.
 
+## Lost overrides
+
+The Xbox linker merges functions whose code is identical. A PC class can override a virtual
+with code that matches another class's function, so its row reads `same` while our class
+never declared the override and inherits its base's. `--overrides` lists these: for each
+exported PC vtable, it compares each slot with the same slot in the nearest ancestor that
+has a vtable, and reports the slots where our class, and every class between it and that
+ancestor, leaves the virtual undefined. It skips:
+
+- deleting destructors;
+- bodies identical to the base's, or that only call the base's;
+- slots where both functions pair with one Xbox function and read alike;
+- methods our source defines under another name, found by the Xbox address noted on them.
+
+`progress/pc/classes.csv` maps a PC class to ours where the names differ. For each mapped
+class, every virtual the PC class defines itself must be on our class, under the PC's name
+or with its Xbox address noted there.
+
+`progress/pc/overrides.csv` settles the rest that the game does not need, with the reason.
+Every run of the ledger counts what is left in its summary, so the count also lands in
+README.md. While any are left, the run lists them and ends with an error after writing its
+files. A row of `overrides.csv` that no longer matches a lost override is an error too.
+
+The first run found 76: 61 in `engine.dll`, 5 in `core.dll` and 10 in the game DLLs. Now
+none are left.
+- `engine.dll`: 21 were written. Three of them changed what the game does:
+  - `USoundMultiple::Destroy` unregistered the multisound. Its handle is its rendered
+    member's, so this freed that member's buffer.
+  - `UScriptedTexture::GetRenderInterface` returned none, so the renderer had no texture
+    for a material showing a scripted texture.
+  - `UClient::PostEditChange` is how `SET` and a config reload apply the client's
+    settings: it clamps and applies gamma, re-uploads textures and saves.
+
+  37 are settled as editor-only or unreachable. Three turned out to be the same Xbox
+  code compiled twice.
+- `core.dll`: `FArchiveCountMem::GetResourceObject` was written; OBJ MEM had been counting
+  no render resources. The three `Link`s and `UPackage::Destroy` are settled.
+- The game DLLs: #56 wrote six (`UStateMarkerAttack::OnResume`, three `OnShutdown`s,
+  `UStateBerserk::ProcessStimulus`, `UxUtil::LanguageChange`). Two are settled, and
+  `AMenuBase::NativeDrawMenu` is noted on ours. `UStateMarkerAttack::DebugColor` turned out
+  to be the base's code compiled again.
+
+72 PC classes with a vtable were left out at first, because our source declares no class
+of that name with a base the check could compare against:
+
+- **Roots and interfaces our source declares; nothing is inherited, so nothing can be
+  lost (17).** `UObject`, `FArchive`, `FOutputDevice`, `FExec`, `FFileManager`,
+  `FTransactionBase`, `FRenderInterface`, `FRenderResource`, `FSceneNode`,
+  `FAbstractSource`, `FListener`, `FNetworkNotify`, `FMovie`, `CDKeyResponseInterface`,
+  `HActor`, `HTerrain`, `FInternetLink`.
+- **The editor's (29).** `UTerrainBrush` and its 12 brushes, `FTerrainTools`,
+  `FMatineeTools`, the hit proxies (`HHitProxy`, `HBspSurf`, `HCoords`, `HMaterialTree`,
+  `HMatineeAction`, `HMatineeScene`, `HMatineeSubAction`, `HMatineeTimePath`,
+  `HTerrainToolLayer`) and `FHitObserver`, `FNotifyHook`, and the light map scene nodes
+  (`FLightMapSceneNode`, `FPointLightMapSceneNode`, `FDirectionalLightMapSceneNode`).
+- **The PC's platform layer, which `src/Port` replaces (13).** `FALAudioStream`,
+  `FALAudioStreamOgg`, `WWindowsViewportWindow`, `GameSpyCDKeyResponseInterface` (in four
+  binaries), `FMalloc`, `FThrowOut`, `FLogOutError`, `FNullOutError`, `FErrorOutError` and
+  `FOutputDeviceAnsiError`.
+- **Made by the game (12).** Ours is the port renderer's own class, or the same code under
+  another name:
+  - The port renderer has its own classes for the PC renderer's `FVertexPool`,
+    `FAnimMeshVertexStream`, `FStaticMeshUVRawStream`, `FScriptedPortalSceneNode` and
+    `FRaw32BitIndexBuffer`.
+  - Neither build constructs `FCollisionHash`: both make the octree.
+  - `UProfileManager` is our `FProfileManager` and `FPathingStatistics` is our
+    `FPathStats`. `FFrameGrid` is the code of our `FDistortionGrid`. `UBitMatrix`,
+    `FBezier` and `FFrustumQuery` are code without a class in ours.
+
+  Four of them are mapped in `classes.csv`: `UProfileManager`, `FPathingStatistics`,
+  `FFrameGrid` and `FFrustumQuery`. That check finds nine slots, all already matched by
+  hand: seven `UProfileManager` methods that ours names differently (`NewProfile` is our
+  `Create`, for example) or that are empty, `FFrameGrid::Tick` (our `Update`) and
+  `FPathingStatistics::DebugOutputSelf` (our `Dump`). They are settled in
+  `overrides.csv`, with the name ours uses.
+- **`FArchiveDummySave` (1).** Only its vtable is left in the PC; every row of it is
+  inline.
+
 ## Other output
 
 `progress/pc/xbox-names.csv` lists Xbox functions whose PC counterpart has a different

@@ -1,0 +1,5 @@
+pc,ours,note
+UProfileManager,FProfileManager,"the profile manager; ours is no UObject and names several methods differently"
+FPathingStatistics,FPathStats,"the path search's counters"
+FFrameGrid,FDistortionGrid,"the water distortion grid of the frame effects"
+FFrustumQuery,FFrustumLineStream,"the frustum lines the debug views draw"

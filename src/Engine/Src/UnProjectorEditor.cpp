@@ -27,6 +27,13 @@ void AProjector::RenderEditorSelected(FLevelSceneNode* SceneNode, FRenderInterfa
     AActor::RenderEditorSelected(SceneNode, RI, Data);
 }
 
+void AProjector::PostEditChange()
+{
+    AActor::PostEditChange();
+    Detach(1);
+    Attach();
+}
+
 void AProjector::PostEditMove()
 {
     AActor::PostEditMove();

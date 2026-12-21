@@ -213,3 +213,7 @@ engine.dll,1051f680,001987ff,"FStatGraph's REMOVESTAT: LineMap.Find then the lin
 engine.dll,103357d0,00098636,"as main had it (alike, no difference); the calls pass moves it to 00098e14 once the projector clipper is paired"
 engine.dll,103350b0,00096dfc,"as main had it (calls, no difference), under 103357d0"
 engine.dll,103340b0,00096e48,"as main had it (calls, no difference), under 103350b0 and 103357d0"
+engine.dll,104e8480,000fc11a,"ASceneManager::SceneStartedEx, our SceneStarted; the name pass gave 000fc11a to the event wrapper"
+engine.dll,10349100,,"the eventSceneStarted wrapper; not the native 000fc11a"
+engine.dll,103762f0,,"a compiler-generated FRenderResource destructor; not the TArray<FBspVertexStream> serializer"
+core.dll,10105060,00076255,"FArchiveCountMem::GetResourceObject: slot 0x60 of the xbox vtable 0x3b5040 holds the folded field getter"

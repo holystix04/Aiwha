@@ -8089,6 +8089,13 @@ void AActor::DebugOutput(FOutputDevice& Ar)
         SquadMarker->DebugOutput(Ar);
 }
 
+void APawn::DebugOutput(FOutputDevice& Ar)
+{
+    AActor::DebugOutput(Ar);
+    if (Controller)
+        Controller->DebugOutput(Ar);
+}
+
 // 0x001092dc
 void AActor::PreEditUndo()
 {

@@ -2086,7 +2086,7 @@ core.dll,1010a150,inline,compiler-generated member-wise copy; the xbox inlines i
 core.dll,1010a230,inline,compiler-generated member-wise copy; the xbox inlines it
 core.dll,1010a770,inline,compiler-generated member-wise copy; the xbox inlines it
 core.dll,1010a980,inline,StaticClass from DECLARE_CLASS in our headers; the xbox pair (AActor::NetTripleChanged) is wrong
-core.dll,1010aa50,same,same calls; the xbox-only string is a name constant read as text
+core.dll,1010aa50,same,"checked by hand: the PC's UProperty::Link is empty (ret 8); the xbox's 0x000b4157 is the int, float and name properties' body, folded, as ours. UProperty is abstract and every concrete property either overrides Link or is one of those three, so the base's body is never what runs"
 core.dll,1010b160,inline,StaticClass from DECLARE_CLASS in our headers; the xbox inlines it
 core.dll,1010b6b0,inline,checked by hand: UObjectProperty's cpp-property constructor from our headers; the xbox inlines it
 core.dll,1010c060,inline,StaticClass from DECLARE_CLASS in our headers; the xbox inlines it
@@ -2273,7 +2273,7 @@ core.dll,101657a0,same,same calls and fields up to inlining; the builds compile 
 core.dll,10165830,same,same calls and strings; editor and commandlet export code
 core.dll,10165990,same,same calls and strings; editor and commandlet export code
 core.dll,10166780,same,same calls; the xbox-only string is a name constant read as text
-core.dll,10166910,same,"checked by hand: as ours, warning of unresolved references except to sounds"
+core.dll,10166910,same,"checked by hand: as ours, warning of unresolved references except to sounds. after a plain name the pc skips one character even when it is the end of the text, and hands back a pointer past it; the port stops there (console arguments after a class name were read from past the line and crashed ParseNext)"
 core.dll,10166d10,same,same calls; the xbox-only string is a name constant read as text
 core.dll,10167070,same,same calls; the xbox-only string is a name constant read as text
 core.dll,10167270,same,same calls and fields up to inlining; the builds compile it differently
@@ -2998,7 +2998,7 @@ engine.dll,10331130,same,"checked by hand: TArray<4-byte>::Realloc for another e
 engine.dll,10331d00,same,"checked by hand: TArray<0x1c-byte, virtual destructor>::Remove (destroy range 0x1032dde0, memmove, Realloc 0x10330840); same as our TArray::Remove"
 engine.dll,10334de0,same,"checked by hand: operator<<(FArchive&, TArray<FStaticMeshTriangle>) (0x128-byte elements): CountBytes, compact count, skip-object-refs loads into one temp, loading reallocs and constructs each in place, then FUN_10523810 per element; same as our UnArc.h template"
 engine.dll,103382b0,same,"checked by hand: stores the DWORD (mov [ecx],arg; ret 4). out-of-line FColor(DWORD) on the PC; our FColor has no DWORD constructor and builds colors from bytes, same values"
-engine.dll,10349100,same,"pair wrong: the PC's 0x10349100 is the eventSceneStarted wrapper (ProcessEvent of name 364 SceneStarted); same as our eventSceneStarted. the native one the xbox 0x000fc11a matches is the PC's SceneStartedEx (0x104e8480), also checked: bIsRunning, RefreshSceneTimes, event, SceneSpeed 1, CurrentAction null, orientation 2, scene count, viewport flag, as ours"
+engine.dll,10349100,inline,"the eventSceneStarted wrapper (ProcessEvent of name 364 SceneStarted), as our inline eventSceneStarted; the native the xbox's 0x000fc11a matches is the PC's SceneStartedEx (0x104e8480), paired in pairs.csv"
 engine.dll,10349120,same,"pair wrong: the PC's 0x10349120 is the eventSceneEnded wrapper (ProcessEvent of name 365); same as our eventSceneEnded. the native one the xbox 0x000fbe11 matches is the PC's SceneEndedEx (0x104e6c60), also checked: clears bIsRunning/bIsSceneStarted and PrevOrientation.MA, event, SampleLocations.Empty, scene count, viewport flag, as ours"
 engine.dll,1035bcd0,same,"checked by hand: destructor of a 0x14-byte TMap<FString,FString> pair (FString at +0xc then +4); generic, as ours"
 engine.dll,10366b70,same,"checked by hand: TArray<0x28-byte>::Realloc; the packed-count TArray template both builds share; our FArray/TArray does the same (memory layout and growth policy aside)"
@@ -3006,7 +3006,7 @@ engine.dll,10366cf0,same,"checked by hand: TArray<FLightMapTexture (0x60)>::Real
 engine.dll,10366e70,same,"checked by hand: TArray<FLightMap (0xa4)>::Realloc (used by 0x10461310); the packed-count TArray template both builds share; our FArray/TArray does the same (memory layout and growth policy aside)"
 engine.dll,10367460,same,"checked by hand: TArray<0x50-byte>::Realloc (used by the FKConvexElem-like serializer 0x10380160); the xbox 0x0008b90e is a karma bsp walk, so the pair is wrong; generic, the packed-count TArray template both builds share; our FArray/TArray does the same (memory layout and growth policy aside)"
 engine.dll,1036d160,same,"checked by hand: TArray<8-byte>::Realloc (used by 0x1045d5e0); the packed-count TArray template both builds share; our FArray/TArray does the same (memory layout and growth policy aside)"
-engine.dll,103762f0,same,"checked by hand: destructor of an FRenderResource with an array at +0x10 (frees it, resets the vtable to FRenderResource), e.g. a raw index buffer; not the TArray<FBspVertexStream> serializer. generic, as our destructors"
+engine.dll,103762f0,inline,"compiler-generated destructor of an FRenderResource with an array at +0x10 (frees it, resets the vtable to FRenderResource), e.g. a raw index buffer; not the TArray<FBspVertexStream> serializer the name pass took, unpaired in pairs.csv. generic, as our destructors"
 engine.dll,10380160,same,"checked by hand: operator<<(FArchive&, TArray of 0x50-byte {FMatrix, array}) (FMatrix::Serialize then the array 0x10373800 per element; skip-object-refs reads into a temp); same as our UnArc.h template"
 engine.dll,103812f0,same,"checked by hand: TArray<{FString,FString}>::operator= (0x10 elements, FString::operator= on both); same as our element-wise operator="
 engine.dll,10381c20,same,"checked by hand: a TMap destructor (frees the hash at +8, then the pairs array 0x1037eb20); generic, as our TMap"
@@ -3218,7 +3218,7 @@ core.dll,10101cd0,inline,"FBufferReader's destructor, which the compiler writes;
 core.dll,10103a20,inline,in our headers now: FString::Empty
 core.dll,10104cb0,inline,"in our headers now: FName::GetHighWatermark, the MaxNamesUsed ours already kept"
 core.dll,10104ef0,changed,"written in the port: UObject::GetHighWatermark, the GObjMaxIndex ours already kept"
-core.dll,10105060,inline,"FArchiveCountMem's object getter; ours counts memory with its own FArchiveCountMem in UnObj.cpp, which nothing asks for the object"
+core.dll,10105060,same,"the counting archive returns the object it counts, as the xbox's (slot 0x60 of its vtable 0x3b5040, the folded getter 0x00076255). ours had none, so OBJ MEM counted no render resources: both our copies (UnObj.cpp, UnGame.cpp) now keep the object, and set ArIsCountingMem as the xbox's constructor 0x00023b56 does"
 core.dll,10105560,inline,in our headers now: UStruct::SetPropertiesSize
 core.dll,10105b20,inline,in our headers now: USubsystem's empty ActorDestroyedCallback slot
 core.dll,10105b30,inline,in our headers now: USubsystem's empty CleanupLevel slot
@@ -4666,3 +4666,4 @@ ctgame.dll,1003e400,same,"UStateMarkerAttack's OnResume slot holds this too, as 
 xgame.dll,107040d0,same,"empty: there is nothing localized to load again; a lost override, ours loaded it again on a language change; corrected, no visible change"
 ipdrv.dll,10707400,unused,"not needed: answers 1, but no code in the pc's files calls AActor's slot 0xd0, so a link ticks by the same rule as any actor"
 xinterface.dll,1070b4a0,same,"a jump to DrawMenu. the pc's AMenu has two entries, this virtual one, which UGameEngine::UpdateProgress calls for the loading menu, and the exec; ours made DrawMenu itself the virtual, so nothing is lost"
+core.dll,10156e90,same,"UObject::ScriptConsoleExec, read against ours: the same parsing. the pc goes on to the next parameter when an argument does not parse and crashes in ParseNext on the null text; the port stops parsing there, as for a missing argument. run with name, int, float, string, bool and class arguments"

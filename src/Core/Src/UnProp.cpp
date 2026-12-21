@@ -1380,7 +1380,9 @@ void UDelegateProperty::ExportTextItem(TCHAR* ValueStr, BYTE* PropertyValue, BYT
 }
 
 // 0x000b4431. reads None, Name or Class'Name'. with PortFlags 4 failures are warned about, except for sounds.
-// after a plain name one more character is skipped, whatever it is.
+// after a plain name one more character is skipped, whatever it is. the pc skips the end of the text too, and so
+// hands back a pointer past it: what lies there is read as the next console argument, which crashed the port
+// (viewclass FluidSurfaceInfo). the port stops at the end.
 const TCHAR* UObjectProperty::ImportText(const TCHAR* InBuffer, BYTE* Data, INT PortFlags) const
 {
     UObject*& Result = *reinterpret_cast<UObject**>(Data);
@@ -1396,7 +1398,10 @@ const TCHAR* UObjectProperty::ImportText(const TCHAR* InBuffer, BYTE* Data, INT 
 
     while (*Buffer == ' ')
         Buffer++;
-    if (*Buffer++ != '\'')
+    const TCHAR After = *Buffer;
+    if (After)
+        Buffer++;
+    if (After != '\'')
     {
         Result = StaticFindObject(PropertyClass, ANY_PACKAGE, Temp);
         if (Result)
