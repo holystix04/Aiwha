@@ -706,7 +706,7 @@ public:
 // a request to play a sequence on a channel, as the anim natives build it
 struct FPlayAnim
 {
-    // 0x00038bce
+    // inlined on the xbox: UMeshInstance::GetActiveAnim builds one in place, leaving bNoEvents and BlendRate unset as here
     FPlayAnim()
         : Sequence(NAME_None), bLoop(0), Bone(NAME_None), Channel(0), BlendAlpha(1.f), Rate(1.f), Frame(-1.f)
     {

@@ -120,9 +120,9 @@
     void Serialize(FArchive& Ar) override;
     // 0x00052ae2. text goes to the other side through the control channel.
     void Serialize(const TCHAR* Text, EName Event) override;
-    // 0x000531e8
     // 0x00055628
     void SendPackageMap();
+    // 0x000531e8
     UBOOL Exec(const TCHAR* Cmd, FOutputDevice& Ar) override;
     // 0x00052b00, slot 0xa4. no more can go out until the send queue drains.
     virtual UBOOL IsNetReady(UBOOL Saturate);
