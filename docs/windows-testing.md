@@ -57,7 +57,8 @@ Working under Wine on 2026-12-20, with CI's MSVC build:
 
 - the installer and uninstaller from the release zip, with the game's 807 files unchanged after them
 - the first run at the desktop's size, full screen and window, the intros, the profile and main menus, the option tabs, a key binding, a changed resolution kept after a restart
-- the campaign from PRO to the end of GEO_01B by the autopilot in one run, with checkpoints, quick saves and loads; each map ended by its own trigger, with the player put beside a goal nine times on GEO_01A and GEO_01B
+- the campaign from PRO to the end of GEO_01B by the autopilot in one run, with checkpoints, quick saves and loads; each map ended by its own trigger, with the player put beside a goal 9 to 19 times a run on GEO_01A and GEO_01B, most on a busy machine
+- as many frames a second as Linux or a little fewer on GEO_01B, at 1024x768 and at 1920x1080
 - a save from the load list after a restart, mouse look, movement, quick save and load with real input
 - the keys the game gets: letters by a US, a German and a French layout, the numpad with and without Num Lock, the Windows, menu and ISO keys, and a profile called `Zoé ü`, whose folder has that name on disk
 - FSAA and VSync from the options, and Print Screen's PNG in `ScreenShots`
