@@ -364,10 +364,11 @@ void PortSaveStateCommand(UEngine* Engine, const char* Command);
 
 // dev aid: AIWHA_EXEC_SEQ="SAVEGAME a@20,OPEN ?load=a@40" runs console commands at times in seconds.
 // "PLAYER <command>" runs one as the player types it, so the player's own exec functions (QuickSave, cheats) are found.
-// "SHOT" dumps the next frame into AIWHA_DUMP_DIR. "CLICK x y" puts the pointer at x,y of the view, and presses the
-// left button 0.15 s later, once a menu has focused what is under it, and lets it go 0.15 s after that. "KEY k"
-// presses a key, named by its letter or digit or by its virtual key code, and lets it go 0.15 s later. both keep to
-// this sequence's clock, where AIWHA_MOUSE_SEQ and AIWHA_KEY_SEQ count from the program's start.
+// "SHOT" dumps the next frame into AIWHA_DUMP_DIR. "MOVE x y" puts the pointer at x,y of the view, and "TYPE text"
+// types text. "CLICK x y" puts the pointer there too, and presses the left button 0.15 s later, once a menu has focused
+// what is under it, and lets it go 0.15 s after that. "KEY k" presses a key, named by its letter or digit or by its
+// virtual key code, and lets it go 0.15 s later. both keep to this sequence's clock, where AIWHA_MOUSE_SEQ and
+// AIWHA_KEY_SEQ count from the program's start.
 extern bool GMetalDumpRequest;
 static void RunExecSequence(UEngine* Engine)
 {
@@ -411,6 +412,19 @@ static void RunExecSequence(UEngine* Engine)
             PortSaveStateCommand(Engine, Items[Next].second.c_str());
         else if (Items[Next].second == "SHOT")
             GMetalDumpRequest = true;
+        else if (Items[Next].second.compare(0, 5, "MOVE ") == 0 && Viewport)
+        {
+            // "MOVE x y" puts the pointer at x,y of the view without pressing anything, for hovering
+            FLOAT X = 0.f, Y = 0.f;
+            sscanf(Items[Next].second.c_str() + 5, "%f %f", &X, &Y);
+            Engine->MousePosition(Viewport, 0, X, Y);
+        }
+        else if (Items[Next].second.compare(0, 5, "TYPE ") == 0 && Viewport)
+        {
+            // "TYPE text" types the text's characters, as the host's text input does
+            for (const char* C = Items[Next].second.c_str() + 5; *C; C++)
+                Engine->Key(Viewport, static_cast<BYTE>(*C), static_cast<TCHAR>(*C));
+        }
         else if (Items[Next].second.compare(0, 6, "CLICK ") == 0 && Viewport)
         {
             FLOAT X = 0.f, Y = 0.f;
