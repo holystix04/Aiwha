@@ -318,6 +318,10 @@ public:
                     return;
                 }
             }
+            else
+            {
+                return;
+            }
         }
         State->MoveModePosition = Node->Location;
     }
@@ -456,16 +460,18 @@ void UStateAbstractAttack::SetMoveMode(INT Id)
         OldId = CurMoveMode->GetId();
         CurMoveMode->Unknown08(this);
     }
-    if (OldId == Id)
-        return;
-    if (CurMoveMode)
-        CurMoveMode->Deactivate(this);
-    Bot->ExecutingCriticalGoal = 0;
-    if (Bot->Enemy)
-        Bot->SetFocus(Bot->Enemy);
-    CurMoveMode = GetMoveMode(Id);
-    if (CurMoveMode)
-        CurMoveMode->Activate(this);
+    if (OldId != Id)
+    {
+        if (CurMoveMode)
+            CurMoveMode->Deactivate(this);
+        Bot->ExecutingCriticalGoal = 0;
+        if (Bot->Enemy)
+            Bot->SetFocus(Bot->Enemy);
+        CurMoveMode = GetMoveMode(Id);
+        if (CurMoveMode)
+            CurMoveMode->Activate(this);
+    }
+    // the same mode chosen again begins again (pc: ctgame 0x10035d40)
     MoveModeBegun = 0;
 }
 

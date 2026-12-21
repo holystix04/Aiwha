@@ -27,7 +27,8 @@ With --drive the port's autopilot (AIWHA_AUTOPILOT, src/Port/Common/PortAutopilo
 in place of a person: god mode, then it walks the level's path network with the movement keys towards what the
 level's scripts wait for, uses what has to be used and shoots the enemies, so the map ends by its own trigger. It
 falls back to putting the player beside its goal, killing the enemies a script waits for, causing the awaited event,
-and last, when --seconds of game time have gone, to the level-skip cheat; the report says which were needed. With
+and last, when --seconds of game time have gone, to the level-skip cheat; the report says which were needed, which
+markers the squad was ordered onto and which squad members were revived. With
 --campaign the maps are played in one run from the first one named (default pro), each from the travel the one
 before ended with, until the menus' map is reached (or the map --until names). --save-check <s> quick-saves each map s seconds in and loads that
 save 20 s later, and the report compares the player's state before and after.
@@ -173,10 +174,14 @@ def symbolize(exe, lines):
 SCRIPT_WARNING = re.compile(r"^ScriptWarning: (\S+) \S+ \((Function \S+)\) (.*)$")
 
 
+def fields_of(body):
+    return dict(re.findall(r"(\w+)=(\S+)", body))
+
+
 def parse_log(text, exe, timed_out):
     result = {"loaded": False, "end": None, "hang": "", "left_for": None, "how": None, "fatal": [], "backtrace": [], "menus": [], "status": [],
               "script_warnings": {}, "warnings": {}, "errors": {}, "refused_writes": {}, "storms": [], "presses": 0,
-              "fallbacks": [], "saves": [], "states": {}, "goals": 0, "steps": None}
+              "fallbacks": [], "saves": [], "states": {}, "goals": 0, "steps": None, "orders": {}, "revives": []}
     script, warnings, errors, refused = Counter(), Counter(), Counter(), Counter()
     lines = text.split("\n")
     crash_at = None
@@ -222,6 +227,15 @@ def parse_log(text, exe, timed_out):
             body = line.split(" AT: drive ", 1)[1]
             if body.startswith("fallback "):
                 result["fallbacks"].append(re.sub(r" map=\S+", "", body[len("fallback "):]))
+            elif body.startswith(("order ", "used ")):
+                # each marker the squad was ordered onto: how often, and the state it was last seen in
+                name = body.split()[1]
+                if body.startswith("order "):
+                    result["orders"].setdefault(name, [0, "?"])[0] += 1
+                elif name in result["orders"]:
+                    result["orders"][name][1] = fields_of(body).get("state", "?")
+            elif body.startswith("revived "):
+                result["revives"].append(body[len("revived "):].split(" targettype")[0])
             elif body.startswith("goal ") and not body.startswith("goal none"):
                 result["goals"] += 1
             elif body.startswith("summary "):
@@ -602,7 +616,7 @@ def write_reports(results, args):
         lines.append(row)
     for result in results:
         if not (result["fatal"] or result["backtrace"] or result["script_warnings"] or result["warnings"] or result["errors"]
-                or result["refused_writes"] or not result["ok"] or result["fallbacks"] or result["saves"] or result.get("carry")):
+                or result["refused_writes"] or not result["ok"] or result["fallbacks"] or result["saves"] or result["orders"] or result["revives"] or result.get("carry")):
             continue
         lines += ["", f"## {result['map']}: {result['verdict']}", ""]
         if result["status"]:
@@ -611,6 +625,10 @@ def write_reports(results, args):
             lines.append(f"- {text}")
         for text in result["fallbacks"]:
             lines.append(f"- fallback: {text}")
+        if result["orders"]:
+            lines.append("- squad orders: " + ", ".join(f"{name} {count}x ({state})" for name, (count, state) in result["orders"].items()))
+        for text in result["revives"]:
+            lines.append(f"- revived: {text}")
         for text in result["saves"]:
             lines.append(f"- saved: {text}")
         if result["hang"]:

@@ -204,9 +204,9 @@
     void LayoutMenuScrollBarEx(FMenuScrollBar* ScrollBar, FMenuActiveWidget* PageUpArea, FMenuActiveWidget* PageDownArea);
     // 0x0023a51a. the page up and page down areas cover the track on either side of the thumb.
     static void UpdatePageUpDownAreas(FMenuScrollBar* ScrollBar);
-    // 0x0023e758. destroys the actors the menu's MenuActor widgets spawned.
     // 0x0023df8a
     void Destroy() override;
+    // 0x0023e758. destroys the actors the menu's MenuActor widgets spawned.
     void PostScriptDestroyed() override;
     // where a sprite's texels go: the texture region, then the screen region (names invented)
     struct FSpriteLayoutInfo
@@ -216,7 +216,7 @@
     };
 
     // 0x0023dc72. sizes the menu to the canvas, draws each pass of widgets, then moves the mouse to a deferred focus.
-    // 0x0023df85 is the virtual entry, the pc's NativeDrawMenu, and only jumps here.
+    // the virtual entry, 0x0023df85, the pc's NativeDrawMenu, only jumps here.
     void DrawMenu(UCanvas* Canvas, UBOOL bInFocus) override;
     // 0x0023da6c. draws the widgets of pass Pass in Data; returns whether a later pass has any.
     UBOOL DrawMenu(UCanvas* Canvas, UStruct* Struct, BYTE* Data, INT Pass);
@@ -230,9 +230,9 @@
     void RemapFont(UFont*& Font, FLOAT& ScaleX, FLOAT& ScaleY);
     // 0x0023b3af
     INT GetWrappedTextHeight(UCanvas* Canvas, FMenuText* Text);
-    // 0x0023a6e8. Bounds grows to take in the sprite, in normalised coordinates.
     // 0x0023b581
     void DrawMenuDecoText(UCanvas* Canvas, FMenuDecoText* DecoText);
+    // 0x0023a6e8. Bounds grows to take in the sprite, in normalised coordinates.
     void DrawMenuSprite(UCanvas* Canvas, FMenuSprite* Sprite, FRenderBounds& Bounds);
     // 0x0023a8de
     void DrawMenuSpriteScaled(UCanvas* Canvas, FMenuSprite* Sprite, FSpriteLayoutInfo& Info);

@@ -615,6 +615,9 @@ SDL_Window* port::sdl::OpenWindow(int width, int height)
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 5);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+        // dev aid: AIWHA_GL_DEBUG, a context whose driver checks and reports more (src/Port/OpenGL/OpenGLGfx.cpp)
+        if (getenv("AIWHA_GL_DEBUG"))
+            SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG);
         SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
         // the game draws into its own framebuffer; the window's only shows it
         SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0);

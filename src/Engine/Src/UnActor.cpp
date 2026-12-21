@@ -4115,7 +4115,7 @@ void AController::execPickWallAdjust(FFrame& Stack, RESULT_DECL)
         *static_cast<DWORD*>(Result) = Pawn->PickWallAdjust(HitNormal);
 }
 
-// 0x001022ae
+// 0x0010266e
 // a mover that belongs to the move target is left to the script, otherwise the pawn looks for a way around the wall
 void AAIController::AdjustFromWall(const FVector& HitNormal, AActor* HitActor)
 {
@@ -4152,6 +4152,7 @@ UBOOL ADoor::HasAssociatedLevelGeometry(AActor* Other)
     return 0;
 }
 
+// 0x001022ae
 void AAIController::execAddReflexAnimGoal(FFrame& Stack, RESULT_DECL)
 {
     P_GET_NAME(AnimName);
@@ -5341,15 +5342,15 @@ void AActor::execDrawDebugLine(FFrame& Stack, RESULT_DECL)
     GTempLineBatcher->AddLine(LineStart, LineEnd, FColor{B, G, R, 255});
 }
 
-// 0x00110912
+// 0x00110912, pc (engine 0x1048ad70): the acceleration keeps one decimal of precision, so client and server agree; it is
+// what a client sends with a move. this rounded the velocity.
 void AActor::execAutonomousPhysics(FFrame& Stack, RESULT_DECL)
 {
     P_GET_FLOAT(DeltaSeconds);
     P_FINISH;
-    // velocity keeps one decimal of precision, so client and server agree
-    Velocity.X = static_cast<FLOAT>(static_cast<INT>(Velocity.X * 10.f)) * 0.1f;
-    Velocity.Y = static_cast<FLOAT>(static_cast<INT>(Velocity.Y * 10.f)) * 0.1f;
-    Velocity.Z = static_cast<FLOAT>(static_cast<INT>(Velocity.Z * 10.f)) * 0.1f;
+    Acceleration.X = static_cast<FLOAT>(static_cast<INT>(Acceleration.X * 10.f)) * 0.1f;
+    Acceleration.Y = static_cast<FLOAT>(static_cast<INT>(Acceleration.Y * 10.f)) * 0.1f;
+    Acceleration.Z = static_cast<FLOAT>(static_cast<INT>(Acceleration.Z * 10.f)) * 0.1f;
     if (Physics != 0 /* PHYS_None */)
         performPhysics(DeltaSeconds);
 }

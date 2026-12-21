@@ -172,7 +172,6 @@
     }
     // the PC's 0x1000aac0, which nothing in ctgame.dll calls; the Xbox has no copy.
     void SetShotCounter(INT Shots) { ShotCounter = Shots; }
-    // 0x00202674. CT's name.
     // 0x00209ad3. CT's name. the best combat or cover node within Radius of Location that covers Focus and that the pawn
     // can reach; bFarSide makes nodes past the bot's side of Focus cost more.
     ANavigationPoint* FindSquadCoverOrCombat(const FVector& Focus, const FVector& Location, const TArray<ANavigationPoint*>& BadNodes,
@@ -202,16 +201,17 @@
     // 0x0020e475 and 0x0020d3ba, with the cost 0x0020a1ac. CT's name. a combat node on the bot's side of Focus;
     // bCloser turns down nodes further from Focus than the pawn is, unless within 200 of it.
     ANavigationPoint* FindClosestCombatPoint(const FVector& Focus, const FVector& Location, FLOAT Radius, UBOOL bCloser);
-    // 0x0020fe1c. CT's name. a random free nav point of the class within Radius.
     // 0x0020a495. CT's name.
     ANavigationPoint* FindNearestNavNode(const FVector& Location, UClass* Class, FLOAT Radius, UBOOL bCheckClear, UBOOL bReachable, UBOOL bSameZone);
     // 0x0020b463. CT's name. traces the jump's two legs through its apex.
     UBOOL CanJumpTo(const FVector& Dest);
+    // 0x0020fe1c. CT's name. a random free nav point of the class within Radius.
     ANavigationPoint* FindRandomNavNode(const FVector& Location, UClass* Class, FLOAT Radius, UBOOL bCheckClear, UBOOL bReachable, UBOOL bSameZone);
     // 0x00207848. CT's name. a tether state replans.
     void ResetTether();
     // 0x00207874. CT's name. TetherPawn follows the target when it is a pawn.
     void SetTetherTarget(AActor* Target);
+    // 0x00202674. CT's name.
     void SetPreventTether(AActor* Prevent, FLOAT Range, UBOOL bOneWay)
     {
         PreventTether = Prevent;

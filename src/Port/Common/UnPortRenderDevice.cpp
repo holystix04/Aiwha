@@ -199,12 +199,22 @@ struct FInstallAimAssist
     }
 } GInstallAimAssist;
 
-// the index of the first class in Flatten's branch order that Class is or derives from, else -1; cached per class
+// the index of the first class in Flatten's branch order that Class is or derives from, else -1; cached per class.
+// a map change frees the classes of the packages it unloads, and another class can be made where one was: the cache
+// hashes the address alone, never reading a class it holds, and an entry counts only while the class at that
+// address has the object index and name it was made for
 INT FlattenKind(UClass* Class)
 {
-    static TMap<UClass*, INT> Cache;
-    if (const INT* Found = Cache.Find(Class))
-        return *Found;
+    struct FKind
+    {
+        INT Index;
+        FName Name;
+        INT Kind;
+    };
+    static std::unordered_map<const UClass*, FKind> Cache;
+    const auto Found = Cache.find(Class);
+    if (Found != Cache.end() && Found->second.Index == Class->GetIndex() && Found->second.Name == Class->GetFName())
+        return Found->second.Kind;
     UClass* const Order[] = {UProjectorMaterial::StaticClass(), UProjectorMultiMaterial::StaticClass(), UTerrainMaterial::StaticClass(),
         UFinalBlend::StaticClass(), UMaterialSwitch::StaticClass(), UModifier::StaticClass(), UShader::StaticClass(), UCombiner::StaticClass(),
         UParticleMaterial::StaticClass(), UConstantColor::StaticClass(), UFadeColor::StaticClass(), UHsHologram::StaticClass(),
@@ -213,7 +223,7 @@ INT FlattenKind(UClass* Class)
     for (INT i = 0; i < ARRAY_COUNT(Order) && Kind < 0; i++)
         if (Class->IsChildOf(Order[i]))
             Kind = i;
-    Cache.Set(Class, Kind);
+    Cache[Class] = {Class->GetIndex(), Class->GetFName(), Kind};
     return Kind;
 }
 

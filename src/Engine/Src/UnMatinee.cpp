@@ -39,7 +39,8 @@ static void TickInterpolator(FInterpolator& Interp, FLOAT DeltaTime)
     Interp.bDone = Interp._remainingTime < 0.f;
 }
 
-// 0x00183b26 (name invented)
+// 0x00183b26, pc (engine 0x104565b0). -1 for an action that is not in the scene, so the next one is the first; this
+// answered 0.
 static INT GetActionIndex(ASceneManager* SM, UMatAction* Action)
 {
     if (SM)
@@ -50,7 +51,7 @@ static INT GetActionIndex(ASceneManager* SM, UMatAction* Action)
                 return i;
         }
     }
-    return 0;
+    return INDEX_NONE;
 }
 
 // 0x00183b5e (name invented)
@@ -442,7 +443,9 @@ UBOOL ASceneManager::Tick(FLOAT DeltaTime, ELevelTick TickType)
 
     const FLOAT Pct = CurrentTime / TotalSceneTime;
     PctSceneComplete = Pct;
-    if (Pct <= 1.f)
+    // pc (engine 0x104e8880): only a value above 1 ends the scene, as on the xbox. a scene of no length has 0 / 0 in its
+    // first tick, which is not above 1, so it ends (and triggers what follows) a tick later.
+    if (!(Pct > 1.f))
     {
         if (Viewer)
         {

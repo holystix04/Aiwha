@@ -3,6 +3,7 @@
 #include "WindowsApi.h"
 
 #include <cstdio>
+#include <cstdlib>
 #if defined(__linux__)
 #include <sys/sysinfo.h>
 #endif
@@ -74,8 +75,9 @@ UBOOL USystem::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
             Ar.Log(TEXT("Unreal crashing with voluntary GPF"));
             *static_cast<volatile INT*>(nullptr) = 123;
         }
-        // port: the game thread stops here for good, for the hang watchdog (AIWHA_WATCHDOG) to find
-        else if (ParseCommand(&Cmd, TEXT("HANG")))
+        // port: the game thread stops here for good, for the hang watchdog to find. only with AIWHA_WATCHDOG set:
+        // the pc has no such command, and a player must not reach it from the console
+        else if (getenv("AIWHA_WATCHDOG") && ParseCommand(&Cmd, TEXT("HANG")))
         {
             Ar.Log(TEXT("Unreal hanging at your request"));
             for (;;)

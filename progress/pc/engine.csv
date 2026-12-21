@@ -10709,7 +10709,7 @@ address,size,status,xbox,how,name
 10456400,5,inline,,compiler-generated,FBezier::operator=(class FBezier const &)
 10456410,177,same,00184400,"string: calls 3/3; code 0.50; reviewed: checked by hand: 1 'Look at Actor', 2 'Face Path', 3 'Interpolation', 4 'Dolly', else 'None'; same as our GetOrientationDesc",FMatineeTools::GetOrientationDesc(int)
 10456550,92,inline,,"a vector deleting destructor, made by the compiler",FUN_10456550
-104565b0,56,same,00183b5e,calls,"FMatineeTools::GetActionIdx(class ASceneManager *, class UMatAction *)"
+104565b0,56,same,00183b5e,"calls; reviewed: the same as the xbox; ours was a misread of both: an action that is not in the scene gives -1, not 0; corrected, no visible change known","FMatineeTools::GetActionIdx(class ASceneManager *, class UMatAction *)"
 104565f0,51,unused,,nothing reaches it,FMatineeTools::GetSubActionIdx(class UMatSubAction *)
 10456630,151,same,000fb2b5,"calls: arguments; reviewed: pair wrong: the PC function is GetNextAction (null scene: null; the next action or the first); the xbox 0x000fb2b5 is GetPathSample, which inlines it. same as our GetNextAction","FMatineeTools::GetNextAction(class ASceneManager *, class UMatAction *)"
 104566c7,20,library,,,Catch@104566c7
@@ -11651,7 +11651,7 @@ address,size,status,xbox,how,name
 1048acab,20,library,,,Catch@1048acab
 1048acbf,30,library,,,Catch@1048acbf
 1048ace0,138,same,0011089a,name,"AActor::execSetPhysics(struct FFrame &, void *)"
-1048ad70,221,same,00110912,name,"AActor::execAutonomousPhysics(struct FFrame &, void *)"
+1048ad70,221,same,00110912,"name; reviewed: the same as the xbox; ours was a misread of both: it rounds Acceleration to a tenth, not Velocity; corrected, network play only","AActor::execAutonomousPhysics(struct FFrame &, void *)"
 1048ae50,541,same,00112d7d,name: floats -10430.2 -3.0 -0.5; reviewed: checked by hand,"virtual AActor::FindSlopeRotation(class FVector const &, class FRotator const &)"
 1048b06d,20,library,,,Catch@1048b06d
 1048b081,30,library,,,Catch@1048b081
@@ -12615,7 +12615,7 @@ address,size,status,xbox,how,name
 104e8660,486,same,000fc1f7,"name: calls 5/3; reviewed: checked by hand: the same clamp, sub actions, rotation and move as ours; the preview actors are editor only",ASceneManager::UpdateViewerFromPct(float)
 104e8849,20,library,,,Catch@104e8849
 104e885d,30,library,,,Catch@104e885d
-104e8880,955,same,000fc5fc,"name: strings +1 -0; calls 7/6; vcalls +0x4; reviewed: checked by hand: starts, advances and ends the scene as ours; the pc wraps it in stat counters","virtual ASceneManager::Tick(float, enum ELevelTick)"
+104e8880,955,same,000fc5fc,"name: strings +1 -0; calls 7/6; vcalls +0x4; reviewed: starts, advances and ends the scene as the xbox; the pc wraps it in stat counters. ours was a misread of both: an end test that is not a number (a scene of no length) goes on for a tick; corrected","virtual ASceneManager::Tick(float, enum ELevelTick)"
 104e8c3b,20,library,,,Catch@104e8c3b
 104e8c4f,30,library,,,Catch@104e8c4f
 104e8c70,66,inline,,inlined into UAnimNotify_BreakJoint::Notify on the Xbox,FUN_104e8c70
@@ -12809,7 +12809,7 @@ address,size,status,xbox,how,name
 104f4490,488,same,000e337e,name,"AActor::execChildActors(struct FFrame &, void *)"
 104f4680,437,same,000e350e,name,"AActor::execBasedActors(struct FFrame &, void *)"
 104f4840,430,same,000e3693,name,"AActor::execTouchingActors(struct FFrame &, void *)"
-104f4a00,1170,same,000e380d,name,"AActor::execTraceActors(struct FFrame &, void *)"
+104f4a00,1170,same,000e380d,"name; reviewed: the same as the xbox; ours was a misread of both: the loop body runs for every hit, and the class and bDeleteMe only decide whether the out values change; corrected","AActor::execTraceActors(struct FFrame &, void *)"
 104f4ea0,656,same,000e3bcf,name,"AActor::execRadiusActors(struct FFrame &, void *)"
 104f5130,830,same,000e3df6,name,"AActor::execVisibleActors(struct FFrame &, void *)"
 104f5480,805,same,000e40bb,name,"AActor::execVisibleCollidingActors(struct FFrame &, void *)"

@@ -1092,7 +1092,7 @@ ctgame.dll,10035330,unused,"not needed: exported, but nothing in the pc's files 
 ctgame.dll,10035390,same,checked by hand: same loop over the head goal with the same results for each status; the vcall offsets differ by the two virtuals the pc's UGoalObject has more
 ctgame.dll,10035540,same,"checked by hand: the pc's Assess is our Update; same counts, melee-only rule, additional targets and suggested enemy. both builds post stimulus 0x15 from the spotted enemy and skip everything under bBlindAI; our source posted it from the bot and still took the suggested enemy, both corrected. misread source: allies count within 1024 units in both builds, ours had 1000; corrected"
 ctgame.dll,10035c10,unused,"not needed: exported, but nothing in the pc's files calls it; leaves the offensive mode for 2 s"
-ctgame.dll,10035d40,same,checked by hand: same change of move mode by id; the xbox-only strings are the move mode table addresses read as text
+ctgame.dll,10035d40,same,misread source: both builds clear the begun flag also when the same mode is chosen again; ours returned before that; corrected; the xbox-only strings are the move mode table addresses read as text
 ctgame.dll,10035e60,unused,"not needed: exported, but nothing in the pc's files calls it; the maneuvers a cover point allows"
 ctgame.dll,10035f10,same,checked by hand: the same three lines; the comparison lost the pc's Logf calls
 ctgame.dll,10035f70,same,checked by hand: the xbox inlines SetFocus and eventChangeAnimation
@@ -1792,7 +1792,7 @@ engine.dll,10573520,same,"checked by hand: as ours; the xbox inlines the StartCl
 engine.dll,105743f0,same,"checked by hand: as ours"
 engine.dll,104f7540,changed,"stops the sound already in the slot before playing, and the queue is four long when the audio device has more than 16 channels and two otherwise; the xbox kept five and stopped the oldest after playing"
 engine.dll,104e3f60,same,"checked by hand: the same two line checks, from the feet and from the eyes, as ours"
-engine.dll,104e8880,same,"checked by hand: starts, advances and ends the scene as ours; the pc wraps it in stat counters"
+engine.dll,104e8880,same,"starts, advances and ends the scene as the xbox; the pc wraps it in stat counters. ours was a misread of both: an end test that is not a number (a scene of no length) goes on for a tick; corrected"
 engine.dll,104e8660,same,"checked by hand: the same clamp, sub actions, rotation and move as ours; the preview actors are editor only"
 engine.dll,104e7200,same,"checked by hand: samples each action's path as ours; the scene start time is set in the editor only"
 engine.dll,104e5240,same,"checked by hand: copies the orientation and starts the rotation interpolator as ours"
@@ -4663,7 +4663,7 @@ ctgame.dll,10012e00,same,"misread source: the best distance starts at 1e20 in bo
 ctgame.dll,10015ea0,same,misread source: both builds end with AActor::Destroy; ours went to UObject::Destroy because the xbox function table had the wrong name for 0010bcc5; corrected in both
 ctgame.dll,1000a260,same,"misread source: both builds ask GetReachableNeighbor (our HasPathTo asked Reachable only, so a melee bot gave up on an enemy one node off its paths); corrected"
 ctgame.dll,10007540,same,"misread source: both builds shoot round the corner only on the offensive, and decide again only when that failed or there is no cover; ours shot on the defensive too and decided again after every shot; corrected"
-ctgame.dll,10008b60,same,misread source: both builds stop here without a node; ours went on and read through it; corrected
+ctgame.dll,10008b60,same,misread source: both builds stop here without a node and for a role that is neither 2 nor 3; ours went on; corrected
 ctgame.dll,100365c0,same,"calls UStateAbstractAttack::OnShutdown and returns 1, which is what ours inherited; a lost override with no effect, now declared"
 ctgame.dll,100376a0,same,"calls UStateAbstractAttack::OnShutdown and returns 1, which is what ours inherited; a lost override with no effect, now declared"
 ctgame.dll,1003fb80,same,"calls UStateAbstractAttack::OnShutdown and returns 1, which is what ours inherited; a lost override with no effect, now declared"
@@ -4677,3 +4677,6 @@ engine.dll,103f2eb0,changed,"APlayerController::UpdateRotation: the xbox slows t
 engine.dll,10488910,same,"APawn::UpdateMovementAnimation: misread source, corrected: both builds judge the way a pawn moves from DesiredRotation, and limit a turning flyer's pitch by its yaw rate; the port used Rotation and the pitch rate"
 engine.dll,104ed690,same,"AHUD::Destroy: misread source, corrected: ends with AActor's Destroy, as both builds do; the port called UObject's"
 engine.dll,10484b60,same,"APawn::execPlayJumpSoundOnCurrentMaterial: misread source, corrected: both builds call slot 0x13c, PlayOwnedFootstepSound; the port called PlayFootstepSound, which only the local viewport hears"
+engine.dll,104565b0,same,"the same as the xbox; ours was a misread of both: an action that is not in the scene gives -1, not 0; corrected, no visible change known"
+engine.dll,1048ad70,same,"the same as the xbox; ours was a misread of both: it rounds Acceleration to a tenth, not Velocity; corrected, network play only"
+engine.dll,104f4a00,same,"the same as the xbox; ours was a misread of both: the loop body runs for every hit, and the class and bDeleteMe only decide whether the out values change; corrected"

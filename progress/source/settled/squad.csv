@@ -1,0 +1,54 @@
+address,kind,side,value,note
+00060a95,duplicate,ours,*,read: our four constructors call one shared function
+00070cad,duplicate,ours,*,read: one of many folded copies of a function that returns 0
+00070cb0,duplicate,ours,*,read: one of many folded copies of a function that returns 0 and takes one argument
+000cbc68,string,ours,sha1:04632d0dc4,read: the port's own shortcut past the script call
+000cbc68,string,ours,sha1:1798b3ba42,read: the port's own shortcut past the script call
+000cbc68,string,ours,sha1:cdd7bb2816,read: the port's own shortcut past the script call
+000ed615,string,ours,sha1:b382704c0a,read: the port's own sound trace
+00100692,constant,ours,31,"read: the shift count's own mask, which the processor applies"
+0015dd68,callee,xbox,appLatinPrefixCompare,"read: ours uses its own HasPrefix, the same compare"
+0015dd68,string,xbox,sha1:584c68980f,"read: a log line of the xbox's search of downloaded content, which the pc (0x107054b0) does not have"
+0015ef73,callee,ours,ParseLine,"read: ours is a template given the parser, a parameter named ParseLine"
+0015ef73,callee,xbox,ParseGameType,"read: ours is a template given the parser, a parameter named ParseLine"
+0015fb06,callee,ours,LoadRecords,"read: ours is a template; the xbox calls the maps' copy, 0x0015f362, through 0x0015fa35"
+00160020,callee,xbox,ParseIntoArray,read: the split at commas is written out in ours
+00201e9a,string,xbox,sha1:1798b3ba42,read: a static name neither build uses (pc 0x10001050)
+00202024,constant,ours,94,"read: 0x5e, past the 21 bytes functions.csv gives this function (pc 0x10001200)"
+00205b47,callee,xbox,eventEyePosition,read: ours sends the event through its PawnEyePosition helper
+00209317,string,ours,sha1:463d75a34a,read: the xbox and the pc take spine1 from the built-in names
+0020a420,callee,xbox,GetCombatRole,read: both builds call GetCombatRole here and drop the answer (pc 0x1000c4f0)
+0020dbb2,string,ours,sha1:463d75a34a,read: the xbox and the pc take spine1 from the built-in names
+0020dbb2,string,xbox,sha1:dccca7c6f5,read: a static name neither build uses (pc 0x10014900)
+0020e164,string,xbox,sha1:dd58c5a311,read: a static name neither build uses (pc 0x10015050)
+00217254,callee,xbox,TriggerActor,read: ours sends the event through its Trigger helper
+00217821,string,xbox,sha1:bae8073d38,"read: addresses of the move modes, taken for text"
+00217821,string,xbox,sha1:eea64dbf1b,"read: addresses of the move modes, taken for text"
+00218b02,string,xbox,sha1:fc43ada971,read: a static name neither build uses (pc 0x10037310)
+002195c3,callee,xbox,eventTurnOn,read: ours sends the TurnOn event in place
+00219962,callee,xbox,eventTurnOff,read: ours sends the TurnOff event in place
+00219962,constant,ours,19,"read: 0x13, a byte compare at 0x00219cf5"
+0021a5e3,duplicate,ours,*,read: the linker folded the overrides that only call UStateAbstractAttack::OnShutdown
+0021ccf4,callee,xbox,eventTurnOff,read: ours sends the TurnOff event in place
+0021ff40,constant,ours,0.2,"read against the pc's 0x10045780: the xbox has it too, past the 191 bytes functions.csv gives this function"
+0021ff40,constant,ours,200,"read against the pc's 0x10045780: the xbox has it too, past the 191 bytes functions.csv gives this function"
+0021ff40,constant,ours,512,"read against the pc's 0x10045780: the xbox has it too, past the 191 bytes functions.csv gives this function"
+00221fb5,duplicate,ours,*,"read: the same body, written with one return"
+00222a45,callee,xbox,eventTurnOff,read: ours sends the event through its FlashlightTurnOff helper
+00222b33,callee,xbox,eventTurnOn,read: ours sends the event through its FlashlightTurnOn helper
+00222d3b,callee,xbox,eventTurnOff,read: ours sends the event through its FlashlightTurnOff helper
+00222f10,callee,xbox,eventTurnOn,read: ours sends the event through its FlashlightTurnOn helper
+00224dd1,string,xbox,sha1:eba8ffb027,read: a static name neither build uses (pc 0x10041b10)
+00225350,string,xbox,sha1:3978554e96,read: a static name neither build uses (pc 0x10006fb0)
+00225840,duplicate,ours,*,"read: the pc has the same body for each mode (0x10007440, 0x10007490)"
+0022617b,string,xbox,sha1:423e5aae52,read: a static name neither build uses (pc 0x10008930)
+00226adb,duplicate,ours,*,"read: the same red, written as a constructor call"
+002276da,string,xbox,sha1:3259ad677e,read: no such name in the function; data taken for text
+00227c45,duplicate,ours,*,read: our overrides call one shared function
+00227c7b,string,xbox,sha1:f13a48701e,read: a static name neither build uses (pc's 0x10001320)
+00228d60,string,xbox,sha1:a733b809d2,read: a static name neither build uses (pc's 0x10002db0)
+0022908a,duplicate,ours,*,read: our overrides call one shared function
+0022910e,string,xbox,sha1:32caa31031,read: a static name neither build uses (pc's 0x10003250)
+00229395,callee,xbox,TriggerActor,read: ours sends the event through its Trigger helper
+0023c1cc,string,ours,sha1:19682bdb91,read: the xbox takes Init from the built-in names
+0023e206,callee,xbox,FocusOnSomething,"read: the pc (0x107010e0) focuses nothing here, and ours follows it"
