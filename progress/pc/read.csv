@@ -1704,7 +1704,7 @@ ctgame,100225c0,virtual UStateDispensing::DebugColor(void) const,#87,as ours
 ctgame,10023830,virtual UStateShutdown::DebugColor(void) const,#87,as ours
 ctgame,10023fb0,virtual UStateTether::DebugColor(void) const,#87,as ours
 ctgame,100248a0,virtual ABactaDispenser::GetAnchor(void),#87,as ours
-ctgame,10029f10,ACTPlayer::SelectTargetType(void),#87,as ours
+ctgame,10029f10,ACTPlayer::SelectTargetType(void),#87 #140,as ours
 ctgame,1002a970,"ACTPlayer::execAssignSquadMembers(struct FFrame &, void *)",#87,as ours
 ctgame,1002abc0,"ACTPawn::DetermineFootstepSound(unsigned char, unsigned char, class USound *) const",#87,as ours
 ctgame,1002acb0,"virtual ACTPawn::PlayFootstepSound(unsigned char, unsigned char, class USound *)",#87,as ours
@@ -2252,7 +2252,7 @@ engine,1031a890,virtual AActor::IsAPawn(void),#108,as ours
 engine,1031a8a0,virtual AActor::IsAProjectile(void),#108,as ours
 engine,1031a8b0,virtual AActor::GetTopPlayerController(void),#64,as ours
 engine,1031acc0,virtual ABrush::IsABrush(void),#115,as ours
-engine,1031acd0,virtual ABrush::ToLocal(void) const,#25,as ours
+engine,1031acd0,virtual ABrush::ToLocal(void) const,#25 #140,as ours
 engine,1031b830,virtual ABrush::ToWorld(void) const,#115,as ours
 engine,1031c530,virtual AVolume::IsAVolume(void),#108,as ours
 engine,1031c980,virtual AController::SetAnchor(class ANavigationPoint *),#108,as ours
@@ -2347,9 +2347,9 @@ engine,1032a780,"ASquad::GetClosestMemberWithViewOf(class FVector const &, class
 engine,1032aa10,"ASquad::execGetClosestMemberWithViewOf(struct FFrame &, void *)",#108,as ours
 engine,1032ab20,"ASquad::GetFormationOffset(class APawn *, class AActor *)",#108,as ours
 engine,1032acf0,ASquadMarker::IsSetUpProperly(void),#108,as ours
-engine,1032ad70,"ASquadMarker::GetMarkerUsability(class APawn *, bool)",#108,as ours
+engine,1032ad70,"ASquadMarker::GetMarkerUsability(class APawn *, bool)",#108 #140,as ours
 engine,1032b070,"virtual ASquadMarker::SortParticipants(int, int)",#108,as ours
-engine,1032b220,"ASquad::AdjustVelocityForSquad(class APawn *, class FVector &, float &)",#62,as ours
+engine,1032b220,"ASquad::AdjustVelocityForSquad(class APawn *, class FVector &, float &)",#62 #140,as ours
 engine,1032bc30,"ASquad::CrossesSquadFire(class FVector const &, class FVector const &, class APawn *)",#108,as ours
 engine,1032bcb0,ASquadMarker::CalculateSetupDistance(void) const,#108,as ours
 engine,1032beb0,ASquad::CountAliveMembersFrom,#108,as ours
@@ -2817,7 +2817,7 @@ engine,103a6510,FServerResponseLine::operator=(struct FServerResponseLine const 
 engine,103a7410,"FFrameGrid::GetVertexPosLocal(int, int)",#121,as ours
 engine,103a7a00,"FFrameGrid::SonicPulseVertex(int, int, float)",#121,as ours
 engine,103a7a70,"FFrameGrid::GetNearestIndex(class FVector const &, int &, int &)",#121,as ours
-engine,103a8bd0,"FFrameGrid::SonicPulse(class FVector const &, float, float)",#25,as ours
+engine,103a8bd0,"FFrameGrid::SonicPulse(class FVector const &, float, float)",#25 #140,as ours
 engine,103a8df0,FFrameGrid::UpdateSimulation(float),#112 #109,fixed
 engine,103a9450,"virtual FFrameGrid::Tick(float, enum ELevelTick)",#121,as ours
 engine,103a9780,FFrameGrid::Init(void),#121 #119,as ours
@@ -3005,31 +3005,31 @@ engine,103b20d0,AActivateItem::DurationMultiplier(void),#91,as ours
 engine,103b2ac0,FUN_103b2ac0,#25,as ours
 engine,103b4070,virtual UMeshInstance::GetActiveAnim(class FName),#109,as ours
 engine,103b42c0,virtual FAnimMeshVertexStream::GetStreamData(void *),#127,as ours
-engine,103b4420,"virtual AActor::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
-engine,103b5ca0,"virtual APawn::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
-engine,103b6cb0,"virtual AController::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
-engine,103b7040,"virtual APlayerController::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
-engine,103b72e0,"virtual AMover::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
-engine,103b7700,"virtual APhysicsVolume::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
-engine,103b7af0,"virtual ALevelInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
+engine,103b4420,"virtual AActor::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99 #140,as ours
+engine,103b5ca0,"virtual APawn::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99 #140,as ours
+engine,103b6cb0,"virtual AController::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99 #140,as ours
+engine,103b7040,"virtual APlayerController::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99 #140,as ours
+engine,103b72e0,"virtual AMover::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99 #140,as ours
+engine,103b7700,"virtual APhysicsVolume::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99 #140,as ours
+engine,103b7af0,"virtual ALevelInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99 #140,as ours
 engine,103b7e60,"virtual AReplicationInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99 #134,as ours
-engine,103b7f10,"virtual APlayerReplicationInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#25 #99,as ours
-engine,103b8910,"virtual AGameReplicationInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
-engine,103b95a0,"virtual ATeamInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
+engine,103b7f10,"virtual APlayerReplicationInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#25 #99 #140,as ours
+engine,103b8910,"virtual AGameReplicationInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99 #140,as ours
+engine,103b95a0,"virtual ATeamInfo::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99 #140,as ours
 engine,103b97d0,virtual AActor::SnapToNavPt(class ANavigationPoint *),#61 #134,as ours
 engine,103b9880,"virtual APickup::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
 engine,103b99a0,"virtual AInventory::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
-engine,103b9b20,"virtual AWeapon::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
-engine,103b9d10,"virtual AWeaponAttachment::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
+engine,103b9b20,"virtual AWeapon::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99 #140,as ours
+engine,103b9d10,"virtual AWeaponAttachment::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99 #140,as ours
 engine,103ba190,"virtual AAmmunition::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
-engine,103ba2a0,"virtual APowerups::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
+engine,103ba2a0,"virtual APowerups::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99 #140,as ours
 engine,103ba470,"AActor::ReplicateAnim(int, int, struct FAnimChannel const &, bool)",#108 #104,as ours
 engine,103ba680,virtual AActor::NotifyAnimEnd(int),#108,as ours
 engine,103ba690,AActor::GetAnimRootTranslation(class FName const &),#108 #104,as ours
 engine,103ba6f0,virtual AActor::GetSkin(int),#108,as ours
 engine,103ba720,"virtual AActor::GetNetPriority(class FVector &, class FVector &, class AActor *, float, float)",#99,as ours
 engine,103ba770,virtual AActor::GetAmbientVolume(float),#108 #107,as ours
-engine,103ba790,virtual AActor::PreNetReceive(void),#99,as ours
+engine,103ba790,virtual AActor::PreNetReceive(void),#99 #140,as ours
 engine,103ba940,virtual APawn::PreNetReceive(void),#99,as ours
 engine,103ba9e0,virtual AMover::PreNetReceive(void),#81 #91 #99,as ours
 engine,103baa70,virtual ALevelInfo::PreNetReceive(void),#99,as ours
@@ -3040,9 +3040,9 @@ engine,103bad00,"AActor::IsOverlapping(class AActor *, struct FCheckResult *)",#
 engine,103bb0c0,virtual AActor::GetPrimitive(void),#108,as ours
 engine,103bb0f0,virtual ABrush::GetPrimitive(void),#115,as ours
 engine,103bb110,AActor::SetOwner(class AActor *),#81,as ours
-engine,103bb1b0,AActor::IsBlockedBy(class AActor const *) const,#81,as ours
+engine,103bb1b0,AActor::IsBlockedBy(class AActor const *) const,#81 #140,as ours
 engine,103bb420,"virtual AActor::ShouldTrace(class AActor *, unsigned long)",#108,as ours
-engine,103bb850,"virtual AVolume::ShouldTrace(class AActor *, unsigned long)",#81,as ours
+engine,103bb850,"virtual AVolume::ShouldTrace(class AActor *, unsigned long)",#81 #140,as ours
 engine,103bbc20,"virtual AStationaryWeapons::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
 engine,103bbd80,"AActor::execPostStimulusToWorld(struct FFrame &, void *)",#64,as ours
 engine,103bbdf0,"AActor::execPostStimulusAtLocation(struct FFrame &, void *)",#64,as ours
@@ -3061,7 +3061,7 @@ engine,103c3730,FUN_103c3730,#108,as ours
 engine,103c3960,FUN_103c3960,#108,as ours
 engine,103c39d0,FUN_103c39d0,#108,as ours
 engine,103c3dc0,FUN_103c3dc0,#108,as ours
-engine,103c42a0,TArray::Serialize,#95,as ours
+engine,103c42a0,TArray::Serialize,#95 #140,as ours
 engine,103c4480,TArray::Serialize,#95,as ours
 engine,103c4630,FSkinVertexStream::Serialize(class FArchive &),#123,as ours
 engine,103c4820,AActor::PlayReplicatedAnim(int),#108 #104,as ours
@@ -3076,8 +3076,8 @@ engine,103c7120,AActor::SetDrawScale(float),#81,as ours
 engine,103c71f0,AActor::SetStaticMesh(class UStaticMesh *),#81,as ours
 engine,103c72d0,AActor::SetDrawType(enum EDrawType),#81,as ours
 engine,103c73a0,AActor::SetDrawScale3D(class FVector const &),#81,as ours
-engine,103c7480,virtual AActor::Serialize(class FArchive &),#95,as ours
-engine,103c7620,"AActor::AttachToBone(class AActor *, class FName)",#81 #104,as ours
+engine,103c7480,virtual AActor::Serialize(class FArchive &),#95 #140,as ours
+engine,103c7620,"AActor::AttachToBone(class AActor *, class FName)",#81 #104 #140,as ours
 engine,103c77d0,virtual ABrush::PostLoad(void),#115,as ours
 engine,103c7850,virtual ABrush::PostEditChange(void),#115,as ours
 engine,103c7870,"AActor::execCopyMaterialsToSkins(struct FFrame &, void *)",#108 #112,as ours
@@ -3086,10 +3086,10 @@ engine,103c9300,virtual AZoneInfo::PostEditChange(void),#25,port:
 engine,103c9400,TouchTo,#81,as ours
 engine,103c9500,AActor::BeginTouch(class AActor *),#81,as ours
 engine,103c9590,AActor::UpdateRenderData(void),#108,as ours
-engine,103c9e60,"virtual AActor::SetBase(class AActor *, class FVector const &, int)",#81,as ours
+engine,103c9e60,"virtual AActor::SetBase(class AActor *, class FVector const &, int)",#81 #140,as ours
 engine,103ca020,"virtual APawn::SetBase(class AActor *, class FVector const &, int)",#68,as ours
 engine,103cb8f0,"AActor::SetCollision(int, int, int)",#81 #134,as ours
-engine,103cc820,virtual AActor::PostNetReceive(void),#99,as ours
+engine,103cc820,virtual AActor::PostNetReceive(void),#99 #140,as ours
 engine,103ce7d0,virtual APawn::PostNetReceive(void),#99,as ours
 engine,103ce920,virtual AMover::PostNetReceive(void),#81 #91 #99 #134,as ours
 engine,103cea90,virtual APlayerReplicationInfo::PostNetReceive(void),#25 #99,as ours
@@ -3365,9 +3365,9 @@ engine,103d9100,USoundStreamed::USoundStreamed(void),#107,as ours
 engine,103d9160,virtual UAudioSubsystem::Update(class FSceneNode *),#25 #107,fixed
 engine,103d9c40,virtual UBeamEmitter::PostEditChange(void),#104,as ours
 engine,103d9ea0,virtual UBeamEmitter::Scale(float),#104,as ours
-engine,103d9f80,"virtual UBeamEmitter::SpawnParticle(int, float, int, int, class FVector const &, class FMatrix const &)",#104,as ours
+engine,103d9f80,"virtual UBeamEmitter::SpawnParticle(int, float, int, int, class FVector const &, class FMatrix const &)",#104 #140,as ours
 engine,103dad90,"virtual UBeamEmitter::FillVertexBuffer(class FBeamVertex **, int, class FLevelSceneNode *)",#25 #104,fixed
-engine,103dc0e0,virtual UBeamEmitter::UpdateParticles(float),#104,as ours
+engine,103dc0e0,virtual UBeamEmitter::UpdateParticles(float),#104 #140,as ours
 engine,103dcbf0,FString::~FString,#25,as ours
 engine,103dd000,virtual UBeamEmitter::Initialize(int),#104,as ours
 engine,103dd170,virtual UBeamEmitter::CleanUp(void),#104,as ours
@@ -3464,7 +3464,7 @@ engine,103ea4c0,"UCanvas::execDrawTextClipped(struct FFrame &, void *)",#112,as 
 engine,103ea7b0,"virtual UCanvas::WrapStringToArray(char const *, class TArray<class FString> *, float, class UFont *, char)",#112,as ours
 engine,103eac50,"virtual UCanvas::DrawTile(class UMaterial *, float, float, float, float, float, float, float, float, float, class FPlane const &, class FPlane const &)",#112,as ours
 engine,103eaf40,"virtual UCanvas::DrawRotatedTile(float, class UMaterial *, float, float, float, float, float, float, float, float, float, class FPlane const &, class FPlane const &)",#25 #112,as ours
-engine,103eb260,"virtual UCanvas::DrawRotatedTile(float, float, float, class UMaterial *, float, float, float, float, float, float, float, float, float, class FPlane const &, class FPlane const &)",#25,as ours
+engine,103eb260,"virtual UCanvas::DrawRotatedTile(float, float, float, class UMaterial *, float, float, float, float, float, float, float, float, float, class FPlane const &, class FPlane const &)",#25 #140,as ours
 engine,103eb590,"virtual UCanvas::DrawCubemap(class UMaterial *, float, float, float, float)",#112,as ours
 engine,103eb6e0,GetCDKeyHash(void),#108,as ours
 engine,103eb700,GetCDKeyResponse(char const *),#108,as ours
@@ -3494,7 +3494,7 @@ engine,103ec010,"UConsole::execResumeLevelMusic(struct FFrame &, void *)",#114,a
 engine,103ec0b0,"AController::execSetEnemy(struct FFrame &, void *)",#62,as ours
 engine,103ec180,virtual AController::LocalPlayerController(void),#64,as ours
 engine,103ec190,virtual AController::AppearsDead(void) const,#62 #134,as ours
-engine,103ec210,virtual AController::WantsLedgeCheck(void),#62,as ours
+engine,103ec210,virtual AController::WantsLedgeCheck(void),#62 #140,as ours
 engine,103ec470,virtual APlayerController::WantsLedgeCheck(void),#108 #119,as ours
 engine,103ec490,virtual APlayerController::StopAtLedge(void),#108,as ours
 engine,103ec4a0,virtual AController::StopAtLedge(void),#62,as ours
@@ -3556,7 +3556,7 @@ engine,103ef760,"AController::execWeaponFired(struct FFrame &, void *)",#62,as o
 engine,103ef800,"AController::execAddController(struct FFrame &, void *)",#62,as ours
 engine,103ef8b0,"AController::execRemoveController(struct FFrame &, void *)",#62,as ours
 engine,103ef9a0,"AController::execWaitForLanding(struct FFrame &, void *)",#62,as ours
-engine,103efa70,"AController::execPickWallAdjust(struct FFrame &, void *)",#62,as ours
+engine,103efa70,"AController::execPickWallAdjust(struct FFrame &, void *)",#62 #140,as ours
 engine,103efc30,"AActor::execSuggestFallVelocity(struct FFrame &, void *)",#61 #81,as ours
 engine,103efd70,"AAIController::execAddReflexAnimGoal(struct FFrame &, void *)",#62,as ours
 engine,103efed0,"AAIController::execAddReflexSleepGoal(struct FFrame &, void *)",#62,as ours
@@ -3599,8 +3599,8 @@ engine,103f2350,"AController::execPollFinishRotation(struct FFrame &, void *)",#
 engine,103f23f0,"AController::EnableTurning(bool, bool, bool)",#62,as ours
 engine,103f2490,virtual APlayerController::GetViewTarget(void),#64 #119,as ours
 engine,103f2630,"virtual AController::SafeToShoot(class AActor *, class FVector const &)",#62,as ours
-engine,103f2780,"AController::LineOfSightTo(class AActor *, int)",#64,as ours
-engine,103f2c00,"AController::CanHear(class FVector const &, float, float, float, class AActor *)",#64,as ours
+engine,103f2780,"AController::LineOfSightTo(class AActor *, int)",#64 #140,as ours
+engine,103f2c00,"AController::CanHear(class FVector const &, float, float, float, class AActor *)",#64 #140,as ours
 engine,103f2dd0,virtual AAIController::AcceptNearbyPath(class AActor *),#128 #127,port:
 engine,103f2e10,virtual APlayerController::PostScriptDestroyed(void),#108 #119,as ours
 engine,103f2eb0,"APlayerController::UpdateRotation(float, float)",#70,fixed
@@ -3641,11 +3641,11 @@ engine,103f4aa0,APlayerController::SetLevelProgress(class FString const &),#95 #
 engine,103f4b00,APlayerController::HasReachedLevel(class FString const &),#95 #119,as ours
 engine,103f4b50,APlayerController::GetLevelIndex(class FString const &),#108 #119,as ours
 engine,103f4b80,"APlayerController::execGetNextLevel(struct FFrame &, void *)",#108,as ours
-engine,103f4cc0,"AController::execPickTarget(struct FFrame &, void *)",#64,as ours
-engine,103f5510,"AController::execPickAnyTarget(struct FFrame &, void *)",#64,as ours
+engine,103f4cc0,"AController::execPickTarget(struct FFrame &, void *)",#64 #140,as ours
+engine,103f5510,"AController::execPickAnyTarget(struct FFrame &, void *)",#64 #140,as ours
 engine,103f5830,"AController::execLineOfSightTo(struct FFrame &, void *)",#64,as ours
 engine,103f5900,"AController::SetupMoveToward(class AActor *, float, int)",#62,fixed
-engine,103f5be0,"AController::SeeActor(class AActor *, int)",#64,as ours
+engine,103f5be0,"AController::SeeActor(class AActor *, int)",#64 #140,as ours
 engine,103f5e20,virtual AController::GetFireStart(void),#62,as ours
 engine,103f5f20,AController::CanHear(class UStimulus *),#64,as ours
 engine,103f6010,"virtual AAIController::AdjustFromWall(class FVector const &, class AActor *)",#62 #81,as ours
@@ -3685,9 +3685,9 @@ engine,103fc0c0,virtual ATerrainInfo::GetPrimitive(void),#109,as ours
 engine,103fc120,"ATerrainInfo::GetQuadVisibilityBitmap(int, int)",#109,as ours
 engine,103fc1b0,"ATerrainInfo::GetEdgeTurnBitmap(int, int)",#109,as ours
 engine,103fc240,"ATerrainInfo::GetQuadDomMaterialBitmap(int, int)",#109,as ours
-engine,103fc2a0,FMemStats::SaveStats(class FArchive &) const,#39,as ours
-engine,103fcd60,"FMemStats::SaveToFile(class FString const &, class FString const &, class FMemStats const &) const",#25,as ours
-engine,103fcf70,FStatRecord::DrawStatTree,#25,as ours
+engine,103fc2a0,FMemStats::SaveStats(class FArchive &) const,#39 #140,as ours
+engine,103fcd60,"FMemStats::SaveToFile(class FString const &, class FString const &, class FMemStats const &) const",#25 #140,as ours
+engine,103fcf70,FStatRecord::DrawStatTree,#25 #140,as ours
 engine,103fe1a0,FUN_103fe1a0,#108,as ours
 engine,103fece0,FUN_103fece0,#108,as ours
 engine,103fed70,FUN_103fed70,#108,as ours
@@ -3698,8 +3698,8 @@ engine,103fefa0,FUN_103fefa0,#108,as ours
 engine,103ff040,FMemStats::Gather(bool),#128,port:
 engine,103ffdd0,"FEngineStats::SaveMem(class FString const &, class FString const &)",#127,as ours
 engine,103ffe00,StatRangeColor,#108,as ours
-engine,103fffb0,FEngineStats::DrawMemRow,#25,as ours
-engine,10400160,"FEngineStats::Render(class UViewport *, class UGameEngine *)",#25,as ours
+engine,103fffb0,FEngineStats::DrawMemRow,#25 #140,as ours
+engine,10400160,"FEngineStats::Render(class UViewport *, class UGameEngine *)",#25 #140,fixed
 engine,10403ea0,FUN_10403ea0,#25,as ours
 engine,104047d0,FUN_104047d0,#108,as ours
 engine,10405440,UTerrainSector::UTerrainSector(void),#109,as ours
@@ -3721,13 +3721,13 @@ engine,10407cf0,"AFluidSurfaceInfo::GetVertexPosLocal(int, int)",#74 #109,as our
 engine,10407ee0,virtual AFluidSurfaceInfo::Destroy(void),#109,as ours
 engine,10407f60,FUN_10407f60,#39,as ours
 engine,10407fa0,AFluidSurfaceInfo::SimpleFillIndexBuffer(void *),#40,as ours
-engine,10407fe0,AFluidSurfaceInfo::FillIndexBuffer(void *),#40,as ours
+engine,10407fe0,AFluidSurfaceInfo::FillIndexBuffer(void *),#40 #140,as ours
 engine,10408320,FUN_10408320,#39 #134,as ours
 engine,104083c0,"virtual UFluidSurfacePrimitive::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)",#74 #109,as ours
 engine,10408910,"AFluidSurfaceInfo::GetNearestIndex(class FVector const &, int &, int &)",#74 #109,as ours
 engine,10408a80,virtual AFluidSurfaceInfo::GetPrimitive(void),#74 #109,as ours
-engine,10408b30,AFluidSurfaceInfo::SimpleFillVertexBuffer(void *),#40 #74,as ours
-engine,10408d10,AFluidSurfaceInfo::FillVertexBuffer(void *),#40 #74,as ours
+engine,10408b30,AFluidSurfaceInfo::SimpleFillVertexBuffer(void *),#40 #74 #140,as ours
+engine,10408d10,AFluidSurfaceInfo::FillVertexBuffer(void *),#40 #74 #140,as ours
 engine,10409b70,FUN_10409b70,#39,as ours
 engine,10409c50,"AFluidSurfaceInfo::PlingVertex(int, int, float)",#74 #109,as ours
 engine,1040a230,FFluidSurfaceVertexStream::GetSize,#127,as ours
@@ -3804,11 +3804,11 @@ engine,10417190,FUN_10417190,#108 #114,as ours
 engine,10417210,FEngineFeedbackContext::SetProgress,#114,as ours
 engine,10417260,FUN_10417260,#108 #114,as ours
 engine,10417310,"virtual UGameEngine::SetProgress(char const *, char const *, float)",#108 #114 #119,as ours
-engine,10417450,ExportTravel,#95,as ours
+engine,10417450,ExportTravel,#95 #140,as ours
 engine,104176c0,FUN_104176c0,#108 #114,as ours
 engine,10417790,"virtual UGameEngine::SetClientTravel(class UPlayer *, char const *, int, enum ETravelType)",#95,as ours
-engine,10417880,virtual UGameEngine::GetMaxTickRate(void),#99,as ours
-engine,10417a80,virtual UGameEngine::SaveGame(char const *),#95,as ours
+engine,10417880,virtual UGameEngine::GetMaxTickRate(void),#99 #140,as ours
+engine,10417a80,virtual UGameEngine::SaveGame(char const *),#95 #140,as ours
 engine,10418230,UGameEngine::LoadHints(void),#108 #114 #119,as ours
 engine,104185b0,virtual UGameEngine::UnloadCurrentMap(void),#25 #95,port:
 engine,10419230,"virtual UGameEngine::Draw(class UViewport *, int, unsigned char *, int *)",#25,fixed
@@ -3823,7 +3823,7 @@ engine,10422610,"AActor::execGetURLMap(struct FFrame &, void *)",#108,as ours
 engine,104229c0,FUN_104229c0,#108,as ours
 engine,10422c20,thunk_FUN_0001662b (ghidra text),#108,as ours
 engine,10423810,FConfigFile::ClearDirty,#25 #134,as ours
-engine,10423940,"AActor::execGetNextInt(struct FFrame &, void *)",#81,as ours
+engine,10423940,"AActor::execGetNextInt(struct FFrame &, void *)",#81 #140,as ours
 engine,10423b20,"AActor::execGetNextIntDesc(struct FFrame &, void *)",#108,as ours
 engine,10423e30,"AActor::execGetNextSkin(struct FFrame &, void *)",#108,as ours
 engine,10424290,FUN_10424290,#108,as ours
@@ -3845,7 +3845,7 @@ engine,10426c50,FConfigCacheIni::SetFloat,#119,as ours
 engine,10426d00,FConfigCacheIni::SetBool,#119,as ours
 engine,10426d90,FConfigCacheIni::Dump,#119,as ours
 engine,10426ee0,FConfigCacheIni::Flush,#119,as ours
-engine,104271f0,FConfigCacheIni::Find,#25,as ours
+engine,104271f0,FConfigCacheIni::Find,#25 #140,as ours
 engine,10427540,FConfigCacheIni::UnloadFile,#119,as ours
 engine,104275d0,FConfigCacheIni::UnloadInts,#119,as ours
 engine,104276e0,FConfigCacheIni::Detach,#119,as ours
@@ -3879,38 +3879,38 @@ engine,1042a810,UHelmet::ActorDestroyed(class AActor *),#91,as ours
 engine,1042a860,UHelmet::GetTargetedIconActor(void),#91,as ours
 engine,1042a910,UHelmet::UpdateWeaponAmmo(class UViewport *),#25,fixed
 engine,1042adf0,"UHelmet::execShowSquadCommandPrompt(struct FFrame &, void *)",#91,as ours
-engine,1042af30,"UHelmet::DrawIncapOrDeathText(class UViewport *, class APlayerController *, float, float)",#91,as ours
+engine,1042af30,"UHelmet::DrawIncapOrDeathText(class UViewport *, class APlayerController *, float, float)",#91 #140,as ours
 engine,1042b2e0,"UHelmet::DrawSubtitleText(class UViewport *, class APlayerController *, float, float, bool)",#121,as ours
-engine,1042b4d0,"UHelmet::DrawCurrentObjectiveText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
-engine,1042b730,"UHelmet::DrawPickupText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
+engine,1042b4d0,"UHelmet::DrawCurrentObjectiveText(class UViewport *, class APlayerController *, float, float, bool)",#25 #140,as ours
+engine,1042b730,"UHelmet::DrawPickupText(class UViewport *, class APlayerController *, float, float, bool)",#25 #140,as ours
 engine,1042ba60,"UHelmet::DrawPromptText(class UViewport *, float, float, class FColor const &, class FString const &, class TArrayNoInit<class FString> const *const)",#121,as ours
 engine,1042bcd0,"UHelmet::DrawCheckpointSaveText(class UViewport *, class APlayerController *, float, float, float)",#121,as ours
-engine,1042bdb0,UHelmet::SetupVisionMode(class UViewport *),#91,as ours
-engine,1042c0a0,"UHelmet::DrawSniperZoom(class UViewport *, class APlayerController *, float, float, float, float, int)",#91,as ours
-engine,1042d1f0,"UHelmet::DrawWookieeBowcasterZoom(class UViewport *, class APlayerController *, float, float, float, float, int)",#25,as ours
+engine,1042bdb0,UHelmet::SetupVisionMode(class UViewport *),#91 #140,as ours
+engine,1042c0a0,"UHelmet::DrawSniperZoom(class UViewport *, class APlayerController *, float, float, float, float, int)",#91 #140,as ours
+engine,1042d1f0,"UHelmet::DrawWookieeBowcasterZoom(class UViewport *, class APlayerController *, float, float, float, float, int)",#25 #140,as ours
 engine,1042d430,"UHelmet::execPotentialSubtitledSoundPlayed(struct FFrame &, void *)",#25 #107,as ours
 engine,1042d810,"UHelmet::DrawStanceText(class UViewport *, class APlayerController *, float, float)",#25,fixed
 engine,1042db90,"UHelmet::DrawGenericPromptText(class UViewport *, class APlayerController *, float, float, bool)",#121,as ours
-engine,1042dd30,"UHelmet::DrawPickupPromptText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
+engine,1042dd30,"UHelmet::DrawPickupPromptText(class UViewport *, class APlayerController *, float, float, bool)",#25 #140,as ours
 engine,1042e0d0,"UHelmet::DrawRemoveScavPromptText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042e220,"UHelmet::DrawMarkerText(class UViewport *, class APlayerController *, float, float, bool)",#121,as ours
-engine,1042e550,"UHelmet::DrawActivateText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
+engine,1042e550,"UHelmet::DrawActivateText(class UViewport *, class APlayerController *, float, float, bool)",#25 #140,as ours
 engine,1042e700,"UHelmet::DrawDetonateText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042e860,"UHelmet::DrawTurretText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042e9c0,"UHelmet::DrawReviveText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042eb20,"UHelmet::DrawTacticalVisionMode(class UViewport *, class APlayerController *, float, float, float, float, bool)",#25 #134,as ours
 engine,1042f2c0,"UHelmet::DoIncapMenu(class UViewport *, float, float, bool)",#25,fixed
 engine,1042fbc0,"UHelmet::DrawTextInfo(class UViewport *, class APlayerController *, float, float)",#121,as ours
-engine,10430520,"UHelmet::DrawIncap(float, class UViewport *, float, float, bool)",#91,as ours
+engine,10430520,"UHelmet::DrawIncap(float, class UViewport *, float, float, bool)",#91 #140,as ours
 engine,10430760,"UHelmet::LoadLevelSpecificSubtitles(class FString const &, int, int, int &)",#25 #134,as ours
 engine,10430b60,"UHelmet::DrawHUD(class UViewport *, class FRenderInterface *)",#25,fixed
 engine,10435760,UHelmet::LoadSubtitles(class FString const &),#121,as ours
 engine,10435f60,"UHelmet::DrawHelmet(class UViewport *, class FRenderInterface *)",#25,fixed
 engine,10439c60,"UHelmet::execLoadSubtitles(struct FFrame &, void *)",#91,as ours
 engine,10439db0,UHelmet::DeleteSplatters(void),#121,as ours
-engine,10439dc0,"UHelmet::DrawHelmetFX(class UViewport *, class FRenderInterface *)",#91,as ours
+engine,10439dc0,"UHelmet::DrawHelmetFX(class UViewport *, class FRenderInterface *)",#91 #140,as ours
 engine,1043a0b0,"UHelmet::AddSplat(class UMaterial *, class FVector, float, float, float)",#25,as ours
-engine,1043a1a0,"UHelmet::DoHelmetFX(class UViewport *, class FRenderInterface *)",#91,as ours
+engine,1043a1a0,"UHelmet::DoHelmetFX(class UViewport *, class FRenderInterface *)",#91 #140,as ours
 engine,1043a7f0,virtual UInput::Init(class UViewport *),#119,as ours
 engine,1043a8a0,"virtual UInput::Exec(char const *, class FOutputDevice &)",#25 #119,as ours
 engine,1043ae60,FUN_1043ae60,#119,as ours
@@ -3963,24 +3963,24 @@ engine,1043e2e0,"virtual ULevel::SinglePointCheck(struct FCheckResult &, class F
 engine,1043e470,"virtual APhysicsVolume::SetZone(int, int)",#81 #91,as ours
 engine,1043e590,"virtual ALevelInfo::SetZone(int, int)",#81,as ours
 engine,1043e5c0,ALevelInfo::GetDefaultPhysicsVolume(void),#81,as ours
-engine,1043e6e0,"ALevelInfo::GetPhysicsVolume(class FVector const &, class AActor *, int)",#81,as ours
+engine,1043e6e0,"ALevelInfo::GetPhysicsVolume(class FVector const &, class AActor *, int)",#81 #140,as ours
 engine,1043e8e0,FUN_1043e8e0,#108,as ours
 engine,1043ecd0,virtual ULevel::SpawnViewActor(class UViewport *),#95 #134,as ours
-engine,1043ef90,"virtual ULevel::CheckSlice(class FVector &, class FVector const &, int &)",#84,as ours
-engine,1043f3b0,"virtual ULevel::FindSpot(class FVector const &, class FVector &)",#84,as ours
-engine,1043f7e0,"virtual ULevel::FarMoveActor(class AActor *, class FVector const &, int, int, int)",#81 #84,as ours
-engine,1043fb30,"virtual ULevel::MoveActor(class AActor *, class FVector const &, class FRotator const &, struct FCheckResult &, int, int, int, int, unsigned long)",#84,as ours
-engine,104423c0,"virtual ULevel::CheckEncroachment(class AActor *, class FVector const &, class FRotator const &, int)",#84,as ours
+engine,1043ef90,"virtual ULevel::CheckSlice(class FVector &, class FVector const &, int &)",#84 #140,as ours
+engine,1043f3b0,"virtual ULevel::FindSpot(class FVector const &, class FVector &)",#84 #140,as ours
+engine,1043f7e0,"virtual ULevel::FarMoveActor(class AActor *, class FVector const &, int, int, int)",#81 #84 #140,as ours
+engine,1043fb30,"virtual ULevel::MoveActor(class AActor *, class FVector const &, class FRotator const &, struct FCheckResult &, int, int, int, int, unsigned long)",#84 #140,as ours
+engine,104423c0,"virtual ULevel::CheckEncroachment(class AActor *, class FVector const &, class FRotator const &, int)",#84 #140,as ours
 engine,10442c00,"virtual ULevel::SingleLineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long, class FVector const &)",#84,as ours
-engine,10442d50,"virtual AActor::SetZone(int, int)",#81,as ours
+engine,10442d50,"virtual AActor::SetZone(int, int)",#81 #140,as ours
 engine,10442f20,"virtual APawn::SetZone(int, int)",#108,as ours
 engine,10443280,"virtual ULevel::DestroyActor(class AActor *, int)",#81 #124,as ours
 engine,10443820,virtual ULevel::CompactActors(void),#128 #129,port:
-engine,10443a20,"virtual ULevel::SpawnActor(class UClass *, class FName, class FVector const &, class FRotator, class AActor *, int, int, class AActor *, class APawn *)",#81,as ours
+engine,10443a20,"virtual ULevel::SpawnActor(class UClass *, class FName, class FVector const &, class FRotator, class AActor *, int, int, class AActor *, class APawn *)",#81 #140,as ours
 engine,10443f00,virtual AActor::SetVolumes(void),#81,as ours
-engine,104440b0,"virtual ULevel::MultiPointCheck(class FMemStack &, class FVector const &, class FVector const &, unsigned long, class ALevelInfo *, int, int, int)",#84,as ours
-engine,10444580,"virtual ULevel::MultiLineCheck(class FMemStack &, class FVector const &, class FVector const &, class FVector const &, class ALevelInfo *, unsigned long, class AActor *)",#84,as ours
-engine,10444f50,"virtual ULevel::SpawnPlayActor(class UPlayer *, enum ENetRole, class FURL const &, class FString &)",#95,as ours
+engine,104440b0,"virtual ULevel::MultiPointCheck(class FMemStack &, class FVector const &, class FVector const &, unsigned long, class ALevelInfo *, int, int, int)",#84 #140,port:
+engine,10444580,"virtual ULevel::MultiLineCheck(class FMemStack &, class FVector const &, class FVector const &, class FVector const &, class ALevelInfo *, unsigned long, class AActor *)",#84 #140,port:
+engine,10444f50,"virtual ULevel::SpawnPlayActor(class UPlayer *, enum ENetRole, class FURL const &, class FString &)",#95 #140,as ours
 engine,10445b20,virtual ULevelBase::Destroy(void),#127,as ours
 engine,10445bc0,"virtual ULevelBase::NotifyProgress(char const *, char const *, float)",#127,as ours
 engine,10445c50,virtual ULevel::ShrinkLevel(void),#128 #129,as ours
@@ -4006,11 +4006,11 @@ engine,10446a70,"ALevelInfo::FindBestEndAnchor(class APawn *, class FVector cons
 engine,10446bb0,"ALevelInfo::GetReachableNeighbor(class ANavigationPoint *, class ANavigationPoint *, class APawn *) const",#61,as ours
 engine,10446c40,virtual ALevelInfo::Destroy(void),#108,as ours
 engine,10446dc0,virtual ULevel::DetailChange(enum EDetailMode),#128 #129,as ours
-engine,10446e90,"virtual ULevel::SetActorCollision(int, int)",#81,as ours
+engine,10446e90,"virtual ULevel::SetActorCollision(int, int)",#81 #140,as ours
 engine,10447060,virtual ULevel::Destroy(void),#128 #129,as ours
-engine,10447130,virtual ULevel::ReconcileActors(void),#95,as ours
+engine,10447130,virtual ULevel::ReconcileActors(void),#95 #140,as ours
 engine,10447450,"virtual ULevel::Exec(char const *, class FOutputDevice &)",#128 #129,as ours
-engine,10447610,"ULevel::ToFloor(class AActor *, int, class AActor *)",#84,as ours
+engine,10447610,"ULevel::ToFloor(class AActor *, int, class AActor *)",#84 #140,as ours
 engine,104478e0,virtual ULevel::Listen(class FString &),#99 #134,as ours
 engine,10447ce0,virtual ULevel::IsDedicatedServer(void),#25,fixed
 engine,10447d00,virtual ULevel::NotifyAcceptingConnection(void),#99,as ours
@@ -4020,12 +4020,12 @@ engine,10448360,TArray::Serialize,#95,as ours
 engine,104484b0,virtual ULevel::PostLoad(void),#95,as ours
 engine,10448600,FUN_10448600,#108,as ours
 engine,104487d0,TArray::Serialize,#95,as ours
-engine,10448940,"virtual ULevel::NotifyReceivedText(class UNetConnection *, char const *)",#99,as ours
+engine,10448940,"virtual ULevel::NotifyReceivedText(class UNetConnection *, char const *)",#99 #140,fixed
 engine,10449450,virtual ULevelBase::Serialize(class FArchive &),#95,fixed
 engine,10449720,ULevel::UpdateTerrainArrays(void),#109,as ours
-engine,104498a0,ALevelInfo::CalculateCostsToGoal(class ANavigationPoint *),#61,as ours
+engine,104498a0,ALevelInfo::CalculateCostsToGoal(class ANavigationPoint *),#61 #140,as ours
 engine,10449e90,virtual ULevel::BuildRenderData(void),#119,as ours
-engine,1044a350,virtual ULevel::Serialize(class FArchive &),#95,as ours
+engine,1044a350,virtual ULevel::Serialize(class FArchive &),#95 #140,as ours
 engine,1044a690,FActorPriority::FActorPriority,#99,as ours
 engine,1044a770,virtual AActor::TickSimulated(float),#62 #81,as ours
 engine,1044a780,virtual AActor::TickSpecial(float),#62,as ours
@@ -4035,27 +4035,27 @@ engine,1044a7b0,"virtual APlayerController::IsNetRelevantFor(class APlayerContro
 engine,1044a7c0,"APawn::CacheNetRelevancy(int, class APlayerController *, class AActor *)",#108,as ours
 engine,1044a860,virtual APawn::TickSimulated(float),#108,as ours
 engine,1044ac30,virtual APawn::TickSpecial(float),#62,as ours
-engine,1044acf0,"virtual AController::Tick(float, enum ELevelTick)",#62,as ours
+engine,1044acf0,"virtual AController::Tick(float, enum ELevelTick)",#62 #140,as ours
 engine,1044b090,AActor::UpdateTimers(float),#62 #81,as ours
-engine,1044b110,"virtual AActor::IsNetRelevantFor(class APlayerController *, class AActor *, class FVector const &)",#99,as ours
-engine,1044b3c0,"virtual APawn::IsNetRelevantFor(class APlayerController *, class AActor *, class FVector const &)",#99,as ours
+engine,1044b110,"virtual AActor::IsNetRelevantFor(class APlayerController *, class AActor *, class FVector const &)",#99 #140,as ours
+engine,1044b3c0,"virtual APawn::IsNetRelevantFor(class APlayerController *, class AActor *, class FVector const &)",#99 #140,as ours
 engine,1044b6c0,AActor::FindActorChannel,#99,as ours
 engine,1044b720,FActorPriority::Sort,#127,as ours
 engine,1044b890,virtual AActor::TickAuthoritative(float),#62 #81,as ours
-engine,1044b990,"virtual AActor::Tick(float, enum ELevelTick)",#62 #81,as ours
+engine,1044b990,"virtual AActor::Tick(float, enum ELevelTick)",#62 #81 #140,as ours
 engine,1044bbf0,"virtual APawn::Tick(float, enum ELevelTick)",#62,as ours
 engine,1044bc40,"virtual APlayerController::Tick(float, enum ELevelTick)",#108 #119,as ours
-engine,1044c190,virtual ULevel::TickNetClient(float),#81,as ours
-engine,1044c460,virtual ULevel::ServerTickClients(float),#99,as ours
+engine,1044c190,virtual ULevel::TickNetClient(float),#81 #140,as ours
+engine,1044c460,virtual ULevel::ServerTickClients(float),#99 #140,fixed
 engine,1044d2c0,UNetConnection::SetActorDirty(class AActor *),#123 #120,as ours
-engine,1044d2f0,virtual ULevel::TickNetServer(float),#81,as ours
-engine,1044d750,virtual ULevel::TickDemoRecord(float),#81,as ours
+engine,1044d2f0,virtual ULevel::TickNetServer(float),#81 #140,as ours
+engine,1044d750,virtual ULevel::TickDemoRecord(float),#81 #140,as ours
 engine,1044d9a0,virtual ULevel::TickDemoPlayback(float),#81,as ours
 engine,1044da90,virtual ULevel::IsPaused(void),#81,as ours
-engine,1044dac0,"virtual ULevel::Tick(enum ELevelTick, float)",#25 #81,as ours
-engine,1044e350,virtual ALineOfSightTrigger::TickAuthoritative(float),#64,as ours
+engine,1044dac0,"virtual ULevel::Tick(enum ELevelTick, float)",#25 #81 #140,as ours
+engine,1044e350,virtual ALineOfSightTrigger::TickAuthoritative(float),#64 #140,as ours
 engine,1044e6c0,virtual ULodMeshInstance::Serialize(class FArchive &),#104,as ours
-engine,1044e760,virtual ULodMeshInstance::MeshToWorld(void),#104,as ours
+engine,1044e760,virtual ULodMeshInstance::MeshToWorld(void),#104 #140,as ours
 engine,1044f680,"operator<<(FArchive&, FLodMeshUnknownE8&)",#123,as ours
 engine,1044f720,virtual ULodMeshInstance::SetMesh(class UMesh *),#104,as ours
 engine,1044f750,"virtual ULodMeshInstance::GetMaterial(int, class AActor *)",#104,as ours
@@ -4068,7 +4068,7 @@ engine,1044f9b0,virtual ULodMeshInstance::AnimStopLooping(int),#104,as ours
 engine,1044f9e0,virtual ULodMeshInstance::GetActiveAnim(class FName),#104,as ours
 engine,1044fa60,virtual ULodMeshInstance::DebugAnim(class FOutputDevice &),#104,as ours
 engine,1044faf0,ULodMeshInstance::GetSequence(int),#104,as ours
-engine,10450240,virtual ULodMeshInstance::UpdateAnimation(float),#104,as ours
+engine,10450240,virtual ULodMeshInstance::UpdateAnimation(float),#104 #140,as ours
 engine,10450d40,virtual ULodMesh::Serialize(class FArchive &),#109,as ours
 engine,10451100,virtual ULodMeshInstance::PlayAnim(struct FPlayAnim const &),#25 #104,fixed
 engine,10451710,virtual UMaterial::Destroy(void),#119,as ours
@@ -4113,14 +4113,14 @@ engine,10452990,virtual UShowMaterialAlpha::MaterialVSize(void),#119 #123,as our
 engine,10452a00,ConstructObjectNoTemplate,#108,as ours
 engine,10452a80,virtual UMaterial::ResetCachedStates(void),#119,as ours
 engine,10452b40,virtual UTexPannerTriggered::GetMatrix(float),#112,as ours
-engine,10452c20,virtual UTexRotator::GetMatrix(float),#25,as ours
-engine,10453960,virtual UTexOscillator::GetMatrix(float),#25,as ours
+engine,10452c20,virtual UTexRotator::GetMatrix(float),#25 #140,as ours
+engine,10453960,virtual UTexOscillator::GetMatrix(float),#25 #140,as ours
 engine,10454830,virtual UTexCoordSource::PostEditChange(void),#123,as ours
 engine,10454860,virtual UMaterialSwitch::PostEditChange(void),#128,as ours
 engine,10454910,virtual UMaterialSequence::PostEditChange(void),#128,as ours
 engine,10454a10,virtual UFadeColor::GetColor(float),#112,fixed
 engine,10454cf0,virtual UTexOscillatorTriggered::GetMatrix(float),#112,as ours
-engine,10454de0,"UMaterial::ConvertPolyFlagsToMaterial(class UMaterial *, unsigned long)",#25,as ours
+engine,10454de0,"UMaterial::ConvertPolyFlagsToMaterial(class UMaterial *, unsigned long)",#25 #140,as ours
 engine,10455830,virtual UMaterial::CheckCircularReferences(class TArray<class UMaterial *> &),#119,as ours
 engine,10455940,virtual UShader::CheckCircularReferences(class TArray<class UMaterial *> &),#119,as ours
 engine,10455ac0,virtual UCombiner::CheckCircularReferences(class TArray<class UMaterial *> &),#112,as ours
@@ -4134,14 +4134,14 @@ engine,104565b0,"FMatineeTools::GetActionIdx(class ASceneManager *, class UMatAc
 engine,10456630,"FMatineeTools::GetNextAction(class ASceneManager *, class UMatAction *)",#25 #81,as ours
 engine,10456700,"FMatineeTools::GetPrevAction(class ASceneManager *, class UMatAction *)",#81,as ours
 engine,10456db0,"FBezier::Evaluate(class FVector *, int, class TArray<class FVector> *)",#127,as ours
-engine,10457320,"FMatineeTools::GetSamples(class ASceneManager *, class UMatAction *, class TArray<class FVector> *)",#81,as ours
+engine,10457320,"FMatineeTools::GetSamples(class ASceneManager *, class UMatAction *, class TArray<class FVector> *)",#81 #140,as ours
 engine,104576f0,virtual UMesh::Serialize(class FArchive &),#127,as ours
 engine,104577a0,virtual UMesh::MeshGetInstance(class AActor const *),#104,as ours
 engine,104579f0,FMeshAnimSeq::UpdateOldNotifies(class UObject *),#104,as ours
 engine,10457df0,FMeshAnimSeq::Serialize(class FArchive &),#104,as ours
 engine,10457ec0,virtual UMeshEmitter::PostEditChange(void),#104,as ours
-engine,10457fc0,virtual UMeshEmitter::Initialize(int),#104,as ours
-engine,104581b0,virtual UMeshEmitter::UpdateParticles(float),#104,as ours
+engine,10457fc0,virtual UMeshEmitter::Initialize(int),#104 #140,as ours
+engine,104581b0,virtual UMeshEmitter::UpdateParticles(float),#104 #140,as ours
 engine,10458410,"virtual UMeshEmitter::RenderParticles(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)",#43,fixed
 engine,1045bb00,"virtual UModel::Rename(char const *, class UObject *)",#115,as ours
 engine,1045c230,FZoneProperties<<,#123,as ours
@@ -4151,8 +4151,8 @@ engine,1045c8a0,FLightMapIndex<<,#123,as ours
 engine,1045ccc0,"operator<<(class FArchive &, class FBspSurf &)",#123,as ours
 engine,1045d740,virtual UModel::Destroy(void),#115,as ours
 engine,1045d890,UModel::ShrinkModel(void),#115,as ours
-engine,1045dd00,FPoly::Serialize(class FArchive &),#95,as ours
-engine,1045e000,"operator<<(class FArchive &, class FBspNode &)",#25,as ours
+engine,1045dd00,FPoly::Serialize(class FArchive &),#95 #140,as ours
+engine,1045e000,"operator<<(class FArchive &, class FBspNode &)",#25 #140,as ours
 engine,1045e210,virtual UModel::PostLoad(void),#115,as ours
 engine,1045e2e0,UModel::BuildBound(void),#115,as ours
 engine,1045e4b0,UModel::BoxLeavesWalk,#115,as ours
@@ -4163,17 +4163,17 @@ engine,10460460,UModel::ClearRenderData(class URenderDevice *),#115,as ours
 engine,104605e0,UModel::BuildRenderData(void),#43,fixed
 engine,10460b50,FUN_10460b50,#108,as ours
 engine,10461660,"UModel::EmptyModel(int, int)",#115,as ours
-engine,10461c90,virtual UModel::Serialize(class FArchive &),#95,as ours
+engine,10461c90,virtual UModel::Serialize(class FArchive &),#95 #140,as ours
 engine,10462820,FUN_10462820,#119,as ours
 engine,1046a960,"virtual UModel::Illuminate(class AActor *, int)",#25,port:
-engine,1046b320,virtual AMover::PostEditMove(void),#81 #91,as ours
+engine,1046b320,virtual AMover::PostEditMove(void),#81 #91 #140,as ours
 engine,1046b590,virtual AMover::Spawned(void),#81 #91,as ours
 engine,1046b5d0,virtual AMover::PostLoad(void),#81 #91,as ours
-engine,1046b6e0,virtual AMover::PostEditChange(void),#81 #91,as ours
+engine,1046b6e0,virtual AMover::PostEditChange(void),#81 #91 #140,as ours
 engine,1046b8d0,virtual AMover::PreRaytrace(void),#81 #91,as ours
 engine,1046b9a0,virtual AMover::SetWorldRaytraceKey(void),#81 #91 #134,as ours
 engine,1046bb10,virtual AMover::SetBrushRaytraceKey(void),#81 #91,as ours
-engine,1046bc70,virtual AMover::PostRaytrace(void),#81 #91,as ours
+engine,1046bc70,virtual AMover::PostRaytrace(void),#81 #91 #140,as ours
 engine,1046bee0,virtual FMovie::Serialize(class FArchive &),#132,as ours
 engine,1046bf30,virtual UMovie::Destroy(void),#114 #119,as ours
 engine,1046c090,virtual FRoQMovie::Play(int),#119 #123,as ours
@@ -4223,7 +4223,7 @@ engine,1046e290,virtual AJumpDest::CanBeValidAnchorFor(class APawn *),#61 #134,a
 engine,1046e2b0,virtual AFlyPoint::CanBeValidAnchorFor(class APawn *),#61,as ours
 engine,1046e2d0,virtual APerch::CanBeValidAnchorFor(class APawn *),#61,as ours
 engine,1046e390,"ANavigationPoint::execReserveNode(struct FFrame &, void *)",#61,as ours
-engine,1046e410,"ANavigationPoint::GetLinkTowards(class FVector const &, class APawn *, float) const",#61,as ours
+engine,1046e410,"ANavigationPoint::GetLinkTowards(class FVector const &, class APawn *, float) const",#61 #140,as ours
 engine,1046e5a0,"ANavigationPoint::CanReach(class ANavigationPoint *, float)",#108,as ours
 engine,1046e730,virtual ANavigationPoint::ReviewPath(class APawn *),#108,as ours
 engine,1046e900,ANavigationPoint::GetReachSpecTo(class ANavigationPoint *),#61,as ours
@@ -4234,7 +4234,7 @@ engine,1046ebd0,virtual ADoor::PostaddReachSpecs(class APawn *),#91 #134,as ours
 engine,1046ec70,virtual ANavigationPoint::FindBase(void),#25,port:
 engine,1046eec0,virtual ADoor::FindBase(void),#108,as ours
 engine,1046ef60,"ANavigationPoint::FindAlternatePath(class UReachSpec *, int)",#108,as ours
-engine,1046f220,ANavigationPoint::GetLinkTowardsObjective(void),#61,as ours
+engine,1046f220,ANavigationPoint::GetLinkTowardsObjective(void),#61 #140,as ours
 engine,1046f3c0,ANavigationPoint::GetNodeCloserToObjective(float),#61,as ours
 engine,1046f400,ACoverPoint::IsOrientedTowardsObjective(void),#61,as ours
 engine,1046f550,virtual ANavigationPoint::ClearNodeInfo(void),#61,as ours
@@ -4254,30 +4254,30 @@ engine,10470a30,"virtual ATeleporter::addReachSpecs(class APawn *, int)",#123,as
 engine,10470c20,"virtual AWarpZoneMarker::addReachSpecs(class APawn *, int)",#123,as ours
 engine,104711d0,virtual FCollisionOctree::Tick(void),#115,as ours
 engine,10471200,virtual FCollisionOctree::CheckActorNotReferenced(class AActor *),#115,as ours
-engine,104712b0,LineBoxIntersect,#84,as ours
+engine,104712b0,LineBoxIntersect,#84 #140,as ours
 engine,104715a0,FindFirstResult,#84,as ours
 engine,10471630,FOctreeNode::CheckIsEmpty(void),#123,as ours
-engine,104717d0,"FOctreeNode::MultiNodeFilter(class AActor *, class FCollisionOctree *, class FPlane const *)",#84,as ours
-engine,10471b40,"FOctreeNode::ActorZeroExtentLineCheck(class FCollisionOctree *, float, float, float, float, float, float, class FPlane const *)",#84,as ours
-engine,10472240,"FOctreeNode::ActorNonZeroExtentLineCheck(class FCollisionOctree *, class FPlane const *)",#84,as ours
-engine,10472660,"FOctreeNode::ActorEncroachmentCheck(class FCollisionOctree *, class FPlane const *)",#84,as ours
+engine,104717d0,"FOctreeNode::MultiNodeFilter(class AActor *, class FCollisionOctree *, class FPlane const *)",#84 #140,as ours
+engine,10471b40,"FOctreeNode::ActorZeroExtentLineCheck(class FCollisionOctree *, float, float, float, float, float, float, class FPlane const *)",#84 #140,as ours
+engine,10472240,"FOctreeNode::ActorNonZeroExtentLineCheck(class FCollisionOctree *, class FPlane const *)",#84 #140,as ours
+engine,10472660,"FOctreeNode::ActorEncroachmentCheck(class FCollisionOctree *, class FPlane const *)",#84 #140,as ours
 engine,10472a40,"FOctreeNode::ActorPointCheck(class FCollisionOctree *, class FPlane const *)",#84 #134,as ours
-engine,10472dd0,"FOctreeNode::ActorRadiusCheck(class FCollisionOctree *, class FPlane const *, class UClass *)",#84,as ours
-engine,104730f0,"FOctreeNode::ActorOverlapCheck(class FCollisionOctree *, class FPlane const *)",#84,as ours
-engine,10473400,"virtual FCollisionOctree::ActorLineCheck(class FMemStack &, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long, class AActor *)",#84,as ours
+engine,10472dd0,"FOctreeNode::ActorRadiusCheck(class FCollisionOctree *, class FPlane const *, class UClass *)",#84 #140,as ours
+engine,104730f0,"FOctreeNode::ActorOverlapCheck(class FCollisionOctree *, class FPlane const *)",#84 #140,as ours
+engine,10473400,"virtual FCollisionOctree::ActorLineCheck(class FMemStack &, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long, class AActor *)",#84 #140,as ours
 engine,10473980,"virtual FCollisionOctree::ActorPointCheck(class FMemStack &, class FVector const &, class FVector const &, unsigned long, unsigned long, int)",#115,as ours
 engine,10473ad0,"virtual FCollisionOctree::ActorRadiusCheck(class FMemStack &, class FVector const &, float, unsigned long, class UClass *)",#115,as ours
 engine,10473c10,"virtual FCollisionOctree::ActorEncroachmentCheck(class FMemStack &, class AActor *, class FVector const &, class FRotator const &, unsigned long, unsigned long)",#115,as ours
 engine,10473d70,"virtual FCollisionOctree::ActorOverlapCheck(class FMemStack &, class AActor *, class FBox *, int)",#115,as ours
 engine,10473e30,virtual FCollisionOctree::CheckIsEmpty(void),#115,as ours
 engine,10474480,FOctreeNode::RemoveAllActors(class FCollisionOctree *),#123,as ours
-engine,10474620,virtual FCollisionOctree::RemoveActor(class AActor *),#84,as ours
+engine,10474620,virtual FCollisionOctree::RemoveActor(class AActor *),#84 #140,as ours
 engine,10474800,FOctreeNode::Serialize(class FArchive &),#123,as ours
 engine,10474fa0,virtual FCollisionOctree::CheckActorLocations(class ULevel *),#115,as ours
 engine,10475120,virtual FCollisionOctree::Serialize(class FArchive &),#115,as ours
-engine,10475170,"FOctreeNode::StoreActor(class AActor *, class FCollisionOctree *, class FPlane const *)",#84,as ours
+engine,10475170,"FOctreeNode::StoreActor(class AActor *, class FCollisionOctree *, class FPlane const *)",#84 #140,as ours
 engine,104753b0,"FOctreeNode::SingleNodeFilter(class AActor *, class FCollisionOctree *, class FPlane const *)",#84,as ours
-engine,10475530,virtual FCollisionOctree::AddActor(class AActor *),#84,as ours
+engine,10475530,virtual FCollisionOctree::AddActor(class AActor *),#84 #140,as ours
 engine,10475830,virtual UPackageCheckInfo::VerifyID(class FString),#123,as ours
 engine,104758e0,virtual UPackageCheckInfo::Serialize(class FArchive &),#123,as ours
 engine,10475f90,"UParticleEmitter::execSpawnParticle(struct FFrame &, void *)",#104,as ours
@@ -4295,14 +4295,14 @@ engine,10476ad0,"virtual UParticleEmitter::SpawnParticles(float, float, float)",
 engine,10476cc0,virtual UParticleEmitter::CleanUp(void),#104,as ours
 engine,10476d70,virtual UParticleEmitter::UpdateParticles(float),#25 #104,fixed
 engine,10478140,"virtual UParticleEmitter::SpawnParticle(int, float, int, int, class FVector const &, class FMatrix const &)",#104,fixed
-engine,10478f30,virtual UParticleEmitter::Initialize(int),#104,as ours
+engine,10478f30,virtual UParticleEmitter::Initialize(int),#104 #140,as ours
 engine,10479120,"AEmitter::execKill(struct FFrame &, void *)",#91 #104,as ours
 engine,10479180,virtual AEmitter::Initialize(void),#91 #104,as ours
 engine,10479250,virtual AEmitter::Spawned(void),#108 #104,as ours
 engine,10479270,virtual AEmitter::PostScriptDestroyed(void),#91 #104,as ours
 engine,10479340,virtual AEmitter::Kill(void),#91 #104,as ours
 engine,104793c0,"virtual AEmitter::Tick(float, enum ELevelTick)",#91 #104 #134,as ours
-engine,10479a40,"AEmitter::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)",#25 #104,as ours
+engine,10479a40,"AEmitter::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)",#25 #104 #140,as ours
 engine,10479cf0,virtual AEmitter::CheckForProjectors(void),#91 #94 #104 #109,port:
 engine,10479f30,"ACoverPoint::execIsValidForTarget(struct FFrame &, void *)",#61,as ours
 engine,10479fa0,ConnectRegions,#61,as ours
@@ -4324,17 +4324,17 @@ engine,1047bfd0,virtual APathNode::PostEditChange(void),#25,port:
 engine,1047c050,virtual APathNode::PostEditLoad(void),#21,port:
 engine,1047c100,FPathHeap::Pop,#61,as ours
 engine,1047c180,virtual AActor::AddMyMarker(class AActor *),#108,as ours
-engine,1047c510,virtual AMover::AddMyMarker(class AActor *),#81 #91,as ours
+engine,1047c510,virtual AMover::AddMyMarker(class AActor *),#81 #91 #140,as ours
 engine,1047c7c0,FPathHeap::Push,#21 #61,as ours
 engine,1047c820,virtual ANavigationPoint::AddMyMarker(class AActor *),#108,as ours
 engine,1047c950,virtual APathNode::AddMyMarker(class AActor *),#21,as ours
-engine,1047c9e0,virtual ACoverPoint::AddMyMarker(class AActor *),#21,as ours
-engine,1047e250,FUN_1047e250,#61,as ours
-engine,1047f2a0,FPathHeap::Add,#61,as ours
+engine,1047c9e0,virtual ACoverPoint::AddMyMarker(class AActor *),#21 #140,fixed
+engine,1047e250,FUN_1047e250,#61 #140,as ours
+engine,1047f2a0,FPathHeap::Add,#61 #140,as ours
 engine,1047f440,ALevelInfo::RegenerateBlockedRegions(void),#61 #134,as ours
-engine,1047fa40,APawn::SearchPath,#61,as ours
+engine,1047fa40,APawn::SearchPath,#61 #140,as ours
 engine,104802d0,ANavigationPoint::SetBlocked(int),#61,as ours
-engine,10480390,APawn::FindPathLength,#61,as ours
+engine,10480390,APawn::FindPathLength,#61 #140,as ours
 engine,10480580,"APawn::FindPath(class ANavigationPoint *, class ANavigationPoint *, class TArray<class UReachSpec *> &, bool)",#61,as ours
 engine,10480680,virtual APawn::GetPlayerPawn(void) const,#64,as ours
 engine,10480730,virtual APawn::IsDead(void) const,#64,as ours
@@ -4350,7 +4350,7 @@ engine,10480b10,APawn::SetAnchor(class ANavigationPoint *),#61,as ours
 engine,10480bd0,APawn::GetMaxSpeed(void),#61,as ours
 engine,10480bf0,virtual AScout::HurtByVolume(class AActor *),#108,as ours
 engine,10480c00,APawn::calcMoveFlags(void),#61,as ours
-engine,10480c80,"virtual APawn::GetNetPriority(class FVector &, class FVector &, class AActor *, float, float)",#99,as ours
+engine,10480c80,"virtual APawn::GetNetPriority(class FVector &, class FVector &, class AActor *, float, float)",#99 #140,as ours
 engine,10480e30,virtual APawn::GenerateStimulus(enum EStimulusType),#64,as ours
 engine,10480ec0,static UPawnAudioTable::Reset(void),#21 #107,as ours
 engine,10480f10,APawn::StopTalking(void),#108,as ours
@@ -4365,17 +4365,17 @@ engine,10481560,virtual APawn::NotifyAnimEnd(int),#108 #104,as ours
 engine,10481650,AActor::TestCanSeeMe(class APlayerController *),#64,fixed
 engine,10481840,APawn::setMoveTimer(float),#61 #130,as ours
 engine,10481950,virtual APawn::HurtByVolume(class AActor *),#61,as ours
-engine,104819c0,APawn::Crouch(int),#61 #68,as ours
-engine,10481c80,APawn::UnCrouch(int),#61 #68,as ours
-engine,10481eb0,"APawn::ReachedDestination(class FVector const &, class AActor *)",#61,as ours
-engine,10482430,"AActor::SuggestFallVelocity(class FVector const &, class FVector const &, float, float, float, float)",#61,as ours
-engine,10482880,"APawn::SuggestJumpVelocity(class FVector const &, float, float)",#61,as ours
+engine,104819c0,APawn::Crouch(int),#61 #68 #140,as ours
+engine,10481c80,APawn::UnCrouch(int),#61 #68 #140,as ours
+engine,10481eb0,"APawn::ReachedDestination(class FVector const &, class AActor *)",#61 #140,as ours
+engine,10482430,"AActor::SuggestFallVelocity(class FVector const &, class FVector const &, float, float, float, float)",#61 #140,as ours
+engine,10482880,"APawn::SuggestJumpVelocity(class FVector const &, float, float)",#61 #140,as ours
 engine,10482c00,APawn::HitGoal(class AActor *),#61,as ours
-engine,10482c30,"APawn::walkMove(class FVector const &, struct FCheckResult &, class AActor *, float)",#61,as ours
-engine,10482fe0,"APawn::flyMove(class FVector const &, class AActor *, float)",#61,as ours
-engine,10483240,"APawn::swimMove(class FVector const &, class AActor *, float)",#61,as ours
-engine,10483550,APawn::Pick3DWallAdjust(class FVector const &),#61,as ours
-engine,10484480,APawn::UpdateSkeletalAiming(float),#62 #104,as ours
+engine,10482c30,"APawn::walkMove(class FVector const &, struct FCheckResult &, class AActor *, float)",#61 #140,fixed
+engine,10482fe0,"APawn::flyMove(class FVector const &, class AActor *, float)",#61 #140,as ours
+engine,10483240,"APawn::swimMove(class FVector const &, class AActor *, float)",#61 #140,as ours
+engine,10483550,APawn::Pick3DWallAdjust(class FVector const &),#61 #140,as ours
+engine,10484480,APawn::UpdateSkeletalAiming(float),#62 #104 #140,as ours
 engine,10484800,"virtual APawn::GenerateStimulus(enum EStimulusType, class FVector &)",#64,as ours
 engine,104848d0,APawn::HasSoundForCue(unsigned char),#108 #107,as ours
 engine,10484910,"APawn::GetSoundFromCue(unsigned char, float, bool)",#108 #107,as ours
@@ -4389,20 +4389,20 @@ engine,10485040,"APawn::execForceCrouch(struct FFrame &, void *)",#108,as ours
 engine,104850e0,"APawn::execReachedDestination(struct FFrame &, void *)",#61 #134,as ours
 engine,10485210,"APawn::execPlayOwnedCue(struct FFrame &, void *)",#108 #107,as ours
 engine,10485300,"APawn::execGetSoundFromCue(struct FFrame &, void *)",#108 #107,as ours
-engine,10485400,"virtual APawn::moveToward(class FVector const &, class AActor *)",#62,as ours
-engine,10486040,"APawn::swimReachable(class FVector const &, int, class AActor *)",#61,as ours
-engine,10486510,"APawn::jumpLanding(class FVector const &, int)",#61,as ours
-engine,10486b10,APawn::FindJumpUp(class FVector const &),#61,as ours
-engine,10486d00,APawn::FindBestJump(class FVector const &),#61,as ours
+engine,10485400,"virtual APawn::moveToward(class FVector const &, class AActor *)",#62 #140,as ours
+engine,10486040,"APawn::swimReachable(class FVector const &, int, class AActor *)",#61 #140,as ours
+engine,10486510,"APawn::jumpLanding(class FVector const &, int)",#61 #140,fixed
+engine,10486b10,APawn::FindJumpUp(class FVector const &),#61 #140,as ours
+engine,10486d00,APawn::FindBestJump(class FVector const &),#61 #140,as ours
 engine,10486f20,APawn::PickWallAdjust(class FVector const &),#61,fixed
-engine,10487df0,"APawn::flyReachable(class FVector const &, int, class AActor *)",#61,as ours
-engine,10488170,"APawn::walkReachable(class FVector const &, int, class AActor *)",#61,as ours
+engine,10487df0,"APawn::flyReachable(class FVector const &, int, class AActor *)",#61 #140,as ours
+engine,10488170,"APawn::walkReachable(class FVector const &, int, class AActor *)",#61 #140,as ours
 engine,10488910,APawn::UpdateMovementAnimation(float),#70 #104,fixed
 engine,10489960,virtual APawn::DebugOutputSelf(class FOutputDevice &),#108,as ours
 engine,10489b90,"APawn::Reachable(class FVector const &, class AActor *)",#61,as ours
 engine,10489c90,"virtual APawn::PostRender(class FLevelSceneNode *, class FRenderInterface *)",#108,as ours
-engine,1048a4b0,"virtual APawn::actorReachable(class AActor *, int, int)",#61,as ours
-engine,1048ab10,"virtual APawn::pointReachable(class FVector const &, int)",#61,as ours
+engine,1048a4b0,"virtual APawn::actorReachable(class AActor *, int, int)",#61 #140,as ours
+engine,1048ab10,"virtual APawn::pointReachable(class FVector const &, int)",#61 #140,as ours
 engine,1048ace0,"AActor::execSetPhysics(struct FFrame &, void *)",#81,as ours
 engine,1048ad70,"AActor::execAutonomousPhysics(struct FFrame &, void *)",#81,fixed
 engine,1048ae50,"virtual AActor::FindSlopeRotation(class FVector const &, class FRotator const &)",#108,as ours
@@ -4411,50 +4411,50 @@ engine,1048b1e0,virtual AActor::ShrinkCollision(class AActor *),#108,as ours
 engine,1048b1f0,APawn::UpdateSphyll(void),#108,as ours
 engine,1048b240,"AActor::TwoWallAdjust(class FVector const &, class FVector &, class FVector &, class FVector &, float)",#92 #130,as ours
 engine,1048b5a0,virtual AActor::BoundProjectileVelocity(void),#108,as ours
-engine,1048b800,virtual AProjectile::BoundProjectileVelocity(void),#91,as ours
+engine,1048b800,virtual AProjectile::BoundProjectileVelocity(void),#91 #140,as ours
 engine,1048b970,AActor::moveSmooth(class FVector const &),#108,as ours
 engine,1048c000,AActor::FindBase(void),#81,as ours
 engine,1048c140,"AActor::fixedTurn(int, int, int)",#108,as ours
-engine,1048c260,"virtual APawn::physicsRotation(float, class FVector const &)",#68,as ours
+engine,1048c260,"virtual APawn::physicsRotation(float, class FVector const &)",#68 #140,as ours
 engine,1048c430,AActor::physicsRotation(float),#92 #134,as ours
-engine,1048c640,"APawn::CheckForLedges(class FVector const &, class FVector const &, class FVector const &, int &, int &)",#68,as ours
-engine,1048cd00,APawn::SpeedFactor(class FVector const &) const,#68,as ours
-engine,1048cf80,"virtual APawn::stepUp(class FVector const &, class FVector const &, class FVector const &, struct FCheckResult &)",#68,as ours
-engine,1048d560,"virtual AActor::stepUp(class FVector const &, class FVector const &, class FVector const &, struct FCheckResult &)",#92,as ours
-engine,1048db00,"APawn::CanCrouchWalk(class FVector const &, class FVector const &)",#61,as ours
+engine,1048c640,"APawn::CheckForLedges(class FVector const &, class FVector const &, class FVector const &, int &, int &)",#68 #140,as ours
+engine,1048cd00,APawn::SpeedFactor(class FVector const &) const,#68 #140,as ours
+engine,1048cf80,"virtual APawn::stepUp(class FVector const &, class FVector const &, class FVector const &, struct FCheckResult &)",#68 #140,as ours
+engine,1048d560,"virtual AActor::stepUp(class FVector const &, class FVector const &, class FVector const &, struct FCheckResult &)",#92 #140,as ours
+engine,1048db00,"APawn::CanCrouchWalk(class FVector const &, class FVector const &)",#61 #140,as ours
 engine,1048dd40,"AActor::GetNetBuoyancy(float &, float &)",#68 #134,as ours
 engine,1048df90,AVolume::Encompasses(class FVector const &),#81 #91,as ours
-engine,1048e180,"APawn::findNewFloor(class FVector const &, float, float, int)",#68,as ours
-engine,1048e630,"APawn::SpiderstepUp(class FVector const &, class FVector const &, struct FCheckResult &)",#68,as ours
-engine,1048ef40,AActor::physTrailer(float),#92,as ours
+engine,1048e180,"APawn::findNewFloor(class FVector const &, float, float, int)",#68 #140,as ours
+engine,1048e630,"APawn::SpiderstepUp(class FVector const &, class FVector const &, struct FCheckResult &)",#68 #140,as ours
+engine,1048ef40,AActor::physTrailer(float),#92 #140,as ours
 engine,1048f2a0,virtual AActor::physRootMotion(float),#108 #104,as ours
 engine,1048f3a0,virtual APawn::physRootMotion(float),#108 #104,as ours
 engine,1048f460,"AActor::execMoveSmooth(struct FFrame &, void *)",#81,as ours
 engine,1048f4d0,"virtual AActor::SmoothHitWall(class FVector const &, class AActor *, unsigned char)",#108,as ours
 engine,1048f4e0,"virtual APawn::SmoothHitWall(class FVector const &, class AActor *, unsigned char)",#68 #134,as ours
 engine,1048f630,"virtual AActor::setPhysics(unsigned char, class AActor *, class FVector const &)",#108,as ours
-engine,1048f900,"APawn::calcVelocity(class FVector const &, float, float, float, int, int, int)",#68,as ours
+engine,1048f900,"APawn::calcVelocity(class FVector const &, float, float, float, int, int, int)",#68 #140,as ours
 engine,10490010,"virtual AActor::processHitWall(class FVector const &, class AActor *, unsigned char)",#92 #134,as ours
-engine,104900b0,"virtual APawn::processHitWall(class FVector const &, class AActor *, unsigned char)",#68,as ours
+engine,104900b0,"virtual APawn::processHitWall(class FVector const &, class AActor *, unsigned char)",#68 #140,as ours
 engine,10490620,virtual AProjectile::ShrinkCollision(class AActor *),#91,as ours
 engine,104906c0,"virtual AActor::processLanded(class FVector const &, class AActor *, float, int)",#92,fixed
-engine,10490a30,"virtual AActor::physFalling(float, int)",#92,as ours
-engine,10491710,"APawn::physFlying(float, int)",#68,as ours
-engine,10492020,"APawn::findWaterLine(class FVector const &, class FVector const &)",#68,as ours
-engine,10492300,"AActor::physProjectile(float, int)",#92,as ours
-engine,104926e0,virtual AMover::performPhysics(float),#81,as ours
-engine,10492930,virtual AActor::performPhysics(float),#81 #92,as ours
-engine,10492b60,"APawn::physWalking(float, int)",#68,as ours
-engine,10493e90,"APawn::Swim(class FVector const &, struct FCheckResult &)",#68,as ours
+engine,10490a30,"virtual AActor::physFalling(float, int)",#92 #140,as ours
+engine,10491710,"APawn::physFlying(float, int)",#68 #140,as ours
+engine,10492020,"APawn::findWaterLine(class FVector const &, class FVector const &)",#68 #140,as ours
+engine,10492300,"AActor::physProjectile(float, int)",#92 #140,as ours
+engine,104926e0,virtual AMover::performPhysics(float),#81 #140,as ours
+engine,10492930,virtual AActor::performPhysics(float),#81 #92 #140,as ours
+engine,10492b60,"APawn::physWalking(float, int)",#68 #140,as ours
+engine,10493e90,"APawn::Swim(class FVector const &, struct FCheckResult &)",#68 #140,as ours
 engine,10494170,"APawn::startNewPhysics(float, int)",#68 #87,fixed
 engine,104942d0,"virtual APawn::processLanded(class FVector const &, class AActor *, float, int)",#68 #134,as ours
 engine,10494b70,"APawn::physSwimming(float, int)",#68,fixed
-engine,104955f0,virtual APawn::performPhysics(float),#68,as ours
+engine,104955f0,virtual APawn::performPhysics(float),#68 #140,as ours
 engine,10495a50,"APawn::startSwimming(class FVector const &, class FVector const &, float, float, int)",#108,as ours
 engine,10495fe0,"APawn::physSpider(float, int)",#68 #134,as ours
 engine,10496dc0,"virtual APawn::physFalling(float, int)",#68 #130,as ours
 engine,10498080,virtual UPlayer::Destroy(void),#119 #123,as ours
-engine,10498140,"virtual UPlayer::Exec(char const *, class FOutputDevice &)",#21,as ours
+engine,10498140,"virtual UPlayer::Exec(char const *, class FOutputDevice &)",#21 #140,as ours
 engine,104984f0,UPlayer::UPlayer(void),#119,as ours
 engine,10498530,virtual UPrimitive::UseCylinderCollision(class AActor const *),#115,as ours
 engine,10498540,virtual UPrimitive::GetCollisionBoundingBox(class AActor const *) const,#115,as ours
@@ -4462,7 +4462,7 @@ engine,10498680,virtual UPrimitive::GetRenderBoundingBox(class AActor const *),#
 engine,10498790,virtual UPrimitive::GetEncroachCenter(class AActor *),#115,as ours
 engine,104987c0,virtual UPrimitive::GetRenderBoundingSphere(class AActor const *),#115,as ours
 engine,10498920,virtual UPrimitive::GetEncroachExtent(class AActor *),#115,as ours
-engine,10498950,"virtual UPrimitive::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)",#84,as ours
+engine,10498950,"virtual UPrimitive::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)",#84 #140,as ours
 engine,10498cf0,"virtual UPrimitive::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)",#84 #134,as ours
 engine,104994d0,virtual UPrimitive::Serialize(class FArchive &),#95,as ours
 engine,10499590,virtual UProjectorPrimitive::UseCylinderCollision(class AActor const *),#123,as ours
@@ -4504,14 +4504,14 @@ engine,104a1550,UReachSpec::operator<=(class UReachSpec const &),#108,as ours
 engine,104a1570,AScout::InitForPathing(void),#108,as ours
 engine,104a15c0,UReachSpec::CanPawnTravelLink(class APawn const *) const,#61,as ours
 engine,104a17d0,UReachSpec::RadiiOK(void),#108,as ours
-engine,104a1b30,UReachSpec::AdjustRadii(void),#21,as ours
+engine,104a1b30,UReachSpec::AdjustRadii(void),#21 #140,as ours
 engine,104a1fd0,UReachSpec::MarkObstructed(void),#108,as ours
 engine,104a2030,UReachSpec::GetReturnLink(void) const,#108,as ours
 engine,104a2070,UReachSpec::PlaceScout(class AScout *),#108,as ours
-engine,104a2290,"UReachSpec::ClosestPointOnLinkLine(class FVector const &, float &) const",#61,as ours
+engine,104a2290,"UReachSpec::ClosestPointOnLinkLine(class FVector const &, float &) const",#61 #140,as ours
 engine,104a2400,UReachSpec::LocalWidth(class FVector const &) const,#61,as ours
 engine,104a2480,UReachSpec::findBestReachable(class AScout *),#108,as ours
-engine,104a27a0,UReachSpec::IsInsideFatLink(class FVector const &) const,#61,as ours
+engine,104a27a0,UReachSpec::IsInsideFatLink(class FVector const &) const,#61 #140,as ours
 engine,104a2920,"UReachSpec::defineFor(class ANavigationPoint *, class ANavigationPoint *, class APawn *)",#108,as ours
 engine,104a3630,FSceneNode::FSceneNode(class FSceneNode *),#112,as ours
 engine,104a3860,FSceneNode::Project(class FVector const &),#112,as ours
@@ -4523,7 +4523,7 @@ engine,104a3bc0,FUN_104a3bc0,#119,port:
 engine,104a3cf0,"FLevelSceneNode::FLevelSceneNode(class FLevelSceneNode *, int, class FMatrix const &)",#112,as ours
 engine,104a5210,MirrorMatrix,#119 #123,as ours
 engine,104a5590,"FMirrorSceneNode::FMirrorSceneNode(class FLevelSceneNode *, class FPlane const &, int, int)",#112,as ours
-engine,104a55d0,"FWarpZoneSceneNode::FWarpZoneSceneNode(class FLevelSceneNode *, class AWarpZoneInfo *)",#30,as ours
+engine,104a55d0,"FWarpZoneSceneNode::FWarpZoneSceneNode(class FLevelSceneNode *, class AWarpZoneInfo *)",#30 #140,as ours
 engine,104a5d00,FCoronaRender::IsOccluded,#112,as ours
 engine,104a5e60,RequiresSorting,#123,as ours
 engine,104a6070,"FLevelSceneNode::FLevelSceneNode(class UViewport *, class FRenderTarget *)",#112,as ours
@@ -4563,7 +4563,7 @@ engine,104b56c0,FUN_104b56c0,#112,as ours
 engine,104b5710,FUN_104b5710,#112,fixed
 engine,104b5b70,FProjectorBatch::AddChunkPrimitive,#112,as ours
 engine,104b5c70,FUN_104b5c70,#119,as ours
-engine,104b67b0,FBspDrawList::AddNode,#30,as ours
+engine,104b67b0,FBspDrawList::AddNode,#30 #140,as ours
 engine,104b72d0,FBspLightDrawList::Render,#127 #119,as ours
 engine,104b78e0,FBspStencilDrawList::Render,#127 #119,as ours
 engine,104b7ca0,FBspDrawList::Render,#30,fixed
@@ -4636,7 +4636,7 @@ engine,104c7a50,static FCanvasUtil::CheckIfCubemap(class UMaterial *),#112,as ou
 engine,104c7b60,"FCanvasUtil::BeginPrimitive(enum EPrimitiveType, class UMaterial *)",#112,as ours
 engine,104c7d80,FFrustumQuery::DrawFrustum(class FVector const *const),#127 #119,as ours
 engine,104c8a90,"FCanvasUtil::DrawTile(float, float, float, float, float, float, float, float, float, class UMaterial *, class FColor)",#43 #112,fixed
-engine,104c8d90,"FCanvasUtil::DrawTile_TriHack(float, float, float, float, float, float, float, float, float, class UMaterial *, class FColor)",#30,as ours
+engine,104c8d90,"FCanvasUtil::DrawTile_TriHack(float, float, float, float, float, float, float, float, float, class UMaterial *, class FColor)",#30 #140,as ours
 engine,104c9270,"FCanvasUtil::DrawRotatedTile(float, float, float, float, float, float, float, float, float, float, class UMaterial *, class FColor)",#112,as ours
 engine,104c9a90,"FCanvasUtil::DrawRotatedTile(float, float, float, float, float, float, float, float, float, float, float, float, class UMaterial *, class FColor)",#112,as ours
 engine,104caba0,"FCanvasUtil::DrawString(int, int, char const *, class UFont *, class FColor, float, float, bool)",#112,as ours
@@ -4651,31 +4651,31 @@ engine,104ccc40,"FLineBatcher::DrawSphere(class FVector const &, class FColor, f
 engine,104ced70,"FLineBatcher::DrawCone(class FVector const &, class FVector const &, class FColor, float, float, int)",#115 #119,as ours
 engine,104cf3a0,"FLineBatcher::DrawDirectionalArrow(class FVector const &, class FRotator const &, class FColor, float)",#115 #119,as ours
 engine,104d0690,"FCanvasUtil::DrawCubeCross(float, float, float, float, float, class UMaterial *, class FColor)",#119,as ours
-engine,104d27f0,FLineBatcher::Flush(unsigned long),#30,as ours
+engine,104d27f0,FLineBatcher::Flush(unsigned long),#30 #140,as ours
 engine,104d29f0,"FCanvasUtil::FCanvasUtil(class FBaseTexture *, class FRenderInterface *)",#112,as ours
 engine,104d2aa0,"FCanvasUtil::FCanvasUtil(float, float, class FRenderInterface *)",#112,as ours
 engine,104d2b30,"FCanvasUtil::DrawLine(float, float, float, float, class FColor)",#30 #134,as ours
-engine,104d2d90,"FCanvasUtil::DrawPoint(float, float, float, float, float, class FColor)",#30,as ours
+engine,104d2d90,"FCanvasUtil::DrawPoint(float, float, float, float, float, class FColor)",#30 #140,as ours
 engine,104d32e0,FConvexVolume::ClipPolygon(class FPoly const &),#30,as ours
 engine,104d3430,"FTempLineBatcher::Render(class FRenderInterface *, int)",#123,as ours
 engine,104d3810,IsWorldDistortionPass,#123,as ours
 engine,104d3830,FUN_104d3830,#108,as ours
 engine,104d3cd0,FUN_104d3cd0,#108,as ours
 engine,104d3ec0,NewBspFrame,#123,as ours
-engine,104d40a0,FBspNode::ChildOutside,#30,as ours
-engine,104d47c0,AddZoneAntiPortals,#30,as ours
+engine,104d40a0,FBspNode::ChildOutside,#30 #140,as ours
+engine,104d47c0,AddZoneAntiPortals,#30 #140,as ours
 engine,104d4aa0,UpdateLightPriority,#112,as ours
 engine,104d51d0,ProcessLeaf,#30 #112,fixed
 engine,104d62b0,Sort,#119 #123,as ours
 engine,104d6730,SortLightsByPriority,#112,as ours
 engine,104d6b10,GetRelevantLights,#30 #112,fixed
 engine,104d95a0,RenderActorData,#30 #112,port:
-engine,104d9e80,BuildPortalVolume,#30,as ours
+engine,104d9e80,BuildPortalVolume,#30 #140,as ours
 engine,104da230,EndLevelRender,#123,as ours
-engine,104da410,ProcessNode,#30,as ours
+engine,104da410,ProcessNode,#30 #140,as ours
 engine,104db6b0,"RenderLevel(class FLevelSceneNode *, class FRenderInterface *)",#30 #112,port:
 engine,104de570,FReplay::Stop(void),#21,as ours
-engine,104de5e0,"FReplay::OpenFile(char const *, bool, char const *, class FOutputDevice &)",#21,as ours
+engine,104de5e0,"FReplay::OpenFile(char const *, bool, char const *, class FOutputDevice &)",#21 #140,as ours
 engine,104de8c0,FReplay::SerializeFrameTick(float &),#123,as ours
 engine,104deaa0,"FReplay::SerializeFrameInput(struct FReplay::FInputEvent &, bool)",#21,as ours
 engine,104dec40,virtual URibbonEmitter::PostLoad(void),#104,as ours
@@ -4685,16 +4685,16 @@ engine,104dedc0,virtual URibbonEmitter::Scale(float),#104,as ours
 engine,104dee40,"virtual URibbonEmitter::GetPointScale(float, int)",#123,as ours
 engine,104dee50,virtual URibbonEmitter::Initialize(int),#104,as ours
 engine,104defe0,virtual URibbonEmitter::GetGlobalScale(float),#123,as ours
-engine,104df010,"virtual URibbonEmitter::GetNewRibbonPoint(class FVector *, class FVector *, float *)",#104,as ours
+engine,104df010,"virtual URibbonEmitter::GetNewRibbonPoint(class FVector *, class FVector *, float *)",#104 #140,as ours
 engine,104e1020,virtual URibbonEmitter::CleanUp(void),#104,as ours
 engine,104e10c0,"virtual URibbonEmitter::SpawnParticle(int, float, int, int, class FVector const &, class FMatrix const &)",#104,as ours
-engine,104e1430,virtual URibbonEmitter::UpdateParticles(float),#104,as ours
+engine,104e1430,virtual URibbonEmitter::UpdateParticles(float),#104 #140,as ours
 engine,104e2740,"virtual URibbonEmitter::RenderParticles(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)",#123,fixed
 engine,104e3e50,APawn::ValidAnchor(void),#61 #134,as ours
-engine,104e3f60,FSortedPathList::findStartAnchor(class APawn *),#21 #61,as ours
-engine,104e4130,"FSortedPathList::findBestEnd(class APawn *, class FVector const &)",#61,as ours
+engine,104e3f60,FSortedPathList::findStartAnchor(class APawn *),#21 #61 #140,as ours
+engine,104e4130,"FSortedPathList::findBestEnd(class APawn *, class FVector const &)",#61 #140,as ours
 engine,104e42e0,"FSortedPathList::addPath(class ANavigationPoint *, int)",#61 #111,fixed
-engine,104e43d0,virtual APawn::GetAnchor(void),#61,as ours
+engine,104e43d0,virtual APawn::GetAnchor(void),#61 #140,as ours
 engine,104e4740,virtual ATurret::GetAnchor(void),#61 #91,as ours
 engine,104e4780,virtual UMatAction::PostLoad(void),#81,as ours
 engine,104e4810,virtual USubActionOrientation::PostLoad(void),#81,as ours
@@ -4724,10 +4724,10 @@ engine,104e5b60,"virtual USubActionFade::Update(float, class ASceneManager *)",#
 engine,104e5cb0,virtual USubActionFade::GetStatString(void),#21,as ours
 engine,104e5de0,FInterpolator::Tick,#35 #81,as ours
 engine,104e6100,virtual ASceneManager::CheckForErrors(void),#81,as ours
-engine,104e61b0,"ASceneManager::GetRotation(class TArray<class FVector> *, float, class FVector const &, class FRotator const &, class UMatAction *, int)",#21 #81,as ours
+engine,104e61b0,"ASceneManager::GetRotation(class TArray<class FVector> *, float, class FVector const &, class FRotator const &, class UMatAction *, int)",#21 #81 #140,as ours
 engine,104e6860,"virtual USubActionTrigger::Update(float, class ASceneManager *)",#81,as ours
 engine,104e6c60,ASceneManager::SceneEndedEx(void),#81,as ours
-engine,104e6fd0,ASceneManager::SetSceneStartTime(void),#81,as ours
+engine,104e6fd0,ASceneManager::SetSceneStartTime(void),#81 #140,as ours
 engine,104e7200,ASceneManager::PreparePath(void),#21 #81,as ours
 engine,104e7300,virtual ASceneManager::PostEditChange(void),#123,as ours
 engine,104e7380,virtual UMatAction::PostEditChange(void),#127,port:
@@ -4736,7 +4736,7 @@ engine,104e74a0,virtual AInterpolationPoint::PostEditChange(void),#127,port:
 engine,104e7520,virtual AInterpolationPoint::PostEditMove(void),#127,port:
 engine,104e8480,ASceneManager::SceneStartedEx(void),#81,as ours
 engine,104e85e0,virtual ASceneManager::PostBeginPlayEx(void),#81,as ours
-engine,104e8660,ASceneManager::UpdateViewerFromPct(float),#21 #81,as ours
+engine,104e8660,ASceneManager::UpdateViewerFromPct(float),#21 #81 #140,as ours
 engine,104e8880,"virtual ASceneManager::Tick(float, enum ELevelTick)",#81,fixed
 engine,104e8da0,virtual AActor::InitExecution(void),#108,as ours
 engine,104e8e30,"APlayerController::execCopyToClipboard(struct FFrame &, void *)",#108,as ours
@@ -4784,15 +4784,15 @@ engine,104ea4f0,"AActor::execPauseSound(struct FFrame &, void *)",#81 #134,as ou
 engine,104ea5a0,"AActor::execPlayOwnedSound(struct FFrame &, void *)",#81 #107,as ours
 engine,104ea6c0,"APlayerController::execDeleteSaveGame(struct FFrame &, void *)",#95,as ours
 engine,104ea7b0,"APlayerController::execSaveGameExists(struct FFrame &, void *)",#95,as ours
-engine,104ea8d0,"APlayerController::execCompareSaveGameTimes(struct FFrame &, void *)",#95,as ours
+engine,104ea8d0,"APlayerController::execCompareSaveGameTimes(struct FFrame &, void *)",#95 #140,as ours
 engine,104eabe0,"APlayerController::execVerifySaveGame(struct FFrame &, void *)",#95 #134,as ours
 engine,104ead40,"AActor::execAttachToBone(struct FFrame &, void *)",#81 #104,as ours
 engine,104eadd0,"AActor::execDetachFromBone(struct FFrame &, void *)",#81 #104,as ours
 engine,104eae40,"AActor::execSetOwner(struct FFrame &, void *)",#81,as ours
 engine,104eaeb0,"AActor::execSetTimer(struct FFrame &, void *)",#81,as ours
-engine,104eaf60,"AWarpZoneInfo::execWarp(struct FFrame &, void *)",#21,as ours
+engine,104eaf60,"AWarpZoneInfo::execWarp(struct FFrame &, void *)",#21 #140,as ours
 engine,104ec3f0,"AWarpZoneInfo::execUnWarp(struct FFrame &, void *)",#112,as ours
-engine,104ed3e0,virtual AActor::ProcessState(float),#62 #81,as ours
+engine,104ed3e0,virtual AActor::ProcessState(float),#62 #81 #140,as ours
 engine,104ed620,"AVolume::execEncompasses(struct FFrame &, void *)",#81 #91,as ours
 engine,104ed690,virtual AHUD::Destroy(void),#70 #112,fixed
 engine,104ed700,virtual AActor::GetProjectorBase(void),#108,as ours
@@ -4803,7 +4803,7 @@ engine,104edba0,"AActor::execStopFeedbackEffect(struct FFrame &, void *)",#108,a
 engine,104edc70,"ASquadMarker::execInitiate(struct FFrame &, void *)",#108,as ours
 engine,104ede40,"AActor::execDebugClock(struct FFrame &, void *)",#108,as ours
 engine,104edef0,"AActor::execDebugUnclock(struct FFrame &, void *)",#108,as ours
-engine,104edfb0,AMover::physMovingBrush(float),#92,as ours
+engine,104edfb0,AMover::physMovingBrush(float),#92 #140,as ours
 engine,104ee380,"AActor::execConsoleCommand(struct FFrame &, void *)",#81,as ours
 engine,104ee4b0,"AActor::execError(struct FFrame &, void *)",#81,as ours
 engine,104ee570,"APlayerController::execClientTravel(struct FFrame &, void *)",#108 #119,as ours
@@ -4844,30 +4844,30 @@ engine,104f07c0,"APlayerController::execSaveAudioConfig(struct FFrame &, void *)
 engine,104f08a0,AActor::Move(class FVector const &),#108,as ours
 engine,104f0930,"AActor::SetLocation(class FVector const &, int)",#108,as ours
 engine,104f0960,"AActor::execSetLocation(struct FFrame &, void *)",#81,as ours
-engine,104f0a00,"AActor::execSetRelativeLocation(struct FFrame &, void *)",#81,as ours
+engine,104f0a00,"AActor::execSetRelativeLocation(struct FFrame &, void *)",#81 #140,as ours
 engine,104f16d0,AActor::SetRotation(class FRotator const &),#108,as ours
-engine,104f1790,"AActor::execSetRelativeRotation(struct FFrame &, void *)",#81,as ours
+engine,104f1790,"AActor::execSetRelativeRotation(struct FFrame &, void *)",#81 #140,as ours
 engine,104f32a0,"AActor::execGetSocketBoneName(struct FFrame &, void *)",#81 #104,as ours
 engine,104f3360,"AActor::execFindNearestBone(struct FFrame &, void *)",#81 #104,as ours
-engine,104f34b0,"AActor::execTraceColliding(struct FFrame &, void *)",#81,as ours
-engine,104f3840,"AActor::execTrace(struct FFrame &, void *)",#81,as ours
+engine,104f34b0,"AActor::execTraceColliding(struct FFrame &, void *)",#81 #140,as ours
+engine,104f3840,"AActor::execTrace(struct FFrame &, void *)",#81 #140,as ours
 engine,104f3cc0,"AActor::execFastTrace(struct FFrame &, void *)",#81,as ours
 engine,104f3df0,"AActor::execSpawn(struct FFrame &, void *)",#81 #134,as ours
 engine,104f4030,"AActor::execDestroy(struct FFrame &, void *)",#81,as ours
 engine,104f4080,"AActor::execAllActors(struct FFrame &, void *)",#81 #134,as ours
 engine,104f4280,"AActor::execDynamicActors(struct FFrame &, void *)",#81 #112,as ours
-engine,104f4490,"AActor::execChildActors(struct FFrame &, void *)",#81,as ours
-engine,104f4680,"AActor::execBasedActors(struct FFrame &, void *)",#81,as ours
-engine,104f4840,"AActor::execTouchingActors(struct FFrame &, void *)",#81,as ours
+engine,104f4490,"AActor::execChildActors(struct FFrame &, void *)",#81 #140,as ours
+engine,104f4680,"AActor::execBasedActors(struct FFrame &, void *)",#81 #140,as ours
+engine,104f4840,"AActor::execTouchingActors(struct FFrame &, void *)",#81 #140,as ours
 engine,104f4a00,"AActor::execTraceActors(struct FFrame &, void *)",#81,fixed
-engine,104f4ea0,"AActor::execRadiusActors(struct FFrame &, void *)",#81,as ours
-engine,104f5130,"AActor::execVisibleActors(struct FFrame &, void *)",#81,as ours
-engine,104f5480,"AActor::execVisibleCollidingActors(struct FFrame &, void *)",#81,as ours
-engine,104f57b0,"AActor::execCollidingActors(struct FFrame &, void *)",#81,as ours
-engine,104f5a10,"AZoneInfo::execZoneActors(struct FFrame &, void *)",#81 #91,as ours
+engine,104f4ea0,"AActor::execRadiusActors(struct FFrame &, void *)",#81 #140,as ours
+engine,104f5130,"AActor::execVisibleActors(struct FFrame &, void *)",#81 #140,as ours
+engine,104f5480,"AActor::execVisibleCollidingActors(struct FFrame &, void *)",#81 #140,as ours
+engine,104f57b0,"AActor::execCollidingActors(struct FFrame &, void *)",#81 #140,as ours
+engine,104f5a10,"AZoneInfo::execZoneActors(struct FFrame &, void *)",#81 #91 #140,as ours
 engine,104f5bf0,"AGameInfo::execGetNetworkNumber(struct FFrame &, void *)",#81 #134,as ours
 engine,104f5d30,"AGameInfo::execPreServerTravel(struct FFrame &, void *)",#81 #91,as ours
-engine,104f5e20,"AGameInfo::execParseKillMessage(struct FFrame &, void *)",#81,as ours
+engine,104f5e20,"AGameInfo::execParseKillMessage(struct FFrame &, void *)",#81 #140,as ours
 engine,104f60e0,"AActor::execMultiply_ColorFloat(struct FFrame &, void *)",#81 #108,as ours
 engine,104f61b0,"AActor::execMultiply_FloatColor(struct FFrame &, void *)",#81 #108,as ours
 engine,104f6280,"AActor::execAdd_ColorColor(struct FFrame &, void *)",#81 #108,as ours
@@ -4875,32 +4875,32 @@ engine,104f6320,"AActor::execSubtract_ColorColor(struct FFrame &, void *)",#81 #
 engine,104f63c0,"AHUD::execDraw3DLine(struct FFrame &, void *)",#108,as ours
 engine,104f64f0,AHUD::DrawLevelAction(class UCanvas *),#108 #112,as ours
 engine,104f6730,AHUD::GetConsoleFont(class UCanvas *),#108 #112,as ours
-engine,104f67b0,"AActor::execGetRenderBoundingSphere(struct FFrame &, void *)",#81,as ours
+engine,104f67b0,"AActor::execGetRenderBoundingSphere(struct FFrame &, void *)",#81 #140,as ours
 engine,104f6ac0,APlayerController::X_ServerValidationResponse(class FString const &),#119,as ours
 engine,104f6b60,"APlayerController::execReleaseAllButtons(struct FFrame &, void *)",#108 #119,as ours
 engine,104f6ce0,"APlayerController::execGetUrlOption(struct FFrame &, void *)",#108,as ours
 engine,104f6e90,"ALevelInfo::execIsEntry(struct FFrame &, void *)",#81 #134,as ours
 engine,104f6f70,"ALevelInfo::execIsDedicatedServer(struct FFrame &, void *)",#81,as ours
 engine,104f7050,"APlayerController::X_ClientHearSound(class AActor *, class USound *, class FVector const &, int)",#64 #107 #119,as ours
-engine,104f7160,"AActor::execPlayAnim(struct FFrame &, void *)",#81 #104,as ours
+engine,104f7160,"AActor::execPlayAnim(struct FFrame &, void *)",#81 #104 #140,as ours
 engine,104f7300,"AActor::execAnimIsInGroup(struct FFrame &, void *)",#81 #104,as ours
 engine,104f73e0,"virtual APlayerController::CheckHearSound(class AActor *, class USound *, int)",#64 #107 #119,as ours
 engine,104f7540,"AWeapon::execPlayOwnedSoundOnQueue(struct FFrame &, void *)",#108 #107,as ours
 engine,104f7720,"APlayerController::execGetAllButtonMappings(struct FFrame &, void *)",#108 #119,as ours
 engine,104f7910,"APlayerController::execGetPadInput(struct FFrame &, void *)",#108 #119,as ours
 engine,104f7eb0,"AActor::ProcessDemoRecFunction(class UFunction *, void *, struct FFrame *)",#108,as ours
-engine,104f8360,"AActor::execCalculateDamageFrom(struct FFrame &, void *)",#81,as ours
+engine,104f8360,"AActor::execCalculateDamageFrom(struct FFrame &, void *)",#81 #140,as ours
 engine,104f8570,"ASquadMarker::execGetMarkerSpotLocation(struct FFrame &, void *)",#102,fixed
 engine,104f8600,APlayerController::X_ClientValidate(class FString const &),#108,as ours
-engine,104f8700,"AActor::execLoopAnim(struct FFrame &, void *)",#81 #104,as ours
-engine,104f88d0,"AActor::execSetBoneLocation(struct FFrame &, void *)",#81 #104,as ours
-engine,104f8b20,"AActor::execSetBoneRotation(struct FFrame &, void *)",#81 #104,as ours
-engine,104f8d80,"APlayerController::execGetMostRecentSaveGame(struct FFrame &, void *)",#95,as ours
-engine,104f9060,"virtual AActor::ProcessRemoteFunction(class UFunction *, void *, struct FFrame *)",#99,as ours
+engine,104f8700,"AActor::execLoopAnim(struct FFrame &, void *)",#81 #104 #140,as ours
+engine,104f88d0,"AActor::execSetBoneLocation(struct FFrame &, void *)",#81 #104 #140,as ours
+engine,104f8b20,"AActor::execSetBoneRotation(struct FFrame &, void *)",#81 #104 #140,as ours
+engine,104f8d80,"APlayerController::execGetMostRecentSaveGame(struct FFrame &, void *)",#95 #140,as ours
+engine,104f9060,"virtual AActor::ProcessRemoteFunction(class UFunction *, void *, struct FFrame *)",#99 #140,as ours
 engine,104f95f0,"ALevelInfo::execGetLevelURL(struct FFrame &, void *)",#81,as ours
 engine,104f9750,AHUD::AHUD(void),#112,as ours
 engine,104f9910,"AActor::execForceFeedbackSupported(struct FFrame &, void *)",#108,as ours
-engine,104f9a30,"APlayerController::execGetSaveGames(struct FFrame &, void *)",#95,as ours
+engine,104f9a30,"APlayerController::execGetSaveGames(struct FFrame &, void *)",#95 #140,as ours
 engine,104f9de0,"AActor::execDrawDebugLine(struct FFrame &, void *)",#108,as ours
 engine,104f9f30,AActor::AttachProjector(class AProjector *),#108 #112 #109,as ours
 engine,104fa090,virtual UScriptedTexture::GetRenderInterface(void),#119 #121,as ours
@@ -4929,7 +4929,7 @@ engine,104fd740,UShadowBitmapMaterial::RenderShadowBitmaps,#112,as ours
 engine,104fd810,"virtual UShadowBitmapMaterial::Get(double, class UViewport *)",#112,as ours
 engine,104fd950,operator<<_FSkelMeshSection,#35,as ours
 engine,104fda20,"operator<<(FArchive&, FSkeletalMeshUnknown288&)",#35,as ours
-engine,104fdc60,FAnimRot::operator class FQuat(void) const,#104,as ours
+engine,104fdc60,FAnimRot::operator class FQuat(void) const,#104 #140,as ours
 engine,104fde00,virtual UAnimation::Serialize(class FArchive &),#127,fixed
 engine,104fde10,virtual FSkinVertexStream::GetStride(void),#123,as ours
 engine,104fde20,virtual USkeletalMesh::Destroy(void),#43 #104,fixed
@@ -4940,7 +4940,7 @@ engine,104fe010,virtual USkeletalMeshInstance::GetRenderBoundingBox(class AActor
 engine,104fe030,virtual USkeletalMeshInstance::GetRenderBoundingSphere(class AActor const *),#109,as ours
 engine,104fe240,virtual UAnimNotify::PostEditChange(void),#127,as ours
 engine,104ff180,FMeshBone joint serializer,#30,as ours
-engine,104ff3d0,FAnimRot::FAnimRot(class FQuat const &),#35,as ours
+engine,104ff3d0,FAnimRot::FAnimRot(class FQuat const &),#35 #140,as ours
 engine,104ff7c0,UnpackOldQuat,#123,as ours
 engine,104ff9d0,AnalogTrack::UpdatePosScale(class FVector const &),#127,as ours
 engine,104ffa90,FMeshMultiAnim::SelectAnim(void) const,#127,as ours
@@ -4950,7 +4950,7 @@ engine,104ffcb0,"virtual FSkinVertexStream::GetRawStreamData(void **, int)",#123
 engine,104ffce0,virtual FSkinVertexStream::GetSize(void),#123,as ours
 engine,104ffd10,USkeletalMeshInstance::BoneName(int),#104,as ours
 engine,104ffd40,virtual USkeletalMeshInstance::SetScale(class FVector const &),#104,as ours
-engine,104ffde0,virtual USkeletalMeshInstance::PostInitAnim(struct FAnimChannel &),#104,as ours
+engine,104ffde0,virtual USkeletalMeshInstance::PostInitAnim(struct FAnimChannel &),#104 #140,as ours
 engine,105001f0,virtual USkeletalMeshInstance::UpdateAnimation(float),#104,as ours
 engine,10500260,virtual USkeletalMesh::GetAnimCount(void),#123,as ours
 engine,105002a0,virtual USkeletalMesh::GetAnimIndexed(int),#104,as ours
@@ -4960,11 +4960,11 @@ engine,10500410,"USkeletalMesh::MatchRefBone(class FName, class FMatrix *)",#104
 engine,105004a0,"USkeletalMeshInstance::GetBoneCoords(unsigned long, enum ESpace)",#104 #134,as ours
 engine,10500930,"USkeletalMeshInstance::IsChannelActive(int, int)",#104,as ours
 engine,105009f0,"USkeletalMeshInstance::GetBonePosition(unsigned long, enum ESpace)",#104,as ours
-engine,10500a30,"virtual USkeletalMeshInstance::GetMoveCoords(class FMatrix *, bool)",#104,as ours
-engine,10500fc0,"FSkelAnimSeq::GetRotPos(class FQuat &, class FVector &, int, float) const",#104,as ours
+engine,10500a30,"virtual USkeletalMeshInstance::GetMoveCoords(class FMatrix *, bool)",#104 #140,as ours
+engine,10500fc0,"FSkelAnimSeq::GetRotPos(class FQuat &, class FVector &, int, float) const",#104 #140,as ours
 engine,10501350,virtual USkeletalMesh::GetAnimRootTranslation(class FName),#104,as ours
 engine,10501400,virtual USkeletalMeshInstance::ActiveVertStreamSize(void),#123,port:
-engine,10501420,USkeletalMeshInstance::ApplyAnimChannel(int),#21 #104,as ours
+engine,10501420,USkeletalMeshInstance::ApplyAnimChannel(int),#21 #104 #140,as ours
 engine,10501bb0,USkeletalMeshInstance::ApplyDirector(struct FBoneDirectorTrack &),#104 #134,as ours
 engine,10502d20,"virtual UAnimNotify_Sound::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
 engine,10502df0,"virtual UAnimNotify_Scripted::Notify(class UMeshInstance *, class AActor *)",#104,as ours
@@ -4977,15 +4977,15 @@ engine,105032f0,"virtual UAnimNotify_TurretFire::Notify(class UMeshInstance *, c
 engine,105033a0,"virtual UAnimNotify_Footstep::Notify(class UMeshInstance *, class AActor *)",#107 #104,as ours
 engine,10503440,virtual USkeletalMeshInstance::DebugAnim(class FOutputDevice &),#104,as ours
 engine,10504a80,"USkeletalMeshInstance::MatchRefBone(class FName, class FMatrix *)",#109,as ours
-engine,10504aa0,"USkeletalMeshInstance::GetBoneCoords(class FName, enum ESpace)",#104,as ours
+engine,10504aa0,"USkeletalMeshInstance::GetBoneCoords(class FName, enum ESpace)",#104 #140,as ours
 engine,10504ec0,"USkeletalMeshInstance::GetBonePosition(class FName, enum ESpace)",#109,as ours
-engine,10504f00,virtual USkeletalMeshInstance::UpdateAttachments(void),#21 #104,as ours
-engine,105053c0,"virtual UAnimNotify_Effect::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
+engine,10504f00,virtual USkeletalMeshInstance::UpdateAttachments(void),#21 #104 #140,as ours
+engine,105053c0,"virtual UAnimNotify_Effect::Notify(class UMeshInstance *, class AActor *)",#21 #104 #140,as ours
 engine,105056d0,"virtual UAnimNotify_DestroyEffect::Notify(class UMeshInstance *, class AActor *)",#104 #134,as ours
-engine,105057d0,"virtual UAnimNotify_CreateProjectile::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
+engine,105057d0,"virtual UAnimNotify_CreateProjectile::Notify(class UMeshInstance *, class AActor *)",#21 #104 #140,as ours
 engine,10505a90,"virtual UAnimNotify_SoundCue::Notify(class UMeshInstance *, class AActor *)",#107 #104,as ours
 engine,10505b00,"virtual UAnimNotify_MeleeHit::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
-engine,10505be0,"virtual UAnimNotify_GoRagdoll::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
+engine,10505be0,"virtual UAnimNotify_GoRagdoll::Notify(class UMeshInstance *, class AActor *)",#21 #104 #140,as ours
 engine,10506140,"virtual UAnimNotify_ReleaseGrenade::Notify(class UMeshInstance *, class AActor *)",#21 #104,fixed
 engine,105069e0,FUN_105069e0,#29,as ours
 engine,10507be0,USkeletalMesh::ConformSkeletonTo(class USkeletalMesh *),#104 #134,port:
@@ -4995,44 +4995,44 @@ engine,10507f40,"USkeletalMesh::SetAttachAlias(class FName, class FName, class F
 engine,105080a0,virtual UAnimNotify_SoundCue::PostLoad(void),#107 #104,as ours
 engine,10508140,virtual UAnimNotify_SoundCue::PostEditChange(void),#107,as ours
 engine,105081a0,"virtual UAnimNotify_Script::Notify(class UMeshInstance *, class AActor *)",#104,as ours
-engine,10508b70,AnalogTrack::Serialize(class FArchive &),#35,as ours
-engine,10509270,USkeletalMeshInstance::SetBonePlace(struct FBoneDirector const &),#104,as ours
+engine,10508b70,AnalogTrack::Serialize(class FArchive &),#35 #140,as ours
+engine,10509270,USkeletalMeshInstance::SetBonePlace(struct FBoneDirector const &),#104 #140,as ours
 engine,10509430,FMeshAnimLinkup::Setup,#104,as ours
 engine,10509540,virtual USkeletalMeshInstance::GetChannel(struct FPlayAnim const &),#104,as ours
 engine,105096a0,USkeletalMesh::ActualizeAnimLinkups(void),#104,as ours
 engine,105096e0,virtual USkeletalMeshInstance::SetMesh(class UMesh *),#104,as ours
 engine,10509780,"USkeletalMesh::AddSkelAnim(class UMeshAnimation *, int)",#104,as ours
-engine,10509850,"virtual USkeletalMeshInstance::GetMeshVerts(class AActor *, class FVector *, int, int &)",#104,as ours
+engine,10509850,"virtual USkeletalMeshInstance::GetMeshVerts(class AActor *, class FVector *, int, int &)",#104 #140,as ours
 engine,10509a00,"USkeletalMeshInstance::GetMeshVertsAndNormals(class AActor *, class TArray<class FVector> *)",#104 #134,port:
 engine,10509c10,"USkeletalMeshInstance::GetMeshJointsAndNormals(class AActor *, class TArray<class FVector> *, int)",#104 #134,fixed
-engine,10509dc0,"USkeletalMeshInstance::ApplyAnimation(class AActor const *, bool)",#104,as ours
+engine,10509dc0,"USkeletalMeshInstance::ApplyAnimation(class AActor const *, bool)",#104 #140,as ours
 engine,1050b330,"virtual USkeletalMeshInstance::GetFrame(class AActor *, class FLevelSceneNode *, class FVector *, int, int &, unsigned long)",#104,as ours
-engine,1050b350,"virtual UAnimNotify_BreakJoint::Notify(class UMeshInstance *, class AActor *)",#104,as ours
+engine,1050b350,"virtual UAnimNotify_BreakJoint::Notify(class UMeshInstance *, class AActor *)",#104 #140,as ours
 engine,1050b500,virtual ALevelInfo::PostLoad(void),#95,as ours
 engine,1050b910,FStaticLODModel::Serialize(class FArchive &),#43,fixed
 engine,1050bb30,virtual USkeletalMesh::GetRenderBoundingBox(class AActor const *),#104,as ours
 engine,1050bc00,virtual USkeletalMeshInstance::ComputeSkinVerts(struct FAnimMeshVertex *),#43,fixed
 engine,1050eaa0,"virtual USkeletalMeshInstance::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)",#43 #112,fixed
-engine,105124a0,"virtual UAnimNotify_MatSubAction::Notify(class UMeshInstance *, class AActor *)",#104,as ours
+engine,105124a0,"virtual UAnimNotify_MatSubAction::Notify(class UMeshInstance *, class AActor *)",#104 #140,as ours
 engine,10512860,virtual USkeletalMesh::PostLoad(void),#43 #104,fixed
 engine,10512a70,USkeletalMesh::PurgeNonCoreAnims(void),#104,as ours
 engine,10512ae0,USkeletalMesh::RemoveSkelAnim(class UMeshAnimation *),#104 #134,port:
 engine,10512b30,USkeletalMesh::ClearSkelAnims(void),#104 #134,port:
 engine,10513590,FSkelAnimSeq::Serialize(class FArchive &),#123,as ours
-engine,10513620,UMeshAnimation::ConstructMultiAnims(void),#104,as ours
-engine,10513a90,virtual UMeshAnimation::PostLoad(void),#104,as ours
-engine,10514080,virtual USkeletalMesh::Serialize(class FArchive &),#21 #104,as ours
+engine,10513620,UMeshAnimation::ConstructMultiAnims(void),#104 #140,as ours
+engine,10513a90,virtual UMeshAnimation::PostLoad(void),#104 #140,as ours
+engine,10514080,virtual USkeletalMesh::Serialize(class FArchive &),#21 #104 #140,as ours
 engine,105149d0,virtual UMeshAnimation::Serialize(class FArchive &),#104,as ours
 engine,10514a90,virtual USkeletalMesh::UseCylinderCollision(class AActor const *),#21,as ours
-engine,10514b70,"virtual USkeletalMesh::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)",#104,as ours
+engine,10514b70,"virtual USkeletalMesh::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)",#104 #140,as ours
 engine,10514e10,"virtual USkeletalMesh::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)",#104,as ours
 engine,10514ec0,virtual USkeletalMesh::GetCollisionBoundingBox(class AActor const *) const,#104,as ours
 engine,10514ff0,CompareInfluences,#123,as ours
 engine,105165d0,LODModelErase,#123,as ours
-engine,105167d0,UnSkeletalTools_CalculateNormals,#29,as ours
-engine,105176c0,virtual USkeletalMeshInstance::MeshBuildBounds(void),#104,as ours
+engine,105167d0,UnSkeletalTools_CalculateNormals,#29 #140,as ours
+engine,105176c0,virtual USkeletalMeshInstance::MeshBuildBounds(void),#104 #140,as ours
 engine,10517970,CoherenceFaceSort,#123,as ours
-engine,10517e00,ModelDataReSort,#35,as ours
+engine,10517e00,ModelDataReSort,#35 #140,as ours
 engine,10518580,CreateSkinningStream,#123,as ours
 engine,10518e80,FinalizeLodModel,#123,as ours
 engine,10518f70,"USkeletalMesh::GenerateLodModel(int, float, float, int, int)",#123,fixed
@@ -5048,7 +5048,7 @@ engine,1051bbb0,virtual USpriteEmitter::PostEditChange(void),#123,as ours
 engine,1051bbd0,virtual USpriteEmitter::Initialize(int),#104,as ours
 engine,1051bd60,virtual USpriteEmitter::CleanUp(void),#104,as ours
 engine,1051be00,virtual USpriteEmitter::UpdateParticles(float),#104,as ours
-engine,1051bf30,"virtual USpriteEmitter::FillVertexBuffer(class FSpriteParticleVertex **, class FLevelSceneNode *, unsigned long)",#104,as ours
+engine,1051bf30,"virtual USpriteEmitter::FillVertexBuffer(class FSpriteParticleVertex **, class FLevelSceneNode *, unsigned long)",#104 #140,as ours
 engine,1051eb00,FBspVertexStream::GetStreamData,#127,as ours
 engine,1051ece0,"virtual USpriteEmitter::RenderParticles(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)",#30 #104,fixed
 engine,1051f170,FStatGraph::Rescale,#123,as ours
@@ -5061,8 +5061,8 @@ engine,1051ff90,"FStatGraph::AddLine(class FString, class FColor, float, float)"
 engine,105200f0,"FStatGraph::AddLineAutoRange(class FString, class FColor)",#21,as ours
 engine,105201c0,FStatGraph::Reset(void),#21,as ours
 engine,10520270,"FStatGraph::AddDataPoint(class FString, float, int)",#21,as ours
-engine,105203d0,"FStatGraph::Exec(char const *, class FOutputDevice &)",#21,as ours
-engine,10520960,"FStatGraph::Render(class UViewport *, class FRenderInterface *)",#21,as ours
+engine,105203d0,"FStatGraph::Exec(char const *, class FOutputDevice &)",#21 #140,as ours
+engine,10520960,"FStatGraph::Render(class UViewport *, class FRenderInterface *)",#21 #140,as ours
 engine,105216d0,virtual UStaticMesh::Destroy(void),#43,fixed
 engine,10521770,"virtual UStaticMesh::Rename(char const *, class UObject *)",#115,as ours
 engine,10521840,virtual UStaticMesh::GetRenderBoundingBox(class AActor const *),#115,as ours
@@ -5076,9 +5076,9 @@ engine,10523b70,virtual UStaticMesh::DetermineShaderUsage(class AActor *),#115,a
 engine,10523cb0,"UStaticMeshInstance::CalculateStaticMeshLighting(class AActor *, int)",#112,fixed
 engine,105253d0,UStaticMesh::StaticConstructor(void),#115,as ours
 engine,10525910,"operator<<(FArchive&, FStaticMeshLegacyCollision&)",#35,as ours
-engine,10525bd0,TLazyArray::Serialize,#30,as ours
+engine,10525bd0,TLazyArray::Serialize,#30 #140,as ours
 engine,105260a0,virtual UStaticMesh::PostLoad(void),#43,fixed
-engine,10527330,virtual UStaticMesh::Serialize(class FArchive &),#21 #95,as ours
+engine,10527330,virtual UStaticMesh::Serialize(class FArchive &),#21 #95 #140,as ours
 engine,10527a00,virtual UStaticMeshInstance::Serialize(class FArchive &),#21 #95,as ours
 engine,1052baf0,FCollisionCache::UpdateMatrices,#127,as ours
 engine,1052bd30,FUN_1052bd30,#130,as ours
@@ -5086,8 +5086,8 @@ engine,1052c030,virtual UStaticMesh::UseCylinderCollision(class AActor const *),
 engine,1052c040,virtual UStaticMesh::GetCollisionBoundingBox(class AActor const *) const,#115,as ours
 engine,1052c5c0,FUN_1052c5c0,#29,as ours
 engine,1052cac0,FUN_1052cac0,#29 #130,as ours
-engine,1052d140,FUN_1052d140,#29,as ours
-engine,1052d2b0,FUN_1052d2b0,#29,as ours
+engine,1052d140,FUN_1052d140,#29 #140,as ours
+engine,1052d2b0,FUN_1052d2b0,#29 #140,as ours
 engine,1052d470,FUN_1052d470,#29 #130,as ours
 engine,1052d5e0,FUN_1052d5e0,#29 #130,as ours
 engine,1052db00,FLineTreeCheck::Walk,#127,as ours
@@ -5096,7 +5096,7 @@ engine,1052ed60,FUN_1052ed60,#130,as ours
 engine,1052f6d0,FCachedTreeCheck::WalkPoint,#127,as ours
 engine,1052fbe0,FBoxTreeCheck::Walk,#127 #130,as ours
 engine,10530500,"virtual UStaticMesh::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)",#84 #130,as ours
-engine,10530a60,"virtual UStaticMesh::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)",#84,as ours
+engine,10530a60,"virtual UStaticMesh::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)",#84 #140,as ours
 engine,105316d0,"UTerrainSector::GetGlobalVertex(int, int)",#109,as ours
 engine,10531830,virtual UTerrainPrimitive::GetRenderBoundingBox(class AActor const *),#109,as ours
 engine,105318c0,virtual UTerrainPrimitive::Serialize(class FArchive &),#95 #109,as ours
@@ -5117,7 +5117,7 @@ engine,10537590,"ATerrainInfo::LineCheck(struct FCheckResult &, class FVector co
 engine,10538610,"ATerrainInfo::PointCheck(struct FCheckResult &, class FVector const &, class FVector const &, int)",#84 #109,as ours
 engine,1053b160,SortDecoInstances,#123,as ours
 engine,1053bfc0,"UTerrainSector::PassShouldRenderTriangle(int, int, int, int, int)",#123,as ours
-engine,1053c250,UTerrainSector::StaticLight(int),#21,as ours
+engine,1053c250,UTerrainSector::StaticLight(int),#21 #140,as ours
 engine,1053c560,"virtual UTerrainPrimitive::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)",#84 #109,as ours
 engine,1053c5f0,"virtual UTerrainPrimitive::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)",#84 #109,as ours
 engine,1053c690,virtual UTerrainMaterial::HasFallback(void),#109,as ours
@@ -5201,7 +5201,7 @@ engine,1054fa00,FUN_1054fa00,#108,as ours
 engine,1054fb60,virtual UPalette::Serialize(class FArchive &),#95 #134,as ours
 engine,1054fda0,FMipmap<<,#123,as ours
 engine,10550400,SerializeMips,#40,fixed
-engine,10550560,virtual UTexture::Serialize(class FArchive &),#95,as ours
+engine,10550560,virtual UTexture::Serialize(class FArchive &),#95 #140,as ours
 engine,10550790,"virtual UTexture::Init(int, int)",#119,as ours
 engine,10551b80,UCubemap::UCubemap(void),#112,as ours
 engine,10551c30,UEnvLightmap::UEnvLightmap(void),#112,fixed
@@ -5211,24 +5211,24 @@ engine,10551e40,virtual UModel::GetCollisionBoundingBox(class AActor const *) co
 engine,10552020,virtual UModel::GetRenderBoundingBox(class AActor const *),#115,as ours
 engine,10552040,virtual UModel::GetEncroachExtent(class AActor *),#115,as ours
 engine,10552070,virtual UModel::GetEncroachCenter(class AActor *),#115,as ours
-engine,105520a0,FastLineCheckNode,#84,as ours
+engine,105520a0,FastLineCheckNode,#84 #140,as ours
 engine,10552240,FPointCheckInfo::FPointCheckInfoBase,#123,as ours
 engine,105522f0,FPointCheckInfo::GatherHull,#123,as ours
 engine,10552890,FPointCheckInfo::TestPlane,#123,as ours
 engine,10552a60,"UModel::FastLineCheck(class FVector const &, class FVector const &)",#84,as ours
-engine,10552b10,LineCheckPoint,#84,as ours
+engine,10552b10,LineCheckPoint,#84 #140,as ours
 engine,10553540,FLineCheckInfo::ClipPlane,#127,as ours
 engine,105536d0,FindNodeAt,#123,as ours
 engine,105538e0,"UModel::PointRegion(class AZoneInfo *, class FVector const &) const",#112 #115,as ours
 engine,10553e00,FPointCheckInfo::BoxCheck,#21 #134,as ours
-engine,105563f0,"virtual UModel::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)",#84,as ours
-engine,10556aa0,FLineCheckInfo::BoxLineCheck,#21,as ours
+engine,105563f0,"virtual UModel::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)",#84 #140,as ours
+engine,10556aa0,FLineCheckInfo::BoxLineCheck,#21 #140,as ours
 engine,105592b0,"virtual UModel::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)",#84 #134,as ours
 engine,10559f60,UModel::ConvexVolumeNodes,#115,as ours
 engine,1055a110,"UModel::ConvexVolumeMultiCheck(class FBox &, class FPlane *, int, class FVector const &, class TArray<int> &)",#115,as ours
 engine,1055a2f0,virtual UTrailEmitter::UpdateParticles(float),#104,as ours
 engine,1055a3d0,virtual UTrailEmitter::PostEditChange(void),#123,as ours
-engine,1055a410,"virtual UTrailEmitter::SpawnParticle(int, float, int, int, class FVector const &, class FMatrix const &)",#104,as ours
+engine,1055a410,"virtual UTrailEmitter::SpawnParticle(int, float, int, int, class FVector const &, class FMatrix const &)",#104 #140,as ours
 engine,1055a660,virtual UTrailEmitter::CleanUp(void),#21 #104,as ours
 engine,1055a720,"virtual UTrailEmitter::UpdateParticle(float, int)",#104,as ours
 engine,1055ad10,virtual UTrailEmitter::Initialize(int),#104,as ours
@@ -5237,7 +5237,7 @@ engine,1055c360,static FURL::StaticInit(void),#114,as ours
 engine,1055c540,static FURL::StaticExit(void),#114,as ours
 engine,1055c690,FURL::IsInternal(void) const,#114,as ours
 engine,1055c710,FURL::IsLocalInternal(void) const,#21 #134,as ours
-engine,1055c7b0,FURL::String(int) const,#21,as ours
+engine,1055c7b0,FURL::String(int) const,#21 #140,as ours
 engine,1055c9a0,"FURL::SaveURLConfig(char const *, char const *, char const *) const",#114,as ours
 engine,1055ca90,FURL::HasOption(char const *) const,#114,as ours
 engine,1055cb50,"FURL::GetOption(char const *, char const *) const",#114,as ours
@@ -5246,7 +5246,7 @@ engine,1055ce40,FURL::FURL(char const *),#21 #134,as ours
 engine,1055cf20,"operator<<(class FArchive &, class FURL &)",#95,as ours
 engine,1055cfe0,FURL::AddOption(char const *),#114,as ours
 engine,1055d120,"FURL::LoadURLConfig(char const *, char const *)",#114,as ours
-engine,1055d1e0,"FURL::FURL(class FURL const *, char const *, enum ETravelType)",#21,as ours
+engine,1055d1e0,"FURL::FURL(class FURL const *, char const *, enum ETravelType)",#21 #140,as ours
 engine,1055dd20,virtual UVertMesh::MeshGetInstanceClass(void),#115,as ours
 engine,1055dd30,virtual UVertMesh::GetRenderBoundingBox(class AActor const *),#115,as ours
 engine,1055ddc0,virtual UVertMesh::GetRenderBoundingSphere(class AActor const *),#115,as ours
@@ -5259,13 +5259,13 @@ engine,1055e2c0,"virtual UVertMesh::GetAnimNamed(class FName, bool)",#115,as our
 engine,1055e310,virtual UVertMeshInstance::GetRenderBoundingBox(class AActor const *),#30 #104,as ours
 engine,1055e430,virtual UVertMeshInstance::SetScale(class FVector const &),#104,as ours
 engine,1055ed90,virtual UVertMeshInstance::Serialize(class FArchive &),#21,as ours
-engine,1055eea0,"virtual UVertMeshInstance::GetMeshVerts(class AActor *, class FVector *, int, int &)",#104,as ours
-engine,1055f080,"virtual UVertMeshInstance::GetFrame(class AActor *, class FLevelSceneNode *, class FVector *, int, int &, unsigned long)",#104,as ours
+engine,1055eea0,"virtual UVertMeshInstance::GetMeshVerts(class AActor *, class FVector *, int, int &)",#104 #140,as ours
+engine,1055f080,"virtual UVertMeshInstance::GetFrame(class AActor *, class FLevelSceneNode *, class FVector *, int, int &, unsigned long)",#104 #140,as ours
 engine,1055f890,virtual UVertMeshInstance::GetChannel(struct FPlayAnim const &),#109,as ours
-engine,1055f8b0,virtual UVertMeshInstance::MeshBuildBounds(void),#104,as ours
+engine,1055f8b0,virtual UVertMeshInstance::MeshBuildBounds(void),#104 #140,as ours
 engine,1055fbe0,UVertMesh::RenderPreProcess(void),#115,as ours
 engine,10560100,"virtual UVertMeshInstance::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)",#30,fixed
-engine,10561000,virtual UVertMesh::Serialize(class FArchive &),#21,as ours
+engine,10561000,virtual UVertMesh::Serialize(class FArchive &),#21 #140,as ours
 engine,10561570,"virtual UVisionModeNormal::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)",#123,as ours
 engine,10561590,"virtual UVisionModeEnhance::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)",#123,as ours
 engine,105615b0,"virtual UVisionModeDistort::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)",#112,as ours
@@ -5274,34 +5274,34 @@ engine,10561650,"virtual UVisionModeScavDrill::SetVisionMode(class UViewport *, 
 engine,10561700,"virtual UVisionModeNormal::GetSkelMeshShader(class UViewport *, class AActor *, float)",#123,as ours
 engine,10561710,"virtual UVisionModeHit::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)",#112,as ours
 engine,105617f0,"virtual UVisionModeSniper::GetSkelMeshShader(class UViewport *, class AActor *, float)",#119 #123,as ours
-engine,10561b00,virtual AVolume::PostBeginPlayEx(void),#81 #91,as ours
+engine,10561b00,virtual AVolume::PostBeginPlayEx(void),#81 #91 #140,as ours
 engine,10562020,UProfileManager::ReloadProfile(int),#123,as ours
 engine,10562040,virtual UProfileManager::VerifyProfile(class FString const &),#95,as ours
 engine,10562120,"UProfileManager::UpdateURL(class FURL &, class FString const &, class FString const &)",#95 #134,as ours
 engine,105621d0,UProfileManager::GetSystemDirectory(void),#95,as ours
 engine,105622c0,UProfileManager::GetProfilesRoot(void),#95,as ours
 engine,10562330,UProfileManager::ProfileInUse(int),#95,as ours
-engine,10562470,virtual UProfileManager::UpdateProfile(int),#95,as ours
+engine,10562470,virtual UProfileManager::UpdateProfile(int),#95 #140,as ours
 engine,10562600,UProfileManager::GetCurrentPlayerName(void),#95,as ours
-engine,10562650,"UProfileManager::GetProfileFilename(class FString const &, int)",#95,as ours
+engine,10562650,"UProfileManager::GetProfileFilename(class FString const &, int)",#95 #140,as ours
 engine,105627f0,virtual UProfileManager::GetProfileDirectory(class FString const &),#95,as ours
 engine,10562920,UProfileManager::FormatProfileList(class TArray<class FString> &),#95,as ours
 engine,105629e0,UProfileManager::FindProfileIndex(class FString const &),#95,as ours
-engine,10562ab0,"virtual UProfileManager::Init(class UClient *, class FString)",#95,as ours
+engine,10562ab0,"virtual UProfileManager::Init(class UClient *, class FString)",#95 #140,as ours
 engine,10562c0e,Catch@10562c0e,#95,as ours
 engine,10562c22,Catch@10562c22,#95 #134,as ours
-engine,10562c40,"UProfileManager::LoadProfileConfig(int, int)",#95,as ours
+engine,10562c40,"UProfileManager::LoadProfileConfig(int, int)",#95 #140,as ours
 engine,10562fa0,UProfileManager::UProfileManager(void),#95,as ours
 engine,10563000,virtual UProfileManager::Destroy(void),#95,as ours
 engine,1056308b,Catch@1056308b,#95,as ours
 engine,1056309f,Catch@1056309f,#95,as ours
 engine,105630c0,UProfileManager::FindProfiles(int),#95,as ours
 engine,105631b0,"virtual UProfileManager::NewProfile(class FString const &, int)",#95 #134,as ours
-engine,10563290,"virtual UProfileManager::LoadProfile(int, int, bool)",#95,as ours
+engine,10563290,"virtual UProfileManager::LoadProfile(int, int, bool)",#95 #140,as ours
 engine,10563430,"virtual UProfileManager::DeleteProfile(int, int, int)",#95,as ours
-engine,10563520,"virtual UProfileManager::AddProfileInfo(class FString const &, int)",#95,as ours
+engine,10563520,"virtual UProfileManager::AddProfileInfo(class FString const &, int)",#95 #140,as ours
 engine,105636d0,UProfileManager::~UProfileManager(void),#95,as ours
-engine,10563740,"virtual UProfileManager::Exec(char const *, class FOutputDevice &)",#21 #95,as ours
+engine,10563740,"virtual UProfileManager::Exec(char const *, class FOutputDevice &)",#21 #95 #140,as ours
 engine,10563e90,"UStimulus::execGroup(struct FFrame &, void *)",#108,as ours
 engine,10563f40,UStimulus::PostToIndividual(class AActor *),#64,as ours
 engine,10563f60,UStimulus::PostToWorld(void),#64,as ours
@@ -5332,7 +5332,7 @@ engine,105665f0,"virtual UNetConnection::Serialize(char const *, enum EName)",#1
 engine,10566690,virtual UNetConnection::IsNetReady(int),#99,as ours
 engine,10566750,UNetConnection::PreSend(int),#99,as ours
 engine,10566850,UNetConnection::PostSend(void),#99,as ours
-engine,105668f0,"UNetConnection::SendRawBunch(class FOutBunch &, int)",#21 #99,as ours
+engine,105668f0,"UNetConnection::SendRawBunch(class FOutBunch &, int)",#21 #99 #140,as ours
 engine,10566af0,FGuid<<,#123,as ours
 engine,10566be0,virtual UDemoRecConnection::LowLevelGetRemoteAddress(void),#127,as ours
 engine,10566c80,"virtual UDemoRecConnection::LowLevelSend(void *, int)",#99,as ours
@@ -5346,7 +5346,7 @@ engine,10567240,UDownload::StaticConstructor(void),#35,fixed
 engine,105672e0,virtual UDownload::Serialize(class FArchive &),#127,as ours
 engine,10567370,virtual UDownload::TrySkipFile(void),#127,as ours
 engine,10567390,"virtual UDownload::ReceiveFile(class UNetConnection *, int, char const *, int)",#99,as ours
-engine,10567430,"virtual UDownload::ReceiveData(unsigned char *, int)",#21 #99,as ours
+engine,10567430,"virtual UDownload::ReceiveData(unsigned char *, int)",#21 #99 #140,fixed
 engine,105676b0,virtual UDownload::DownloadError(char const *),#127,as ours
 engine,10567740,virtual UDownload::Destroy(void),#127,as ours
 engine,105677f0,UChannelDownload::StaticConstructor(void),#35,fixed
@@ -5354,7 +5354,7 @@ engine,10567870,virtual UChannelDownload::Serialize(class FArchive &),#127,as ou
 engine,10567900,virtual UChannelDownload::Destroy(void),#127,as ours
 engine,10567990,static UNetDriver::GetNetworkState(void),#123 #120,as ours
 engine,105679a0,static UNetDriver::SetNetworkState(enum kNetworkState),#123 #120,as ours
-engine,105679b0,UNetDriver::StaticConstructor(void),#21,as ours
+engine,105679b0,UNetDriver::StaticConstructor(void),#21 #140,as ours
 engine,10567de0,virtual UNetDriver::AssertValid(void),#123 #120,as ours
 engine,10567df0,"virtual UNetDriver::InitConnect(class FNetworkNotify *, class FURL &, class FString &)",#21,as ours
 engine,10567e00,"virtual UNetDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)",#123 #120,as ours
@@ -5367,13 +5367,13 @@ engine,10568120,UNetPendingLevel::Destroy,#35 #99,as ours
 engine,105686c0,FUN_105686c0,#108,as ours
 engine,10568b60,UChannel::MaxSendBytes(void),#21 #99,as ours
 engine,10568c20,virtual UChannel::Tick(void),#21 #99,as ours
-engine,10568d30,"UChannel::SendBunch(class FOutBunch *, int)",#21 #99,as ours
+engine,10568d30,"UChannel::SendBunch(class FOutBunch *, int)",#21 #99 #140,as ours
 engine,10569020,virtual UChannel::ReceivedNak(int),#21 #99,as ours
 engine,105690e0,virtual UControlChannel::ReceivedBunch(class FInBunch &),#99 #134,as ours
 engine,105691b0,"virtual UControlChannel::Serialize(char const *, enum EName)",#120,as ours
 engine,105692a0,virtual UActorChannel::Tick(void),#99 #134,as ours
-engine,10569320,virtual UFileChannel::ReceivedBunch(class FInBunch &),#99,as ours
-engine,105696a0,virtual UFileChannel::Tick(void),#99,as ours
+engine,10569320,virtual UFileChannel::ReceivedBunch(class FInBunch &),#99 #140,as ours
+engine,105696a0,virtual UFileChannel::Tick(void),#99 #140,as ours
 engine,10569860,"virtual UNetConnection::Exec(char const *, class FOutputDevice &)",#21,as ours
 engine,10569970,UNetConnection::SendPackageMap(void),#21 #99,fixed
 engine,10569d10,UNetConnection::ReceivedNak(int),#99,as ours
@@ -5388,15 +5388,15 @@ engine,1056a3f0,virtual UChannelDownload::TrySkipFile(void),#127,as ours
 engine,1056a500,virtual UNetDriver::TickFlush(void),#99,as ours
 engine,1056a5a0,virtual UNetDriver::TickDispatch(float),#99,as ours
 engine,1056a660,virtual UNetDriver::Destroy(void),#99,as ours
-engine,1056a770,"virtual UNetDriver::Exec(char const *, class FOutputDevice &)",#21,as ours
+engine,1056a770,"virtual UNetDriver::Exec(char const *, class FOutputDevice &)",#21 #140,as ours
 engine,1056b0c0,virtual UChannel::Close(void),#99,as ours
 engine,1056b180,UActorChannel::UActorChannel(void),#99,as ours
 engine,1056b1d0,virtual UActorChannel::Close(void),#99,as ours
 engine,1056b260,UNetConnection::PurgeAcks(void),#99,as ours
 engine,1056b320,UDemoRecDriver::UpdateDemoTime(float *),#99 #120,fixed
-engine,1056b5a0,UDemoRecDriver::SpawnDemoRecSpectator(class UNetConnection *),#99,as ours
+engine,1056b5a0,UDemoRecDriver::SpawnDemoRecSpectator(class UNetConnection *),#99 #140,as ours
 engine,1056b8c0,virtual UPackageMapLevel::CanSerializeObject(class UObject *),#99,as ours
-engine,1056b910,"virtual UPackageMapLevel::SerializeObject(class FArchive &, class UClass *, class UObject *&)",#21 #99,as ours
+engine,1056b910,"virtual UPackageMapLevel::SerializeObject(class FArchive &, class UClass *, class UObject *&)",#21 #99 #140,as ours
 engine,1056c060,FBufferWriter::Serialize,#127,as ours
 engine,1056c0f0,virtual UActorChannel::Serialize(class FArchive &),#21,as ours
 engine,1056c150,UDemoPlayPendingLevel::Tick,#114,as ours
@@ -5412,23 +5412,23 @@ engine,1056cb90,virtual UFileChannel::Destroy(void),#21 #99 #134,as ours
 engine,1056cc50,virtual UNetConnection::Destroy(void),#99 #131 #134,as ours
 engine,1056cdb0,"UNetConnection::CreateChannel(enum EChannelType, int, int)",#99,as ours
 engine,1056cee0,UNetConnection::ReceiveFile(int),#99,as ours
-engine,1056d030,UDemoPlayPendingLevel::NotifyReceivedText,#21 #99,as ours
+engine,1056d030,UDemoPlayPendingLevel::NotifyReceivedText,#21 #99 #140,as ours
 engine,1056d380,"virtual UChannelDownload::ReceiveFile(class UNetConnection *, int, char const *, int)",#99,as ours
 engine,1056d4b0,UPendingLevel::UPendingLevel,#21,as ours
 engine,1056d530,UNetPendingLevel::UNetPendingLevel,#21 #99,as ours
 engine,1056d920,virtual UActorChannel::ReceivedNak(int),#99,as ours
-engine,1056d9f0,UActorChannel::SetChannelActor(class AActor *),#21 #99,as ours
-engine,1056dcb0,virtual UActorChannel::ReceivedBunch(class FInBunch &),#99,as ours
-engine,1056ec00,UActorChannel::ReplicateActor(void),#21 #99,as ours
-engine,1056fa40,UNetConnection::ReceivedPacket(struct FBitReader &),#21 #99,as ours
+engine,1056d9f0,UActorChannel::SetChannelActor(class AActor *),#21 #99 #140,as ours
+engine,1056dcb0,virtual UActorChannel::ReceivedBunch(class FInBunch &),#99 #140,fixed
+engine,1056ec00,UActorChannel::ReplicateActor(void),#21 #99 #140,fixed
+engine,1056fa40,UNetConnection::ReceivedPacket(struct FBitReader &),#21 #99 #140,fixed
 engine,105702d0,"virtual UNetConnection::SendAck(int, int)",#99,as ours
-engine,10570540,FCodecBWT::Encode,#21 #99,as ours
+engine,10570540,FCodecBWT::Encode,#21 #99 #140,as ours
 engine,10570780,FCodecBWT::CompareCompressPosition,#99 #132,as ours
 engine,105707e0,FCodecBWT::Decode,#21 #99 #134,fixed
 engine,10570a40,FCodecHuffman::Decode,#21 #99 #134,fixed
 engine,10570bd0,FUN_10570bd0,#29 #134,as ours
 engine,10570cf0,FUN_10570cf0,#29 #134,as ours
-engine,10570f20,FCodecFull::Code,#21 #99,as ours
+engine,10570f20,FCodecFull::Code,#21 #99 #140,as ours
 engine,105711a0,FCodecFull::Encode,#99 #134,fixed
 engine,10571230,FCodecFull::Decode,#127,as ours
 engine,10571240,FCodecFull::Decode,#99,as ours
@@ -5437,21 +5437,21 @@ engine,10571380,UNetPendingLevel::NotifyReceivedFile,#21 #99,as ours
 engine,10571520,UNetConnection::UNetConnection(void),#99 #134,as ours
 engine,10571660,virtual UNetConnection::Serialize(class FArchive &),#123 #120,port:
 engine,105717a0,"UNetConnection::ReceivedRawPacket(void *, int)",#99,as ours
-engine,10571900,virtual UNetConnection::FlushNet(void),#99,as ours
-engine,10571df0,virtual UNetConnection::Tick(void),#99,as ours
+engine,10571900,virtual UNetConnection::FlushNet(void),#99 #140,as ours
+engine,10571df0,virtual UNetConnection::Tick(void),#99 #140,fixed
 engine,10572410,virtual UDemoRecConnection::FlushNet(void),#99,as ours
-engine,10572420,virtual UDemoRecDriver::TickDispatch(float),#21 #99,as ours
-engine,105727a0,FCodecHuffman::Encode,#99,as ours
+engine,10572420,virtual UDemoRecDriver::TickDispatch(float),#21 #99 #140,as ours
+engine,105727a0,FCodecHuffman::Encode,#99 #140,as ours
 engine,10572bf0,FHuffman::FHuffman,#21,as ours
 engine,10572c00,FHuffman::WriteTable,#99,as ours
 engine,10572c70,FHuffman::PrependBit,#21 #99,as ours
-engine,10572ff0,"UNetConnection::UNetConnection(class UNetDriver *, class FURL const &)",#99,as ours
+engine,10572ff0,"UNetConnection::UNetConnection(class UNetDriver *, class FURL const &)",#99 #140,as ours
 engine,10573300,"UDemoRecConnection::UDemoRecConnection(class UNetDriver *, class FURL const &)",#99,as ours
-engine,10573370,"virtual UDemoRecDriver::InitConnect(class FNetworkNotify *, class FURL &, class FString &)",#21 #99,as ours
-engine,10573520,"virtual UDemoRecDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)",#21 #99,as ours
+engine,10573370,"virtual UDemoRecDriver::InitConnect(class FNetworkNotify *, class FURL &, class FString &)",#21 #99 #140,as ours
+engine,10573520,"virtual UDemoRecDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)",#21 #99 #140,as ours
 engine,105738b0,UNetPendingLevel::NotifyReceivedText,#99,fixed
 engine,105743e0,UDownload::DownloadDone,#127,as ours
-engine,105743f0,virtual UDownload::DownloadDone(void),#21 #99,as ours
+engine,105743f0,virtual UDownload::DownloadDone(void),#21 #99 #140,as ours
 engine,10574a60,KBatchContextCreate,#128,as ours
 engine,10574bb0,KLogConstraintType,#128,as ours
 engine,10574c50,virtual AKHinge::preKarmaStep(float),#128,as ours
@@ -5469,7 +5469,7 @@ engine,10575780,CallPreConstraintStep,#123,as ours
 engine,105759e0,KModelBoxesOverlap,#117,as ours
 engine,10575ae0,ActorsShouldCollide,#117,as ours
 engine,105760d0,MstContactGroupCreate,#123,as ours
-engine,105762b0,KBatchIntersectBucket,#30,as ours
+engine,105762b0,KBatchIntersectBucket,#30 #140,as ours
 engine,10576770,KBatchTest,#128,as ours
 engine,10576880,KBatchFlatten,#128,as ours
 engine,10576e10,KBatchIntersectEach,#128,as ours
@@ -5552,8 +5552,8 @@ engine,1057fd90,KPerContactCB,#117,as ours
 engine,10580670,PartitionContainsRagdoll,#123,as ours
 engine,10580720,CallPreBodyStep,#123,as ours
 engine,105807e0,virtual UKarmaParams::PostEditChange(void),#128,as ours
-engine,10580af0,virtual AActor::postKarmaStep(void),#92,as ours
-engine,10580dc0,virtual AActor::physKarma(float),#92,as ours
+engine,10580af0,virtual AActor::postKarmaStep(void),#92 #140,as ours
+engine,10580dc0,virtual AActor::physKarma(float),#92 #140,as ours
 engine,105813a0,virtual AActor::preContactUpdate(void),#108,as ours
 engine,10581470,"AActor::execKSetMass(struct FFrame &, void *)",#108,as ours
 engine,10581560,"AActor::execKGetMass(struct FFrame &, void *)",#108,as ours
@@ -5568,12 +5568,12 @@ engine,10581f50,"AActor::execKGetActorGravScale(struct FFrame &, void *)",#108,a
 engine,10582010,"AActor::execKSetSkelVel(struct FFrame &, void *)",#108,as ours
 engine,10582250,"AActor::execKSetStayUpright(struct FFrame &, void *)",#108,as ours
 engine,10582380,"AActor::execKSetStayUprightParams(struct FFrame &, void *)",#108,as ours
-engine,105824a0,AActor::preKarmaStep_skeletal(float),#92,as ours
+engine,105824a0,AActor::preKarmaStep_skeletal(float),#92 #140,as ours
 engine,10582740,KUpdateJoined,#128,as ours
 engine,10582b40,FUN_10582b40,#108,as ours
 engine,10582d20,KTermGameKarma(void),#128,as ours
 engine,10583000,KTermConstraintKarma,#128,as ours
-engine,10583100,virtual AActor::preKarmaStep(float),#92,as ours
+engine,10583100,virtual AActor::preKarmaStep(float),#92 #140,as ours
 engine,10583390,"AActor::execKAddBoneLifter(struct FFrame &, void *)",#108,as ours
 engine,10583620,KTermBodyConstraints,#128,as ours
 engine,10583940,FUN_10583940,#108,as ours
@@ -5595,10 +5595,10 @@ engine,10587080,KModelDestroy,#128,as ours
 engine,10587160,KTermActorDynamics,#128,as ours
 engine,105872d0,KTermActorCollision,#128,as ours
 engine,105873e0,FindModelSafetime,#117,as ours
-engine,10587850,CheckSim,#92,as ours
+engine,10587850,CheckSim,#92 #140,as ours
 engine,10587b90,AddPostBodyStep,#35,as ours
 engine,10587c50,AddPostConstraintStep,#35,as ours
-engine,10587d30,KWorldStepSafeTime,#92,as ours
+engine,10587d30,KWorldStepSafeTime,#92 #140,as ours
 engine,105885e0,KMarkPairsStale,#117,as ours
 engine,10588660,KCloseStalePairs,#117,as ours
 engine,10588710,AActor::KFreezeRagdoll(void),#108,as ours
@@ -5611,8 +5611,8 @@ engine,10589060,KDestroyRagdollModel,#128,as ours
 engine,10589110,KTermSkeletonKarma,#128,as ours
 engine,10589460,AActor::KDestroyJointChain(int),#108,as ours
 engine,10589690,KLevelDebugDraw,#128,port:
-engine,10589750,AddConvexPrim,#35,as ours
-engine,1058a2c0,ModelToHullsWorker,#35,as ours
+engine,10589750,AddConvexPrim,#35 #140,as ours
+engine,1058a2c0,ModelToHullsWorker,#35 #140,as ours
 engine,1058a580,"KModelToHulls(class FKAggregateGeom *, class UModel *, class FVector const &)",#128,as ours
 engine,1058a780,RemoveActiveActorFromBody,#117,as ours
 engine,1058a820,AddActiveActorFromBody,#117,as ours
@@ -5631,11 +5631,11 @@ engine,1058c540,KActivateSkeletonKarma,#128,as ours
 engine,1058c9b0,AActor::physKarmaRagDoll(float),#108,as ours
 engine,1058d150,KTriListQuery,#117,as ours
 engine,1058ebd0,KTriListGenerator,#117,port:
-engine,1058ee30,KCreateAssetDB,#21,as ours
+engine,1058ee30,KCreateAssetDB,#21 #140,as ours
 engine,1058f0f0,KInitActorDynamics,#128,as ours
 engine,1058f710,KInitActorKarma,#128,as ours
 engine,1058f8d0,KInitLevelKarma,#117,as ours
-engine,1058ffa0,KInitGameKarma,#21,as ours
+engine,1058ffa0,KInitGameKarma,#21 #140,as ours
 engine,105902c0,KInitConstraintKarma,#128,as ours
 engine,10591370,UpdateModelPairs,#117,as ours
 engine,105914c0,KUpdateContacts,#117,as ours
@@ -5651,8 +5651,10 @@ engine,10592770,MdtConstraintDestroy,#137,as ours
 engine,105927c0,MdtConstraintEnable,#137,as ours
 engine,10592850,MdtConstraintDisable,#137,as ours
 engine,105928c0,MdtConstraintIsEnabled,#137,as ours
+engine,105928d0,MeFGetName,#139,as ours
 engine,105928e0,MdtConstraintGetRowCount,#137,as ours
 engine,10592940,MdtConstraintGetBody,#137,as ours
+engine,10592950,MeFModelGetUseFastSpin,#139,as ours
 engine,10592960,MdtConstraintGetForce,#137,as ours
 engine,105929a0,MdtConstraintGetTorque,#137,as ours
 engine,105929e0,MdtConstraintGetPosition,#137,as ours
@@ -5661,21 +5663,26 @@ engine,10592ab0,FUN_10592ab0,#137,as ours
 engine,10592af0,FUN_10592af0,#137,as ours
 engine,10592bf0,FUN_10592bf0,#137,as ours
 engine,10592cd0,MdtConstraintSetBodies,#137,as ours
+engine,10592ce0,MeFModelSetUseFastSpinAxis,#139,as ours
 engine,10592cf0,FUN_10592cf0,#137,as ours
 engine,10592d60,MdtConstraintBodySetPositionRel,#137,as ours
+engine,10592e40,FUN_10592e40,#139,fixed
 engine,10593080,MdtConstraintBodySetAxesRel,#137,fixed
 engine,10593340,MdtConstraintSetSortKey,#137,as ours
 engine,105933c0,MdtBSJointCreate,#137,as ours
 engine,10593410,FUN_10593410,#137,as ours
+engine,10593450,FUN_10593450,#139,as ours
 engine,10593460,MdtConstraintDCastBSJoint,#137,as ours
 engine,10593480,MdtContactGroupCreate,#137,as ours
 engine,105934f0,MdtContactGroupDestroy,#137,as ours
 engine,10593540,MdtContactGroupReset,#137,as ours
 engine,105935f0,MdtContactGroupSetPair,#137,as ours
+engine,10593610,FUN_10593610,#139,as ours
 engine,10593620,MdtConstraintDCastContactGroup,#137,as ours
 engine,10593640,MdtContactGroupGetFirstContact,#137,as ours
 engine,10593650,MdtContactGroupGetPair,#137,as ours
 engine,10593660,FUN_10593660,#137,as ours
+engine,10593670,FUN_10593670,#139,as ours
 engine,10593680,MdtContactGroupGetNextContact,#137,as ours
 engine,105936a0,MdtContactGroupAppendContact,#137,as ours
 engine,10593710,MdtContactGroupRemoveContact,#137,as ours
@@ -5683,6 +5690,7 @@ engine,105937a0,MdtContactGroupCreateContact,#137,as ours
 engine,105937e0,MdtContactGroupDestroyContact,#137,as ours
 engine,10593800,MdtSkeletalCreate,#137,as ours
 engine,10593850,MdtSkeletalReset,#137,as ours
+engine,105938e0,FUN_105938e0,#139,as ours
 engine,105938f0,MdtConstraintDCastSkeletal,#137,as ours
 engine,10593920,MdtSkeletalGetConeHalfAngleX,#137,fixed
 engine,10593940,MdtSkeletalGetConeHalfAngleY,#137,fixed
@@ -5697,12 +5705,15 @@ engine,10593ec0,FUN_10593ec0,#137,as ours
 engine,10593ee0,MdtSkeletalSetTwistDamping,#137,as ours
 engine,10593f00,MdtHingeCreate,#137,as ours
 engine,10593f50,FUN_10593f50,#137,as ours
+engine,10593f90,FUN_10593f90,#139,as ours
 engine,10593fa0,MdtConstraintDCastHinge,#137,as ours
 engine,10593fc0,MdtHingeGetLimit,#137,as ours
+engine,10594040,FUN_10594040,#139,as ours
 engine,10594070,MdtSingleLimitGetStop,#137,as ours
 engine,105940b0,MdtSingleLimitSetStop,#137,as ours
 engine,105940c0,MdtSingleLimitSetStiffness,#137,as ours
 engine,105940f0,MdtSingleLimitSetDamping,#137,as ours
+engine,10594180,FUN_10594180,#139,as ours
 engine,105941d0,FUN_105941d0,#137,as ours
 engine,105941e0,FUN_105941e0,#137,as ours
 engine,105941f0,MdtLimitGetLowerLimit,#137,as ours
@@ -5712,14 +5723,17 @@ engine,105943a0,MdtLimitSetLimited,#137,as ours
 engine,105943d0,MdtLimitActivate,#137,as ours
 engine,10594440,MdtLimitActivateMotor,#137,as ours
 engine,10594480,MdtLimitSetLimitedForceMotor,#137,as ours
+engine,105945a0,MeDictCompareKeys,#139,as ours
 engine,105945c0,MdtConvertVector,#137,fixed
 engine,105946e0,MdtConvertPoint,#137,fixed
+engine,10594920,thunk_FUN_00184eb0 (ghidra text),#139,as ours
 engine,10594930,MdtConvertPositionVector,#137,as ours
 engine,10594a50,MdtLimitDriveToPosition,#137,fixed
 engine,10594ae0,MdtBodySetComTransform,#137,fixed
 engine,10594b90,MdtBodyUpdateComTM,#137,fixed
 engine,10594c60,MdtConeLimitCreate,#137,as ours
 engine,10594cb0,MdtConeLimitReset,#137,as ours
+engine,10594d10,FUN_10594d10,#139,as ours
 engine,10594d20,MdtConstraintDCastConeLimit,#137,as ours
 engine,10594d40,MdtConeLimitSetConeHalfAngle,#137,fixed
 engine,10594d60,FUN_10594d60,#137,as ours
@@ -5749,7 +5763,7 @@ engine,10595ab0,MdtBodySetLinearVelocity,#137,as ours
 engine,10595ae0,MdtBodySetAngularVelocity,#137,as ours
 engine,10595b10,MdtBodySetLinearVelocityDamping,#137,as ours
 engine,10595b30,MdtBodySetAngularVelocityDamping,#137,as ours
-engine,10595b50,FUN_10595b50,#137,fixed
+engine,10595b50,MdtBodySetFastSpinAxis,#137,fixed
 engine,10595c30,MdtBodySetInertiaTensor,#137,fixed
 engine,10595dc0,MdtBodyUpdateInvInertia,#137,fixed
 engine,10595f40,MdtBodySetCenterOfMassRelativePosition,#137,as ours
@@ -5766,12 +5780,14 @@ engine,10596570,MdtBodyAddImpulseAtPosition,#137,fixed
 engine,10596640,MdtBodyIsMoving,#137,fixed
 engine,10596740,MdtBodySetFlag4,#137,as ours
 engine,10596750,MdtBodyClearFlag4,#137,as ours
+engine,10596770,FUN_10596770,#139,as ours
 engine,10596780,MdtBodyClearFlag8,#137,as ours
 engine,105967d0,MdtPartitionOutputCreateInChunk,#137,as ours
 engine,10596840,MdtPartitionInfoReset,#137,as ours
 engine,10596860,MdtPartitionInfoAddConstraint,#137,as ours
 engine,10596c60,MdtContactCreate,#137,as ours
 engine,10596cc0,MdtContactReset,#137,as ours
+engine,10596d50,MdtAngular3QuaConstraint,#139,as ours
 engine,10596d60,MdtConstraintDCastContact,#137,as ours
 engine,10596d80,MdtBodyGetPosition,#137,as ours
 engine,10596db0,MdtContactGetNormal,#137,as ours
@@ -5800,16 +5816,22 @@ engine,10597600,MdtContactParamsSetFriction,#137,as ours
 engine,10597640,MdtContactParamsSetFrictionCoefficient,#137,as ours
 engine,10597680,MdtFixedPathCreate,#137,as ours
 engine,105976d0,MdtFixedPathReset,#137,as ours
+engine,10597730,FUN_10597730,#139,as ours
 engine,10597740,FUN_10597740,#137,as ours
 engine,10597840,FUN_10597840,#137,as ours
 engine,10597880,MdtSplitComparePenetration,#137,as ours
 engine,105978d0,MdtSplitLastPartition,#137,as ours
 engine,10597e20,MdtSplitConstraintPriority,#137,fixed
+engine,10597f70,FUN_10597f70,#139,as ours
+engine,10597fc0,FUN_10597fc0,#139,as ours
 engine,10598010,MdtSplitHigherPriority,#137,as ours
 engine,10598040,MdtSplitTrimContactGroup,#137,port:
 engine,105981d0,MdtSplitMergeGroups,#137,as ours
+engine,105982d0,FUN_105982d0,#139,as ours
+engine,10598380,FUN_10598380,#139,as ours
 engine,105983d0,MdtAngular3Create,#137,as ours
 engine,10598420,MdtAngular3Reset,#137,as ours
+engine,10598480,FUN_10598480,#139,as ours
 engine,10598490,MdtConstraintDCastAngular3,#137,as ours
 engine,105984d0,MdtContactGroupGetCount,#137,as ours
 engine,10598540,MdtAngular3EnableRotation,#137,as ours
@@ -5820,7 +5842,7 @@ engine,105986c0,MdtBodyPrepareStep,#137,fixed
 engine,105989c0,FUN_105989c0,#137,as ours
 engine,10598a20,MdtPackPartition,#137,as ours
 engine,10598bb0,MdtUnpackBodies,#137,as ours
-engine,10598c10,MdtUnpackForces,#30 #137,fixed
+engine,10598c10,MdtUnpackForces,#30 #137 #140,fixed
 engine,10598e30,MdtKeaConstraintsCreateInChunk,#137,as ours
 engine,105990b0,MdtDefaultSimErrorCallBack,#137,as ours
 engine,105991b0,MdtWorldCreate,#137,fixed
@@ -5843,6 +5865,7 @@ engine,105999c0,MdtWorldSetUnknown22C,#137,as ours
 engine,1059a190,MdtWorldForAllConstraints,#137,as ours
 engine,1059a1d0,MdtRPROJointCreate,#137,as ours
 engine,1059a220,MdtRPROJointReset,#137,as ours
+engine,1059a2d0,FUN_1059a2d0,#139,as ours
 engine,1059a2e0,MdtConstraintDCastRPROJoint,#137,as ours
 engine,1059a5f0,MdtRPROJointSetAngularMaxForce,#137,as ours
 engine,1059a620,MdtRPROJointSetLinearMaxForce,#137,as ours
@@ -5859,6 +5882,7 @@ engine,1059b660,KeaMakeWorkspace,#137,as ours
 engine,1059b8e0,FUN_1059b8e0,#137,port:
 engine,1059b910,FUN_1059b910,#137,as ours
 engine,1059b940,MdtKeaMemoryRequired,#137,port:
+engine,1059be50,McdConvexMeshTriangleListHook,#139,as ours
 engine,1059be80,FUN_1059be80,#137,port:
 engine,1059be90,FUN_1059be90,#137,as ours
 engine,1059bea0,FUN_1059bea0,#137,as ours
@@ -5884,6 +5908,7 @@ engine,1059e610,FUN_1059e610,#137,port:
 engine,1059e710,FUN_1059e710,#137,port:
 engine,1059eb60,FUN_1059eb60,#137,port:
 engine,1059ed30,FUN_1059ed30,#137,port:
+engine,1059ef90,FUN_1059ef90,#139,port:
 engine,1059f240,FUN_1059f240,#137,port:
 engine,1059f570,FUN_1059f570,#137,port:
 engine,1059f980,MdtKeaMatrix::BuildSubmatrix,#137,fixed
@@ -5915,6 +5940,11 @@ engine,105a18e0,MdtKeaLCP::BreakCycle,#137,fixed
 engine,105a1a00,MdtKeaLCP::UpdateStates,#137,as ours
 engine,105a1bd0,KeaMakeBlocks,#137,as ours
 engine,105a1ce0,MdtKeaFunctions::MakeBlockMaps,#137,as ours
+engine,105a1ed0,FUN_105a1ed0,#139,port:
+engine,105a1f50,FUN_105a1f50,#139,as ours
+engine,105a1fd0,FUN_105a1fd0,#139,as ours
+engine,105a2000,FUN_105a2000,#139,as ours
+engine,105a2050,FUN_105a2050,#139,as ours
 engine,105a2070,MdtKeaConstraintsReset,#137,as ours
 engine,105a2090,FUN_105a2090,#137,as ours
 engine,105a2150,FUN_105a2150,#137,as ours
@@ -5943,14 +5973,35 @@ engine,105a9620,MdtSpring6AddRows,#137,fixed
 engine,105aa890,MdtConeLimitAddRows,#137,fixed
 engine,105ab0a0,MdtKeaAddBallRowsLocal,#137,fixed
 engine,105ab5f0,MdtRPROJointAddRows,#137,fixed
+engine,105ac4c0,FUN_105ac4c0,#139,as ours
+engine,105ac510,FUN_105ac510,#139,as ours
 engine,105ac570,FUN_105ac570,#137,fixed
+engine,105ada20,FixedPoolGetUsed,#139,as ours
+engine,105adb80,MeHashSetDataFreeFunction,#139,as ours
+engine,105adb90,McdModelGetLinearVelocityPtr,#139,as ours
+engine,105adea0,McdGeometryInit,#139,as ours
 engine,105b0320,MultiplyMatrix3,#137,fixed
 engine,105b06f0,McdAggregateIntersect,#117,as ours
 engine,105b0bf0,McdAggregateRegisterAllInteractions,#117,as ours
+engine,105b0d50,McdModelPairContainerCreate,#139,as ours
+engine,105b0d80,FUN_105b0d80,#139,as ours
+engine,105b0da0,McdModelPairContainerReset,#139,as ours
+engine,105b0dc0,McdModelPairContainerDestroy,#139,as ours
+engine,105b0df0,McdModelPairContainerGetHelloCount,#139,as ours
+engine,105b0e00,McdModelPairContainerGetStayingCount,#139,as ours
+engine,105b0e70,McdModelPairContainerInsertStayingPair,#139,as ours
+engine,105b0eb0,McdModelPairContainerRemovePair,#139,as ours
+engine,105b15a0,McdNullCreate,#139,as ours
+engine,105b4110,McdCylinderCreate,#139,as ours
 engine,105b45e0,McdCylinderMaximumPoint,#135,fixed
+engine,105b4a90,McdBoxCreate,#139,as ours
+engine,105b5290,McdSphereCreate,#139,as ours
+engine,105b56c0,McdSphylCreate,#139,as ours
+engine,105b5770,McdCylinderGetHeight,#139,as ours
 engine,105b5940,McdSphylMaximumPoint,#135,fixed
 engine,105c9410,MeMatrix4TMTransform,#137,fixed
 engine,105c9470,MeMatrix4TMRotate,#137,fixed
+engine,105cb9c0,McdPlaneCreate,#139,as ours
 engine,105ccfc0,McdBoxSupportPoint,#135,fixed
 engine,105cd0f0,McdConvexMeshSupport,#135,fixed
 engine,105cd230,McdConvexMeshSupportPoint,#135,fixed
@@ -5963,6 +6014,7 @@ engine,105cdff0,McdGJKUpdateDots,#135,fixed
 engine,105ce070,McdGJKDeterminants,#135,fixed
 engine,105ce400,McdGJK,#135,fixed
 engine,105ce760,McdConvexDistance,#135,port:
+engine,105ceb00,FUN_105ceb00,#139,as ours
 engine,105ceb90,McdConvexWarmStart,#135,fixed
 engine,105cec90,McdConvexContacts,#135,fixed
 engine,105ceea0,McdConvexTest,#135,as ours
@@ -5979,12 +6031,331 @@ engine,105d23e0,McdConvexMeshFeatures,#135,fixed
 engine,105d24e0,McdCylinderFeatures,#135,fixed
 engine,105d2f00,McdConvexFeatures,#135,fixed
 engine,105d3010,McdConvexPlaneIntersect,#135,fixed
+engine,105d62a0,qh_clock,#139,as ours
+engine,105f8580,FUN_105f8580,#139,as ours
+engine,105f85a0,FUN_105f85a0,#139,as ours
+engine,105f85c0,FUN_105f85c0,#139,as ours
+engine,105f85d0,FUN_105f85d0,#139,as ours
+engine,105f85f0,MallocCreateAligned,#139,as ours
+engine,105f8660,FUN_105f8660,#139,as ours
+engine,105f86d0,MeDictSetAllocator,#139,as ours
+engine,105f8790,MeDictInit,#139,as ours
+engine,105f8a30,FUN_105f8a30,#139,as ours
+engine,105f8b50,MeDictInsert,#139,as ours
+engine,105f8c60,FUN_105f8c60,#139,as ours
+engine,105f8c90,FUN_105f8c90,#139,as ours
+engine,105f8cc0,MeDictDelete,#139,as ours
+engine,105f8ec0,MeDictFirst,#139,as ours
+engine,105f8f20,KNextUnpartitionedBody,#139,as ours
+engine,105f8fa0,MeDictAllowDupes,#139,as ours
+engine,105f9050,MeDictAllocNode,#139,as ours
+engine,105f9060,MeDictFreeNode,#139,as ours
+engine,105f9090,MeDictNodeInit,#139,as ours
+engine,105f9430,FUN_105f9430,#139,port:
+engine,105f9460,FUN_105f9460,#139,port:
+engine,105f9480,FUN_105f9480,#139,port:
+engine,105f94a0,DefaultInfo,#139,as ours
+engine,105f9520,DefaultLog,#139,as ours
+engine,105f95a0,DefaultWarning,#139,as ours
+engine,105f9620,DefaultFatal,#139,port:
+engine,105f9700,FUN_105f9700,#139,as ours
+engine,105f9740,FUN_105f9740,#139,as ours
+engine,105f9760,FUN_105f9760,#139,as ours
+engine,105f9780,FUN_105f9780,#139,as ours
+engine,105f97a0,FUN_105f97a0,#139,as ours
+engine,105f97e0,FUN_105f97e0,#139,as ours
+engine,105f9800,FUN_105f9800,#139,as ours
+engine,105f9820,FUN_105f9820,#139,as ours
+engine,105f9840,MeInfo,#139,as ours
+engine,105f9880,MeWarning,#139,as ours
+engine,105f98a0,MeFatalError,#139,as ours
+engine,105f9930,HashString,#139,as ours
+engine,105f9960,HashInt,#139,as ours
+engine,105f9970,CompareStrings,#139,as ours
+engine,105f99c0,ComparePointers,#139,as ours
+engine,105f99e0,MeHashCreate,#139,fixed
+engine,105f9a50,MeHashDestroy,#139,as ours
+engine,105f9a70,MeHashEmpty,#139,as ours
+engine,105f9ae0,MeHashSetHashFunction,#139,as ours
+engine,105f9af0,MeHashSetCompareFunction,#139,as ours
+engine,105f9b00,FUN_105f9b00,#139,as ours
+engine,105f9b20,MeHashInsert,#139,as ours
+engine,105f9c00,MeHashLookup,#139,as ours
+engine,105f9c40,MeHashRemove,#139,as ours
+engine,105f9cd0,FUN_105f9cd0,#139,as ours
+engine,105f9ce0,MeHashIteratorInit,#139,as ours
+engine,105f9d00,MeHashIteratorGetNext,#139,as ours
 engine,105f9e70,MeQuaternionFromTM,#137,fixed
 engine,105f9fb0,MeQuaternionFiniteRotation,#137,fixed
+engine,105fa740,IsIdentityMatrix3,#139,fixed
+engine,105fae30,IsValidOrientationMatrix3,#139,fixed
+engine,105fb2b0,IsValidTM,#139,as ours
+engine,105fba80,MeMatrix4TMCompose,#139,fixed
+engine,105fbbe0,MeChunkInit,#139,as ours
+engine,105fbc10,MeChunkTerm,#139,as ours
+engine,105fbc80,MeChunkGetMem,#139,as ours
+engine,105fbce0,MeChunkPutMem,#139,as ours
+engine,105fc070,FUN_105fc070,#139,as ours
+engine,105fc0c0,MeFileRead,#139,as ours
+engine,105fc230,MeFileWrite,#139,as ours
+engine,105fc350,FUN_105fc350,#139,as ours
+engine,105fc380,FUN_105fc380,#139,as ours
+engine,105fc410,FUN_105fc410,#139,as ours
+engine,105fc450,FUN_105fc450,#139,as ours
+engine,105fc470,FUN_105fc470,#139,as ours
+engine,105fc490,FUN_105fc490,#139,as ours
+engine,105fc4a0,FUN_105fc4a0,#139,as ours
+engine,105fc4b0,FUN_105fc4b0,#139,port:
+engine,105fc4d0,FUN_105fc4d0,#139,port:
+engine,105fc500,FUN_105fc500,#139,port:
+engine,105fc520,FUN_105fc520,#139,port:
+engine,105fc560,FUN_105fc560,#139,port:
+engine,105fc590,FUN_105fc590,#139,port:
+engine,105fc5a0,FUN_105fc5a0,#139,port:
+engine,105fc5b0,McdHeapInit,#139,as ours
+engine,105fc5f0,FUN_105fc5f0,#139,as ours
+engine,105fc660,FUN_105fc660,#139,as ours
 engine,105fc7b0,MeOpen,#137,fixed
 engine,105fc890,MeWrite,#137,as ours
 engine,105fc8b0,MeClose,#137,as ours
+engine,105fc8d0,FUN_105fc8d0,#139,as ours
 engine,105fc8e0,MeOpenResource,#137,fixed
+engine,105fca50,MeOpenResourceFirst,#139,as ours
+engine,105fe7a0,MeDictLookup,#139,as ours
+engine,105feb60,MeAssetFactoryCreate,#139,as ours
+engine,105febc0,MeAssetFactoryDestroy,#139,as ours
+engine,105febf0,FUN_105febf0,#139,as ours
+engine,105fec10,McdGMCreateGeometry,#139,as ours
+engine,105feff0,McdGMDestroyGeometry,#139,as ours
+engine,105ff080,FUN_105ff080,#139,as ours
+engine,105ff4d0,MeAssetInstanceDestroy,#139,as ours
+engine,105ff6d0,MeFAssetLookupGeometry,#139,as ours
+engine,105ff6f0,MeFAssetLookupModel,#139,as ours
+engine,105ff710,MeAssetInstanceGetGeometryIterator,#139,as ours
+engine,105ff7e0,FUN_105ff7e0,#139,as ours
+engine,105ffb00,MdtConstraintCreateFromMeFJoint,#139,fixed
+engine,106008d0,MeFModelCreate,#139,as ours
+engine,10600900,FUN_10600900,#139,as ours
+engine,10600a90,FUN_10600a90,#139,as ours
+engine,10600ac0,FUN_10600ac0,#139,as ours
+engine,10600ad0,MeAssetDBGetAssetCount,#139,as ours
+engine,10600ae0,FUN_10600ae0,#139,as ours
+engine,10600af0,MeFModelGetGeometry,#139,as ours
+engine,10600b20,MeFModelGetMassOffset,#139,as ours
+engine,10600b40,FUN_10600b40,#139,as ours
+engine,10600b50,MeFModelGetDensity,#139,as ours
+engine,10600b60,MeFModelGetInertiaTensor,#139,as ours
+engine,10600bc0,FUN_10600bc0,#139,as ours
+engine,10600bd0,MeFModelGetAngularDamping,#139,as ours
+engine,10600be0,MeFModelGetFastSpin,#139,as ours
+engine,10600c00,FUN_10600c00,#139,as ours
+engine,10600ca0,MeFModelSetGeometry,#139,as ours
+engine,10600cd0,MeFModelSetMassOffset,#139,as ours
+engine,10600cf0,FUN_10600cf0,#139,as ours
+engine,10600d00,MeFModelSetDensity,#139,as ours
+engine,10600d10,MeFModelSetInertiaTensor,#139,as ours
+engine,10600d40,FUN_10600d40,#139,as ours
+engine,10600d50,MeFModelSetAngularDamping,#139,as ours
+engine,10600d60,MeFModelSetFastSpinAxis,#139,as ours
+engine,10600d80,FUN_10600d80,#139,as ours
+engine,10600e80,MeFPartCreate,#139,as ours
+engine,10600f30,MeFPartInit,#139,as ours
+engine,10601060,FUN_10601060,#139,as ours
+engine,106010a0,FUN_106010a0,#139,as ours
+engine,106010b0,FUN_106010b0,#139,as ours
+engine,106010c0,MeFPartGetModel,#139,as ours
+engine,10601120,MeFPartGetTransformPtr,#139,as ours
+engine,10601150,FUN_10601150,#139,as ours
+engine,10601160,FUN_10601160,#139,as ours
+engine,10601170,MeFPartGetGraphicOffset,#139,as ours
+engine,106011c0,FUN_106011c0,#139,as ours
+engine,106011d0,MeFPartIsCollisionEnabled,#139,as ours
+engine,10601210,MeFPartGetCollisionBit,#139,as ours
+engine,10601300,MeFGeometrySetGraphic,#139,as ours
+engine,10601310,FUN_10601310,#139,as ours
+engine,10601370,MeFPartSetGraphicOffset,#139,as ours
+engine,10601450,MeFPartSetParent,#139,as ours
+engine,10601490,MeFPartSetCollision,#139,as ours
+engine,106014f0,MeFPartEnableAllCollisions,#139,as ours
+engine,10601530,FUN_10601530,#139,as ours
+engine,10601560,FUN_10601560,#139,as ours
+engine,10601580,FUN_10601580,#139,as ours
+engine,10601690,FUN_10601690,#139,as ours
+engine,106016a0,FUN_106016a0,#139,as ours
+engine,106016c0,FUN_106016c0,#139,as ours
+engine,10601710,FUN_10601710,#139,as ours
+engine,106017a0,FUN_106017a0,#139,as ours
+engine,10601850,FUN_10601850,#139,as ours
+engine,106018a0,MeStrSet,#139,as ours
+engine,106018f0,MeFJointCreate,#139,as ours
+engine,10601c90,FUN_10601c90,#139,as ours
+engine,10601cd0,FUN_10601cd0,#139,as ours
+engine,10601ce0,FUN_10601ce0,#139,as ours
+engine,10601cf0,MeFJointGetPartName,#139,as ours
+engine,10601d00,MeFJointGetPart,#139,as ours
+engine,10601d30,MeFJointGetPosition,#139,as ours
+engine,10601d60,MeFJointGetPrimaryAxis,#139,as ours
+engine,10601d90,MeFJointGetOrthogonalAxis,#139,as ours
+engine,10601dc0,MeFJointGetEnum,#139,as ours
+engine,10601e20,MeFJointGetInt,#139,as ours
+engine,10601e80,MeFJointGetReal,#139,as ours
+engine,10602130,FUN_10602130,#139,as ours
+engine,10602180,FUN_10602180,#139,as ours
+engine,106025c0,MeFJointSetPart,#139,as ours
+engine,106025f0,MeFJointSetPosition,#139,as ours
+engine,10602620,MeFJointSetPrimaryAxis,#139,as ours
+engine,10602650,MeFJointSetOrthogonalAxis,#139,as ours
+engine,106026e0,MeFJointSetEnum,#139,as ours
+engine,10602720,MeFJointSetInt,#139,as ours
+engine,10602770,MeFJointSetReal,#139,as ours
+engine,10602970,MeFAssetCreate,#139,as ours
+engine,10602a10,ResetAsset,#139,as ours
+engine,10602ce0,FUN_10602ce0,#139,as ours
+engine,10603180,FUN_10603180,#139,as ours
+engine,106031a0,FUN_106031a0,#139,as ours
+engine,106031b0,MeFAssetGetGraphic,#139,as ours
+engine,106031c0,MeFModelGetLinearDamping,#139,as ours
+engine,106031d0,MeFAssetGetGeometryCount,#139,as ours
+engine,106031e0,MeFAssetGetModelCount,#139,as ours
+engine,106031f0,MeFAssetGetJointCount,#139,as ours
+engine,10603200,MeFAssetGetPartCount,#139,as ours
+engine,10603210,FUN_10603210,#139,as ours
+engine,10603230,MeFAssetIteratorGetNext,#139,as ours
+engine,10603240,FUN_10603240,#139,as ours
+engine,10603260,FUN_10603260,#139,as ours
+engine,10603270,FUN_10603270,#139,as ours
+engine,10603290,FUN_10603290,#139,as ours
+engine,106032a0,FUN_106032a0,#139,as ours
+engine,106032c0,FUN_106032c0,#139,as ours
+engine,106032d0,FUN_106032d0,#139,as ours
+engine,106032f0,FUN_106032f0,#139,as ours
+engine,10603330,MeFAssetLookupPart,#139,as ours
+engine,10603350,MeFAssetGetGeometriesSortedByName,#139,as ours
+engine,106033b0,MeFAssetComparePartNames,#139,as ours
+engine,10603400,MeFAssetGetModelsSortedByName,#139,as ours
+engine,10603460,MeFAssetComparePartNames,#139,as ours
+engine,106034b0,MeFAssetGetPartsSortedByName,#139,as ours
+engine,10603510,MeFAssetComparePartNames,#139,as ours
+engine,10603560,MeFAssetGetJointsSortedByName,#139,as ours
+engine,106035c0,MeFAssetComparePartNames,#139,as ours
+engine,10603890,MeFPartGetScale,#139,as ours
+engine,106038a0,MeFAssetGetLengthScale,#139,as ours
+engine,106038d0,MeFAssetSetRefPart,#139,as ours
+engine,106038e0,MeFAssetSetGraphic,#139,as ours
+engine,106038f0,MeFAssetSetScale,#139,as ours
+engine,10603900,MeFAssetInsertGeometry,#139,as ours
+engine,10603960,RemoveGeometry,#139,as ours
+engine,106039c0,MeFAssetInsertModel,#139,as ours
+engine,10603a20,RemoveModel,#139,as ours
+engine,10603a80,MeFAssetInsertJoint,#139,as ours
+engine,10603ae0,RemoveJoint,#139,as ours
+engine,10603b40,MeFAssetInsertPart,#139,as ours
+engine,10603bc0,RemovePart,#139,as ours
+engine,106040d0,MeFAssetSetMassScale,#139,as ours
+engine,106040e0,MeFAssetSetLengthScale,#139,as ours
+engine,106040f0,MeFGeometryCreate,#139,as ours
+engine,10604120,FUN_10604120,#139,as ours
+engine,10604210,FUN_10604210,#139,as ours
+engine,10604290,FUN_10604290,#139,as ours
+engine,106042a0,FUN_106042a0,#139,as ours
+engine,106042c0,MeFGeometryGetGraphicOffset,#139,as ours
+engine,106042e0,MeFAssetGetGeometryIterator,#139,as ours
+engine,10604300,FUN_10604300,#139,as ours
+engine,10604430,FUN_10604430,#139,as ours
+engine,10604440,MeFGeometrySetScale,#139,as ours
+engine,10604450,MeFGeometrySetGraphicOffset,#139,as ours
+engine,10604470,MeFGeometryInsertPrimitive,#139,as ours
+engine,10604530,RemovePrimitive,#139,as ours
+engine,10604630,MeFPrimitiveCreate,#139,as ours
+engine,10604660,MeFPrimitiveInit,#139,as ours
+engine,106047b0,FUN_106047b0,#139,as ours
+engine,106047e0,FUN_106047e0,#139,as ours
+engine,106047f0,FUN_106047f0,#139,as ours
+engine,10604810,MeFPrimitiveGetDims,#139,as ours
+engine,10604830,MeFPrimitiveGetHeight,#139,as ours
+engine,10604840,MeFPrimitiveGetVertexIterator,#139,as ours
+engine,10604860,MeFPrimitiveVertexIteratorGetNext,#139,as ours
+engine,10604890,FUN_10604890,#139,as ours
+engine,106048a0,MeFPartGetModelName,#139,as ours
+engine,106048b0,MeFPrimitiveGetTransformPtr,#139,as ours
+engine,10604910,MeFPrimitiveSetRadius,#139,as ours
+engine,10604920,MeFPrimitiveSetDims,#139,as ours
+engine,10604940,MeFPrimitiveSetHeight,#139,as ours
+engine,10604950,MeFPrimitiveAddVertex,#139,as ours
+engine,106049f0,MeFPrimitiveSetTM,#139,as ours
+engine,10604b00,FUN_10604b00,#139,as ours
+engine,10604b20,thunk_FUN_105f85c0,#139,as ours
+engine,10604b30,MeAssetDBXMLInputRead,#139,as ours
+engine,10604c60,FUN_10604c60,#139,as ours
+engine,10604f40,WriteAsset,#139,as ours
+engine,106051d0,WriteGeometry,#139,as ours
+engine,106052b0,WritePrimitive,#139,as ours
+engine,106054b0,FUN_106054b0,#139,as ours
+engine,106054f0,WritePrimitiveBox,#139,as ours
+engine,10605550,WritePrimitiveCylinder,#139,as ours
+engine,106055c0,FUN_106055c0,#139,as ours
+engine,10605630,FUN_10605630,#139,as ours
+engine,10605640,WritePrimitiveConvex,#139,as ours
+engine,106056c0,WriteModel,#139,as ours
+engine,10605910,WritePart,#139,as ours
+engine,10605a70,WriteJoint,#139,as ours
+engine,10605e70,FUN_10605e70,#139,as ours
+engine,10605e80,FUN_10605e80,#139,as ours
+engine,10605e90,WriteJointRPRO,#139,as ours
+engine,10606000,WriteJointLimits,#139,as ours
+engine,106061d0,WriteJointCarWheel,#139,as ours
+engine,10606440,WriteJointConeLimit,#139,as ours
+engine,106064d0,FUN_106064d0,#139,as ours
+engine,106066a0,WriteJointSkeletal,#139,as ours
+engine,106068b0,WriteJointAngular3,#139,as ours
+engine,10606980,WriteJointSpring6,#139,as ours
+engine,10606c20,CreateAssetFromNode,#139,as ours
+engine,10606e10,CreateGeometry,#139,as ours
+engine,10606f10,CreatePrimitive,#139,as ours
+engine,10607080,CreateModel,#139,as ours
+engine,10607210,CreatePart,#139,as ours
+engine,10607330,CreateJoint,#139,as ours
+engine,10607810,ReadAsset,#139,as ours
+engine,10607980,ReadGeometry,#139,as ours
+engine,10607a10,ReadPrimitive,#139,as ours
+engine,10607ba0,AddPrimitiveVertex,#139,as ours
+engine,10607c00,FUN_10607c00,#139,as ours
+engine,10607c20,ReadModel,#139,as ours
+engine,10607cb0,ReadDynamics,#139,as ours
+engine,10607f20,ReadJoint,#139,as ours
+engine,10608d80,ReadPart,#139,as ours
+engine,10608e80,MeAssetDBXMLReadKarma,#139,as ours
+engine,10608ef0,MeXMLNodeCreate,#139,as ours
+engine,10608f30,FUN_10608f30,#139,as ours
+engine,10608f90,FUN_10608f90,#139,as ours
+engine,10608fc0,AddAttribute,#139,as ours
+engine,10609060,ParseAttributes,#139,as ours
+engine,106090c0,ParseAttribute,#139,as ours
+engine,10609190,MeXMLNodeAddChild,#139,as ours
+engine,10609220,MeXMLNodeGetAttribute,#139,as ours
+engine,106092f0,FUN_106092f0,#139,as ours
+engine,106094d0,SkipSeparator,#139,as ours
+engine,106097d0,ReadInt,#139,as ours
+engine,10609c70,ReadReal,#139,as ours
+engine,10609d90,ReadReals,#139,as ours
+engine,1060a290,MeXMLReadText,#139,as ours
+engine,1060a420,ReadChar,#139,as ours
+engine,1060a4c0,PushbackChar,#139,as ours
+engine,1060a520,MeXMLParseElements,#139,as ours
+engine,1060a850,ReadTag,#139,as ours
+engine,1060aa00,MeXMLInputCreate,#139,as ours
+engine,1060aa80,thunk_FUN_105f85c0,#139,as ours
+engine,1060aa90,FUN_1060aa90,#139,as ours
+engine,1060aab0,MeXMLInputGetUserData,#139,as ours
+engine,1060aac0,FUN_1060aac0,#139,as ours
+engine,1060aaf0,FUN_1060aaf0,#139,as ours
+engine,1060ab60,MeXMLElementGetInput,#139,as ours
+engine,1060aca0,MeXMLOutputOpenElement,#139,as ours
+engine,1060ad60,MeXMLOutputWriteValue,#139,as ours
+engine,1060ae50,MeXMLOutputPushTag,#139,as ours
+engine,1060af00,MeXMLOutputPopTag,#139,as ours
+engine,1060af60,FUN_1060af60,#139,as ours
+engine,1060af90,MeXMLOutputIndent,#139,as ours
 engine,1061fdd0,FRoQData::ReadWord,#119 #123,as ours
 engine,1061fe00,FRoQData::ReadLong,#119 #123,as ours
 engine,1061fe50,FRoQData::Close,#119 #123,as ours
@@ -5995,6 +6366,7 @@ engine,10620720,FRoQData::MotionBlock4,#119 #123,as ours
 engine,10620890,FRoQData::MotionBlock8,#119 #123,as ours
 engine,10622560,MdtSpring6Create,#137,as ours
 engine,106225b0,MdtSpring6Reset,#137,as ours
+engine,10622620,FUN_10622620,#139,as ours
 engine,10622630,MdtConstraintDCastSpring6,#137,as ours
 engine,10622770,MdtSpring6SetLinearStiffness,#137,as ours
 engine,10622790,MdtSpring6SetLinearDamping,#137,as ours
@@ -6002,17 +6374,26 @@ engine,106227b0,MdtSpring6SetAngularStiffness,#137,as ours
 engine,106227d0,MdtSpring6SetAngularDamping,#137,as ours
 engine,106228a0,MdtPrismaticCreate,#137,as ours
 engine,106228f0,FUN_106228f0,#137,as ours
+engine,10622930,FUN_10622930,#139,as ours
 engine,10622940,MdtConstraintDCastPrismatic,#137,as ours
 engine,10622960,FUN_10622960,#137,as ours
 engine,10622c90,MdtCarWheelCreate,#137,as ours
 engine,10622ce0,MdtCarWheelReset,#137,as ours
+engine,10622db0,FUN_10622db0,#139,as ours
 engine,10622dc0,MdtConstraintDCastCarWheel,#137,as ours
 engine,10623240,MdtCarWheelSetSteeringLock,#137,as ours
 engine,10623280,MdtCarWheelSetSuspension,#137,as ours
 engine,106232d0,MdtUniversalCreate,#137,as ours
 engine,10623320,FUN_10623320,#137,as ours
+engine,10623360,FUN_10623360,#139,as ours
 engine,10623370,MdtConstraintDCastUniversal,#137,as ours
-engine,1064ca40,UStimulus::Params_init,#64,as ours
+engine,10624e90,MeIDPoolCreate,#139,as ours
+engine,10624ed0,FUN_10624ed0,#139,as ours
+engine,10624ef0,FUN_10624ef0,#139,as ours
+engine,10624fc0,MeIDPoolRequestID,#139,as ours
+engine,106250b0,MeIDPoolReturnID,#139,as ours
+engine,106250f0,MeIDPoolReset,#139,as ours
+engine,1064ca40,UStimulus::Params_init,#64 #140,as ours
 gameplay,100014a0,UScriptedAction::InitActionFor(class AScriptedController *),#12 #100,fixed
 gameplay,10001530,UScriptedAction::GetActionActor(void),#12 #100,fixed
 gameplay,10002320,"UACTION_EnableAIVoice::execInitActionFor(struct FFrame &, void *)",#91 #100,as ours

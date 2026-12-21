@@ -66,7 +66,31 @@ void MeAssetInstanceGetGeometryIterator(MeAssetInstance* Instance, MeHashIterato
     MeHashIteratorInit(It, Instance->Geometries);
 }
 
-// 0x00196f30. TM places a joint end whose body is the world.
+namespace
+{
+    // name invented. pc (engine 0x105ffb00): the axes a joint's end gives its constraint. for a car wheel (type 1) the
+    // first is orthogonal x primary and the second is primary.
+    void JointGetAxes(MeFJoint* Joint, INT Type, INT End, FLOAT* First, FLOAT* Second)
+    {
+        if (Type != 1)
+        {
+            MeFJointGetPrimaryAxis(Joint, End, First);
+            MeFJointGetOrthogonalAxis(Joint, End, Second);
+            return;
+        }
+        FLOAT O[3];
+        MeFJointGetPrimaryAxis(Joint, End, Second);
+        MeFJointGetOrthogonalAxis(Joint, End, O);
+        for (INT i = 0; i < 3; i++)
+        {
+            const INT J = (i + 1) % 3;
+            const INT K = (i + 2) % 3;
+            First[i] = static_cast<FLOAT>(static_cast<DOUBLE>(O[J]) * Second[K] - static_cast<DOUBLE>(O[K]) * Second[J]);
+        }
+    }
+}
+
+// 0x00196f30. TM places a joint end whose body is the world (a car wheel's axes are not turned there).
 MdtConstraint* MdtConstraintCreateFromMeFJoint(MeFJoint* Joint, MdtWorld* World, McdModel* Model1, McdModel* Model2, const FLOAT* TM)
 {
     const INT Type = MeFJointGetType(Joint);
@@ -145,8 +169,7 @@ MdtConstraint* MdtConstraintCreateFromMeFJoint(MeFJoint* Joint, MdtWorld* World,
     FLOAT Primary[3];
     FLOAT Orthogonal[3];
     MeFJointGetPosition(Joint, End1, Pos);
-    MeFJointGetPrimaryAxis(Joint, End1, Primary);
-    MeFJointGetOrthogonalAxis(Joint, End1, Orthogonal);
+    JointGetAxes(Joint, Type, End1, Primary, Orthogonal);
     MdtConstraintBodySetPositionRel(Constraint, 0, Pos[0], Pos[1], Pos[2]);
     MdtConstraintBodySetAxesRel(Constraint, 0, Primary[0], Primary[1], Primary[2], Orthogonal[0], Orthogonal[1], Orthogonal[2]);
     if (!Body2)
@@ -182,8 +205,7 @@ MdtConstraint* MdtConstraintCreateFromMeFJoint(MeFJoint* Joint, MdtWorld* World,
     else
     {
         MeFJointGetPosition(Joint, End2, Pos);
-        MeFJointGetPrimaryAxis(Joint, End2, Primary);
-        MeFJointGetOrthogonalAxis(Joint, End2, Orthogonal);
+        JointGetAxes(Joint, Type, End2, Primary, Orthogonal);
         MdtConstraintBodySetPositionRel(Constraint, 1, Pos[0], Pos[1], Pos[2]);
         MdtConstraintBodySetAxesRel(Constraint, 1, Primary[0], Primary[1], Primary[2], Orthogonal[0], Orthogonal[1], Orthogonal[2]);
     }
@@ -212,7 +234,7 @@ MdtConstraint* MdtConstraintCreateFromMeFJoint(MeFJoint* Joint, MdtWorld* World,
     else if (Type == 4)
     {
         MdtConeLimit* Cone = MdtConstraintDCastConeLimit(Constraint);
-        FLOAT Real;
+        FLOAT Real = 0.f;
         MeFJointGetReal(Joint, 0, &Real);
         MdtConeLimitSetConeHalfAngle(Cone, Real);
         MeFJointGetReal(Joint, 3, &Real);
@@ -282,7 +304,7 @@ MdtConstraint* MdtConstraintCreateFromMeFJoint(MeFJoint* Joint, MdtWorld* World,
     {
         MdtAngular3* Angular = MdtConstraintDCastAngular3(Constraint);
         INT Int = 0;
-        FLOAT Real;
+        FLOAT Real = 0.f;
         MeFJointGetInt(Joint, 28, &Int);
         MdtAngular3EnableRotation(Angular, Int);
         MeFJointGetReal(Joint, 3, &Real);

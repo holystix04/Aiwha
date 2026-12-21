@@ -217,3 +217,5 @@ engine.dll,104e8480,000fc11a,"ASceneManager::SceneStartedEx, our SceneStarted; t
 engine.dll,10349100,,"the eventSceneStarted wrapper; not the native 000fc11a"
 engine.dll,103762f0,,"a compiler-generated FRenderResource destructor; not the TArray<FBspVertexStream> serializer"
 core.dll,10105060,00076255,"FArchiveCountMem::GetResourceObject: slot 0x60 of the xbox vtable 0x3b5040 holds the folded field getter"
+engine.dll,10595b50,00185e30,"MdtBodySetFastSpinAxis; the xbox takes the arguments in registers"
+engine.dll,105ceb00,,"a dot product of two vectors, not MeVector3Normalize: only McdConvexDistance calls it"

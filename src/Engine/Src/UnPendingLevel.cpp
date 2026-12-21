@@ -1345,14 +1345,12 @@ void UNetConnection::FlushNet()
 }
 
 // 0x0005a22a
+// pc (engine 0x1056fa40): all its messages but the last go to the null device
 void UNetConnection::ReceivedPacket(FBitReader& Reader)
 {
     AssertValid();
     if (Reader.IsError())
-    {
-        GLog->Logf(TEXT("Packet too small"));
         return;
-    }
 
     LastReceiveTime = Driver->Time;
     const INT PrevInId = InPacketId;
@@ -1370,29 +1368,19 @@ void UNetConnection::ReceivedPacket(FBitReader& Reader)
 
     while (!Reader.AtEnd() && State != USOCK_Closed)
     {
-        const INT StartPos = Reader.GetPosBits();
         const BYTE bIsAck = Reader.ReadBit();
         if (Reader.IsError())
-        {
-            GLog->Logf(TEXT("Bunch missing ack flag"));
             return;
-        }
 
         if (bIsAck)
         {
             const INT AckId = ((Reader.ReadInt(MAX_PACKETID) - MAX_PACKETID / 2 - OutAckPacketId) & (MAX_PACKETID - 1)) - MAX_PACKETID / 2 + OutAckPacketId;
             if (Reader.IsError())
-            {
-                GLog->Logf(TEXT("Bunch missing ack"));
                 return;
-            }
             if (OutAckPacketId < AckId)
             {
                 for (INT Nak = OutAckPacketId + 1; Nak < AckId; Nak++, OutPacketsLost++)
-                {
-                    GLog->Logf(NAME_DevNetTraffic, TEXT("   Received virtual nak %i (%.1f)"), Nak, (Reader.GetPosBits() - StartPos) * 0.125f);
                     ReceivedNak(Nak);
-                }
                 OutAckPacketId = AckId;
             }
             if (OutLagPacketId[AckId & 255] == AckId)
@@ -1400,7 +1388,6 @@ void UNetConnection::ReceivedPacket(FBitReader& Reader)
                 LagCount++;
                 LagAcc += (FLOAT)(Driver->Time - OutLagTime[AckId & 255] - FrameTime * 0.5);
             }
-            GLog->Logf(NAME_DevNetTraffic, TEXT("   Received ack %i (%.1f)"), AckId, (Reader.GetPosBits() - StartPos) * 0.125f);
             for (INT i = OpenChannels.Num() - 1; i >= 0; i--)
             {
                 UChannel* Channel = OpenChannels[i];
@@ -1434,53 +1421,27 @@ void UNetConnection::ReceivedPacket(FBitReader& Reader)
         }
         Bunch.ChType = (Bunch.bReliable || Bunch.bOpen) ? Reader.ReadInt(CHTYPE_MAX) : 0;
         const INT BunchDataBits = Reader.ReadInt(MaxPacket * 8);
-        const INT HeaderPos = Reader.GetPosBits();
         if (Reader.IsError())
-        {
-            GLog->Logf(TEXT("Bunch header overflowed"));
             return;
-        }
         Bunch.SetData(Reader, BunchDataBits);
         if (Reader.IsError())
-        {
-            GLog->Logf(TEXT("Bunch data overflowed (%i %i+%i/%i)"), StartPos, HeaderPos, BunchDataBits, Reader.GetNumBits());
             return;
-        }
-        if (Bunch.bReliable)
-            GLog->Logf(NAME_DevNetTraffic, TEXT("   Reliable Bunch, Channel %i Sequence %i: Size %.1f+%.1f"), Bunch.ChIndex, Bunch.ChSequence,
-                (HeaderPos - StartPos) / 8.f, (Reader.GetPosBits() - HeaderPos) / 8.f);
-        else
-            GLog->Logf(NAME_DevNetTraffic, TEXT("   Unreliable Bunch, Channel %i: Size %.1f+%.1f"), Bunch.ChIndex,
-                (HeaderPos - StartPos) / 8.f, (Reader.GetPosBits() - HeaderPos) / 8.f);
 
         UChannel* Channel = Channels[Bunch.ChIndex];
         if (!Channel && !Channels[0] && (Bunch.ChIndex != 0 || Bunch.ChType != 1))
-        {
-            GLog->Logf(NAME_DevNetTraffic, TEXT("Received bunch before connected"));
             return;
-        }
         if (Bunch.bReliable)
         {
             if (Bunch.ChSequence <= InReliable[Bunch.ChIndex])
-            {
-                GLog->Logf(NAME_DevNetTraffic, TEXT("      Received outdated bunch (Current Sequence %i)"), InReliable[Bunch.ChIndex]);
                 continue;
-            }
         }
         else if ((!Bunch.bOpen || !Bunch.bClose) && (!Channel || Channel->OpenPacketId == INDEX_NONE))
-        {
-            GLog->Logf(NAME_DevNetTraffic, TEXT("      Received unreliable bunch before open (Current Sequence %i)"), InReliable[Bunch.ChIndex]);
             continue;
-        }
 
         if (!Channel)
         {
             if (!UChannel::IsKnownChannelType(Bunch.ChType))
-            {
-                GLog->Logf(TEXT("Connection unknown channel type (%i)"), Bunch.ChType);
                 return;
-            }
-            GLog->Logf(NAME_DevNetTraffic, TEXT("      Bunch Create %i: ChType %i"), Bunch.ChIndex, Bunch.ChType);
             Channel = CreateChannel(Bunch.ChType, 0, Bunch.ChIndex);
             if (!Driver->Notify->NotifyAcceptingChannel(Channel))
             {
@@ -1490,10 +1451,7 @@ void UNetConnection::ReceivedPacket(FBitReader& Reader)
                 FlushNet();
                 delete Channel;
                 if (Bunch.ChIndex == 0)
-                {
-                    GLog->Logf(NAME_DevNetTraffic, TEXT("Channel 0 create failed"));
                     State = USOCK_Closed;
-                }
                 continue;
             }
         }
@@ -1950,6 +1908,7 @@ static DWORD RunRepCondition(AActor* Actor, UClass* Class, INT RepOffset)
 }
 
 // 0x00056994
+// pc (engine 0x1056dcb0): an unwanted, out of date or invalid field is told to the null device only
 void UActorChannel::ReceivedBunch(FInBunch& Bunch)
 {
     if (Unknown5C || Unknown60)
@@ -1960,7 +1919,7 @@ void UActorChannel::ReceivedBunch(FInBunch& Bunch)
     {
         if (!Bunch.bOpen)
         {
-            GLog->Logf(TEXT("New actor channel received non-open packet: %i/%i/%i"), 0, Bunch.bClose, Bunch.bReliable);
+            GWarn->Logf(TEXT("New actor channel received non-open packet: %i/%i/%i"), 0, Bunch.bClose, Bunch.bReliable);
             Unknown5C = 1;
             return;
         }
@@ -1972,7 +1931,7 @@ void UActorChannel::ReceivedBunch(FInBunch& Bunch)
             UClass* Class = Cast<UClass>(Object);
             if (!Class || !Class->IsChildOf(AActor::StaticClass()))
             {
-                GLog->Logf(TEXT("Received actor or class %s"), Object ? *Object->GetFName() : TEXT("(none)"));
+                GWarn->Logf(TEXT("Received actor or class %s"), Object ? *Object->GetFName() : TEXT("(none)"));
                 Unknown5C = 1;
                 return;
             }
@@ -2078,7 +2037,6 @@ void UActorChannel::ReceivedBunch(FInBunch& Bunch)
                 const DWORD Val = RunRepCondition(Actor, It->GetOwnerClass(), It->RepOffset);
                 if (!Val || !Actor->bNetOwner)
                 {
-                    GLog->Logf(NAME_DevNet, TEXT("Received unwanted property value %s in %s"), *It->GetFName(), Actor->GetFullName());
                     Data = nullptr;
                     RecentData = nullptr;
                 }
@@ -2087,7 +2045,6 @@ void UActorChannel::ReceivedBunch(FInBunch& Bunch)
             FPropertyRetirement& Retire = Retirement[It->RepIndex + Element];
             if (Bunch.PacketId < Retire.InPacketId)
             {
-                GLog->Logf(NAME_DevNet, TEXT("Received out-of-date %s"), *It->GetFName());
                 Data = nullptr;
                 RecentData = nullptr;
             }
@@ -2134,7 +2091,6 @@ void UActorChannel::ReceivedBunch(FInBunch& Bunch)
         UFunction* Function = Cast<UFunction>(FieldCache->Field);
         if (!Function)
         {
-            GLog->Logf(TEXT("Invalid replicated field %i in %s"), RepIndex, Actor->GetFullName());
             return;
         }
         const FName Message = FieldCache->Field->GetFName();
@@ -3030,10 +2986,9 @@ void UActorChannel::ReplicateActor()
     for (INT i = 0; i < Retry.Num(); i++)
         UnknownA8.AddUniqueItem(Retry[i]);
 
+    // pc (engine 0x1056ec00): a filled packet is told to the null device only
     if (!bFilled)
         Unknown78 = Connection->Driver->Time;
-    else
-        GLog->Logf(NAME_DevNetTraffic, TEXT("Filled packet up before finishing %s still initial %d"), *Actor->GetFName(), Unknown94);
 
     Unknown94 = Actor->bNetInitial && (bFilled || (!Actor->bNetTemporary && Unknown90));
     Unknown8C = Unknown90 || bFilled;
@@ -3702,7 +3657,7 @@ void UDownload::ReceiveData(BYTE* Data, INT Count)
         TCHAR Str1[256];
         TCHAR Str2[256];
         appSprintf(Str1, LocalizeProgress((Info->PackageFlags & 2) ? TEXT("ReceiveOptionalFile") : TEXT("ReceiveFile"), TEXT("Engine")), Info->Parent->GetName());
-        appSprintf(Str2, LocalizeProgress(TEXT("ReceiveSize"), TEXT("Engine")), Info->FileSize / 1024, Transfered * 100.f / Info->FileSize);
+        appSprintf(Str2, LocalizeProgress(TEXT("ReceiveSize"), TEXT("Engine")), Info->Unknown20 / 1024, Transfered * 100.f / Info->Unknown20);
         Connection->Driver->Notify->NotifyProgress(Str1, Str2, 4.0f);
     }
     else
@@ -4483,8 +4438,9 @@ void UNetConnection::Tick()
     }
 
     // update the per-second stats
+    // pc (engine 0x10571df0): this time and the timeout's are compared in double
     FLOAT DeltaStat = (FLOAT)(Driver->Time - StatUpdateTime);
-    if (DeltaStat > StatPeriod)
+    if (Driver->Time - StatUpdateTime > StatPeriod)
     {
         FLOAT Scale = 1.0f / DeltaStat;
         InBunchesPerSec = InBunches * Scale;
@@ -4559,7 +4515,7 @@ void UNetConnection::Tick()
         Timeout = Actor->bPendingDestroy ? 2.0f : Driver->ConnectionTimeout;
 
     FLOAT Elapsed = (FLOAT)(Driver->Time - LastReceiveTime);
-    if (Elapsed > Timeout)
+    if (Driver->Time - LastReceiveTime > Timeout)
     {
         if (State != USOCK_Closed)
             GLog->Logf(NAME_DevNet, TEXT("Connection timed out after %f seconds (%f)"), Timeout, Elapsed);
