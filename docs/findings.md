@@ -768,7 +768,7 @@ Karma takes one step a frame, or two half steps when the frame lasts at least `M
 **How it was run**, on 2026-12-21:
 
 - **Builds:** main at f30b7fd (#154) with a local trace aid for the count rounds; the same with the rest measurement added for three more runs in each 1/30 s cell, pooled with the rest; and main at eed5a76 (#160) with the aid for one more row.
-- **Runs:** each is the autopilot playing the map for up to 360 s of game time (234 to 360; a run ends early when the map does). A lost part is a "fell out of the world" line from `KFellOutOfWorld`; the kill height is -10000 on both maps. There were no `SimError`s and no `BADCHOL`s in any of the 90 runs.
+- **Runs:** each is the autopilot playing the map for up to 360 s of game time (234 to 360; a run ends early when the map does). A lost part is a "fell out of the world" line from `KFellOutOfWorld`; the kill height is -10000 on both maps. At a fixed step a run's random numbers come only from the second it starts in, so two runs of one cell started in the same second are one run. Runs within each cell started at least 30 s apart, except two of the eed5a76 row on RAS_04D, which started in the same second and lost the same parts. They are counted once, and that row was given one more run. That makes 90 distinct runs from 91 games, with no `SimError`s and no `BADCHOL`s in any of them.
 - **The aid** is a patch to `UnKarma.cpp` that is not in the repository. For each Karma actor (physics 13) it keeps the position every 0.04 s, up to 200 samples (8 s). When one falls out of the world it logs the last sample with the world within 150 units beneath it, what that world was (the level's BSP or a static mesh), the height of the floor, the speed there, and whether the floor is still beneath the next sample. Ragdolls are not tracked.
 
 **Lost parts per run**, with each run in brackets:
@@ -782,7 +782,7 @@ Karma takes one step a frame, or two half steps when the frame lasts at least `M
 | geo_05c | 1/60 s | 0.5 (0, 0, 0, 2, 1, 0) | 0.5 (0, 0, 0, 0, 0, 3) |
 | geo_05c | 1/144 s | 0 (0, 0, 0, 0, 0, 0) | 0 (0, 0, 0, 0, 0, 0) |
 
-With eed5a76, at 1/30 s and 0.025: RAS_04D 1.3 (1, 1, 2), geo_05c 1.3 (0, 3, 1).
+With eed5a76, at 1/30 s and 0.025: RAS_04D 2.0 (1, 2, 3), geo_05c 1.3 (0, 3, 1).
 
 **What it shows:** the losses follow the length of the step. At 1/60 and 1/144 s the two columns differ only by chance, which shows how large the chance is. At 1/30 s the port's 0.025 takes two steps of 1/60 s and lands near the 1/60 s row; the game's 0.067 takes one step of 1/30 s and loses about 5.7 times as many parts on RAS_04D and 4.3 times as many on geo_05c. #160 did not move the counts by more than chance.
 
