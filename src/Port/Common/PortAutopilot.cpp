@@ -271,6 +271,9 @@ struct FAutopilot
 
     bool Present(AActor* Actor)
     {
+        // no actor would match the empty slot a destroyed one leaves in the list
+        if (!Actor)
+            return false;
         for (INT i = 0; i < Level->Actors.Num(); i++)
         {
             if (Level->Actors[i] == Actor)
