@@ -46,10 +46,12 @@ void UNetDriver::Destroy()
     Super::Destroy();
 }
 
+// 0x00054c61, pc (engine 0x1056c340): the client connections themselves, not only their size, so that the garbage
+// collector keeps a client that is still joining and that no controller points to yet
 void UNetDriver::Serialize(FArchive& Ar)
 {
     Super::Serialize(Ar);
-    ClientConnections.CountBytes(Ar);
+    Ar << ClientConnections;
     Ar << ServerConnection << MasterMap << RoleProperty << RemoteRoleProperty;
 }
 
