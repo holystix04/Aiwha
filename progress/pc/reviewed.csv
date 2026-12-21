@@ -5018,7 +5018,7 @@ SWRepublicCommando.exe,109018d0,replaced,a windows dialog of the safe mode wizar
 SWRepublicCommando.exe,10901980,replaced,"the safe mode dialog, which starts the exe again with -nosound, -defaultres, -nommx and -nojoy; the port has no dialog, and takes -nosound and -defaultres on its own command line"
 SWRepublicCommando.exe,10901b50,replaced,the safe mode page's deleting destructor; the port has no wizard
 SWRepublicCommando.exe,10901b80,replaced,the safe mode page's destructor; the port has no wizard
-SWRepublicCommando.exe,10902000,replaced,a slot of the windows feedback context's vtable; ours is Core's FFeedbackContextStdout
+SWRepublicCommando.exe,10902000,changed,"the log file's Flush; written in the port: src/Launch/Src/Launch.cpp, FOutputDeviceLogFile. port: every line is flushed too, since the port's file writer holds megabytes where the pc's held 4 KB"
 SWRepublicCommando.exe,10902030,replaced,"the windows error device (appError): logs the error and windows' last error, shuts objects down and fills the error history; ours is Core's stdout error device, which shuts objects down as well, and src/Port's crash handler"
 SWRepublicCommando.exe,109021f0,replaced,"the windows feedback context's Serialize: a message box for NAME_UserPrompt, which no game binary sends, else a warning to the log; ours (Core's FFeedbackContextStdout) logs"
 SWRepublicCommando.exe,109022d0,replaced,"the windows feedback context's YesNof, a message box; nothing in the game asks one"
