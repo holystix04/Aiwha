@@ -646,48 +646,63 @@ Found with `tools/smoke_maps.py --drive` on every Kashyyyk map (god mode on, exc
 
   | Map | Ended by | Game time | Fallbacks | Squad orders | Revives |
   |---|---|---|---|---|---|
-  | `yyy_01briefing` | own travel to `YYY_01B` | 48 s | none | - | 0 |
-  | `yyy_01b` | own travel to `YYY_01C` | 216 s | 2 ammo, 1 kill, 1 teleport | 1 Snipe, 1 HackDoor, 1 Demolition | 5 |
-  | `yyy_01c` | own travel to `YYY_01D` | 128 s | 2 ammo | 2 Demolition | 0 |
-  | `yyy_01d` | own travel to `YYY_01E` | 288 s | 2 ammo, 2 teleport | 1 HackDoor, 1 HackTerminal, 1 Demolition | 0 |
-  | `yyy_01e` | own travel to `YYY_35A` | 456 s | 6 ammo, 1 guard, 2 teleport | 2 DoorBreach, 1 HackTerminal, 1 Demolition | 5 |
-  | `yyy_35a` | own travel to `YYY_35B` | 188 s | 3 ammo | 2 DisarmTrap, 1 Demolition | 0 |
-  | `yyy_35b` | own travel to `YYY_35C` | 609 s | 5 ammo, 1 kill | 1 SetProximityMine, 9 Demolition | 11 |
-  | `yyy_35c` | own travel to `YYY_04A` | 517 s | 10 ammo, 4 kill | 3 Demolition, 1 HackDoor, 1 HackTerminal | 3 |
-  | `yyy_04a` | own travel to `YYY_04B` | 48 s * | none | - | 0 |
-  | `yyy_04b` | own travel to `YYY_04C` | 412 s * | 3 ammo, 1 kill, 4 teleport | 1 DoorBreach | 3 |
-  | `yyy_04c` | own travel to `YYY_04E` | 235 s * | 2 ammo | 1 Demolition | 0 |
-  | `yyy_04e` | own travel to `YYY_04F` | 121 s | 1 ammo | 1 DoorBreach | 0 |
-  | `yyy_04f` | own travel to `YYY_05A` | 343 s | 3 ammo, 2 kill, 1 teleport | 3 Demolition | 1 |
-  | `yyy_05a` | own travel to `YYY_05B` | 103 s * | 1 ammo | 1 Demolition | 0 |
-  | `yyy_05b` | own travel to `YYY_05C` | 331 s | 5 ammo, 1 kill | 2 HackTerminal | 2 |
-  | `yyy_05c` | own travel to `YYY_05D` | 266 s | 4 ammo | 3 DoorBreach | 1 |
-  | `yyy_05d` | own travel to `YYY_05E` | 606 s | 6 ammo, 1 kill, 3 teleport | 4 Demolition, 1 DoorBreach, 2 HackTerminal | 5 |
-  | `yyy_05e` | own travel to `YYY_05F` | 261 s * | 2 ammo | 1 HackTerminal, 2 Demolition | 1 |
-  | `yyy_05f` | own travel to `YYY_06A` | 354 s * | 3 ammo, 1 guard, 1 kill | 1 HackTerminal | 3 |
-  | `yyy_06a` | own travel to `YYY_06B` | 510 s | 13 ammo, 4 kill | 2 DoorBreach, 2 Demolition | 0 |
-  | `yyy_06b` | own travel to `YYY_06C` | 703 s | 12 ammo, 1 kill, 1 teleport | 2 DoorBreach, 1 HackDoor, 2 HackTerminal | 10 |
-  | `yyy_06c` | own travel to `YYY07Briefing` | 590 s | 6 ammo, 1 kill, 2 teleport | 1 Demolition, 1 DoorBreach | 7 |
+  | `yyy_01briefing` | own travel to `YYY_01B` | 49 s * | none | - | 0 |
+  | `yyy_01b` | own travel to `YYY_01C` | 175 s | 1 ammo | 1 Snipe, 1 HackDoor, 1 Demolition | 1 |
+  | `yyy_01c` | own travel to `YYY_01D` | 134 s | 1 ammo | 2 Demolition | 0 |
+  | `yyy_01d` | own travel to `YYY_01E` | 210 s | 2 ammo | 1 HackDoor, 2 HackTerminal, 1 Demolition | 0 |
+  | `yyy_01e` | own travel to `YYY_35A` | 293 s | 3 ammo | 2 DoorBreach, 1 HackTerminal, 2 Demolition | 1 |
+  | `yyy_35a` | own travel to `YYY_35B` | 218 s | 3 ammo | 1 DisarmTrap, 1 Demolition | 3 |
+  | `yyy_35b` | own travel to `YYY_35C` | 387 s | 2 ammo | 1 SetProximityMine, 9 Demolition | 2 |
+  | `yyy_35c` | own travel to `YYY_04A` | 412 s | 3 ammo | 3 Demolition, 1 HackDoor, 1 HackTerminal | 3 |
+  | `yyy_04a` | own travel to `YYY_04B` | 49 s * | none | - | 0 |
+  | `yyy_04b` | own travel to `YYY_04C` | 172 s | 1 ammo | 1 HackDoor | 0 |
+  | `yyy_04c` | own travel to `YYY_04E` | 304 s | 6 ammo | 1 Demolition | 4 |
+  | `yyy_04e` | own travel to `YYY_04F` | 110 s | 1 ammo | 1 DoorBreach | 0 |
+  | `yyy_04f` | own travel to `YYY_05A` | 455 s | 7 ammo | 3 Demolition | 4 |
+  | `yyy_05a` | own travel to `YYY_05B` | 118 s | 1 ammo | 1 Snipe, 1 Demolition | 0 |
+  | `yyy_05b` | own travel to `YYY_05C` | 387 s | 3 ammo | 2 HackTerminal | 4 |
+  | `yyy_05c` | own travel to `YYY_05D` | 208 s | 2 ammo | 1 DoorBreach, 1 HackDoor | 0 |
+  | `yyy_05d` | own travel to `YYY_05E` | 476 s | 4 ammo | 4 Demolition, 1 DoorBreach, 2 HackTerminal | 1 |
+  | `yyy_05e` | own travel to `YYY_05F` | 289 s | 2 ammo | 2 HackTerminal, 2 Demolition | 2 |
+  | `yyy_05f` | own travel to `YYY_06A` | 342 s | 4 ammo | 1 HackTerminal | 3 |
+  | `yyy_06a` | own travel to `YYY_06B` | 918 s | 14 ammo | 2 DoorBreach, 3 Demolition | 3 |
+  | `yyy_06b` | own travel to `YYY_06C` | 617 s | 7 ammo | 2 DoorBreach, 1 HackDoor, 2 HackTerminal | 5 |
+  | `yyy_06c` | own travel to `YYY07Briefing` | 667 s | 7 ammo | 2 Demolition, 2 DoorBreach | 4 |
   | `yyy07briefing` | own travel to `YYY_06D` | 34 s * | none | - | 0 |
-  | `yyy_06d` | own travel to `EPILOGUE` | 992 s | 20 ammo, 3 kill | 5 DoorBreach, 2 HackDoor | 6 |
+  | `yyy_06d` | own travel to `EPILOGUE` | 1327 s | 15 ammo | 5 DoorBreach, 3 HackDoor | 10 |
   | `epilogue` | own travel to `Entry` | 88 s * | none | - | 0 |
 
-@@AFTER@@
+  Only the refills are left. A run is not the same twice: in other runs of the same day `guard` came on `yyy_01e` and `yyy_05f` (the autopilot protects Tarfful worse than a player would). The PRO map and the briefings (`pro`, `geo_01briefing`, `ras_01briefing`, `yyy_01briefing`, `yyy07briefing`) each leave for their next map by themselves, with no fallback, after 32 to 83 seconds of real time.
 
-- **What the fallbacks stood for.** Each `kill`, `teleport` and `guard` of the first runs was looked at: the log now says what the enemy was doing (`PortAiDescribe`: its controller's state and script, its goals, its move target, whether a path leads to anyone) and what stood in the player's way. Every one was the autopilot's doing, none an enemy that the game's code had left unable to fight:
-  - **It shot about five degrees off.** A gun's kick turns the view, and `APlayerController::UpdateRotation` springs it back to `Weapon->InitRotation`, which only the mouse moves along. The autopilot set the player's rotation and nothing else, so in long fire the view was pulled back to where it had last been, and things 1500 to 4000 units off were never hit. The engine's code is right. It now moves `InitRotation` along. Barrels at 3900 units break within seconds, and most `kill` fallbacks were this.
+- **What the fallbacks stood for.** Each `kill`, `teleport` and `guard` of the first runs was looked at: the log now says what the enemy was doing (`PortAiDescribe`: its controller's state and script, its goals, its move target, whether a path leads to anyone) and what stood in the player's way. Each one that could be explained was the autopilot's doing; no enemy was found that the game's code had left unable to fight:
+  - **It shot about five degrees off.** A gun's kick turns the view, and `APlayerController::UpdateRotation` springs it back to `Weapon->InitRotation`, which only the mouse moves along. The autopilot set the player's rotation and nothing else, so in long fire the view was pulled back to where it had last been, and things 1500 to 4000 units off were never hit. The engine's code is right. It now moves `InitRotation` along. Barrels at 3900 units break within seconds, and many `kill` fallbacks went with it.
   - **`yyy_01b`**: the three enemies left over stand outside the ramp (`Mover6`) that shuts behind the squad when the trap springs. The path nodes know nothing of it, so the paths say they can be reached. A player leaves through the hole in the wall, as the autopilot now does.
-  - **`yyy_01d`**: the way on opens with the console by the first cell, which stays off until the player has looked at the Wookiee in it (`LineOfSightTrigger1`, `GotALiveOne`). The autopilot took the trigger of a door for near, from the room behind the wall.
+  - **`yyy_01d`**: the way on opens with the console by the first cell, which stays off until the player has looked at the Wookiee in it (`LineOfSightTrigger1`, `GotALiveOne`). The autopilot took the trigger of a door for near, from the room behind the wall. The way out is a window with a sill 96 units high, marked by the end-of-level icon; it is jumped through.
   - **`yyy_01e`**: the way leads up into the tower, where Grievous is seen from the window (`LineOfSightTrigger2`), and out through that window once the squad has blown it open. From the path node at the window its frame hides what has to be seen, so the autopilot found no place to look from and was put into the yard behind. It now also tries a step beside the nodes.
   - **`yyy_35c`**: the squad stayed in the fight by the missile turret, 6000 units back. The one sent to each marker came from there and was shot down on the way, five times. The autopilot now calls the squad (form up) when all of it is far behind a marker. The turret marker that was not carried out in the first runs (`MarkerTurret30`) is closed as long as an enemy sits at the turret (`Turret.IsAvailableFor`) and opens when the gunner is dead.
   - **`yyy_04b`**: it shot at the tree while a script still protected it (`ACTION_MakeInvulnerable`), and then went for barrels behind the fallen tree that nothing needs any more.
+  - **`yyy_01c`**: `LineOfSightTrigger0` is for an actor that is hidden, and the trigger only takes what was just drawn (`SeenActor->LastRenderTime`, the same in the PC's code), so it does not go off however long the player looks. Nothing on the way out needs it; the autopilot now leaves such a trigger alone.
+  - **`yyy_04c`**: the gunner of `WookieeCannon4` sits behind the cannon, and the player stood before it and shot into the cannon for two minutes. It now steps round a pawn its shots do not hurt.
   - **`yyy_04f`**: the double door behind the first charge opens when the squad has said its lines, some 40 seconds after it goes off. The autopilot jumped past it after 25.
   - **`yyy_05f`**: it left Tarfful alone with the droids.
   - **`yyy_05b`, `yyy_05d`**: barrels a music script waits for, shot at from where they could not be hit.
   - **`yyy_06a`**: `Trigger12`'s middle lies under a slope; and a long walk with fights on it was taken for a standstill. `Mover4` only opens when the spider droid before it is dead, which the paths do not know; what opens a door further along the way is now looked for too.
   - **`yyy_06c`**: the way through `MarkerDoorBreach3` and `MarkerHackDoor4` is taken again, on foot, since a fight that goes on no longer counts as a standstill.
   - **`yyy_06d`**: the trigger where 07 takes his turret (`Trigger38`) also turns the next door on, through a dispatcher. Only a music script waited for its event, so the autopilot left it for last, blew up three tanks from behind a wall (the old `kill` fallback) and jumped on.
-@@MORTAL@@
+- **Without god mode** (`AIWHA_AUTOPILOT_MORTAL=1`, default difficulty). The autopilot plays badly: it stands in the open more than a person would, so these numbers say that things work, not how hard the game is. Its guns were still refilled when they ran low.
+
+  | Map | Played | Outcome | Hurt a minute | Dealt a minute | Squad dealt a minute | Player down / helped up | Mates revived | Bacta | Saves loaded |
+  |---|---|---|---|---|---|---|---|---|---|
+  | `yyy_01b` | 8.0 min | cut off at the time limit, one life | 357 | 658 | 193 | 8 / 8 | 10 | 1 | 0 |
+  | `yyy_01b` | 12.9 min | fifth load used up | 446 | 493 | 262 | 21 / 15 | 3 | 2 | 5 |
+  | `yyy_35b` | 8.8 min | own travel to `YYY_35C` | 387 | 620 | 260 | 10 / 7 | 2 | 4 | 3 |
+  | `yyy_04b` | 4.0 min | own travel to `YYY_04C` | 201 | 778 | 344 | 2 / 2 | 2 | 1 | 0 |
+  | `yyy_06a` | 10.0 min | fifth load used up | 306 | 150 | 611 | 17 / 16 | 0 | 0 | 5 |
+  | `yyy_06d` | 10.9 min | fifth load used up | 458 | 322 | 681 | 21 / 19 | 4 | 0 | 5 |
+  | `yyy_06d` | 11.6 min | cut off at the time limit | 390 | 300 | 712 | 17 / 14 | 5 | 1 | 2 |
+
+  Seen to work: being hit; going down; asking for help in the helmet's menu; being helped up by the squad, at 100 health; reviving a mate; the shield coming back; bacta to full health; and death, with the game's own menu, "load last save", its question, and playing on from the checkpoint. Nothing is out of line: enemies miss (the Wookiee cannon on `yyy_35b` fires every 0.2 seconds and hit a few times a minute), the squad does its part, and one hit of an anti-armour rocket or the missile turret (800 damage, radius 256, the game's own numbers) puts anyone down. In early runs many of the player's downs on `yyy_06a` were its own rockets: the launcher fires at the press, along the view as it still is, and the autopilot pressed in the same tick as it turned round from a shut door. It now looks first.
+- **Open: a squad member can hang in a fall for ever.** Seen once each on `yyy_35c`, `yyy_04f` and `yyy_06b`. A member that follows a link with a small collision size gets its full size back at the end (`UGOAL_FollowLink::Deactivate`, "Returned cheated collision for Pawn"), there while overlapping a steep rock or wall. It then stays in `PHYS_Falling` against that surface: its speed grows to 12000, it does not move, and it is of no use for the rest of the map. Whether the PC hangs in the same way was not found out.
 - **Mission failed, and god mode.** On `yyy_05f` and `yyy_01e` a script waits for Tarfful's death, then says the mission is lost, fades the screen to (230, 242, 255) and hurts the player for 10000 (`ACTION_HurtActor` on `PlayerCommando`). God mode keeps the player alive, so a run goes on behind a screen of one pale colour, with no helmet, to the map's end. That screen is the map's own, not a fault of the renderer. The autopilot now keeps such a friend alive and logs it (`fallback guard`).
 - **A line of sight trigger wants the player to look.** On `yyy_01e` two scenes go on only once the player sees Grievous, and then Tarfful, through a window (`LineOfSightTrigger`: `SeenActor` within `MaxViewDist` and `MaxViewAngle`, with nothing between). Standing in the right place is not enough. The autopilot now goes to the nearest place with that view and looks at it.
 - **Two scripts that undo each other, round and round.** On `yyy_04f` the last target, a fuel cylinder under the bridge (600 health), can only be hit while the player is at the window it is shot from: `Trigger33` there makes it solid and `Trigger18` below makes it air again, and the scripts behind both go back to waiting. The autopilot took each for a goal and never fired. What such a script waits for now comes last, a trigger touched before the story came to wait for it is touched again, and a thing no path comes near is shot from where it is seen. The rifle's shots hit the window's sill from the floor; from on top of the sill, two rockets from the launcher break it, which is what the squad's line there asks for. A rocket falls on its way (`AntiArmorProj` flies at 3000 units a second in `properties.u` and has `PHYS_Falling`), so it has to be aimed well above a target that far off.
