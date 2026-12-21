@@ -2718,14 +2718,6 @@ struct FAutopilot
             ReleaseAll();
             return;
         }
-        // a scavenger droid on the helmet is shaken off by hitting it: press after press of the fire key
-        if (!strcmp(StateOf(PC), "PlayerPossessed"))
-        {
-            Stop();
-            Key(KEY_Use, false);
-            Key(KEY_Fire, fmod(Now, 0.4) < 0.2);
-            return;
-        }
         if (!bGod)
         {
             bGod = true;
