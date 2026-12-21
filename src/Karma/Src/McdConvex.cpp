@@ -1104,7 +1104,12 @@ namespace
                 const DOUBLE Span = static_cast<DOUBLE>(Dist) - NeighborDist;
                 const DOUBLE TQ = (static_cast<DOUBLE>(Dist) - D) / Span;
                 const DOUBLE TP = (static_cast<DOUBLE>(D) - NeighborDist) / Span;
-                const DOUBLE Cross[3] = { TP * P[0] + TQ * Q[0], TP * P[1] + TQ * Q[1], TP * P[2] + TQ * Q[2] };
+                // pc (engine 0x105d2030): x and y are floats at each step, z is not rounded
+                const DOUBLE Cross[3] = {
+                    static_cast<FLOAT>(TP * P[0] + static_cast<FLOAT>(TQ * Q[0])),
+                    static_cast<FLOAT>(TP * P[1] + static_cast<FLOAT>(TQ * Q[1])),
+                    TP * P[2] + TQ * Q[2],
+                };
                 FLOAT* Point = Out + *Count * 3;
                 McdTransform(Point, TM, Cross);
                 // the same crossing comes up again from the vertex at the edge's other end
@@ -1358,7 +1363,8 @@ namespace
     // 0x001e2ad0. whether P is within 0.001 of (U, V) on the two kept axes.
     UBOOL McdClipNear(const FLOAT* P, FLOAT U, FLOAT V, INT AxisU, INT AxisV)
     {
-        const FLOAT DU = P[AxisU] - U;
+        // pc (engine 0x105d0780): only the second is rounded
+        const DOUBLE DU = static_cast<DOUBLE>(P[AxisU]) - U;
         const FLOAT DV = P[AxisV] - V;
         return DU < 0.001f && DU > -0.001f && DV < 0.001f && DV > -0.001f;
     }
@@ -1675,11 +1681,13 @@ namespace
         FLOAT Deepest[3];
         McdConvexSupport(Instance, Neg, Deepest);
         const FLOAT Radius = McdConvexCoreRadius(Instance);
-        const FLOAT Tolerance = Plane->Padding + Model->Padding;
+        // pc (engine 0x105d3010): neither side of the test is rounded
+        const DOUBLE Tolerance = static_cast<DOUBLE>(Plane->Padding) + Model->Padding;
         Result->ContactCount = 0;
         McdCopy(Result->Normal, Normal);
-        const FLOAT Separation = static_cast<FLOAT>(McdDot(Deepest, Normal) - Radius - PlaneD);
-        Result->Touch = Separation <= Tolerance;
+        const DOUBLE Apart = McdDot(Deepest, Normal) - Radius - PlaneD;
+        const FLOAT Separation = static_cast<FLOAT>(Apart);
+        Result->Touch = Apart <= Tolerance;
         if (!Result->Touch)
             return 0;
         FLOAT Points[100][3];
