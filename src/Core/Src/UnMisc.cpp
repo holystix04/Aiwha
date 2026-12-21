@@ -10,7 +10,8 @@
 #include "WindowsApi.h"
 
 TCHAR   GErrorHist[4096];
-FString GBuildLabel;
+// pc (core 0x1017f750, 0x1017f770, 0x1017f790): what these say before appInit fills them
+FString GBuildLabel(TEXT("No Label"));
 // port: the pc's folder (its GOutputPath, core.dll 0x1017f6c0)
 FString GOutDir(TEXT("../Out/"));
 UBOOL   GIsStarted;
@@ -22,8 +23,8 @@ QWORD   GFrameCounter;
 UBOOL   GIsBenchmarking;
 INT     GProfilingStackDepth;
 FString GPlatformName;
-FString GMachineCPU;
-FString GMachineOS;
+FString GMachineCPU(TEXT("No CPU"));
+FString GMachineOS(TEXT("No OS"));
 ERunningOS GRunningOS = OS_Unknown;
 DWORD GPageSize = 4096;
 DWORD GProcessorCount = 1;

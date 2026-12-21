@@ -1864,10 +1864,10 @@ void FPeriodicCallbacks::Tick()
     }
 }
 
-// 0x00035b40
+// 0x00035b40, pc (core 0x10104d00)
 const TCHAR* FGuid::String() const
 {
-    static TCHAR Result[33];
+    TCHAR* Result = appStaticString1024();
     appSprintf(Result, TEXT("%08X%08X%08X%08X"), A, B, C, D);
     return Result;
 }

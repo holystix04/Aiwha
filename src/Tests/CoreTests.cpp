@@ -630,6 +630,36 @@ namespace
         return fabsf(A - B) <= Tolerance;
     }
 
+    // small core functions, each as the pc's
+    void TestCoreDetails()
+    {
+        // core 0x10169830: a record folded under one of the same tag passes its children on to it
+        {
+            FStatRecord First(TEXT("TestParent"), &FStatRecord::Main());
+            FStatRecord Second(TEXT("TestParent"), &FStatRecord::Main());
+            FStatRecord Child(TEXT("TestChild"), &Second);
+            Check(!*Second.Tag && Child.Parent == &First, "a folded record's child goes to the shown record");
+        }
+
+        // core 0x10149240: Log drops its text when the Log event is suppressed, as Logf does
+        FStringOutputDevice Out;
+        FNameEntry* LogEntry = FName::GetEntry(NAME_Log);
+        const DWORD OldFlags = LogEntry->Flags;
+        LogEntry->Flags |= NF_Suppress;
+        Out.Log(TEXT("dropped"));
+        LogEntry->Flags = OldFlags & ~NF_Suppress;
+        Out.Log(TEXT("kept"));
+        LogEntry->Flags = OldFlags;
+        Check(Out == TEXT("kept"), "a suppressed Log event is dropped");
+
+        // core 0x10104d00: two identifiers in one line are two texts
+        const FGuid A = appCreateGuid(), B = appCreateGuid();
+        Check(appStrcmp(A.String(), B.String()) != 0, "two guids print side by side");
+
+        Check(FName(NAME_None).GetFlags() == FName::GetEntry(NAME_None)->Flags, "the empty name has None's flags");
+        Check(!(UExporter::StaticClass()->ClassFlags & CLASS_Transient), "exporters are not transient");
+    }
+
     void TestMath()
     {
         Check(GMath.SinTab(16384) == 1.f && GMath.CosTab(0) == 1.f && GMath.SinTab(0) == 0.f, "trig table");
@@ -898,6 +928,7 @@ int main()
     TestSavePackage();
     TestProtectedFolders();
     TestPackageSearch();
+    TestCoreDetails();
     TestMath();
     TestNativeLayouts();
     TestLoadEngine();

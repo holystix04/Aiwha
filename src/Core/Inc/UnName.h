@@ -58,7 +58,8 @@ public:
 
     INT GetIndex() const { return Entry ? Entry->Index : NAME_None; }
     const TCHAR* operator*() const;
-    DWORD GetFlags() const { return Entry ? Entry->Flags : 0; }
+    // pc (core 0x10107950): the empty name has None's flags
+    DWORD GetFlags() const { return (Entry ? Entry : Names[NAME_None])->Flags; }
 
     UBOOL operator==(const FName& Other) const { return Entry == Other.Entry; }
     UBOOL operator!=(const FName& Other) const { return Entry != Other.Entry; }
