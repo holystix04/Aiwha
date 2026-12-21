@@ -42,12 +42,15 @@ UBOOL IMuseAdd(USound* Sound, UBOOL bStartSilent);
 void IMuseUpdate();
 void IMuseTick();
 void IMusePauseAll();
-// 0x001791f3, 0x00179202, 0x0017977a
+// 0x001791f3
 void IMusePause();
+// 0x00179202
 void IMuseResume();
+// 0x0017977a
 void IMuseStopMusic();
-// 0x00179a6c, 0x0017a09e
+// 0x00179a6c
 void IMuseStop();
+// 0x0017a09e
 void IMuseStartLevel(ALevelInfo* Level);
 void IMuseResumeAll();
 void IMuseStopAll();

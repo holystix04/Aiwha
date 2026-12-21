@@ -1,0 +1,23 @@
+address,kind,side,value,note
+00071818,callee,xbox,Set,the pc (engine 0x103d30a0) only pauses and resumes; the xbox fades back in over 3 seconds
+0007221a,string,ours,sha1:6f5b01580c,the port's log of voice lines; not in either build
+0007221a,string,ours,sha1:71f8e7976e,the port's log of voice lines; not in either build
+0007221a,string,ours,sha1:b8f15dea9a,the port's log of voice lines; not in either build
+000739b8,constant,xbox,340,the second step of the loop that puts the four lines 20 pixels apart
+00074d57,callee,xbox,TLazyArray::Serialize,"ours reads FSoundData through its own Serialize, which is TLazyArray's"
+00075b00,constant,ours,1.88,from the pc (engine 0x103d9160): its drop of impact sounds below this priority
+00075b00,constant,ours,2878,from the pc (engine 0x103d9160): its drop of impact sounds below this priority
+00075b00,string,ours,sha1:5863973edc,"from the pc (engine 0x103d9160), which drops impact sounds with no free voice; the rest is the port's log of voice lines"
+00075b00,string,ours,sha1:6461fecc48,"from the pc (engine 0x103d9160), which drops impact sounds with no free voice; the rest is the port's log of voice lines"
+00075b00,string,ours,sha1:ad3f9aa5e8,"from the pc (engine 0x103d9160), which drops impact sounds with no free voice; the rest is the port's log of voice lines"
+00075b00,string,ours,sha1:b0c7d9c0b8,"from the pc (engine 0x103d9160), which drops impact sounds with no free voice; the rest is the port's log of voice lines"
+00075b00,string,ours,sha1:f9f0cce260,"from the pc (engine 0x103d9160), which drops impact sounds with no free voice; the rest is the port's log of voice lines"
+0017959b,string,ours,sha1:27a5a05c01,the port's own trace line
+001799a1,address,ours,001799a1,"a callback only reached by its pointer, missing from the xbox function table; the pc's pair is engine 0x103ac040"
+00179a93,string,ours,sha1:03ce5657f8,the port's own trace line
+00179f92,string,ours,sha1:872e69c38e,the port's own trace line
+0017a09e,string,ours,sha1:239f5ac627,the port's own trace line
+0017a4a7,string,ours,sha1:ef62a194c7,the port's own trace line
+0017a5f7,string,ours,sha1:43dd0a05f9,the port's own trace line
+0017a5f7,string,ours,sha1:b605d71762,the port's own trace line
+001a6b8b,string,ours,sha1:01ba7992f8,the port's own trace line
