@@ -794,7 +794,7 @@ INT ULevel::ServerTickClients(FLOAT DeltaSeconds)
             if (!Connection->IsNetReady(0))
                 break;
             if (bRelevant)
-                Channel->RelevantTime = appRand() * (1.f / 32767.f) * 0.5f + NetDriver->Time;
+                Channel->RelevantTime = appRand() * (1.f / 32767.f) * 0.5f + static_cast<FLOAT>(NetDriver->Time); // pc (engine 0x1044c460): the sum is in float
             if (Channel->IsNetReady(0))
             {
                 Channel->ReplicateActor();
@@ -2239,6 +2239,8 @@ UBOOL ULevel::SingleLineCheck(FCheckResult& Hit, AActor* SourceActor, const FVec
     return First == nullptr;
 }
 
+// port: here and in MultiLineCheck the pc (engine 0x104440b0, 0x10444580) walks all 64 zone slots. those past the
+// level's zones only give the level info again, and ListZoneTerrains always leaves its own terrain list empty.
 // the level's model, then each terrain whose hit lies in its own zone, then the actors (only world geometry when
 // bOnlyWorldGeometry). the actor check replaces the list built so far. bSingleResult stops at the first hit.
 FCheckResult* ULevel::MultiPointCheck(FMemStack& Mem, const FVector& Location, const FVector& Extent,
@@ -2889,7 +2891,8 @@ void ULevel::NotifyReceivedText(UNetConnection* Connection, const TCHAR* Text)
         INT Response = 0;
         if (Parse(Text, TEXT("RESPONSE="), Response) && CastChecked<UGameEngine>(Engine)->ChallengeResponse(Connection->Challenge) == Response)
         {
-            TCHAR Request[1024];
+            // pc (engine 0x10448940): cleared first, for a login without a url
+            TCHAR Request[1024] = {};
             FString Error, FailCode;
             Connection->UnknownF8 = 1;
             Parse(Text, TEXT("URL="), Request, 1024);
