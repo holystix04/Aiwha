@@ -377,6 +377,7 @@ python3 tools/gen_layouts.py layouts.json generate Core Engine Gameplay CTGame C
 - `ACTBot::AdjustAim` aims at a random height between `AutoAimOffset` and `EyeHeight`. With smart shot it aims at the eye when the target is behind low cover.
 - Squad members use cue 99 when a player kills themselves.
 - `APawn::PostScriptDestroyed` takes the pawn out of the iMUSE music's `mBattleBaddies`, or clears the music's player pawn. Only the Xbox audio subsystem starts iMUSE, so on the server it does nothing.
+- `AShadowProjector::UpdateShadow` does nothing for a projector that is already destroyed. The PC (engine `0x104fc230`) has no such test, and neither has `AProjector::Attach`. A pawn whose shadows are turned off destroys its shadow projector but keeps the reference until `ULevel::CleanupDestroyed` clears it. If shadows come back on before then, the pawn's script sets up the dead projector again, and its update attaches it to the level once more. The level's projector list then points at the actor that the cleanup frees, and drawing reads freed memory. On the PC that memory still holds the old actor, so nothing shows. Under the sanitizer it is a use after free, and a crash in the UBSan build. The pawn gets its new projector once the cleanup clears the reference. Turning shadows off and on in the graphics menu and closing it is enough to show it.
 - `AEmitter::UpdateParticleProjectors` stops at eight projectors. The PC (engine `0x10479cf0`) has no test: a ninth projector over one emitter is written past the end of the particle material's eight slots. Only the first four are drawn, so nothing looks different.
 - `ACTSquadNative::ResetTethers` and `ToggleCautious` skip a squad slot whose pawn is gone. The PC (ctgame `0x10004300` and `0x10004670`) tests neither, and crashes when a member was destroyed while still in the squad.
 - The PC clocks about 75 of its functions with the processor's cycle counter, for the times `stat <name>` lists. The port does not carry these clocks, so the times read as nothing: under Render, Node, BSP, DynamicLighting, LightMap, Projector (Render, Attach), Stencil, Visibility (Setup, Traverse, MeshLight), Terrain, DecoLayer, the SkelMesh, StaticMesh and Particles times, and Camera Effects; all times under Physics; all times under Game; and Script, System and Anim. The frame itself is clocked, so `stat fps` and the saved history work. So is the fluid step, which both the PC and the port add to the count of Fluid's Simulate line. A function that differs from the PC's only by such a clock counts as the same.
@@ -570,6 +571,27 @@ Three things can make a ledger row read "same" while the port differs, as it com
 - **Nothing to see in play:** `FinishAnim` in a controller's state (no script uses it), and `FinishRotation` at exactly half a turn.
 
 This engine has no `FindPathToward`, `FindPathTo`, `FindRandomDest`, `MoveTo`, `StrafeTo`, `SeePawn`, `ShowSelf` or `MakeNoise`. Routes come from `APawn::FindPath` over the levels' region matrices, `MoveToward` only waits for the goals in `ctgame.dll`, and bots hear stimuli.
+
+## The F classes of core.dll compared with the PC's
+
+The 318 functions of `core.dll` that no other reading had were read against the port: the classes whose names start with F (archives, strings, names, vectors, ranges, bit streams, memory stacks) and the 83 functions without a name. Six things differed:
+
+- **A suppressed log event** (`FOutputDevice::Log`, `0x10149240` and `0x10149270`). The PC drops the text when `System.ini` suppresses `Log`, as `Logf` does; ours wrote it.
+- **Children of a folded stat record** (`FStatRecord`'s constructor, `0x10169830`). A record made under a parent that already has a child of its name goes below that one with an empty name, and the PC then hangs the record's own children on the one that is shown. Ours hung them on the empty one.
+- **The classes `Exporter` and `ObjectExporterT3D`** (registered at `0x1017f9b0` and `0x1017fa30`) are not transient.
+- **An identifier as text** (`FGuid::String`, `0x10104d00`) comes in a shared rotating buffer, so two of them can stand in one line. Ours had one buffer.
+- **The flags of the empty name** (`FName::GetFlags`, `0x10107950`) are those of `None`, not zero. Nothing asks for them.
+- **What the build, the system and the processor are called before the start fills them in** (`0x1017f750`, `0x1017f770`, `0x1017f790`): "No Label", "No OS", "No CPU".
+
+These stay as they are, on purpose:
+
+- **The PC's allocators**: `FMalloc`'s watermark and its tagged `Malloc`, the error allocator that stands in before the real one exists (`0x10102240` to `0x10103990`) and `FFixedPoolAlloc`. The port uses the C library's. The stand-in file manager (`0x10102f90`, `0x10102fb0`) goes with them.
+- **What the memory reports count of the stacks and the cache** (`FMemStack::Serialize`, `FMemCache::Serialize`): the port reports zero there, because its allocator is another.
+- **`FFileStream`**, a thread that reads files ahead. `core.dll` starts and stops it, but no other binary of the game opens a stream.
+- **Reading ahead in the file reader** (`0x1016f3f0`): the C library buffers the port's files.
+- **The cycle counters for scripts' natives and for finding and loading objects** (`0x1017fef0`, `0x101821f0`, `0x10182210`): the port times these with its own profiler.
+- **`FRange::GetRand`** (`0x10115670`): an empty range gives its value without a roll. The value is the PC's; only the `rand()` call is saved.
+- **Functions no call was found to** in the game's binaries, the editor aside: `FOutputDevice::Log` with an event, `FBox::TransformBy` with a matrix, `FBox::ExpandBy` with a vector, `FRangeVector::IsNearlyZero`, the products of `FRange`, `FRangeVector` and `FPlane` with one of their own kind or a number (`0x10115600`, `0x10115b20`, `0x10114aa0`), and `FCoords` times or by a rotation, a vector or a scale. Where the PC's compiler put that code straight into a caller, it was compared there. `UBitMatrix` is registered but never made, and the video card's name (`0x1017f7b0`) is never read.
 
 ## The player and the weapons compared with the PC's
 

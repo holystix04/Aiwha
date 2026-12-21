@@ -78,7 +78,7 @@ namespace
             Add(Category ? Find(Category) : Total, Count);
         }
 
-        // 0x000235fb. overflow goes to a shared slot, as on the xbox.
+        // 0x000235fb, pc (engine 0x103fee90): overflow goes to a shared slot, cleared each time it is handed out
         FMemCount& Find(char Category)
         {
             for (INT i = 0; i < NumCategories; i++)
@@ -89,7 +89,8 @@ namespace
                 Categories[NumCategories] = Category;
                 return Counts[NumCategories++];
             }
-            static FMemCount Overflow{};
+            static FMemCount Overflow;
+            Overflow = FMemCount{};
             return Overflow;
         }
 

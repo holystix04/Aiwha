@@ -1,9 +1,10 @@
 #pragma once
 
 // writes objects out as text or binary. only the T3D text path exists on the xbox.
+// pc (core 0x1017f9b0, 0x1017fa30): neither class is transient
 class UExporter : public UObject
 {
-    DECLARE_CLASS(UExporter, UObject, CLASS_Abstract | CLASS_Transient, UObject)
+    DECLARE_CLASS(UExporter, UObject, CLASS_Abstract, UObject)
 public:
     UExporter() : bText(0) {}
     void StaticConstructor();
@@ -23,7 +24,7 @@ public:
 
 class UObjectExporterT3D : public UExporter
 {
-    DECLARE_CLASS(UObjectExporterT3D, UExporter, CLASS_Transient, UObject)
+    DECLARE_CLASS(UObjectExporterT3D, UExporter, 0, UObject)
 public:
     UObjectExporterT3D() {}
     void StaticConstructor();
