@@ -309,6 +309,7 @@ in the sections above.
   compared.
 - Full screen at 1920x1080 with a 1024x768 window size, `geo_03a`: before, the world was drawn at 1024x768 and
   stretched, with figures a third too wide; now it is drawn at the screen's size with more to see at the sides.
+  `SETRES` to 1280x720 and to 800x600 in play makes the targets again at each size (`ras_02a`).
 - Low-light vision on `ras_03c` and `yyy_04c`, the briefing holograms of `geo_01briefing`: draw, nothing plainly
   wrong.
 - FSAA: `AA 4` on `geo_03a` multisamples the frame with 4 samples and smooths its edges; in the graphics menu with

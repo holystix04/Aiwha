@@ -691,8 +691,10 @@ xbox,xbox_name,pc_name
 00140109,RenderSpriteActor,DrawSprite
 001409a7,RenderActorToScene,"FDynamicActor::Render(class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)"
 00141d7f,DrawOverdrawLegend,FPlayerSceneNode::RenderDepthComplexity(class FRenderInterface *)
+001436a2,BeginFrameScene,"UFrameFX::SetWorkingTarget(class UViewport *, class FRenderInterface *)"
 001436c9,,"UFrameFX::RestoreBackBuffer(class UViewport *, class FRenderInterface *)"
 001436d7,,UFrameFX::CopyBackBufferToAntiAliasTarget(class FRenderInterface *)
+00143e3b,UpdateFrameTarget,"UFrameFX::CreateRenderTarget(class FAuxRenderTarget **, class UViewport *, class FRenderInterface *, float, bool)"
 00143faa,GetTacticalActorShader,"UFrameFX::GetTacticalSkelMeshShader(class UViewport *, class AActor *, float)"
 001441ab,,UObject::GetIndex(void) const
 00144201,UFrameFX::ReleaseFrameTargets,UFrameFX::FreeRenderTargets(void)
