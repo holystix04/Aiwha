@@ -699,6 +699,29 @@ This one differs on purpose:
   - **What it does not do:** the contact only stops the two from closing in along that line. In all 90 pairs the line ran nearly at right angles to the shortest way out, so it does not push a deeply sunk body out of a floor. It is the PC's own give-up contact, so it stays as it is.
   - **When it acts:** only when the result would count as touching once the push is taken back out. A pair that is really apart may also stop on the first step; that answer is right, and it stays untouched.
 
+## What the end of engine.dll holds that the game never runs
+
+The ledger marks 205 functions between `0x10592380` and `0x10625fff` as reached by nothing. On 2026-12-21 every branch, table and export of `engine.dll` was followed from what the game does run, and every import of the other binaries was read. That bears out 202 of them, and 6 more that the ledger had as `inline`. Each has its reason in `reviewed.csv`. Three are reached:
+
+- **`MdtConstraintSetAxis`** (`0x10592e10`), through two of the functions listed below.
+- **Opening a RoQ movie** (`0x1061fa90`, `0x1061fc30`), through `FRoQMovie`'s constructor, which only `d3ddrv.dll` calls. Ours reads the file the same way. The game ships no `.roq` file, and none of its files names one. Port: our render device makes no `FRoQMovie`, so a `.roq` file that someone added would not play.
+
+**NVIDIA's texture compression library** is most of the rest: `0x1060afd0` to `0x1061fa00`, with its windows for mip maps, its registry key and a Fourier transform. The ledger's notes took a part of it for the RoQ movie code. Only `UTexture::Compress` (`0x10551940`) and `UModel::CompressLightmaps` (`0x10468ae0`) use it, and only `editor.dll` imports those two.
+
+**Functions the ledger does not list.** Ghidra makes no function of code that is only pointed at or jumped to. The game reaches nine such functions, all in `engine.dll`; `core`, `ctgame`, `xinterface`, `ipdrv`, `xgame`, `gameplay` and `ctmarkers` have none. The drivers were not looked at. All nine were read, and ours does the same:
+
+| PC address | What it is | Reached from |
+|---|---|---|
+| `0x103aba10` | `IMuseEndEpisode` | the end of a sound (`0x103ac040`) |
+| `0x104a5c80` | `FCoronaRender`'s constructor | start-up |
+| `0x10574a40` | the engine's callback for a contact group that goes away | `KInitLevelKarma` |
+| `0x10592550` | a constraint's usual SetAxis | the constructors of the joints |
+| `0x105984e0` | `MdtAngular3`'s SetBodies | `MdtAngular3Create` |
+| `0x105d6040` | `qh_settempfree_all` | `qh_freebuild` |
+| `0x10608e20` | the reader of an asset's `NO_COLLISION` | `ReadAsset` |
+| `0x10622850` | `MdtSpring6`'s SetBodies | `MdtSpring6Create` |
+| `0x10622970` | `MdtPrismatic`'s SetAxis | `MdtPrismaticCreate` |
+
 ## Music on Geo_01a
 
 Geo_01a has no music on the PC either, whether it is reached from PRO and the briefing or loaded on its own:
