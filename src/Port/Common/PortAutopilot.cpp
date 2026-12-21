@@ -314,16 +314,31 @@ struct FAutopilot
     // carries it, drawn HUDMarkerIconZOffset above that actor (the helmet's marker icons, UnRender.cpp)
     FVector IconOf(AActor* Target)
     {
-        ASquadMarker* Marker = Cast<ASquadMarker>(Target);
-        if (!Marker && Target->SquadMarker && Target->bDrawHUDMarkerIcon)
+        if (!Is(Target, "SquadMarker") && Target->SquadMarker && Target->bDrawHUDMarkerIcon)
             return Target->Location + FVector(0, 0, Target->HUDMarkerIconZOffset);
+        AActor* Carrier = IconCarrier(Target);
+        return Carrier ? Carrier->Location + FVector(0, 0, Carrier->HUDMarkerIconZOffset) : Target->Location;
+    }
+
+    // the actor a squad marker's icon is drawn over
+    AActor* IconCarrier(AActor* Target)
+    {
+        ASquadMarker* Marker = Cast<ASquadMarker>(Target);
         for (INT i = 0; Marker && i < Level->Actors.Num(); i++)
         {
             AActor* Actor = Level->Actors[i];
             if (Actor && !Actor->bDeleteMe && Actor->SquadMarker == Marker && Actor->bDrawHUDMarkerIcon)
-                return Actor->Location + FVector(0, 0, Actor->HUDMarkerIconZOffset);
+                return Actor;
         }
-        return Target->Location;
+        return nullptr;
+    }
+
+    // a squad marker is ordered by looking at its icon, so it is gone to where the icon is when that is far from the
+    // marker itself: on RAS_01C the marker for the rear turrets' terminal stands 4250 units from the terminal
+    AActor* OrderedAt(AActor* Target)
+    {
+        AActor* Carrier = Is(Target, "SquadMarker") ? IconCarrier(Target) : nullptr;
+        return Carrier && (Carrier->Location - Target->Location).Size() > 600.f ? Carrier : Target;
     }
 
     // where to shoot at an actor. a prop's mesh can stand well away from its pivot (the consoles of GEO_01C are 180
@@ -584,6 +599,8 @@ struct FAutopilot
 
     FVector PlaceOf(AActor* Target)
     {
+        if (AActor* Carrier = OrderedAt(Target); Carrier != Target)
+            return PlaceOf(Carrier);
         if (Is(Target, "Prop") && Alive(Target))
             return ShotAtFrom(Target);
         // a panel is worked from the side it faces
@@ -2429,8 +2446,10 @@ struct FAutopilot
             return;
         }
         AActor* Target = Goal.Target;
-        const FLOAT Dist = (Target->Location - Player->Location).Size();
-        const FLOAT Flat = Dist2D(Target->Location, Player->Location);
+        // a marker whose icon is far from it is near when its icon is
+        const FVector Near = OrderedAt(Target)->Location;
+        const FLOAT Dist = (Near - Player->Location).Size();
+        const FLOAT Flat = Dist2D(Near, Player->Location);
         // what is left of the way there: a long way round is headway too
         FLOAT Left = Dist;
         if (RouteAt < Route.size())
@@ -2886,7 +2905,7 @@ struct FAutopilot
             {
                 Fallback("teleport", GoalKey + " from " + std::to_string((INT)Player->Location.X) + "," + std::to_string((INT)Player->Location.Y) + "," +
                                          std::to_string((INT)Player->Location.Z) + " dist " + std::to_string((INT)Dist));
-                const bool bMoved = Goal.Kind == FGoal::Touch || Goal.Kind == FGoal::Exit ? TeleportInto(Target) : TeleportNear(Target);
+                const bool bMoved = Goal.Kind == FGoal::Touch || Goal.Kind == FGoal::Exit ? TeleportInto(Target) : TeleportNear(OrderedAt(Target));
                 if (!bMoved)
                     GLog->Logf(TEXT("AT: drive teleport found no spot: %d refused"), TeleportsRefused);
                 TeleportsRefused = 0;
