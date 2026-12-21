@@ -941,6 +941,13 @@ Found on 2026-12-21 with the aids below, on our own build only.
   - In a traced run, the squad set the charge and it went off by 33 s. The script then logged `BlockedPath8` as no longer blocked. The player walked through between 30 and 40 s, and `Commando40Delta0` followed on foot. Its anchors went `SquadMarkerSpot15`, `BlockedPath8`, `PathNode26`, `PathNode30` within 2 s, at walking pace and with no jump in its position.
   - So no member was teleported, spawned or given an anchor across the gate while it stood on the near side.
   - The six plans the squad failed in that run all came before the gate opened (11 to 30 s), all towards (-12087, 17051) beyond it. `SearchPath` refused the forced link into `BlockedPath8` while it was still blocked, which is right.
+  - What asks for those walks, traced in two more runs:
+    - The squad is in stance 5 (search and destroy) at objective 2, with `NextGoto` 2.
+    - `ACTSquadNative::PrepareObjective` makes that objective's actor, `PathNode30`, the `LatestGotoPoint` and the `FormationFocus`.
+    - `SetupMemberTether` gives each member `FormationFocus` as its `TetherTarget` (tether type 2).
+    - `UStateTether::Plan` adds a top-level `UGOAL_Goto` to the anchor of that target for a member whose movement role is 3. Its `Replan` then fails at the shut gate every few seconds until the charge goes off.
+
+    So the squad's objective list points beyond the gate while the grid still stands. Question for a reader of the PC's `ACTSquadNative`: on GEO_03D, does the squad reach objective 2 (whose actor is `PathNode30`) before `EntranceGridDestroyed`? Our port does, by 11 s.
   - One thing for a reader: `APawn::GetAnchor` hands over to a link's end ("on a link out of the anchor, inside its end") without testing that end's `bBlocked`, while its search over all nodes skips a blocked one. In this run that made `BlockedPath8` the anchor 0.6 s after it opened, so it did no harm. Question for the PC's `GetAnchor`: does that branch test `bBlocked`, or `CanBeValidAnchorFor` alone?
 - **geo_03a: a squad member anchored on a teleporter.** `Teleporter0`, the level's way out, has a collision radius of 600, a height of 100 and no links.
   - In a traced run, at 495 s `Commando07Delta0` stood 586 units (flat) and 64 units (height) from it. `APawn::GetAnchor`'s search over all nodes takes the first node, in `NavigationPointList` order, whose cylinder the pawn is inside, before it sorts the rest by distance (`findStartAnchor`). `Teleporter0` came first. `CoverPoint44`, the nearest node that could be an anchor, was 102 units away but outside its own 60-unit radius, so it was never weighed.

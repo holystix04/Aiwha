@@ -234,7 +234,7 @@ struct FAutopilot
         LevelLoad = GPortLevelLoads;
         MapName = Level->GetOuter()->GetName();
         LevelStart = LastProgress = MetAt = Now;
-        LiftOn = nullptr;
+        LiftOn = RideLift = nullptr;
         if (Tally.Since > 0.0)
             SayTally(LastClock - Tally.Since);
         NextThink = NextReport = 0.0;
@@ -744,6 +744,8 @@ struct FAutopilot
     AMover* LiftOn = nullptr;
     FVector LiftWas = FVector(0, 0, 0);
     double LiftMovedAt = -1e9;
+    // the lift the way on is a ride on
+    AMover* RideLift = nullptr;
     double DoorAt = 0.0;                   // when a shut door last stood in the way
     std::set<std::string> LeftProps;       // things to shoot that were left once for want of a way in sight of them
     bool bFormedUp = false;
@@ -1977,6 +1979,7 @@ struct FAutopilot
                 {
                     GLog->Logf(TEXT("AT: drive lift %s from %.0f,%.0f,%.0f for %s"), Lift->GetName(), Lift->Location.X, Lift->Location.Y, Lift->Location.Z, KeyOf(*Best).c_str());
                     Way = Ride;
+                    RideLift = Lift;
                     SetGoal(Way, WalkCost(Lift->Location), "the lift");
                     return;
                 }
@@ -3264,6 +3267,20 @@ struct FAutopilot
         }
         if (Lift && Now - LiftMovedAt < 1.0)
         {
+            // riding the lift the way on was: that step is done, whoever set it going (on geo_05a a squad member may
+            // touch the trigger on the pod first)
+            if (Lift == RideLift && Way.Kind != FGoal::None)
+            {
+                GLog->Logf(TEXT("AT: drive rides %s"), Lift->GetName());
+                Done.insert(Way.Target);
+                if (KeyOf(Way) == GoalKey)
+                {
+                    Goal = FGoal();
+                    GoalKey.clear();
+                }
+                Way = FGoal();
+                RideLift = nullptr;
+            }
             ReleaseAll();
             LastProgress = GoalBestTime = Now;
             return;
