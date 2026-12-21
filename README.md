@@ -209,6 +209,11 @@ On Windows, `aiwha.exe` opens no console of its own. Its log goes to the console
 
 `AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
 
+Two traps in `AIWHA_EXEC_SEQ` (the console commands, clicks and keys a run is driven with, in `UnPortClient.cpp`):
+
+- Its items go to the engine, which answers few console commands itself. Those the viewport or the player answers, such as `SETRES`, `AA`, `QuickSave` or a cheat, need `PLAYER` before them (`PLAYER SETRES 1280x720w`). An item nobody answers logs an `ExecSeq` warning.
+- Its times are real seconds from the first frame, as are those of `AIWHA_KEY_SEQ` and `AIWHA_MOUSE_SEQ` (which count from the program's start, about a second earlier). `AIWHA_AUTOTEST` and `AIWHA_SERVERTEST` count game seconds, which a slow load or a paused game holds back.
+
 ### Multiplayer
 
 How to host and join is under [Playing](#playing). For development:

@@ -457,9 +457,14 @@ static void RunExecSequence(UEngine* Engine)
             Engine->InputEvent(Viewport, PressKey, 1, 0.f);
         }
         else if (Items[Next].second.compare(0, 7, "PLAYER ") == 0 && Engine->Client && Engine->Client->Viewports.Num())
-            Engine->Client->Viewports[0]->Exec(Items[Next].second.c_str() + 7, *GLog);
-        else
-            Engine->Exec(Items[Next].second.c_str(), *GLog);
+        {
+            if (!Engine->Client->Viewports[0]->Exec(Items[Next].second.c_str() + 7, *GLog))
+                GLog->Logf(NAME_Warning, TEXT("ExecSeq: no one answered \"%s\""), Items[Next].second.c_str());
+        }
+        // the engine alone answers few commands: SETRES, AA and the player's own go to the viewport, with PLAYER
+        else if (!Engine->Exec(Items[Next].second.c_str(), *GLog))
+            GLog->Logf(NAME_Warning, TEXT("ExecSeq: the engine did not answer \"%s\"; the viewport's and the player's commands need PLAYER before them"),
+                Items[Next].second.c_str());
         Next++;
     }
 }

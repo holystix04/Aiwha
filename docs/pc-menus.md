@@ -11,6 +11,8 @@ were `windrv.dll` (`UWindowsClient`, `UWindowsViewport`), `d3ddrv.dll` (`UD3DRen
 `AIWHA_EXEC_SEQ` aids (`CLICK x y`, `KEY k`, `SHOT`), the frames were looked at, and the ini files were read
 afterwards. "Restart" means the game was started again and showed the value it saved.
 
+[menu-audit.md](menu-audit.md) is a later pass over every screen and option, with what it found and what it did not reach.
+
 ## Where settings are kept
 
 | Kept in | What |
