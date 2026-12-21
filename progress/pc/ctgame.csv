@@ -270,7 +270,7 @@ address,size,status,xbox,how,name
 100087e0,20,same,,"reviewed: checked by hand: FMoveModeMeleeAttack::IsValid from the vtable, xbox 002259be in our source: while it has goals",FUN_100087e0
 10008800,303,same,00225ff6,alike: calls 7/9; reviewed: checked by hand: FMoveModeMeleeAttack::Activate; the xbox inlines the goal constructors,FMoveModeMeleeAttack::Activate
 10008930,556,same,0022617b,alike,FMoveModeSnipe::Begin
-10008b60,425,same,002259d2,alike; reviewed: misread source: both builds stop here without a node; ours went on and read through it; corrected,FMoveModeStack::Begin
+10008b60,425,same,002259d2,alike; reviewed: misread source: both builds stop here without a node and for a role that is neither 2 nor 3; ours went on; corrected,FMoveModeStack::Begin
 10008d10,621,same,002262f7,alike,FMoveModeStack::Update
 10008f80,1348,same,002266a2,string: calls 9/8; reviewed: checked by hand: FMoveModeAmbush::Begin; both builds return once a defensive bot is sent back to its cover (our source carried on to lean or step); the illegal strafe line goes to GWarn,FMoveModeAmbush::Begin
 100094d0,521,same,002264fd,alike: calls 7/8; reviewed: checked by hand: FMoveModeCorner::Activate; the xbox inlines the goal constructors,FMoveModeCorner::Activate
@@ -1910,7 +1910,7 @@ address,size,status,xbox,how,name
 10035c50,43,same,0021779f,alike,UStateAbstractAttack::BeginOffensiveCycle(void)
 10035c80,129,same,002177ca,calls,UStateAbstractAttack::UpdateAttackTimers(void)
 10035d10,44,same,002177f8,calls,UStateAbstractAttack::ShutdownCurrentMode(void)
-10035d40,287,same,00217821,name: strings +0 -4; code 0.50; reviewed: checked by hand: same change of move mode by id; the xbox-only strings are the move mode table addresses read as text,UStateAbstractAttack::SetMoveMode(int)
+10035d40,287,same,00217821,name: strings +0 -4; code 0.50; reviewed: misread source: both builds clear the begun flag also when the same mode is chosen again; ours returned before that; corrected; the xbox-only strings are the move mode table addresses read as text,UStateAbstractAttack::SetMoveMode(int)
 10035e60,129,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; the maneuvers a cover point allows",UStateAbstractAttack::ValidManeuversForCover(class ACoverPoint *)
 10035ef0,25,same,0021792d,name,virtual UStateAbstractAttack::FixupSubObjectPointers(void)
 10035f10,82,same,00217946,name: vcalls -0x0; reviewed: checked by hand: the same three lines; the comparison lost the pc's Logf calls,virtual UStateAbstractAttack::DebugOutputSelf(class FOutputDevice &)

@@ -1092,7 +1092,7 @@ ctgame.dll,10035330,unused,"not needed: exported, but nothing in the pc's files 
 ctgame.dll,10035390,same,checked by hand: same loop over the head goal with the same results for each status; the vcall offsets differ by the two virtuals the pc's UGoalObject has more
 ctgame.dll,10035540,same,"checked by hand: the pc's Assess is our Update; same counts, melee-only rule, additional targets and suggested enemy. both builds post stimulus 0x15 from the spotted enemy and skip everything under bBlindAI; our source posted it from the bot and still took the suggested enemy, both corrected. misread source: allies count within 1024 units in both builds, ours had 1000; corrected"
 ctgame.dll,10035c10,unused,"not needed: exported, but nothing in the pc's files calls it; leaves the offensive mode for 2 s"
-ctgame.dll,10035d40,same,checked by hand: same change of move mode by id; the xbox-only strings are the move mode table addresses read as text
+ctgame.dll,10035d40,same,misread source: both builds clear the begun flag also when the same mode is chosen again; ours returned before that; corrected; the xbox-only strings are the move mode table addresses read as text
 ctgame.dll,10035e60,unused,"not needed: exported, but nothing in the pc's files calls it; the maneuvers a cover point allows"
 ctgame.dll,10035f10,same,checked by hand: the same three lines; the comparison lost the pc's Logf calls
 ctgame.dll,10035f70,same,checked by hand: the xbox inlines SetFocus and eventChangeAnimation
@@ -4663,7 +4663,7 @@ ctgame.dll,10012e00,same,"misread source: the best distance starts at 1e20 in bo
 ctgame.dll,10015ea0,same,misread source: both builds end with AActor::Destroy; ours went to UObject::Destroy because the xbox function table had the wrong name for 0010bcc5; corrected in both
 ctgame.dll,1000a260,same,"misread source: both builds ask GetReachableNeighbor (our HasPathTo asked Reachable only, so a melee bot gave up on an enemy one node off its paths); corrected"
 ctgame.dll,10007540,same,"misread source: both builds shoot round the corner only on the offensive, and decide again only when that failed or there is no cover; ours shot on the defensive too and decided again after every shot; corrected"
-ctgame.dll,10008b60,same,misread source: both builds stop here without a node; ours went on and read through it; corrected
+ctgame.dll,10008b60,same,misread source: both builds stop here without a node and for a role that is neither 2 nor 3; ours went on; corrected
 ctgame.dll,100365c0,same,"calls UStateAbstractAttack::OnShutdown and returns 1, which is what ours inherited; a lost override with no effect, now declared"
 ctgame.dll,100376a0,same,"calls UStateAbstractAttack::OnShutdown and returns 1, which is what ours inherited; a lost override with no effect, now declared"
 ctgame.dll,1003fb80,same,"calls UStateAbstractAttack::OnShutdown and returns 1, which is what ours inherited; a lost override with no effect, now declared"
