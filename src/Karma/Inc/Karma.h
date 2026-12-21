@@ -807,7 +807,7 @@ void MeMatrix4TMRotate(FLOAT* Out, const FLOAT* TM, const FLOAT* V);
 // scales V to unit length and returns the old length; a zero vector becomes 1, 0, 0
 FLOAT MeVector3Normalize(FLOAT* V);
 // two unit vectors at right angles to N and each other
-void MeVector3PlaneSpace(const FLOAT* N, FLOAT* P, FLOAT* Q);
+void MeVector3PlaneSpace(const FLOAT* N, FLOAT* P, FLOAT* Q, UBOOL StoreFirst = 0);
 // the axis (0 to 2) the vector is longest along
 INT  MeVector3MaxAbsAxis(const FLOAT* V);
 // the rotation of TM as a quaternion, w first
@@ -1104,6 +1104,7 @@ FLOAT*   MdtBodyGetLinearVelocityPtr(MdtBody* Body);
 FLOAT*   MdtBodyGetAngularVelocityPtr(MdtBody* Body);
 void     MdtBodySetMass(MdtBody* Body, FLOAT Mass);
 void     MdtBodySetInertiaTensor(MdtBody* Body, const FLOAT* Inertia);
+void     MdtBodySetInertiaTensorEngine(MdtBody* Body, const FLOAT* Inertia);
 void     MdtBodyGetInertiaTensor(MdtBody* Body, FLOAT* Inertia);
 void     MdtBodySetCenterOfMassRelativePosition(MdtBody* Body, const FLOAT* Pos);
 void     MdtBodySetLinearVelocityDamping(MdtBody* Body, FLOAT Damping);

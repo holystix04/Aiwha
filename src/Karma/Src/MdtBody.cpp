@@ -11,12 +11,19 @@ namespace
         return reinterpret_cast<const void*>(static_cast<PTRINT>(Key));
     }
 
+    // pc (engine 0x10595c30, 0x10578ea0): not a number gives the most
     FLOAT Clamp(FLOAT Value, FLOAT Min, FLOAT Max)
     {
         const FLOAT Capped = Value < Max ? Value : Max;
-        if (Capped < Min)
-            return Min;
-        return Max <= Value ? Max : Value;
+        return Capped < Min ? Min : Capped;
+    }
+
+    // Offset, in the body's frame, as a world point. pc (engine 0x10594b90, 0x10595740): the sum is a double.
+    void TransformPoint(FLOAT* Out, const FLOAT* TM, const FLOAT* Offset)
+    {
+        for (INT i = 0; i < 3; i++)
+            Out[i] = static_cast<FLOAT>(static_cast<DOUBLE>(TM[4 + i]) * Offset[1] + static_cast<DOUBLE>(TM[i]) * Offset[0]
+                + static_cast<DOUBLE>(TM[8 + i]) * Offset[2] + TM[12 + i]);
     }
 
     // 0x00185230. the center of mass follows the body's transform.
@@ -25,30 +32,34 @@ namespace
         for (INT i = 0; i < 16; i++)
             Body->ComTM[i] = Body->TM[i];
         if (Body->HasComOffset)
-        {
-            const FLOAT* TM = Body->TM;
-            const FLOAT* Offset = Body->ComOffset;
-            Body->ComTM[12] = TM[0] * Offset[0] + TM[4] * Offset[1] + TM[8] * Offset[2] + TM[12];
-            Body->ComTM[13] = TM[5] * Offset[1] + TM[1] * Offset[0] + TM[9] * Offset[2] + TM[13];
-            Body->ComTM[14] = TM[6] * Offset[1] + TM[2] * Offset[0] + TM[10] * Offset[2] + TM[14];
-        }
+            TransformPoint(Body->ComTM + 12, Body->TM, Body->ComOffset);
         MeQuaternionFromTM(Body->Quaternion, Body->TM);
     }
 
-    // 0x00185e70. the inverse of the symmetric inertia tensor.
+    // 0x00185e70. the inverse of the symmetric inertia tensor. REAL is what the terms are kept in: DOUBLE for the
+    // library's own copy, pc (engine 0x10595dc0), FLOAT for the one the compiler made for the engine's calls, pc
+    // (engine 0x10578c70), which is sse code.
+    template<typename REAL>
     void MdtBodyUpdateInvInertia(MdtBody* Body)
     {
         const FLOAT (*I)[4] = Body->Inertia;
-        const FLOAT A = I[2][0] * I[2][1] - I[2][2] * I[1][0];
-        const FLOAT B = I[1][0] * I[2][1] - I[2][0] * I[1][1];
-        const FLOAT InvDet = 1.f / (A * I[1][0] + B * I[2][0] + (I[2][2] * I[1][1] - I[2][1] * I[2][1]) * I[0][0]);
+        const REAL I00 = I[0][0];
+        const REAL I10 = I[1][0];
+        const REAL I11 = I[1][1];
+        const REAL I20 = I[2][0];
+        const REAL I21 = I[2][1];
+        const REAL I22 = I[2][2];
+        const REAL A = I20 * I21 - I22 * I10;
+        const FLOAT B = static_cast<FLOAT>(I10 * I21 - I20 * I11);
+        const FLOAT D = static_cast<FLOAT>(I22 * I11);
+        const FLOAT InvDet = static_cast<FLOAT>(REAL(1) / ((D - I21 * I21) * I00 + A * I10 + B * I20));
         FLOAT (*Inv)[4] = Body->InvInertia;
-        Inv[0][0] = (I[2][2] * I[1][1] - I[1][2] * I[2][1]) * InvDet;
-        Inv[0][1] = A * InvDet;
+        Inv[0][0] = static_cast<FLOAT>((D - I[1][2] * I21) * InvDet);
+        Inv[0][1] = static_cast<FLOAT>(A * InvDet);
         Inv[0][2] = B * InvDet;
-        Inv[1][1] = (I[2][2] * I[0][0] - I[2][0] * I[2][0]) * InvDet;
-        Inv[1][2] = (I[2][0] * I[1][0] - I[0][0] * I[2][1]) * InvDet;
-        Inv[2][2] = (I[1][1] * I[0][0] - I[1][0] * I[1][0]) * InvDet;
+        Inv[1][1] = static_cast<FLOAT>((I22 * I00 - I20 * I20) * InvDet);
+        Inv[1][2] = static_cast<FLOAT>((I20 * I10 - I00 * I21) * InvDet);
+        Inv[2][2] = static_cast<FLOAT>((I11 * I00 - I10 * I10) * InvDet);
         Inv[1][0] = Inv[0][1];
         Inv[2][0] = Inv[0][2];
         Inv[2][1] = Inv[1][2];
@@ -114,7 +125,7 @@ void MdtBodyReset(MdtBody* Body)
     Body->FastSpinAxis[1] = 1.f;
     Body->FastSpinAxis[0] = 0.f;
     Body->FastSpinAxis[2] = 0.f;
-    const FLOAT InvInertia = 1.f / (World->MassScale * 0.4f);
+    const FLOAT InvInertia = static_cast<FLOAT>(1.0 / (static_cast<DOUBLE>(World->MassScale) * 0.4f));
     Body->InvInertia[2][2] = InvInertia;
     Body->InvInertia[1][1] = InvInertia;
     Body->InvInertia[0][0] = InvInertia;
@@ -161,11 +172,7 @@ void MdtBodyDestroy(MdtBody* Body)
 // 0x00185bc0. the centre of mass in the world.
 void MdtBodyGetCenterOfMassPosition(MdtBody* Body, FLOAT* Position)
 {
-    const FLOAT* TM = Body->TM;
-    const FLOAT* C = Body->ComOffset;
-    Position[0] = TM[0] * C[0] + TM[4] * C[1] + TM[8] * C[2] + TM[12];
-    Position[1] = TM[5] * C[1] + TM[9] * C[2] + TM[1] * C[0] + TM[13];
-    Position[2] = TM[6] * C[1] + TM[10] * C[2] + TM[2] * C[0] + TM[14];
+    TransformPoint(Position, Body->TM, Body->ComOffset);
 }
 
 // 0x00186200
@@ -261,17 +268,18 @@ FLOAT* MdtBodyGetAngularVelocityPtr(MdtBody* Body)
 }
 
 // 0x00185b10. the velocity of a world point moving with the body.
+// pc (engine 0x105953d0): doubles, but the first two cross terms are stored as floats before the body's own is added
 void MdtBodyGetVelocityAtPoint(MdtBody* Body, const FLOAT* Point, FLOAT* Velocity)
 {
-    const FLOAT X = Point[0] - Body->ComTM[12];
-    const FLOAT Y = Point[1] - Body->ComTM[13];
-    const FLOAT Z = Point[2] - Body->ComTM[14];
+    const DOUBLE X = static_cast<DOUBLE>(Point[0]) - Body->ComTM[12];
+    const DOUBLE Y = static_cast<DOUBLE>(Point[1]) - Body->ComTM[13];
+    const DOUBLE Z = static_cast<DOUBLE>(Point[2]) - Body->ComTM[14];
     const FLOAT* W = Body->AngularVelocity;
-    const FLOAT CX = Z * W[1] - Y * W[2];
-    const FLOAT CY = X * W[2] - Z * W[0];
+    const FLOAT CX = static_cast<FLOAT>(Z * W[1] - Y * W[2]);
+    const FLOAT CY = static_cast<FLOAT>(X * W[2] - Z * W[0]);
     Velocity[0] = CX + Body->LinearVelocity[0];
     Velocity[1] = CY + Body->LinearVelocity[1];
-    Velocity[2] = Y * W[0] - X * W[1] + Body->LinearVelocity[2];
+    Velocity[2] = static_cast<FLOAT>(Y * W[0] - X * W[1] + Body->LinearVelocity[2]);
 }
 
 // 0x0007f0c6, an LTCG copy of the library's. kept within a factor of 100 of the world's mass unit.
@@ -284,23 +292,39 @@ void MdtBodySetMass(MdtBody* Body, FLOAT Mass)
     Body->InvMass = 1.f / Clamped;
 }
 
-// 0x00185f60, with an LTCG copy at 0x0007eeb5. the diagonal is kept within a factor of 100 of the world's units.
+namespace
+{
+    // the diagonal is kept within a factor of 100 of the world's units
+    template<typename REAL>
+    void SetInertiaTensor(MdtBody* Body, const FLOAT* Inertia)
+    {
+        MdtWorld* World = Body->World;
+        const REAL Scale = static_cast<REAL>(World->MassScale) * World->LengthScale * World->LengthScale;
+        const FLOAT Max = static_cast<FLOAT>(Scale * 100.f);
+        const FLOAT Min = static_cast<FLOAT>(Scale * 0.01f);
+        Body->Inertia[0][0] = Clamp(Inertia[0], Min, Max);
+        Body->Inertia[2][0] = Inertia[6];
+        Body->Inertia[1][0] = Inertia[3];
+        Body->Inertia[1][1] = Clamp(Inertia[4], Min, Max);
+        Body->Inertia[0][1] = Inertia[1];
+        Body->Inertia[0][2] = Inertia[2];
+        Body->Inertia[2][1] = Inertia[7];
+        Body->Inertia[2][2] = Clamp(Inertia[8], Min, Max);
+        Body->Inertia[1][2] = Inertia[5];
+        MdtBodyUpdateInvInertia<REAL>(Body);
+    }
+}
+
+// 0x00185f60, pc (engine 0x10595c30)
 void MdtBodySetInertiaTensor(MdtBody* Body, const FLOAT* Inertia)
 {
-    MdtWorld* World = Body->World;
-    const FLOAT Scale = World->MassScale * World->LengthScale * World->LengthScale;
-    const FLOAT Max = Scale * 100.f;
-    const FLOAT Min = Scale * 0.01f;
-    Body->Inertia[0][0] = Clamp(Inertia[0], Min, Max);
-    Body->Inertia[2][0] = Inertia[6];
-    Body->Inertia[1][0] = Inertia[3];
-    Body->Inertia[1][1] = Clamp(Inertia[4], Min, Max);
-    Body->Inertia[0][1] = Inertia[1];
-    Body->Inertia[0][2] = Inertia[2];
-    Body->Inertia[2][1] = Inertia[7];
-    Body->Inertia[2][2] = Clamp(Inertia[8], Min, Max);
-    Body->Inertia[1][2] = Inertia[5];
-    MdtBodyUpdateInvInertia(Body);
+    SetInertiaTensor<DOUBLE>(Body, Inertia);
+}
+
+// 0x0007eeb5, pc (engine 0x10578c70; name invented). the LTCG copy the engine's own calls go to.
+void MdtBodySetInertiaTensorEngine(MdtBody* Body, const FLOAT* Inertia)
+{
+    SetInertiaTensor<FLOAT>(Body, Inertia);
 }
 
 // 0x00185a10. as nine floats, row by row.
@@ -353,17 +377,19 @@ void MdtBodySetPosition(MdtBody* Body, FLOAT X, FLOAT Y, FLOAT Z)
 }
 
 // 0x00185cc0. a quaternion that is not nearly zero or already unit length is normalized first.
+// pc (engine 0x10595900): the length squared is stored as a float, the scale stays a double
 void MdtBodySetQuaternion(MdtBody* Body, FLOAT W, FLOAT X, FLOAT Y, FLOAT Z)
 {
     FLOAT Q[4] = { W, X, Y, Z };
-    const FLOAT Mag = W * W + X * X + Y * Y + Z * Z;
+    const FLOAT Mag = static_cast<FLOAT>(static_cast<DOUBLE>(W) * W + static_cast<DOUBLE>(X) * X + static_cast<DOUBLE>(Y) * Y
+        + static_cast<DOUBLE>(Z) * Z);
     if (!(fabsf(Mag) < 0.001f) && !(fabsf(Mag - 1.f) < 0.001f))
     {
-        const FLOAT Scale = static_cast<FLOAT>(1.0 / sqrt(Mag));
-        Q[0] = W * Scale;
-        Q[1] = X * Scale;
-        Q[2] = Y * Scale;
-        Q[3] = Z * Scale;
+        const DOUBLE Scale = 1.0 / sqrt(static_cast<DOUBLE>(Mag));
+        Q[0] = static_cast<FLOAT>(W * Scale);
+        Q[1] = static_cast<FLOAT>(X * Scale);
+        Q[2] = static_cast<FLOAT>(Y * Scale);
+        Q[3] = static_cast<FLOAT>(Z * Scale);
     }
     MeQuaternionToTM(Body->TM, Q);
     MdtBodyUpdateComTM(Body);
@@ -417,6 +443,7 @@ void MdtBodyAddImpulse(MdtBody* Body, FLOAT X, FLOAT Y, FLOAT Z)
 }
 
 // 0x00186400. the impulse also turns the body about its centre of mass.
+// pc (engine 0x10596570): the offsets stay doubles, and the first two cross terms are stored as floats
 void MdtBodyAddImpulseAtPosition(MdtBody* Body, FLOAT X, FLOAT Y, FLOAT Z, FLOAT PX, FLOAT PY, FLOAT PZ)
 {
     FLOAT Com[3];
@@ -425,19 +452,25 @@ void MdtBodyAddImpulseAtPosition(MdtBody* Body, FLOAT X, FLOAT Y, FLOAT Z, FLOAT
     Body->Impulse[0] += X;
     Body->Impulse[1] += Y;
     Body->Impulse[2] += Z;
-    Body->AngularImpulse[0] += (PY - Com[1]) * Z - (PZ - Com[2]) * Y;
-    Body->AngularImpulse[1] += (PZ - Com[2]) * X - (PX - Com[0]) * Z;
-    Body->AngularImpulse[2] += (PX - Com[0]) * Y - (PY - Com[1]) * X;
+    const DOUBLE DX = static_cast<DOUBLE>(PX) - Com[0];
+    const DOUBLE DY = static_cast<DOUBLE>(PY) - Com[1];
+    const DOUBLE DZ = static_cast<DOUBLE>(PZ) - Com[2];
+    Body->AngularImpulse[0] += static_cast<FLOAT>(DY * Z - DZ * Y);
+    Body->AngularImpulse[1] += static_cast<FLOAT>(DZ * X - DX * Z);
+    Body->AngularImpulse[2] = static_cast<FLOAT>(DX * Y - DY * X + Body->AngularImpulse[2]);
 }
 
-// 0x00185e30
+// 0x00185e30, pc (engine 0x10595b50): made unit length in doubles; one of no length, or not a number, is X
 void MdtBodySetFastSpinAxis(MdtBody* Body, FLOAT X, FLOAT Y, FLOAT Z)
 {
     Body->Flags |= 1;
     Body->FastSpinAxis[0] = X;
     Body->FastSpinAxis[1] = Y;
     Body->FastSpinAxis[2] = Z;
-    MeVector3Normalize(Body->FastSpinAxis);
+    const DOUBLE LengthSq = static_cast<DOUBLE>(X) * X + static_cast<DOUBLE>(Y) * Y + static_cast<DOUBLE>(Z) * Z;
+    const DOUBLE Scale = LengthSq > 0.0 ? 1.0 / sqrt(LengthSq) : 0.0;
+    for (INT i = 0; i < 3; i++)
+        Body->FastSpinAxis[i] = LengthSq > 0.0 ? static_cast<FLOAT>(Body->FastSpinAxis[i] * Scale) : (i == 0 ? 1.f : 0.f);
 }
 
 // 0x001865d0
@@ -484,48 +517,62 @@ void MdtBodyForAllConstraints(MdtBody* Body, void (*Fn)(MdtConstraint* Constrain
 // 0x00184eb0
 void MdtConvertVector(MdtBody* From, const FLOAT* V, MdtBody* To, FLOAT* Out)
 {
-    FLOAT W[3];
+    // pc (engine 0x105945c0): the world vector's X and Z are stored as floats and its Y is not
+    FLOAT WX = V[0];
+    DOUBLE WY = V[1];
+    FLOAT WZ = V[2];
     if (From)
-        MeMatrix4TMRotate(W, From->TM, V);
-    else
     {
-        W[0] = V[0];
-        W[1] = V[1];
-        W[2] = V[2];
+        const FLOAT* TM = From->TM;
+        WX = static_cast<FLOAT>(static_cast<DOUBLE>(TM[8]) * V[2] + static_cast<DOUBLE>(TM[4]) * V[1] + static_cast<DOUBLE>(TM[0]) * V[0]);
+        WY = static_cast<DOUBLE>(TM[1]) * V[0] + static_cast<DOUBLE>(TM[9]) * V[2] + static_cast<DOUBLE>(TM[5]) * V[1];
+        WZ = static_cast<FLOAT>(static_cast<DOUBLE>(TM[2]) * V[0] + static_cast<DOUBLE>(TM[10]) * V[2] + static_cast<DOUBLE>(TM[6]) * V[1]);
     }
     if (!To)
     {
-        Out[0] = W[0];
-        Out[2] = W[2];
-        Out[1] = W[1];
+        Out[0] = WX;
+        Out[2] = WZ;
+        Out[1] = static_cast<FLOAT>(WY);
         return;
     }
     const FLOAT* TM = To->TM;
-    Out[0] = W[0] * TM[0] + W[1] * TM[1] + W[2] * TM[2];
-    Out[1] = W[0] * TM[4] + W[1] * TM[5] + W[2] * TM[6];
-    Out[2] = W[0] * TM[8] + W[1] * TM[9] + W[2] * TM[10];
+    for (INT i = 0; i < 3; i++)
+        Out[i] = static_cast<FLOAT>(static_cast<DOUBLE>(WZ) * TM[i * 4 + 2] + WY * TM[i * 4 + 1] + static_cast<DOUBLE>(WX) * TM[i * 4]);
 }
 
 // 0x00184fd0
 void MdtConvertPoint(MdtBody* From, const FLOAT* V, MdtBody* To, FLOAT* Out)
 {
-    FLOAT W[3];
+    // pc (engine 0x105946e0): the world point stays in doubles, but for its Z when there is a From, and the offset
+    // from To's origin too, but for its X then
+    if (!From && !To)
+    {
+        Out[0] = V[0];
+        Out[1] = V[1];
+        Out[2] = V[2];
+        return;
+    }
+    DOUBLE W[3] = { V[0], V[1], V[2] };
     if (From)
-        MeMatrix4TMTransform(W, From->TM, V);
-    else
     {
-        W[0] = V[0];
-        W[1] = V[1];
-        W[2] = V[2];
+        const FLOAT* TM = From->TM;
+        for (INT i = 0; i < 3; i++)
+            W[i] = static_cast<DOUBLE>(TM[i]) * V[0] + static_cast<DOUBLE>(TM[4 + i]) * V[1] + static_cast<DOUBLE>(TM[8 + i]) * V[2] + TM[12 + i];
+        if (!To)
+        {
+            for (INT i = 0; i < 3; i++)
+                Out[i] = static_cast<FLOAT>(W[i]);
+            return;
+        }
+        W[2] = static_cast<FLOAT>(W[2]);
     }
-    if (To)
-        MeMatrix4TMInverseTransform(Out, To->TM, W);
-    else
-    {
-        Out[0] = W[0];
-        Out[1] = W[1];
-        Out[2] = W[2];
-    }
+    const FLOAT* TM = To->TM;
+    for (INT i = 0; i < 3; i++)
+        W[i] -= TM[12 + i];
+    if (From)
+        W[0] = static_cast<FLOAT>(W[0]);
+    for (INT i = 0; i < 3; i++)
+        Out[i] = static_cast<FLOAT>(W[2] * TM[i * 4 + 2] + W[1] * TM[i * 4 + 1] + W[0] * TM[i * 4]);
 }
 
 // 0x00185070. positions in a body's frame are relative to its center of mass.

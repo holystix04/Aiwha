@@ -241,6 +241,8 @@ struct FAutopilot
         PossessedSince = 0.0;
         Waiting.clear();
         LeftWhole.clear();
+        WalkUpDoors.clear();
+        WalkUpSaid.clear();
         LastWants.clear();
         Fallbacks.clear();
         ProgressSteps = 0;
@@ -574,6 +576,40 @@ struct FAutopilot
         return Frame && (!Frame->StateNode || Frame->StateNode == Actor->GetClass() || !strcmp(Frame->StateNode->GetName(), "Invulnerable"));
     }
 
+    // Trigger.IsRelevant: an inactive trigger ignores touches, and its type says who may touch it
+    bool PlayerTrips(AActor* Actor)
+    {
+        BYTE* Type = Field<BYTE>(Actor, TEXT("TriggerType"));
+        UClass** Proximity = Field<UClass*>(Actor, TEXT("ClassProximityType"));
+        const bool bForPlayer = !Type || *Type == 0 || *Type == 1 || *Type == 3 || *Type == 5 || *Type == 7 /* the player's squad */ ||
+                                (*Type == 2 && Proximity && *Proximity && Player->GetClass()->IsChildOf(*Proximity));
+        return Actor->bCollideActors && BoolOf(Actor, TEXT("bInitiallyActive")) != 0 && bForPlayer;
+    }
+
+    // a shut door the player opens by walking up to it: an active trigger at the door sends its mover's tag. Its
+    // Door node is bBlocked while the mover is shut, so the way through it is not found otherwise
+    std::map<ANavigationPoint*, std::pair<double, bool>> WalkUpDoors;
+    bool OpensWhenWalkedUp(ANavigationPoint* Node)
+    {
+        ADoor* Door = Cast<ADoor>(Node);
+        if (!Door || !Door->MyDoor || Door->MyDoor->Tag == NAME_None)
+            return false;
+        auto& Known = WalkUpDoors[Node];
+        if (Known.first > Now)
+            return Known.second;
+        Known = {Now + 5.0, false};
+        for (INT i = 0; i < Level->Actors.Num() && !Known.second; i++)
+        {
+            AActor* Actor = Level->Actors[i];
+            Known.second = Actor && !Actor->bDeleteMe && Is(Actor, "Trigger") && Actor->Event == Door->MyDoor->Tag && PlayerTrips(Actor) &&
+                           Dist2D(Actor->Location, Door->Location) < Actor->CollisionRadius + 200.f && Abs(Actor->Location.Z - Door->Location.Z) < Actor->CollisionHeight + 200.f;
+        }
+        if (Known.second && WalkUpSaid.insert(Node).second)
+            GLog->Logf(TEXT("AT: drive goes through %s: a trigger at it opens %s"), Node->GetName(), Door->MyDoor->GetName());
+        return Known.second;
+    }
+    std::set<ANavigationPoint*> WalkUpSaid;
+
     // a marker the squad can be ordered onto now
     bool Orderable(AActor* Actor)
     {
@@ -881,15 +917,10 @@ struct FAutopilot
             }
             else if (Is(Actor, "Trigger"))
             {
-                // Trigger.IsRelevant: an inactive trigger ignores touches, and its type says who may touch it
-                const INT Active = BoolOf(Actor, TEXT("bInitiallyActive"));
                 BYTE* Type = Field<BYTE>(Actor, TEXT("TriggerType"));
-                UClass** Proximity = Field<UClass*>(Actor, TEXT("ClassProximityType"));
-                const bool bForPlayer = !Type || *Type == 0 || *Type == 1 || *Type == 3 || *Type == 5 || *Type == 7 /* the player's squad */ ||
-                                        (*Type == 2 && Proximity && *Proximity && Player->GetClass()->IsChildOf(*Proximity));
-                if (Actor->bCollideActors && Active != 0 && Type && *Type == 4)
+                if (Actor->bCollideActors && BoolOf(Actor, TEXT("bInitiallyActive")) != 0 && Type && *Type == 4)
                     Out.push_back({FGoal::Kill, Actor, Event, Here + " (shoot)"});
-                else if (Actor->bCollideActors && Active != 0 && bForPlayer)
+                else if (PlayerTrips(Actor))
                     Out.push_back({FGoal::Touch, Actor, Event, Here});
                 // a trigger that is off is turned on by its tag
                 Providers(Actor->Tag, Depth + 1, Here, Out, Seen);
@@ -1348,7 +1379,7 @@ struct FAutopilot
             for (INT i = 0; i < Node->PathList.Num(); i++)
             {
                 UReachSpec* Spec = Node->PathList[i];
-                if (!Spec || !Spec->End || Spec->End->bBlocked || !Spec->CanPawnTravelLink(Player))
+                if (!Spec || !Spec->End || (Spec->End->bBlocked && !OpensWhenWalkedUp(Spec->End)) || !Spec->CanPawnTravelLink(Player))
                     continue;
                 const FLOAT New = Cost + static_cast<FLOAT>(Spec->Distance);
                 auto Known = Reached.find(Spec->End);
@@ -3324,8 +3355,11 @@ struct FAutopilot
             return;
         }
         AActor* Target = Goal.Target;
-        // a marker whose icon is far from it is near when its icon is
-        const FVector Near = OrderedAt(Target)->Location;
+        // a marker whose icon is far from it is near when its icon is, and a panel that carries the icon when the
+        // player stands where it is worked from: with no squad to order, CTPlayer.SelectTargetType offers the panel
+        // itself only from the side it faces, and from behind it offers the marker, which ExecuteMarker refuses
+        AActor* const Carrier = OrderedAt(Target);
+        const FVector Near = Carrier != Target && Is(Carrier, "ActivateItem") ? PlaceOf(Target) : Carrier->Location;
         const FLOAT Dist = (Near - Player->Location).Size();
         const FLOAT Flat = Dist2D(Near, Player->Location);
         // what is left of the way there: a long way round is headway too
@@ -3347,6 +3381,7 @@ struct FAutopilot
         // distance on ordering a marker, so it orders one from a few steps back, out of the squad's stack
         const FLOAT Reach = Goal.Kind == FGoal::Use && (MarkerPressAt > 0.0 || (UseSince && Aim)) ? 1200.f
                           // closer when it could not be targeted from there, or when something hides it
+                          : Goal.Kind == FGoal::Use && Is(Target, "SquadMarker") && Carrier != Target && Is(Carrier, "ActivateItem") ? 80.f
                           : Goal.Kind == FGoal::Use && Is(Target, "SquadMarker") ? (Untargeted.count(Target) || !SeesIcon(Target) ? 130.f : 300.f)
                           // out of its blast
                           : Goal.Kind == FGoal::Use && IsSet(Target) ? (CanSee(Target, Target->Location) && !Untargeted.count(Target) ? 900.f : 250.f)
