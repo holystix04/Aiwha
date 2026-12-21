@@ -1,3 +1,9 @@
+    // 0x00076231. pc (engine 0x103d90d0): FirstSound's turn is set here, by neither the package nor the class defaults.
+    USoundMultiple()
+        : RenderedSound(nullptr)
+    {
+        bFirstTime = 1;
+    }
     void Serialize(FArchive& Ar) override;
     // 0x00070fe0. the first sound's; the rendered sound's is only refreshed.
     FLOAT GetDuration() override;
