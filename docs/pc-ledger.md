@@ -554,6 +554,20 @@ python3 tools/pc_read.py --merge                  # settle a conflict in read.cs
   1.3% (95% interval 0.3% to 3.6%), so about 29 of the 2,299 (6 to 83). Four more rows named functions
   our source does not have, which nothing in the PC game reaches; the 13 rows of that kind are `port:` now:
   constructors of `core.dll`, and mesh and skeleton helpers of `engine.dll`.
+- The old rows are being read a second time, the largest first, again without looking at the first note.
+  The count below includes the sample, and has every size, also under 16 bytes:
+
+  | Binary | Old rows | Read a second time | Changes the game | Text only | Not seen in play |
+  |---|---|---|---|---|---|
+  | `engine.dll` | 1,012 | 1,012 | 1 | 11 | 10 |
+  | `ctgame.dll` | 654 | 68 | 0 | 0 | 0 |
+  | `core.dll` | 487 | 50 | 0 | 1 | 0 |
+  | `xinterface.dll` | 166 | 17 | 0 | 0 | 0 |
+
+  "Old" means `as ours` on nothing but pull requests before #106. The one row that can change the game is
+  the emitter's, from the sample, though it was not seen to; none of the 907 engine rows read after it
+  can. Most faults sit in the large functions: 13 in the 300 largest of `engine.dll` (#140), 7 in the
+  next 300 (#141), none in the last 307, which have 123 bytes or fewer.
 - What the lists of one kind of fault cover (#102) is not in it. They look at one instruction pattern
   in every function, not at the function.
 
