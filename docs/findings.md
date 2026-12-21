@@ -675,6 +675,17 @@ The library inside `engine.dll` was read against `src/Karma`: the world, bodies,
 - **Port: messages.** A fatal error of the library opens a message box on the PC. Ours prints it with the others and ends the game the same way. The PC throws the library's debug messages away; ours would print them, but nothing sends one.
 - **Port: pools that grow.** The PC has a second set of pool functions, which make each struct as it is asked for. Nothing in the game uses it, and it is left out.
 
+## What only the PC's copy of Karma has
+
+`tools/pc_read.py` counts about 550 functions between `0x10592380` and `0x10625fff` that the Xbox's copy of Karma does not have. Those outside the collision library were read on 2026-12-21, and most of them are not Karma. Ours does the same as every one the game can reach, but for one: the area a contact hull keeps for the point before a new one (`0x105b24e0`), which was given to the reader of the collision library.
+
+- **Karma's own small functions**: how a geometry, an aggregate, a pair and a pool of ids are destroyed (`0x105adef0`, `0x105af7a0`, `0x105b1000`, `0x10625130`), an element's transform, and which draw function a geometry has.
+- **The sweep and prune space.** Its destructor (`0x105b2cf0`, `0x105b2ca0`) is not in ours: only `MstUniverseCreate` makes a space, and nothing in the game calls that. The test whether two slots may pair (`0x105b3360`) is in ours and never asked.
+- **The C++ library's `std::string` and `std::length_error`** (`0x1060e630` to `0x1060ee30`), and the handlers that clean up a vector's copy when it throws (`0x106147b3`, `0x106147bf`, `0x1061cc53`, `0x1061cc5f`). Only functions that nothing reaches use them, so ours has none.
+- **Jumps to `core.dll`**, 87 of them, for the virtual functions a class of `engine.dll` takes over from Core. The 392 exported tables were searched for them: no class of ours declares a function that the PC's class of the same name leaves to Core. 39 of the classes are not in ours by that name.
+- **Clean-up pieces of exceptions**: 148 pieces and handlers and 30 entry stubs, each traced through the compiler's tables to its function. But for six handlers of the vectors and strings above, they belong to constructors, destructors, natives and array templates at the start of `engine.dll`.
+- **The C runtime**: start-up, 64-bit arithmetic, arrays of objects, and the conversion of a float to a whole number (`0x10621ef4`). That one cuts, whatever the rounding mode, as a cast does. Past 31 bits it keeps the low bits, where ours gives the least number; a turning texture's angle, which grows with the time, does not go through it.
+
 ## Karma's collision library compared with the PC's
 
 The PC's functions were run in an emulator and ours natively, on the same random shapes and places, and the results compared number by number. Begun on 2026-12-21 with the hull tests (GJK, EPA and the clipping of the two faces, engine `0x105ccf90` to `0x105d3010`).

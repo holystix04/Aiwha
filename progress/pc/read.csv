@@ -5985,6 +5985,10 @@ engine,105ada20,FixedPoolGetUsed,#139,as ours
 engine,105adb80,MeHashSetDataFreeFunction,#139,as ours
 engine,105adb90,McdModelGetLinearVelocityPtr,#139,as ours
 engine,105adea0,McdGeometryInit,#139,as ours
+engine,105adef0,McdGeometryDestroyDefault,#152,as ours
+engine,105ae0c0,FUN_105ae0c0,#152,as ours
+engine,105af780,McdAggregateGetElementTransformPtr,#152,as ours
+engine,105af7a0,FUN_105af7a0,#152,as ours
 engine,105b0320,MultiplyMatrix3,#137,fixed
 engine,105b06f0,McdAggregateIntersect,#117,as ours
 engine,105b0bf0,McdAggregateRegisterAllInteractions,#117,as ours
@@ -5996,7 +6000,11 @@ engine,105b0df0,McdModelPairContainerGetHelloCount,#139,as ours
 engine,105b0e00,McdModelPairContainerGetStayingCount,#139,as ours
 engine,105b0e70,McdModelPairContainerInsertStayingPair,#139,as ours
 engine,105b0eb0,McdModelPairContainerRemovePair,#139,as ours
+engine,105b1000,thunk_FUN_105f85c0,#152,as ours
 engine,105b15a0,McdNullCreate,#139,as ours
+engine,105b2ca0,FUN_105b2ca0,#152,port:
+engine,105b2cf0,FUN_105b2cf0,#152,port:
+engine,105b3360,FUN_105b3360,#152,as ours
 engine,105b4110,McdCylinderCreate,#139,as ours
 engine,105b45e0,McdCylinderMaximumPoint,#135,fixed
 engine,105b4a90,McdBoxCreate,#139,as ours
@@ -6007,6 +6015,9 @@ engine,105b5940,McdSphylMaximumPoint,#135,fixed
 engine,105c9410,MeMatrix4TMTransform,#137,fixed
 engine,105c9470,MeMatrix4TMRotate,#137,fixed
 engine,105cb9c0,McdPlaneCreate,#139,as ours
+engine,105cc3d0,FUN_105cc3d0,#152,as ours
+engine,105cc440,FUN_105cc440,#152,as ours
+engine,105cc4a0,FUN_105cc4a0,#152,as ours
 engine,105ccfc0,McdBoxSupportPoint,#135,fixed
 engine,105cd0f0,McdConvexMeshSupport,#135,fixed
 engine,105cd230,McdConvexMeshSupportPoint,#135,fixed
@@ -6563,12 +6574,28 @@ engine,1060d930,FUN_1060d930,#153,port:
 engine,1060da20,FUN_1060da20,#153,port:
 engine,1060dba0,FUN_1060dba0,#153,port:
 engine,1060e310,FUN_1060e310,#153,port:
+engine,1060e630,FUN_1060e630,#152,port:
+engine,1060e685,Catch@1060e685,#152,port:
+engine,1060e6ae,FUN_1060e6ae,#152,port:
+engine,1060e71d,Catch@1060e71d,#152,port:
+engine,1060e760,FUN_1060e760,#152,port:
+engine,1060e790,FUN_1060e790,#152,port:
+engine,1060e870,FUN_1060e870,#152,port:
+engine,1060e8b0,FUN_1060e8b0,#152,port:
+engine,1060e8c0,FUN_1060e8c0,#152,port:
+engine,1060e8e0,FUN_1060e8e0,#152,port:
+engine,1060e9b0,FUN_1060e9b0,#152,port:
 engine,1060ea60,FUN_1060ea60,#153,port:
 engine,1060ea90,FUN_1060ea90,#153,port:
 engine,1060eb60,FUN_1060eb60,#153,port:
 engine,1060eb90,FUN_1060eb90,#153,port:
 engine,1060ebf0,FUN_1060ebf0,#153,port:
+engine,1060ec70,FUN_1060ec70,#152,port:
+engine,1060ec90,FUN_1060ec90,#152,port:
+engine,1060ecd0,FUN_1060ecd0,#152,port:
 engine,1060ed40,FUN_1060ed40,#153,port:
+engine,1060edc0,FUN_1060edc0,#152,port:
+engine,1060ee30,FUN_1060ee30,#152,port:
 engine,1060eec0,FUN_1060eec0,#153,port:
 engine,1060ef00,FUN_1060ef00,#153,port:
 engine,10610710,FUN_10610710,#153,port:
@@ -6609,6 +6636,8 @@ engine,106143f0,FUN_106143f0,#153,port:
 engine,10614420,FUN_10614420,#153,port:
 engine,10614540,FUN_10614540,#153,port:
 engine,10614620,FUN_10614620,#153,port:
+engine,106147b3,Catch@106147b3,#152,port:
+engine,106147bf,Catch@106147bf,#152,port:
 engine,10614920,FUN_10614920,#153,port:
 engine,10614990,FUN_10614990,#153,port:
 engine,10614ab0,FUN_10614ab0,#153,port:
@@ -6660,6 +6689,8 @@ engine,1061c960,FUN_1061c960,#153,port:
 engine,1061ca60,FUN_1061ca60,#153,port:
 engine,1061ca90,FUN_1061ca90,#153,port:
 engine,1061cac0,FUN_1061cac0,#153,port:
+engine,1061cc53,Catch@1061cc53,#152,port:
+engine,1061cc5f,Catch@1061cc5f,#152,port:
 engine,1061cdb0,FUN_1061cdb0,#153,port:
 engine,1061ce20,FUN_1061ce20,#153,port:
 engine,1061cfd0,FUN_1061cfd0,#153,port:
@@ -6720,6 +6751,147 @@ engine,10620570,FRoQData::ApplyCell2,#119 #123,as ours
 engine,10620610,FRoQData::ApplyCell4,#119 #123,as ours
 engine,10620720,FRoQData::MotionBlock4,#119 #123,as ours
 engine,10620890,FRoQData::MotionBlock8,#119 #123,as ours
+engine,10620cae,FUN_10620cae,#152,as ours
+engine,10620cb4,FUN_10620cb4,#152,as ours
+engine,10620cba,FUN_10620cba,#152,as ours
+engine,10620cc0,FUN_10620cc0,#152,as ours
+engine,10620cc6,FUN_10620cc6,#152,as ours
+engine,10620ccc,FUN_10620ccc,#152,as ours
+engine,10620cd2,FUN_10620cd2,#152,as ours
+engine,10620cd8,FUN_10620cd8,#152,as ours
+engine,10620cde,FUN_10620cde,#152,as ours
+engine,10620ce4,FUN_10620ce4,#152,as ours
+engine,10620cea,FUN_10620cea,#152,as ours
+engine,10620cf0,FUN_10620cf0,#152,as ours
+engine,10620cf6,FUN_10620cf6,#152,as ours
+engine,10620cfc,FUN_10620cfc,#152,as ours
+engine,10620d02,FUN_10620d02,#152,as ours
+engine,10620d08,FUN_10620d08,#152,as ours
+engine,10620d0e,FUN_10620d0e,#152,as ours
+engine,10620d14,FUN_10620d14,#152,as ours
+engine,10620d1a,FUN_10620d1a,#152,as ours
+engine,10620d20,FUN_10620d20,#152,as ours
+engine,10620d26,FUN_10620d26,#152,as ours
+engine,10620d2c,FUN_10620d2c,#152,as ours
+engine,10620d32,FUN_10620d32,#152,as ours
+engine,10620d38,FUN_10620d38,#152,as ours
+engine,10620d3e,FUN_10620d3e,#152,as ours
+engine,10620d44,FUN_10620d44,#152,as ours
+engine,10620d4a,FUN_10620d4a,#152,as ours
+engine,10620d50,FUN_10620d50,#152,as ours
+engine,10620d56,FUN_10620d56,#152,as ours
+engine,10620d5c,FUN_10620d5c,#152,as ours
+engine,10620d62,FUN_10620d62,#152,as ours
+engine,10620d68,FUN_10620d68,#152,as ours
+engine,10620d6e,FUN_10620d6e,#152,as ours
+engine,10620d74,FUN_10620d74,#152,as ours
+engine,10620d7a,FUN_10620d7a,#152,as ours
+engine,10620d80,FUN_10620d80,#152,as ours
+engine,10620d86,FUN_10620d86,#152,as ours
+engine,10620d8c,FUN_10620d8c,#152,as ours
+engine,10620d92,FUN_10620d92,#152,as ours
+engine,10620dc2,FUN_10620dc2,#152,as ours
+engine,10620dc8,FUN_10620dc8,#152,as ours
+engine,10620dce,FUN_10620dce,#152,as ours
+engine,10620dd4,FUN_10620dd4,#152,as ours
+engine,10620dda,FUN_10620dda,#152,as ours
+engine,10620de0,FUN_10620de0,#152,as ours
+engine,10620de6,FUN_10620de6,#152,as ours
+engine,10620dec,FUN_10620dec,#152,as ours
+engine,10620df2,FUN_10620df2,#152,as ours
+engine,10620df8,FUN_10620df8,#152,as ours
+engine,10620dfe,FUN_10620dfe,#152,as ours
+engine,10620e04,FUN_10620e04,#152,as ours
+engine,10620e0a,FUN_10620e0a,#152,as ours
+engine,10620e10,FUN_10620e10,#152,as ours
+engine,10620e16,FUN_10620e16,#152,as ours
+engine,10620e1c,FUN_10620e1c,#152,as ours
+engine,10620e22,FUN_10620e22,#152,as ours
+engine,10620e28,FUN_10620e28,#152,as ours
+engine,10620e2e,FUN_10620e2e,#152,as ours
+engine,10620e34,FUN_10620e34,#152,as ours
+engine,10620e3a,FUN_10620e3a,#152,as ours
+engine,10620e40,FUN_10620e40,#152,as ours
+engine,10620e58,FUN_10620e58,#152,as ours
+engine,10620e5e,FUN_10620e5e,#152,as ours
+engine,10620e64,FUN_10620e64,#152,as ours
+engine,10620e6a,FUN_10620e6a,#152,as ours
+engine,10620ea0,FUN_10620ea0,#152,as ours
+engine,10620ed0,FUN_10620ed0,#152,as ours
+engine,10620f1e,FUN_10620f1e,#152,as ours
+engine,106211a0,FUN_106211a0,#152,as ours
+engine,106211d0,FUN_106211d0,#152,as ours
+engine,10621200,FUN_10621200,#152,as ours
+engine,10621230,FUN_10621230,#152,as ours
+engine,106212f0,FUN_106212f0,#152,as ours
+engine,10621320,FUN_10621320,#152,as ours
+engine,10621350,FUN_10621350,#152,as ours
+engine,106214a0,FUN_106214a0,#152,as ours
+engine,10621590,FUN_10621590,#152,as ours
+engine,10621770,FUN_10621770,#152,as ours
+engine,106217a0,FUN_106217a0,#152,as ours
+engine,106217d0,FUN_106217d0,#152,as ours
+engine,10621800,FUN_10621800,#152,as ours
+engine,10621830,FUN_10621830,#152,as ours
+engine,1062183c,CORE.DLL::UStruct::Link,#152,as ours
+engine,10621860,FUN_10621860,#152,as ours
+engine,10621ad0,FUN_10621ad0,#152,as ours
+engine,10621b00,FUN_10621b00,#152,as ours
+engine,10621b30,FUN_10621b30,#152,as ours
+engine,10621d30,MSVCR71.DLL::_CxxThrowException,#152,as ours
+engine,10621d36,MSVCR71.DLL::memmove,#152,as ours
+engine,10621d3c,FUN_10621d3c,#152,as ours
+engine,10621d54,__ArrayUnwind,#152,as ours
+engine,10621db2,`eh_vector_destructor_iterator',#152,as ours
+engine,10621dfa,FUN_10621dfa,#152,as ours
+engine,10621e12,`eh_vector_constructor_iterator',#152,as ours
+engine,10621e5c,FUN_10621e5c,#152,as ours
+engine,10621e74,__onexit,#152,as ours
+engine,10621e9a,_atexit,#152,as ours
+engine,10621ec0,__allmul,#152,as ours
+engine,10621ef4,APawn::SquadSlotOf,#152,as ours
+engine,10621f70,__allshl,#152,as ours
+engine,10621f8f,`eh_vector_copy_constructor_iterator',#152,as ours
+engine,10621fdd,FUN_10621fdd,#152,as ours
+engine,10621ff6,MSVCR71.DLL::printf,#152,as ours
+engine,10622008,MSVCR71.DLL::fopen,#152,as ours
+engine,1062200e,MSVCR71.DLL::fclose,#152,as ours
+engine,1062201a,MSVCR71.DLL::_CIasin,#152,as ours
+engine,10622020,MSVCR71.DLL::_CIpow,#152,as ours
+engine,10622026,MSVCR71.DLL::_CIfmod,#152,as ours
+engine,10622030,__chkstk,#152,as ours
+engine,10622070,__alldiv,#152,as ours
+engine,1062211a,MSVCR71.DLL::qsort,#152,as ours
+engine,10622120,MSVCR71.DLL::_CIacos,#152,as ours
+engine,1062213e,__CRT_INIT@12,#152,as ours
+engine,106221fc,entry,#152,as ours
+engine,106222f8,MSVCR71.DLL::ftol,#152,as ours
+engine,106222fe,MSVCR71.DLL::exit,#152,as ours
+engine,10622322,MSVCR71.DLL::time,#152,as ours
+engine,10622334,MSVCR71.DLL::setjmp3,#152,as ours
+engine,10622340,MSVCR71.DLL::floor,#152,as ours
+engine,10622358,MSVCR71.DLL::malloc,#152,as ours
+engine,1062235e,MSVCR71.DLL::calloc,#152,as ours
+engine,10622364,MSVCR71.DLL::free,#152,as ours
+engine,1062236a,MSVCR71.DLL::realloc,#152,as ours
+engine,10622382,MSVCR71.DLL::fprintf,#152,as ours
+engine,10622388,MSVCR71.DLL::fread,#152,as ours
+engine,10622394,MSVCR71.DLL::fseek,#152,as ours
+engine,106223c0,__aulldiv,#152,as ours
+engine,1062243a,MSVCR71.DLL::exception::~exception,#152,as ours
+engine,10622440,MSVCR71.DLL::exception::exception,#152,as ours
+engine,10622446,MSVCR71.DLL::exception::exception,#152,as ours
+engine,1062244c,MSVCR71.DLL::ftell,#152,as ours
+engine,10622452,MSVCR71.DLL::fgetc,#152,as ours
+engine,10622458,MSVCR71.DLL::type_info::~type_info,#152,as ours
+engine,10622464,__SEH_prolog,#152,as ours
+engine,1062249f,__SEH_epilog,#152,as ours
+engine,106224b0,MSVCR71.DLL::__dllonexit,#152,as ours
+engine,106224b6,MSVCR71.DLL::initterm,#152,as ours
+engine,106224bc,__RTC_Initialize,#152,as ours
+engine,10622500,FUN_10622500,#152,as ours
+engine,1062254a,MSVCP71.DLL::std::_String_base::_Xlen,#152,as ours
+engine,10622550,MSVCP71.DLL::std::_String_base::_Xran,#152,as ours
 engine,10622560,MdtSpring6Create,#137,as ours
 engine,106225b0,MdtSpring6Reset,#137,as ours
 engine,10622620,FUN_10622620,#139,as ours
@@ -6756,6 +6928,179 @@ engine,10624ef0,FUN_10624ef0,#139,as ours
 engine,10624fc0,MeIDPoolRequestID,#139,as ours
 engine,106250b0,MeIDPoolReturnID,#139,as ours
 engine,106250f0,MeIDPoolReset,#139,as ours
+engine,10625130,FUN_10625130,#152,as ours
+engine,10625160,Unwind@10625160,#152,as ours
+engine,10625180,FUN_10625180,#152,as ours
+engine,10625190,Unwind@10625190,#152,as ours
+engine,10625199,Unwind@10625199,#152,as ours
+engine,106251a2,Unwind@106251a2,#152,as ours
+engine,106251c0,FUN_106251c0,#152,as ours
+engine,106251d0,FUN_106251d0,#152,as ours
+engine,106251e0,Unwind@106251e0,#152,as ours
+engine,10625200,Unwind@10625200,#152,as ours
+engine,10625209,Unwind@10625209,#152,as ours
+engine,10625220,Unwind@10625220,#152,as ours
+engine,10625240,Unwind@10625240,#152,as ours
+engine,10625260,Unwind@10625260,#152,as ours
+engine,10625280,Unwind@10625280,#152,as ours
+engine,106252a0,Unwind@106252a0,#152,as ours
+engine,106252c0,Unwind@106252c0,#152,as ours
+engine,106252e0,Unwind@106252e0,#152,as ours
+engine,10625300,Unwind@10625300,#152,as ours
+engine,10625320,FUN_10625320,#152,as ours
+engine,10625330,FUN_10625330,#152,as ours
+engine,10625340,FUN_10625340,#152,as ours
+engine,10625350,FUN_10625350,#152,as ours
+engine,10625360,FUN_10625360,#152,as ours
+engine,10625370,FUN_10625370,#152,as ours
+engine,10625380,FUN_10625380,#152,as ours
+engine,10625390,FUN_10625390,#152,as ours
+engine,106253a0,FUN_106253a0,#152,as ours
+engine,106253b0,FUN_106253b0,#152,as ours
+engine,106253c0,FUN_106253c0,#152,as ours
+engine,106253d0,FUN_106253d0,#152,as ours
+engine,106253e0,FUN_106253e0,#152,as ours
+engine,106253f0,FUN_106253f0,#152,as ours
+engine,10625400,FUN_10625400,#152,as ours
+engine,10625410,FUN_10625410,#152,as ours
+engine,10625420,FUN_10625420,#152,as ours
+engine,10625430,FUN_10625430,#152,as ours
+engine,10625440,FUN_10625440,#152,as ours
+engine,10625450,FUN_10625450,#152,as ours
+engine,10625460,FUN_10625460,#152,as ours
+engine,10625470,FUN_10625470,#152,as ours
+engine,10625480,FUN_10625480,#152,as ours
+engine,10625490,Unwind@10625490,#152,as ours
+engine,10625498,Unwind@10625498,#152,as ours
+engine,106254a6,Unwind@106254a6,#152,as ours
+engine,106254b4,Unwind@106254b4,#152,as ours
+engine,106254c2,Unwind@106254c2,#152,as ours
+engine,106254d0,FUN_106254d0,#152,as ours
+engine,106254e0,Unwind@106254e0,#152,as ours
+engine,10625500,Unwind@10625500,#152,as ours
+engine,10625520,FUN_10625520,#152,as ours
+engine,10625530,Unwind@10625530,#152,as ours
+engine,10625539,Unwind@10625539,#152,as ours
+engine,10625544,Unwind@10625544,#152,as ours
+engine,10625560,Unwind@10625560,#152,as ours
+engine,10625569,Unwind@10625569,#152,as ours
+engine,10625575,Unwind@10625575,#152,as ours
+engine,10625581,Unwind@10625581,#152,as ours
+engine,106255a0,Unwind@106255a0,#152,as ours
+engine,106255a9,Unwind@106255a9,#152,as ours
+engine,106255c0,Unwind@106255c0,#152,as ours
+engine,106255c9,Unwind@106255c9,#152,as ours
+engine,106255d4,Unwind@106255d4,#152,as ours
+engine,106255f0,Unwind@106255f0,#152,as ours
+engine,106255f8,Unwind@106255f8,#152,as ours
+engine,10625607,Unwind@10625607,#152,as ours
+engine,10625616,Unwind@10625616,#152,as ours
+engine,10625630,FUN_10625630,#152,as ours
+engine,10625640,Unwind@10625640,#152,as ours
+engine,10625649,Unwind@10625649,#152,as ours
+engine,10625660,Unwind@10625660,#152,as ours
+engine,10625668,Unwind@10625668,#152,as ours
+engine,10625673,Unwind@10625673,#152,as ours
+engine,10625682,Unwind@10625682,#152,as ours
+engine,10625691,Unwind@10625691,#152,as ours
+engine,106256a0,Unwind@106256a0,#152,as ours
+engine,106256ae,Unwind@106256ae,#152,as ours
+engine,106256bd,Unwind@106256bd,#152,as ours
+engine,106256cb,Unwind@106256cb,#152,as ours
+engine,106256d9,Unwind@106256d9,#152,as ours
+engine,106256e7,Unwind@106256e7,#152,as ours
+engine,106256f5,Unwind@106256f5,#152,as ours
+engine,10625703,Unwind@10625703,#152,as ours
+engine,10625711,Unwind@10625711,#152,as ours
+engine,10625730,Unwind@10625730,#152,as ours
+engine,10625738,Unwind@10625738,#152,as ours
+engine,10625746,Unwind@10625746,#152,as ours
+engine,10625754,Unwind@10625754,#152,as ours
+engine,10625770,Unwind@10625770,#152,as ours
+engine,10625790,Unwind@10625790,#152,as ours
+engine,106257b0,Unwind@106257b0,#152,as ours
+engine,106257b9,Unwind@106257b9,#152,as ours
+engine,106257c5,Unwind@106257c5,#152,as ours
+engine,106257d1,Unwind@106257d1,#152,as ours
+engine,106257f0,Unwind@106257f0,#152,as ours
+engine,106257f8,Unwind@106257f8,#152,as ours
+engine,10625807,Unwind@10625807,#152,as ours
+engine,10625820,Unwind@10625820,#152,as ours
+engine,10625840,Unwind@10625840,#152,as ours
+engine,10625848,Unwind@10625848,#152,as ours
+engine,10625853,Unwind@10625853,#152,as ours
+engine,10625862,Unwind@10625862,#152,as ours
+engine,10625871,Unwind@10625871,#152,as ours
+engine,10625880,Unwind@10625880,#152,as ours
+engine,1062588e,Unwind@1062588e,#152,as ours
+engine,1062589d,Unwind@1062589d,#152,as ours
+engine,106258ab,Unwind@106258ab,#152,as ours
+engine,106258b9,Unwind@106258b9,#152,as ours
+engine,106258c7,Unwind@106258c7,#152,as ours
+engine,106258d5,Unwind@106258d5,#152,as ours
+engine,106258e3,Unwind@106258e3,#152,as ours
+engine,10625900,Unwind@10625900,#152,as ours
+engine,10625920,Unwind@10625920,#152,as ours
+engine,10625940,Unwind@10625940,#152,as ours
+engine,10625960,Unwind@10625960,#152,as ours
+engine,10625980,Unwind@10625980,#152,as ours
+engine,106259a0,Unwind@106259a0,#152,as ours
+engine,106259c0,Unwind@106259c0,#152,as ours
+engine,106259e0,Unwind@106259e0,#152,as ours
+engine,10625a00,Unwind@10625a00,#152,as ours
+engine,10625a20,Unwind@10625a20,#152,as ours
+engine,10625a40,Unwind@10625a40,#152,as ours
+engine,10625a60,Unwind@10625a60,#152,as ours
+engine,10625a80,Unwind@10625a80,#152,as ours
+engine,10625aa0,Unwind@10625aa0,#152,as ours
+engine,10625ac0,Unwind@10625ac0,#152,as ours
+engine,10625ae0,Unwind@10625ae0,#152,as ours
+engine,10625b00,Unwind@10625b00,#152,as ours
+engine,10625b20,Unwind@10625b20,#152,as ours
+engine,10625b40,Unwind@10625b40,#152,as ours
+engine,10625b60,Unwind@10625b60,#152,as ours
+engine,10625b80,Unwind@10625b80,#152,as ours
+engine,10625ba0,Unwind@10625ba0,#152,as ours
+engine,10625bc0,Unwind@10625bc0,#152,as ours
+engine,10625be0,Unwind@10625be0,#152,as ours
+engine,10625c00,Unwind@10625c00,#152,as ours
+engine,10625c20,Unwind@10625c20,#152,as ours
+engine,10625c40,Unwind@10625c40,#152,as ours
+engine,10625c60,Unwind@10625c60,#152,as ours
+engine,10625c80,Unwind@10625c80,#152,as ours
+engine,10625ca0,Unwind@10625ca0,#152,as ours
+engine,10625cc0,Unwind@10625cc0,#152,as ours
+engine,10625ce0,Unwind@10625ce0,#152,as ours
+engine,10625d00,Unwind@10625d00,#152,as ours
+engine,10625d20,Unwind@10625d20,#152,as ours
+engine,10625d40,Unwind@10625d40,#152,as ours
+engine,10625d60,Unwind@10625d60,#152,as ours
+engine,10625d80,Unwind@10625d80,#152,as ours
+engine,10625da0,Unwind@10625da0,#152,as ours
+engine,10625dc0,Unwind@10625dc0,#152,as ours
+engine,10625de0,Unwind@10625de0,#152,as ours
+engine,10625e00,Unwind@10625e00,#152,as ours
+engine,10625e20,Unwind@10625e20,#152,as ours
+engine,10625e40,Unwind@10625e40,#152,as ours
+engine,10625e60,Unwind@10625e60,#152,as ours
+engine,10625e80,Unwind@10625e80,#152,as ours
+engine,10625ea0,Unwind@10625ea0,#152,as ours
+engine,10625ec0,Unwind@10625ec0,#152,as ours
+engine,10625ec8,Unwind@10625ec8,#152,as ours
+engine,10625ef0,Unwind@10625ef0,#152,as ours
+engine,10625ef8,Unwind@10625ef8,#152,as ours
+engine,10625f20,Unwind@10625f20,#152,as ours
+engine,10625f29,Unwind@10625f29,#152,as ours
+engine,10625f35,Unwind@10625f35,#152,as ours
+engine,10625f41,Unwind@10625f41,#152,as ours
+engine,10625f60,Unwind@10625f60,#152,as ours
+engine,10625f69,Unwind@10625f69,#152,as ours
+engine,10625f75,Unwind@10625f75,#152,as ours
+engine,10625f90,FUN_10625f90,#152,as ours
+engine,10625fa0,Unwind@10625fa0,#152,as ours
+engine,10625fc0,Unwind@10625fc0,#152,as ours
+engine,10625fc8,Unwind@10625fc8,#152,as ours
+engine,10625fe0,Unwind@10625fe0,#152,as ours
 engine,1064ca40,UStimulus::Params_init,#64 #140,as ours
 gameplay,100014a0,UScriptedAction::InitActionFor(class AScriptedController *),#12 #100,fixed
 gameplay,10001530,UScriptedAction::GetActionActor(void),#12 #100,fixed
