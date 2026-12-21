@@ -280,11 +280,15 @@ void APawn::SetAnchor(ANavigationPoint* NewAnchor)
 // dev aid: AIWHA_ANCHOR_TRACE=<pawn class>[,...] logs each anchor GetAnchor gives such a pawn (or a subclass's) that
 // differs from the last it gave it: the branch that chose it, the node's flat distance and height against its cylinder,
 // and the nearest node that could have been the anchor
-static void PortTraceAnchor(APawn* P, const char* Why, ANavigationPoint* Node)
+static void PortTraceAnchor(APawn* P, INT Branch, ANavigationPoint* Node)
 {
     static const char* Names = getenv("AIWHA_ANCHOR_TRACE");
     if (!Names)
         return;
+    // the branch of GetAnchor that chose it
+    static const char* Branches[] = { "inside the anchor's cylinder", "on a link out of the anchor, inside its end", "on a link out of the anchor",
+                                      "on the link it is walking, its start", "the first node in the list whose cylinder it is inside", "findStartAnchor's pick" };
+    const char* Why = Branches[Branch];
     const std::string List = std::string(",") + Names + ",";
     bool bMatch = false;
     for (UClass* Class = P->GetClass(); Class && !bMatch; Class = Class->GetSuperClass())
@@ -327,7 +331,7 @@ ANavigationPoint* APawn::GetAnchor()
         {
             GPathBuilder.Stats.InCurrentAnchor++;
             SetAnchor(Anchor);
-            PortTraceAnchor(this, "inside the anchor's cylinder", Anchor);
+            PortTraceAnchor(this, 0, Anchor);
             return Anchor;
         }
         // still on a link out of the anchor, where the link's end may have taken over
@@ -342,7 +346,7 @@ ANavigationPoint* APawn::GetAnchor()
                 SetAnchor(LinkEnd);
             else
                 SetAnchor(Anchor);
-            PortTraceAnchor(this, Anchor == LinkEnd ? "on a link out of the anchor, inside its end" : "on a link out of the anchor", Anchor);
+            PortTraceAnchor(this, Anchor == LinkEnd ? 1 : 2, Anchor);
             return Anchor;
         }
     }
@@ -352,7 +356,7 @@ ANavigationPoint* APawn::GetAnchor()
         GPathBuilder.Stats.InCurrentLink++;
         ANavigationPoint* LinkStart = CurrentLink->Start;
         SetAnchor(LinkStart);
-        PortTraceAnchor(this, "on the link it is walking, its start", LinkStart);
+        PortTraceAnchor(this, 3, LinkStart);
         return CurrentLink->Start;
     }
 
@@ -373,14 +377,14 @@ ANavigationPoint* APawn::GetAnchor()
         {
             GPathBuilder.Stats.AnchorSearchHits++;
             SetAnchor(Node);
-            PortTraceAnchor(this, "the first node in the list whose cylinder it is inside", Node);
+            PortTraceAnchor(this, 4, Node);
             return Node;
         }
         List.addPath(Node, static_cast<INT>(DistSq));
     }
     ANavigationPoint* Best = List.numPoints > 0 ? List.findStartAnchor(this) : nullptr;
     SetAnchor(Best);
-    PortTraceAnchor(this, "findStartAnchor's pick", Best);
+    PortTraceAnchor(this, 5, Best);
     if (!Best)
     {
         GPathBuilder.Stats.AnchorFailures++;
