@@ -575,7 +575,7 @@ UBOOL UAudioSubsystem::TryForceBattleZone()
 
 void UAudioSubsystem::TryForceBattleVictory()
 {
-    IMuseEndBattleToRoom();
+    IMuseEndBattleWon();
 }
 
 void UAudioSubsystem::PauseSound(AActor* Actor, USound* Sound, UBOOL bPause)

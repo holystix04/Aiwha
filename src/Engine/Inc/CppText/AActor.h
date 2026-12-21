@@ -481,8 +481,8 @@
     // slots 0x1b8 and 0x1bc. CT's names; called around the path builder's traces, empty except on doors and lifts.
     virtual void PrePath() {}
     virtual void PostPath() {}
-    // slot 0x80. CT's name.
-    virtual void PostEditPaste() {}
+    // pc (engine 0x10317fd0): slot 0x80. a pasted actor forgets the nav points of the one it was copied from.
+    virtual void PostEditPaste() { ClearPathReferences(); }
     // 0x000f4266, slot 0x1a4. CT's name.
     virtual void ClearPathReferences();
     // 0x000f4276. CT's name, slot 0x1a0. marks the nav points for removal on the next rebuild and forgets them.
