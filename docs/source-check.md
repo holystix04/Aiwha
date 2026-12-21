@@ -118,7 +118,9 @@ address,kind,side,value,note
 
 ## Failing
 
-`--strict` exits 1 while anything is left: a row shown, a settled file's problem, or a stale settled row. With `--files`, `--kind` or `--functions`, only the rows shown count, plus the stale settled rows on addresses the chosen files claim. So once a reader's area is triaged, they can run, for example, `--strict --files Engine/Src/UnOctree.cpp Engine/Src/UnModel.cpp` before each PR, while other areas still have rows. CI cannot run it, because it needs the Xbox executable. A run with no filters becomes a required local check once the whole report is settled.
+`--strict` exits 1 while anything is left: a row shown, a settled file's problem, or a stale settled row. With `--files`, `--kind` or `--functions`, only the rows shown count, plus the stale settled rows on addresses the chosen files claim. So once a reader's area is triaged, they can run, for example, `--strict --files Engine/Src/UnOctree.cpp Engine/Src/UnModel.cpp` before each PR, while other areas still have rows. CI cannot run it, because it needs the Xbox executable.
+
+**The rule:** the whole report is settled. So a PR that touches `src/` runs `tools/source_check.py --strict` with no filter before it is handed back. Its author settles the PR's own rows: they fix the code, move the comment, add an extents line, or add a settled row with its reason. They also remove the settled rows the PR made stale. A row from someone else's area that turns up after a rebase is that area's to settle; name it in the PR.
 
 ## The functions table itself
 
