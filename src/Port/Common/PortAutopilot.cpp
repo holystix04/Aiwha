@@ -3092,8 +3092,10 @@ struct FAutopilot
                 At.Z -= 0.5f * Player->CurrentPhysicsVolume->Gravity.Z * Takes * Takes;
             }
             View = (At - Eye()).Rotation();
-            // the launcher fires once a press
-            Key(KEY_Fire, !Player->Weapon || strcmp(Player->Weapon->GetClass()->GetName(), "DC17mAntiArmor") || (fmod(Now, 1.0) < 0.5 && (Aim != Enemy || RocketClear(Enemy))));
+            // the launcher fires once a press, and at the press, along the view as it still is: into the door the player
+            // has just turned round from, unless it waits until it looks at the target
+            const bool bLooks = Abs(static_cast<SWORD>(PC->Rotation.Yaw - View.Yaw)) < 700 && Abs(static_cast<SWORD>(PC->Rotation.Pitch - View.Pitch)) < 700;
+            Key(KEY_Fire, !Player->Weapon || strcmp(Player->Weapon->GetClass()->GetName(), "DC17mAntiArmor") || (bLooks && fmod(Now, 1.0) < 0.5 && (Aim != Enemy || RocketClear(Enemy))));
             if (!FightSince)
                 FightSince = Now;
         }
