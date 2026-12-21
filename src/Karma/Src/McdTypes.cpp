@@ -3036,21 +3036,23 @@ namespace
         FLOAT* TMin, FLOAT* TMax)
     {
         // the segment within the radius: A t^2 + 2 B t + C <= 0
-        const FLOAT C = Start[1] * Start[1] + Start[0] * Start[0] - Radius * Radius;
-        const FLOAT B = Start[0] * Edge[0] + Edge[1] * Start[1];
-        const FLOAT A = Edge[1] * Edge[1] + Edge[0] * Edge[0];
-        const FLOAT Disc = B * B - A * C;
-        if (Disc < 0.f)
+        // pc (engine 0x105bb640): in double precision, rounded where a value is kept
+        const FLOAT C = static_cast<FLOAT>(McdMul(Start[1], Start[1]) + McdMul(Start[0], Start[0]) - McdMul(Radius, Radius));
+        const FLOAT B = static_cast<FLOAT>(McdMul(Start[0], Edge[0]) + McdMul(Edge[1], Start[1]));
+        const FLOAT A = static_cast<FLOAT>(McdMul(Edge[1], Edge[1]) + McdMul(Edge[0], Edge[0]));
+        const DOUBLE FullDisc = McdMul(B, B) - McdMul(A, C);
+        const FLOAT Disc = static_cast<FLOAT>(FullDisc);
+        if (FullDisc < 0.)
             return 0;
-        const FLOAT Before = -B - A * *TMax;
-        if (Before >= 0.f && Before * Before > Disc)
+        const DOUBLE Before = -B - McdMul(A, *TMax);
+        if (Before >= 0. && Before * Before > Disc)
             return 0;
-        const FLOAT After = A * *TMin + B;
-        if (After >= 0.f && After * After > Disc)
+        const DOUBLE After = McdMul(A, *TMin) + B;
+        if (After >= 0. && After * After > Disc)
             return 0;
-        const FLOAT Root = sqrtf(Disc);
-        const FLOAT Near = -B - Root;
-        const FLOAT Far = Root - B;
+        const DOUBLE Root = sqrt(static_cast<DOUBLE>(Disc));
+        const FLOAT Near = static_cast<FLOAT>(-B - Root);
+        const FLOAT Far = static_cast<FLOAT>(Root - B);
 
         // the segment within the height, flipped so that it climbs: Low <= Climb * t <= High
         FLOAT Climb, Height;
@@ -3065,10 +3067,10 @@ namespace
             Height = -Start[2];
         }
         const FLOAT Low = Height - HalfHeight;
-        if (Climb * *TMax < Low)
+        if (McdMul(Climb, *TMax) < Low)
             return 0;
         const FLOAT High = Height + HalfHeight;
-        if (Climb * *TMin > High)
+        if (McdMul(Climb, *TMin) > High)
             return 0;
         const FLOAT FarClimb = Climb * Far;
         const FLOAT LowA = Low * A;
@@ -3079,61 +3081,65 @@ namespace
         if (HighA < NearClimb)
             return 0;
 
-        FLOAT NewMin, NewMax;
-        if (!(Scale * Scale * 1e-16f <= A))
+        FLOAT NewMin;
+        DOUBLE NewMax;
+        if (!(McdMul(Scale, Scale) * 1e-16f <= A))
         {
             // along the axis: inside the radius all the way or not at all
             if (C > 0.f)
                 return 0;
-            const FLOAT Inverse = McdSafeReciprocal(Climb);
-            NewMin = Low * Inverse;
+            const DOUBLE Inverse = Climb != 0.f ? 1. / Climb : 0.;
+            NewMin = static_cast<FLOAT>(Low * Inverse);
             NewMax = Inverse * High;
         }
-        else if (!(Scale * 1e-8f <= fabsf(Climb)))
+        else if (!(McdMul(Scale, 1e-8f) <= fabsf(Climb)))
         {
             // level: inside the height all the way or not at all
             if (fabsf(Start[2]) > HalfHeight)
                 return 0;
-            const FLOAT Inverse = McdSafeReciprocal(A);
-            NewMin = Near * Inverse;
+            const DOUBLE Inverse = A != 0.f ? 1. / A : 0.;
+            NewMin = static_cast<FLOAT>(Near * Inverse);
             NewMax = Inverse * Far;
         }
         else
         {
             const FLOAT InvClimb = McdSafeReciprocal(Climb);
-            const FLOAT InvA = McdSafeReciprocal(A);
-            NewMin = NearClimb < LowA ? InvClimb * Low : Near * InvA;
-            NewMax = HighA < FarClimb ? InvClimb * High : InvA * Far;
+            const DOUBLE InvA = A != 0.f ? 1. / A : 0.;
+            NewMin = NearClimb < LowA ? InvClimb * Low : static_cast<FLOAT>(Near * InvA);
+            NewMax = HighA < FarClimb ? McdMul(InvClimb, High) : InvA * Far;
         }
         if (NewMin > *TMin)
             *TMin = NewMin;
         if (NewMax < *TMax)
-            *TMax = NewMax;
+            *TMax = static_cast<FLOAT>(NewMax);
         return 1;
+    }
+
+    // name invented. the point Origin + T * Dir added at *End. pc (engine 0x105c83a0 and on): the products are rounded
+    // to floats before the sum, x's only with RoundX.
+    void McdEdgePointAdd(const FLOAT* Origin, const FLOAT* Dir, FLOAT T, FLOAT** End, UBOOL RoundX)
+    {
+        FLOAT* P = *End;
+        *End += 3;
+        P[0] = RoundX ? static_cast<FLOAT>(T * Dir[0]) + Origin[0] : static_cast<FLOAT>(McdMul(T, Dir[0]) + Origin[0]);
+        P[1] = static_cast<FLOAT>(T * Dir[1]) + Origin[1];
+        P[2] = static_cast<FLOAT>(T * Dir[2]) + Origin[2];
     }
 
     // 0x001bafb0. name invented. adds where a triangle edge enters and leaves the cylinder. the xbox passes the
     // range 0 to 1 in.
+    // pc (engine 0x105bb9b0): the first component is not rounded before Start is added, except for the triangle's first
+    // edge, whose copy sits in 0x105bab90
     void McdCylinderEdgePoints(FLOAT** Cursor, const FLOAT* Start, FLOAT Radius, FLOAT HalfHeight, FLOAT Scale,
-        const FLOAT* Edge)
+        const FLOAT* Edge, UBOOL RoundX)
     {
         FLOAT TMin = 0.f;
         FLOAT TMax = 1.f;
         if (!McdCylinderClipSegment(Edge, Start, Radius, HalfHeight, Scale, &TMin, &TMax))
             return;
-        FLOAT* P = *Cursor;
-        *Cursor += 3;
-        P[0] = TMin * Edge[0] + Start[0];
-        P[1] = TMin * Edge[1] + Start[1];
-        P[2] = TMin * Edge[2] + Start[2];
+        McdEdgePointAdd(Start, Edge, TMin, Cursor, RoundX);
         if (TMax < 1.f)
-        {
-            P = *Cursor;
-            *Cursor += 3;
-            P[0] = TMax * Edge[0] + Start[0];
-            P[1] = TMax * Edge[1] + Start[1];
-            P[2] = TMax * Edge[2] + Start[2];
-        }
+            McdEdgePointAdd(Start, Edge, TMax, Cursor, RoundX);
     }
 
     // 0x001bb0a0. name invented. adds where the cylinder's side lines Radius out along +-H and +-U, then its end
@@ -3151,40 +3157,50 @@ namespace
             {
                 const FLOAT* D = Directions[d];
                 // each edge's side of the line, scaled by the radius
-                FLOAT Side[3];
+                // pc (engine 0x105bbaa0): the first of H's is not rounded
+                DOUBLE Side[3];
                 for (INT j = 0; j < 3; j++)
-                    Side[j] = (D[0] * Edges[j][1] - D[1] * Edges[j][0]) * Radius;
-                const FLOAT Along = (N[2] * D[2] + N[1] * D[1] + D[0] * N[0]) * Radius;
+                {
+                    Side[j] = (McdMul(D[0], Edges[j][1]) - McdMul(D[1], Edges[j][0])) * Radius;
+                    if (d != 0 || j != 0)
+                        Side[j] = static_cast<FLOAT>(Side[j]);
+                }
+                const FLOAT Along = static_cast<FLOAT>(McdVector3Dot(N, D) * Radius);
                 for (INT s = 0; s < 2; s++)
                 {
                     const FLOAT Sign = s == 0 ? 1.f : -1.f;
                     UBOOL Inside = 1;
                     for (INT j = 0; j < 3 && Inside; j++)
-                        Inside = ((Cross[j][2] - Sign * Side[j]) < 0.f) == Negative;
+                        Inside = ((Cross[j][2] - Sign * Side[j]) < 0.) == Negative;
                     if (!Inside)
                         continue;
-                    const FLOAT T = (PlaneDistance - Sign * Along) * Inverse;
+                    const DOUBLE T = (static_cast<DOUBLE>(PlaneDistance) - Sign * Along) * Inverse;
                     if (!(T >= -HalfHeight && T <= HalfHeight))
                         continue;
                     FLOAT* P = *Cursor;
                     P[0] = Sign * (Radius * D[0]);
                     P[1] = Sign * (Radius * D[1]);
-                    P[2] = T;
+                    P[2] = static_cast<FLOAT>(T);
                     *Cursor += 3;
                 }
             }
         }
 
-        const FLOAT NH = N[2] * H[2] + N[1] * H[1] + H[0] * N[0];
-        const UBOOL Below = NH < 0.f;
-        if (NH == 0.f)
+        const DOUBLE NH = McdVector3Dot(N, H);
+        const UBOOL Below = NH < 0.;
+        if (NH == 0.)
             return;
-        const FLOAT Inverse = 1.f / NH;
-        FLOAT Side[3], Offset[3];
+        const FLOAT Inverse = static_cast<FLOAT>(1. / NH);
+        DOUBLE Side[3], Offset[3];
         for (INT j = 0; j < 3; j++)
         {
-            Side[j] = Cross[j][2] * H[2] + Cross[j][1] * H[1] + H[0] * Cross[j][0];
-            Offset[j] = (Edges[j][1] * H[0] - H[1] * Edges[j][0]) * HalfHeight;
+            Side[j] = McdVector3Dot(Cross[j], H);
+            Offset[j] = (McdMul(Edges[j][1], H[0]) - McdMul(H[1], Edges[j][0])) * HalfHeight;
+            if (j != 0)
+            {
+                Side[j] = static_cast<FLOAT>(Side[j]);
+                Offset[j] = static_cast<FLOAT>(Offset[j]);
+            }
         }
         const FLOAT Rise = N[2] * HalfHeight;
         // the top rim, then the bottom one
@@ -3193,10 +3209,10 @@ namespace
             const FLOAT Sign = s == 0 ? 1.f : -1.f;
             UBOOL Inside = 1;
             for (INT j = 0; j < 3 && Inside; j++)
-                Inside = ((Side[j] + Sign * Offset[j]) < 0.f) == Below;
+                Inside = ((Side[j] + Sign * Offset[j]) < 0.) == Below;
             if (!Inside)
                 continue;
-            const FLOAT S = (PlaneDistance - Sign * Rise) * Inverse;
+            const FLOAT S = static_cast<FLOAT>((static_cast<DOUBLE>(PlaneDistance) - Sign * Rise) * Inverse);
             if (!(S >= -Radius && S <= Radius))
                 continue;
             FLOAT* P = *Cursor;
@@ -3220,8 +3236,8 @@ namespace
         // H is the normal's level direction, U is H turned a quarter about the axis
         FLOAT U[3] = { -N[1], N[0], 0.f };
         FLOAT H[3];
-        const FLOAT LevelSquared = U[1] * U[1] + U[0] * U[0];
-        if (static_cast<double>(LevelSquared) < 1e-15)
+        const DOUBLE LevelSquared = McdVector3Dot(U, U);
+        if (LevelSquared < 1e-15)
         {
             U[0] = 0.f;
             U[1] = 1.f;
@@ -3231,23 +3247,19 @@ namespace
         }
         else
         {
-            const FLOAT Length = sqrtf(LevelSquared);
+            const FLOAT Length = static_cast<FLOAT>(sqrt(LevelSquared));
             if (Length != 0.f)
-            {
-                const FLOAT Inverse = 1.f / Length;
-                U[0] *= Inverse;
-                U[1] *= Inverse;
-                U[2] = Inverse * 0.f;
-            }
+                McdVector3Unit(U, Length);
             H[0] = U[1];
             H[1] = -U[0];
         }
         H[2] = 0.f;
 
-        const FLOAT Extent = fabsf(H[1] * N[1] + H[0] * N[0] + N[2] * 0.f) * Radius + fabsf(N[2]) * HalfHeight;
-        const FLOAT Distance = N[2] * V0[2] + N[1] * V0[1] + N[0] * V0[0];
-        FLOAT Best = fabsf(Distance) - Extent;
-        FLOAT Sign = Distance > 0.f ? -1.f : 1.f;
+        // pc (engine 0x105bab90): the distances are in double precision and rounded where they are kept
+        const FLOAT Extent = static_cast<FLOAT>(fabs(McdVector3Dot(H, N)) * Radius + McdMul(fabsf(N[2]), HalfHeight));
+        const DOUBLE Distance = McdVector3Dot(N, V0);
+        FLOAT Best = static_cast<FLOAT>(fabs(Distance) - Extent);
+        FLOAT Sign = Distance > 0. ? -1.f : 1.f;
         // 0xc is the triangle normal, 0xb the cylinder's axis, 8 | i the axis crossed with edge i
         BYTE Axis = 0xc;
         if (Best > Padding)
@@ -3261,8 +3273,8 @@ namespace
         Normal[0] = Sign * N[0];
         Normal[1] = Sign * N[1];
         Normal[2] = Sign * N[2];
-        *Depth = Normal[2] * V0[2] + Normal[1] * V0[1] + Normal[0] * V0[0] - Best;
-        const FLOAT NormalAxis = Normal[2] * Normal[2];
+        *Depth = static_cast<FLOAT>(McdVector3Dot(Normal, V0) - Best);
+        const DOUBLE NormalAxis = McdMul(Normal[2], Normal[2]);
         *Dims = static_cast<_WORD>((NormalAxis > 0.999999f ? 2 : NormalAxis < 1e-6f ? 3 : 1) | 0x200);
 
         // the cylinder's axis
@@ -3276,13 +3288,13 @@ namespace
             if (Max < Z)
                 Max = Z;
         }
-        const FLOAT Mid = (Min + Max) * 0.5f;
-        const FLOAT Gap = fabsf(Mid) - ((Max - Min) * 0.5f + HalfHeight);
+        const DOUBLE Mid = (static_cast<DOUBLE>(Min) + Max) * 0.5;
+        const DOUBLE Gap = fabs(Mid) - ((static_cast<DOUBLE>(Max) - Min) * 0.5 + HalfHeight);
         if (Gap - Best > Padding)
         {
-            Sign = Mid > 0.f ? -1.f : 1.f;
+            Sign = static_cast<FLOAT>(Mid) > 0.f ? -1.f : 1.f;
             Axis = 0xb;
-            Best = Gap;
+            Best = static_cast<FLOAT>(Gap);
             if (Gap > Padding)
                 return 0;
         }
@@ -3292,7 +3304,7 @@ namespace
         FLOAT AbsZ[3];
         for (INT i = 0; i < 3; i++)
         {
-            LengthSquared[i] = Edges[i][0] * Edges[i][0] + Edges[i][1] * Edges[i][1] + Edges[i][2] * Edges[i][2];
+            LengthSquared[i] = static_cast<FLOAT>(McdVector3Dot(Edges[i], Edges[i]));
             AbsZ[i] = fabsf(Edges[i][2]);
         }
         FLOAT BestScale = 1.f;
@@ -3302,23 +3314,23 @@ namespace
             const FLOAT* E = Edges[i];
             const FLOAT* Other = Edges[McdNextAxis(i)];
             const FLOAT* V = Triangle->Vertices[i];
-            const FLOAT Half = (Other[0] * E[1] - Other[1] * E[0]) * 0.5f;
-            const FLOAT Center = V[0] * E[1] - V[1] * E[0] + Half;
-            const FLOAT AxisSquared = LengthSquared[i] - AbsZ[i] * AbsZ[i];
+            const FLOAT Half = static_cast<FLOAT>((McdMul(Other[0], E[1]) - McdMul(Other[1], E[0])) * 0.5);
+            const FLOAT Center = static_cast<FLOAT>(McdMul(V[0], E[1]) - McdMul(V[1], E[0]) + Half);
+            const DOUBLE AxisSquared = LengthSquared[i] - McdMul(AbsZ[i], AbsZ[i]);
             if (!(AxisSquared > PadSquared))
                 continue;
-            const FLOAT Inverse = 1.f / sqrtf(AxisSquared);
-            const FLOAT Projected = fabsf(Center) * Inverse;
-            const FLOAT Reach = fabsf(Half) * Inverse;
-            const FLOAT EdgeGap = Projected - (Reach + Radius);
+            const DOUBLE Inverse = 1. / sqrt(AxisSquared);
+            const FLOAT Projected = static_cast<FLOAT>(fabsf(Center) * Inverse);
+            const DOUBLE Reach = fabsf(Half) * Inverse;
+            const DOUBLE EdgeGap = Projected - (Reach + Radius);
             if (!(EdgeGap - Best > Padding))
                 continue;
-            Best = EdgeGap;
+            Best = static_cast<FLOAT>(EdgeGap);
             Sign = Center > 0.f ? -1.f : 1.f;
             Axis = static_cast<BYTE>(i | 8);
-            BestDepth = Reach - Projected;
-            BestScale = Inverse;
-            if (EdgeGap > Padding)
+            BestDepth = static_cast<FLOAT>(Reach) - Projected;
+            BestScale = static_cast<FLOAT>(Inverse);
+            if (Best > Padding)
                 return 0;
         }
 
@@ -3336,8 +3348,9 @@ namespace
                 U[0] = U[2] = 0.f;
                 U[1] = Sign;
                 // the triangle vertices touching the end
-                const INT Count = (V0[2] - Min <= Padding) + (Triangle->Vertices[1][2] - Min <= Padding)
-                    + (Triangle->Vertices[2][2] - Min <= Padding);
+                const DOUBLE Lowest = Min;
+                const INT Count = (V0[2] - Lowest <= Padding) + (Triangle->Vertices[1][2] - Lowest <= Padding)
+                    + (Triangle->Vertices[2][2] - Lowest <= Padding);
                 *Dims = static_cast<_WORD>(((Count << 8) - 0x100) | 2);
             }
             else if (Axis != 0xc)
@@ -3361,15 +3374,15 @@ namespace
         {
             const FLOAT* A = Triangle->Vertices[i];
             const FLOAT* B = Triangle->Vertices[McdNextAxis(i)];
-            Cross[i][0] = B[2] * A[1] - A[2] * B[1];
-            Cross[i][1] = A[2] * B[0] - A[0] * B[2];
-            Cross[i][2] = A[0] * B[1] - B[0] * A[1];
+            Cross[i][0] = static_cast<FLOAT>(McdMul(B[2], A[1]) - McdMul(A[2], B[1]));
+            Cross[i][1] = static_cast<FLOAT>(McdMul(A[2], B[0]) - McdMul(A[0], B[2]));
+            Cross[i][2] = static_cast<FLOAT>(McdMul(A[0], B[1]) - McdMul(B[0], A[1]));
         }
-        const FLOAT PlaneDistance = N[2] * V0[2] + N[1] * V0[1] + N[0] * V0[0];
+        const FLOAT PlaneDistance = static_cast<FLOAT>(McdVector3Dot(N, V0));
         McdCylinderRimPoints(Cursor, Cross, Edges, H, U, Radius, HalfHeight, Triangle, PlaneDistance);
         for (INT i = 0; i < 3; i++)
             if (Triangle->Flags & (4 << i))
-                McdCylinderEdgePoints(Cursor, Triangle->Vertices[i], Radius, HalfHeight, Scale, Edges[i]);
+                McdCylinderEdgePoints(Cursor, Triangle->Vertices[i], Radius, HalfHeight, Scale, Edges[i], i == 0);
         return *Cursor != Start;
     }
 
@@ -3392,9 +3405,9 @@ namespace
         BoundRadius += Padding;
         const FLOAT D[3] = { CylinderTM[12] - ListTM[12], CylinderTM[13] - ListTM[13], CylinderTM[14] - ListTM[14] };
         FLOAT LocalCenter[3];
-        LocalCenter[0] = D[2] * ListTM[2] + D[1] * ListTM[1] + D[0] * ListTM[0];
-        LocalCenter[1] = D[2] * ListTM[6] + D[1] * ListTM[5] + D[0] * ListTM[4];
-        LocalCenter[2] = D[2] * ListTM[10] + D[1] * ListTM[9] + D[0] * ListTM[8];
+        LocalCenter[0] = static_cast<FLOAT>(McdVector3DotSecondLast(D, ListTM));
+        LocalCenter[1] = static_cast<FLOAT>(McdVector3Dot(D, ListTM + 4));
+        LocalCenter[2] = static_cast<FLOAT>(McdVector3Dot(D, ListTM + 8));
         // the xbox allocates the triangles on the stack
         TArray<McdUserTriangle> Triangles;
         Triangles.Add(List->MaxTriangles);
@@ -3405,16 +3418,26 @@ namespace
         if (!Count)
             return 0;
         // the list's transform in the cylinder's frame
-        FLOAT TM[16];
-        McdMatrix4RelativeTransform(TM, ListTM, CylinderTM);
+        // pc (engine 0x105ba4a0): worked out here, each row summed in its own order
+        FLOAT TM[16] = {};
+        const FLOAT Apart[3] = { ListTM[12] - CylinderTM[12], ListTM[13] - CylinderTM[13], ListTM[14] - CylinderTM[14] };
+        for (INT k = 0; k < 3; k++)
+        {
+            const FLOAT* Row = CylinderTM + k * 4;
+            TM[k] = static_cast<FLOAT>(k == 0 ? McdVector3Dot(ListTM, Row) : McdVector3DotSecondLast(ListTM, Row));
+            TM[4 + k] = static_cast<FLOAT>(k == 0 ? McdVector3Dot(ListTM + 4, Row) : McdVector3DotSecondLast(ListTM + 4, Row));
+            TM[8 + k] = static_cast<FLOAT>(k == 0 ? McdVector3DotSecondLast(ListTM + 8, Row) : McdVector3Dot(ListTM + 8, Row));
+            TM[12 + k] = static_cast<FLOAT>(k == 0 ? McdVector3DotUp(Apart, Row) : McdVector3DotSecondLast(Apart, Row));
+        }
+        TM[15] = 1.f;
         for (INT i = 0; i < Count && Result->ContactCount < 400; i++)
         {
             const McdUserTriangle* Source = &List->Triangles[i];
             FLOAT V[3][3];
             for (INT j = 0; j < 3; j++)
-                McdTransformPoint(TM, Source->Vertices[j], V[j]);
+                McdTransformPointUp(TM, Source->Vertices[j], V[j]);
             FLOAT N[3];
-            McdTransformVector(TM, Source->Normal, N);
+            McdTransformVectorUp(TM, Source->Normal, N);
             McdUserTriangle Triangle;
             Triangle.Vertices[0] = V[0];
             Triangle.Vertices[1] = V[1];
@@ -3439,9 +3462,9 @@ namespace
                     &Triangle, Framework->Scale, Edges))
                 continue;
             FLOAT WorldNormal[3];
-            McdTransformVector(CylinderTM, Normal, WorldNormal);
+            McdTransformVectorUp(CylinderTM, Normal, WorldNormal);
             // a one sided triangle never pushes the cylinder through its back
-            if (!(Triangle.Flags & 2) && N[0] * Normal[0] + N[1] * Normal[1] + N[2] * Normal[2] < 0.f)
+            if (!(Triangle.Flags & 2) && McdVector3Dot(N, Normal) < 0.)
             {
                 WorldNormal[0] = -WorldNormal[0];
                 WorldNormal[1] = -WorldNormal[1];
@@ -3450,7 +3473,7 @@ namespace
             for (const FLOAT* P = Points[0]; P != Cursor && Result->ContactCount < 400; P += 3)
             {
                 McdContact* Contact = &Result->Contacts[Result->ContactCount++];
-                McdTransformPoint(CylinderTM, P, Contact->Position);
+                McdTransformPointUp(CylinderTM, P, Contact->Position);
                 Contact->Dims = Dims;
                 Contact->Separation = Separation;
                 Contact->Element2 = Source->Data;
@@ -3463,14 +3486,9 @@ namespace
             Result->Normal[2] += WorldNormal[2];
         }
         FLOAT* RN = Result->Normal;
-        const FLOAT LengthSquared = RN[0] * RN[0] + RN[1] * RN[1] + RN[2] * RN[2];
-        if (LengthSquared > 0.f)
-        {
-            const FLOAT Scale = 1.f / sqrtf(LengthSquared);
-            RN[0] *= Scale;
-            RN[1] *= Scale;
-            RN[2] *= Scale;
-        }
+        const DOUBLE LengthSquared = McdVector3DotUp(RN, RN);
+        if (LengthSquared > 0.)
+            McdVector3Unit(RN, sqrt(LengthSquared));
         else
         {
             RN[0] = 1.f;
@@ -4794,17 +4812,6 @@ namespace
         else if (Origin[2] > 0.f)
             return 0;
         return !(*Hi < *Lo);
-    }
-
-    // name invented. the point Origin + T * Dir added at *End. pc (engine 0x105c83a0 and on): the products are rounded
-    // to floats before the sum, x's only with RoundX.
-    void McdEdgePointAdd(const FLOAT* Origin, const FLOAT* Dir, FLOAT T, FLOAT** End, UBOOL RoundX)
-    {
-        FLOAT* P = *End;
-        *End += 3;
-        P[0] = RoundX ? static_cast<FLOAT>(T * Dir[0]) + Origin[0] : static_cast<FLOAT>(McdMul(T, Dir[0]) + Origin[0]);
-        P[1] = static_cast<FLOAT>(T * Dir[1]) + Origin[1];
-        P[2] = static_cast<FLOAT>(T * Dir[2]) + Origin[2];
     }
 
     // 0x001e9a10, and its copy 0x001c21c0 for the cylinder. name invented. the box edge from Origin - Dir to
