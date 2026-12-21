@@ -6220,7 +6220,13 @@ INT AEmitter::UpdateParticleProjectors()
         {
             AProjector* Projector = Cast<AProjector>(Hit->Actor);
             if (Projector && Projector->bProjectParticles && (Projector->ProjectTag == NAME_None || Tag == Projector->ProjectTag))
+            {
+                // port: the pc (engine 0x10479cf0) has no test, and writes a ninth projector past the end of the material.
+                // only the first four are drawn either way
+                if (Count == ARRAY_COUNT(ParticleMaterial->Projectors))
+                    break;
                 Projector->FillParticleProjector(ParticleMaterial, Count++);
+            }
         }
         Mark.Pop();
     }
