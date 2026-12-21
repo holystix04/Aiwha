@@ -1471,14 +1471,14 @@ ctgame,1000baf0,ACTBot::ResetTether(void),#87,as ours
 ctgame,1000bb20,ACTBot::ChangeSquadTether(class AActor *),#87,as ours
 ctgame,1000bba0,ACTBot::FindLocalActorOfInterest(void),#87,as ours
 ctgame,1000bd40,ACTBot::GetLookDirectorGestures(void),#87,as ours
-ctgame,1000c0d0,ACTBot::GetModifiedDestination(class ANavigationPoint *) const,#87,as ours
+ctgame,1000c0d0,ACTBot::GetModifiedDestination(class ANavigationPoint *) const,#87 #130,as ours
 ctgame,1000c160,"ACTBot::GenerateGoalsFromPath(class TArray<class UReachSpec *> const &, class UGoalQueue *, float, float)",#87,as ours
 ctgame,1000c4f0,ACTBot::DetermineStackRole(void),#87,as ours
 ctgame,1000c590,ACTBot::DefaultStance(void),#87,as ours
 ctgame,1000c630,"ACTBot::MaintainDistance(class AActor const *, float, float, bool)",#87,as ours
 ctgame,1000c690,"ACTBot::ComputeDesiredSpeed(class FVector const &, float, class FVector const &, bool)",#87,as ours
 ctgame,1000c7e0,"ACTBot::execFriendlyFireCallback(struct FFrame &, void *)",#87,as ours
-ctgame,1000c8b0,ACTBot::UpdateFiring(float),#87,as ours
+ctgame,1000c8b0,ACTBot::UpdateFiring(float),#87 #130,as ours
 ctgame,1000cab0,ACTBot::ReserveNode(class ANavigationPoint *),#87,as ours
 ctgame,1000cb20,ACTBot::StartShooting(int),#87,as ours
 ctgame,1000cb60,ACTBot::StopShooting(void),#87,as ours
@@ -1520,7 +1520,7 @@ ctgame,10012c90,"ACTBot::FindClosestBactaDispenser(class FVector const &, float)
 ctgame,10012e00,"ACTBot::FindNearestNavNode(class FVector const &, class UClass *, float, int, int, int)",#56 #87,fixed
 ctgame,10013160,ACTBot::GetBestEnemy(void),#87,as ours
 ctgame,100132c0,ACTBot::EnableBotCombat(bool),#87,as ours
-ctgame,10013310,"virtual ACTBot::SafeToShoot(class AActor *, class FVector const &)",#87,as ours
+ctgame,10013310,"virtual ACTBot::SafeToShoot(class AActor *, class FVector const &)",#87 #130,as ours
 ctgame,10013b50,"ACTBot::CanStep(enum EDirection, class ACoverPoint *)",#87,as ours
 ctgame,10013f90,ACTBot::FindClosestCombatPointInner,#56 #87,fixed
 ctgame,10014410,ACTBot::FindClosestIdleCombatPoint,#56 #87,fixed
@@ -1666,9 +1666,9 @@ ctgame,1002c9f0,UGOAL_Follow::ShouldMove(void),#87,as ours
 ctgame,1002cb30,virtual UGOAL_Follow::PreUpdate(float),#87,as ours
 ctgame,1002cbc0,virtual UGOAL_Follow::UpdateSelf(float),#87,as ours
 ctgame,1002d5a0,virtual UGOAL_FollowLink::DebugDraw(class FLineBatcher &),#87,as ours
-ctgame,1002d760,virtual UGOAL_FollowLink::OnActivate(void),#87,as ours
-ctgame,1002dc60,virtual UGOAL_FollowLink::Deactivate(void),#87,as ours
-ctgame,1002dd50,virtual UGOAL_FollowLink::UpdateSelf(float),#87,as ours
+ctgame,1002d760,virtual UGOAL_FollowLink::OnActivate(void),#87 #130,as ours
+ctgame,1002dc60,virtual UGOAL_FollowLink::Deactivate(void),#87 #130,as ours
+ctgame,1002dd50,virtual UGOAL_FollowLink::UpdateSelf(float),#87 #130,as ours
 ctgame,1002e380,virtual UGOAL_GetBacta::OnActivate(void),#87,as ours
 ctgame,1002e420,"virtual UGOAL_GetBacta::ModifySquadActionInfo(int &, int &, class FString &)",#87,as ours
 ctgame,1002e450,virtual UGOAL_GetBacta::GetSubject(void) const,#87,as ours
@@ -1767,8 +1767,8 @@ ctgame,10035120,UGoalQueue::InsertGoalByUtility(class UGoalObject *),#87,as ours
 ctgame,100351b0,virtual UGoalQueue::GoalDeletionCallback(class UGoalObject *),#87,as ours
 ctgame,100351f0,virtual UGoalQueue::Replan(void),#87,as ours
 ctgame,10035220,UGoalQueue::PopFront(void),#87,as ours
-ctgame,100352e0,UGoalQueue::Clear(void),#87,as ours
-ctgame,10035390,UGoalQueue::UpdateSubgoals(float),#87,as ours
+ctgame,100352e0,UGoalQueue::Clear(void),#87 #130,as ours
+ctgame,10035390,UGoalQueue::UpdateSubgoals(float),#87 #130,as ours
 ctgame,10035470,"UGoalQueue::execAddGoal(struct FFrame &, void *)",#87,as ours
 ctgame,10035500,"UGoalQueue::execClear(struct FFrame &, void *)",#87,as ours
 ctgame,10035540,"ULocalSituation::Assess(class ACTBot *, float)",#56 #87,fixed
@@ -2953,7 +2953,7 @@ engine,103ba9e0,virtual AMover::PreNetReceive(void),#81 #91 #99,as ours
 engine,103baa70,virtual ALevelInfo::PreNetReceive(void),#99,as ours
 engine,103bab00,virtual AActor::PostNetReceiveLocation(void),#108,as ours
 engine,103bab80,virtual AActor::PreEditUndo(void),#108,as ours
-engine,103bac20,"AActor::SetCollisionSize(float, float)",#81,as ours
+engine,103bac20,"AActor::SetCollisionSize(float, float)",#81 #130,as ours
 engine,103bad00,"AActor::IsOverlapping(class AActor *, struct FCheckResult *)",#108,as ours
 engine,103bb0c0,virtual AActor::GetPrimitive(void),#108,as ours
 engine,103bb0f0,virtual ABrush::GetPrimitive(void),#115,as ours
@@ -3128,7 +3128,7 @@ engine,103d2240,FWaveModInfo::ReadWaveInfo(class TArray<unsigned char> &),#39 #1
 engine,103d23a0,FWaveModInfo::NoiseGateFilter(void),#107,as ours
 engine,103d2460,FAbstractSource::ViewportForIndex,#108 #107,as ours
 engine,103d24a0,FAbstractSource::FAbstractSource(class UAudioSubsystem *),#107,as ours
-engine,103d2520,FAbstractSource::UpdateRadii(float),#108 #107,as ours
+engine,103d2520,FAbstractSource::UpdateRadii(float),#108 #107 #130,as ours
 engine,103d27d0,Catch@103d27d0,#107,as ours
 engine,103d27e4,Catch@103d27e4,#107,as ours
 engine,103d2810,virtual FAbstractSource::GetFadeMultiplier(float),#25 #107,as ours
@@ -4266,7 +4266,7 @@ engine,10481450,APawn::SetTeamIndex(int),#108,as ours
 engine,104814a0,APawn::GetRelationTowards(int) const,#64,as ours
 engine,10481560,virtual APawn::NotifyAnimEnd(int),#108 #104,as ours
 engine,10481650,AActor::TestCanSeeMe(class APlayerController *),#64,fixed
-engine,10481840,APawn::setMoveTimer(float),#61,as ours
+engine,10481840,APawn::setMoveTimer(float),#61 #130,as ours
 engine,10481950,virtual APawn::HurtByVolume(class AActor *),#61,as ours
 engine,104819c0,APawn::Crouch(int),#61 #68,as ours
 engine,10481c80,APawn::UnCrouch(int),#61 #68,as ours
@@ -4312,7 +4312,7 @@ engine,1048ae50,"virtual AActor::FindSlopeRotation(class FVector const &, class 
 engine,1048b0a0,"virtual APawn::FindSlopeRotation(class FVector const &, class FRotator const &)",#108,as ours
 engine,1048b1e0,virtual AActor::ShrinkCollision(class AActor *),#108,as ours
 engine,1048b1f0,APawn::UpdateSphyll(void),#108,as ours
-engine,1048b240,"AActor::TwoWallAdjust(class FVector const &, class FVector &, class FVector &, class FVector &, float)",#92,as ours
+engine,1048b240,"AActor::TwoWallAdjust(class FVector const &, class FVector &, class FVector &, class FVector &, float)",#92 #130,as ours
 engine,1048b5a0,virtual AActor::BoundProjectileVelocity(void),#108,as ours
 engine,1048b800,virtual AProjectile::BoundProjectileVelocity(void),#91,as ours
 engine,1048b970,AActor::moveSmooth(class FVector const &),#108,as ours
@@ -4355,7 +4355,7 @@ engine,10494b70,"APawn::physSwimming(float, int)",#68,fixed
 engine,104955f0,virtual APawn::performPhysics(float),#68,as ours
 engine,10495a50,"APawn::startSwimming(class FVector const &, class FVector const &, float, float, int)",#108,as ours
 engine,10495fe0,"APawn::physSpider(float, int)",#68,as ours
-engine,10496dc0,"virtual APawn::physFalling(float, int)",#68,as ours
+engine,10496dc0,"virtual APawn::physFalling(float, int)",#68 #130,as ours
 engine,10498080,virtual UPlayer::Destroy(void),#119 #123,as ours
 engine,10498140,"virtual UPlayer::Exec(char const *, class FOutputDevice &)",#21,as ours
 engine,104984f0,UPlayer::UPlayer(void),#119,as ours
@@ -4979,19 +4979,21 @@ engine,105260a0,virtual UStaticMesh::PostLoad(void),#43,fixed
 engine,10527330,virtual UStaticMesh::Serialize(class FArchive &),#21 #95,as ours
 engine,10527a00,virtual UStaticMeshInstance::Serialize(class FArchive &),#21 #95,as ours
 engine,1052baf0,FCollisionCache::UpdateMatrices,#127,as ours
+engine,1052bd30,FUN_1052bd30,#130,as ours
 engine,1052c030,virtual UStaticMesh::UseCylinderCollision(class AActor const *),#115,as ours
 engine,1052c040,virtual UStaticMesh::GetCollisionBoundingBox(class AActor const *) const,#115,as ours
 engine,1052c5c0,FUN_1052c5c0,#29,as ours
-engine,1052cac0,FUN_1052cac0,#29,as ours
+engine,1052cac0,FUN_1052cac0,#29 #130,as ours
 engine,1052d140,FUN_1052d140,#29,as ours
 engine,1052d2b0,FUN_1052d2b0,#29,as ours
-engine,1052d470,FUN_1052d470,#29,as ours
-engine,1052d5e0,FUN_1052d5e0,#29,as ours
+engine,1052d470,FUN_1052d470,#29 #130,as ours
+engine,1052d5e0,FUN_1052d5e0,#29 #130,as ours
 engine,1052db00,FLineTreeCheck::Walk,#127,as ours
 engine,1052e440,FPointOverlap::ClipToTriangle,#123,as ours
+engine,1052ed60,FUN_1052ed60,#130,as ours
 engine,1052f6d0,FCachedTreeCheck::WalkPoint,#127,as ours
-engine,1052fbe0,FBoxTreeCheck::Walk,#127,as ours
-engine,10530500,"virtual UStaticMesh::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)",#84,as ours
+engine,1052fbe0,FBoxTreeCheck::Walk,#127 #130,as ours
+engine,10530500,"virtual UStaticMesh::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)",#84 #130,as ours
 engine,10530a60,"virtual UStaticMesh::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)",#84,as ours
 engine,105316d0,"UTerrainSector::GetGlobalVertex(int, int)",#109,as ours
 engine,10531830,virtual UTerrainPrimitive::GetRenderBoundingBox(class AActor const *),#109,as ours
