@@ -1,0 +1,11 @@
+address,kind,side,value,note
+0003099f,callee,ours,AActor::ToWorld,the xbox inlines AActor::ToWorld here (no calls); ours calls it then adds PrePivot
+0009d490,callee,xbox,FPoly::Serialize,ours reaches it through FPoly's operator<< in Ar << Polys and Ar << Polys[i]
+000ac7b3,callee,xbox,TLazyArray::Serialize,ours calls Mips[0].Serialize and Mips[1].Serialize; Mips is TLazyArray<BYTE>[2]
+0012d08f,constant,ours,134,the trace flags 0x86 or 0x9f: the xbox and the pc (104440b0) pick one with neg/sbb/and/add so neither is an immediate
+0012d08f,constant,ours,159,the trace flags 0x86 or 0x9f: the xbox and the pc (104440b0) pick one with neg/sbb/and/add so neither is an immediate
+001680e8,constant,ours,512,TRACE_StopAtFirstHit (0x200): the xbox tests byte 1 of TraceFlags with 2
+0017bbf4,callee,xbox,TransposeAdjoint,"the xbox works the owner's transpose adjoint out in the leaf, ours once in the constructor (ToWorldTA): the same matrix"
+0017e9f5,callee,xbox,TransposeAdjoint,"the xbox works the owner's transpose adjoint out in the leaf, ours once in the constructor (ToWorldTA): the same matrix"
+001d1a75,constant,ours,30,port: the octree line check stats every 30 s
+001d1a75,string,ours,sha1:d1e725a480,port: the octree line check stats every 30 s
