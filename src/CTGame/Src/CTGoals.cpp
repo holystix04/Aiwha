@@ -983,6 +983,56 @@ void ACTBot::GenerateGoalsFromPath(TArray<UReachSpec*>& Path, UGoalQueue* Queue,
         Queue->AddGoalToFront(new(Queue->GetOuter()) UGOAL_FollowLink(Path[i], i == 0 && Length < MaxDist));
 }
 
+// port: dev aid. AIWHA_PLAN_TRACE logs each plan UGOAL_Goto::Replan gives up on, with what it was given: the pawn's
+// place and physics, its anchor, and for the nodes within 1200 units of the destination what FindBestEndAnchor asks
+// of each (blocked, a region reachable from the anchor, a clear line from its base and from its top); or, with no
+// anchor, what GetAnchor asks of the nodes by the pawn
+static void PortTracePlanFailure(AController* Bot, const FVector& Destination, ANavigationPoint* Anchor, ANavigationPoint* Goal, FLOAT PathLength)
+{
+    static const bool bTrace = getenv("AIWHA_PLAN_TRACE") != nullptr;
+    if (!bTrace)
+        return;
+    APawn* P = Bot->Pawn;
+    // the same failure again, frame after frame, once each five seconds
+    static APawn* LastPawn = nullptr;
+    static ANavigationPoint *LastAnchor = nullptr, *LastGoal = nullptr;
+    static FLOAT LastAt = -100.f;
+    if (P == LastPawn && Anchor == LastAnchor && Goal == LastGoal && Bot->Level->TimeSeconds - LastAt < 5.f && Bot->Level->TimeSeconds >= LastAt)
+        return;
+    LastPawn = P, LastAnchor = Anchor, LastGoal = Goal, LastAt = Bot->Level->TimeSeconds;
+    GLog->Logf(TEXT("PLAN: %.2f %s failed: pawn %s at %.0f,%.0f,%.0f physics %d, to %.0f,%.0f,%.0f (%.0f away), anchor %s, end %s, path %.0f"), Bot->Level->TimeSeconds,
+               Bot->GetName(), P->GetName(), P->Location.X, P->Location.Y, P->Location.Z, (INT)P->Physics, Destination.X, Destination.Y, Destination.Z,
+               (Destination - P->Location).Size(), Anchor ? Anchor->GetName() : TEXT("none"), Goal ? Goal->GetName() : TEXT("none"), PathLength);
+    const FVector Around = Anchor ? Destination : P->Location;
+    TArray<ANavigationPoint*> Near;
+    for (ANavigationPoint* Node = Bot->Level->NavigationPointList; Node; Node = Node->nextNavigationPoint)
+        if ((Node->Location - Around).SizeSquared() < 1440000.f)
+            Near.AddItem(Node);
+    // nearest first, at most a dozen
+    for (INT Shown = 0; Shown < 12 && Near.Num(); Shown++)
+    {
+        INT Best = 0;
+        for (INT i = 1; i < Near.Num(); i++)
+            if ((Near[i]->Location - Around).SizeSquared() < (Near[Best]->Location - Around).SizeSquared())
+                Best = i;
+        ANavigationPoint* Node = Near[Best];
+        Near.Remove(Best);
+        if (Anchor)
+        {
+            FCheckResult Base(1.f), Top(1.f);
+            P->XLevel->SingleLineCheck(Base, P, Destination, Node->Location, 0x286, FVector(0.f, 0.f, 0.f));
+            P->XLevel->SingleLineCheck(Top, P, Destination, Node->Location + FVector(0.f, 0.f, Node->CollisionHeight), 0x286, FVector(0.f, 0.f, 0.f));
+            GLog->Logf(TEXT("PLAN:   end? %s (%s) %.0f from the destination: blocked %d, reachable %d, line from its base %s, from its top %s"), Node->GetName(),
+                       Node->GetClass()->GetName(), (Node->Location - Destination).Size(), (INT)Node->bBlocked, (INT)Bot->Level->Reachable(Anchor, Node, P, 0),
+                       Base.Actor ? Base.Actor->GetName() : TEXT("clear"), Top.Actor ? Top.Actor->GetName() : TEXT("clear"));
+        }
+        else
+            GLog->Logf(TEXT("PLAN:   anchor? %s (%s) flat %.0f of radius %.0f, height %.0f of %.0f, blocked %d, valid %d"), Node->GetName(), Node->GetClass()->GetName(),
+                       FVector(Node->Location.X - P->Location.X, Node->Location.Y - P->Location.Y, 0.f).Size(), Node->CollisionRadius,
+                       std::fabs(Node->Location.Z - P->Location.Z), Node->CollisionHeight, (INT)Node->bBlocked, (INT)Node->CanBeValidAnchorFor(P));
+    }
+}
+
 UBOOL UGOAL_Goto::Replan()
 {
     FLOAT PathLength = -1.f;
@@ -999,6 +1049,7 @@ UBOOL UGOAL_Goto::Replan()
     // 4 goes straight without a path
     if (!bPathed && Bot->Pawn->Physics != 4)
     {
+        PortTracePlanFailure(Bot, Destination, Anchor, Goal, PathLength);
         Status = GS_PlanFailure;
         return 0;
     }
