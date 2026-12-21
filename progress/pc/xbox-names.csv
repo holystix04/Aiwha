@@ -614,6 +614,8 @@ xbox,xbox_name,pc_name
 0011dcd9,UConsole::eventShowingMenu,UConsole::ShowingMenu(void)
 0011dd1e,UConsole::eventRestartMenuBackgroundMusic,UConsole::RestartMenuBackgroundMusic(int)
 0011dd81,,UGameEngine::InitLevelLoadingInfo(void)
+0011de22,UGameEngine::HasViewport,UGameEngine::CanDisplayError(void) const
+0011de3a,UGameEngine::DrawDiscReadError,UGameEngine::DisplayError(char const *)
 0011dfd1,UGameEngine::PaintProgress,UGameEngine::UpdateConnectingMessage(void)
 0011e29b,AMenu::eventDrawMenu,"AMenu::DrawMenu(class UCanvas *, int)"
 0011e8aa,ExportTravelActor,ExportTravel
