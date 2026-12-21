@@ -8779,7 +8779,7 @@ address,size,status,xbox,how,name
 103f0330,285,same,000fd48e,name: code 0.55; reviewed: checked by hand,AController::GetFocusRotation(void)
 103f044d,20,library,,,Catch@103f044d
 103f0461,30,library,,,Catch@103f0461
-103f0480,282,same,000fd51a,name,AController::GetFocusLocation(void)
+103f0480,282,same,000fd51a,"name; reviewed: misread source: focused on its own pawn and not told to rotate, both builds go 1000 units along the pawn's rotation (+0x144); ours took the controller's DesiredRotation there too. corrected",AController::GetFocusLocation(void)
 103f054d,20,library,,,Catch@103f054d
 103f0561,30,library,,,Catch@103f0561
 103f05d0,13,same,000fd5cf,name,virtual AController::GetViewTarget(void)
@@ -8846,7 +8846,7 @@ address,size,status,xbox,how,name
 103f2220,250,same,000ffd30,name,"APlayerController::execControllerAttached(struct FFrame &, void *)"
 103f231a,20,library,,,Catch@103f231a
 103f232e,30,library,,,Catch@103f232e
-103f2350,109,same,0010007c,name,"AController::execPollFinishRotation(struct FFrame &, void *)"
+103f2350,109,same,0010007c,"name; reviewed: misread source: the yaw difference stays sixteen bits when negated, so exactly half a turn passes as finished; ours widened it and waited on. corrected","AController::execPollFinishRotation(struct FFrame &, void *)"
 103f23bd,20,library,,,Catch@103f23bd
 103f23d1,30,library,,,Catch@103f23d1
 103f23f0,148,same,001000b2,name,"AController::EnableTurning(bool, bool, bool)"
@@ -8943,7 +8943,7 @@ address,size,status,xbox,how,name
 103f5830,151,same,00102254,name,"AController::execLineOfSightTo(struct FFrame &, void *)"
 103f58c7,20,library,,,Catch@103f58c7
 103f58db,30,library,,,Catch@103f58db
-103f5900,678,same,00102a24,calls,"AController::SetupMoveToward(class AActor *, float, int)"
+103f5900,678,same,00102a24,"calls; reviewed: misread source: both builds clear bAdjusting and bAdvancedTactics (flags 0x29c & ~0x48); ours cleared bPreparingMove instead of the second, so a pawn waiting for a mover stopped waiting at its next move. corrected","AController::SetupMoveToward(class AActor *, float, int)"
 103f5ba6,20,library,,,Catch@103f5ba6
 103f5bba,30,library,,,Catch@103f5bba
 103f5be0,517,same,00102396,alike,"AController::SeeActor(class AActor *, int)"
@@ -12639,9 +12639,9 @@ address,size,status,xbox,how,name
 104e91b0,115,same,000df4cc,name,"AActor::execSleep(struct FFrame &, void *)"
 104e9230,110,same,000df52f,name,"AActor::execFinishAnim(struct FFrame &, void *)"
 104e92a0,137,same,000df58f,name,virtual AActor::StartAnimPoll(void)
-104e9330,181,same,000df614,name,virtual AController::StartAnimPoll(void)
+104e9330,181,same,000df614,"name; reviewed: misread source: both builds ask whether the pawn is animating; ours asked the controller, which has no mesh, so FinishAnim in a controller's state never waited. corrected",virtual AController::StartAnimPoll(void)
 104e93f0,90,same,000dee26,name,virtual AActor::CheckAnimFinished(int)
-104e9450,110,same,000dee6f,name,virtual AController::CheckAnimFinished(int)
+104e9450,110,same,000dee6f,"name; reviewed: misread source: as StartAnimPoll, both builds ask the pawn; ours asked the controller. corrected",virtual AController::CheckAnimFinished(int)
 104e94c0,58,same,000df6c3,name,"AActor::execFinishInterpolation(struct FFrame &, void *)"
 104e9500,75,same,000df6f2,name,"AActor::execPollSleep(struct FFrame &, void *)"
 104e9550,44,same,000df737,name,"AActor::execPollFinishAnim(struct FFrame &, void *)"

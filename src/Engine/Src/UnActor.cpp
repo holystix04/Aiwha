@@ -1009,7 +1009,8 @@ void AController::StartAnimPoll()
     const INT Channel = static_cast<INT>(LatentFloat);
     if (Pawn->MeshInstance->IsAnimLooping(Channel))
         Pawn->MeshInstance->AnimStopLooping(Channel);
-    if (IsAnimating(Channel) && !Pawn->MeshInstance->IsAnimPastLastFrame(Channel))
+    // pc (engine 0x104e9330): the pawn's animation; this asked the controller, which has none
+    if (Pawn->IsAnimating(Channel) && !Pawn->MeshInstance->IsAnimPastLastFrame(Channel))
         GetStateFrame()->LatentAction = EPOLL_FinishAnim;
 }
 
@@ -1018,7 +1019,8 @@ UBOOL AController::CheckAnimFinished(INT Channel)
     if (Pawn && Pawn->Mesh)
     {
         Pawn->Mesh->MeshGetInstance(this);
-        if (IsAnimating(Channel) && !Pawn->MeshInstance->IsAnimPastLastFrame(Channel))
+        // pc (engine 0x104e9450): the pawn's animation, as above
+        if (Pawn->IsAnimating(Channel) && !Pawn->MeshInstance->IsAnimPastLastFrame(Channel))
             return 0;
     }
     return 1;

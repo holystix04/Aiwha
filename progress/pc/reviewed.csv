@@ -15,6 +15,9 @@ xinterface.dll,1070bd50,same,checked by hand
 xinterface.dll,1070b970,same,checked by hand
 xinterface.dll,1070ba30,same,checked by hand
 xinterface.dll,107103b0,same,"checked by hand: our execHandleInputSelect does the same"
+engine.dll,103f0480,same,"misread source: focused on its own pawn and not told to rotate, both builds go 1000 units along the pawn's rotation (+0x144); ours took the controller's DesiredRotation there too. corrected"
+engine.dll,103f2350,same,"misread source: the yaw difference stays sixteen bits when negated, so exactly half a turn passes as finished; ours widened it and waited on. corrected"
+engine.dll,103f5900,same,"misread source: both builds clear bAdjusting and bAdvancedTactics (flags 0x29c & ~0x48); ours cleared bPreparingMove instead of the second, so a pawn waiting for a mover stopped waiting at its next move. corrected"
 engine.dll,1042bcd0,changed,"draws one line; the xbox adds a second about not turning off the console"
 xinterface.dll,107010e0,changed,"calls AActor::Spawned and focuses nothing; the xbox focuses the first widget when nothing has it"
 xinterface.dll,107118d0,changed,"the widget under the mouse takes the focus before a held button repeats; the xbox calls an empty function"
@@ -370,6 +373,8 @@ core.dll,101404f0,same,"checked by hand: ULinkerSave constructor; ArForEdit foll
 core.dll,1015acb0,same,checked by hand: FArchiveSaveTagExports::operator<< as the xbox
 core.dll,1015bb10,same,checked by hand: FArchiveSaveTagExports::ProcessBaseObject as the xbox
 engine.dll,10417a80,same,"checked by hand: UGameEngine::SaveGame as the xbox; the pad size comes from the client, which is 0 on the pc"
+engine.dll,104e9330,same,"misread source: both builds ask whether the pawn is animating; ours asked the controller, which has no mesh, so FinishAnim in a controller's state never waited. corrected"
+engine.dll,104e9450,same,"misread source: as StartAnimPoll, both builds ask the pawn; ours asked the controller. corrected"
 engine.dll,104ea6c0,same,checked by hand: execDeleteSaveGame as the xbox
 engine.dll,104ea7b0,same,checked by hand: execSaveGameExists as the xbox
 engine.dll,104f9a30,same,"checked by hand: execGetSaveGames as the xbox, with the date as %02i-%02i-%04i %02i:%02i:%02i"
