@@ -50,11 +50,16 @@ void AMasterServerClient::delegateOnReceivedMOTDData(BYTE Type, const FString& D
     ProcessDelegate(NAME_OnReceivedMOTDData, &__OnReceivedMOTDData__Delegate, &Parms);
 }
 
-// 0x0022f148
+static void ZeroLine(FServerResponseLine& Line);
+
+// 0x0022f148. the delegate gets a copy of the line, as the others do, so what the script does to it stays there.
 void AMasterServerClient::delegateOnReceivedServer(FServerResponseLine& Server)
 {
     static FName NAME_OnReceivedServer(TEXT("OnReceivedServer"), FNAME_Intrinsic);
-    ProcessDelegate(NAME_OnReceivedServer, &__OnReceivedServer__Delegate, &Server);
+    FServerResponseLine Parms;
+    ZeroLine(Parms);
+    Parms = Server;
+    ProcessDelegate(NAME_OnReceivedServer, &__OnReceivedServer__Delegate, &Parms);
 }
 
 // ---------------------------------------------------------------------------------------------- query serialization
@@ -318,7 +323,7 @@ void FMasterServerClientLink::OnDataReceived()
             {
                 ResultsReceived++;
                 FServerResponseLine Line;
-                memset(static_cast<void*>(&Line), 0, sizeof(Line));
+                ZeroLine(Line);
                 if (!bCompressed)
                 {
                     FromMaster << Line;

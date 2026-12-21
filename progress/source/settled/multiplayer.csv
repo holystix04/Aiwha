@@ -1,0 +1,43 @@
+address,kind,side,value,note
+000552b7,callee,xbox,FindActorChannel,"the same lookup of the connection's actor channel map, written as ActorChannels.Find"
+00055359,string,xbox,*,"the xbox made a new net driver and connected again on RETRY_CONNECTION, failing to its menu; the pc (engine 0x10567fa0) has no retry, as ours"
+00057602,callee,ours,UObject::Serialize,"the xbox calls UPlayer's Serialize, which the linker folded into a jump to UObject::Serialize; Super::Serialize is ambiguous here, as FOutputDevice has one too"
+00057ae7,callee,xbox,FindActorChannel,"the same lookup of the connection's actor channel map, written as ActorChannels.Find"
+00057ae7,string,xbox,*,"the pc (engine 0x10571df0) sends no RETRY_CONNECTION after 15 seconds pending, as ours"
+0005a98f,string,xbox,*,"the pc (engine 0x105738b0) has no RETRY_CONNECTION, as ours"
+000a3b24,address,ours,000a3b24,"the function starts here (it tests the client and jumps to its UpdateGamma); progress/functions.csv splits it 5 bytes in, at 0x000a3b29"
+000a417e,callee,xbox,RemoveItem,"0x00025f59 is RemoveFromRoot, which takes the object out of GObjRoot; ours calls RemoveFromRoot()"
+000a4da5,callee,xbox,StaticAllocateObject,"ours allocates the Alias struct and its properties with new(...), which is StaticAllocateObject"
+000a912f,callee,ours,UObject::StaticFindObject,"the xbox calls it through FindObject<UMesh> (0x000a9098), a 22-byte wrapper"
+000af510,callee,ours,UObject::Serialize,"the xbox calls UPlayer's Serialize, which the linker folded into a jump to UObject::Serialize"
+000af5bf,callee,xbox,IsRendMap8,"ours writes the same test, Actor && Actor->RendMap == 8, inline"
+000af779,callee,ours,UFactory::StaticImportObject,the pc (engine 0x103deb80) and the xbox import the macro file through a wrapper; ours calls it directly
+000af779,callee,xbox,RemoveItem,"0x00025f59 is RemoveFromRoot, which ours calls on the text"
+0011f6ab,callee,ours,UObject::ResetLoaders,"the pc (engine 0x10419230) resets the loaders of the package LoadMap moved the level out of, once; ours follows it"
+0011f6ab,callee,xbox,PlayerCalcView,"the same script event, called by ours with ProcessEvent in place of the xbox's thunk"
+0011f6ab,string,ours,*,the pc (engine 0x10419230) labels the loader reset; ours follows it
+00121dc5,string,xbox,*,the name of a static profiling counter the xbox registers for saving; ours keeps no such counters
+001233a9,string,xbox,*,ours has the same text in DISCONNECT; the check does not read its escaped quotes
+00124114,callee,ours,UObject::StaticLoadObject,"the xbox calls it through LoadObject<ULevel> (0x0011e27d), a 30-byte wrapper"
+00124114,callee,xbox,FStatGraph::Reset,ours calls it as GStatGraph->Reset()
+00124114,callee,xbox,UCubemapManager::Reset,ours calls it as GCubemapManager->Reset()
+001266cb,string,xbox,*,the name of a static profiling counter the xbox registers for the client's tick; ours keeps no such counters
+00168b27,constant,ours,*,"ported from the pc (engine 0x103fa7c0): its budgets are out of 128 MB, the xbox's out of 64 MB"
+00182924,callee,xbox,JoinNames,"ours joins the names inline, with the same comma, after a comment naming 0x001828ba"
+00199057,constant,ours,40,the xbox multiplies by 5 and shifts by 3
+00199616,constant,ours,270,the xbox subtracts 0x10e from the width
+00199616,constant,ours,280,"the xbox takes 10 more off the bar's x, which is the width less 270"
+0022a3d4,string,xbox,*,"the xbox's system link binding and its error text; the pc (ipdrv 0x107026b0) binds the address getlocalbindaddr gives, as ours does"
+0022b6f7,string,ours,*,the pc (ipdrv 0x107116f0) logs an unreachable host and closes the connection; the xbox let it pass
+0022d870,string,xbox,*,"the pc (ipdrv 0x10709de0) starts its installer before it quits; the port has none and quits, with a port: comment"
+0023029f,string,ours,*,the pc (ipdrv 0x1070e6a0) logs each key it releases; the xbox released none
+00230d7f,string,xbox,*,"the xbox's system link binding and its error text; the pc (ipdrv 0x10713570) binds the address getlocalbindaddr gives, as ours does"
+0023150a,callee,xbox,BytesToString,"the xbox wrote its system link key into LocalXSessionID and the others; the pc (ipdrv 0x10713fe0) leaves them empty, as ours does"
+00231dd2,string,xbox,*,"the xbox's system link binding and its error text; the pc (ipdrv 0x1070f1a0) binds the address getlocalbindaddr gives, as ours does"
+00233487,string,xbox,*,"the xbox's system link address and its error text; the pc (ipdrv 0x107047a0) gives the machine's address, as ours does"
+002336df,string,xbox,*,"the xbox's system link binding and its error text; the pc (ipdrv 0x10704ab0) binds the address getlocalbindaddr gives, as ours does"
+00233a55,string,xbox,*,"the xbox's system link binding and its error text; the pc (ipdrv 0x10705200) binds the address getlocalbindaddr gives, as ours does"
+002340aa,string,xbox,*,"the xbox's system link binding and its error text; the pc (ipdrv 0x10705970) binds the address getlocalbindaddr gives, as ours does"
+00234a65,callee,ours,SocketError,the pc (ipdrv 0x10714900) names a failed start with SocketError
+00234a65,string,ours,*,the pc (ipdrv 0x10714900) starts the host's sockets and logs it; the xbox's network stack needed no start
+00234a6b,constant,ours,*,"the pc (ipdrv 0x107141d0) also names the start and name lookup errors, 11001 to 11004 among them"
