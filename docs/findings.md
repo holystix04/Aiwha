@@ -646,6 +646,21 @@ These stay as they are, on purpose:
 - **The vertex pools** (`FVertexPool::Serialize`, `UpdateVertexPools`): see `docs/pc-renderer.md`.
 - **Functions no call was found to**, in any of the game's binaries: `USkeletalMeshInstance::ActiveVertStreamSize` (virtual, so this is less certain) and the exported event callers `AStationaryWeapons::Activated` and `Deactivated` and `AWeaponAttachment::ThirdPersonEffects`. `AProjector::PostEditLoad` is the editor's.
 
+## Karma's dynamics compared with the PC's
+
+The library inside `engine.dll` was read against `src/Karma`: the world, bodies, constraints, contacts, partitioning and auto-disable (`Mdt`), the Kea solver and the maths they use. The collision side (`Mcd`) and the bridge (`Mst`) are not part of this.
+
+- **Two solvers.** The PC has Kea twice, a plain x87 build and an SSE one, and `MdtWorldCreate` picks by the cpu (0x1059b530). Any PC the game runs on today takes the SSE one, so ours follows that. Its factoriser, triangular solves and matrix product are single precision throughout, so nothing in them is kept wider than here.
+- **Pivots.** The SSE factoriser takes 1 / sqrt from the processor's estimate and one Newton step, and stores the pivot times that. The result never comes out above the true root, so what is subtracted from the later pivots is a little small and they stay a little large. Ours took the exact root. On made-up matrices of one free body with 4 to 8 contacts, one of them far off and 0.01 on the diagonal (20,000 each), the exact root lost a pivot in 6.6% and the estimate in 4.4% when the largest entry was about 1e6, and 41% against 31% at about 1e7. It fails less often and does not cure a badly scaled matrix.
+- **A lost pivot.** Neither build repairs one. The SSE build does not even test for it: the estimate of a negative number is not a number and goes on into the forces. The `BADCHOL!` message is the plain build's. Afterwards `KCheckSimError` zeroes the partition's bodies and logs `SimError!`, as ours does. Port: ours prints the message in either case, since it is the only sign of where the fault began.
+- **Order of sums.** The SSE build adds the terms of a dot product in the order of its lanes, and runs the matrix build's sums on from one shared body to the next. It reads only the upper triangle of the world's inverse inertia.
+- **Precision outside the solver.** The rest of the library is x87 code, and the game leaves the unit at 53 bits. A sum of products is rounded once, where it is stored, and a value that stays in a register is not rounded at all. Ours rounded at each step. Every such expression is now written with the PC's stores. The compiler also made single precision copies of `MdtBodySetInertiaTensor` and `MdtBodySetMass` for the engine's own calls; those are single here too.
+- **Not a number.** Several compares send one the other way than ours did: a mass or inertia clamp gives the most, a stop with a NaN stiffness or overshoot gives no row, a rigid stop with a NaN velocity counts as moving away, a frame axis with a NaN length becomes X, and a cone limit with a NaN angle is within its cone.
+- **`MdtAngular3`.** The row that stops two bodies turning about their common axis had two wrong products in its third component. The engine uses this joint for actors that stay upright. When the axes are nearly opposite the PC takes that row's slip from a register left over from a square of the second body's quaternion. Port: with the world as the second body that register is never set, and it is 0 here.
+- **The trim of a contact partition.** Port: the PC's searches for the next contact to cut have no bound and ours stop at the end of the list, and contacts of equal depth can come out of its `qsort` in another order. The game never lowers the most rows a partition may have, so nothing reaches this.
+- **The estimate on other processors.** Port: where there is no SSE the exact result is cut to about as many bits before the Newton step.
+- **Solver files.** Port: the solver's input dump is made with permissions 0600, where the PC passes the open mode as the permissions, and `MeOpenResource` returns its last failure when no directory has the file, where the PC returns whatever the register held.
+
 ## Music on Geo_01a
 
 Geo_01a has no music on the PC either, whether it is reached from PRO and the briefing or loaded on its own:
