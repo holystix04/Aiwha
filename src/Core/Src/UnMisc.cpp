@@ -30,9 +30,6 @@ DWORD GPageSize = 4096;
 DWORD GProcessorCount = 1;
 DWORD GPhysicalMemory = 0;
 
-// a mod's directory, searched after the game's own when set
-TCHAR GModDir[256];
-
 // 0x00036c0c
 UBOOL appLoadFileToArray(TArray<BYTE>& Result, const TCHAR* Filename, FFileManager* FileManager)
 {
@@ -181,9 +178,10 @@ UBOOL appFindPackageFile(const TCHAR* In, const FGuid* Guid, TCHAR* Out)
         }
     }
 
-    // each path in the game directory, then the mod directory, then the cache when a guid is given.
+    // each path in the game directory, then in the cd's (pc, core 0x1014e310; the xbox's second one is a mod's
+    // directory), then the cache when a guid is given.
     // localized files (Name.<lang>_ext) are tried before plain ones.
-    const INT PassCount = GModDir[0] ? 2 : 1;
+    const INT PassCount = GCdPath[0] ? 2 : 1;
     for (INT Pass = 0; Pass < PassCount; Pass++)
     {
         for (INT i = 0; i < GSys->Paths.Num() + (Guid ? 1 : 0); i++)
@@ -191,7 +189,7 @@ UBOOL appFindPackageFile(const TCHAR* In, const FGuid* Guid, TCHAR* Out)
             for (INT j = 0, Localized = LanguageCount; j < LanguageCount + 1; j++, Localized--)
             {
                 FString Ext;
-                Temp = Pass ? FString(GModDir) * TEXT("System") : FString(appBaseDir());
+                Temp = Pass ? FString(GCdPath) * TEXT("System") : FString(appBaseDir());
                 if (i < GSys->Paths.Num())
                 {
                     if (!GSys->bLinearLoad && appStrstr(*GSys->Paths[i], TEXT("Linear")))

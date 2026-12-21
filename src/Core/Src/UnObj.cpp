@@ -787,7 +787,8 @@ void UObject::StaticInit()
     GObjTransientPkg->AddToRoot();
 
     GObjPackageRemap = new TMap<FName, FName>;
-    GObjPackageRemap->Set(FName(TEXT("UnrealShare"), FNAME_Add), FName(TEXT("UnrealI"), FNAME_Add));
+    // pc (core 0x10161360): UnrealI becomes UnrealShare; the xbox has it the other way round. nothing reads the map.
+    GObjPackageRemap->Set(FName(TEXT("UnrealI"), FNAME_Add), FName(TEXT("UnrealShare"), FNAME_Add));
 
     GLog->Logf(NAME_Init, TEXT("Object subsystem initialized"));
 }

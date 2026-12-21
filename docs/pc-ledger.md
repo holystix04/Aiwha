@@ -554,6 +554,32 @@ python3 tools/pc_read.py --merge                  # settle a conflict in read.cs
   1.3% (95% interval 0.3% to 3.6%), so about 29 of the 2,299 (6 to 83). Four more rows named functions
   our source does not have, which nothing in the PC game reaches; the 13 rows of that kind are `port:` now:
   constructors of `core.dll`, and mesh and skeleton helpers of `engine.dll`.
+- The old rows were then read a second time, the largest first, again without looking at the first note:
+  all of `engine.dll` (#140, #141, #142), the 300 largest that the sample had left of `ctgame.dll`, and those
+  of at least 200 bytes of `core.dll` and `xinterface.dll`. The count includes the sample and has every size,
+  also under 16 bytes. "Old" means `as ours` on nothing but pull requests before #106.
+
+  | Binary | Old rows | Read a second time | Changes the game | Text only | Not seen in play | Not read a second time |
+  |---|---|---|---|---|---|---|
+  | `engine.dll` | 1,012 | 1,012 | 1 | 11 | 10 | 0 |
+  | `ctgame.dll` | 654 | 368 | 0 | 0 | 0 | 286, all under 200 bytes |
+  | `core.dll` | 487 | 207 | 0 | 1 | 3 | 280, all under 200 bytes |
+  | `xinterface.dll` | 166 | 107 | 0 | 0 | 0 | 59, all under 200 bytes |
+  | `ipdrv.dll` | 72 | 0 | | | | 72, 48 of them of 200 bytes or more |
+  | `ctmarkers.dll` | 38 | 0 | | | | 38, 18 of them of 200 bytes or more |
+  | `xgame.dll` | 35 | 0 | | | | 35, 14 of them of 200 bytes or more |
+  | `d3ddrv.dll`, `windrv.dll`, `gameplay.dll` | 11 | 0 | | | | 11, 9 of them of 200 bytes or more |
+  | Together | 2,475 | 1,694 | 1 | 12 | 13 | 781 |
+
+  The one row that can change the game is the emitter's, from the sample, though it was not seen to; none of
+  the 1,454 rows read after the sample can. Most faults sit in the large functions of `engine.dll`: 13 in its
+  300 largest, 7 in the next 300, none in the last 307. Of the rows under 200 bytes about 760 were read a
+  second time, and four differed, none of them in what the game does.
+- **781 old rows were not read a second time**, and rest on one reading. At the measured rate (1 in 1,694
+  changes the game, 95% interval up to 0.33%) that leaves none to three such faults in them. The rate comes
+  from the other rows, not from a draw among these: most of these are smaller, which speaks for them, but the
+  156 of the last four lines come from binaries of which no row was read a second time, the sample included. `pc_read.py` keeps the record: a row was read a second time when its
+  numbers are both below #106 and from #134 on.
 - What the lists of one kind of fault cover (#102) is not in it. They look at one instruction pattern
   in every function, not at the function.
 
