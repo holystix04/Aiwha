@@ -405,6 +405,11 @@ static void RunExecSequence(UEngine* Engine)
     }();
     static const double Start = appSeconds();
     static size_t Next = 0;
+    // this runs inside the client's tick, which the engine's tick calls in the middle of joining a server: a command
+    // that replaces the pending level there (DISCONNECT, OPEN) frees it under the engine. so wait until it is done.
+    if (UGameEngine* Game = Cast<UGameEngine>(Engine))
+        if (Game->GPendingLevel)
+            return;
     while (Next < Items.size() && appSeconds() - Start >= Items[Next].first)
     {
         GLog->Logf(TEXT("ExecSeq: %s"), Items[Next].second.c_str());
