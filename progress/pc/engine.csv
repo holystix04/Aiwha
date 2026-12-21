@@ -6784,6 +6784,7 @@ address,size,status,xbox,how,name
 103ab870,120,same,0017959b,calls,IMuseSetRoom
 103ab8f0,187,same,00179611,calls,StartOverlay
 103ab9b0,87,same,001796c9,calls,IMuseStartEpisode
+103aba10,97,same,0017971c,calls,IMuseEndEpisode
 103aba80,142,same,0017977a,"calls: calls 2/3; reviewed: checked by hand: clears the room, ends the episode (inlined), clears the overlay, the battle trio (+0x60) and the player-down bit, stops all; as the xbox and ours",IMuseStopMusic
 103abb10,94,same,001797ca,calls,CheckOverlayTime
 103abb70,125,same,00179820,calls,FindBattleZone
@@ -9984,7 +9985,8 @@ address,size,status,xbox,how,name
 10428300,1575,same,001049b3,name: floats -2.0; calls 57/92; code 0.50; reviewed: checked by hand,"AActor::execMoveCacheEntry(struct FFrame &, void *)"
 10428927,20,library,,,Catch@10428927
 1042893b,30,library,,,Catch@1042893b
-10428960,59,same,,"reviewed: FConfigCacheIni::Serialize, a this-adjusting entry that serializes the map of files; ours in Core's FConfigCacheIni.cpp",FUN_10428960
+10428960,8,same,,reviewed: FConfigCacheIni::Serialize's entry for a pointer to the FConfigCache base: moves to the map and jumps to 10428970,FUN_10428960
+10428970,51,same,,reviewed: FConfigCacheIni::Serialize: serializes the map of files; ours in Core's FConfigCacheIni.cpp,FUN_10428970
 104289b0,343,inline,,an instance of our TArray template,TArray::Serialize
 10428b0b,20,library,,,Catch@10428b0b
 10428b1f,29,library,,,Catch@10428b1f
@@ -11959,6 +11961,7 @@ address,size,status,xbox,how,name
 104a55d0,1419,same,00138bc8,"name: calls 2/3; reviewed: checked by hand: FWarpZoneSceneNode's constructor as ours (the other side's coords times the transposed coords, the other zone made invisible)","FWarpZoneSceneNode::FWarpZoneSceneNode(class FLevelSceneNode *, class AWarpZoneInfo *)"
 104a5bf0,40,unused,,nothing reaches it,FUN_104a5bf0
 104a5c50,7,inline,,"reviewed: a render resource's destructor, which only restores FRenderResource's vtable; from our headers",FUN_104a5c50
+104a5c80,119,same,,"reviewed: FCoronaRender's constructor, which start-up code runs on the one global; ours is its member initialisers in UnEngineGlobals.h",FUN_104a5c80
 104a5d00,294,same,0013761f,name,FCoronaRender::IsOccluded
 104a5e26,20,library,,,Catch@104a5e26
 104a5e3a,30,library,,,Catch@104a5e3a
@@ -15104,6 +15107,7 @@ address,size,status,xbox,how,name
 1057494a,20,library,,,Catch@1057494a
 1057495e,30,library,,,Catch@1057495e
 105749b0,140,inline,,"reviewed: a bone lifter struct's constructor (two FInterpCurve), from our headers; the xbox inlines it into execKAddBoneLifter",FUN_105749b0
+10574a40,24,same,0007d4c6,by hand,KContactGroupDestroyCB
 10574a60,265,same,0007d4db,calls,KBatchContextCreate
 10574b69,20,library,,,Catch@10574b69
 10574b7d,29,library,,,Catch@10574b7d
@@ -15725,7 +15729,8 @@ address,size,status,xbox,how,name
 1059234b,30,library,,,Catch@1059234b
 10592380,54,same,00165640,alike,MdtConstraintCreate
 105923c0,350,same,00165680,alike,MdtConstraintReset
-10592520,33,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10592520
+10592520,33,same,00165fe0,"calls; reviewed: MdtConstraintSetBodiesDefault: the joints' usual SetBodies, which does nothing while the constraint is enabled; ours in MdtConstraint.cpp",MdtConstraintSetBodiesDefault
+10592550,544,same,001657e0,by hand,MdtConstraintSetAxisDefault
 10592770,75,same,001660f0,calls,MdtConstraintDestroy
 105927c0,137,same,00166000,calls,MdtConstraintEnable
 10592850,106,same,00166080,calls,MdtConstraintDisable
@@ -15844,6 +15849,7 @@ address,size,status,xbox,how,name
 10595b10,17,same,00185df0,calls,MdtBodySetLinearVelocityDamping
 10595b30,17,same,00185e10,calls,MdtBodySetAngularVelocityDamping
 10595b50,165,same,00185e30,by hand; reviewed: checked by hand: MdtBodySetFastSpinAxis; the scale of the axis is compared with zero and rounded as the pc does,MdtBodySetFastSpinAxis
+10595c10,30,unused,,"nothing reaches it; reviewed: sets a body's mass and its inverse in single precision; 105ff7e0 and code this ledger does not list (105ad520) call it, and nothing the game runs leads there",FUN_10595c10
 10595c30,397,same,00185f60,calls,MdtBodySetInertiaTensor
 10595dc0,250,same,00185e70,alike,MdtBodyUpdateInvInertia
 10595f40,128,same,00186110,calls,MdtBodySetCenterOfMassRelativePosition
@@ -15917,6 +15923,7 @@ address,size,status,xbox,how,name
 10598480,7,inline,,inlined into UKarmaParams::PostEditChange on the Xbox,FUN_10598480
 10598490,24,same,0018d720,calls,MdtConstraintDCastAngular3
 105984d0,13,same,00184660,calls,MdtContactGroupGetCount
+105984e0,81,same,0018d740,by hand,MdtAngular3SetBodies
 10598540,17,same,0018d7a0,calls,MdtAngular3EnableRotation
 10598560,17,same,0018d7c0,calls,MdtAngular3SetStiffness
 10598580,17,inline,,inlined into UKarmaParams::PostEditChange on the Xbox,FUN_10598580
@@ -16075,6 +16082,9 @@ address,size,status,xbox,how,name
 105ad010,658,unused,,nothing reaches it,FUN_105ad010
 105ad2b0,240,unused,,nothing reaches it,FUN_105ad2b0
 105ad3a0,200,same,001b3500,alike,MstHandleTransitions
+105ad660,45,unused,,"nothing reaches it; reviewed: only code this ledger does not list names it (105ad6e0), and nothing the game runs leads there",FUN_105ad660
+105ad690,45,unused,,"nothing reaches it; reviewed: only code this ledger does not list names it (105ad6e0), and nothing the game runs leads there",FUN_105ad690
+105ad6c0,24,unused,,"nothing reaches it; reviewed: only code this ledger does not list names it (105ad6e0), and nothing the game runs leads there",FUN_105ad6c0
 105ad8c0,120,same,00188210,calls,McdModelCreate
 105ad940,115,same,00188080,calls,McdModelDestroy
 105ad9c0,62,same,001b1300,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdGeometryInstanceReset
@@ -16082,6 +16092,8 @@ address,size,status,xbox,how,name
 105ada20,10,same,001b3730,calls,FixedPoolGetUsed
 105ada40,10,inline,,inlined into McdBatchBuild on the Xbox,FUN_105ada40
 105ada60,99,same,001882c0,calls,McdModelUpdate
+105adad0,96,unused,,"nothing reaches it; reviewed: the update of a moving collision model: only code this ledger does not list names it (105b1da0), and nothing the game runs leads there",FUN_105adad0
+105adb30,13,unused,,"nothing reaches it; reviewed: only code this ledger does not list names it (105b1b60, 105b1da0), and nothing the game runs leads there",FUN_105adb30
 105adb40,16,same,00188120,calls,McdModelGetAABB
 105adb50,10,inline,,inlined into McdBatchBuild on the Xbox,FUN_105adb50
 105adb60,16,same,00188130,calls,McdModelGetTransformPtr
@@ -16414,9 +16426,12 @@ address,size,status,xbox,how,name
 105c8de0,317,library,,"reviewed: the karma physics library (MathEngine): a helper McdBoxPlaneTest calls, which the xbox's (001ea000) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c8de0
 105c8f20,312,same,001ea0c0,alike,McdBoxPlaneSafeTime
 105c9060,71,same,001ea370,calls,McdBoxPlaneRegisterInteraction
-105c90b0,46,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c90b0
-105c90f0,46,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c90f0
-105c9130,46,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c9130
+105c90b0,5,library,,"a jump to FUN_105c90c0: a thunk the linker or compiler makes; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c90b0
+105c90c0,41,library,,"reviewed: the karma physics library (MathEngine): start-up code that sets a vector of four floats, all -1; nothing of ours needs it",FUN_105c90c0
+105c90f0,5,library,,"a jump to FUN_105c9100: a thunk the linker or compiler makes; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c90f0
+105c9100,41,library,,"reviewed: the karma physics library (MathEngine): start-up code that sets a vector of four floats, all 1; nothing of ours needs it",FUN_105c9100
+105c9130,5,library,,"a jump to FUN_105c9140: a thunk the linker or compiler makes; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c9130
+105c9140,41,library,,"reviewed: the karma physics library (MathEngine): start-up code that sets a vector of four floats, all 0; nothing of ours needs it",FUN_105c9140
 105c9170,605,same,001eb990,alike,McdBoxBoxIntersect
 105c93d0,27,same,001ea3c0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdVector3Copy
 105c93f0,31,same,001ea3e0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdVector3Dot
@@ -16965,6 +16980,7 @@ address,size,status,xbox,how,name
 105fa740,212,same,0018c630,alike,IsIdentityMatrix3
 105fae30,468,same,0018c710,calls,IsValidOrientationMatrix3
 105fb2b0,195,same,0018c820,alike,IsValidTM
+105fb520,602,unused,,"nothing reaches it; reviewed: 105adad0 calls it; code this ledger does not list calls it (105b12d3, 105b12f7), and nothing the game runs leads there",FUN_105fb520
 105fba80,344,same,0018c8f0,alike,MeMatrix4TMCompose
 105fbbe0,44,same,0018f4a0,alike,MeChunkInit
 105fbc10,35,same,0018f4d0,calls,MeChunkTerm
@@ -17029,7 +17045,7 @@ address,size,status,xbox,how,name
 105ff6f0,21,same,001921e0,calls,MeFAssetLookupModel
 105ff710,21,same,00192200,calls,MeAssetInstanceGetGeometryIterator
 105ff730,5,same,00189120,calls: arguments; code 0.50; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdGeometryGetReferenceCount
-105ff7e0,800,library,,"reviewed: the karma physics library (MathEngine): a helper 105ff080 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ff7e0
+105ff7e0,800,library,,"nothing reaches it; reviewed: the karma physics library (MathEngine): a helper 105ff080 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ff7e0
 105ffb00,3508,same,00196f30,string,MdtConstraintCreateFromMeFJoint
 106008d0,41,same,0018cde0,calls,MeFModelCreate
 10600900,85,inline,,inlined into MeFModelCreate on the Xbox,FUN_10600900
@@ -17230,6 +17246,7 @@ address,size,status,xbox,how,name
 10607cb0,623,same,001ccf90,alike,ReadDynamics
 10607f20,3670,same,001cd290,alike,ReadJoint
 10608d80,151,same,001ce0f0,alike,ReadPart
+10608e20,92,same,001ce190,alike,ReadNoCollision
 10608e80,99,same,001ce360,string,MeAssetDBXMLReadKarma
 10608ef0,56,same,001cea20,alike,MeXMLNodeCreate
 10608f30,94,inline,,inlined into MeAssetDBXMLInputRead on the Xbox,FUN_10608f30
@@ -17628,11 +17645,13 @@ address,size,status,xbox,how,name
 10622790,31,same,001ca4f0,calls,MdtSpring6SetLinearDamping
 106227b0,31,same,001ca510,calls,MdtSpring6SetAngularStiffness
 106227d0,31,same,001ca530,calls,MdtSpring6SetAngularDamping
+10622850,65,same,001ca550,by hand,MdtSpring6SetBodies
 106228a0,77,same,001ca7f0,calls,MdtPrismaticCreate
 106228f0,61,inline,,inlined into MdtPrismaticCreate on the Xbox,FUN_106228f0
 10622930,7,inline,,inlined into MdtConstraintCreateFromMeFJoint on the Xbox,FUN_10622930
 10622940,24,same,001ca650,calls,MdtConstraintDCastPrismatic
 10622960,12,inline,,inlined into MdtConstraintCreateFromMeFJoint on the Xbox,FUN_10622960
+10622970,674,same,001ca670,by hand,MdtPrismaticSetAxis
 10622c90,77,same,001ca9a0,alike,MdtCarWheelCreate
 10622ce0,193,same,001ca8f0,calls,MdtCarWheelReset
 10622db0,7,inline,,inlined into MdtConstraintCreateFromMeFJoint on the Xbox,FUN_10622db0

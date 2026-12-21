@@ -708,19 +708,29 @@ The ledger marks 205 functions between `0x10592380` and `0x10625fff` as reached 
 
 **NVIDIA's texture compression library** is most of the rest: `0x1060afd0` to `0x1061fa00`, with its windows for mip maps, its registry key and a Fourier transform. The ledger's notes took a part of it for the RoQ movie code. Only `UTexture::Compress` (`0x10551940`) and `UModel::CompressLightmaps` (`0x10468ae0`) use it, and only `editor.dll` imports those two.
 
-**Functions the ledger does not list.** Ghidra makes no function of code that is only pointed at or jumped to. The game reaches nine such functions, all in `engine.dll`; `core`, `ctgame`, `xinterface`, `ipdrv`, `xgame`, `gameplay` and `ctmarkers` have none. The drivers were not looked at. All nine were read, and ours does the same:
+**Functions Ghidra does not list.** It makes no function of code that is only pointed at or jumped to. `tools/pc_ledger.py` now finds such code and gives it a row (see `docs/pc-ledger.md`). The game reaches these in `engine.dll`. All were read, and ours does the same:
 
 | PC address | What it is | Reached from |
 |---|---|---|
 | `0x103aba10` | `IMuseEndEpisode` | the end of a sound (`0x103ac040`) |
 | `0x104a5c80` | `FCoronaRender`'s constructor | start-up |
+| `0x10428970` | `FConfigCacheIni::Serialize`, behind an entry of 8 bytes that had the row | its vtable |
 | `0x10574a40` | the engine's callback for a contact group that goes away | `KInitLevelKarma` |
 | `0x10592550` | a constraint's usual SetAxis | the constructors of the joints |
 | `0x105984e0` | `MdtAngular3`'s SetBodies | `MdtAngular3Create` |
-| `0x105d6040` | `qh_settempfree_all` | `qh_freebuild` |
+| `0x105d6040` | `qh_settempfree_all`, which stays a part of `qh_freebuild`'s row | `qh_freebuild` |
 | `0x10608e20` | the reader of an asset's `NO_COLLISION` | `ReadAsset` |
 | `0x10622850` | `MdtSpring6`'s SetBodies | `MdtSpring6Create` |
 | `0x10622970` | `MdtPrismatic`'s SetAxis | `MdtPrismaticCreate` |
+
+The rest of what it finds:
+
+- **`engine.dll`:** three start-up functions that each set a vector of Karma's library (`0x105c90c0`, `0x105c9100`, `0x105c9140`), and seven functions nothing the game runs leads to.
+- **The exe:** three of the launcher's windows callbacks: the splash screen's, and two buttons of the safe mode wizard. The port has neither window. The other eleven are D3DX's.
+- **`d3ddrv.dll` and `windrv.dll`:** the same nine D3DX functions in each, which it picks when the processor has SSE. `windrv.dll` has one more, which loads a COM type library. The port replaces both drivers.
+- **`core`, `ctgame`, `ctmarkers`, `gameplay`, `ipdrv`, `xgame`, `xinterface`, `alaudio` and `gamespymgr`** have none.
+
+The exe's own pointers are read better too. Four of its functions that counted as reached by nothing are reached: `CreateConfigCacheIni` and the constructor it calls, which ours has, and two of the safe mode wizard's.
 
 ## Music on Geo_01a
 

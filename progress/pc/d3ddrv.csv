@@ -926,7 +926,15 @@ address,size,status,xbox,how,name
 100413a0,341,replaced,,,FUN_100413a0
 10041500,163,replaced,,,FUN_10041500
 100415b0,156,replaced,,,FUN_100415b0
+10041760,180,replaced,,,FUN_10041760
+10041820,135,replaced,,,FUN_10041820
+100418b0,167,replaced,,,FUN_100418b0
+10041960,181,replaced,,,FUN_10041960
+10041a20,156,replaced,,,FUN_10041a20
 10041ac0,136,replaced,,,FUN_10041ac0
+10041b50,92,replaced,,,FUN_10041b50
+10041bb0,72,replaced,,,FUN_10041bb0
+10041c00,81,replaced,,,FUN_10041c00
 10041c60,190,replaced,,,FUN_10041c60
 10041db0,200,replaced,,,FUN_10041db0
 10041e80,225,replaced,,,FUN_10041e80
@@ -934,6 +942,7 @@ address,size,status,xbox,how,name
 10042100,209,replaced,,,FUN_10042100
 100421e0,130,replaced,,,FUN_100421e0
 10042270,156,replaced,,,FUN_10042270
+10042310,108,replaced,,,FUN_10042310
 10042380,276,replaced,,,FUN_10042380
 100424a0,190,replaced,,,FUN_100424a0
 10042570,175,replaced,,,FUN_10042570
