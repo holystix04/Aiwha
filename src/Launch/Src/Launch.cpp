@@ -114,6 +114,72 @@ static int StartError(const std::string& Text)
     return 1;
 }
 
+// pc (exe 0x10908690): WinMain's language for the system's locale, before appInit, which the ini's [Engine.Engine]
+// Language then overrides unless it is "multi". null keeps the default.
+// port: the locale's two-letter language code in place of the windows LCID's primary language.
+static const TCHAR* LocaleLanguage(const char* Code)
+{
+    static const struct { const char* Code; const TCHAR* Ext; } Languages[] = {
+        { "ZH", TEXT("cht") }, { "DE", TEXT("det") }, { "EN", TEXT("int") }, { "ES", TEXT("est") }, { "FR", TEXT("frt") },
+        { "IT", TEXT("itt") }, { "JA", TEXT("jpt") }, { "KO", TEXT("krt") }, { "PT", TEXT("prt") },
+    };
+    for (const auto& L : Languages)
+        if (Code && !strcmp(Code, L.Code))
+            return L.Ext;
+    return nullptr;
+}
+
+// pc (exe 0x10908690): WinMain's sizes for full screen from the command line, such as -640x480
+static UBOOL CommandLineResolution(FString& X, FString& Y)
+{
+    static const struct { const TCHAR* Param; const TCHAR* X; const TCHAR* Y; } Sizes[] = {
+        { TEXT("320x240"), TEXT("320"), TEXT("240") }, { TEXT("512x384"), TEXT("512"), TEXT("384") },
+        { TEXT("640x480"), TEXT("640"), TEXT("480") }, { TEXT("800x600"), TEXT("800"), TEXT("600") },
+        { TEXT("1024x768"), TEXT("1024"), TEXT("768") }, { TEXT("1280x960"), TEXT("1280"), TEXT("960") },
+        { TEXT("1280x1024"), TEXT("1280"), TEXT("1024") }, { TEXT("1600x1200"), TEXT("1600"), TEXT("1200") },
+    };
+    // each is tested in turn, so the last one given in this order wins
+    UBOOL Found = 0;
+    for (const auto& S : Sizes)
+    {
+        if (ParseParam(appCmdLine(), S.Param))
+        {
+            X = S.X;
+            Y = S.Y;
+            Found = 1;
+        }
+    }
+    return Found;
+}
+
+// pc (exe 0x10903da0): the log file, which LOG= or ABSLOG= names. each line is the event's name and the text, and
+// titles are left out. it passes everything on to the log it stands in front of.
+// port: the pc always kept one, SWRepublicCommando.log in System unless LOG= named another there. the port writes
+// none of the game's folders, so LOG= is in the user's Out folder, and without LOG= or ABSLOG= there is no file (on
+// windows Aiwha.log keeps the log when there is no console, src/Launch/Src/WinHost.cpp).
+class FOutputDeviceLogFile : public FOutputDevice
+{
+public:
+    FOutputDevice* Next = nullptr;
+    FArchive* File = nullptr;
+
+    void Serialize(const TCHAR* Text, EName Event) override
+    {
+        Next->Serialize(Text, Event);
+        if (!File || Event == NAME_Title || FName::SafeSuppressed(Event))
+            return;
+        Write(FName::SafeString(Event));
+        Write(TEXT(": "));
+        Write(Text);
+        Write(TEXT("\n"));
+    }
+
+    void Write(const TCHAR* Text)
+    {
+        File->Serialize(const_cast<TCHAR*>(Text), appStrlen(Text) * sizeof(TCHAR));
+    }
+};
+
 // brings up what has been decompiled so far. grows into the real launcher.
 // BASEDIR= names the game's System directory; the game starts there. without it, that is the program's own folder.
 // USERDIR= names the folder for saves, settings and other output.
@@ -193,6 +259,32 @@ static int GameMain(int argc, char** argv)
     GSaveRoot = SaveDir.c_str();
     GOutDir = (UserDir + "Out/").c_str();
 
+    // pc (exe 0x10903da0): LOG= or ABSLOG= names a log file. port: LOG= in the user's Out folder, not in System.
+    static FOutputDeviceLogFile LogFile;
+    {
+        TCHAR Name[1024] = TEXT("");
+        FString Path;
+        if (Parse(CmdLine, TEXT("LOG="), Name, ARRAY_COUNT(Name)))
+            Path = FString((UserDir + "Out/").c_str()) + Name;
+        else if (Parse(CmdLine, TEXT("ABSLOG="), Name, ARRAY_COUNT(Name)))
+            Path = Name;
+        if (Path.Len())
+        {
+            LogFile.File = GFileManager->CreateFileWriter(*Path, 0, nullptr);
+            LogFile.Next = GLog;
+            if (LogFile.File)
+            {
+                GLog = &LogFile;
+                GLog->Logf(TEXT("Log file open, %s"), appTimestamp(1, 1));
+            }
+            else
+                GLog->Logf(TEXT("Could not open the log file %s"), *Path);
+        }
+    }
+
+    // pc (exe 0x10908690): the locale's language, before appInit
+    if (const TCHAR* Language = LocaleLanguage(port::SystemLanguage()))
+        UObject::SetLanguage(Language);
     appInit(CmdLine, GLog, GError, GWarn, CreateConfigCacheIni, 0);
     GLog->Logf(NAME_Init, TEXT("Aiwha %s"), AIWHA_VERSION);
     // port: [Core.System] names the same folders beside System
@@ -203,27 +295,56 @@ static int GameMain(int argc, char** argv)
     GIsServer = 1;
     GIsClient = !ParseParam(appCmdLine(), TEXT("SERVER"));
     GUseFrontEnd = !ParseParam(appCmdLine(), TEXT("NOUI"));
+    // pc (exe 0x10908690): a server, or a client given -LAZY, loads objects' data only when it is needed
+    GLazyLoad = !GIsClient || ParseParam(appCmdLine(), TEXT("LAZY"));
 
     // as the pc's WinMain, which set up the video settings before the engine (SetInitialConfiguration, exe 0x109040b0)
+    const TCHAR* ClientSection = TEXT("PortDrv.PortClient");
+    UBOOL ClientConfigChanged = 0;
     if (GIsClient)
     {
         int DesktopX, DesktopY;
         port::DesktopResolution(DesktopX, DesktopY);
-        const FString Section = PortSetInitialConfiguration(nullptr, TEXT("PortDrv.PortClient"), TEXT("Aiwha"), DesktopX, DesktopY);
+        const FString Section = PortSetInitialConfiguration(nullptr, ClientSection, TEXT("Aiwha"), DesktopX, DesktopY);
         if (Section.Len())
         {
             GLog->Logf(NAME_Init, TEXT("First run: video settings from %s, %ix%i"), *Section, DesktopX, DesktopY);
-            // port: the client is built into the program, so its class read its settings when it was registered,
-            // before this; it reads them again (the pc's windrv.dll was loaded after)
-            if (UObject* Client = UObject::StaticFindObject(UClass::StaticClass(), ANY_PACKAGE, TEXT("PortClient")))
-                static_cast<UClass*>(Client)->GetDefaultObject()->LoadConfig(1);
+            ClientConfigChanged = 1;
         }
     }
+    // pc (exe 0x10908690): -640x480 and the other sizes are saved as the size for full screen, for client and server
+    // alike. port: in the port's client section, [PortDrv.PortClient], in place of [WinDrv.WindowsClient].
+    {
+        FString X, Y;
+        if (CommandLineResolution(X, Y))
+        {
+            GConfig->SetString(ClientSection, TEXT("FullscreenViewportX"), *X);
+            GConfig->SetString(ClientSection, TEXT("FullscreenViewportY"), *Y);
+            ClientConfigChanged = 1;
+        }
+    }
+    // port: the client is built into the program, so its class read its settings when it was registered, before
+    // this; it reads them again (the pc's windrv.dll was loaded after)
+    if (ClientConfigChanged)
+        if (UObject* Client = UObject::StaticFindObject(UClass::StaticClass(), ANY_PACKAGE, TEXT("PortClient")))
+            static_cast<UClass*>(Client)->GetDefaultObject()->LoadConfig(1);
+
+    // pc: InitEngine (exe 0x10903880). [FirstRun] FirstRun keeps the newest engine version that has run; -FirstRun
+    // counts as none. nothing reads it but this.
+    const DOUBLE StartTime = appSeconds();
+    INT FirstRun = 0;
+    GConfig->GetInt(TEXT("FirstRun"), TEXT("FirstRun"), FirstRun);
+    if (ParseParam(appCmdLine(), TEXT("FirstRun")))
+        FirstRun = 0;
+    if (FirstRun < ENGINE_VERSION)
+        FirstRun = ENGINE_VERSION;
+    GConfig->SetInt(TEXT("FirstRun"), TEXT("FirstRun"), FirstRun);
 
     UClass* EngineClass = UObject::StaticLoadClass(UGameEngine::StaticClass(), nullptr, TEXT("ini:Engine.Engine.GameEngine"), nullptr, LOAD_NoFail, nullptr);
     GEngine = static_cast<UEngine*>(UObject::StaticConstructObject(EngineClass));
     GLog->Logf(TEXT("Initializing Engine"));
     GEngine->Init();
+    GLog->Logf(TEXT("Startup time: %f seconds"), appSeconds() - StartTime);
     // the xbox has no cd key; its responder leaves every response empty
     struct FNullCDKeyResponder : public ICDKeyResponder
     {
@@ -231,6 +352,14 @@ static int GameMain(int argc, char** argv)
     } CDKeyResponder;
     CDKeyResponseInterface::mpCDKeyInterface = &CDKeyResponder;
     GLog->Logf(TEXT("Starting Engine"));
+
+    // pc (exe 0x10908690): -EXEC= runs a console command on the first viewport before the main loop
+    {
+        FString Command;
+        UClient* Client = GEngine->Client;
+        if (Parse(appCmdLine(), TEXT("EXEC="), Command) && Client && Client->Viewports.Num() && Client->Viewports[0])
+            Client->Viewports[0]->Exec(*Command, *GLog);
+    }
 
     // 0x00014b7f, the main loop
     GLog->Logf(TEXT("Entering Loop"));
@@ -268,10 +397,19 @@ static int GameMain(int argc, char** argv)
     GIsRunning = 0;
 
     GLog->Logf(TEXT("Exiting Loop"));
+    // pc (exe 0x10908690): the sound stops before the engine shuts down
+    if (GEngine->Audio)
+        GEngine->Audio->Stop();
     appPreExit();
     appExit();
     GIsStarted = 0;
     CDKeyResponseInterface::mpCDKeyInterface = NULL;
+    if (LogFile.File)
+    {
+        GLog = LogFile.Next;
+        delete LogFile.File;
+        LogFile.File = nullptr;
+    }
     return 0;
 }
 

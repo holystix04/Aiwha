@@ -4814,3 +4814,277 @@ engine.dll,105762b0,same,"checked by hand: as ours (McdBatchTestBucket, xbox 000
 engine.dll,10598c10,same,"checked by hand: as ours: a constraint takes one record of force and torque for both bodies; a contact group's contacts take one each and the group gets their sums and the summed normal force"
 engine.dll,1059aff0,changed,"checked by hand: the pc picks the integrator by the kea parameters' cpu field, which MdtWorldCreate sets from an SSE check (1059b530): 2 runs an SSE integrator (1059a650, no row of its own), anything else the plain one (1059ab20) that the xbox always runs. ours always runs the plain one, as the pc does without SSE; the SSE body was not compared"
 core.dll,10109d10,inline,"USystem's vector deleting destructor, made by the compiler: it runs ~USystem over an array or once, then frees"
+ctgame.dll,10048a90,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAActivateDoor pointer to the class; ours registers classes without one
+ctgame.dll,10048b30,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAActivateTrap pointer to the class; ours registers classes without one
+ctgame.dll,10048b40,inline,"a static initializer: AActivateTrap's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does"
+ctgame.dll,10048bf0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassABactaDispenser pointer to the class; ours registers classes without one
+ctgame.dll,10048c90,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAHackTerminal pointer to the class; ours registers classes without one
+ctgame.dll,10048d30,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassACTBot pointer to the class; ours registers classes without one
+ctgame.dll,10048d40,inline,"a static initializer: ACTBot's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does"
+ctgame.dll,10048df0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassACTPlayer pointer to the class; ours registers classes without one
+ctgame.dll,10048e00,inline,"a static initializer: ACTPlayer's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does"
+ctgame.dll,10048eb0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAFactory pointer to the class; ours registers classes without one
+ctgame.dll,10048f50,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAPawnFactory pointer to the class; ours registers classes without one
+ctgame.dll,10048ff0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassACTGameInfo pointer to the class; ours registers classes without one
+ctgame.dll,10049090,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassACTSquadNative pointer to the class; ours registers classes without one
+ctgame.dll,100490a0,inline,"a static initializer: ACTSquadNative's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does"
+ctgame.dll,10049150,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassACTTeamInfo pointer to the class; ours registers classes without one
+ctgame.dll,100491f0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassASpawnPoint pointer to the class; ours registers classes without one
+ctgame.dll,10049290,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassACTMarker pointer to the class; ours registers classes without one
+ctgame.dll,100492a0,inline,"a static initializer: ACTMarker's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does"
+ctgame.dll,10049350,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerGetBactaNative pointer to the class; ours registers classes without one
+ctgame.dll,100493f0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerReviveOther pointer to the class; ours registers classes without one
+ctgame.dll,10049490,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassACTPawn pointer to the class; ours registers classes without one
+ctgame.dll,10049530,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAKnockoverProp pointer to the class; ours registers classes without one
+ctgame.dll,100495d0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUCTDamageType pointer to the class; ours registers classes without one
+ctgame.dll,10049670,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUCTDamageMelee pointer to the class; ours registers classes without one
+ctgame.dll,10049710,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUFootstepInfo pointer to the class; ours registers classes without one
+ctgame.dll,100497b0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGoalQueue pointer to the class; ours registers classes without one
+ctgame.dll,100497c0,inline,"a static initializer: UGoalQueue's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does"
+ctgame.dll,10049870,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGoalObject pointer to the class; ours registers classes without one
+ctgame.dll,10049910,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ChangeAimTurn pointer to the class; ours registers classes without one
+ctgame.dll,100499b0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ChangePhysics pointer to the class; ours registers classes without one
+ctgame.dll,10049a50,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ChangeWeapon pointer to the class; ours registers classes without one
+ctgame.dll,10049af0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_CheckCorpse pointer to the class; ours registers classes without one
+ctgame.dll,10049b90,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Crouch pointer to the class; ours registers classes without one
+ctgame.dll,10049c30,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ExecuteMarker pointer to the class; ours registers classes without one
+ctgame.dll,10049cd0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_FinishingMove pointer to the class; ours registers classes without one
+ctgame.dll,10049d70,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Follow pointer to the class; ours registers classes without one
+ctgame.dll,10049e10,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_SquadFollow pointer to the class; ours registers classes without one
+ctgame.dll,10049eb0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_FollowLink pointer to the class; ours registers classes without one
+ctgame.dll,10049f50,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GetBacta pointer to the class; ours registers classes without one
+ctgame.dll,10049ff0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GoThroughDoor pointer to the class; ours registers classes without one
+ctgame.dll,1004a090,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Goto pointer to the class; ours registers classes without one
+ctgame.dll,1004a130,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GotoCautious pointer to the class; ours registers classes without one
+ctgame.dll,1004a1d0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GotoPointBlind pointer to the class; ours registers classes without one
+ctgame.dll,1004a270,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GotoSpecial pointer to the class; ours registers classes without one
+ctgame.dll,1004a310,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_HealOther pointer to the class; ours registers classes without one
+ctgame.dll,1004a3b0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_JumpTo pointer to the class; ours registers classes without one
+ctgame.dll,1004a450,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_LaunchMissiles pointer to the class; ours registers classes without one
+ctgame.dll,1004a4f0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ManTurret pointer to the class; ours registers classes without one
+ctgame.dll,1004a590,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_MeleeAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004a630,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_MoveAndRotate pointer to the class; ours registers classes without one
+ctgame.dll,1004a6d0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_PlayAnim pointer to the class; ours registers classes without one
+ctgame.dll,1004a770,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_PlaySound pointer to the class; ours registers classes without one
+ctgame.dll,1004a810,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Shoot pointer to the class; ours registers classes without one
+ctgame.dll,1004a8b0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Sleep pointer to the class; ours registers classes without one
+ctgame.dll,1004a950,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ThrowGrenade pointer to the class; ours registers classes without one
+ctgame.dll,1004a9f0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Trigger pointer to the class; ours registers classes without one
+ctgame.dll,1004aa90,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_TurnTo pointer to the class; ours registers classes without one
+ctgame.dll,1004ab30,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_UseActor pointer to the class; ours registers classes without one
+ctgame.dll,1004abd0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_WaitForEvent pointer to the class; ours registers classes without one
+ctgame.dll,1004ac70,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_WaitForLanding pointer to the class; ours registers classes without one
+ctgame.dll,1004ad10,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_WaitForScriptState pointer to the class; ours registers classes without one
+ctgame.dll,1004adb0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_WaitUntilNear pointer to the class; ours registers classes without one
+ctgame.dll,1004ae50,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUIdleInfo pointer to the class; ours registers classes without one
+ctgame.dll,1004aef0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassULocalSituation pointer to the class; ours registers classes without one
+ctgame.dll,1004af90,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUACTION_MoveToPoint pointer to the class; ours registers classes without one
+ctgame.dll,1004b030,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceDefault pointer to the class; ours registers classes without one
+ctgame.dll,1004b0d0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceEngageTarget pointer to the class; ours registers classes without one
+ctgame.dll,1004b170,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceFormUp pointer to the class; ours registers classes without one
+ctgame.dll,1004b210,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceFormUpTight pointer to the class; ours registers classes without one
+ctgame.dll,1004b2b0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceHold pointer to the class; ours registers classes without one
+ctgame.dll,1004b350,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceHoldLoose pointer to the class; ours registers classes without one
+ctgame.dll,1004b3f0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStancePreviousOrder pointer to the class; ours registers classes without one
+ctgame.dll,1004b490,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceSearchAndDestroy pointer to the class; ours registers classes without one
+ctgame.dll,1004b530,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceSecurePosition pointer to the class; ours registers classes without one
+ctgame.dll,1004b5d0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateObject pointer to the class; ours registers classes without one
+ctgame.dll,1004b670,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateAbstractAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004b710,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004b7b0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateBattleDroidAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004b850,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateBerserk pointer to the class; ours registers classes without one
+ctgame.dll,1004b8f0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateDroidekaAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004b990,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateDroneAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004ba30,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateFlyingAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004bad0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateGeonosianWarriorAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004bb70,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateHeavyAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004bc10,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateSimpleAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004bcb0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateSpiderDroidAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004bd50,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateSquadAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004bdf0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateStationaryAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004be90,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateTrandoshanAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004bf30,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateTurretAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004bfd0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateWookieeAttack pointer to the class; ours registers classes without one
+ctgame.dll,1004c070,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateDispensing pointer to the class; ours registers classes without one
+ctgame.dll,1004c110,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateFreakOut pointer to the class; ours registers classes without one
+ctgame.dll,1004c1b0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateIdle pointer to the class; ours registers classes without one
+ctgame.dll,1004c250,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateIdleSquad pointer to the class; ours registers classes without one
+ctgame.dll,1004c2f0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateInvestigate pointer to the class; ours registers classes without one
+ctgame.dll,1004c390,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateMarker pointer to the class; ours registers classes without one
+ctgame.dll,1004c430,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStatePatrol pointer to the class; ours registers classes without one
+ctgame.dll,1004c4d0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateRetreat pointer to the class; ours registers classes without one
+ctgame.dll,1004c570,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateScriptWrapper pointer to the class; ours registers classes without one
+ctgame.dll,1004c610,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateShutdown pointer to the class; ours registers classes without one
+ctgame.dll,1004c6b0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateAsleep pointer to the class; ours registers classes without one
+ctgame.dll,1004c750,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStatePerched pointer to the class; ours registers classes without one
+ctgame.dll,1004c7f0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateSquad pointer to the class; ours registers classes without one
+ctgame.dll,1004c890,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateTether pointer to the class; ours registers classes without one
+ctgame.dll,1004c930,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateWander pointer to the class; ours registers classes without one
+ctmarkers.dll,10007d70,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAExplosiveCharge pointer to the class; ours registers classes without one
+ctmarkers.dll,10007e10,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerDemolitionNative pointer to the class; ours registers classes without one
+ctmarkers.dll,10007eb0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerDisarmTrapNative pointer to the class; ours registers classes without one
+ctmarkers.dll,10007f50,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerDoorBreachNative pointer to the class; ours registers classes without one
+ctmarkers.dll,10007ff0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerHackDoorNative pointer to the class; ours registers classes without one
+ctmarkers.dll,10008090,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerHackTerminalNative pointer to the class; ours registers classes without one
+ctmarkers.dll,10008130,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerSetProximityMineNative pointer to the class; ours registers classes without one
+ctmarkers.dll,100081d0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerTriggerLoop pointer to the class; ours registers classes without one
+ctmarkers.dll,10008270,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerTurretNative pointer to the class; ours registers classes without one
+ctmarkers.dll,10008310,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerWeapon pointer to the class; ours registers classes without one
+ctmarkers.dll,100083b0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUStateMarkerAttack pointer to the class; ours registers classes without one
+gameplay.dll,10003df0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAScriptedSequence pointer to the class; ours registers classes without one
+gameplay.dll,10003e90,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAScriptedController pointer to the class; ours registers classes without one
+gameplay.dll,10003f20,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUScriptedAction pointer to the class; ours registers classes without one
+gameplay.dll,10003fb0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUACTION_EnableAIVoice pointer to the class; ours registers classes without one
+gameplay.dll,10003fc0,inline,"a static initializer: UACTION_EnableAIVoice's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does"
+gameplay.dll,10004060,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUACTION_SetViewTarget pointer to the class; ours registers classes without one
+gameplay.dll,100040f0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUACTION_TriggerEvent pointer to the class; ours registers classes without one
+gameplay.dll,10004180,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassULatentScriptedAction pointer to the class; ours registers classes without one
+gameplay.dll,10004210,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUACTION_TeleportToPoint pointer to the class; ours registers classes without one
+gameplay.dll,100042a0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUACTION_WaitForEvent pointer to the class; ours registers classes without one
+xgame.dll,107086a0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUDumpGameListCommandlet pointer to the class; ours registers classes without one
+xgame.dll,10708740,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUDumpMapListCommandlet pointer to the class; ours registers classes without one
+xgame.dll,107087e0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUDumpMutatorListCommandlet pointer to the class; ours registers classes without one
+xgame.dll,10708880,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUDumpWeaponListCommandlet pointer to the class; ours registers classes without one
+xgame.dll,10708920,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUDecoText pointer to the class; ours registers classes without one
+xgame.dll,107089c0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUxUtil pointer to the class; ours registers classes without one
+xgame.dll,107089d0,inline,"a static initializer: UxUtil's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does"
+xgame.dll,10708a80,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUCacheGameTypes pointer to the class; ours registers classes without one
+xgame.dll,10708b20,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassUCacheMaps pointer to the class; ours registers classes without one
+xinterface.dll,1071cde0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAPreCacheGame pointer to the class; ours registers classes without one
+xinterface.dll,1071cdf0,inline,"a static initializer: APreCacheGame's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does"
+xinterface.dll,1071cea0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuBase pointer to the class; ours registers classes without one
+xinterface.dll,1071ceb0,inline,"a static initializer: AMenuBase's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does"
+xinterface.dll,1071cf60,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplate pointer to the class; ours registers classes without one
+xinterface.dll,1071d000,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitled pointer to the class; ours registers classes without one
+xinterface.dll,1071d0a0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledA pointer to the class; ours registers classes without one
+xinterface.dll,1071d140,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledB pointer to the class; ours registers classes without one
+xinterface.dll,1071d1e0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledBA pointer to the class; ours registers classes without one
+xinterface.dll,1071d280,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledBXA pointer to the class; ours registers classes without one
+xinterface.dll,1071d320,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuVirtualKeyboard pointer to the class; ours registers classes without one
+xinterface.dll,1071d330,inline,"a static initializer: AMenuVirtualKeyboard's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does"
+xinterface.dll,1071d3e0,inline,a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledBX pointer to the class; ours registers classes without one
+xinterface.dll,10705cf0,inline,"FStringOutputDevice's destructor, which the compiler writes; ours has the class in Core's header"
+xinterface.dll,107061a0,inline,"FStringOutputDevice::Serialize, from our Core header: appends the text; GetKeyName, GetKeyAlias, BindKey and SetMousePos collect Exec's output with it"
+xinterface.dll,107062e0,inline,"a small helper LayoutMenuScrollBar calls four times to copy a widget's position and size; our LayoutMenuScrollBar sets them itself, as the xbox inlines it"
+xinterface.dll,10715d90,inline,"TArray's destructor, an instance of our template"
+xinterface.dll,10715e10,inline,"TArray's destructor, an instance of our template"
+xinterface.dll,10715e50,inline,"TArray<FString>'s destructor, an instance of our template"
+xinterface.dll,10715ec0,inline,"a TArray destructor, an instance of our template: destroys each 0x1e4-byte element"
+xinterface.dll,10716330,inline,a jump to TArray<FString>'s destructor (10715e50)
+xinterface.dll,1071aaf0,library,the c runtime's DllMain start-up code: an exception filter
+xinterface.dll,1071ab52,library,the c runtime's DllMain start-up code: an exception filter
+xinterface.dll,1071abb8,library,the c runtime's DllMain start-up code: an exception filter
+xinterface.dll,1071acc6,library,the c runtime's DLL entry point (_DllMainCRTStartup)
+xinterface.dll,1071ae1c,library,the c runtime's start-up code: __RTC_Initialize
+xinterface.dll,1071d3f0,inline,a static destructor IMPLEMENT_CLASS's class object registers with atexit
+ctgame.dll,10007180,inline,"FMoveMode::IsValid, the default in our header, which answers 1; reached through the move modes' vtables"
+ctgame.dll,10007190,inline,"FMoveMode::CanChange, the default in our header, which answers 1; reached through the move modes' vtables"
+ctgame.dll,100071b0,same,"checked by hand: FMoveModeStandStill::Begin from the vtable, xbox 002176ee in our source: the bot stops"
+ctgame.dll,100071d0,inline,"FMoveModeStandStill::GetId in our source, which answers 1"
+ctgame.dll,10007200,inline,"FMoveModeCircleStrafe::GetId in our source, which answers 4"
+ctgame.dll,10007230,inline,"FMoveModeKeepDistance::GetId in our source, which answers 2"
+ctgame.dll,10007270,inline,"FMoveModeAmbush::GetId in our source, which answers 0x1000"
+ctgame.dll,10007290,inline,FMoveModeDodgeLR's Update: FMoveMode's empty default in our header
+ctgame.dll,100072b0,inline,"FMoveModeDodgeLR::GetId in our source, which answers 0x20"
+ctgame.dll,100072e0,inline,"FMoveModeStack::GetId in our source, which answers 0x10000"
+ctgame.dll,10007300,inline,FMoveModeCorner's Update: FMoveMode's empty default in our header
+ctgame.dll,10007320,inline,"FMoveModeCorner::GetId in our source, which answers 0x20000"
+ctgame.dll,10007340,inline,FMoveModeMeleeAttack's Update: FMoveMode's empty default in our header
+ctgame.dll,10007350,inline,"FMoveModeMeleeAttack::CanShoot in our source (xbox 00070cb0), which answers 0"
+ctgame.dll,10007360,inline,FMoveModeMeleeAttack::GetName in our source
+ctgame.dll,10007370,inline,"FMoveModeMeleeAttack::GetId in our source, which answers 0x100"
+ctgame.dll,10007380,inline,FMoveModeStandStill's Update: FMoveMode's empty default in our header
+ctgame.dll,10007390,inline,FMoveModeKeepDistance's Begin: FMoveMode's empty default in our header
+ctgame.dll,100073c0,inline,FMoveModeCircleStrafe's Begin: FMoveMode's empty default in our header
+ctgame.dll,10007420,same,"checked by hand: FMoveModeMeleeAttack::Deactivate from the vtable, xbox 00225831 in our source: the goals cleared (UGoalQueue::Clear)"
+ctgame.dll,10007480,inline,FMoveModeSnipe's slot +0x08: FMoveMode's empty default in our header
+ctgame.dll,100074e0,same,"checked by hand: FMoveModeAmbush::CanShoot from the vtable, xbox 00225893 in our source: FinishedMovement"
+ctgame.dll,10008180,inline,"FMoveModeSnipe::GetId in our source, which answers 0x200"
+ctgame.dll,100081f0,same,"checked by hand: FMoveModeDodgeLR::CanChange from the vtable, xbox 0022598f in our source: when the goals have run out"
+ctgame.dll,100087e0,same,"checked by hand: FMoveModeMeleeAttack::IsValid from the vtable, xbox 002259be in our source: while it has goals"
+SWRepublicCommando.exe,10901040,inline,a compiler-written base destructor that only puts the base's vtable back; reached from unwind code
+SWRepublicCommando.exe,10901110,inline,"operator new through GMalloc, from Core's headers"
+SWRepublicCommando.exe,10901130,inline,"operator delete through GMalloc, from Core's headers"
+SWRepublicCommando.exe,109011f0,library,"the compiler's vector destructor iterator, which the exe's d3dx code calls"
+SWRepublicCommando.exe,10901240,replaced,the windows class name of the game's window; src/Port/SDL makes the port's window with SDL
+SWRepublicCommando.exe,109012e0,replaced,"the windows splash screen; the port shows none, and the game does not need one"
+SWRepublicCommando.exe,10901460,replaced,takes the windows splash screen down; the port has none
+SWRepublicCommando.exe,10901470,replaced,windows and module paths for the start-up wizard; the port has no wizard
+SWRepublicCommando.exe,109014f0,replaced,the start-up wizard's windows destructor; the port has no wizard
+SWRepublicCommando.exe,109015b0,replaced,the start-up wizard's windows constructor; the port has no wizard
+SWRepublicCommando.exe,10901640,replaced,the start-up wizard's windows dialog; the port has no wizard
+SWRepublicCommando.exe,10901740,replaced,the start-up wizard's deleting destructor; the port has no wizard
+SWRepublicCommando.exe,109018d0,replaced,a windows dialog of the safe mode wizard; the port has none
+SWRepublicCommando.exe,10901980,replaced,"the safe mode dialog, which starts the exe again with -nosound, -defaultres, -nommx and -nojoy; the port has no dialog, and takes -nosound and -defaultres on its own command line"
+SWRepublicCommando.exe,10901b50,replaced,the safe mode page's deleting destructor; the port has no wizard
+SWRepublicCommando.exe,10901b80,replaced,the safe mode page's destructor; the port has no wizard
+SWRepublicCommando.exe,10902000,replaced,a slot of the windows feedback context's vtable; ours is Core's FFeedbackContextStdout
+SWRepublicCommando.exe,10902030,replaced,"the windows error device (appError): logs the error and windows' last error, shuts objects down and fills the error history; ours is Core's stdout error device, which shuts objects down as well, and src/Port's crash handler"
+SWRepublicCommando.exe,109021f0,replaced,"the windows feedback context's Serialize: a message box for NAME_UserPrompt, which no game binary sends, else a warning to the log; ours (Core's FFeedbackContextStdout) logs"
+SWRepublicCommando.exe,109022d0,replaced,"the windows feedback context's YesNof, a message box; nothing in the game asks one"
+SWRepublicCommando.exe,10902430,replaced,"the windows feedback context's BeginSlowTask, which shows the log window's progress; the port has no log window"
+SWRepublicCommando.exe,10902570,replaced,the windows feedback context's EndSlowTask; the port has no log window
+SWRepublicCommando.exe,10902620,replaced,"the windows feedback context's StatusUpdatef, the log window's progress text; the port has no log window"
+SWRepublicCommando.exe,10902800,replaced,"the video card speed test on the first run, through direct3d; port: PortSetInitialConfiguration (src/Port/Common/PortVideo.cpp) picks the highest quality section without one"
+SWRepublicCommando.exe,10902de0,changed,written in the port: CopyQualitySection in PortSetInitialConfiguration (src/Port/Common/PortVideo.cpp) copies the quality section's keys into the client's section
+SWRepublicCommando.exe,109036a0,replaced,the safe mode wizard page's windows constructor; the port has no wizard
+SWRepublicCommando.exe,109037c0,replaced,the safe mode wizard page's deleting destructor; the port has no wizard
+SWRepublicCommando.exe,109037f0,replaced,the safe mode wizard page's destructor; the port has no wizard
+SWRepublicCommando.exe,10903fe0,replaced,the editor's map check list in the windows feedback context; the game has none
+SWRepublicCommando.exe,109040a0,inline,a compiler-written destructor of a struct with an FString at +8
+SWRepublicCommando.exe,109040b0,changed,"written in the port: PortSetInitialConfiguration (src/Port/Common/PortVideo.cpp), called from main as WinMain calls it; port: no direct3d card test, so the highest section, or the card's own, at the desktop's size"
+SWRepublicCommando.exe,10904740,inline,"TArray::Empty, an instance of our template"
+SWRepublicCommando.exe,10904930,unused,"only SaveDirtyPackages uses it, which runs with GIsEditor set: a TObjectIterator over the packages"
+SWRepublicCommando.exe,10904c70,inline,"TArray<FString>::Empty, an instance of our template"
+SWRepublicCommando.exe,10904de0,replaced,"the log window's console commands: SHOWLOG, HIDELOG, TAKEFOCUS, EDITACTOR, EDITDEFAULT, PREFERENCES, COPYACTOR and ACTORINFO open windows property and log windows; the port has none, and nothing in the game needs them"
+SWRepublicCommando.exe,10905bf0,replaced,"WDebugObject's deleting destructor, a property window of the log window's commands"
+SWRepublicCommando.exe,10905c20,inline,a compiler-written destructor of a struct with an FString at +4
+SWRepublicCommando.exe,10905c40,replaced,"WObjectProperties's deleting destructor, a property window of the log window's commands"
+SWRepublicCommando.exe,10905c70,replaced,"WConfigProperties's deleting destructor, a property window of the log window's commands"
+SWRepublicCommando.exe,10905ca0,inline,"TObjectIterator's operator++, an instance of our template"
+SWRepublicCommando.exe,10905cf0,inline,"TObjectIterator<UEngine>'s operator++, an instance of our template"
+SWRepublicCommando.exe,10905d70,inline,"TObjectIterator<AActor>'s operator++, an instance of our template"
+SWRepublicCommando.exe,10905df0,unused,only runs with GIsEditor set: the main loop asks to save changed packages when windows ends the program; the game never sets GIsEditor
+SWRepublicCommando.exe,10906020,changed,"in the port's main loop (src/Launch/Src/Launch.cpp): the tick with -FIXEDFPS= and the sleep to the engine's max tick rate; the windows messages are SDL's (src/Port/SDL); the editor's thread priority is not needed. -BENCHMARK, -SECONDS= and -RECORDMOVIE's frame-by-frame screenshots are not ported"
+SWRepublicCommando.exe,10906370,new,"not written: the main loop's destructor writes -BENCHMARK's results (the frame times and stats to ..\Benchmark\*.csv and .log); a developer's tool, with -SECONDS="
+SWRepublicCommando.exe,10906b90,changed,in the port's main loop (src/Launch/Src/Launch.cpp): -FIXEDFPS=; the log window's exec target is not needed. -SECONDS= and -RECORDMOVIE are not ported
+SWRepublicCommando.exe,10906f00,inline,"a TMap destructor, an instance of our template"
+SWRepublicCommando.exe,10906f10,inline,"a TMap pair's destructor (an FString key), from our template"
+SWRepublicCommando.exe,10906f90,inline,"TArray::Remove's element destructors for a TMap pair, from our template"
+SWRepublicCommando.exe,10906fc0,inline,"TArray::Remove for a TMap's pairs, an instance of our template"
+SWRepublicCommando.exe,10907020,inline,"TArray::Empty for a TMap's pairs, an instance of our template"
+SWRepublicCommando.exe,10907090,inline,"a TMap destructor, an instance of our template"
+SWRepublicCommando.exe,109070a0,inline,"a TMap pair's destructor (an FString key), from our template"
+SWRepublicCommando.exe,10907150,inline,"TArray::Remove for a TMap's pairs, an instance of our template"
+SWRepublicCommando.exe,10907200,inline,"TArray::Empty for a TMap's pairs, an instance of our template"
+SWRepublicCommando.exe,10907ec0,inline,"TMap::Relax, an instance of our template"
+SWRepublicCommando.exe,10907f00,inline,"TMap::Rehash with FString keys, an instance of our template"
+SWRepublicCommando.exe,10908010,inline,"a TMap's Relax called when it has pairs, an instance of our template"
+SWRepublicCommando.exe,10908020,inline,"a TMap's Rehash called when it has pairs, an instance of our template"
+SWRepublicCommando.exe,10908030,inline,"TArray::Empty for 12-byte elements with an FString, an instance of our template"
+SWRepublicCommando.exe,10908080,inline,"TArray::Remove's element destructors for 12-byte elements with an FString, from our template"
+SWRepublicCommando.exe,10908690,changed,"WinMain; written in the port: src/Launch/Src/Launch.cpp now picks the language from the system's locale before appInit, sets GLazyLoad (servers and -LAZY), saves -320x240 to -1600x1200 as the full screen size, runs -EXEC='s command on the first viewport and stops the sound after the main loop, as the pc's does. replaced with the windows parts: a second instance handing its command line to the first, the splash, the log window and its title lines. -BENCHMARK is not ported"
+SWRepublicCommando.exe,10908fc0,replaced,the log window's (WLog) deleting destructor; the port has no log window
+SWRepublicCommando.exe,109095f0,inline,"a TMap constructor, an instance of our template"
+SWRepublicCommando.exe,10909b60,inline,"TMap::Find with FName keys, an instance of our template"
+SWRepublicCommando.exe,10909bc0,inline,"TMap::Add with FName keys, an instance of our template"
+SWRepublicCommando.exe,10909c60,inline,"a TMap pair's constructor (FName, FString), from our template"
+SWRepublicCommando.exe,10909fa0,inline,"TArray's move assignment for a TMap's pairs, an instance of our template"
+SWRepublicCommando.exe,1090a010,inline,"TArray::Set for a TMap's pairs, an instance of our template"
+SWRepublicCommando.exe,1090a3e0,inline,"a TMap pair's constructor with an FString key (the config cache's file and section maps), from our template"
+SWRepublicCommando.exe,1090a440,inline,"a TMap copy for the config cache's sections, an instance of our template"
+SWRepublicCommando.exe,1090a4b0,inline,"a TMap copy for the config cache's sections, an instance of our template"
+SWRepublicCommando.exe,1090a4e0,inline,"TMap::Set with FString keys (the config cache's), an instance of our template"
+SWRepublicCommando.exe,1090a5c0,inline,"a TMap assignment for the config cache's sections, an instance of our template"
+SWRepublicCommando.exe,1090a600,inline,"TArray assignment for a TMap's pairs, an instance of our template"
+SWRepublicCommando.exe,1090a670,inline,"a TMap pair's assignment (FString key), from our template"
+SWRepublicCommando.exe,1090a6c0,inline,"TArray::Remove for a TMap's pairs, an instance of our template"
+SWRepublicCommando.exe,1090a730,inline,"TArray::Set for a TMap's pairs, an instance of our template"
+SWRepublicCommando.exe,1090a8c0,inline,"TMap::Add with FString keys (the config cache's), an instance of our template"
+SWRepublicCommando.exe,1090a9d0,inline,"a TMap pair's constructor with an FString key, from our template"
+SWRepublicCommando.exe,1090aa30,inline,"a TMap copy constructor for the config cache's sections, an instance of our template"
+SWRepublicCommando.exe,1090aab0,inline,"a TMap copy for the config cache's sections, an instance of our template"
+SWRepublicCommando.exe,1090b520,inline,"FConfigCacheIni's deleting destructor, which the compiler writes"
+SWRepublicCommando.exe,1090b7d0,inline,"an empty destructor, which unwind code calls"
+SWRepublicCommando.exe,10903880,changed,"InitEngine; written in the port: src/Launch/Src/Launch.cpp now keeps [FirstRun] FirstRun (-FirstRun counts as none) and logs the start-up time, as the pc's does. replaced with the windows parts: consolecommand= runs one of the log window's commands (GExec is the log window's hook) without starting the engine, the SWRCIsRunning mutex, the safe mode wizard (-safe, readini) and Running.ini. testrendev= tests a direct3d driver into Detected.ini and is not ported"
+SWRepublicCommando.exe,10903da0,changed,"the log file; written in the port: src/Launch/Src/Launch.cpp takes LOG= and ABSLOG= (port: LOG= is in the user's Out folder, since the game's folders are not written). port: without them it writes no file on linux, and Aiwha.log in the user's folder on windows when there is no console"

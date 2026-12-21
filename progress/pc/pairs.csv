@@ -49,3 +49,5 @@ engine.dll,1051b3d0,00154242,"a copy of the particle vertex stream base construc
 engine.dll,1055abd0,00154242,"another copy of the particle vertex stream base constructor, which the trail stream's calls"
 engine.dll,10592950,00165980,"the karma callee the xbox's 00165980 is"
 engine.dll,10575780,,"the constraint half of KWorldStep's preKarmaStep loop, which the xbox inlines; xbox 00165980 is its callee"
+xinterface.dll,1070c5d0,0023fc0d,"our NextLeft, the comparator execHandleInputLeft and the others pass to FocusOnNextWidget; the pc inlines the closer-widget test"
+xinterface.dll,1070c910,0023fd99,"our NextUp, the comparator execHandleInputUp and the others pass to FocusOnNextWidget; the pc inlines the closer-widget test"

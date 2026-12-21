@@ -415,19 +415,19 @@ address,size,status,xbox,how,name
 107085d1,8,library,,,Unwind@107085d1
 107085f0,9,library,,,Unwind@107085f0
 10708610,135,same,002caed4,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10708610
-107086a0,11,new,,,FUN_107086a0
+107086a0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUDumpGameListCommandlet pointer to the class; ours registers classes without one,FUN_107086a0
 107086b0,135,same,002cab81,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_107086b0
-10708740,11,new,,,FUN_10708740
+10708740,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUDumpMapListCommandlet pointer to the class; ours registers classes without one,FUN_10708740
 10708750,135,same,002c9b7a,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10708750
-107087e0,11,new,,,FUN_107087e0
+107087e0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUDumpMutatorListCommandlet pointer to the class; ours registers classes without one,FUN_107087e0
 107087f0,135,same,002ca977,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_107087f0
-10708880,11,new,,,FUN_10708880
+10708880,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUDumpWeaponListCommandlet pointer to the class; ours registers classes without one,FUN_10708880
 10708890,133,same,002c8f51,"by hand; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UDecoText, the xbox's 002c8f51, which the matcher missed; same class size and flags",FUN_10708890
-10708920,11,new,,,FUN_10708920
+10708920,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUDecoText pointer to the class; ours registers classes without one,FUN_10708920
 10708930,133,same,002c8fb5,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10708930
-107089c0,11,new,,,FUN_107089c0
-107089d0,21,new,,,FUN_107089d0
+107089c0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUxUtil pointer to the class; ours registers classes without one,FUN_107089c0
+107089d0,21,inline,,"reviewed: a static initializer: UxUtil's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_107089d0
 107089f0,131,same,002c902d,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_107089f0
-10708a80,11,new,,,FUN_10708a80
+10708a80,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUCacheGameTypes pointer to the class; ours registers classes without one,FUN_10708a80
 10708a90,131,same,002c9094,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10708a90
-10708b20,11,new,,,FUN_10708b20
+10708b20,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUCacheMaps pointer to the class; ours registers classes without one,FUN_10708b20
