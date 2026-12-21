@@ -113,7 +113,7 @@ struct FAutopilot
     APawn* Player = nullptr;
     bool Held[256] = {};
 
-    double Now = 0.0, LevelStart = 0.0, LastProgress = 0.0, NextThink = 0.0, NextReport = 0.0;
+    double Now = 0.0, LevelStart = 0.0, LastProgress = 0.0, NextThink = 0.0, NextReport = 0.0, NextGodCheck = 0.0;
     bool bGod = false;
     std::string MapName;
     std::map<std::string, INT> Fallbacks;
@@ -698,11 +698,30 @@ struct FAutopilot
     }
 
     // whether there is floor under a spot, close enough to stand on: a teleport must not leave the player over a drop
-    bool Grounded(const FVector& Spot)
+    bool Grounded(const FVector& Spot, FLOAT Depth = 400.f)
     {
         FCheckResult Hit(1.f);
-        Level->SingleLineCheck(Hit, Player, Spot - FVector(0, 0, 400.f), Spot + FVector(0, 0, 40.f), 0x86, FVector(0.f, 0.f, 0.f));
+        Level->SingleLineCheck(Hit, Player, Spot - FVector(0, 0, Depth), Spot + FVector(0, 0, 40.f), 0x86, FVector(0.f, 0.f, 0.f));
         return Hit.Actor != nullptr;
+    }
+
+    // into a trigger from above, since starting inside one never touches it: over floor that lies within the trigger's
+    // height, its middle first, then rings out to most of its radius. A wide trigger's middle can hang over a drop
+    bool TeleportInto(AActor* Target)
+    {
+        const FLOAT Top = Target->CollisionHeight + Player->CollisionHeight + 20.f;
+        const FLOAT Depth = Top + Target->CollisionHeight;
+        for (INT Ring = 0; Ring <= 3; Ring++)
+        {
+            const FLOAT Out = Target->CollisionRadius * 0.25f * Ring;
+            for (INT Angle = 0; Angle < (Ring ? 8 : 1); Angle++)
+            {
+                const FVector Spot = Target->Location + FVector(cosf(Angle * 0.785398f) * Out, sinf(Angle * 0.785398f) * Out, Top);
+                if (Grounded(Spot, Depth) && Teleport(Spot))
+                    return true;
+            }
+        }
+        return TeleportNear(Target);
     }
 
     // a free spot beside the target, on a path node if one is close, never one over a drop. A goal that hangs in the
@@ -818,6 +837,19 @@ struct FAutopilot
             if (!PC->bGodMode && !(Mortal && *Mortal && *Mortal != '0'))
                 Viewport->Exec(TEXT("TheMatulaakLives"), *GLog);
             GLog->Logf(TEXT("AT: drive god=%d"), (INT)PC->bGodMode);
+        }
+        // the game's own scripts take god mode away again: ACTION_MakeInvulnerable with bMakeGod false, and the end of
+        // being revived (the incapacitated state's EndState clears it). It is given back, as a player with the cheat on
+        // would type it again
+        else if (Now >= NextGodCheck)
+        {
+            NextGodCheck = Now + 0.5;
+            const char* Mortal = getenv("AIWHA_AUTOPILOT_MORTAL");
+            if (!PC->bGodMode && !(Mortal && *Mortal && *Mortal != '0'))
+            {
+                Viewport->Exec(TEXT("TheMatulaakLives"), *GLog);
+                GLog->Logf(TEXT("AT: drive god again=%d"), (INT)PC->bGodMode);
+            }
         }
         // what it holds on to may have been destroyed and freed since the last frame: only an actor still in the
         // level's list may be looked at
@@ -1109,10 +1141,7 @@ struct FAutopilot
                                          std::to_string((INT)Player->Location.Z) + " dist " + std::to_string((INT)Dist));
                 if (Goal.Kind == FGoal::Touch || Goal.Kind == FGoal::Exit)
                 {
-                    // into it from above, since starting inside a trigger never touches it; where that spot is in a
-                    // wall, beside it
-                    if (!Teleport(Target->Location + FVector(0, 0, Target->CollisionHeight + Player->CollisionHeight + 20.f)))
-                        TeleportNear(Target);
+                    TeleportInto(Target);
                 }
                 else
                     TeleportNear(Target);
