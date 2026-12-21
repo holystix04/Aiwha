@@ -5651,8 +5651,10 @@ engine,10592770,MdtConstraintDestroy,#137,as ours
 engine,105927c0,MdtConstraintEnable,#137,as ours
 engine,10592850,MdtConstraintDisable,#137,as ours
 engine,105928c0,MdtConstraintIsEnabled,#137,as ours
+engine,105928d0,MeFGetName,#139,as ours
 engine,105928e0,MdtConstraintGetRowCount,#137,as ours
 engine,10592940,MdtConstraintGetBody,#137,as ours
+engine,10592950,MeFModelGetUseFastSpin,#139,as ours
 engine,10592960,MdtConstraintGetForce,#137,as ours
 engine,105929a0,MdtConstraintGetTorque,#137,as ours
 engine,105929e0,MdtConstraintGetPosition,#137,as ours
@@ -5661,21 +5663,26 @@ engine,10592ab0,FUN_10592ab0,#137,as ours
 engine,10592af0,FUN_10592af0,#137,as ours
 engine,10592bf0,FUN_10592bf0,#137,as ours
 engine,10592cd0,MdtConstraintSetBodies,#137,as ours
+engine,10592ce0,MeFModelSetUseFastSpinAxis,#139,as ours
 engine,10592cf0,FUN_10592cf0,#137,as ours
 engine,10592d60,MdtConstraintBodySetPositionRel,#137,as ours
+engine,10592e40,FUN_10592e40,#139,fixed
 engine,10593080,MdtConstraintBodySetAxesRel,#137,fixed
 engine,10593340,MdtConstraintSetSortKey,#137,as ours
 engine,105933c0,MdtBSJointCreate,#137,as ours
 engine,10593410,FUN_10593410,#137,as ours
+engine,10593450,FUN_10593450,#139,as ours
 engine,10593460,MdtConstraintDCastBSJoint,#137,as ours
 engine,10593480,MdtContactGroupCreate,#137,as ours
 engine,105934f0,MdtContactGroupDestroy,#137,as ours
 engine,10593540,MdtContactGroupReset,#137,as ours
 engine,105935f0,MdtContactGroupSetPair,#137,as ours
+engine,10593610,FUN_10593610,#139,as ours
 engine,10593620,MdtConstraintDCastContactGroup,#137,as ours
 engine,10593640,MdtContactGroupGetFirstContact,#137,as ours
 engine,10593650,MdtContactGroupGetPair,#137,as ours
 engine,10593660,FUN_10593660,#137,as ours
+engine,10593670,FUN_10593670,#139,as ours
 engine,10593680,MdtContactGroupGetNextContact,#137,as ours
 engine,105936a0,MdtContactGroupAppendContact,#137,as ours
 engine,10593710,MdtContactGroupRemoveContact,#137,as ours
@@ -5683,6 +5690,7 @@ engine,105937a0,MdtContactGroupCreateContact,#137,as ours
 engine,105937e0,MdtContactGroupDestroyContact,#137,as ours
 engine,10593800,MdtSkeletalCreate,#137,as ours
 engine,10593850,MdtSkeletalReset,#137,as ours
+engine,105938e0,FUN_105938e0,#139,as ours
 engine,105938f0,MdtConstraintDCastSkeletal,#137,as ours
 engine,10593920,MdtSkeletalGetConeHalfAngleX,#137,fixed
 engine,10593940,MdtSkeletalGetConeHalfAngleY,#137,fixed
@@ -5697,12 +5705,15 @@ engine,10593ec0,FUN_10593ec0,#137,as ours
 engine,10593ee0,MdtSkeletalSetTwistDamping,#137,as ours
 engine,10593f00,MdtHingeCreate,#137,as ours
 engine,10593f50,FUN_10593f50,#137,as ours
+engine,10593f90,FUN_10593f90,#139,as ours
 engine,10593fa0,MdtConstraintDCastHinge,#137,as ours
 engine,10593fc0,MdtHingeGetLimit,#137,as ours
+engine,10594040,FUN_10594040,#139,as ours
 engine,10594070,MdtSingleLimitGetStop,#137,as ours
 engine,105940b0,MdtSingleLimitSetStop,#137,as ours
 engine,105940c0,MdtSingleLimitSetStiffness,#137,as ours
 engine,105940f0,MdtSingleLimitSetDamping,#137,as ours
+engine,10594180,FUN_10594180,#139,as ours
 engine,105941d0,FUN_105941d0,#137,as ours
 engine,105941e0,FUN_105941e0,#137,as ours
 engine,105941f0,MdtLimitGetLowerLimit,#137,as ours
@@ -5712,14 +5723,17 @@ engine,105943a0,MdtLimitSetLimited,#137,as ours
 engine,105943d0,MdtLimitActivate,#137,as ours
 engine,10594440,MdtLimitActivateMotor,#137,as ours
 engine,10594480,MdtLimitSetLimitedForceMotor,#137,as ours
+engine,105945a0,MeDictCompareKeys,#139,as ours
 engine,105945c0,MdtConvertVector,#137,fixed
 engine,105946e0,MdtConvertPoint,#137,fixed
+engine,10594920,thunk_FUN_00184eb0 (ghidra text),#139,as ours
 engine,10594930,MdtConvertPositionVector,#137,as ours
 engine,10594a50,MdtLimitDriveToPosition,#137,fixed
 engine,10594ae0,MdtBodySetComTransform,#137,fixed
 engine,10594b90,MdtBodyUpdateComTM,#137,fixed
 engine,10594c60,MdtConeLimitCreate,#137,as ours
 engine,10594cb0,MdtConeLimitReset,#137,as ours
+engine,10594d10,FUN_10594d10,#139,as ours
 engine,10594d20,MdtConstraintDCastConeLimit,#137,as ours
 engine,10594d40,MdtConeLimitSetConeHalfAngle,#137,fixed
 engine,10594d60,FUN_10594d60,#137,as ours
@@ -5749,7 +5763,7 @@ engine,10595ab0,MdtBodySetLinearVelocity,#137,as ours
 engine,10595ae0,MdtBodySetAngularVelocity,#137,as ours
 engine,10595b10,MdtBodySetLinearVelocityDamping,#137,as ours
 engine,10595b30,MdtBodySetAngularVelocityDamping,#137,as ours
-engine,10595b50,FUN_10595b50,#137,fixed
+engine,10595b50,MdtBodySetFastSpinAxis,#137,fixed
 engine,10595c30,MdtBodySetInertiaTensor,#137,fixed
 engine,10595dc0,MdtBodyUpdateInvInertia,#137,fixed
 engine,10595f40,MdtBodySetCenterOfMassRelativePosition,#137,as ours
@@ -5766,12 +5780,14 @@ engine,10596570,MdtBodyAddImpulseAtPosition,#137,fixed
 engine,10596640,MdtBodyIsMoving,#137,fixed
 engine,10596740,MdtBodySetFlag4,#137,as ours
 engine,10596750,MdtBodyClearFlag4,#137,as ours
+engine,10596770,FUN_10596770,#139,as ours
 engine,10596780,MdtBodyClearFlag8,#137,as ours
 engine,105967d0,MdtPartitionOutputCreateInChunk,#137,as ours
 engine,10596840,MdtPartitionInfoReset,#137,as ours
 engine,10596860,MdtPartitionInfoAddConstraint,#137,as ours
 engine,10596c60,MdtContactCreate,#137,as ours
 engine,10596cc0,MdtContactReset,#137,as ours
+engine,10596d50,MdtAngular3QuaConstraint,#139,as ours
 engine,10596d60,MdtConstraintDCastContact,#137,as ours
 engine,10596d80,MdtBodyGetPosition,#137,as ours
 engine,10596db0,MdtContactGetNormal,#137,as ours
@@ -5800,16 +5816,22 @@ engine,10597600,MdtContactParamsSetFriction,#137,as ours
 engine,10597640,MdtContactParamsSetFrictionCoefficient,#137,as ours
 engine,10597680,MdtFixedPathCreate,#137,as ours
 engine,105976d0,MdtFixedPathReset,#137,as ours
+engine,10597730,FUN_10597730,#139,as ours
 engine,10597740,FUN_10597740,#137,as ours
 engine,10597840,FUN_10597840,#137,as ours
 engine,10597880,MdtSplitComparePenetration,#137,as ours
 engine,105978d0,MdtSplitLastPartition,#137,as ours
 engine,10597e20,MdtSplitConstraintPriority,#137,fixed
+engine,10597f70,FUN_10597f70,#139,as ours
+engine,10597fc0,FUN_10597fc0,#139,as ours
 engine,10598010,MdtSplitHigherPriority,#137,as ours
 engine,10598040,MdtSplitTrimContactGroup,#137,port:
 engine,105981d0,MdtSplitMergeGroups,#137,as ours
+engine,105982d0,FUN_105982d0,#139,as ours
+engine,10598380,FUN_10598380,#139,as ours
 engine,105983d0,MdtAngular3Create,#137,as ours
 engine,10598420,MdtAngular3Reset,#137,as ours
+engine,10598480,FUN_10598480,#139,as ours
 engine,10598490,MdtConstraintDCastAngular3,#137,as ours
 engine,105984d0,MdtContactGroupGetCount,#137,as ours
 engine,10598540,MdtAngular3EnableRotation,#137,as ours
@@ -5843,6 +5865,7 @@ engine,105999c0,MdtWorldSetUnknown22C,#137,as ours
 engine,1059a190,MdtWorldForAllConstraints,#137,as ours
 engine,1059a1d0,MdtRPROJointCreate,#137,as ours
 engine,1059a220,MdtRPROJointReset,#137,as ours
+engine,1059a2d0,FUN_1059a2d0,#139,as ours
 engine,1059a2e0,MdtConstraintDCastRPROJoint,#137,as ours
 engine,1059a5f0,MdtRPROJointSetAngularMaxForce,#137,as ours
 engine,1059a620,MdtRPROJointSetLinearMaxForce,#137,as ours
@@ -5859,6 +5882,7 @@ engine,1059b660,KeaMakeWorkspace,#137,as ours
 engine,1059b8e0,FUN_1059b8e0,#137,port:
 engine,1059b910,FUN_1059b910,#137,as ours
 engine,1059b940,MdtKeaMemoryRequired,#137,port:
+engine,1059be50,McdConvexMeshTriangleListHook,#139,as ours
 engine,1059be80,FUN_1059be80,#137,port:
 engine,1059be90,FUN_1059be90,#137,as ours
 engine,1059bea0,FUN_1059bea0,#137,as ours
@@ -5884,6 +5908,7 @@ engine,1059e610,FUN_1059e610,#137,port:
 engine,1059e710,FUN_1059e710,#137,port:
 engine,1059eb60,FUN_1059eb60,#137,port:
 engine,1059ed30,FUN_1059ed30,#137,port:
+engine,1059ef90,FUN_1059ef90,#139,port:
 engine,1059f240,FUN_1059f240,#137,port:
 engine,1059f570,FUN_1059f570,#137,port:
 engine,1059f980,MdtKeaMatrix::BuildSubmatrix,#137,fixed
@@ -5915,6 +5940,11 @@ engine,105a18e0,MdtKeaLCP::BreakCycle,#137,fixed
 engine,105a1a00,MdtKeaLCP::UpdateStates,#137,as ours
 engine,105a1bd0,KeaMakeBlocks,#137,as ours
 engine,105a1ce0,MdtKeaFunctions::MakeBlockMaps,#137,as ours
+engine,105a1ed0,FUN_105a1ed0,#139,port:
+engine,105a1f50,FUN_105a1f50,#139,as ours
+engine,105a1fd0,FUN_105a1fd0,#139,as ours
+engine,105a2000,FUN_105a2000,#139,as ours
+engine,105a2050,FUN_105a2050,#139,as ours
 engine,105a2070,MdtKeaConstraintsReset,#137,as ours
 engine,105a2090,FUN_105a2090,#137,as ours
 engine,105a2150,FUN_105a2150,#137,as ours
@@ -5943,19 +5973,360 @@ engine,105a9620,MdtSpring6AddRows,#137,fixed
 engine,105aa890,MdtConeLimitAddRows,#137,fixed
 engine,105ab0a0,MdtKeaAddBallRowsLocal,#137,fixed
 engine,105ab5f0,MdtRPROJointAddRows,#137,fixed
+engine,105ac4c0,FUN_105ac4c0,#139,as ours
+engine,105ac510,FUN_105ac510,#139,as ours
 engine,105ac570,FUN_105ac570,#137,fixed
+engine,105ada20,FixedPoolGetUsed,#139,as ours
+engine,105adb80,MeHashSetDataFreeFunction,#139,as ours
+engine,105adb90,McdModelGetLinearVelocityPtr,#139,as ours
+engine,105adea0,McdGeometryInit,#139,as ours
 engine,105b0320,MultiplyMatrix3,#137,fixed
 engine,105b06f0,McdAggregateIntersect,#117,as ours
 engine,105b0bf0,McdAggregateRegisterAllInteractions,#117,as ours
+engine,105b0d50,McdModelPairContainerCreate,#139,as ours
+engine,105b0d80,FUN_105b0d80,#139,as ours
+engine,105b0da0,McdModelPairContainerReset,#139,as ours
+engine,105b0dc0,McdModelPairContainerDestroy,#139,as ours
+engine,105b0df0,McdModelPairContainerGetHelloCount,#139,as ours
+engine,105b0e00,McdModelPairContainerGetStayingCount,#139,as ours
+engine,105b0e70,McdModelPairContainerInsertStayingPair,#139,as ours
+engine,105b0eb0,McdModelPairContainerRemovePair,#139,as ours
+engine,105b15a0,McdNullCreate,#139,as ours
+engine,105b4110,McdCylinderCreate,#139,as ours
+engine,105b4a90,McdBoxCreate,#139,as ours
+engine,105b5290,McdSphereCreate,#139,as ours
+engine,105b56c0,McdSphylCreate,#139,as ours
+engine,105b5770,McdCylinderGetHeight,#139,as ours
 engine,105c9410,MeMatrix4TMTransform,#137,fixed
 engine,105c9470,MeMatrix4TMRotate,#137,fixed
+engine,105cb9c0,McdPlaneCreate,#139,as ours
+engine,105ceb00,FUN_105ceb00,#139,as ours
 engine,105d0940,MeVector3MaxAbsAxis,#137,as ours
+engine,105d62a0,qh_clock,#139,as ours
+engine,105f8580,FUN_105f8580,#139,as ours
+engine,105f85a0,FUN_105f85a0,#139,as ours
+engine,105f85c0,FUN_105f85c0,#139,as ours
+engine,105f85d0,FUN_105f85d0,#139,as ours
+engine,105f85f0,MallocCreateAligned,#139,as ours
+engine,105f8660,FUN_105f8660,#139,as ours
+engine,105f86d0,MeDictSetAllocator,#139,as ours
+engine,105f8790,MeDictInit,#139,as ours
+engine,105f8a30,FUN_105f8a30,#139,as ours
+engine,105f8b50,MeDictInsert,#139,as ours
+engine,105f8c60,FUN_105f8c60,#139,as ours
+engine,105f8c90,FUN_105f8c90,#139,as ours
+engine,105f8cc0,MeDictDelete,#139,as ours
+engine,105f8ec0,MeDictFirst,#139,as ours
+engine,105f8f20,KNextUnpartitionedBody,#139,as ours
+engine,105f8fa0,MeDictAllowDupes,#139,as ours
+engine,105f9050,MeDictAllocNode,#139,as ours
+engine,105f9060,MeDictFreeNode,#139,as ours
+engine,105f9090,MeDictNodeInit,#139,as ours
+engine,105f9430,FUN_105f9430,#139,port:
+engine,105f9460,FUN_105f9460,#139,port:
+engine,105f9480,FUN_105f9480,#139,port:
+engine,105f94a0,DefaultInfo,#139,as ours
+engine,105f9520,DefaultLog,#139,as ours
+engine,105f95a0,DefaultWarning,#139,as ours
+engine,105f9620,DefaultFatal,#139,port:
+engine,105f9700,FUN_105f9700,#139,as ours
+engine,105f9740,FUN_105f9740,#139,as ours
+engine,105f9760,FUN_105f9760,#139,as ours
+engine,105f9780,FUN_105f9780,#139,as ours
+engine,105f97a0,FUN_105f97a0,#139,as ours
+engine,105f97e0,FUN_105f97e0,#139,as ours
+engine,105f9800,FUN_105f9800,#139,as ours
+engine,105f9820,FUN_105f9820,#139,as ours
+engine,105f9840,MeInfo,#139,as ours
+engine,105f9880,MeWarning,#139,as ours
+engine,105f98a0,MeFatalError,#139,as ours
+engine,105f9930,HashString,#139,as ours
+engine,105f9960,HashInt,#139,as ours
+engine,105f9970,CompareStrings,#139,as ours
+engine,105f99c0,ComparePointers,#139,as ours
+engine,105f99e0,MeHashCreate,#139,fixed
+engine,105f9a50,MeHashDestroy,#139,as ours
+engine,105f9a70,MeHashEmpty,#139,as ours
+engine,105f9ae0,MeHashSetHashFunction,#139,as ours
+engine,105f9af0,MeHashSetCompareFunction,#139,as ours
+engine,105f9b00,FUN_105f9b00,#139,as ours
+engine,105f9b20,MeHashInsert,#139,as ours
+engine,105f9c00,MeHashLookup,#139,as ours
+engine,105f9c40,MeHashRemove,#139,as ours
+engine,105f9cd0,FUN_105f9cd0,#139,as ours
+engine,105f9ce0,MeHashIteratorInit,#139,as ours
+engine,105f9d00,MeHashIteratorGetNext,#139,as ours
 engine,105f9e70,MeQuaternionFromTM,#137,fixed
 engine,105f9fb0,MeQuaternionFiniteRotation,#137,fixed
+engine,105fa740,IsIdentityMatrix3,#139,fixed
+engine,105fae30,IsValidOrientationMatrix3,#139,fixed
+engine,105fb2b0,IsValidTM,#139,as ours
+engine,105fba80,MeMatrix4TMCompose,#139,fixed
+engine,105fbbe0,MeChunkInit,#139,as ours
+engine,105fbc10,MeChunkTerm,#139,as ours
+engine,105fbc80,MeChunkGetMem,#139,as ours
+engine,105fbce0,MeChunkPutMem,#139,as ours
+engine,105fc070,FUN_105fc070,#139,as ours
+engine,105fc0c0,MeFileRead,#139,as ours
+engine,105fc230,MeFileWrite,#139,as ours
+engine,105fc350,FUN_105fc350,#139,as ours
+engine,105fc380,FUN_105fc380,#139,as ours
+engine,105fc410,FUN_105fc410,#139,as ours
+engine,105fc450,FUN_105fc450,#139,as ours
+engine,105fc470,FUN_105fc470,#139,as ours
+engine,105fc490,FUN_105fc490,#139,as ours
+engine,105fc4a0,FUN_105fc4a0,#139,as ours
+engine,105fc4b0,FUN_105fc4b0,#139,port:
+engine,105fc4d0,FUN_105fc4d0,#139,port:
+engine,105fc500,FUN_105fc500,#139,port:
+engine,105fc520,FUN_105fc520,#139,port:
+engine,105fc560,FUN_105fc560,#139,port:
+engine,105fc590,FUN_105fc590,#139,port:
+engine,105fc5a0,FUN_105fc5a0,#139,port:
+engine,105fc5b0,McdHeapInit,#139,as ours
+engine,105fc5f0,FUN_105fc5f0,#139,as ours
+engine,105fc660,FUN_105fc660,#139,as ours
 engine,105fc7b0,MeOpen,#137,fixed
 engine,105fc890,MeWrite,#137,as ours
 engine,105fc8b0,MeClose,#137,as ours
+engine,105fc8d0,FUN_105fc8d0,#139,as ours
 engine,105fc8e0,MeOpenResource,#137,fixed
+engine,105fca50,MeOpenResourceFirst,#139,as ours
+engine,105fe7a0,MeDictLookup,#139,as ours
+engine,105feb60,MeAssetFactoryCreate,#139,as ours
+engine,105febc0,MeAssetFactoryDestroy,#139,as ours
+engine,105febf0,FUN_105febf0,#139,as ours
+engine,105fec10,McdGMCreateGeometry,#139,as ours
+engine,105feff0,McdGMDestroyGeometry,#139,as ours
+engine,105ff080,FUN_105ff080,#139,as ours
+engine,105ff4d0,MeAssetInstanceDestroy,#139,as ours
+engine,105ff6d0,MeFAssetLookupGeometry,#139,as ours
+engine,105ff6f0,MeFAssetLookupModel,#139,as ours
+engine,105ff710,MeAssetInstanceGetGeometryIterator,#139,as ours
+engine,105ff7e0,FUN_105ff7e0,#139,as ours
+engine,105ffb00,MdtConstraintCreateFromMeFJoint,#139,fixed
+engine,106008d0,MeFModelCreate,#139,as ours
+engine,10600900,FUN_10600900,#139,as ours
+engine,10600a90,FUN_10600a90,#139,as ours
+engine,10600ac0,FUN_10600ac0,#139,as ours
+engine,10600ad0,MeAssetDBGetAssetCount,#139,as ours
+engine,10600ae0,FUN_10600ae0,#139,as ours
+engine,10600af0,MeFModelGetGeometry,#139,as ours
+engine,10600b20,MeFModelGetMassOffset,#139,as ours
+engine,10600b40,FUN_10600b40,#139,as ours
+engine,10600b50,MeFModelGetDensity,#139,as ours
+engine,10600b60,MeFModelGetInertiaTensor,#139,as ours
+engine,10600bc0,FUN_10600bc0,#139,as ours
+engine,10600bd0,MeFModelGetAngularDamping,#139,as ours
+engine,10600be0,MeFModelGetFastSpin,#139,as ours
+engine,10600c00,FUN_10600c00,#139,as ours
+engine,10600ca0,MeFModelSetGeometry,#139,as ours
+engine,10600cd0,MeFModelSetMassOffset,#139,as ours
+engine,10600cf0,FUN_10600cf0,#139,as ours
+engine,10600d00,MeFModelSetDensity,#139,as ours
+engine,10600d10,MeFModelSetInertiaTensor,#139,as ours
+engine,10600d40,FUN_10600d40,#139,as ours
+engine,10600d50,MeFModelSetAngularDamping,#139,as ours
+engine,10600d60,MeFModelSetFastSpinAxis,#139,as ours
+engine,10600d80,FUN_10600d80,#139,as ours
+engine,10600e80,MeFPartCreate,#139,as ours
+engine,10600f30,MeFPartInit,#139,as ours
+engine,10601060,FUN_10601060,#139,as ours
+engine,106010a0,FUN_106010a0,#139,as ours
+engine,106010b0,FUN_106010b0,#139,as ours
+engine,106010c0,MeFPartGetModel,#139,as ours
+engine,10601120,MeFPartGetTransformPtr,#139,as ours
+engine,10601150,FUN_10601150,#139,as ours
+engine,10601160,FUN_10601160,#139,as ours
+engine,10601170,MeFPartGetGraphicOffset,#139,as ours
+engine,106011c0,FUN_106011c0,#139,as ours
+engine,106011d0,MeFPartIsCollisionEnabled,#139,as ours
+engine,10601210,MeFPartGetCollisionBit,#139,as ours
+engine,10601300,MeFGeometrySetGraphic,#139,as ours
+engine,10601310,FUN_10601310,#139,as ours
+engine,10601370,MeFPartSetGraphicOffset,#139,as ours
+engine,10601450,MeFPartSetParent,#139,as ours
+engine,10601490,MeFPartSetCollision,#139,as ours
+engine,106014f0,MeFPartEnableAllCollisions,#139,as ours
+engine,10601530,FUN_10601530,#139,as ours
+engine,10601560,FUN_10601560,#139,as ours
+engine,10601580,FUN_10601580,#139,as ours
+engine,10601690,FUN_10601690,#139,as ours
+engine,106016a0,FUN_106016a0,#139,as ours
+engine,106016c0,FUN_106016c0,#139,as ours
+engine,10601710,FUN_10601710,#139,as ours
+engine,106017a0,FUN_106017a0,#139,as ours
+engine,10601850,FUN_10601850,#139,as ours
+engine,106018a0,MeStrSet,#139,as ours
+engine,106018f0,MeFJointCreate,#139,as ours
+engine,10601c90,FUN_10601c90,#139,as ours
+engine,10601cd0,FUN_10601cd0,#139,as ours
+engine,10601ce0,FUN_10601ce0,#139,as ours
+engine,10601cf0,MeFJointGetPartName,#139,as ours
+engine,10601d00,MeFJointGetPart,#139,as ours
+engine,10601d30,MeFJointGetPosition,#139,as ours
+engine,10601d60,MeFJointGetPrimaryAxis,#139,as ours
+engine,10601d90,MeFJointGetOrthogonalAxis,#139,as ours
+engine,10601dc0,MeFJointGetEnum,#139,as ours
+engine,10601e20,MeFJointGetInt,#139,as ours
+engine,10601e80,MeFJointGetReal,#139,as ours
+engine,10602130,FUN_10602130,#139,as ours
+engine,10602180,FUN_10602180,#139,as ours
+engine,106025c0,MeFJointSetPart,#139,as ours
+engine,106025f0,MeFJointSetPosition,#139,as ours
+engine,10602620,MeFJointSetPrimaryAxis,#139,as ours
+engine,10602650,MeFJointSetOrthogonalAxis,#139,as ours
+engine,106026e0,MeFJointSetEnum,#139,as ours
+engine,10602720,MeFJointSetInt,#139,as ours
+engine,10602770,MeFJointSetReal,#139,as ours
+engine,10602970,MeFAssetCreate,#139,as ours
+engine,10602a10,ResetAsset,#139,as ours
+engine,10602ce0,FUN_10602ce0,#139,as ours
+engine,10603180,FUN_10603180,#139,as ours
+engine,106031a0,FUN_106031a0,#139,as ours
+engine,106031b0,MeFAssetGetGraphic,#139,as ours
+engine,106031c0,MeFModelGetLinearDamping,#139,as ours
+engine,106031d0,MeFAssetGetGeometryCount,#139,as ours
+engine,106031e0,MeFAssetGetModelCount,#139,as ours
+engine,106031f0,MeFAssetGetJointCount,#139,as ours
+engine,10603200,MeFAssetGetPartCount,#139,as ours
+engine,10603210,FUN_10603210,#139,as ours
+engine,10603230,MeFAssetIteratorGetNext,#139,as ours
+engine,10603240,FUN_10603240,#139,as ours
+engine,10603260,FUN_10603260,#139,as ours
+engine,10603270,FUN_10603270,#139,as ours
+engine,10603290,FUN_10603290,#139,as ours
+engine,106032a0,FUN_106032a0,#139,as ours
+engine,106032c0,FUN_106032c0,#139,as ours
+engine,106032d0,FUN_106032d0,#139,as ours
+engine,106032f0,FUN_106032f0,#139,as ours
+engine,10603330,MeFAssetLookupPart,#139,as ours
+engine,10603350,MeFAssetGetGeometriesSortedByName,#139,as ours
+engine,106033b0,MeFAssetComparePartNames,#139,as ours
+engine,10603400,MeFAssetGetModelsSortedByName,#139,as ours
+engine,10603460,MeFAssetComparePartNames,#139,as ours
+engine,106034b0,MeFAssetGetPartsSortedByName,#139,as ours
+engine,10603510,MeFAssetComparePartNames,#139,as ours
+engine,10603560,MeFAssetGetJointsSortedByName,#139,as ours
+engine,106035c0,MeFAssetComparePartNames,#139,as ours
+engine,10603890,MeFPartGetScale,#139,as ours
+engine,106038a0,MeFAssetGetLengthScale,#139,as ours
+engine,106038d0,MeFAssetSetRefPart,#139,as ours
+engine,106038e0,MeFAssetSetGraphic,#139,as ours
+engine,106038f0,MeFAssetSetScale,#139,as ours
+engine,10603900,MeFAssetInsertGeometry,#139,as ours
+engine,10603960,RemoveGeometry,#139,as ours
+engine,106039c0,MeFAssetInsertModel,#139,as ours
+engine,10603a20,RemoveModel,#139,as ours
+engine,10603a80,MeFAssetInsertJoint,#139,as ours
+engine,10603ae0,RemoveJoint,#139,as ours
+engine,10603b40,MeFAssetInsertPart,#139,as ours
+engine,10603bc0,RemovePart,#139,as ours
+engine,106040d0,MeFAssetSetMassScale,#139,as ours
+engine,106040e0,MeFAssetSetLengthScale,#139,as ours
+engine,106040f0,MeFGeometryCreate,#139,as ours
+engine,10604120,FUN_10604120,#139,as ours
+engine,10604210,FUN_10604210,#139,as ours
+engine,10604290,FUN_10604290,#139,as ours
+engine,106042a0,FUN_106042a0,#139,as ours
+engine,106042c0,MeFGeometryGetGraphicOffset,#139,as ours
+engine,106042e0,MeFAssetGetGeometryIterator,#139,as ours
+engine,10604300,FUN_10604300,#139,as ours
+engine,10604430,FUN_10604430,#139,as ours
+engine,10604440,MeFGeometrySetScale,#139,as ours
+engine,10604450,MeFGeometrySetGraphicOffset,#139,as ours
+engine,10604470,MeFGeometryInsertPrimitive,#139,as ours
+engine,10604530,RemovePrimitive,#139,as ours
+engine,10604630,MeFPrimitiveCreate,#139,as ours
+engine,10604660,MeFPrimitiveInit,#139,as ours
+engine,106047b0,FUN_106047b0,#139,as ours
+engine,106047e0,FUN_106047e0,#139,as ours
+engine,106047f0,FUN_106047f0,#139,as ours
+engine,10604810,MeFPrimitiveGetDims,#139,as ours
+engine,10604830,MeFPrimitiveGetHeight,#139,as ours
+engine,10604840,MeFPrimitiveGetVertexIterator,#139,as ours
+engine,10604860,MeFPrimitiveVertexIteratorGetNext,#139,as ours
+engine,10604890,FUN_10604890,#139,as ours
+engine,106048a0,MeFPartGetModelName,#139,as ours
+engine,106048b0,MeFPrimitiveGetTransformPtr,#139,as ours
+engine,10604910,MeFPrimitiveSetRadius,#139,as ours
+engine,10604920,MeFPrimitiveSetDims,#139,as ours
+engine,10604940,MeFPrimitiveSetHeight,#139,as ours
+engine,10604950,MeFPrimitiveAddVertex,#139,as ours
+engine,106049f0,MeFPrimitiveSetTM,#139,as ours
+engine,10604b00,FUN_10604b00,#139,as ours
+engine,10604b20,thunk_FUN_105f85c0,#139,as ours
+engine,10604b30,MeAssetDBXMLInputRead,#139,as ours
+engine,10604c60,FUN_10604c60,#139,as ours
+engine,10604f40,WriteAsset,#139,as ours
+engine,106051d0,WriteGeometry,#139,as ours
+engine,106052b0,WritePrimitive,#139,as ours
+engine,106054b0,FUN_106054b0,#139,as ours
+engine,106054f0,WritePrimitiveBox,#139,as ours
+engine,10605550,WritePrimitiveCylinder,#139,as ours
+engine,106055c0,FUN_106055c0,#139,as ours
+engine,10605630,FUN_10605630,#139,as ours
+engine,10605640,WritePrimitiveConvex,#139,as ours
+engine,106056c0,WriteModel,#139,as ours
+engine,10605910,WritePart,#139,as ours
+engine,10605a70,WriteJoint,#139,as ours
+engine,10605e70,FUN_10605e70,#139,as ours
+engine,10605e80,FUN_10605e80,#139,as ours
+engine,10605e90,WriteJointRPRO,#139,as ours
+engine,10606000,WriteJointLimits,#139,as ours
+engine,106061d0,WriteJointCarWheel,#139,as ours
+engine,10606440,WriteJointConeLimit,#139,as ours
+engine,106064d0,FUN_106064d0,#139,as ours
+engine,106066a0,WriteJointSkeletal,#139,as ours
+engine,106068b0,WriteJointAngular3,#139,as ours
+engine,10606980,WriteJointSpring6,#139,as ours
+engine,10606c20,CreateAssetFromNode,#139,as ours
+engine,10606e10,CreateGeometry,#139,as ours
+engine,10606f10,CreatePrimitive,#139,as ours
+engine,10607080,CreateModel,#139,as ours
+engine,10607210,CreatePart,#139,as ours
+engine,10607330,CreateJoint,#139,as ours
+engine,10607810,ReadAsset,#139,as ours
+engine,10607980,ReadGeometry,#139,as ours
+engine,10607a10,ReadPrimitive,#139,as ours
+engine,10607ba0,AddPrimitiveVertex,#139,as ours
+engine,10607c00,FUN_10607c00,#139,as ours
+engine,10607c20,ReadModel,#139,as ours
+engine,10607cb0,ReadDynamics,#139,as ours
+engine,10607f20,ReadJoint,#139,as ours
+engine,10608d80,ReadPart,#139,as ours
+engine,10608e80,MeAssetDBXMLReadKarma,#139,as ours
+engine,10608ef0,MeXMLNodeCreate,#139,as ours
+engine,10608f30,FUN_10608f30,#139,as ours
+engine,10608f90,FUN_10608f90,#139,as ours
+engine,10608fc0,AddAttribute,#139,as ours
+engine,10609060,ParseAttributes,#139,as ours
+engine,106090c0,ParseAttribute,#139,as ours
+engine,10609190,MeXMLNodeAddChild,#139,as ours
+engine,10609220,MeXMLNodeGetAttribute,#139,as ours
+engine,106092f0,FUN_106092f0,#139,as ours
+engine,106094d0,SkipSeparator,#139,as ours
+engine,106097d0,ReadInt,#139,as ours
+engine,10609c70,ReadReal,#139,as ours
+engine,10609d90,ReadReals,#139,as ours
+engine,1060a290,MeXMLReadText,#139,as ours
+engine,1060a420,ReadChar,#139,as ours
+engine,1060a4c0,PushbackChar,#139,as ours
+engine,1060a520,MeXMLParseElements,#139,as ours
+engine,1060a850,ReadTag,#139,as ours
+engine,1060aa00,MeXMLInputCreate,#139,as ours
+engine,1060aa80,thunk_FUN_105f85c0,#139,as ours
+engine,1060aa90,FUN_1060aa90,#139,as ours
+engine,1060aab0,MeXMLInputGetUserData,#139,as ours
+engine,1060aac0,FUN_1060aac0,#139,as ours
+engine,1060aaf0,FUN_1060aaf0,#139,as ours
+engine,1060ab60,MeXMLElementGetInput,#139,as ours
+engine,1060aca0,MeXMLOutputOpenElement,#139,as ours
+engine,1060ad60,MeXMLOutputWriteValue,#139,as ours
+engine,1060ae50,MeXMLOutputPushTag,#139,as ours
+engine,1060af00,MeXMLOutputPopTag,#139,as ours
+engine,1060af60,FUN_1060af60,#139,as ours
+engine,1060af90,MeXMLOutputIndent,#139,as ours
 engine,1061fdd0,FRoQData::ReadWord,#119 #123,as ours
 engine,1061fe00,FRoQData::ReadLong,#119 #123,as ours
 engine,1061fe50,FRoQData::Close,#119 #123,as ours
@@ -5966,6 +6337,7 @@ engine,10620720,FRoQData::MotionBlock4,#119 #123,as ours
 engine,10620890,FRoQData::MotionBlock8,#119 #123,as ours
 engine,10622560,MdtSpring6Create,#137,as ours
 engine,106225b0,MdtSpring6Reset,#137,as ours
+engine,10622620,FUN_10622620,#139,as ours
 engine,10622630,MdtConstraintDCastSpring6,#137,as ours
 engine,10622770,MdtSpring6SetLinearStiffness,#137,as ours
 engine,10622790,MdtSpring6SetLinearDamping,#137,as ours
@@ -5973,16 +6345,25 @@ engine,106227b0,MdtSpring6SetAngularStiffness,#137,as ours
 engine,106227d0,MdtSpring6SetAngularDamping,#137,as ours
 engine,106228a0,MdtPrismaticCreate,#137,as ours
 engine,106228f0,FUN_106228f0,#137,as ours
+engine,10622930,FUN_10622930,#139,as ours
 engine,10622940,MdtConstraintDCastPrismatic,#137,as ours
 engine,10622960,FUN_10622960,#137,as ours
 engine,10622c90,MdtCarWheelCreate,#137,as ours
 engine,10622ce0,MdtCarWheelReset,#137,as ours
+engine,10622db0,FUN_10622db0,#139,as ours
 engine,10622dc0,MdtConstraintDCastCarWheel,#137,as ours
 engine,10623240,MdtCarWheelSetSteeringLock,#137,as ours
 engine,10623280,MdtCarWheelSetSuspension,#137,as ours
 engine,106232d0,MdtUniversalCreate,#137,as ours
 engine,10623320,FUN_10623320,#137,as ours
+engine,10623360,FUN_10623360,#139,as ours
 engine,10623370,MdtConstraintDCastUniversal,#137,as ours
+engine,10624e90,MeIDPoolCreate,#139,as ours
+engine,10624ed0,FUN_10624ed0,#139,as ours
+engine,10624ef0,FUN_10624ef0,#139,as ours
+engine,10624fc0,MeIDPoolRequestID,#139,as ours
+engine,106250b0,MeIDPoolReturnID,#139,as ours
+engine,106250f0,MeIDPoolReset,#139,as ours
 engine,1064ca40,UStimulus::Params_init,#64,as ours
 gameplay,100014a0,UScriptedAction::InitActionFor(class AScriptedController *),#12 #100,fixed
 gameplay,10001530,UScriptedAction::GetActionActor(void),#12 #100,fixed
