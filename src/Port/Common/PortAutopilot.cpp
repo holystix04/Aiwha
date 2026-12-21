@@ -255,6 +255,7 @@ struct FAutopilot
         Missed.clear();
         Foes.clear();
         Hanging.clear();
+        Insides.clear();
         LookedAt = 0.0;
         HarmAt = NextUnmet = StoodTime = DownSince = 0.0;
         Tally = {};
@@ -606,6 +607,33 @@ struct FAutopilot
 
     static constexpr FLOAT PropRange = 4000.f; // how far off a thing that does not move is shot from
 
+    // where a wide trigger is touched: its middle, or, where the floor there is out of its height (on a slope), the path
+    // node inside it that is nearest its middle
+    std::map<AActor*, FVector> Insides;
+    FVector InsideOf(AActor* Trigger)
+    {
+        auto Known = Insides.find(Trigger);
+        if (Known != Insides.end())
+            return Known->second;
+        FVector Place = Trigger->Location;
+        FCheckResult Floor(1.f);
+        Level->SingleLineCheck(Floor, Player, Place - FVector(0, 0, Trigger->CollisionHeight + Player->CollisionHeight), Place + FVector(0, 0, Trigger->CollisionHeight), 0x86, FVector(0.f, 0.f, 0.f));
+        if (!Floor.Actor || Floor.Time <= 0.f)
+        {
+            FLOAT Best = Trigger->CollisionRadius - 40.f;
+            for (ANavigationPoint* Node = Level->GetLevelInfo()->NavigationPointList; Node; Node = Node->nextNavigationPoint)
+            {
+                const FLOAT D = Dist2D(Node->Location, Trigger->Location);
+                if (D < Best && fabsf(Node->Location.Z - Trigger->Location.Z) < Trigger->CollisionHeight + Player->CollisionHeight - 20.f)
+                {
+                    Best = D;
+                    Place = Node->Location;
+                }
+            }
+        }
+        return Insides[Trigger] = Place;
+    }
+
     FVector PlaceOf(AActor* Target)
     {
         if (Is(Target, "Prop") && Alive(Target))
@@ -624,6 +652,8 @@ struct FAutopilot
         if (Turret && Turret->NavPts.Num() && Turret->NavPts[0])
             return Turret->NavPts[0]->Location;
         AVolume* Volume = Cast<AVolume>(Target);
+        if (!Volume && Is(Target, "Trigger") && Target->CollisionRadius > 150.f)
+            return InsideOf(Target);
         if (!Volume || Volume->Encompasses(Volume->Location))
             return Target->Location;
         const ANavigationPoint* Best = nullptr;
