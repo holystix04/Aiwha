@@ -320,6 +320,70 @@ nothing about our source.
 does not model, not real changes. The column `how` says what differed, for example
 `calls 5/4` or `floats -4.0`.
 
+## Lost overrides
+
+The Xbox linker merges functions whose code is identical. A PC class can override a virtual
+with code that matches another class's function, so its row reads `same` while our class
+never declared the override and inherits its base's. `--overrides` lists these: for each
+exported PC vtable, it compares each slot with the same slot in the nearest ancestor that
+has a vtable, and reports the slots where our class, and every class between it and that
+ancestor, leaves the virtual undefined. It skips:
+
+- deleting destructors;
+- bodies identical to the base's, or that only call the base's;
+- slots where both functions pair with one Xbox function and read alike;
+- methods our source defines under another name, found by the Xbox address noted on them.
+
+`progress/pc/overrides.csv` settles the rest that the game does not need, with the reason.
+Every run of the ledger counts what is left in its summary, so the count also lands in
+README.md, and lists each one on stderr.
+
+The first run found 76: 61 in `engine.dll`, 5 in `core.dll` and 10 in the game DLLs.
+- `engine.dll`: 21 were written. Three of them changed what the game does:
+  - `USoundMultiple::Destroy` unregistered the multisound. Its handle is its rendered
+    member's, so this freed that member's buffer.
+  - `UScriptedTexture::GetRenderInterface` returned none, so the renderer had no texture
+    for a material showing a scripted texture.
+  - `UClient::PostEditChange` is how `SET` and a config reload apply the client's
+    settings: it clamps and applies gamma, re-uploads textures and saves.
+
+  37 are settled as editor-only or unreachable. Three turned out to be the same Xbox
+  code compiled twice.
+- `core.dll`: `FArchiveCountMem::GetResourceObject` was written; OBJ MEM had been counting
+  no render resources. The three `Link`s and `UPackage::Destroy` are settled.
+
+72 PC classes with a vtable are not checked, because our source declares no class of that
+name with a base it can compare against:
+
+- **Roots and interfaces our source declares; nothing is inherited, so nothing can be
+  lost (17).** `UObject`, `FArchive`, `FOutputDevice`, `FExec`, `FFileManager`,
+  `FTransactionBase`, `FRenderInterface`, `FRenderResource`, `FSceneNode`,
+  `FAbstractSource`, `FListener`, `FNetworkNotify`, `FMovie`, `CDKeyResponseInterface`,
+  `HActor`, `HTerrain`, `FInternetLink`.
+- **The editor's (29).** `UTerrainBrush` and its 12 brushes, `FTerrainTools`,
+  `FMatineeTools`, the hit proxies (`HHitProxy`, `HBspSurf`, `HCoords`, `HMaterialTree`,
+  `HMatineeAction`, `HMatineeScene`, `HMatineeSubAction`, `HMatineeTimePath`,
+  `HTerrainToolLayer`) and `FHitObserver`, `FNotifyHook`, and the light map scene nodes
+  (`FLightMapSceneNode`, `FPointLightMapSceneNode`, `FDirectionalLightMapSceneNode`).
+- **The PC's platform layer, which `src/Port` replaces (13).** `FALAudioStream`,
+  `FALAudioStreamOgg`, `WWindowsViewportWindow`, `GameSpyCDKeyResponseInterface` (in four
+  binaries), `FMalloc`, `FThrowOut`, `FLogOutError`, `FNullOutError`, `FErrorOutError` and
+  `FOutputDeviceAnsiError`.
+- **Made by the game (12).** Ours is the port renderer's own class, or the same code under
+  another name:
+  - The port renderer has its own classes for the PC renderer's `FVertexPool`,
+    `FAnimMeshVertexStream`, `FStaticMeshUVRawStream`, `FScriptedPortalSceneNode` and
+    `FRaw32BitIndexBuffer`.
+  - Neither build constructs `FCollisionHash`: both make the octree.
+  - `UProfileManager` is our `FProfileManager` and `FPathingStatistics` is our
+    `FPathStats`. `FFrameGrid` is the code of our `FDistortionGrid`. `UBitMatrix`,
+    `FBezier` and `FFrustumQuery` are code without a class in ours.
+
+  Their functions are rows of the ledger like any other. `--overrides` cannot compare
+  their slots until a map from the PC's names to ours tells it which class to read.
+- **`FArchiveDummySave` (1).** Only its vtable is left in the PC; every row of it is
+  inline.
+
 ## Other output
 
 `progress/pc/xbox-names.csv` lists Xbox functions whose PC counterpart has a different

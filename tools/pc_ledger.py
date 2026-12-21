@@ -39,6 +39,9 @@ as same while our class inherits its base's. For each exported PC vtable, a slot
 function is not the one in the same slot of the nearest ancestor with an exported vtable
 (the ancestors from our source's DECLARE_CLASS and base classes) is an override; our class,
 or one between it and that ancestor, must define the virtual. It writes nothing.
+progress/pc/overrides.csv (binary, address, note) settles a PC override ours does not need,
+with the reason; every run of the ledger counts the rest in its summary (and so in README.md)
+and lists them on stderr, so a lost override cannot come back unnoticed.
 """
 
 import bisect
@@ -67,6 +70,7 @@ FUNCTIONS = CACHE / "pc" / "functions"
 OUT = ROOT / "progress" / "pc"
 REVIEWED = OUT / "reviewed.csv"
 PAIRS = OUT / "pairs.csv"
+SETTLED = OUT / "overrides.csv"
 README = ROOT / "README.md"
 
 # the binaries the ledger covers, and whether the port carries their code or replaces it
@@ -1405,7 +1409,12 @@ def _deleting_destructor(b, a):
 
 def lost_overrides(ledger):
     """(binary, class, slot, PC function, method, ancestor) for each slot a PC class overrides
-    and our class does not."""
+    and our class does not, unless overrides.csv settles it; the classes with a PC vtable our
+    source does not declare; and the overrides.csv rows that no longer match one."""
+    settled, used = set(), set()
+    if SETTLED.exists():
+        with open(SETTLED) as f:
+            settled = {(r["binary"], int(r["address"], 16)) for r in csv.DictReader(f)}
     bases = our_bases()
     idx = srcindex.index()
     paired, noted = _paired(), _noted()
@@ -1450,6 +1459,12 @@ def lost_overrides(ledger):
                         pb.image.read(pa, pb.size[pa]) == bb.image.read(ba, bb.size[ba]):
                     continue
                 f = pb.features(pa)
+                # both pair with one Xbox function and read alike: the Xbox has the same code in both
+                # slots, the PC compiled it twice (UTexModifier::MaterialUSize and UModifier's)
+                g = bb.features(ba)
+                if paired.get(pc) and paired.get(pc) == paired.get(base) and \
+                        all(getattr(f, k) == getattr(g, k) for k in COMPARED + ("calls", "globals")):
+                    continue
                 calls = [resolve(pb, c) if isinstance(c, int) else
                          ledger.exporter.get((c[2], c[1]), c) if len(c) == 3 else c for c in f.calls]
                 if calls == [base] and not (f.vcalls or f.strings or f.globals or f.fields or f.imms):
@@ -1464,8 +1479,11 @@ def lost_overrides(ledger):
                 # a definition of our class (the markers' Update is our IsLastStage)
                 if any(k in noted.get(paired.get(pc), ()) for k in between):
                     continue
+                if pc in settled:
+                    used.add(pc)
+                    continue
                 out.append((b.name, cls, slot, pc, method or "?", anc))
-    return out, unknown
+    return out, unknown, sorted(settled - used)
 
 
 def _paired():
@@ -1513,7 +1531,7 @@ def main():
     args = sys.argv[1:]
     ledger = Ledger()
     if "--overrides" in args:
-        misses, unknown = lost_overrides(ledger)
+        misses, unknown, stale = lost_overrides(ledger)
         per_bin = collections.Counter(m[0] for m in misses)
         for bn in sorted(per_bin):
             print(f"{bn}: {per_bin[bn]}")
@@ -1530,6 +1548,8 @@ def main():
             print(f"classes with a PC vtable our source does not declare: {len(unknown)}")
             for bn, cls in sorted(unknown):
                 print(f"  {bn} {cls}")
+        for bn, a in stale:
+            print(f"overrides.csv settles {bn},{a:08x}, which is no longer a lost override")
         return
     ledger.run()
     ledger.reach()
@@ -1548,7 +1568,10 @@ def main():
     if "--redundant" in args:
         for bn, a in REDUNDANT:
             print(f"redundant {bn},{a:08x}")
-    text = summary(ledger, totals)
+    misses, _, stale = lost_overrides(ledger)
+    text = summary(ledger, totals) + (
+        f" {len(misses)} virtuals a PC class overrides are missing from ours (`--overrides`); "
+        f"{sum(1 for _ in open(SETTLED)) - 1 if SETTLED.exists() else 0} more are settled in overrides.csv.")
     print(text)
     if "--readme" in args:
         body = README.read_text()
@@ -1557,6 +1580,12 @@ def main():
         if new == body and text not in body:
             sys.exit("error: pc-ledger markers not found in README.md")
         README.write_text(new)
+    if misses or stale:
+        for bn, cls, slot, (pbn, pa), method, _ in misses:
+            print(f"lost override: {bn} {cls} slot 0x{4 * slot:x} {method} {pbn},{pa:08x}", file=sys.stderr)
+        for bn, a in stale:
+            print(f"overrides.csv settles {bn},{a:08x}, which is no longer a lost override", file=sys.stderr)
+        print("warning: lost overrides: write them, or settle them in progress/pc/overrides.csv", file=sys.stderr)
 
 
 def show(ledger, b, a):
