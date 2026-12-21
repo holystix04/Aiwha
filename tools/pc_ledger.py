@@ -2,7 +2,7 @@
 """The PC ledger: every function of the PC release's binaries, matched to the Xbox
 executable this project decompiled, and what that says about our source.
 
-usage: tools/pc_ledger.py [--readme] [--show MODULE:ADDRESS [MODULE:ADDRESS ...]]
+usage: tools/pc_ledger.py [--readme] [--redundant] [--show MODULE:ADDRESS [MODULE:ADDRESS ...]]
 
 Needs the game set up with tools/setup_env.py and the PC function lists made by
 tools/pc_functions.sh. Writes progress/pc/<binary>.csv, one row per function:
@@ -777,9 +777,66 @@ class Ledger:
                         seen.add(c)
                         todo.append(c)
             return seen
+        self.edges = edges
         self.reached = closure(roots)
         self.editor = closure(roots | editor_roots) - self.reached
         self.replaced_only = closure(roots | replaced_roots) - self.reached - self.editor
+
+    def callers(self, b, a):
+        """The functions whose code calls or points at (b, a)."""
+        if not hasattr(self, "_callers"):
+            self._callers = collections.defaultdict(set)
+            for k, vs in self.edges.items():
+                for v in vs:
+                    self._callers[v].add(k)
+        return self._callers.get((b.name, a), set())
+
+    def callee_names(self, b, a):
+        out = []
+        for c in b.features(a).calls:
+            r = self.exporter_by_name.get(c[1]) if isinstance(c, tuple) and c[2] is None else self.resolve(b, c)
+            if r:
+                out.append(self.bins[r[0]].name_of(r[1]) or "")
+            elif isinstance(c, tuple):
+                out.append(str(c[1]))
+        return out
+
+    def compiled(self, b, a):
+        """("inline", why) for code the compiler writes, known by its shape, or None."""
+        callees = self.callee_names(b, a)
+        size = b.size[a] or b.features(a).size
+        ins = [f"{i.mnemonic} {i.op_str}".strip() for i in codefeat._md.disasm(b.image.read(a, 32), a, 3)]
+        head = " ; ".join(ins)
+        # the start-up code IMPLEMENT_CLASS makes: one store of the class into its exported autoclass
+        # pointer, and for a class with natives, a store of its native table and a jump to RegisterNatives
+        stores = re.fullmatch(r"mov dword ptr \[(0x[0-9a-f]+)\], 0x[0-9a-f]+", ins[0]) if ins else None
+        if stores and len(ins) > 1 and ins[1] == "ret" and \
+                any(n.startswith("autoclass") for n in b.exports.get(int(stores.group(1), 16), ())):
+            return "inline", "IMPLEMENT_CLASS makes it: the class's autoclass pointer"
+        if stores and len(ins) > 2 and re.fullmatch(r"mov ecx, 0x[0-9a-f]+", ins[1]):
+            jump = re.fullmatch(r"jmp (?:dword ptr \[)?(0x[0-9a-f]+)\]?", ins[2])
+            if jump:
+                target = int(jump.group(1), 16)
+                name = b.image.imports.get(target, ("",))[0] if "[" in ins[2] else b.name_of(target) or ""
+                if "RegisterNatives" in name:
+                    return "inline", "registers the class's natives at start; ours registers them from its native tables"
+        if any("eh_vector_destructor_iterator" in c for c in callees):
+            return "inline", "a vector deleting destructor, made by the compiler"
+        if size <= 64 and any("operator delete" in c or c == "??3@YAXPAX@Z" for c in callees) and \
+                re.search(r"test byte ptr \[esp \+ 8\], 1", " ; ".join(
+                    f"{i.mnemonic} {i.op_str}" for i in codefeat._md.disasm(b.image.read(a, size), a))):
+            return "inline", "a scalar deleting destructor, made by the compiler"
+        if size <= 12 and re.match(r"(ret( \w+)?|xor eax, eax ; ret( \w+)?|mov eax, \w+ ; ret( \w+)?|mov al, \w+ ; ret( \w+)?)( ;|$)", head):
+            return "inline", "trivial (empty, or returns a constant): a body from a class declaration"
+        if size <= 8 and ins and re.fullmatch(r"jmp 0x[0-9a-f]+", ins[0]):
+            target = int(ins[0].split()[1], 16)
+            return "inline", f"a jump to {b.name_of(target) or f'{target:08x}'}: a thunk the linker or compiler makes"
+        if re.match(r"mov ecx, dword ptr \[ecx( \+ 0x[0-9a-f]+)?\] ; mov eax, dword ptr \[ecx\] ; jmp dword ptr \[eax", head):
+            return "inline", "passes the call on to a member's virtual: a body from a class declaration"
+        callers = self.callers(b, a)
+        if callers and all(re.match(r"Unwind@", self.bins[bn].gname.get(c, "")) for bn, c in callers):
+            return "inline", "only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have"
+        return None
 
     def registers_class(self, b, a):
         """Whether the function is the static constructor IMPLEMENT_CLASS makes: it constructs
@@ -1139,12 +1196,17 @@ def write(ledger):
                 status, how = "inline", "made by IMPLEMENT_CLASS"
             else:
                 status, how = unmatched(name, source)
+                if status == "new" and (not name or name.startswith(("FUN_", "thunk_FUN_"))):
+                    status, how = ledger.compiled(b, a) or (status, how)
                 if status in ("new", "review"):
                     # what nothing reaches is unused, ours or not
                     unused = ledger.use(b, a)
                     if unused:
                         status, how = unused[0], (f"{how}; {unused[1]}" if how else unused[1])
             if (b.name, a) in reviewed:
+                if reviewed[(b.name, a)][0] == status and status == "inline" and how and \
+                        ledger.compiled(b, a) == (status, how):
+                    REDUNDANT.append((b.name, a))
                 status, note = reviewed[(b.name, a)]
                 how = f"{how}; reviewed: {note}" if how else f"reviewed: {note}"
             size = b.size[a] or b.features(a).size
@@ -1159,6 +1221,7 @@ def write(ledger):
     return totals
 
 
+REDUNDANT = []  # hand rows the tool's code-shape rules settle the same way
 STATUSES = ["same", "review", "changed", "new", "unused", "inline", "replaced", "library"]
 
 
@@ -1282,6 +1345,9 @@ def main():
         return
     totals = write(ledger)
     write_names(ledger)
+    if "--redundant" in args:
+        for bn, a in REDUNDANT:
+            print(f"redundant {bn},{a:08x}")
     text = summary(ledger, totals)
     print(text)
     if "--readme" in args:

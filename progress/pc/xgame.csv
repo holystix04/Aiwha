@@ -4,25 +4,25 @@ address,size,status,xbox,how,name
 107010cb,30,library,,,Catch@107010cb
 107010f0,18,inline,,nothing reaches it; reviewed: frees memory through GMalloc; appFree in our headers,FUN_107010f0
 10701140,19,inline,,nothing reaches it; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701140
-10701160,34,inline,,reviewed: compiler-generated deleting destructor of a dump commandlet,FUN_10701160
+10701160,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10701160
 10701190,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_10701190
 10701220,223,same,000a941c,"name: calls 2/6; code 0.25; reviewed: checked by hand: reads two tokens and passes them to UxUtil::GenerateMapList, which is empty on the pc too",UDumpMapListCommandlet::Main
 107012ff,20,library,,,Catch@107012ff
 10701313,30,library,,,Catch@10701313
 10701370,19,inline,,nothing reaches it; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701370
-10701390,34,inline,,reviewed: compiler-generated deleting destructor of a dump commandlet,FUN_10701390
+10701390,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10701390
 107013c0,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_107013c0
 10701450,151,same,00060aa6,name; reviewed: checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too,UDumpMutatorListCommandlet::Main
 107014e7,20,library,,,Catch@107014e7
 107014fb,30,library,,,Catch@107014fb
 10701550,19,inline,,nothing reaches it; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701550
-10701570,34,inline,,reviewed: compiler-generated deleting destructor of a dump commandlet,FUN_10701570
+10701570,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10701570
 107015a0,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_107015a0
 10701630,151,same,000a46d1,name; reviewed: checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too,UDumpWeaponListCommandlet::Main
 107016c7,20,library,,,Catch@107016c7
 107016db,30,library,,,Catch@107016db
 10701730,19,inline,,nothing reaches it; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701730
-10701750,34,inline,,reviewed: compiler-generated deleting destructor of a dump commandlet,FUN_10701750
+10701750,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10701750
 10701780,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_10701780
 107017f0,17,library,,,_DllMain@12
 10701810,29,inline,,"nothing reaches it; reviewed: copies array elements, from our headers' templates",FUN_10701810
@@ -93,26 +93,26 @@ address,size,status,xbox,how,name
 10703540,100,inline,,"nothing reaches it; reviewed: TArray::SetSize, from our headers' templates",FUN_10703540
 107035b0,110,inline,,"reviewed: TArray::SetSize, from our headers' templates",FUN_107035b0
 10703620,106,inline,,"nothing reaches it; reviewed: TArray::SetSize, from our headers' templates",FUN_10703620
-10703690,5,inline,,reviewed: a jump to TArray<FString>'s destructor at 10703290,FUN_10703690
+10703690,5,inline,,a jump to FUN_10703290: a thunk the linker or compiler makes,FUN_10703690
 107036a0,108,same,00041639,name: constructor or destructor: calls 3/1; arguments,virtual UDecoText::~UDecoText(void)
 10703710,76,same,00041627,calls,UDecoText::UDecoText(void)
-10703760,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UDecoText,FUN_10703760
+10703760,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10703760
 10703790,93,same,00041639,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.33,UDecoText::~UDecoText (compiler generated)
 107037f0,94,same,000416f4,name: constructor or destructor: calls 3/1; arguments,virtual UxUtil::~UxUtil(void)
 10703850,19,same,00041715,name,UxUtil::UxUtil(void)
-10703870,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UxUtil,FUN_10703870
+10703870,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10703870
 107038a0,93,same,000416f4,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.12,UxUtil::~UxUtil (compiler generated)
-10703900,5,inline,,reviewed: a jump to TArray<FGameTypeRecord>'s destructor at 10703300,thunk_FUN_10703300
-10703910,5,inline,,reviewed: a jump to TArray<FMapRecord>'s destructor at 10703360,thunk_FUN_10703360
+10703900,5,inline,,a jump to FUN_10703300: a thunk the linker or compiler makes,thunk_FUN_10703300
+10703910,5,inline,,a jump to FUN_10703360: a thunk the linker or compiler makes,thunk_FUN_10703360
 10703970,10,same,00041799,name,static UDecoText::InternalConstructor(void *)
 10703980,10,same,000417a3,name,static UxUtil::InternalConstructor(void *)
 10703990,93,same,000417c9,name: constructor or destructor: calls 3/1; arguments,virtual UCacheGameTypes::~UCacheGameTypes(void)
 107039f0,19,same,000417b7,name,UCacheGameTypes::UCacheGameTypes(void)
-10703a10,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UCacheGameTypes,FUN_10703a10
+10703a10,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10703a10
 10703a40,93,same,000417c9,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.12,UCacheGameTypes::~UCacheGameTypes (compiler generated)
 10703aa0,93,same,00041843,name: constructor or destructor: calls 3/1; arguments,virtual UCacheMaps::~UCacheMaps(void)
 10703b00,19,same,00041831,name,UCacheMaps::UCacheMaps(void)
-10703b20,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UCacheMaps,FUN_10703b20
+10703b20,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10703b20
 10703b50,93,same,00041843,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.12,UCacheMaps::~UCacheMaps (compiler generated)
 10703bb0,105,inline,,"nothing reaches it; reviewed: TArray::operator=, from our headers' templates",FUN_10703bb0
 10703c20,105,inline,,"reviewed: TArray::operator=, from our headers' templates",FUN_10703c20
@@ -415,19 +415,19 @@ address,size,status,xbox,how,name
 107085d1,8,library,,,Unwind@107085d1
 107085f0,9,library,,,Unwind@107085f0
 10708610,135,same,002caed4,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10708610
-107086a0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUDumpGameListCommandlet pointer to the class; ours registers classes without one,FUN_107086a0
+107086a0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_107086a0
 107086b0,135,same,002cab81,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_107086b0
-10708740,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUDumpMapListCommandlet pointer to the class; ours registers classes without one,FUN_10708740
+10708740,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10708740
 10708750,135,same,002c9b7a,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10708750
-107087e0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUDumpMutatorListCommandlet pointer to the class; ours registers classes without one,FUN_107087e0
+107087e0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_107087e0
 107087f0,135,same,002ca977,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_107087f0
-10708880,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUDumpWeaponListCommandlet pointer to the class; ours registers classes without one,FUN_10708880
+10708880,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10708880
 10708890,133,same,002c8f51,"by hand; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UDecoText, the xbox's 002c8f51, which the matcher missed; same class size and flags",FUN_10708890
-10708920,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUDecoText pointer to the class; ours registers classes without one,FUN_10708920
+10708920,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10708920
 10708930,133,same,002c8fb5,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10708930
-107089c0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUxUtil pointer to the class; ours registers classes without one,FUN_107089c0
-107089d0,21,inline,,"reviewed: a static initializer: UxUtil's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_107089d0
+107089c0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_107089c0
+107089d0,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_107089d0
 107089f0,131,same,002c902d,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_107089f0
-10708a80,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUCacheGameTypes pointer to the class; ours registers classes without one,FUN_10708a80
+10708a80,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10708a80
 10708a90,131,same,002c9094,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10708a90
-10708b20,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUCacheMaps pointer to the class; ours registers classes without one,FUN_10708b20
+10708b20,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10708b20

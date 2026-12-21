@@ -9,13 +9,13 @@ address,size,status,xbox,how,name
 107012ae,20,library,,,Catch@107012ae
 107012c2,30,library,,,Catch@107012c2
 107012f0,29,inline,,"nothing reaches it; reviewed: copies array elements, from our headers' templates",FUN_107012f0
-10701370,18,inline,,reviewed: frees memory through GMalloc; appFree in our headers,FUN_10701370
-107013a0,1,inline,,"reviewed: an empty function; the compiler's, nothing to write",FUN_107013a0
+10701370,18,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10701370
+107013a0,1,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_107013a0
 107013d0,33,inline,00015a3f,"calls: calls 1/1; arguments; code 0.50; reviewed: FString operator+, from our headers",FUN_107013d0
 10701400,19,inline,,"nothing reaches it; reviewed: copies array elements, from our headers' templates",FUN_10701400
-10701480,35,inline,,reviewed: compiler-generated deleting destructor of UIntProperty,FUN_10701480
-107014b0,35,inline,,reviewed: compiler-generated deleting destructor of UBoolProperty,FUN_107014b0
-107014e0,35,inline,,reviewed: compiler-generated deleting destructor of UStrProperty,FUN_107014e0
+10701480,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_10701480
+107014b0,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_107014b0
+107014e0,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_107014e0
 10701510,124,same,00229f16,calls,FResolveInfo::FResolveInfo
 107015d0,185,changed,,"reviewed: written in the port: bindnextport, which the xbox inlined; our BindNextPort",FUN_107015d0
 10701690,710,changed,,"reviewed: written in the port: getlocalhostaddr, the machine's address from its name, where the xbox asked its network stack",getlocalhostaddr
@@ -47,7 +47,7 @@ address,size,status,xbox,how,name
 107024d0,110,same,0022a1a0,name,UHTTPDownload::Serialize
 1070253e,20,library,,,Catch@1070253e
 10702552,30,library,,,Catch@10702552
-107025e0,34,inline,,reviewed: compiler-generated deleting destructor of UHTTPDownload,FUN_107025e0
+107025e0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_107025e0
 10702610,148,inline,,reviewed: compiler-generated destructor of UHTTPDownload,FUN_10702610
 107026b0,2235,changed,0022a3d4,name: strings +0 -5; calls 55/63; code 0.58; reviewed: binds the address getlocalbindaddr gives; the xbox bound any address under system link,UHTTPDownload::Tick
 10702f78,23,library,,,Catch@10702f78
@@ -92,16 +92,16 @@ address,size,status,xbox,how,name
 10703e00,48,same,0022b1f8,name,FSocketData::UpdateFromSocket(void)
 10703e30,28,same,00232bed,name,FArchiveTcpSocket::FArchiveTcpSocket(class FTcpLink *)
 10703e50,6,library,,,virtual FArchiveTcpSocket::~FArchiveTcpSocket(void)
-10703e60,93,inline,,reviewed: compiler-generated vector deleting destructor of FArchiveTcpSocket,FUN_10703e60
+10703e60,93,inline,,"a vector deleting destructor, made by the compiler",FUN_10703e60
 10703ec0,6,inline,,in our headers,virtual FArchiveUdpReader::GetMaxSerializeSize(void)
 10703ed0,6,library,,,virtual FArchiveUdpReader::~FArchiveUdpReader(void)
-10703ee0,93,inline,,reviewed: compiler-generated vector deleting destructor of FArchiveUdpReader,FUN_10703ee0
+10703ee0,93,inline,,"a vector deleting destructor, made by the compiler",FUN_10703ee0
 10703f40,78,inline,,inlined into FServerQueryLink::Poll on the Xbox; reviewed: compiler-generated destructor of FArchiveUdpWriter,virtual FArchiveUdpWriter::~FArchiveUdpWriter(void)
-10703f90,93,inline,,reviewed: compiler-generated vector deleting destructor of FArchiveUdpWriter,FUN_10703f90
+10703f90,93,inline,,"a vector deleting destructor, made by the compiler",FUN_10703f90
 10703ff0,27,same,0022f263,name,virtual FInternetLink::HasBudgetToRecv(void)
 10704010,9,inline,,in our headers,FInternetLink::FInternetLink(void)
 10704020,55,changed,,in our headers; reviewed: written in the port: a link on a given socket. nothing on the pc calls it,FInternetLink::FInternetLink(struct FSocketData)
-10704060,116,inline,,reviewed: compiler-generated vector deleting destructor of FUdpLink,FUN_10704060
+10704060,116,inline,,"a vector deleting destructor, made by the compiler",FUN_10704060
 107040e0,10,same,0022da25,name,virtual FTcpLink::InternalDataAvailable(void)
 107040f0,33,same,0022d949,name,virtual FTcpLink::HasBudgetToRecv(void)
 10704120,54,same,0022da2f,name,virtual FTcpLink::HasSendPending(void)
@@ -113,7 +113,7 @@ address,size,status,xbox,how,name
 107041c0,1,inline,,in our headers,virtual FTcpLink::OnConnectionFailed(void)
 107041d0,1,inline,,in our headers,virtual FTcpLink::OnClosed(void)
 107041e0,1,inline,,in our headers,virtual FTcpLink::OnDataReceived(void)
-107041f0,93,inline,,reviewed: compiler-generated vector deleting destructor of FTcpLink,FUN_107041f0
+107041f0,93,inline,,"a vector deleting destructor, made by the compiler",FUN_107041f0
 10704250,113,same,00232c08,calls,AInternetLink::ResolveFailed(void)
 107042d0,81,inline,,compiler-generated; reviewed: DECLARE_CLASS in our headers makes it,virtual AInternetLink::~AInternetLink(void)
 10704330,7,inline,,nothing reaches it; reviewed: an accessor nothing on the pc calls; scripts and our source use the member,AInternetLink::GetSocket(void)
@@ -169,7 +169,7 @@ address,size,status,xbox,how,name
 10705970,245,changed,002340aa,"name: strings +0 -7; calls 3/6; vcalls -0x0 -0xc; code 0.29; reviewed: binds the address getlocalbindaddr gives, where the xbox bound any under system link",virtual FUdpLink::BindPort(int)
 10705a65,20,library,,,Catch@10705a65
 10705a79,29,library,,,Catch@10705a79
-10705aa0,93,inline,,reviewed: compiler-generated vector deleting destructor of FArchiveTcpWriter,FUN_10705aa0
+10705aa0,93,inline,,"a vector deleting destructor, made by the compiler",FUN_10705aa0
 10705b00,139,same,002330c1,string,AInternetLink::Resolved(struct FIpAddr const &)
 10705b90,333,inline,00099f62,"calls; reviewed: TArray::Realloc, from our headers' templates",TArray::Realloc
 10705cb2,20,library,,,Catch@10705cb2
@@ -194,7 +194,7 @@ address,size,status,xbox,how,name
 10706554,20,library,,,Catch@10706554
 10706568,30,library,,,Catch@10706568
 107065a0,77,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: the destructor the xbox inlined at 0x0023466a; the same as our source",virtual FArchiveTcpReader::~FArchiveTcpReader(void)
-107065f0,93,inline,,reviewed: compiler-generated vector deleting destructor of FArchiveTcpReader,FUN_107065f0
+107065f0,93,inline,,"a vector deleting destructor, made by the compiler",FUN_107065f0
 10706650,245,same,002349ba,name; reviewed: checked by hand: the same as our source,virtual FTcpLink::SetLinkMode(enum ETcpLinkMode)
 10706750,17,library,,,_DllMain@12
 10706770,15,inline,,"nothing reaches it; reviewed: an operator<< for FArchive, from our headers",FUN_10706770
@@ -232,7 +232,7 @@ address,size,status,xbox,how,name
 10706ed0,19,inline,,compiler-generated,AMasterServerGameStats::AMasterServerGameStats(void)
 10706ef0,40,inline,,compiler-generated,AMasterServerGameStats::AMasterServerGameStats(class AMasterServerGameStats const &)
 10706f20,34,inline,,compiler-generated,AMasterServerGameStats::operator=(class AMasterServerGameStats const &)
-10706f50,34,inline,,nothing reaches it; reviewed: DECLARE_CLASS in our headers makes it,FUN_10706f50
+10706f50,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10706f50
 10706f80,96,same,00229c06,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.12,AMasterServerGameStats::~AMasterServerGameStats
 10706fe0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AInternetLink::StaticClass(void)
 10706ff0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AInternetLink::StaticPackageName(void)
@@ -241,7 +241,7 @@ address,size,status,xbox,how,name
 10707040,10,same,00229bd2,name,static AInternetLink::InternalConstructor(void *)
 10707050,112,inline,,compiler-generated; reviewed: compiler-generated copy constructor of AInternetLink,AInternetLink::AInternetLink(class AInternetLink const &)
 107070c0,106,inline,,compiler-generated,AInternetLink::operator=(class AInternetLink const &)
-10707130,34,inline,,nothing reaches it; reviewed: DECLARE_CLASS in our headers makes it,FUN_10707130
+10707130,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10707130
 10707160,113,inline,,"inlined into ATcpLink::CheckConnectionQueue on the Xbox; reviewed: the script event Accepted, which our source calls by name; the matcher paired it with UStruct::IsChildOf",ATcpLink::Accepted(void)
 107071e0,113,same,0023170b,calls,ATcpLink::Opened(void)
 10707260,113,same,00231742,calls,ATcpLink::Closed(void)
@@ -265,12 +265,12 @@ address,size,status,xbox,how,name
 10707570,10,same,00229be6,name,static AUdpLink::InternalConstructor(void *)
 10707580,154,inline,,compiler-generated,AUdpLink::AUdpLink(class AUdpLink const &)
 10707620,90,inline,,compiler-generated,AUdpLink::operator=(class AUdpLink const &)
-10707680,34,inline,,nothing reaches it; reviewed: DECLARE_CLASS in our headers makes it,FUN_10707680
+10707680,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10707680
 107076b0,96,same,00231254,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.12,AUdpLink::~AUdpLink_deleting
 10707710,16,inline,,"nothing reaches it; reviewed: constructs or destroys a struct member, from our headers",FUN_10707710
-10707720,9,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_10707720
+10707720,9,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10707720
 10707730,16,inline,,"nothing reaches it; reviewed: constructs or destroys a struct member, from our headers",FUN_10707730
-10707740,9,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_10707740
+10707740,9,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10707740
 10707760,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMasterServerLink::StaticClass(void)
 10707770,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMasterServerLink::StaticPackageName(void)
 10707780,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static AMasterServerLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -280,7 +280,7 @@ address,size,status,xbox,how,name
 10707840,96,same,00229c80,name,AMasterServerLink::AMasterServerLink(void)
 107078a0,200,inline,,compiler-generated,AMasterServerLink::AMasterServerLink(class AMasterServerLink const &)
 10707970,171,inline,,compiler-generated,AMasterServerLink::operator=(class AMasterServerLink const &)
-10707a20,34,inline,,nothing reaches it; reviewed: DECLARE_CLASS in our headers makes it,FUN_10707a20
+10707a20,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10707a20
 10707a50,96,same,00229c5f,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.11,AMasterServerLink::~AMasterServerLink_deleting
 10707ab0,13,inline,,"nothing reaches it; reviewed: constructs or destroys a struct member, from our headers",FUN_10707ab0
 10707ac0,6,library,,,CORE.DLL::FString::~FString
@@ -294,7 +294,7 @@ address,size,status,xbox,how,name
 10707ca0,78,same,00229e8a,name,AMasterServerUplink::AMasterServerUplink(void)
 10707cf0,130,inline,,compiler-generated,AMasterServerUplink::AMasterServerUplink(class AMasterServerUplink const &)
 10707d80,76,inline,,compiler-generated,AMasterServerUplink::operator=(class AMasterServerUplink const &)
-10707dd0,34,inline,,nothing reaches it; reviewed: DECLARE_CLASS in our headers makes it,FUN_10707dd0
+10707dd0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10707dd0
 10707e00,96,same,00229ea7,vtable: constructor or destructor: calls 2/9; vcalls -0xc -0x1c; code 0.11,AMasterServerUplink::~AMasterServerUplink_deleting
 10707e60,143,same,0022fa6f,name,"AServerQueryClient::delegateOnPingTimeout(int, unsigned char)"
 10707ef0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AServerQueryClient::StaticClass(void)
@@ -305,10 +305,10 @@ address,size,status,xbox,how,name
 10707fa0,90,inline,,compiler-generated,AServerQueryClient::AServerQueryClient(void)
 10708000,100,inline,,compiler-generated,AServerQueryClient::AServerQueryClient(class AServerQueryClient const &)
 10708070,94,inline,,compiler-generated,AServerQueryClient::operator=(class AServerQueryClient const &)
-107080d0,34,inline,,nothing reaches it; reviewed: DECLARE_CLASS in our headers makes it,FUN_107080d0
+107080d0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_107080d0
 10708100,96,same,00229cbd,vtable: constructor or destructor: vcalls +0xc -0x1c; code 0.12,AServerQueryClient::~AServerQueryClient_deleting
 10708160,16,inline,,"nothing reaches it; reviewed: constructs or destroys a struct member, from our headers",FUN_10708160
-10708170,9,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_10708170
+10708170,9,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10708170
 10708180,70,inline,,compiler-generated,FQueryData::FQueryData(void)
 107081d0,78,inline,,compiler-generated; reviewed: compiler-generated destructor of FQueryData,FQueryData::~FQueryData(void)
 10708220,89,inline,,compiler-generated,FQueryData::FQueryData(struct FQueryData const &)
@@ -321,7 +321,7 @@ address,size,status,xbox,how,name
 107083a0,13,inline,,"nothing reaches it; reviewed: constructs or destroys a struct member, from our headers",FUN_107083a0
 107083b0,6,library,,,ENGINE.DLL::FServerResponseLine::~FServerResponseLine
 107083c0,16,inline,,"nothing reaches it; reviewed: constructs or destroys a struct member, from our headers",FUN_107083c0
-107083d0,9,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_107083d0
+107083d0,9,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_107083d0
 10708450,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of FQueryData,FUN_10708450
 10708540,10,same,00229cde,name: constructor or destructor: code 0.50,static AMasterServerGameStats::InternalConstructor(void *)
 10708550,168,inline,,inlined into ATcpLink::PollConnections on the Xbox,ATcpLink::ReceivedText(class FString const &)
@@ -329,7 +329,7 @@ address,size,status,xbox,how,name
 107086b0,97,inline,,compiler-generated; reviewed: DECLARE_CLASS in our headers makes it,virtual ATcpLink::~ATcpLink(void)
 10708720,144,inline,,compiler-generated,ATcpLink::ATcpLink(class ATcpLink const &)
 107087b0,88,inline,,compiler-generated,ATcpLink::operator=(class ATcpLink const &)
-10708810,34,inline,,nothing reaches it; reviewed: DECLARE_CLASS in our headers makes it,FUN_10708810
+10708810,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10708810
 10708840,96,same,002323cd,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.12,ATcpLink::~ATcpLink_deleting
 107088a0,185,inline,,reviewed: a script event; our source calls it by name,"AUdpLink::ReceivedText(struct FIpAddr const &, class FString const &)"
 10708960,185,inline,,reviewed: a script event; our source calls it by name,"AUdpLink::ReceivedLine(struct FIpAddr const &, class FString const &)"
@@ -351,13 +351,13 @@ address,size,status,xbox,how,name
 10709160,88,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10709160
 10709200,125,inline,,"nothing reaches it; reviewed: TArray or TMap code, from our headers' templates",FUN_10709200
 10709280,106,inline,,"nothing reaches it; reviewed: TArray or TMap code, from our headers' templates",FUN_10709280
-107092f0,5,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_107092f0
+107092f0,5,inline,,a jump to FUN_10709160: a thunk the linker or compiler makes,FUN_107092f0
 10709310,125,inline,,"nothing reaches it; reviewed: TArray or TMap code, from our headers' templates",FUN_10709310
 10709390,106,inline,,"nothing reaches it; reviewed: TArray or TMap code, from our headers' templates",FUN_10709390
 10709410,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of FArchiveTcpReader,FUN_10709410
 10709440,96,inline,,compiler-generated; reviewed: DECLARE_CLASS in our headers makes it,virtual AMasterServerClient::~AMasterServerClient(void)
 107094a0,107,inline,,compiler-generated,AMasterServerClient::AMasterServerClient(void)
-10709510,34,inline,,nothing reaches it; reviewed: DECLARE_CLASS in our headers makes it,FUN_10709510
+10709510,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10709510
 10709540,96,same,00229d70,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.11,AMasterServerClient::~AMasterServerClient_deleting
 107095b0,149,inline,,"nothing reaches it; reviewed: TArray or TMap code, from our headers' templates",FUN_107095b0
 10709650,10,same,00229de0,name: constructor or destructor: calls 1/2; code 0.33,static AMasterServerClient::InternalConstructor(void *)
@@ -463,7 +463,7 @@ address,size,status,xbox,how,name
 1070cf40,33,same,0022c2d3,name,UTcpipConnection::UTcpipConnection(void)
 1070cf70,124,inline,,compiler-generated; reviewed: compiler-generated copy constructor of UTcpipConnection,UTcpipConnection::UTcpipConnection(class UTcpipConnection const &)
 1070cff0,104,inline,,compiler-generated,UTcpipConnection::operator=(class UTcpipConnection const &)
-1070d060,34,inline,,nothing reaches it; reviewed: DECLARE_CLASS in our headers makes it,FUN_1070d060
+1070d060,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1070d060
 1070d090,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UTcpNetDriver::StaticClass(void)
 1070d0a0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UTcpNetDriver::StaticPackageName(void)
 1070d0b0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UTcpNetDriver::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -472,7 +472,7 @@ address,size,status,xbox,how,name
 1070d150,26,same,0022bc96,name: constructor or destructor: code 0.33,UTcpNetDriver::UTcpNetDriver(void)
 1070d170,129,inline,,compiler-generated,UTcpNetDriver::UTcpNetDriver(class UTcpNetDriver const &)
 1070d200,116,inline,,compiler-generated,UTcpNetDriver::operator=(class UTcpNetDriver const &)
-1070d280,34,inline,,nothing reaches it; reviewed: DECLARE_CLASS in our headers makes it,FUN_1070d280
+1070d280,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1070d280
 1070d2b0,16,inline,,"compiler-generated; reviewed: compiler-generated default constructor of GameSpyMgr, from gamespymgr.dll's header; nothing calls it",GameSpyMgr::GameSpyMgr(void)
 1070d2c0,123,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: the GameSpy manager's constructor, inlined from gamespymgr.dll; a stand-in in our source","GameSpyMgr::GameSpyMgr(class UEngine *, int)"
 1070d340,10,changed,,in our headers; reviewed: written in the port: inlined from gamespymgr.dll; in our stand-in,GameSpyMgr::GetLocalID(void)
@@ -482,7 +482,7 @@ address,size,status,xbox,how,name
 1070d470,6,library,,,GameSpyCDKeyResponseInterface::~GameSpyCDKeyResponseInterface(void)
 1070d480,11,inline,,compiler-generated,GameSpyCDKeyResponseInterface::GameSpyCDKeyResponseInterface(class GameSpyCDKeyResponseInterface const &)
 1070d490,5,inline,,compiler-generated,GameSpyCDKeyResponseInterface::operator=(class GameSpyCDKeyResponseInterface const &)
-1070d4a0,9,inline,,"reviewed: constructs or destroys a struct member, from our headers",FUN_1070d4a0
+1070d4a0,9,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_1070d4a0
 1070d4b0,55,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: ends the GameSpy registration; the xbox's was empty","AMasterServerUplink::execGameSpyUnRegister(struct FFrame &, void *)"
 1070d4f0,102,same,0022fe06,name,"AMasterServerUplink::execGameSpyThink(struct FFrame &, void *)"
 1070d560,101,same,0022fdca,name; reviewed: checked by hand: the same as our source,virtual AMasterServerUplink::Poll(int)
@@ -491,9 +491,9 @@ address,size,status,xbox,how,name
 1070d600,39,same,0022fe4f,vtable,virtual AMasterServerUplink::PostScriptDestroyed(void)
 1070d6c0,9,inline,0003323a,"calls: arguments; vcalls -0xc; reviewed: destroys a TMap pair, from our headers' templates",FUN_1070d6c0
 1070d6f0,10,same,0022cf18,name,static UTcpipConnection::InternalConstructor(void *)
-1070d700,96,new,,,FUN_1070d700
+1070d700,96,inline,,"a vector deleting destructor, made by the compiler",FUN_1070d700
 1070d760,10,same,0022c338,name,static UTcpNetDriver::InternalConstructor(void *)
-1070d770,96,new,,,FUN_1070d770
+1070d770,96,inline,,"a vector deleting destructor, made by the compiler",FUN_1070d770
 1070d7d0,193,same,002305a9,calls,FMasterServerUplinkLink::FindClient
 1070d87c,20,library,,,Catch@1070d87c
 1070d890,30,library,,,Catch@1070d890
@@ -506,7 +506,7 @@ address,size,status,xbox,how,name
 1070db3c,20,library,,,Catch@1070db3c
 1070db50,30,library,,,Catch@1070db50
 1070db70,93,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070db70
-1070dbd0,15,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_1070dbd0
+1070dbd0,15,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_1070dbd0
 1070dbe0,44,inline,000b18ee,"calls; reviewed: destroys a range of TMap pairs, from our headers' templates",FUN_1070dbe0
 1070dc10,364,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: disconnects a client whose cd key did not pass",FMasterServerUplinkLink::ClientAuthFailed
 1070dd7c,20,library,,,Catch@1070dd7c
@@ -652,10 +652,10 @@ address,size,status,xbox,how,name
 10712a2a,20,library,,,Catch@10712a2a
 10712a3e,29,library,,,Catch@10712a3e
 10712a90,19,inline,,nothing reaches it; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for UCompressCommandlet,FUN_10712a90
-10712ab0,34,inline,,reviewed: compiler-generated deleting destructor of UCompressCommandlet,FUN_10712ab0
+10712ab0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10712ab0
 10712ae0,81,inline,,reviewed: compiler-generated destructor of UCompressCommandlet,FUN_10712ae0
 10712b70,19,inline,,nothing reaches it; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for UDecompressCommandlet,FUN_10712b70
-10712b90,34,inline,,reviewed: compiler-generated deleting destructor of UDecompressCommandlet,FUN_10712b90
+10712b90,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10712b90
 10712bc0,81,inline,,reviewed: compiler-generated destructor of UDecompressCommandlet,FUN_10712bc0
 10712c20,541,same,0022d1aa,"name: calls 14/16; vcalls +0x0; code 0.40; reviewed: checked by hand: the same; its last message goes to GWarn on both, which our source now does too",UDecompressCommandlet::Main
 10712e3d,20,library,,,Catch@10712e3d
@@ -1212,35 +1212,35 @@ address,size,status,xbox,how,name
 1071733b,26,library,,,Unwind@1071733b
 10717360,9,library,,,Unwind@10717360
 10717380,135,same,002d09cf,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of HTTPDownload; same class size and flags as the xbox,FUN_10717380
-10717410,11,new,,,FUN_10717410
+10717410,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10717410
 10717420,136,same,002d05ec,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of MasterServerGameStats; same class size and flags as the xbox,FUN_10717420
-107174b0,11,new,,,FUN_107174b0
+107174b0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_107174b0
 107174c0,136,same,002d0656,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of InternetLink; same class size and flags as the xbox,FUN_107174c0
-10717550,11,new,,,FUN_10717550
-10717560,21,new,,,FUN_10717560
+10717550,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10717550
+10717560,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_10717560
 10717580,134,same,002d06d5,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of TcpLink; same class size and flags as the xbox,FUN_10717580
-10717610,11,new,,,FUN_10717610
-10717620,21,new,,,FUN_10717620
+10717610,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10717610
+10717620,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_10717620
 10717640,134,same,002d0754,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UdpLink; same class size and flags as the xbox,FUN_10717640
-107176d0,11,new,,,FUN_107176d0
-107176e0,21,new,,,FUN_107176e0
+107176d0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_107176d0
+107176e0,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_107176e0
 10717700,136,same,002d07d3,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of MasterServerLink; same class size and flags as the xbox,FUN_10717700
-10717790,11,new,,,FUN_10717790
-107177a0,21,new,,,FUN_107177a0
+10717790,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10717790
+107177a0,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_107177a0
 107177c0,134,same,002d0852,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of MasterServerUplink; same class size and flags as the xbox,FUN_107177c0
-10717850,11,new,,,FUN_10717850
-10717860,21,new,,,FUN_10717860
+10717850,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10717850
+10717860,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_10717860
 10717880,134,same,002d08d1,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ServerQueryClient; same class size and flags as the xbox,FUN_10717880
-10717910,11,new,,,FUN_10717910
-10717920,21,new,,,FUN_10717920
+10717910,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10717910
+10717920,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_10717920
 10717940,134,same,002d0950,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of MasterServerClient; same class size and flags as the xbox,FUN_10717940
-107179d0,11,new,,,FUN_107179d0
-107179e0,21,new,,,FUN_107179e0
+107179d0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_107179d0
+107179e0,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_107179e0
 10717a00,136,same,002d0a3a,"string: code 0.50; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of TcpipConnection; the same flags, and the size is 4 less, as the engine's connection is",FUN_10717a00
-10717a90,11,new,,,FUN_10717a90
+10717a90,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10717a90
 10717aa0,135,same,002d0aa5,"string: code 0.50; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of TcpNetDriver; the same flags, and 0xb8 bytes without the xbox's system link members",FUN_10717aa0
-10717b30,11,new,,,FUN_10717b30
+10717b30,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10717b30
 10717b40,136,same,002d0b10,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of CompressCommandlet; same class size and flags as the xbox,FUN_10717b40
-10717bd0,11,new,,,FUN_10717bd0
+10717bd0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10717bd0
 10717be0,136,same,002d0b7b,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of DecompressCommandlet; same class size and flags as the xbox,FUN_10717be0
-10717c70,11,new,,,FUN_10717c70
+10717c70,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10717c70

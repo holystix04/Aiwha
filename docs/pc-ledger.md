@@ -21,6 +21,8 @@ python3 tools/pc_ledger.py --show engine:10360ac0 core:10101200
 - `tools/pc_ledger.py` writes the ledger and updates the table in `README.md`.
 - `--show` prints what was compared for a function, using its PC address, beside its
   Xbox counterpart. Give it several to see them all from one run of the ledger.
+- `--redundant` lists the rows of `progress/pc/reviewed.csv` that the code-shape rules
+  (see `inline` below) settle the same way by themselves, so the hand row can go.
 
 Both need the game files to be set up with `tools/setup_env.py`. They also need the
 `capstone` package that the setup installs into `~/.cache/aiwha/venv`, so run the ledger
@@ -35,9 +37,22 @@ with that environment's Python.
 | `changed` | Set by a person: it really differs, and our source needs the PC behaviour. |
 | `new` | No Xbox function matches it, our source does not have it, and the game reaches it: still to write. |
 | `unused` | As `new`, or as an unmatched function our source has, but nothing the game runs reaches it. Either nothing reaches it at all, or only the editor does, or only the binaries the port replaces do. The `how` column says which. |
-| `inline` | A function from our headers, or one the compiler generates (copy constructor, `operator=`, the static constructor `IMPLEMENT_CLASS` makes), that the Xbox build inlined everywhere. This includes PC functions whose matched callers only match their Xbox counterparts once the function is inlined into them. With no Xbox counterpart, a few kinds are `inline` by name alone: an instance of one of our templates (`TArray`, `TMap` and the like); `StaticClass`, `StaticPackageName` and `operator new`, which `DECLARE_CLASS` writes; a compiler-generated destructor; and `Class::X` where our headers declare `Class::eventX`, the event wrapper. |
+| `inline` | A function from our headers, or one the compiler generates (copy constructor, `operator=`, the static constructor `IMPLEMENT_CLASS` makes), that the Xbox build inlined everywhere. This includes PC functions whose matched callers only match their Xbox counterparts once the function is inlined into them. With no Xbox counterpart, a few kinds are `inline` by name alone: an instance of one of our templates (`TArray`, `TMap` and the like); `StaticClass`, `StaticPackageName` and `operator new`, which `DECLARE_CLASS` writes; a compiler-generated destructor; and `Class::X` where our headers declare `Class::eventX`, the event wrapper. An unnamed function with no Xbox counterpart is also `inline` by its code's shape: a vector or scalar deleting destructor; a trivial body of up to 12 bytes (`ret`, or a constant returned); a jump thunk of up to 8 bytes; a forwarder that passes the call on to a member's virtual; one only exception unwinding calls; and the two start-up initialisers `IMPLEMENT_CLASS` makes, one that only stores the class into its exported `autoclass` pointer and one that only stores the native table and jumps to `RegisterNatives`. Hand rows the shape rules settle the same way are redundant: `--redundant` lists them. |
 | `replaced` | It is in a binary the port replaces with its own code: `d3ddrv.dll`, `windrv.dll`, `alaudio.dll` and `gamespymgr.dll`. Also set by hand on engine code only the PC's renderer needs, which the port's renderer does its own way: the light map scene nodes, the fluid surface's and frame grid's vertex fills, the vertex streams, `FRenderInterface` and the null render device (see `docs/pc-renderer.md`). |
 | `library` | Exception-handling funclets, import thunks, the C runtime's start-up code, and the D3DX library in the exe. |
+
+The code-shape rules can hide two kinds of real difference:
+
+- **A trivial body can be an override our class lacks.** The base's body may return
+  something else. Guarding against this, the rules only see functions left unmatched.
+  For the 427 classes whose vtables have as many slots as the Xbox's, every slot,
+  trivial or not, is paired with its Xbox counterpart first. That leaves the 8 classes
+  whose slot counts differ, and vtables that are not exported. Their trivial-bodied
+  slots need checking by hand against our classes.
+- **Only unwinding calls a function.** That is right for the destructors of locals our
+  headers have, and wrong for a class our source lacks altogether. Core's
+  `FClock::~FClock` is the known case. It is named, and the rules only look at
+  unnamed functions, so its `new` row stays.
 
 Whether our source has a function comes from `tools/srcindex.py`, a rough reader of our
 `.h` and `.cpp` files that lists what they define: members by `Class::Name`, free functions
