@@ -358,10 +358,10 @@ in the sections above.
 
 - The materials' stages (see "A material's stages"): a camera taken to one spot for each material of `geo_01c`, `geo_05a`,
   `ras_01b`, `ras_02b`, `ras_03a`, `yyy_06a`, `yyy_35a` and `dm_canyon`, before and after, with bump mapping at 0 and, on
-  three of the maps, at 2. What changed: the floors of `ras_03a` and `geo_01c` reflect less or, at 0, not at all; the bacta
-  and grenade dispensers' lights show when off (`ras_02b`); the tactical screens over the bridge's consoles show
+  three of the maps, at 2. What changed: the floors of `ras_03a` and `geo_01c` reflect less or, at 0, not at all; the
+  `BDDispenser`'s lights show when it is off (`ras_02b`); the tactical screens over the bridge's consoles show
   (`ras_03a`); the hall's lamps are full bright; the tree plates of `yyy_35a` keep their shape. Not seen, as no map toured
-  shows one: the subtracting combiners of a hacked console, nested combiners in the arena's rezzing droids, projectors on masked
+  shows one: the subtracting combiners of a hacked console, nested combiners in the arena's spires, projectors on masked
   surfaces, a terrain layer of method 2, and a mesh lit by five lights. The Metal backend has the same change, not compiled.
 - The helmet's glass: the PC gives it the scene as its self illumination (`engine.dll` `0x104129e0`), so it is unlit. The
   port gave it as the specular, so the vertices lit the glass, and with bump mapping on it was dimmed again. The HUD's text
