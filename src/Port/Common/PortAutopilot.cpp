@@ -723,7 +723,8 @@ struct FAutopilot
             else
                 Providers(Actor->Tag, Depth + 1, Here, Out, Seen);
         }
-        // a script that triggers the event further on, and what it waits for first
+        // a script that triggers the event further on, or sets the collision of what has it as its tag (a way out that
+        // does not collide is opened so), and what it waits for first
         for (INT i = 0; i < Level->Actors.Num(); i++)
         {
             AActor* Controller = Level->Actors[i];
@@ -738,7 +739,10 @@ struct FAutopilot
             for (INT j = Max(*At, 0); j < Actions->Num(); j++)
             {
                 UObject* Action = (*Actions)[j];
-                FName* Fires = Action && Is(Action, "ACTION_TriggerEvent") ? Field<FName>(Action, TEXT("Event")) : nullptr;
+                FName* Fires = !Action                            ? nullptr
+                             : Is(Action, "ACTION_TriggerEvent") ? Field<FName>(Action, TEXT("Event"))
+                             : Is(Action, "ACTION_SetCollision") ? Field<FName>(Action, TEXT("CollideActorTag"))
+                                                                : nullptr;
                 if (Fires && *Fires == Event)
                 {
                     Waits(Controller, Depth + 1, Why + " <- script " + (*Script)->GetName(), Out, Seen);
@@ -912,6 +916,11 @@ struct FAutopilot
                     FString* Url = Field<FString>(Actor, TEXT("URL"));
                     if (Url && strpbrk(**Url, "/#") && BoolOf(Actor, TEXT("bEnabled")) != 0 && Actor->bCollideActors)
                         Out.push_back({FGoal::Exit, Actor, NAME_None, std::string("exit to ") + **Url});
+                    // a way out that is off is turned on by its tag (Teleporter.Trigger) or made solid by a script's
+                    // ACTION_SetCollision: what does that is what the end waits for, whether or not a script waits on
+                    // it too
+                    else if (Url && strpbrk(**Url, "/#") && Actor->Tag != NAME_None && Actor->Tag != Actor->GetClass()->GetFName())
+                        Providers(Actor->Tag, 0, std::string("exit ") + Actor->GetName() + " off, tag " + *Actor->Tag, Out, Seen);
                 }
             }
             for (size_t i = First; Pass == 1 && i < Out.size(); i++)
