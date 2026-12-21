@@ -4,6 +4,7 @@
 
 #include "Core.h"
 #include "Karma.h"
+#include "PCSort.h"
 
 
 namespace
@@ -652,7 +653,7 @@ namespace
             Removed.AddItem(0);
         }
         const INT Total = Contacts.Num();
-        qsort(Contacts.GetData(), Count, sizeof(MdtContact*), MdtSplitComparePenetration);
+        PCQsort(Contacts.GetData(), Count, sizeof(MdtContact*), MdtSplitComparePenetration);
         for (INT Rows = Group->Base.MaxRows; Rows > Group->Base.SplitRows;)
         {
             if (static_cast<DOUBLE>(WithFriction) / Count < World->SplitFrictionShare || !WithFriction)
