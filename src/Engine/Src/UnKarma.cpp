@@ -603,7 +603,11 @@ namespace
                     N = (V1 - V0) ^ (V2 - V1);
                     const FLOAT SizeSquared = N.X * N.X + N.Y * N.Y + N.Z * N.Z;
                     if (SizeSquared > 0.f)
-                        N = N * (1.f / sqrtf(SizeSquared));
+                    {
+                        // the inverse root stays a double (pc engine 0x1057f3a0)
+                        const DOUBLE Inv = 1.0 / sqrt(static_cast<DOUBLE>(SizeSquared));
+                        N = FVector(static_cast<FLOAT>(Inv * N.X), static_cast<FLOAT>(Inv * N.Y), static_cast<FLOAT>(Inv * N.Z));
+                    }
                     else
                         N = FVector(1.f, 0.f, 0.f);
                     AddedTriangles++;
@@ -630,7 +634,8 @@ namespace
         while (iNode != -1)
         {
             const FBspNode& Node = Model->Nodes[iNode];
-            const FLOAT Dist = (Node.Plane | Sphere) - Node.Plane.W;
+            // the terms in the pc's order here and in Offset's size below (engine 0x1057f4d0)
+            const FLOAT Dist = Node.Plane.Z * Sphere.Z + Node.Plane.Y * Sphere.Y + Node.Plane.X * Sphere.X - Node.Plane.W;
             if (-Sphere.W > Dist)
             {
                 iNode = Node.iChild[0];
@@ -647,7 +652,7 @@ namespace
                 const FBspSurf& Surf = Model->Surfs[Poly.iSurf];
                 const FVector Offset = Sphere - Poly.Unknown2C;
                 const FLOAT Reach = Poly.Unknown2C.W + Sphere.W;
-                if (!(Reach * Reach > Offset.SizeSquared()) || Poly.NumVertices == 0 || (Surf.PolyFlags & 8))
+                if (!(Reach * Reach > Offset.Z * Offset.Z + Offset.Y * Offset.Y + Offset.X * Offset.X) || Poly.NumVertices == 0 || (Surf.PolyFlags & 8))
                     continue;
                 for (INT v = 0; v < Poly.NumVertices; v++)
                 {
@@ -673,10 +678,10 @@ namespace
                     if (1e-4f > ((V1 - V0) ^ (V2 - V1)).SizeSquared())
                         continue;
                     Tri->Normal = &Data->Normals[Data->NormalCount].X;
-                    // the fan's outer edges collide: the first edge on the first triangle, the last on the last
+                    // the fan's outer edges collide: the first edge on the first triangle and each triangle's far one. pc:
+                    // the edge back to the first corner was to get 0x10 on the last triangle, but the engine tests for
+                    // one past it (0x1057f7f5), so that edge never collides as an edge
                     Tri->Flags = t == 0 ? 0xd : 9;
-                    if (t == Poly.NumVertices - 3)
-                        Tri->Flags |= 0x10;
                     FKTriangleData& TriData = Data->Data[Data->TriangleCount];
                     TriData.Friction = 1.f;
                     TriData.Restitution = 1.f;
@@ -706,6 +711,20 @@ namespace
         GTempLineBatcher->AddLine(Start * 50.f, End * 50.f, Color);
     }
 
+    // a static mesh corner in the world, in metres. pc: the engine adds each sum's terms in an order of its own
+    // (engine 0x1058db99 to 0x1058e49e); Last has the term each of X, Y and Z adds last before the position.
+    FVector KMeshCorner(const FMatrix& TM, const FVector& P, const BYTE (&Last)[3])
+    {
+        FVector Out;
+        for (INT i = 0; i < 3; i++)
+        {
+            const FLOAT Terms[3] = { P.X * TM.M[0][i], P.Y * TM.M[1][i], P.Z * TM.M[2][i] };
+            const INT L = Last[i];
+            (&Out.X)[i] = (Terms[L == 0 ? 1 : 0] + Terms[L == 2 ? 1 : 2] + Terms[L] + TM.M[3][i]) * 0.02f;
+        }
+        return Out;
+    }
+
     // 0x0008d6d4. name invented. fills the list with the level's triangles touching the sphere: terrain, bsp and
     // static meshes that block karma without simple karma collision. a static mesh triangle that does not fit ends
     // the search, leaving the memory mark unpopped. the xbox also points three globals at each static mesh's arrays at 0xfc, 0x108 and 0x114 (0x47f008
@@ -726,7 +745,14 @@ namespace
             for (INT i = 0; i < Zone->Terrains.Num(); i++)
             {
                 ATerrainInfo* Terrain = Zone->Terrains[i];
-                const FVector Local = Terrain->WorldToHeightmap(Sphere);
+                // the difference and the sums in double (pc engine 0x1058d21b)
+                const FVector* ToMap = Terrain->ToHeightmap; // the origin, then the axes
+                const DOUBLE DX = static_cast<DOUBLE>(Sphere.X) - ToMap[0].X;
+                const DOUBLE DY = static_cast<DOUBLE>(Sphere.Y) - ToMap[0].Y;
+                const DOUBLE DZ = static_cast<DOUBLE>(Sphere.Z) - ToMap[0].Z;
+                const FVector Local(static_cast<FLOAT>(DX * ToMap[1].X + DY * ToMap[1].Y + DZ * ToMap[1].Z),
+                    static_cast<FLOAT>(DX * ToMap[2].X + DY * ToMap[2].Y + DZ * ToMap[2].Z),
+                    static_cast<FLOAT>(DX * ToMap[3].X + DY * ToMap[3].Y + DZ * ToMap[3].Z));
                 const FLOAT RadiusX = fabsf(Sphere.W / Terrain->TerrainScale.X);
                 const FLOAT RadiusY = fabsf(Sphere.W / Terrain->TerrainScale.Y);
                 INT Min[2], Max[2];
@@ -773,22 +799,32 @@ namespace
                 const FVector P0 = Mesh->VertexStream.Vertices[Source->VertexIndices[0]].Position;
                 const FVector P1 = Mesh->VertexStream.Vertices[Source->VertexIndices[1]].Position;
                 const FVector P2 = Mesh->VertexStream.Vertices[Source->VertexIndices[2]].Position;
-                const FVector LocalNormal = ((P1 - P2) ^ (P0 - P2)).SafeNormal();
-                const FVector WorldNormal = NormalToWorld.TransformNormal(LocalNormal).SafeNormal();
+                // both normalised with the root's estimate, their terms added in the pc's order (engine 0x1058da4d, 0x1058de64)
+                FVector LocalNormal = (P1 - P2) ^ (P0 - P2);
+                const FLOAT LocalSize = LocalNormal.Z * LocalNormal.Z + LocalNormal.Y * LocalNormal.Y + LocalNormal.X * LocalNormal.X;
+                if (LocalSize != 0.f)
+                    LocalNormal = LocalNormal * appInvSqrtEst(LocalSize);
+                FVector WorldNormal(
+                    LocalNormal.X * NormalToWorld.M[0][0] + LocalNormal.Z * NormalToWorld.M[2][0] + LocalNormal.Y * NormalToWorld.M[1][0],
+                    LocalNormal.X * NormalToWorld.M[0][1] + LocalNormal.Z * NormalToWorld.M[2][1] + LocalNormal.Y * NormalToWorld.M[1][1],
+                    LocalNormal.X * NormalToWorld.M[0][2] + LocalNormal.Z * NormalToWorld.M[2][2] + LocalNormal.Y * NormalToWorld.M[1][2]);
+                const FLOAT WorldSize = WorldNormal.X * WorldNormal.X + WorldNormal.Z * WorldNormal.Z + WorldNormal.Y * WorldNormal.Y;
+                if (WorldSize != 0.f)
+                    WorldNormal = WorldNormal * appInvSqrtEst(WorldSize);
                 const FVector Facing = Determinant < 0.f ? WorldNormal * -1.f : WorldNormal;
                 // the corners are swapped unless the transform mirrors
                 if (Determinant <= 0.f)
                 {
-                    V[0] = LocalToWorld.TransformFVector(P0) * 0.02f;
-                    V[1] = LocalToWorld.TransformFVector(P1) * 0.02f;
-                    V[2] = LocalToWorld.TransformFVector(P2) * 0.02f;
+                    V[0] = KMeshCorner(LocalToWorld, P0, { 0, 1, 2 });
+                    V[1] = KMeshCorner(LocalToWorld, P1, { 1, 0, 0 });
+                    V[2] = KMeshCorner(LocalToWorld, P2, { 0, 0, 0 });
                     Normal = Facing * -1.f;
                 }
                 else
                 {
-                    V[0] = LocalToWorld.TransformFVector(P0) * 0.02f;
-                    V[1] = LocalToWorld.TransformFVector(P2) * 0.02f;
-                    V[2] = LocalToWorld.TransformFVector(P1) * 0.02f;
+                    V[0] = KMeshCorner(LocalToWorld, P0, { 1, 1, 2 });
+                    V[1] = KMeshCorner(LocalToWorld, P2, { 0, 0, 0 });
+                    V[2] = KMeshCorner(LocalToWorld, P1, { 0, 1, 2 });
                     Normal = Facing;
                 }
                 Tri->Flags = 0x1d;
@@ -916,8 +952,10 @@ namespace
         FVector Position, Normal;
         MdtContactGetPosition(DynamicContact, &Position.X);
         MdtContactGetNormal(DynamicContact, &Normal.X);
-        const FLOAT NormalLength = appSqrt(Normal.X * Normal.X + Normal.Y * Normal.Y + Normal.Z * Normal.Z);
-        if (NormalLength < 0.98f || NormalLength > 1.02f)
+        // the lower bound sees the length in double, the upper one its float (pc engine 0x1057fe23)
+        const DOUBLE NormalRoot = sqrt(static_cast<DOUBLE>(Normal.X) * Normal.X + static_cast<DOUBLE>(Normal.Y) * Normal.Y + static_cast<DOUBLE>(Normal.Z) * Normal.Z);
+        const FLOAT NormalLength = static_cast<FLOAT>(NormalRoot);
+        if (NormalRoot < 0.98f || NormalLength > 1.02f)
         {
             GLog->Logf(TEXT("(Karma:) Bad Normal Length: %f"), NormalLength);
             return 0;
@@ -1048,7 +1086,8 @@ namespace
         const UBOOL Impact2 = Actor2 && Actor2->IsProbing(FName(TEXT("KImpact")));
         if (!Impact1 && !Impact2)
             return 1;
-        const FLOAT Speed = appSqrt(RelVel.X * RelVel.X + RelVel.Y * RelVel.Y + RelVel.Z * RelVel.Z);
+        // in double, rounded once (pc engine 0x1058047f)
+        const FLOAT Speed = static_cast<FLOAT>(sqrt(static_cast<DOUBLE>(RelVel.X) * RelVel.X + static_cast<DOUBLE>(RelVel.Y) * RelVel.Y + static_cast<DOUBLE>(RelVel.Z) * RelVel.Z));
         const FVector ImpactPos = Position * K_ME2UScale;
         const FVector ImpactVel = RelVel * K_ME2UScale;
         // both actors get the same velocity and normal
@@ -1752,7 +1791,8 @@ namespace
         FLOAT Q1 = ((Q[0] * W[0] + W[1] * Q[3]) - W[2] * Q[2]) * 0.5f * h + Q[1];
         FLOAT Q2 = ((Q[1] * W[2] - W[0] * Q[3]) + Q[0] * W[1]) * 0.5f * h + Q[2];
         FLOAT Q3 = ((W[0] * Q[2] - Q[1] * W[1]) + Q[0] * W[2]) * 0.5f * h + Q[3];
-        const FLOAT Inv = 1.f / appSqrt(Q0 * Q0 + Q1 * Q1 + Q2 * Q2 + Q3 * Q3);
+        // the length is summed and rooted in double and only its inverse rounded (pc engine 0x1057d448)
+        const FLOAT Inv = static_cast<FLOAT>(1.0 / sqrt(static_cast<DOUBLE>(Q3) * Q3 + static_cast<DOUBLE>(Q2) * Q2 + static_cast<DOUBLE>(Q1) * Q1 + static_cast<DOUBLE>(Q0) * Q0));
         Q0 *= Inv;
         Q1 *= Inv;
         Q2 *= Inv;
@@ -1803,7 +1843,8 @@ namespace
     {
         FLOAT Min = 1.f;
         McdGeometry* Geometry = McdModelGetGeometry(Model);
-        if (Geometry->TypeId != 8)
+        // the type is the low byte, the reference count is above it (pc engine 0x10587427)
+        if (static_cast<BYTE>(Geometry->TypeId) != 8)
             return 1.f;
         McdAggregate* Aggregate = reinterpret_cast<McdAggregate*>(Geometry);
         // the count through the shared "+0x14" getter
@@ -1813,12 +1854,13 @@ namespace
             const FLOAT Radius = KGeometryInnerRadius(McdAggregateGetElementGeometry(Aggregate, i)) * 50.f;
             const FVector Extent(Radius, Radius, Radius);
             const FLOAT* P = McdAggregateGetElementTransformPtr(Aggregate, i) + 12;
-            const FVector Start((OldTM[0] * P[0] + OldTM[8] * P[2] + OldTM[4] * P[1] + OldTM[12]) * 50.f,
-                (OldTM[1] * P[0] + OldTM[9] * P[2] + OldTM[5] * P[1] + OldTM[13]) * 50.f,
-                (OldTM[2] * P[0] + OldTM[10] * P[2] + OldTM[6] * P[1] + OldTM[14]) * 50.f);
-            const FVector End((NewTM[0] * P[0] + NewTM[8] * P[2] + NewTM[4] * P[1] + NewTM[12]) * 50.f,
-                (NewTM[1] * P[0] + NewTM[9] * P[2] + NewTM[5] * P[1] + NewTM[13]) * 50.f,
-                (NewTM[2] * P[0] + NewTM[10] * P[2] + NewTM[6] * P[1] + NewTM[14]) * 50.f);
+            // the terms in the pc's order: Z, Y, X, then the position
+            const FVector Start((OldTM[8] * P[2] + OldTM[4] * P[1] + OldTM[0] * P[0] + OldTM[12]) * 50.f,
+                (OldTM[9] * P[2] + OldTM[5] * P[1] + OldTM[1] * P[0] + OldTM[13]) * 50.f,
+                (OldTM[10] * P[2] + OldTM[6] * P[1] + OldTM[2] * P[0] + OldTM[14]) * 50.f);
+            const FVector End((NewTM[8] * P[2] + NewTM[4] * P[1] + NewTM[0] * P[0] + NewTM[12]) * 50.f,
+                (NewTM[9] * P[2] + NewTM[5] * P[1] + NewTM[1] * P[0] + NewTM[13]) * 50.f,
+                (NewTM[10] * P[2] + NewTM[6] * P[1] + NewTM[2] * P[0] + NewTM[14]) * 50.f);
             FCheckResult* Hits = Actor->XLevel->MultiLineCheck(GMem, End, Start, Extent, Actor->Level, 0x86, Actor);
             if (KGData && (KGData->Unknown15020 & 0x800))
             {
@@ -1882,9 +1924,10 @@ namespace
             T[3] = 0.f;
             T[7] = 0.f;
             T[11] = 0.f;
-            const FLOAT Inv = 1.f / appSqrt(Length);
+            // the inverse root of the float sum stays a double, and each product is rounded on store (pc engine 0x1057d01f)
+            const DOUBLE Inv = 1.0 / sqrt(static_cast<DOUBLE>(Length));
             for (INT i = 0; i < 4; i++)
-                Q[i] = Inv * Q[i];
+                Q[i] = static_cast<FLOAT>(Inv * Q[i]);
             T[0] = ((Q[0] * Q[0] + Q[1] * Q[1]) - Q[2] * Q[2]) - Q[3] * Q[3];
             T[4] = Q[2] * Q[1] * 2.f - Q[3] * Q[0] * 2.f;
             T[8] = (Q[3] * Q[1] + Q[2] * Q[0]) * 2.f;
@@ -1988,7 +2031,7 @@ namespace
                     for (INT k = 0; k < 3; k++)
                         Body->AngularVelocity[k] = Body->AngularAcceleration[k] * Step + Body->AngularVelocity[k];
                     McdModel* Model = Body->Model;
-                    if (!McdModelGetGeometry(Model)->TypeId)
+                    if (!static_cast<BYTE>(McdModelGetGeometry(Model)->TypeId))
                         continue;
                     AActor* Actor = KModelGetActor(Model);
                     // PHYS_Karma with a safe time mode
@@ -2664,12 +2707,15 @@ namespace
                 if (!Inst->KSkelModels[i])
                     continue;
                 MdtBody* PartBody = McdModelGetBody(Inst->KSkelModels[i]);
-                const FVector Delta(Pos.X - PartBody->ComTM[12], Pos.Y - PartBody->ComTM[13], Pos.Z - PartBody->ComTM[14]);
-                const FLOAT Dist = Delta.Size();
+                // in double all through; the best is kept as a float (pc engine 0x1057fa26)
+                const DOUBLE X = static_cast<DOUBLE>(Pos.X) - PartBody->ComTM[12];
+                const DOUBLE Y = static_cast<DOUBLE>(Pos.Y) - PartBody->ComTM[13];
+                const DOUBLE Z = static_cast<DOUBLE>(Pos.Z) - PartBody->ComTM[14];
+                const DOUBLE Dist = sqrt(X * X + Y * Y + Z * Z);
                 if (Dist < BestDist)
                 {
                     Model = Inst->KSkelModels[i];
-                    BestDist = Dist;
+                    BestDist = static_cast<FLOAT>(Dist);
                     Body = PartBody;
                 }
             }
@@ -3516,13 +3562,14 @@ void KInitActorDynamics(AActor* Actor)
         const FLOAT SZ = KParams->KScale3D.Z * KParams->KScale;
         const FLOAT* I = Props->InertiaTensor;
         const FLOAT Mass = KParams->KMass;
+        // the scales in the pc's order, not that of UKarmaParams::PostEditChange (engine 0x1058f3c0)
         FLOAT Inertia[9];
-        Inertia[0] = I[0] * Mass * SZ * SY;
-        Inertia[1] = Inertia[3] = I[1] * Mass * SX * SY;
-        Inertia[2] = Inertia[6] = I[2] * Mass * SX * SZ;
-        Inertia[4] = I[3] * Mass * SX * SZ;
-        Inertia[5] = Inertia[7] = I[4] * Mass * SZ * SY;
-        Inertia[8] = I[5] * Mass * SX * SY;
+        Inertia[0] = I[0] * Mass * SY * SZ;
+        Inertia[1] = Inertia[3] = I[1] * Mass * SY * SX;
+        Inertia[2] = Inertia[6] = I[2] * Mass * SZ * SX;
+        Inertia[4] = I[3] * Mass * SZ * SX;
+        Inertia[5] = Inertia[7] = I[4] * Mass * SY * SZ;
+        Inertia[8] = I[5] * Mass * SY * SX;
         MdtBodySetInertiaTensorEngine(Body, Inertia);
         MdtBodySetMass(Body, Mass);
         const FVector Com(Props->CenterOfMass.X * SX, Props->CenterOfMass.Y * SY, Props->CenterOfMass.Z * SZ);
@@ -3538,8 +3585,15 @@ void KInitActorDynamics(AActor* Actor)
 
     // the start velocities are in the actor's frame; the angular one is scaled like a distance too
     const FMatrix Rot = FRotationTranslationMatrix(Actor->Rotation, FVector(0.f, 0.f, 0.f));
-    const FVector StartLin = Rot.TransformNormal(KParams->KStartLinVel) * 0.02f;
-    const FVector StartAng = Rot.TransformNormal(KParams->KStartAngVel) * 0.02f;
+    // the sums' terms in the pc's order, which differs between the two (engine 0x1058f560, 0x1058f630)
+    const FVector& L = KParams->KStartLinVel;
+    const FVector& A = KParams->KStartAngVel;
+    const FVector StartLin((L.Z * Rot.M[2][0] + L.Y * Rot.M[1][0] + L.X * Rot.M[0][0]) * 0.02f,
+        (L.Z * Rot.M[2][1] + L.X * Rot.M[0][1] + L.Y * Rot.M[1][1]) * 0.02f,
+        (L.Z * Rot.M[2][2] + L.X * Rot.M[0][2] + L.Y * Rot.M[1][2]) * 0.02f);
+    const FVector StartAng((A.Z * Rot.M[2][0] + A.Y * Rot.M[1][0] + A.X * Rot.M[0][0]) * 0.02f,
+        (A.Z * Rot.M[2][1] + A.Y * Rot.M[1][1] + A.X * Rot.M[0][1]) * 0.02f,
+        (A.Z * Rot.M[2][2] + A.Y * Rot.M[1][2] + A.X * Rot.M[0][2]) * 0.02f);
     const FVector Vel = Actor->Velocity * 0.02f;
     MdtBodySetLinearVelocity(Body, Vel.X + StartLin.X, Vel.Y + StartLin.Y, Vel.Z + StartLin.Z);
     MdtBodySetAngularVelocity(Body, StartAng.X, StartAng.Y, StartAng.Z);
@@ -3728,9 +3782,9 @@ namespace
                 if (MdtBody* Body = McdModelGetBody(Inst->KSkelModels[Hit.Item]))
                 {
                     FVector Dir = KParams->KShotEnd - KParams->KShotStart;
-                    const FLOAT SizeSquared = Dir.SizeSquared();
+                    const FLOAT SizeSquared = Dir.Z * Dir.Z + Dir.Y * Dir.Y + Dir.X * Dir.X;
                     if (SizeSquared != 0.f)
-                        Dir = Dir * (1.f / appSqrt(SizeSquared));
+                        Dir = Dir * appInvSqrtEst(SizeSquared);
                     const FVector Impulse = Dir * KParams->KShotStrength * (1.f / K_ME2UScale);
                     MdtBodyAddImpulse(Body, Impulse.X, Impulse.Y, Impulse.Z);
                     MdtBodyEnable(Body);
@@ -3800,7 +3854,8 @@ void AActor::physKarmaRagDoll(FLOAT DeltaTime)
         GLog->Logf(TEXT("(Karma:) physKarmaRagDoll_internal: No KarmaParamsSkel."));
         return;
     }
-    SkelParams->KLastVel = Velocity.Size();
+    // pc (engine 0x1058cb34): the inlined FVector::Size
+    SkelParams->KLastVel = appSqrtEst(Velocity.SizeSquared());
 
     Inst->Unknown1BC += DeltaTime;
     if (Inst->Unknown1BC > Inst->Unknown1C0 && Inst->Unknown1C4)
@@ -3873,6 +3928,23 @@ void AActor::physKarmaRagDoll(FLOAT DeltaTime)
             MdtContactParamsSetType(Params, 0);
         MdtContactSetVelocity(Contact, 0.f, 0.f, Lift);
     }
+}
+
+// name invented. the first two axes of a constraint's frame. pc (engine 0x10579a91, 0x105906a0): the frame is turned by
+// yaw, pitch and roll in turn, each sum in double and each stage rounded.
+void KGetConstraintAxes(const FRotator& Rotation, FLOAT* Pri, FLOAT* Sec)
+{
+    const FLOAT SY = GMath.SinTab(Rotation.Yaw), CY = GMath.CosTab(Rotation.Yaw);
+    const FLOAT SP = GMath.SinTab(Rotation.Pitch), CP = GMath.CosTab(Rotation.Pitch);
+    const FLOAT SR = GMath.SinTab(Rotation.Roll), CR = GMath.CosTab(Rotation.Roll);
+    Pri[0] = CY * CP;
+    Pri[1] = SY * CP;
+    Pri[2] = SP;
+    // the third axis after the pitch
+    const FLOAT ZX = -SP * CY, ZY = -SP * SY;
+    Sec[0] = static_cast<FLOAT>(static_cast<DOUBLE>(ZX) * -SR - static_cast<DOUBLE>(SY) * CR);
+    Sec[1] = static_cast<FLOAT>(static_cast<DOUBLE>(ZY) * -SR + static_cast<DOUBLE>(CY) * CR);
+    Sec[2] = CP * -SR;
 }
 
 // 0x000912a5. CT's name (from its log lines). joins the bodies of KConstraintActor1 and KConstraintActor2, or the
@@ -3960,9 +4032,8 @@ void KInitConstraintKarma(AKConstraint* Constraint)
     const UBOOL bRagdoll2 = Actor2 && Actor2->Physics == 14;
     if (Constraint->bKForceFrameUpdate || bRagdoll1 || bRagdoll2)
     {
-        const FMatrix R = FRotationTranslationMatrix(Constraint->Rotation, FVector(0.f, 0.f, 0.f));
-        const FLOAT PriAxis[3] = { R.M[0][0], R.M[0][1], R.M[0][2] };
-        const FLOAT SecAxis[3] = { R.M[1][0], R.M[1][1], R.M[1][2] };
+        FLOAT PriAxis[3], SecAxis[3];
+        KGetConstraintAxes(Constraint->Rotation, PriAxis, SecAxis);
         const FLOAT WorldPos[3] = { Pos.X, Pos.Y, Pos.Z };
         if (Constraint->bKForceFrameUpdate || bRagdoll1)
         {
@@ -4255,7 +4326,7 @@ void AActor::postKarmaStep()
     const FVector Delta = NewLocation - Location;
     // karma did the colliding
     bCollideWorld = 0;
-    if (McdModelGetGeometry(Model)->TypeId)
+    if (static_cast<BYTE>(McdModelGetGeometry(Model)->TypeId))
         McdModelUpdate(Model);
     XLevel->MoveActor(this, Delta, NewRotation, Hit, 0, 0, 0, 0, 0);
     if (bDeleteMe || getKModel() != Model || McdModelGetBody(Model) != Body)
@@ -4264,7 +4335,19 @@ void AActor::postKarmaStep()
     MdtBodyGetLinearVelocity(Body, V);
     if (MaxKarmaSpeed * MaxKarmaSpeed < V[0] * V[0] + V[1] * V[1] + V[2] * V[2])
     {
-        MeVector3Normalize(V);
+        // a float sum, its inverse root in double (pc engine 0x10580c98)
+        const FLOAT SizeSquared = V[0] * V[0] + V[1] * V[1] + V[2] * V[2];
+        if (SizeSquared > 0.f)
+        {
+            const DOUBLE Inv = 1.0 / sqrt(static_cast<DOUBLE>(SizeSquared));
+            for (INT i = 0; i < 3; i++)
+                V[i] = static_cast<FLOAT>(Inv * V[i]);
+        }
+        else
+        {
+            V[0] = 1.f;
+            V[1] = V[2] = 0.f;
+        }
         for (INT i = 0; i < 3; i++)
             V[i] = MaxKarmaSpeed * V[i];
         MdtBodySetLinearVelocity(Body, V[0], V[1], V[2]);
@@ -4325,7 +4408,19 @@ void AActor::postKarmaStep_skeletal()
         MdtBodyGetLinearVelocity(Body, V);
         if (MaxKarmaSpeed * MaxKarmaSpeed < V[0] * V[0] + V[1] * V[1] + V[2] * V[2])
         {
-            MeVector3Normalize(V);
+            // all in float here, unlike a single body's (pc engine 0x1057ed1f)
+            const FLOAT SizeSquared = V[0] * V[0] + V[1] * V[1] + V[2] * V[2];
+            if (SizeSquared > 0.f)
+            {
+                const FLOAT Inv = 1.f / appSqrt(SizeSquared);
+                for (INT k = 0; k < 3; k++)
+                    V[k] = Inv * V[k];
+            }
+            else
+            {
+                V[0] = 1.f;
+                V[1] = V[2] = 0.f;
+            }
             MdtBodySetLinearVelocity(Body, MaxKarmaSpeed * V[0], MaxKarmaSpeed * V[1], MaxKarmaSpeed * V[2]);
         }
         bFirst = 0;
@@ -4432,7 +4527,8 @@ void AKHinge::preKarmaStep(FLOAT DeltaTime)
     if (KHingeType == 3)
         MdtLimitDriveToPosition(Limit, Desired * K_U2Rad, KProportionalGap * K_U2Rad,
             KDesiredAngVel * K_U2Rad, KMaxTorque);
-    KCurrentAngle = MdtLimitGetPosition(Limit) * K_Rad2U;
+    // the limit's position is not rounded before it is scaled (pc engine 0x10574ce5)
+    KCurrentAngle = static_cast<FLOAT>((static_cast<DOUBLE>(Limit->PositionOffset) + Limit->Position) * K_Rad2U);
 }
 
 void AKConeLimit::KUpdateConstraintParams()

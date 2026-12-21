@@ -410,7 +410,9 @@ FLOAT FInterpCurve::Eval(FLOAT Input) const
             if (Input <= Points[i].InVal)
             {
                 const FInterpCurvePoint& Prev = Points[i - 1];
-                return (Points[i].OutVal - Prev.OutVal) * ((Input - Prev.InVal) / (Points[i].InVal - Prev.InVal)) + Prev.OutVal;
+                // in double, rounded once (pc core 0x10146e2e)
+                return static_cast<FLOAT>((static_cast<DOUBLE>(Input) - Prev.InVal) / (static_cast<DOUBLE>(Points[i].InVal) - Prev.InVal)
+                    * (static_cast<DOUBLE>(Points[i].OutVal) - Prev.OutVal) + Prev.OutVal);
             }
         }
     }

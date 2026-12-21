@@ -2033,7 +2033,8 @@ void MdtLimitActivate(MdtLimit* Limit, UBOOL Active)
 // 0x001850f0. reads Active through the shared getter at 0x00184cf0.
 void MdtLimitDriveToPosition(MdtLimit* Limit, FLOAT Position, FLOAT Gap, FLOAT MaxVelocity, FLOAT MaxForce)
 {
-    const FLOAT Error = MdtLimitGetPosition(Limit) - Position;
+    // the limit's position is not rounded on the way (pc engine 0x10594a59)
+    const FLOAT Error = Round(static_cast<DOUBLE>(Limit->PositionOffset) + Limit->Position - Position);
     if (!Limit->Active)
         MdtLimitActivate(Limit, 1);
     if (Error < -Gap)
