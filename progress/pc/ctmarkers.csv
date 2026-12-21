@@ -147,7 +147,7 @@ address,size,status,xbox,how,name
 100055a0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStateMarkerAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 100055d0,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStateMarkerAttack::operator new(unsigned int, enum EInternal *)"
 100055e0,81,same,00226af1,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.10; reviewed: checked by hand: compiler-generated destructor: ConditionalDestroy and the parent's destructor on both,virtual UStateMarkerAttack::~UStateMarkerAttack(void)
-10005640,33,same,00226adb,vtable,virtual UStateMarkerAttack::DebugColor(void) const
+10005640,33,same,00226adb,"vtable; reviewed: the red of every attack state, which ours inherited; a lost override with no effect, now declared",virtual UStateMarkerAttack::DebugColor(void) const
 10005670,79,inline,,"compiler-generated; reviewed: checked by hand: the constructor DECLARE_CLASS makes, wrongly paired with UObject's; the xbox inlines it",UStateMarkerAttack::UStateMarkerAttack(void)
 100056c0,165,inline,,compiler-generated,UStateMarkerAttack::UStateMarkerAttack(class UStateMarkerAttack const &)
 10005770,159,inline,,compiler-generated,UStateMarkerAttack::operator=(class UStateMarkerAttack const &)

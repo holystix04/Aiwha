@@ -135,7 +135,7 @@ address,size,status,xbox,how,name
 10703f90,119,inline,,compiler-generated,UDecoText::UDecoText(class UDecoText const &)
 10704010,90,inline,,compiler-generated,UCacheGameTypes::UCacheGameTypes(class UCacheGameTypes const &)
 10704070,90,inline,,compiler-generated,UCacheMaps::UCacheMaps(class UCacheMaps const &)
-107040d0,1,same,00052bf0,vtable,virtual UxUtil::LanguageChange(void)
+107040d0,1,same,00052bf0,"vtable; reviewed: empty: there is nothing localized to load again; a lost override, ours loaded it again on a language change; corrected, no visible change",virtual UxUtil::LanguageChange(void)
 107040e0,1,inline,,"inlined into UDumpGameListCommandlet::Main on the Xbox; reviewed: empty on the pc: the list writer behind a dump commandlet, compiled out. an empty function in our header",static UxUtil::GenerateGameList(char const *)
 107040f0,1,inline,,"in our headers; reviewed: empty on the pc: the list writer behind a dump commandlet, compiled out. an empty function in our header","static UxUtil::GenerateMapList(char const *, char const *)"
 10704100,1,inline,,"inlined into UDumpWeaponListCommandlet::Main on the Xbox; reviewed: empty on the pc: the list writer behind a dump commandlet, compiled out. an empty function in our header",static UxUtil::GenerateWeaponList(char const *)

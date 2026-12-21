@@ -529,3 +529,16 @@ Found while looking for why the squad on `GEO_01C` never left where the map star
 - **An idle member flips between `StateIdleSquad` and `StateScriptWrapper`** about three times a second when it has no enemy and nothing to do (seen on Commando07). It follows from the PC's utilities, which the port has, and the port did it before this comparison too.
 - **To try a downed player** in a run, `AIWHA_DOWN_TEST=<marker>,<seconds>[,<keys>]` (`PortAiTrace.cpp`) downs the player that long after a marker is ordered, and can press the downed screen's keys.
 - The `ACTION_IfCondition.ProceedToNextAction` (`Accessed None: T`) and `ACTION_TeleportToPoint.InitActionFor` (`Accessed None: Dest`) warnings on `GEO_01C`, about 150 of each in ten minutes, are the game's own. `ScriptedTrigger9` loops on a timer through an `ACTION_IfCondition` whose `TriggeredConditionTag`, `ShieldActivated`, no actor in the map has, and through an `ACTION_TeleportToPoint` to `Sunfac`, the tag of the Sun Fac, which is gone once he is killed.
+
+## The bots' code compared with the PC's
+
+`ACTBot`, its goals and goal queues, its states, move modes and local situation (`ctgame.dll`) and the engine's hearing, sight and stimuli were read function by function against the port. `progress/pc/reviewed.csv` names each difference and says whether the source had been misread or an override was lost. What changes how the bots behave:
+
+- **Who hit it.** A bot notices the pawn that last hit it, seen or not, for 6 seconds (`CanSeeOrHear`, PC 0x10011900). On the Xbox it is 0.1 seconds, less than the time between two decisions, so there most hits from out of view went unanswered. The port had 3 seconds for the player's squad and the Xbox's for all others.
+- **A melee bot's way to its enemy** also counts when it ends at a node next to the enemy's (`CanPathNear`).
+- **The corner move mode** steps out and shoots only on the offensive, and keeps to the corner after a shot. The port also shot on the defensive, and chose a new move mode after every shot.
+- **A squad member on a snipe or grenade marker** drops its old goals after a reflex, such as a dodge or a pain animation (`UStateMarkerAttack`'s `OnResume` slot holds `UStateObject::ClearGoals`).
+- **A destroyed bot** goes through `AActor::Destroy`. The port had it skip to `UObject::Destroy`, because the Xbox function table named 0x0010bcc5 wrongly.
+- **Not in the PC:** the port's `AnswerMelee` (`CTBot.cpp`), with which the player's squad turns on whoever hits it from close by, and after the second hit drops a marker job the player could cancel too.
+
+Three things can make a ledger row read "same" while the port differs, as it compares the PC with the Xbox and not with the port's source: an override the Xbox linker folded into another class's copy, source that was misread from both, and a hand check that was itself wrong. `CanSeeOrHear`'s row was one of the last kind.

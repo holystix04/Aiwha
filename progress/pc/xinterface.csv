@@ -253,7 +253,7 @@ address,size,status,xbox,how,name
 1070af50,1309,changed,0023dc72,name: floats +0.00392157; calls 12/10; vcalls +0x90 +0x8c +0x80; reviewed: draws the menu's own mouse cursor and gives the widget under it the focus each frame; the xbox calls an empty function there,"AMenuBase::DrawMenu(class UCanvas *, int)"
 1070b46d,20,library,,,Catch@1070b46d
 1070b481,30,library,,,Catch@1070b481
-1070b4a0,5,same,0023df85,vtable,"virtual AMenuBase::NativeDrawMenu(class UCanvas *, int)"
+1070b4a0,5,same,0023df85,"vtable; reviewed: a jump to DrawMenu. the pc's AMenu has two entries, this virtual one, which UGameEngine::UpdateProgress calls for the loading menu, and the exec; ours made DrawMenu itself the virtual, so nothing is lost","virtual AMenuBase::NativeDrawMenu(class UCanvas *, int)"
 1070b4b0,243,same,0023ffe8,name; reviewed: checked by hand: the differences are build differences,"AMenuBase::FindCallback(class FName, class FName, class FName)"
 1070b58e,20,library,,,Catch@1070b58e
 1070b5a2,30,library,,,Catch@1070b5a2

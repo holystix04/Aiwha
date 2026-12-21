@@ -208,7 +208,7 @@ address,size,status,xbox,how,name
 100074c0,32,same,,"reviewed: checked by hand: FMoveModeSnipe::Update from the vtable, xbox 00225874 in our source: turning on and Stop",FUN_100074c0
 100074e0,16,same,,"reviewed: checked by hand: FMoveModeAmbush::CanShoot from the vtable, xbox 00225893 in our source: FinishedMovement",FUN_100074e0
 100074f0,73,same,002258a3,alike,FMoveModeAmbush::Update
-10007540,57,same,002258e7,alike,FMoveModeCorner::Begin
+10007540,57,same,002258e7,"alike; reviewed: misread source: both builds shoot round the corner only on the offensive, and decide again only when that failed or there is no cover; ours shot on the defensive too and decided again after every shot; corrected",FMoveModeCorner::Begin
 10007610,76,inline,,inlined into UGOAL_FollowLink::UpdateSelf on the Xbox,FUN_10007610
 10007660,52,same,00207042,name,ACTBot::SetPawnIdle(enum EIdleState)
 100076a0,57,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; the 6-argument MaintainDistance with a zero vector; our MoveWithinRangeOfPoint is the same and is called where the xbox inlines it","ACTBot::MaintainDistance(class FVector const &, float, float)"
@@ -270,9 +270,9 @@ address,size,status,xbox,how,name
 100087e0,20,same,,"reviewed: checked by hand: FMoveModeMeleeAttack::IsValid from the vtable, xbox 002259be in our source: while it has goals",FUN_100087e0
 10008800,303,same,00225ff6,alike: calls 7/9; reviewed: checked by hand: FMoveModeMeleeAttack::Activate; the xbox inlines the goal constructors,FMoveModeMeleeAttack::Activate
 10008930,556,same,0022617b,alike,FMoveModeSnipe::Begin
-10008b60,425,same,002259d2,alike,FMoveModeStack::Begin
+10008b60,425,same,002259d2,alike; reviewed: misread source: both builds stop here without a node; ours went on and read through it; corrected,FMoveModeStack::Begin
 10008d10,621,same,002262f7,alike,FMoveModeStack::Update
-10008f80,1348,same,002266a2,string: calls 9/8; reviewed: checked by hand: FMoveModeAmbush::Begin; both builds return once a defensive bot is sent back to its cover (our source carried on to lean or step),FMoveModeAmbush::Begin
+10008f80,1348,same,002266a2,string: calls 9/8; reviewed: checked by hand: FMoveModeAmbush::Begin; both builds return once a defensive bot is sent back to its cover (our source carried on to lean or step); the illegal strafe line goes to GWarn,FMoveModeAmbush::Begin
 100094d0,521,same,002264fd,alike: calls 7/8; reviewed: checked by hand: FMoveModeCorner::Activate; the xbox inlines the goal constructors,FMoveModeCorner::Activate
 100096e0,117,same,,"reviewed: checked by hand: FMoveModeCorner::Deactivate from the vtable, xbox 00225af6 in our source: the cover given up, idle 2, turning on",FUN_100096e0
 10009780,157,same,002260eb,alike,FMoveMode::CoverStillValid
@@ -303,7 +303,7 @@ address,size,status,xbox,how,name
 1000a0b0,204,same,00207d57,name,ACTBot::PauseShooting(int)
 1000a180,133,same,00207de3,name,virtual ACTBot::WeaponFired(void)
 1000a210,75,same,00206cde,name,ACTBot::CanPathTo(class AActor *)
-1000a260,79,same,00206d24,calls,ACTBot::CanPathNear(class AActor *)
+1000a260,79,same,00206d24,"calls; reviewed: misread source: both builds ask GetReachableNeighbor (our HasPathTo asked Reachable only, so a melee bot gave up on an enemy one node off its paths); corrected",ACTBot::CanPathNear(class AActor *)
 1000a2b0,433,same,00206d6e,name,ACTBot::CanThrowGrenadeTo(class FVector const &)
 1000a470,252,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; whether the bot may melee a target",ACTBot::CanMeleeAttack(class AActor *)
 1000a570,117,same,00207f92,name,"ACTBot::execBeginPawnRevive(struct FFrame &, void *)"
@@ -399,7 +399,7 @@ address,size,status,xbox,how,name
 1000dc00,436,unused,0020bcbd,"name: calls 12/21; arguments; code 0.55; reviewed: not needed: a step without the shot that nothing in the pc release calls or imports; the name pass paired it with the xbox's 0020bcbd, which is the pc's DoStepAndShoot","ACTBot::DoStep(enum EDirection, class UGoalQueue *)"
 1000ddc0,175,inline,,nothing reaches it; reviewed: FDist from Core's headers; nothing calls this copy,FUN_1000ddc0
 1000df10,399,same,0020beca,alike: calls 8/10; code 0.59; reviewed: checked by hand: our DoLean; the xbox inlines the goal constructors,"ACTBot::DoLeanAndShoot(enum EDirection, class UGoalQueue *)"
-1000e1b0,348,same,0020bfee,name: calls 10/13; reviewed: checked by hand: the xbox inlines the goal constructors,"ACTBot::DoMeleeAttack(class AActor *, class UGoalQueue *)"
+1000e1b0,348,same,0020bfee,"name: calls 10/13; reviewed: checked by hand: the xbox inlines the goal constructors. misread source: ours had a second copy, DoMeleeAnim, whose first goal turned aiming on and turning off; removed, both callers use this one","ACTBot::DoMeleeAttack(class AActor *, class UGoalQueue *)"
 1000e310,434,same,0020c0f4,name: calls 8/15; reviewed: checked by hand: the xbox inlines the goal constructors,ACTBot::DoThrowGrenade(class UGoalQueue *)
 1000e4d0,1231,same,0020c242,name; reviewed: checked by hand: the xbox inlines the UGOAL_GotoPointBlind constructor,"ACTBot::DoBumpResponse(class UStimulus *, class UGoalQueue *)"
 1000e9a0,1632,same,0020c625,"name: calls 24/19; reviewed: checked by hand: the xbox inlines StopShooting and the goal constructors, and Clear as PopFront calls","ACTBot::DoStandingDodge(class APawn *, class UGoalQueue *)"
@@ -430,7 +430,7 @@ address,size,status,xbox,how,name
 10010c98,30,library,,,Catch@10010c98
 10010cc0,1785,same,0020881d,name,"ACTBot::FindLegalMoveDirectionAway(class FVector const &, class FVector &, float)"
 100113c0,1338,same,0020d70a,"name: calls 16/22; reviewed: checked by hand: same test for a grenade to throw back (-1.2 and -0.5 of the height, 3 radii, 0.75 facing), same dive goals; the xbox inlines SetPawnIdle, StopShooting and the goal constructors","ACTBot::DoGrenadeReaction(class UStimulus *, class UGoalQueue *)"
-10011900,358,same,00209038,"calls; reviewed: checked by hand: the pc's CanSeeOrHear is our CanPerceive; same blind-enemies, visibility, 0.1 s last-hit and auto-detect radius tests; the pc inlines IsClearTo's line check, and its CanSeeEnemy is our CanSeeOrRemember",ACTBot::CanSeeOrHear(class APawn *)
+10011900,358,changed,00209038,"calls; reviewed: written from the pc: CanSeeOrHear (our CanPerceive) notices who hit the pawn for 6 seconds, the xbox for 0.1; the earlier hand check read 0.1 for both, and the port had 3 s for the player's squad only. the rest is the same: blind enemies, visibility, the auto-detect radius, and CanSeeEnemy is our CanSeeOrRemember",ACTBot::CanSeeOrHear(class APawn *)
 10011a70,313,same,0020db08,name,ACTBot::StateChanged(void)
 10011bb0,274,same,00209151,name,ACTBot::PreventTetherDistSqr(class AActor *)
 10011cd0,54,same,0020924f,name,"ACTBot::OutsidePreventTether(class AActor *, float)"
@@ -438,12 +438,12 @@ address,size,status,xbox,how,name
 10011de0,241,same,0020967f,"name: floats -1e+20; reviewed: checked by hand: -1 when not reachable, else FindPath and GenerateGoalsFromPath with 1e20; the float differs only in how it is loaded","ACTBot::GeneratePathingGoals(class ANavigationPoint *, class ANavigationPoint *, class UGoalQueue *, bool)"
 10011ee0,1066,same,0020970b,"name; reviewed: checked by hand: same filters and score (cover fit, radius, far side over 200 units scored 4 times, prevent tether one way); the pc calls GetAnchor through the vtable where the xbox inlines it","ACTBot::FindBestCoverpoint(class FVector const &, class FVector const &, float, int, int, int, int, int)"
 10012310,1327,same,00209ad3,"name; reviewed: checked by hand: same filters and score (combat node 4 times or 0.9 for a teammate's, plus 360000, 4 times with a stacker); the pc calls GetAnchor through the vtable. both start the best score at 1e20, our source had 1e10 and now has 1e20","ACTBot::FindSquadCoverOrCombat(class FVector const &, class FVector const &, class TArray<class ANavigationPoint *> const &, float, int, int, int, int, int)"
-10012840,606,same,00209f97,name,"ACTBot::FindBestIdleCover(class FVector const &, float, int, int)"
-10012aa0,95,same,0020a1ac,calls,ACTBot::CombatPointCost
+10012840,606,same,00209f97,"name; reviewed: misread source: the best score starts at 1e20 in both builds, ours had 1e10; corrected, no visible change","ACTBot::FindBestIdleCover(class FVector const &, float, int, int)"
+10012aa0,95,same,0020a1ac,"calls; reviewed: misread source: a node that is held or outside the tether costs 1e20 in both builds, ours (inline in FindClosestCombatPoint) had 1e10; corrected, no visible change",ACTBot::CombatPointCost
 10012b00,190,unused,,"nothing reaches it; reviewed: not needed: only the helper of FindSquadCombatPoint calls it, and nothing calls that",FUN_10012b00
-10012bc0,202,same,0020a204,alike,ACTBot::IdleCombatPointCost
+10012bc0,202,same,0020a204,"alike; reviewed: misread source: a node that is held or outside the tether costs 1e20 in both builds, ours had 1e10; corrected, no visible change",ACTBot::IdleCombatPointCost
 10012c90,355,same,0020a2ce,name,"ACTBot::FindClosestBactaDispenser(class FVector const &, float)"
-10012e00,463,same,0020a495,name,"ACTBot::FindNearestNavNode(class FVector const &, class UClass *, float, int, int, int)"
+10012e00,463,same,0020a495,"name; reviewed: misread source: the best distance starts at 1e20 in both builds, ours had 1e10; corrected, no visible change","ACTBot::FindNearestNavNode(class FVector const &, class UClass *, float, int, int, int)"
 10012fd0,397,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; picks the best weapon for the enemy",ACTBot::SelectBestWeapon(void)
 10013160,345,same,0020a6f8,"name; reviewed: checked by hand: the xbox's 0020a6f8, which our source had named PickEnemy; renamed GetBestEnemy, and the ledger no longer pairs it with the wrapper 0020d6f3",ACTBot::GetBestEnemy(void)
 100132c0,72,same,0020a80f,name,ACTBot::EnableBotCombat(bool)
@@ -451,9 +451,9 @@ address,size,status,xbox,how,name
 10013b15,29,library,,,Catch@10013b15
 10013b32,29,library,,,Catch@10013b32
 10013b50,885,same,0020b195,"name: vcalls -0xe4; reviewed: checked by hand: same step destination from the step animation's root translation, same strafe distance test and line check from the enemy with 0x286","ACTBot::CanStep(enum EDirection, class ACoverPoint *)"
-10013f90,571,same,0020d3ba,calls,ACTBot::FindClosestCombatPointInner
+10013f90,571,same,0020d3ba,"calls; reviewed: misread source: the best cost starts at 1e20 in both builds, ours had 1e10; corrected, no visible change",ACTBot::FindClosestCombatPointInner
 100141d0,571,unused,,"nothing reaches it; reviewed: not needed: only FindSquadCombatPoint calls it, and nothing calls that",FUN_100141d0
-10014410,311,same,0020d5d3,calls,ACTBot::FindClosestIdleCombatPoint
+10014410,311,same,0020d5d3,"calls; reviewed: misread source: the best cost starts at 1e20 in both builds, ours had 1e10; corrected, no visible change",ACTBot::FindClosestIdleCombatPoint
 10014550,95,unused,,nothing reaches it; reviewed: not needed: nothing references it; fills a small defaulted struct,FUN_10014550
 100146a0,23,same,0020d6f3,"name; reviewed: checked by hand: SetEnemy(GetBestEnemy()), the xbox's 0020d6f3, which our source had named SelectEnemy; renamed SetBestEnemy. ctmarkers.dll imports it",ACTBot::SetBestEnemy(void)
 100146c0,73,same,0020ebe4,"name; reviewed: checked by hand: the pc calls TArray::Remove and UStimulus::Unref, inlined on the xbox",ACTBot::ClearUnprocessedStimuli(void)
@@ -467,7 +467,7 @@ address,size,status,xbox,how,name
 10015560,875,same,0020e4c9,"name; reviewed: checked by hand: same enemy choice, 0.4 facing test, melee inside 150 units and finishing move for a CTPawn; the pc's ClearanceToFire is our IsBattleRestricted (xbox 00202e91, the ledger pairs it with the wrapper 00206c35) and the pc inlines the wrapper",ACTBot::UpdateCombat(float)
 100158d0,735,same,0020e732,"name: calls 11/11; code 0.45; reviewed: checked by hand: same three reload animations (wall stand, standing, spine1 while moving or crouched), voice line 0x1b and ForceReload; the xbox inlines StopShooting, the goal constructors and the ForceReload event",ACTBot::DoReload(class UGoalQueue *)
 10015c40,594,same,0020f3ba,"name: strings +1 -0; calls 10/12; code 0.51; reviewed: checked by hand: same cleanup in the same order; the pc inlines ReserveNode(null) and SetGestureSuite(0), the xbox inlines StopShooting and Clear",ACTBot::PostDiedOrIncapacitatedCleanup(void)
-10015ea0,288,same,0020f536,name,virtual ACTBot::Destroy(void)
+10015ea0,288,same,0020f536,name; reviewed: misread source: both builds end with AActor::Destroy; ours went to UObject::Destroy because the xbox function table had the wrong name for 0010bcc5; corrected in both,virtual ACTBot::Destroy(void)
 10015fc0,1869,same,0020ecb9,"name: calls 30/23; reviewed: checked by hand: same responses 5, 8, 9, 11, 12, 14 and 16 with the same thresholds (256 units a second, 512 and 640 range, 3 s and 0.5 s bump times) and the same unset side vector in the dodge; the xbox inlines StopShooting and Clear",ACTBot::ProcessStimulus(class UStimulus *)
 10016740,698,same,0020fb6b,"name: calls 13/12; reviewed: checked by hand: same reflex, decision (0.8 to 1.2 of the interval), phase 1 to 3 and combat, firing and gesture steps; the pc's UpdateFiring is our UpdateGunSafety",ACTBot::Update(float)
 10016a00,62,inline,,"nothing reaches it; reviewed: TArray::AddItem, from our headers' templates",FUN_10016a00
@@ -1899,7 +1899,7 @@ address,size,status,xbox,how,name
 10035390,194,same,00201cc2,name; reviewed: checked by hand: same loop over the head goal with the same results for each status; the vcall offsets differ by the two virtuals the pc's UGoalObject has more,UGoalQueue::UpdateSubgoals(float)
 10035470,130,same,00201dd5,name,"UGoalQueue::execAddGoal(struct FFrame &, void *)"
 10035500,51,same,00201e28,name,"UGoalQueue::execClear(struct FFrame &, void *)"
-10035540,1061,same,00225435,"alike; reviewed: checked by hand: the pc's Assess is our Update; same counts, melee-only rule, additional targets and suggested enemy. both builds post stimulus 0x15 from the spotted enemy and skip everything under bBlindAI; our source posted it from the bot and still took the suggested enemy, both corrected","ULocalSituation::Assess(class ACTBot *, float)"
+10035540,1061,same,00225435,"alike; reviewed: checked by hand: the pc's Assess is our Update; same counts, melee-only rule, additional targets and suggested enemy. both builds post stimulus 0x15 from the spotted enemy and skip everything under bBlindAI; our source posted it from the bot and still took the suggested enemy, both corrected. misread source: allies count within 1024 units in both builds, ours had 1000; corrected","ULocalSituation::Assess(class ACTBot *, float)"
 10035968,20,library,,,Catch@10035968
 1003597c,29,library,,,Catch@1003597c
 100359a0,32,same,00217749,name,virtual UStateAbstractAttack::Destroy(void)
@@ -1925,14 +1925,14 @@ address,size,status,xbox,how,name
 10036580,8,same,000c8eb5,vtable,virtual UStateAttack::UpdatePre(float)
 10036590,28,same,00217f4b,"name; reviewed: checked by hand: SetEnemy(GetBestEnemy()), our SetBestEnemy",virtual UStateAttack::UpdateSelf(float)
 100365b0,1,same,00052bf0,vtable,virtual UStateBattleDroidAttack::OnSetup(void)
-100365c0,11,same,0021a5e3,vtable,virtual UStateBattleDroidAttack::OnShutdown(void)
+100365c0,11,same,0021a5e3,"vtable; reviewed: calls UStateAbstractAttack::OnShutdown and returns 1, which is what ours inherited; a lost override with no effect, now declared",virtual UStateBattleDroidAttack::OnShutdown(void)
 100365d0,8,same,000c8eb5,vtable,virtual UStateBattleDroidAttack::UpdatePre(float)
 100365e0,206,same,00217f9c,"name; reviewed: checked by hand: same enemy choice, focus, idle state, spotted cue and maneuver time; the xbox inlines SetPawnIdle",virtual UStateBattleDroidAttack::OnActivate(void)
 100366b0,2151,same,00218054,"name: calls 68/63; reviewed: checked by hand: same choice among melee, combat node, approach, step, stand and crouch, and the same goals for each; the xbox inlines StopShooting and the goal constructors",virtual UStateBattleDroidAttack::UpdateSelf(float)
 10036f20,179,same,00218736,name,virtual UStateBattleDroidAttack::ProcessStimulus(class UStimulus *)
 10036fe0,11,same,0021a5e3,vtable,virtual UStateBerserk::OnShutdown(void)
 10036ff0,8,same,000c8eb5,vtable,virtual UStateBerserk::UpdatePre(float)
-10037000,15,same,00070cb0,"vtable: code 0.00; reviewed: checked by hand: calls UStimulus::Group, drops the result and returns 0, as the xbox's shared function does",virtual UStateBerserk::ProcessStimulus(class UStimulus *)
+10037000,15,same,00070cb0,"vtable: code 0.00; reviewed: checked by hand: calls UStimulus::Group, drops the result and returns 0, as the xbox's shared function does; a lost override with no effect, now declared",virtual UStateBerserk::ProcessStimulus(class UStimulus *)
 10037010,527,same,0021896a,"name: calls 17/19; code 0.55; reviewed: checked by hand: melee goal when the enemy's anchor is reachable, else turn, emote and 1 s sleep; the xbox inlines StopShooting and the goal constructors",virtual UStateBerserk::UpdateSelf(float)
 10037220,229,same,00218834,name,"virtual UStateBerserk::EstimateUtility(class ACTBot *, class ULocalSituation const *)"
 10037310,747,same,00218b02,"name: calls 8/12; reviewed: checked by hand: same idle state 3, ground speed 495, other attack states disabled, berserk finishing move, knives drawn and the weapon tossed; the xbox inlines SetPawnIdle and the ChangedWeapon event",virtual UStateBerserk::OnActivate(void)
@@ -1944,7 +1944,7 @@ address,size,status,xbox,how,name
 10037650,45,same,00222a18,name,virtual UStateDispensing::ProcessStimulus(class UStimulus *)
 10037680,3,same,0005ec28,vtable,virtual UStateDispensing::UpdateSelf(float)
 10037690,9,same,0022055c,vtable,"virtual UStateDispensing::EstimateUtility(class ACTBot *, class ULocalSituation const *)"
-100376a0,11,same,0021a5e3,vtable,virtual UStateDroidekaAttack::OnShutdown(void)
+100376a0,11,same,0021a5e3,"vtable; reviewed: calls UStateAbstractAttack::OnShutdown and returns 1, which is what ours inherited; a lost override with no effect, now declared",virtual UStateDroidekaAttack::OnShutdown(void)
 100376b0,8,same,000c8eb5,vtable,virtual UStateDroidekaAttack::UpdatePre(float)
 100376c0,124,same,00218d54,name: code 0.54; reviewed: checked by hand: the xbox inlines SetFocus and eventChangeAnimation,virtual UStateDroidekaAttack::OnActivate(void)
 10037740,281,same,00218d94,"name: calls 10/13; code 0.57; reviewed: checked by hand: shoot goal of 5 s with the burst count when the enemy is seen, then 1 s sleep; the xbox inlines StopShooting and the goal constructors",virtual UStateDroidekaAttack::UpdateSelf(float)
@@ -2023,7 +2023,7 @@ address,size,status,xbox,how,name
 1003e3b0,13,same,002175fc,vtable,virtual UStateObject::SetupGoals(void)
 1003e3c0,28,same,00217609,name,UStateObject::AddGestureGoal(class UGoalObject *)
 1003e3e0,22,same,00217625,name,UStateObject::AddGoal(class UGoalObject *)
-1003e400,8,same,0021763b,name,UStateObject::ClearGoals(void)
+1003e400,8,same,0021763b,"name; reviewed: UStateMarkerAttack's OnResume slot holds this too, as the stationary and idle squad states' do; ours lacked the override (a lost override), so a mate at a snipe or grenade marker went on with old goals after a dodge or a pain animation; corrected",UStateObject::ClearGoals(void)
 1003e410,71,same,00217643,name,UStateObject::Update(float)
 1003e460,15,same,00217696,name,virtual UStateObject::FixupSubObjectPointers(void)
 1003e470,1,same,00052bf0,vtable,virtual UStatePatrol::OnSetup(void)
@@ -2052,7 +2052,7 @@ address,size,status,xbox,how,name
 1003f840,330,same,00222a45,"name: calls 9/11; reviewed: checked by hand: same saved physics and idle state, idle 0, turning off, flashlight off, shields to 0, and the shutdown animation and physics 0 goals; the xbox inlines SetPawnIdle, the TurnOff event and the constructors",virtual UStateShutdown::OnActivate(void)
 1003f990,474,same,00222b33,"name: calls 8/11; reviewed: checked by hand: same startup animation, the old idle state given to the crouch-only constructor in both, aim and turn restored, then flashlight, shields and team index; the xbox inlines the TurnOn event and the constructors",virtual UStateShutdown::OnShutdown(void)
 1003fb70,1,same,00052bf0,vtable,virtual UStateSimpleAttack::OnSetup(void)
-1003fb80,11,same,0021a5e3,vtable,virtual UStateSimpleAttack::OnShutdown(void)
+1003fb80,11,same,0021a5e3,"vtable; reviewed: calls UStateAbstractAttack::OnShutdown and returns 1, which is what ours inherited; a lost override with no effect, now declared",virtual UStateSimpleAttack::OnShutdown(void)
 1003fb90,8,same,000c8eb5,vtable,virtual UStateSimpleAttack::UpdatePre(float)
 1003fba0,109,same,0021c96e,name; reviewed: checked by hand: the xbox inlines SetFocus and eventChangeAnimation,virtual UStateSimpleAttack::OnActivate(void)
 1003fc10,973,same,0021c9a0,"name; reviewed: checked by hand: same choice of melee (0.8 chance), shooting (0.5 chance, 10 s, 1.5 bursts), follow at 0.6 of the distance or a 0.5 s sleep; the xbox inlines StopShooting; the rest is register allocation",virtual UStateSimpleAttack::UpdateSelf(float)

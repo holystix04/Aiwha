@@ -126,10 +126,10 @@ The PC ledger compares every function of the PC release with the Xbox executable
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `core.dll` | 1,364 | 0 | 36 | 0 | 516 | 1,151 | 3 | 2,217 |
 | `engine.dll` | 5,665 | 0 | 110 | 0 | 2,220 | 4,889 | 297 | 12,048 |
-| `ctgame.dll` | 1,123 | 0 | 1 | 0 | 54 | 1,076 | 0 | 674 |
+| `ctgame.dll` | 1,122 | 0 | 2 | 0 | 54 | 1,076 | 0 | 674 |
 | `ctmarkers.dll` | 83 | 0 | 0 | 0 | 0 | 117 | 0 | 218 |
 | `gameplay.dll` | 38 | 0 | 3 | 0 | 0 | 94 | 0 | 217 |
-| `ipdrv.dll` | 198 | 0 | 43 | 0 | 0 | 279 | 0 | 809 |
+| `ipdrv.dll` | 197 | 0 | 43 | 0 | 1 | 279 | 0 | 809 |
 | `xgame.dll` | 73 | 0 | 3 | 0 | 0 | 100 | 0 | 290 |
 | `xinterface.dll` | 213 | 0 | 13 | 0 | 49 | 187 | 0 | 920 |
 | `SWRepublicCommando.exe` | 43 | 0 | 9 | 0 | 27 | 70 | 29 | 1,142 |
@@ -137,7 +137,7 @@ The PC ledger compares every function of the PC release with the Xbox executable
 | `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,794 | 658 |
 | `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 143 | 213 |
 | `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 267 | 109 |
-| **Total** | **8,800** | **0** | **218** | **0** | **2,866** | **7,963** | **3,801** | **20,254** |
+| **Total** | **8,798** | **0** | **219** | **0** | **2,867** | **7,963** | **3,801** | **20,254** |
 
 By size, the game binaries' code is same 63.3%, inline 16.9%, review 0.0%, changed 8.4%, new 0.0%, unused 11.4%. 7,939 of the Xbox executable's 12,356 game functions (74.9% of its bytes) have a PC counterpart.
 <!-- /pc-ledger -->

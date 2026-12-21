@@ -252,7 +252,7 @@ address,size,status,xbox,how,name
 107073b0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static ATcpLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 107073e0,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static ATcpLink::operator new(unsigned int, enum EInternal *)"
 107073f0,10,same,00229bdc,name,static ATcpLink::InternalConstructor(void *)
-10707400,6,same,00032743,vtable,virtual ATcpLink::ShouldTickInEntry(void)
+10707400,6,unused,00032743,"vtable; reviewed: not needed: answers 1, but no code in the pc's files calls AActor's slot 0xd0, so a link ticks by the same rule as any actor",virtual ATcpLink::ShouldTickInEntry(void)
 10707410,13,inline,,"nothing reaches it; reviewed: constructs or destroys a struct member, from our headers",FUN_10707410
 10707420,6,library,,,CORE.DLL::FString::~FString
 10707430,13,inline,,"nothing reaches it; reviewed: constructs or destroys a struct member, from our headers",FUN_10707430
