@@ -229,6 +229,7 @@ struct FAutopilot
         bGod = false;
         PossessedSince = 0.0;
         Waiting.clear();
+        LeftWhole.clear();
         LastWants.clear();
         Fallbacks.clear();
         ProgressSteps = 0;
@@ -496,6 +497,15 @@ struct FAutopilot
         return "";
     }
 
+    // a prop that damage cannot hurt: ACTION_MakeInvulnerable sends it to the state None with bMakeGod, where Prop's
+    // global TakeDamage subtracts nothing, or to Invulnerable without; it is hurt only in a state of its own such as Damagable
+    std::set<AActor*> LeftWhole;
+    static bool Invulnerable(AActor* Actor)
+    {
+        const FStateFrame* Frame = Is(Actor, "Prop") ? Actor->GetStateFrame() : nullptr;
+        return Frame && (!Frame->StateNode || Frame->StateNode == Actor->GetClass() || !strcmp(Frame->StateNode->GetName(), "Invulnerable"));
+    }
+
     // a marker the squad can be ordered onto now
     bool Orderable(AActor* Actor) { return Actor && !Actor->bDeleteMe && Is(Actor, "SquadMarker") && !strcmp(StateOf(Actor), "Enabled") && BoolOf(Actor, TEXT("bDisabledByAlternate")) != 1; }
 
@@ -649,8 +659,11 @@ struct FAutopilot
             // a prop that fires the event when it is broken, such as a window to shoot out
             else if (Is(Actor, "Prop"))
             {
-                if (Alive(Actor) && Actor->bCollideActors)
+                // one held invulnerable is left to what lets it be hurt: on RAS_03C the ship, until both turrets are manned
+                if (Alive(Actor) && Actor->bCollideActors && !Invulnerable(Actor))
                     Out.push_back({FGoal::Kill, Actor, Event, Here});
+                else if (Alive(Actor) && Actor->bCollideActors && LeftWhole.insert(Actor).second)
+                    GLog->Logf(TEXT("AT: drive leaves %s be: it cannot be hurt in state %s"), Actor->GetName(), StateOf(Actor));
             }
             // a droid dispenser: the squad blows it up with a charge, or it is shot to pieces
             else if (Is(Actor, "DroidDispenser"))
