@@ -8448,7 +8448,7 @@ void AProjector::Attach()
         {
             ATerrainInfo* Terrain = Zone->Terrains[i];
             const FBox Local = Box.TransformBy(FCoords(Terrain->ToHeightmap[0], Terrain->ToHeightmap[1], Terrain->ToHeightmap[2], Terrain->ToHeightmap[3]));
-            // the corners round down in both builds (pc engine 0x104a1011)
+            // pc (engine 0x104a0de0): all four are rounded down
             const INT BoxMinX = appFloor(Local.Min.X);
             const INT BoxMaxX = appFloor(Local.Max.X);
             const INT BoxMinY = appFloor(Local.Min.Y);

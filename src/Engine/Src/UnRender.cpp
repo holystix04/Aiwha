@@ -1334,7 +1334,7 @@ namespace
         // 0x001a29ea
         void Simulate(FLOAT Delta)
         {
-            // both builds round down (pc engine 0x103a8e39), so a slow rate drops nothing in a short frame
+            // pc (engine 0x103a8df0): rounded down
             for (INT Drops = appFloor(DropRate * Delta); Drops > 0; Drops--)
             {
                 const INT X = appRand() % (SizeX - 2) + 1;
