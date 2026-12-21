@@ -162,6 +162,7 @@ struct FAutopilot
     std::set<AActor*> Guarded;            // friends kept alive
     std::set<AActor*> Done;               // goals met: a trigger touched, a thing used. scripts that wait in a loop want them again
     struct FTouched { double At = 0.0; INT Times = 0; };
+    double PropSince = 0.0;               // when it began to shoot at a thing in sight
     std::map<AActor*, FTouched> Touched;  // when each trigger was last touched, and how often
     std::map<std::string, double> EventsCaused;
 
@@ -495,8 +496,40 @@ struct FAutopilot
         return Best;
     }
 
+    // the nearest place on the paths that a thing no path comes near is seen from, to shoot it from there
+    FVector ShotAtFrom(AActor* Target)
+    {
+        ANavigationPoint* End = ReachedNear(Target->Location);
+        if (End && Off(End, Target->Location) < 900.f)
+            return Target->Location;
+        auto Known = Lookouts.find(Target);
+        if (Known != Lookouts.end() && Now - Known->second.first < 5.0)
+            return Known->second.second;
+        const FVector To = SpotOn(Target);
+        FVector Best = Target->Location;
+        FLOAT BestCost = 1e20f;
+        for (const auto& Item : Reached)
+        {
+            const FVector From = Item.first->Location + FVector(0, 0, Player->BaseEyeHeight);
+            if (Item.second.Cost >= BestCost || (To - From).Size() > PropRange)
+                continue;
+            FCheckResult Hit(1.f);
+            Level->SingleLineCheck(Hit, Player, To, From, 0x86, FVector(0.f, 0.f, 0.f));
+            if (Hit.Actor && Hit.Actor != Target)
+                continue;
+            BestCost = Item.second.Cost;
+            Best = Item.first->Location;
+        }
+        Lookouts[Target] = {Now, Best};
+        return Best;
+    }
+
+    static constexpr FLOAT PropRange = 4000.f; // how far off a thing that does not move is shot from
+
     FVector PlaceOf(AActor* Target)
     {
+        if (Is(Target, "Prop") && Alive(Target))
+            return ShotAtFrom(Target);
         // a panel is worked from the side it faces
         if (Is(Target, "ActivateItem"))
         {
@@ -1248,6 +1281,24 @@ struct FAutopilot
                 Given.erase(KeyOf(G));
                 GLog->Logf(TEXT("AT: drive touches %s again"), G.Target->GetName());
             }
+        }
+        // a thing to shoot that is in sight is shot from where the player stands: a step further may lose it again
+        for (const FGoal& G : Goals)
+        {
+            if (G.Kind != FGoal::Kill || G.bSpare || !Is(G.Target, "Prop") || Done.count(G.Target) || (Given.count(KeyOf(G)) && Now - Given[KeyOf(G)] < 60.0) ||
+                (G.Target->Location - Player->Location).Size() > PropRange || !CanSee(G.Target, SpotOn(G.Target)))
+                continue;
+            if (Goal.Target != G.Target)
+            {
+                SetGoal(G, WalkCost(PlaceOf(G.Target)), "what is in sight");
+                PropSince = Now;
+            }
+            else if (Now - PropSince > 60.0)
+            {
+                GiveUp("not hurt from here");
+                continue;
+            }
+            return;
         }
         // a squad member that is down is seen to once nothing shoots
         if (Goal.Kind == FGoal::Revive)
@@ -2200,7 +2251,7 @@ struct FAutopilot
                           : Goal.Kind == FGoal::Revive ? 110.f + Target->CollisionRadius
                           : Goal.Kind == FGoal::Near ? 200.f
                           // where no path leads any nearer it is shot from where it can be seen
-                          : Goal.Kind == FGoal::Kill ? (bGoalNoPath ? 4000.f : 900.f)
+                          : Goal.Kind == FGoal::Kill ? (bGoalNoPath || Is(Target, "Prop") ? PropRange : 900.f)
                           : 0.f;
         // near is near on the flat: a tracker point often hangs in the air or sits on a ledge above the walk
         ALineOfSightTrigger* Sight = Goal.Kind == FGoal::See ? Cast<ALineOfSightTrigger>(Target) : nullptr;
