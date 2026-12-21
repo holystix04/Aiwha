@@ -155,7 +155,7 @@ core,10107c80,UObject::GetName(void) const,#119,as ours
 core,10107db0,"virtual FArchiveCountMem::CountBytes(char, struct FMemCount const &)",#125,as ours
 core,10107ed0,virtual UStruct::GetNameCPP(void) const,#119,as ours
 core,10108510,virtual UClass::GetNameCPP(void) const,#119,as ours
-core,10109820,UCommandlet::Main(class FString const &),#22,as ours
+core,10109820,UCommandlet::Main(class FString const &),#22 #145,as ours
 core,1010a8f0,"virtual UExporter::ExportText(class UObject *, char const *, class FOutputDevice &, class FFeedbackContext *)",#119,as ours
 core,1010a900,"virtual UExporter::ExportBinary(class UObject *, char const *, class FArchive &, class FFeedbackContext *)",#119,as ours
 core,1010aa40,virtual UProperty::CleanupDestroyed(unsigned char *) const,#119,as ours
@@ -331,7 +331,7 @@ core,1011adb0,FCoords::operator/(class FScale const &) const,#125,port:
 core,1011b780,FQuat::Normalize(void),#119,as ours
 core,1011b880,FQuat::Serialize(class FArchive &),#125,as ours
 core,1011ba00,FMatrix::SetIdentity(void),#125,as ours
-core,1011ba60,FMatrix::operator*(class FMatrix const &) const,#22,as ours
+core,1011ba60,FMatrix::operator*(class FMatrix const &) const,#22 #145,as ours
 core,1011c380,FMatrix::TransformFVector(class FVector const &) const,#119,as ours
 core,1011c420,FMatrix::TransformNormal(class FVector const &) const,#119,as ours
 core,1011c580,FMatrix::Determinant(void) const,#119,as ours
@@ -370,17 +370,17 @@ core,1011fe70,FQuat::RotationAngleFast(void) const,#90,as ours
 core,1011feb0,"static FQuat::AngleDiffFast(class FQuat const &, class FQuat const &)",#125,as ours
 core,1011ff10,FBox::TransformBy(class FMatrix const &) const,#125,port:
 core,101204e0,FUN_101204e0,#90 #95 #134,as ours
-core,10120640,FPropertyTag<<,#95,as ours
+core,10120640,FPropertyTag<<,#95 #145,as ours
 core,10120a20,"UStruct::UStruct(enum EStaticConstructor, int, char const *, char const *, unsigned long)",#22 #134,port:
 core,10120b10,virtual UClass::PostLoad(void),#119,as ours
 core,10120c00,virtual UClass::IsDefaultValue(struct FPropertyInstance const &),#119,as ours
-core,10120d00,"virtual UStruct::SerializeExpr(int &, class FArchive &)",#90,as ours
+core,10120d00,"virtual UStruct::SerializeExpr(int &, class FArchive &)",#90 #145,as ours
 core,10121420,virtual UConst::Serialize(class FArchive &),#119,as ours
 core,10121750,TFieldIterator::TFieldIterator_UStruct,#132,as ours
 core,10121ea0,FUN_10121ea0,#125,as ours
 core,10121f70,FUN_10121f70,#125,as ours
 core,10123170,ULinkerLoad::ULinkerLoad(void),#22,as ours
-core,101232f0,"virtual UStruct::SerializeBin(class FArchive &, unsigned char *, int)",#90 #95,as ours
+core,101232f0,"virtual UStruct::SerializeBin(class FArchive &, unsigned char *, int)",#90 #95 #145,as ours
 core,10123590,virtual UStruct::Destroy(void),#119,as ours
 core,10123630,virtual UStruct::Serialize(class FArchive &),#119,as ours
 core,10123870,virtual UStruct::CleanupDestroyed(unsigned char *),#119,as ours
@@ -389,7 +389,7 @@ core,10123ae0,virtual UState::Destroy(void),#119,as ours
 core,10123b70,virtual UState::Serialize(class FArchive &),#119,as ours
 core,10123c40,UState::FindStruct(class FName) const,#128,as ours
 core,10123ca0,"UClass::FindNativeFunc(char const *, int)",#128,as ours
-core,10123ee0,"UClass::UClass(enum ENativeConstructor, unsigned long, unsigned long, class UClass *, class UClass *, class FGuid, char const *, char const *, char const *, unsigned long, void (__fastcall *)(void *), void (__thiscall UObject::*)(void))",#22,as ours
+core,10123ee0,"UClass::UClass(enum ENativeConstructor, unsigned long, unsigned long, class UClass *, class UClass *, class FGuid, char const *, char const *, char const *, unsigned long, void (__fastcall *)(void *), void (__thiscall UObject::*)(void))",#22 #145,as ours
 core,10124130,UClass::IsDefaultsOverride(void) const,#90,as ours
 core,10124190,UClass::IsUselessName(char const *) const,#27,fixed
 core,10124220,"UStruct::StructCompare(void const *, void const *)",#90,as ours
@@ -397,16 +397,16 @@ core,10124310,virtual UFunction::Serialize(class FArchive &),#119,fixed
 core,10124590,virtual UFunction::Bind(void),#119,as ours
 core,101248c0,FUN_101248c0,#125,as ours
 core,10125090,virtual UClass::Bind(void),#119,as ours
-core,10125590,"virtual UStruct::SerializeTaggedProperties(class FArchive &, unsigned char *, class UClass *, int)",#22 #90 #95,as ours
+core,10125590,"virtual UStruct::SerializeTaggedProperties(class FArchive &, unsigned char *, class UClass *, int)",#22 #90 #95 #145,as ours
 core,10125f40,virtual UClass::Register(void),#119,as ours
 core,101260e0,virtual UClass::Destroy(void),#119,as ours
 core,10126200,virtual UClass::Serialize(class FArchive &),#22 #90 #134,as ours
 core,101267c0,UClass::UClass(class UClass *),#22 #134,port:
 core,10126a80,FUN_10126a80,#125,as ours
-core,10127310,"virtual UStruct::Link(class FArchive &, int)",#90,as ours
+core,10127310,"virtual UStruct::Link(class FArchive &, int)",#90 #145,as ours
 core,10127890,UStruct::FunctionMD5(void),#27,fixed
 core,10127a30,"virtual UState::Link(class FArchive &, int)",#119,as ours
-core,10127ba0,"virtual UClass::Link(class FArchive &, int)",#22 #90,as ours
+core,10127ba0,"virtual UClass::Link(class FArchive &, int)",#22 #90 #145,as ours
 core,101280b0,"virtual UFunction::Link(class FArchive &, int)",#119,as ours
 core,10128260,FPackageInfo::GetLinker(unsigned long) const,#125,as ours
 core,101282b0,virtual UPackageMap::CanSerializeObject(class UObject *),#119,as ours
@@ -421,8 +421,8 @@ core,10129440,AActor::FindActorChannel,#132,as ours
 core,10129ce0,FUN_10129ce0,#125,as ours
 core,10129db0,FUN_10129db0,#125,as ours
 core,1012b180,FClassNetCache::GetFromField(class UObject *),#125,as ours
-core,1012b1f0,"virtual UPackageMap::SerializeName(class FArchive &, class FName &)",#99,as ours
-core,1012b370,virtual UPackageMap::ObjectToIndex(class UObject *),#99,as ours
+core,1012b1f0,"virtual UPackageMap::SerializeName(class FArchive &, class FName &)",#99 #145,as ours
+core,1012b370,virtual UPackageMap::ObjectToIndex(class UObject *),#99 #145,as ours
 core,1012b4b0,"virtual UPackageMap::IndexToObject(int, int)",#22 #99,as ours
 core,1012baa0,FUN_1012baa0,#125,as ours
 core,1012bbd0,FUN_1012bbd0,#125,as ours
@@ -432,19 +432,19 @@ core,1012cc80,virtual UPackageMap::AddNewPackage(void),#119,as ours
 core,1012ccc0,virtual UPackageMap::Destroy(void),#119,as ours
 core,1012ce70,FUN_1012ce70,#125,as ours
 core,1012d050,FUN_1012d050,#125,as ours
-core,1012d510,virtual UPackageMap::GetClassNetCache(class UClass *),#99,as ours
-core,1012d860,virtual UPackageMap::Compute(void),#99,as ours
+core,1012d510,virtual UPackageMap::GetClassNetCache(class UClass *),#99 #145,as ours
+core,1012d860,virtual UPackageMap::Compute(void),#99 #145,as ours
 core,1012dcf0,FUN_1012dcf0,#125,as ours
 core,1012e580,virtual UPackageMap::RemovePackage(int),#119,as ours
 core,1012e5a0,virtual UPackageMap::Serialize(class FArchive &),#119,as ours
 core,1012e930,virtual UPackageMap::AddPackage(class FPackageInfo const &),#119,as ours
-core,1012eb30,UPackageMap::Copy(class UPackageMap *),#99,as ours
+core,1012eb30,UPackageMap::Copy(class UPackageMap *),#99 #145,as ours
 core,1012ef80,GInitRunaway(void),#119,as ours
-core,1012ef90,"virtual FFrame::Serialize(char const *, enum EName)",#22 #90,as ours
+core,1012ef90,"virtual FFrame::Serialize(char const *, enum EName)",#22 #90 #145,as ours
 core,1012f0b0,"UObject::execUndefined(struct FFrame &, void *)",#90,as ours
 core,1012f0e0,"UObject::execLocalVariable(struct FFrame &, void *)",#90 #134,as ours
 core,1012f130,"UObject::execInstanceVariable(struct FFrame &, void *)",#90,as ours
-core,1012f180,"UObject::execArrayElement(struct FFrame &, void *)",#90,as ours
+core,1012f180,"UObject::execArrayElement(struct FFrame &, void *)",#90 #145,as ours
 core,1012f280,"UObject::execDynArrayLength(struct FFrame &, void *)",#90,as ours
 core,1012f2e0,"UObject::execBoolVariable(struct FFrame &, void *)",#90,as ours
 core,1012f350,"UObject::execNothing(struct FFrame &, void *)",#90,as ours
@@ -461,8 +461,8 @@ core,1012f660,"UObject::execVirtualFunction(struct FFrame &, void *)",#90,as our
 core,1012f6a0,"UObject::execFinalFunction(struct FFrame &, void *)",#90,as ours
 core,1012f6c0,"UObject::execGlobalFunction(struct FFrame &, void *)",#90,as ours
 core,1012f700,"UObject::execLetDelegate(struct FFrame &, void *)",#90,as ours
-core,1012f800,"UObject::execStructCmpEq(struct FFrame &, void *)",#90,as ours
-core,1012f8e0,"UObject::execStructCmpNe(struct FFrame &, void *)",#90,as ours
+core,1012f800,"UObject::execStructCmpEq(struct FFrame &, void *)",#90 #145,as ours
+core,1012f8e0,"UObject::execStructCmpNe(struct FFrame &, void *)",#90 #145,as ours
 core,1012f9c0,"UObject::execIntConst(struct FFrame &, void *)",#90,as ours
 core,1012f9e0,"UObject::execFloatConst(struct FFrame &, void *)",#90,as ours
 core,1012fa00,"UObject::execObjectConst(struct FFrame &, void *)",#22 #90,as ours
@@ -558,10 +558,10 @@ core,101323d0,"UObject::execTan(struct FFrame &, void *)",#90,as ours
 core,10132430,"UObject::execAtan(struct FFrame &, void *)",#90,as ours
 core,101324b0,"UObject::execExp(struct FFrame &, void *)",#90,as ours
 core,10132520,"UObject::execLoge(struct FFrame &, void *)",#90,as ours
-core,10132580,"UObject::execSqrt(struct FFrame &, void *)",#90,as ours
+core,10132580,"UObject::execSqrt(struct FFrame &, void *)",#90 #145,as ours
 core,10132660,"UObject::execFRand(struct FFrame &, void *)",#90,as ours
 core,101326a0,"UObject::execLerp(struct FFrame &, void *)",#90,as ours
-core,10132760,"UObject::execSmerp(struct FFrame &, void *)",#90,as ours
+core,10132760,"UObject::execSmerp(struct FFrame &, void *)",#90 #145,as ours
 core,10132840,"UObject::execCeil(struct FFrame &, void *)",#90,as ours
 core,101328b0,"UObject::execFrac(struct FFrame &, void *)",#90,as ours
 core,10132950,"UObject::execRound(struct FFrame &, void *)",#90,as ours
@@ -578,46 +578,46 @@ core,10132e10,"UObject::execMultiply_VectorVector(struct FFrame &, void *)",#90,
 core,10132ec0,"UObject::execDivide_VectorFloat(struct FFrame &, void *)",#90 #134,as ours
 core,10132f80,"UObject::execAdd_VectorVector(struct FFrame &, void *)",#90,as ours
 core,10133030,"UObject::execSubtract_VectorVector(struct FFrame &, void *)",#90,as ours
-core,101330e0,"UObject::execLessLess_VectorRotator(struct FFrame &, void *)",#90,as ours
-core,10133d40,"UObject::execGreaterGreater_VectorRotator(struct FFrame &, void *)",#90,as ours
+core,101330e0,"UObject::execLessLess_VectorRotator(struct FFrame &, void *)",#90 #145,as ours
+core,10133d40,"UObject::execGreaterGreater_VectorRotator(struct FFrame &, void *)",#90 #145,as ours
 core,101349a0,"UObject::execEqualEqual_VectorVector(struct FFrame &, void *)",#90 #134,as ours
 core,10134a50,"UObject::execNotEqual_VectorVector(struct FFrame &, void *)",#90 #134,as ours
 core,10134b00,"UObject::execDot_VectorVector(struct FFrame &, void *)",#90,as ours
-core,10134ba0,"UObject::execCross_VectorVector(struct FFrame &, void *)",#90,as ours
-core,10134c80,"UObject::execMultiplyEqual_VectorFloat(struct FFrame &, void *)",#90,as ours
-core,10134d60,"UObject::execMultiplyEqual_VectorVector(struct FFrame &, void *)",#90,as ours
+core,10134ba0,"UObject::execCross_VectorVector(struct FFrame &, void *)",#90 #145,as ours
+core,10134c80,"UObject::execMultiplyEqual_VectorFloat(struct FFrame &, void *)",#90 #145,as ours
+core,10134d60,"UObject::execMultiplyEqual_VectorVector(struct FFrame &, void *)",#90 #145,as ours
 core,10134e40,"UObject::execDivideEqual_VectorFloat(struct FFrame &, void *)",#90 #134,as ours
 core,10134f30,"UObject::execAddEqual_VectorVector(struct FFrame &, void *)",#90 #134,as ours
-core,10135010,"UObject::execSubtractEqual_VectorVector(struct FFrame &, void *)",#90,as ours
-core,101350f0,"UObject::execVSize(struct FFrame &, void *)",#90,as ours
+core,10135010,"UObject::execSubtractEqual_VectorVector(struct FFrame &, void *)",#90 #145,as ours
+core,101350f0,"UObject::execVSize(struct FFrame &, void *)",#90 #145,as ours
 core,101351f0,"UObject::execVSizeSq(struct FFrame &, void *)",#90,as ours
 core,10135270,"UObject::execVSize2D(struct FFrame &, void *)",#90 #134,as ours
-core,10135350,"UObject::execNormal(struct FFrame &, void *)",#90,as ours
-core,10135480,"UObject::execInvert(struct FFrame &, void *)",#90,as ours
+core,10135350,"UObject::execNormal(struct FFrame &, void *)",#90 #145,as ours
+core,10135480,"UObject::execInvert(struct FFrame &, void *)",#90 #145,as ours
 core,10135700,"UObject::execVIsZero(struct FFrame &, void *)",#90,as ours
-core,101357a0,"UObject::execVRand(struct FFrame &, void *)",#90,as ours
+core,101357a0,"UObject::execVRand(struct FFrame &, void *)",#90 #145,as ours
 core,10135920,"UObject::execRotRand(struct FFrame &, void *)",#90,as ours
-core,101359d0,"UObject::execMirrorVectorByNormal(struct FFrame &, void *)",#90,as ours
+core,101359d0,"UObject::execMirrorVectorByNormal(struct FFrame &, void *)",#90 #145,as ours
 core,10135bc0,"UObject::execEqualEqual_RotatorRotator(struct FFrame &, void *)",#90,as ours
 core,10135c60,"UObject::execNotEqual_RotatorRotator(struct FFrame &, void *)",#90,as ours
 core,10135d00,"UObject::execMultiply_RotatorFloat(struct FFrame &, void *)",#90,as ours
 core,10135db0,"UObject::execMultiply_FloatRotator(struct FFrame &, void *)",#90,as ours
 core,10135e60,"UObject::execDivide_RotatorFloat(struct FFrame &, void *)",#90,as ours
-core,10135f10,"UObject::execMultiplyEqual_RotatorFloat(struct FFrame &, void *)",#90,as ours
-core,10136000,"UObject::execDivideEqual_RotatorFloat(struct FFrame &, void *)",#90,as ours
+core,10135f10,"UObject::execMultiplyEqual_RotatorFloat(struct FFrame &, void *)",#90 #145,as ours
+core,10136000,"UObject::execDivideEqual_RotatorFloat(struct FFrame &, void *)",#90 #145,as ours
 core,101360f0,"UObject::execAdd_RotatorRotator(struct FFrame &, void *)",#90,as ours
 core,10136180,"UObject::execSubtract_RotatorRotator(struct FFrame &, void *)",#90,as ours
 core,10136210,"UObject::execAddEqual_RotatorRotator(struct FFrame &, void *)",#90,as ours
 core,101362e0,"UObject::execSubtractEqual_RotatorRotator(struct FFrame &, void *)",#90,as ours
-core,101363b0,"UObject::execGetAxes(struct FFrame &, void *)",#90,as ours
+core,101363b0,"UObject::execGetAxes(struct FFrame &, void *)",#90 #145,as ours
 core,10136550,"UObject::execGetUnAxes(struct FFrame &, void *)",#90 #134,as ours
-core,101367f0,"UObject::execOrthoRotation(struct FFrame &, void *)",#90,as ours
+core,101367f0,"UObject::execOrthoRotation(struct FFrame &, void *)",#90 #145,as ours
 core,10136970,"UObject::execNormalize(struct FFrame &, void *)",#90,as ours
 core,101369e0,"UObject::execQuatProduct(struct FFrame &, void *)",#90 #134,as ours
 core,10136b50,"UObject::execQuatInvert(struct FFrame &, void *)",#90,as ours
 core,10136bf0,"UObject::execQuatRotateVector(struct FFrame &, void *)",#90,as ours
 core,10136c80,"UObject::execQuatFindBetween(struct FFrame &, void *)",#90,fixed
-core,10136ee0,"UObject::execQuatFromAxisAndAngle(struct FFrame &, void *)",#90,as ours
+core,10136ee0,"UObject::execQuatFromAxisAndAngle(struct FFrame &, void *)",#90 #145,as ours
 core,101370b0,"UObject::execQuatFromRotator(struct FFrame &, void *)",#90 #134,as ours
 core,10137150,"UObject::execQuatToRotator(struct FFrame &, void *)",#90,as ours
 core,101371e0,"UObject::execEqualEqual_ObjectObject(struct FFrame &, void *)",#22 #90,as ours
@@ -635,10 +635,10 @@ core,10137580,"UObject::execIsUTracing(struct FFrame &, void *)",#90,as ours
 core,10137750,FUN_10137750,#125,as ours
 core,10137920,virtual UObject::GotoLabel(class FName),#90,as ours
 core,101379b0,"UObject::execDefaultVariable(struct FFrame &, void *)",#90,as ours
-core,10137a10,"UObject::execClassContext(struct FFrame &, void *)",#90,as ours
-core,10137b60,"UObject::execDynArrayInsert(struct FFrame &, void *)",#90,as ours
-core,10137ca0,"UObject::execDynArrayRemove(struct FFrame &, void *)",#90,as ours
-core,10137e60,"UObject::execLet(struct FFrame &, void *)",#22 #90,as ours
+core,10137a10,"UObject::execClassContext(struct FFrame &, void *)",#90 #145,as ours
+core,10137b60,"UObject::execDynArrayInsert(struct FFrame &, void *)",#90 #145,as ours
+core,10137ca0,"UObject::execDynArrayRemove(struct FFrame &, void *)",#90 #145,as ours
+core,10137e60,"UObject::execLet(struct FFrame &, void *)",#22 #90 #145,as ours
 core,10137fe0,"UObject::execDelegateFunction(struct FFrame &, void *)",#90,as ours
 core,101380f0,"UObject::execDelegateProperty(struct FFrame &, void *)",#90,as ours
 core,10138120,"UObject::execMetaCast(struct FFrame &, void *)",#90,as ours
@@ -648,85 +648,85 @@ core,101382a0,"UObject::execAbs(struct FFrame &, void *)",#90,as ours
 core,10138320,"UObject::execSquare(struct FFrame &, void *)",#90,as ours
 core,10138390,"UObject::execFMin(struct FFrame &, void *)",#90,as ours
 core,10138430,"UObject::execFMax(struct FFrame &, void *)",#90,fixed
-core,101384d0,"UObject::execFClamp(struct FFrame &, void *)",#90,as ours
+core,101384d0,"UObject::execFClamp(struct FFrame &, void *)",#90 #145,as ours
 core,101385b0,"UObject::execVDistSq(struct FFrame &, void *)",#90,as ours
 core,10138660,"UObject::execVDist2DSq(struct FFrame &, void *)",#90,as ours
 core,10138700,"UObject::execCalculateAimPitch(struct FFrame &, void *)",#90,fixed
 core,10138930,"UObject::execClockwiseFrom_IntInt(struct FFrame &, void *)",#90,as ours
 core,101389e0,"UObject::execEqualEqual_NameName(struct FFrame &, void *)",#90,as ours
 core,10138a70,"UObject::execNotEqual_NameName(struct FFrame &, void *)",#90,as ours
-core,10138b00,"UObject::execHighNative0(struct FFrame &, void *)",#90,as ours
-core,10138bf0,"UObject::execHighNative1(struct FFrame &, void *)",#90,as ours
-core,10138ce0,"UObject::execHighNative2(struct FFrame &, void *)",#90,as ours
-core,10138dd0,"UObject::execHighNative3(struct FFrame &, void *)",#90,as ours
-core,10138ec0,"UObject::execHighNative4(struct FFrame &, void *)",#90,as ours
+core,10138b00,"UObject::execHighNative0(struct FFrame &, void *)",#90 #145,as ours
+core,10138bf0,"UObject::execHighNative1(struct FFrame &, void *)",#90 #145,as ours
+core,10138ce0,"UObject::execHighNative2(struct FFrame &, void *)",#90 #145,as ours
+core,10138dd0,"UObject::execHighNative3(struct FFrame &, void *)",#90 #145,as ours
+core,10138ec0,"UObject::execHighNative4(struct FFrame &, void *)",#90 #145,as ours
 core,10138fb0,"UObject::execHighNative5(struct FFrame &, void *)",#90 #134,as ours
-core,101390a0,"UObject::execHighNative6(struct FFrame &, void *)",#90,as ours
-core,10139190,"UObject::execHighNative7(struct FFrame &, void *)",#90,as ours
+core,101390a0,"UObject::execHighNative6(struct FFrame &, void *)",#90 #145,as ours
+core,10139190,"UObject::execHighNative7(struct FFrame &, void *)",#90 #145,as ours
 core,10139280,"UObject::execHighNative8(struct FFrame &, void *)",#90 #134,as ours
-core,10139370,"UObject::execHighNative9(struct FFrame &, void *)",#90,as ours
-core,10139460,"UObject::execHighNative10(struct FFrame &, void *)",#90,as ours
+core,10139370,"UObject::execHighNative9(struct FFrame &, void *)",#90 #145,as ours
+core,10139460,"UObject::execHighNative10(struct FFrame &, void *)",#90 #145,as ours
 core,10139550,"UObject::execHighNative11(struct FFrame &, void *)",#90 #134,as ours
-core,10139640,"UObject::execHighNative12(struct FFrame &, void *)",#90,as ours
-core,10139730,"UObject::execHighNative13(struct FFrame &, void *)",#90,as ours
-core,10139820,"UObject::execHighNative14(struct FFrame &, void *)",#90,as ours
+core,10139640,"UObject::execHighNative12(struct FFrame &, void *)",#90 #145,as ours
+core,10139730,"UObject::execHighNative13(struct FFrame &, void *)",#90 #145,as ours
+core,10139820,"UObject::execHighNative14(struct FFrame &, void *)",#90 #145,as ours
 core,10139910,"UObject::execHighNative15(struct FFrame &, void *)",#90 #134,as ours
 core,10139a00,"UObject::execClassIsChildOf(struct FFrame &, void *)",#90,as ours
 core,10139ab0,"UObject::execStaticSaveConfig(struct FFrame &, void *)",#90,as ours
-core,10139b60,"UObject::execGetEnum(struct FFrame &, void *)",#90,as ours
+core,10139b60,"UObject::execGetEnum(struct FFrame &, void *)",#90 #145,as ours
 core,10139cb0,"UObject::execIsInState(struct FFrame &, void *)",#90,as ours
 core,10139d20,"UObject::execGetStateName(struct FFrame &, void *)",#90,as ours
 core,10139d80,"UObject::execIsA(struct FFrame &, void *)",#90,as ours
 core,10139e40,"virtual UObject::ProcessDelegate(class FName, struct FScriptDelegate *, void *, void *)",#90,as ours
 core,10139f10,FUN_10139f10,#125,as ours
 core,10139ff0,TFieldIterator::TFieldIterator_UProperty,#132,as ours
-core,1013a0c0,virtual UObject::GotoState(class FName),#90,as ours
-core,1013a3c0,"UObject::execDynArrayElement(struct FFrame &, void *)",#90,as ours
+core,1013a0c0,virtual UObject::GotoState(class FName),#90 #145,as ours
+core,1013a3c0,"UObject::execDynArrayElement(struct FFrame &, void *)",#90 #145,as ours
 core,1013a4f0,"UObject::execGotoLabel(struct FFrame &, void *)",#90,as ours
 core,1013a560,"UObject::execContext(struct FFrame &, void *)",#90 #124,as ours
 core,1013a660,"UObject::execStringToByte(struct FFrame &, void *)",#90,as ours
 core,1013a710,"UObject::execStringToInt(struct FFrame &, void *)",#90,as ours
-core,1013a7c0,"UObject::execStringToBool(struct FFrame &, void *)",#90,as ours
+core,1013a7c0,"UObject::execStringToBool(struct FFrame &, void *)",#90 #145,as ours
 core,1013a910,"UObject::execStringToFloat(struct FFrame &, void *)",#90,as ours
-core,1013a9c0,"UObject::execStringToVector(struct FFrame &, void *)",#90,as ours
-core,1013aad0,"UObject::execStringToRotator(struct FFrame &, void *)",#90,as ours
+core,1013a9c0,"UObject::execStringToVector(struct FFrame &, void *)",#90 #145,as ours
+core,1013aad0,"UObject::execStringToRotator(struct FFrame &, void *)",#90 #145,as ours
 core,1013abc0,"UObject::execEatString(struct FFrame &, void *)",#90,as ours
-core,1013ac50,"UObject::execLess_StringString(struct FFrame &, void *)",#90,as ours
-core,1013ad80,"UObject::execGreater_StringString(struct FFrame &, void *)",#90,as ours
-core,1013aeb0,"UObject::execLessEqual_StringString(struct FFrame &, void *)",#90,as ours
-core,1013afe0,"UObject::execGreaterEqual_StringString(struct FFrame &, void *)",#90,as ours
-core,1013b110,"UObject::execEqualEqual_StringString(struct FFrame &, void *)",#90,as ours
-core,1013b240,"UObject::execNotEqual_StringString(struct FFrame &, void *)",#90,as ours
+core,1013ac50,"UObject::execLess_StringString(struct FFrame &, void *)",#90 #145,as ours
+core,1013ad80,"UObject::execGreater_StringString(struct FFrame &, void *)",#90 #145,as ours
+core,1013aeb0,"UObject::execLessEqual_StringString(struct FFrame &, void *)",#90 #145,as ours
+core,1013afe0,"UObject::execGreaterEqual_StringString(struct FFrame &, void *)",#90 #145,as ours
+core,1013b110,"UObject::execEqualEqual_StringString(struct FFrame &, void *)",#90 #145,as ours
+core,1013b240,"UObject::execNotEqual_StringString(struct FFrame &, void *)",#90 #145,as ours
 core,1013b370,"UObject::execComplementEqual_StringString(struct FFrame &, void *)",#90 #134,as ours
 core,1013b4a0,"UObject::execLen(struct FFrame &, void *)",#90 #134,as ours
-core,1013b560,"UObject::execInStr(struct FFrame &, void *)",#90,as ours
+core,1013b560,"UObject::execInStr(struct FFrame &, void *)",#90 #145,as ours
 core,1013b680,"UObject::execAsc(struct FFrame &, void *)",#90,as ours
-core,1013b740,"UObject::execLog(struct FFrame &, void *)",#90,as ours
+core,1013b740,"UObject::execLog(struct FFrame &, void *)",#90 #145,as ours
 core,1013b850,"UObject::execWarn(struct FFrame &, void *)",#90,as ours
-core,1013b920,"UObject::execNew(struct FFrame &, void *)",#22 #90,as ours
-core,1013ba80,"UObject::execGotoState(struct FFrame &, void *)",#90,as ours
-core,1013bbc0,"UObject::execEnable(struct FFrame &, void *)",#90,as ours
-core,1013bcb0,"UObject::execDisable(struct FFrame &, void *)",#90,as ours
-core,1013bd80,"UObject::execSaveConfig(struct FFrame &, void *)",#90,as ours
-core,1013beb0,"UObject::execUnloadInts(struct FFrame &, void *)",#90,as ours
-core,1013bfc0,"UObject::execDynamicLoadObject(struct FFrame &, void *)",#90,as ours
-core,1013c0e0,"UObject::execFindObject(struct FFrame &, void *)",#90,as ours
-core,1013c1c0,"UObject::ProcessInternal(struct FFrame &, void *const)",#90,as ours
+core,1013b920,"UObject::execNew(struct FFrame &, void *)",#22 #90 #145,as ours
+core,1013ba80,"UObject::execGotoState(struct FFrame &, void *)",#90 #145,as ours
+core,1013bbc0,"UObject::execEnable(struct FFrame &, void *)",#90 #145,as ours
+core,1013bcb0,"UObject::execDisable(struct FFrame &, void *)",#90 #145,as ours
+core,1013bd80,"UObject::execSaveConfig(struct FFrame &, void *)",#90 #145,as ours
+core,1013beb0,"UObject::execUnloadInts(struct FFrame &, void *)",#90 #145,as ours
+core,1013bfc0,"UObject::execDynamicLoadObject(struct FFrame &, void *)",#90 #145,as ours
+core,1013c0e0,"UObject::execFindObject(struct FFrame &, void *)",#90 #145,as ours
+core,1013c1c0,"UObject::ProcessInternal(struct FFrame &, void *const)",#90 #145,as ours
 core,1013c3a0,FindField<UProperty>,#119,as ours
-core,1013c430,"UObject::execStructMember(struct FFrame &, void *)",#90,as ours
-core,1013c600,"UObject::execSwitch(struct FFrame &, void *)",#90,as ours
-core,1013c740,"UObject::execInterpCurveEval(struct FFrame &, void *)",#90,as ours
-core,1013c870,"UObject::execInterpCurveGetInputDomain(struct FFrame &, void *)",#90,as ours
-core,1013ca90,"UObject::execInterpCurveGetOutputRange(struct FFrame &, void *)",#90,as ours
-core,1013ccb0,"UObject::execSetPropertyText(struct FFrame &, void *)",#90,as ours
+core,1013c430,"UObject::execStructMember(struct FFrame &, void *)",#90 #145,as ours
+core,1013c600,"UObject::execSwitch(struct FFrame &, void *)",#90 #145,as ours
+core,1013c740,"UObject::execInterpCurveEval(struct FFrame &, void *)",#90 #145,as ours
+core,1013c870,"UObject::execInterpCurveGetInputDomain(struct FFrame &, void *)",#90 #145,as ours
+core,1013ca90,"UObject::execInterpCurveGetOutputRange(struct FFrame &, void *)",#90 #145,as ours
+core,1013ccb0,"UObject::execSetPropertyText(struct FFrame &, void *)",#90 #145,as ours
 core,1013ce00,"UObject::execStringConst(struct FFrame &, void *)",#90,as ours
 core,1013ce40,"UObject::execUnicodeStringConst(struct FFrame &, void *)",#90,as ours
 core,1013ce90,"UObject::execBoolToString(struct FFrame &, void *)",#90,as ours
 core,1013cee0,"UObject::execObjectToString(struct FFrame &, void *)",#90,as ours
 core,1013cf40,"UObject::execNameToString(struct FFrame &, void *)",#90,as ours
 core,1013cf90,"UObject::execChr(struct FFrame &, void *)",#90,as ours
-core,1013d000,"UObject::execLocalize(struct FFrame &, void *)",#90,as ours
-core,1013d1c0,"UObject::execGetPropertyText(struct FFrame &, void *)",#90,as ours
+core,1013d000,"UObject::execLocalize(struct FFrame &, void *)",#90 #145,as ours
+core,1013d1c0,"UObject::execGetPropertyText(struct FFrame &, void *)",#90 #145,as ours
 core,1013d2e0,"UObject::execByteToString(struct FFrame &, void *)",#90,as ours
 core,1013d380,"UObject::execIntToString(struct FFrame &, void *)",#90,as ours
 core,1013d420,"UObject::execFloatToString(struct FFrame &, void *)",#90,as ours
@@ -736,8 +736,8 @@ core,1013d640,"UObject::execMid(struct FFrame &, void *)",#119,as ours
 core,1013d780,"UObject::execLeft(struct FFrame &, void *)",#119,as ours
 core,1013d8a0,"UObject::execRight(struct FFrame &, void *)",#119,as ours
 core,1013d9c0,"UObject::execCaps(struct FFrame &, void *)",#119,as ours
-core,1013dab0,"virtual UObject::CallFunction(struct FFrame &, void *, class UFunction *)",#22 #90,as ours
-core,1013e020,"virtual UObject::ProcessEvent(class UFunction *, void *, void *)",#22 #90,as ours
+core,1013dab0,"virtual UObject::CallFunction(struct FFrame &, void *, class UFunction *)",#22 #90 #145,as ours
+core,1013e020,"virtual UObject::ProcessEvent(class UFunction *, void *, void *)",#22 #90 #145,as ours
 core,1013e410,"UObject::execDebugInfo(struct FFrame &, void *)",#22 #134,as ours
 core,1013e520,"UObject::execConcat_StringString(struct FFrame &, void *)",#119,as ours
 core,1013e670,"UObject::execAt_StringString(struct FFrame &, void *)",#119,as ours
@@ -749,49 +749,49 @@ core,1013ea30,virtual ULinkerLoad::Tell(void),#119,as ours
 core,1013ea40,virtual ULinkerLoad::TotalSize(void),#119,as ours
 core,1013ea50,"virtual ULinkerLoad::Serialize(void *, int)",#119,as ours
 core,1013ea60,ULinkerSave::Destroy,#119,as ours
-core,1013ee00,"operator<<(class FArchive &, struct FObjectExport &)",#95,as ours
+core,1013ee00,"operator<<(class FArchive &, struct FObjectExport &)",#95 #145,as ours
 core,1013ef10,ULinker::GetBasePackageName(void) const,#128,as ours
 core,1013ef60,ULinkerLoad::GetExportClassPackage(int),#128,as ours
 core,1013efd0,ULinkerLoad::GetExportClassName(int),#128,as ours
-core,1013f020,virtual ULinkerLoad::Preload(class UObject *),#90,as ours
+core,1013f020,virtual ULinkerLoad::Preload(class UObject *),#90 #145,as ours
 core,1013f2c0,virtual ULinkerLoad::LinksToCode(void),#27,fixed
 core,1013f6d0,"ULinker::ULinker(class UObject *, char const *)",#22 #134,as ours
-core,1013f7e0,"ULinkerLoad::Create(class UClass *, class FName, class UObject *, unsigned long, int)",#90,as ours
-core,1013fa90,ULinkerLoad::DetachExport(int),#90,as ours
+core,1013f7e0,"ULinkerLoad::Create(class UClass *, class FName, class UObject *, unsigned long, int)",#90 #145,as ours
+core,1013fa90,ULinkerLoad::DetachExport(int),#90 #145,as ours
 core,1013fe00,virtual ULinker::Serialize(class FArchive &),#119,as ours
 core,1013ff40,virtual ULinkerLoad::Serialize(class FArchive &),#22,as ours
 core,1013ffe0,ULinkerLoad::DetachAllLazyLoaders(int),#90,as ours
 core,10140260,virtual ULinkerLoad::Destroy(void),#90,as ours
 core,10140370,virtual ULinkerLoad::AttachLazyLoader(class FLazyLoader *),#119,as ours
 core,10140430,virtual ULinkerLoad::DetachLazyLoader(class FLazyLoader *),#90,as ours
-core,101404f0,ULinkerSave::ULinkerSave,#90 #95,as ours
-core,101409b0,FPackageFileSummary::Serialize(class FArchive &),#95,as ours
-core,10140c10,ULinkerLoad::CreateExport(int),#22 #90,as ours
+core,101404f0,ULinkerSave::ULinkerSave,#90 #95 #145,as ours
+core,101409b0,FPackageFileSummary::Serialize(class FArchive &),#95 #145,as ours
+core,10140c10,ULinkerLoad::CreateExport(int),#22 #90 #145,as ours
 core,10140f80,ULinker::GetImportFullName(int),#128,as ours
 core,10141ea0,ULinker::QuickMD5(void),#27,fixed
 core,10142040,"ULinkerLoad::ULinkerLoad(class UObject *, char const *, unsigned long)",#22 #90 #95 #134,fixed
 core,10142820,ULinkerLoad::VerifyImport(int),#90 #95,fixed
 core,10142de0,ULinkerLoad::LoadAllObjects(void),#90 #134,as ours
-core,10142ec0,ULinkerLoad::CreateImport(int),#90,as ours
-core,10142fd0,ULinkerLoad::IndexToObject(int),#90,as ours
+core,10142ec0,ULinkerLoad::CreateImport(int),#90 #145,as ours
+core,10142fd0,ULinkerLoad::IndexToObject(int),#90 #145,as ours
 core,10143110,ULinkerLoad::Verify(void),#90,as ours
-core,10143480,FGlobalMath::FGlobalMath(void),#90,as ours
+core,10143480,FGlobalMath::FGlobalMath(void),#90 #145,as ours
 core,10143710,FRotator::Vector(void),#90,as ours
 core,10143790,FVector::Rotation(void),#90,fixed
-core,10143870,FCoords::Inverse(void) const,#90,as ours
-core,10143b40,FMatrix::Inverse(void) const,#90,as ours
+core,10143870,FCoords::Inverse(void) const,#90 #145,as ours
+core,10143b40,FMatrix::Inverse(void) const,#90 #145,as ours
 core,101441b0,FMatrix::TransposeAdjoint(void) const,#90,fixed
-core,101444a0,"FMatrix::FMatrix(class FRotator const &, class FVector const &)",#90,as ours
-core,10144650,"FMatrix::FMatrix(class FQuat const &, class FVector const &)",#90,as ours
-core,101447b0,"operator*(class FVector const &, class FQuat const &)",#90,as ours
-core,101449f0,"static FQuat::Slerp(class FQuat const &, class FQuat const &, float)",#90,as ours
-core,10144cb0,FQuat::FQuat(class FMatrix const &),#90,as ours
+core,101444a0,"FMatrix::FMatrix(class FRotator const &, class FVector const &)",#90 #145,as ours
+core,10144650,"FMatrix::FMatrix(class FQuat const &, class FVector const &)",#90 #145,as ours
+core,101447b0,"operator*(class FVector const &, class FQuat const &)",#90 #145,as ours
+core,101449f0,"static FQuat::Slerp(class FQuat const &, class FQuat const &, float)",#90 #145,as ours
+core,10144cb0,FQuat::FQuat(class FMatrix const &),#90 #145,as ours
 core,101454b0,"FLineExtentBoxIntersection(class FBox const &, class FVector const &, class FVector const &, class FVector const &, class FVector &, class FVector &, float &)",#119,as ours
-core,10145860,"FVector::FindBestAxisVectors(class FVector &, class FVector &)",#90,as ours
+core,10145860,"FVector::FindBestAxisVectors(class FVector &, class FVector &)",#90 #145,as ours
 core,10145ac0,FCoords::OrthoRotation(void) const,#90,fixed
 core,10146970,FCoords::Matrix(void) const,#90,as ours
-core,10146990,FRotator::FRotator(class FMatrix const &),#90,as ours
-core,10146a90,FQuat::AlignWith(class FQuat const &),#90,as ours
+core,10146990,FRotator::FRotator(class FMatrix const &),#90 #145,as ours
+core,10146a90,FQuat::AlignWith(class FQuat const &),#90 #145,as ours
 core,10146b80,FQuat::RotationAngle(void) const,#90,as ours
 core,10146d40,FQuat::operator^(float) const,#90,as ours
 core,10146de0,FInterpCurve::Eval(float),#90,as ours
@@ -844,7 +844,7 @@ core,1014aab0,"Parse(char const *, char const *, unsigned char &)",#22,as ours
 core,1014adb0,"Parse(char const *, char const *, float &)",#22,as ours
 core,1014ae60,"Parse(char const *, char const *, int &)",#119,as ours
 core,1014af10,"ParseUBOOL(char const *, char const *, int &)",#119,as ours
-core,1014b000,"Parse(char const *, char const *, class FGuid &)",#22,as ours
+core,1014b000,"Parse(char const *, char const *, class FGuid &)",#22 #145,as ours
 core,1014b120,"ParseCommand(char const **, char const *)",#119,as ours
 core,1014b270,ParseNext(char const **),#119,as ours
 core,1014b2b0,"ParseToken(char const *&, char *, int, int)",#119,as ours
@@ -864,28 +864,28 @@ core,1014bee0,"ParseToken(char const *&, int)",#22 #134,as ours
 core,1014bf50,"appLoadFileToArray(class TArray<unsigned char> &, char const *, class FFileManager *)",#119,as ours
 core,1014c120,FString::IntToString,#125,as ours
 core,1014c180,FString::operator*=(char const *),#119,as ours
-core,1014c340,FString::Serialize(class FArchive &),#22 #95,as ours
+core,1014c340,FString::Serialize(class FArchive &),#22 #95 #145,as ours
 core,1014c480,"Parse(char const *, char const *, class FString &)",#119,as ours
 core,1014c550,"ParseToken(char const *&, class FString &, int)",#119,as ours
-core,1014c660,"appLoadFileToString(class FString &, char const *, class FFileManager *)",#90,as ours
+core,1014c660,"appLoadFileToString(class FString &, char const *, class FFileManager *)",#90 #145,as ours
 core,1014c920,"appSaveStringToFile(class FString const &, char const *, class FFileManager *)",#119,as ours
 core,1014ca10,FEngineSystemsUpdate::Add(void (__fastcall *)(void)),#125,as ours
 core,1014cab0,"FString::Split(class FString const &, class FString *, class FString *, bool) const",#119,as ours
-core,1014cbe0,"appInit(char const *, char const *, class FOutputDevice *, class FOutputDeviceError *, class FFeedbackContext *, class FConfigCache * (__fastcall *)(void), int)",#22,as ours
-core,1014d3a0,FString::Caps(void) const,#90,as ours
+core,1014cbe0,"appInit(char const *, char const *, class FOutputDevice *, class FOutputDeviceError *, class FFeedbackContext *, class FConfigCache * (__fastcall *)(void), int)",#22 #145,as ours
+core,1014d3a0,FString::Caps(void) const,#90 #145,as ours
 core,1014d740,"FString::ParseIntoArray(char const *, class TArray<class FString> *)",#119,as ours
-core,1014e310,"appFindPackageFile(char const *, class FGuid const *, char *)",#22,as ours
+core,1014e310,"appFindPackageFile(char const *, class FGuid const *, char *)",#22 #145,fixed
 core,1014f030,"FString::Substitute(class FString const &, class FString const &) const",#125,as ours
 core,1014f250,FString::Substitute(class FString const &) const,#125,as ours
 core,1014f410,FString::ReplaceMark_INT,#22,as ours
-core,1014f4a0,FFileStats::Describe(void) const,#90,as ours
+core,1014f4a0,FFileStats::Describe(void) const,#90 #145,as ours
 core,1014f7d0,static FName::DisplayHash(class FOutputDevice &),#119,as ours
 core,1014f880,"static FName::AllocateNameEntry(char const *, unsigned long, unsigned long, struct FNameEntry *)",#119,as ours
 core,1014fa30,static FName::GetNameCount(void),#125,as ours
-core,1014fa50,FNameEntry::Serialize(class FArchive &),#95,as ours
+core,1014fa50,FNameEntry::Serialize(class FArchive &),#95 #145,as ours
 core,1014fda0,static FName::CountMem(class FArchiveCountMem &),#119,as ours
 core,1014ff20,"FName::FName(char const *, enum EFindName)",#90,fixed
-core,101501c0,static FName::StaticExit(void),#90,as ours
+core,101501c0,static FName::StaticExit(void),#90 #145,as ours
 core,10150390,static FName::Hardcode(struct FNameEntry *),#119,as ours
 core,101504f0,static FName::StaticInit(void),#119,as ours
 core,10153210,static FName::DeleteEntry(int),#119,as ours
@@ -916,7 +916,7 @@ core,101548c0,"UObject::FindFunction(class FName, int)",#90,as ours
 core,10154910,UObject::FindState(class FName),#90 #134,as ours
 core,10154a20,static UObject::StaticShutdownAfterError(void),#27,fixed
 core,10154ba0,static UObject::GetLoader(int),#119,as ours
-core,10154bb0,FCompactIndex::Serialize(class FArchive &),#95,as ours
+core,10154bb0,FCompactIndex::Serialize(class FArchive &),#95 #145,as ours
 core,10154e40,FObjectProfiler::Add,#125,as ours
 core,101555e0,FUN_101555e0,#125,as ours
 core,10155ea0,FObjMemRow::Sort,#125,as ours
@@ -926,13 +926,13 @@ core,101563d0,UObject::GetFullName(char *) const,#119,as ours
 core,101564a0,UObject::ConditionalDestroy(void),#124 #119,as ours
 core,10156560,UObject::ConditionalPostLoad(void),#119,as ours
 core,10156630,virtual UObject::Modify(void),#119,as ours
-core,101566d0,virtual UObject::Serialize(class FArchive &),#90 #95,as ours
-core,10156a10,"static UObject::ExportProperties(class FOutputDevice &, class UClass *, unsigned char *, int, class UClass *, unsigned char *)",#22,as ours
+core,101566d0,virtual UObject::Serialize(class FArchive &),#90 #95 #145,as ours
+core,10156a10,"static UObject::ExportProperties(class FOutputDevice &, class UClass *, unsigned char *, int, class UClass *, unsigned char *)",#22 #145,as ours
 core,10156da0,virtual UObject::InitExecution(void),#119,as ours
-core,10156e90,"virtual UObject::ScriptConsoleExec(char const *, class FOutputDevice &, class UObject *)",#60,as ours
+core,10156e90,"virtual UObject::ScriptConsoleExec(char const *, class FOutputDevice &, class UObject *)",#60 #145,as ours
 core,101571d0,"UObject::FindFunctionChecked(class FName, int)",#90,as ours
 core,10157270,"static UObject::StaticFindObject(class UClass *, class UObject *, class FName, int)",#90,as ours
-core,10157320,"static UObject::InitProperties(unsigned char *, int, class UClass *, unsigned char *, int, class UObject *, class UObject *)",#90,as ours
+core,10157320,"static UObject::InitProperties(unsigned char *, int, class UClass *, unsigned char *, int, class UObject *, class UObject *)",#90 #145,as ours
 core,10157560,"static UObject::ExitProperties(unsigned char *, class UClass *)",#119,as ours
 core,10157640,"UObject::InitClassDefaultObject(class UClass *, int)",#119,as ours
 core,10157700,"UObject::FindArrayProperty(class FString, class FArray **, int *)",#27,fixed
@@ -940,38 +940,38 @@ core,10157d50,"UObject::FindFloatProperty(class FString, float *)",#27,fixed
 core,10158380,"UObject::FindFNameProperty(class FString, class FName *)",#27,fixed
 core,10158590,FArchiveShowReferences<<Obj,#119,as ours
 core,10158690,FObjMemRow::Add,#125,as ours
-core,10158720,"static UObject::ResetLoaders(class UObject *, int, int)",#90,as ours
+core,10158720,"static UObject::ResetLoaders(class UObject *, int, int)",#90 #145,as ours
 core,10158890,FArchiveSaveTagExports::Destructor,#90,as ours
-core,10158970,"static UObject::MakeUniqueObjectName(class UObject *, class UClass *)",#90,as ours
+core,10158970,"static UObject::MakeUniqueObjectName(class UObject *, class UClass *)",#90 #145,as ours
 core,10158ac0,UObject::HashObject(void),#119,as ours
 core,10158af0,UObject::UnhashObject(int),#119,as ours
-core,10158b40,static UObject::PurgeGarbage(bool),#90,as ours
+core,10158b40,static UObject::PurgeGarbage(bool),#90 #145,as ours
 core,10158f30,virtual UTextBuffer::Serialize(class FArchive &),#119,as ours
 core,10158ff0,"UCommandlet::execMain(struct FFrame &, void *)",#90 #134,as ours
 core,101590c0,virtual UPackage::Serialize(class FArchive &),#119,as ours
 core,101594b0,thunk_FUN_000162c4 (ghidra text),#128,as ours
 core,10159b60,UTextBufferFactory::StaticConstructor,#119,as ours
 core,10159d90,"virtual UObject::Rename(char const *, class UObject *)",#119,as ours
-core,10159eb0,UObject::IsValid(void),#90,as ours
+core,10159eb0,UObject::IsValid(void),#90 #145,as ours
 core,1015a0c0,virtual UObject::PostEditChange(void),#119,as ours
 core,1015a1a0,"UObject::SetLinker(class ULinkerLoad *, int)",#119,as ours
 core,1015a1f0,ShowClasses,#119,as ours
 core,1015a2d0,FObjectProfiler::Dump,#125,as ours
-core,1015a370,"static UObject::GetPackageLinker(class UObject *, char const *, unsigned long, class UPackageMap *, class FGuid *)",#90 #95,as ours
-core,1015a950,static UObject::EndLoad(void),#22 #90,as ours
-core,1015ab80,FArchiveSaveTagExports::FArchiveSaveTagExports,#90,as ours
+core,1015a370,"static UObject::GetPackageLinker(class UObject *, char const *, unsigned long, class UPackageMap *, class FGuid *)",#90 #95 #145,as ours
+core,1015a950,static UObject::EndLoad(void),#22 #90 #145,as ours
+core,1015ab80,FArchiveSaveTagExports::FArchiveSaveTagExports,#90 #145,as ours
 core,1015acb0,FArchiveSaveTagExports::TagExport,#125,as ours
 core,1015add0,FUN_1015add0,#90,as ours
-core,1015afd0,TestReach,#90,as ours
-core,1015b0f0,FArchiveTagUsed::SerializeName,#90,as ours
+core,1015afd0,TestReach,#90 #145,as ours
+core,1015b0f0,FArchiveTagUsed::SerializeName,#90 #145,as ours
 core,1015b1d0,"virtual UTextBuffer::Serialize(char const *, enum EName)",#119,as ours
 core,1015b270,static UObject::SetLanguage(char const *),#119,as ours
 core,1015b660,virtual UObject::Destroy(void),#90 #124,as ours
-core,1015b760,virtual UObject::~UObject(void),#90,as ours
+core,1015b760,virtual UObject::~UObject(void),#90 #145,as ours
 core,1015b8d0,static UObject::ProcessRegistrants(void),#119,as ours
 core,1015ba40,static UObject::CountMem(class FArchiveCountMem &),#128,as ours
 core,1015bab0,static UObject::ResetObjectHistogram(void),#132,as ours
-core,1015bb10,FArchiveSaveTagExports::Process,#90,as ours
+core,1015bb10,FArchiveSaveTagExports::Process,#90 #145,as ours
 core,1015bd30,FUN_1015bd30,#90,as ours
 core,1015be30,FArchiveTagImports::operator_name,#125,as ours
 core,1015be90,UObject::AddToRoot(void),#119,as ours
@@ -991,38 +991,38 @@ core,1015d600,virtual UObject::LanguageChange(void),#119,as ours
 core,1015db50,UObject::PostLoad,#119,as ours
 core,1015db60,virtual UObject::PostLoad(void),#119,fixed
 core,1015dc40,virtual UObject::GetDescription(void) const,#119,as ours
-core,1015dd00,static UObject::StaticExit(void),#22 #90,as ours
+core,1015dd00,static UObject::StaticExit(void),#22 #90 #145,as ours
 core,1015dfd0,FArchiveTraceRoute::FindShortestRootPath,#125,as ours
-core,1015e4d0,static UObject::BeginLoad(class FString const &),#90,as ours
+core,1015e4d0,static UObject::BeginLoad(class FString const &),#90 #145,as ours
 core,1015e670,UObject::ParseParms(char const *),#119,as ours
 core,1015e900,FUN_1015e900,#125,as ours
 core,1015ea00,"static UObject::StaticLoadObject(class UClass *, class UObject *, char const *, char const *, unsigned long, class UPackageMap *)",#22 #90 #134,as ours
-core,1015ef90,"UObject::LoadConfig(int, class UClass *, char const *)",#22 #90,as ours
-core,1015f440,static UObject::ResetConfig(class UClass *),#90,as ours
+core,1015ef90,"UObject::LoadConfig(int, class UClass *, char const *)",#22 #90 #145,as ours
+core,1015f440,static UObject::ResetConfig(class UClass *),#90 #145,as ours
 core,1015f610,static UObject::BindPackage(class UPackage *),#22,port:
 core,1015f7e0,"static UObject::StaticLoadClass(class UClass *, class UObject *, char const *, char const *, unsigned long, class UPackageMap *)",#119,as ours
-core,1015f8f0,"static UObject::StaticAllocateObject(class UClass *, class UObject *, class FName, unsigned long, class UObject *, class FOutputDevice *, class UObject *, class UObject *)",#22 #90,as ours
+core,1015f8f0,"static UObject::StaticAllocateObject(class UClass *, class UObject *, class FName, unsigned long, class UObject *, class FOutputDevice *, class UObject *, class UObject *)",#22 #90 #145,as ours
 core,1015fe50,"static UObject::StaticConstructObject(class UClass *, class UObject *, class FName, unsigned long, class UObject *, class FOutputDevice *, class UObject *)",#90,as ours
-core,1015fef0,static UObject::CacheDrivers(int),#22 #90,as ours
+core,1015fef0,static UObject::CacheDrivers(int),#22 #90 #145,as ours
 core,10160870,"static UObject::GetRegistryObjects(class TArray<class FRegistryObjectInfo> &, class UClass *, class UClass *, int)",#119,as ours
 core,10160c50,UTextBufferFactory::FactoryCreateText,#119,as ours
 core,10160d10,"UObject::UObject(enum EInPlaceConstructor, class UClass *, class UObject *, class FName, unsigned long)",#22 #134,port:
-core,10160db0,"UObject::SaveConfig(unsigned long, char const *, char const *)",#90,as ours
+core,10160db0,"UObject::SaveConfig(unsigned long, char const *, char const *)",#90 #145,as ours
 core,10161240,"static UObject::GlobalSetProperty(char const *, class UClass *, class UProperty *, int, int)",#119,as ours
-core,10161360,static UObject::StaticInit(void),#22,as ours
+core,10161360,static UObject::StaticInit(void),#22 #145,fixed
 core,10161540,"static UObject::CreatePackage(class UObject *, char const *)",#119,as ours
 core,10161630,"static UObject::ResolveName(class UObject *&, char const *&, int, int)",#119,as ours
-core,10161860,"static UObject::LoadPackage(class UObject *, char const *, unsigned long)",#22 #90,as ours
+core,10161860,"static UObject::LoadPackage(class UObject *, char const *, unsigned long)",#22 #90 #145,as ours
 core,10161ab0,"static UObject::SavePackage(class UObject *, class UObject *, unsigned long, char const *, class FFeedbackContext *, class ULinkerLoad *, unsigned long, unsigned long)",#90 #95,fixed
 core,10162521,FUN_10162521,#125,as ours
-core,101626b0,"static UObject::StaticFindObject(class UClass *, class UObject *, char const *, int)",#90,as ours
+core,101626b0,"static UObject::StaticFindObject(class UClass *, class UObject *, char const *, int)",#90 #145,as ours
 core,10162790,"static UObject::StaticFindObjectChecked(class UClass *, class UObject *, char const *, int)",#90,as ours
 core,10162880,virtual UObject::Register(void),#119,as ours
-core,10162b90,"static UObject::StaticExec(char const *, class FOutputDevice &)",#90,as ours
+core,10162b90,"static UObject::StaticExec(char const *, class FOutputDevice &)",#90 #145,as ours
 core,10163d80,HexDigit,#119,as ours
 core,10163db0,ReadToken,#119,as ours
 core,101640c0,virtual UProperty::Serialize(class FArchive &),#90,as ours
-core,101641d0,"virtual UProperty::ExportText(int, char *, unsigned char *, unsigned char *, int) const",#90,as ours
+core,101641d0,"virtual UProperty::ExportText(int, char *, unsigned char *, unsigned char *, int) const",#90 #145,as ours
 core,10164300,"virtual UProperty::CopySingleValue(void *, void *, class UObject *) const",#119,as ours
 core,10164330,virtual UProperty::DestroyValue(void *) const,#119,as ours
 core,10164340,"virtual UProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const",#119,as ours
@@ -1052,7 +1052,7 @@ core,10164a00,virtual UDelegateProperty::Serialize(class FArchive &),#119,as our
 core,10164aa0,virtual UBoolProperty::Serialize(class FArchive &),#119,as ours
 core,10164b50,"virtual UBoolProperty::ExportCppItem(class FOutputDevice &, int) const",#119,as ours
 core,10164c00,"virtual UBoolProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const",#119,as ours
-core,10164ce0,"virtual UBoolProperty::ImportText(char const *, unsigned char *, int) const",#90,as ours
+core,10164ce0,"virtual UBoolProperty::ImportText(char const *, unsigned char *, int) const",#90 #145,as ours
 core,10164e60,"virtual UBoolProperty::Identical(void const *, void const *) const",#119,as ours
 core,10164e90,"virtual UBoolProperty::SerializeItem(class FArchive &, void *, int, int) const",#119,as ours
 core,10164ef0,"virtual UBoolProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const",#90 #99,as ours
@@ -1106,13 +1106,13 @@ core,10166190,"virtual UByteProperty::Link(class FArchive &, class UProperty *)"
 core,10166230,"virtual UByteProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const",#90 #99,as ours
 core,10166270,"virtual UIntProperty::Link(class FArchive &, class UProperty *)",#119,as ours
 core,10166310,"virtual UDelegateProperty::Link(class FArchive &, class UProperty *)",#119,as ours
-core,101663c0,"virtual UDelegateProperty::CopyCompleteValue(void *, void *, class UObject *) const",#90,as ours
+core,101663c0,"virtual UDelegateProperty::CopyCompleteValue(void *, void *, class UObject *) const",#90 #145,as ours
 core,10166510,virtual UDelegateProperty::CleanupDestroyed(unsigned char *) const,#90,as ours
 core,101665e0,"virtual UBoolProperty::Link(class FArchive &, class UProperty *)",#90,as ours
 core,101666e0,"virtual UFloatProperty::Link(class FArchive &, class UProperty *)",#119,as ours
 core,10166780,"virtual UObjectProperty::Link(class FArchive &, class UProperty *)",#119,as ours
 core,10166850,"virtual UObjectProperty::CopyCompleteValue(void *, void *, class UObject *) const",#90,fixed
-core,10166910,"virtual UObjectProperty::ImportText(char const *, unsigned char *, int) const",#60 #90,as ours
+core,10166910,"virtual UObjectProperty::ImportText(char const *, unsigned char *, int) const",#60 #90 #145,as ours
 core,10166b90,"virtual UClassProperty::ImportText(char const *, unsigned char *, int) const",#90,as ours
 core,10166c40,"virtual UNameProperty::Link(class FArchive &, class UProperty *)",#119,as ours
 core,10166ce0,"virtual UNameProperty::Identical(void const *, void const *) const",#119,as ours
@@ -1125,26 +1125,26 @@ core,10167070,"virtual UArrayProperty::Link(class FArchive &, class UProperty *)
 core,10167160,"virtual UArrayProperty::Identical(void const *, void const *) const",#90,as ours
 core,10167220,"virtual UArrayProperty::GetAddress(void const *, int) const",#119,as ours
 core,10167270,"virtual UArrayProperty::SerializeItem(class FArchive &, void *, int, int) const",#90 #95,as ours
-core,10167330,"virtual UArrayProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const",#90,as ours
-core,10167450,"virtual UArrayProperty::ImportText(char const *, unsigned char *, int) const",#90,as ours
-core,101675d0,"virtual UArrayProperty::CopyCompleteValue(void *, void *, class UObject *) const",#90,as ours
+core,10167330,"virtual UArrayProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const",#90 #145,as ours
+core,10167450,"virtual UArrayProperty::ImportText(char const *, unsigned char *, int) const",#90 #145,as ours
+core,101675d0,"virtual UArrayProperty::CopyCompleteValue(void *, void *, class UObject *) const",#90 #145,as ours
 core,10167700,"virtual UMapProperty::Link(class FArchive &, class UProperty *)",#90,as ours
 core,101677f0,"virtual UStructProperty::Link(class FArchive &, class UProperty *)",#90,as ours
 core,101678d0,"virtual UStructProperty::SerializeItem(class FArchive &, void *, int, int) const",#90 #95,as ours
 core,101679b0,FindField<UFunction>,#119,as ours
-core,10167a40,"virtual UProperty::ExportCpp(class FOutputDevice &, int, int, int, int) const",#90,as ours
+core,10167a40,"virtual UProperty::ExportCpp(class FOutputDevice &, int, int, int, int) const",#90 #145,as ours
 core,10167ca0,virtual UProperty::GetID(void) const,#119,as ours
 core,10167cc0,"virtual UByteProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const",#90,as ours
-core,10167da0,"virtual UByteProperty::ImportText(char const *, unsigned char *, int) const",#90,as ours
+core,10167da0,"virtual UByteProperty::ImportText(char const *, unsigned char *, int) const",#90 #145,as ours
 core,10167ed0,"virtual UDelegateProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const",#90,as ours
-core,10167fa0,"virtual UObjectProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const",#90,as ours
+core,10167fa0,"virtual UObjectProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const",#90 #145,as ours
 core,10168110,"virtual UNameProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const",#90 #134,as ours
 core,10168220,"virtual UStructProperty::Identical(void const *, void const *) const",#90,as ours
-core,101682f0,"virtual UStructProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const",#90 #99,as ours
-core,10168a60,"virtual UStructProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const",#90,as ours
-core,10168c30,"virtual UStructProperty::ImportText(char const *, unsigned char *, int) const",#90,as ours
+core,101682f0,"virtual UStructProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const",#90 #99 #145,as ours
+core,10168a60,"virtual UStructProperty::ExportTextItem(char *, unsigned char *, unsigned char *, int) const",#90 #145,as ours
+core,10168c30,"virtual UStructProperty::ImportText(char const *, unsigned char *, int) const",#90 #145,fixed
 core,10168fb0,"virtual UStructProperty::CopySingleValue(void *, void *, class UObject *) const",#90,as ours
-core,101690a0,"virtual UDelegateProperty::ImportText(char const *, unsigned char *, int) const",#90,as ours
+core,101690a0,"virtual UDelegateProperty::ImportText(char const *, unsigned char *, int) const",#90 #145,as ours
 core,10169380,virtual UStrProperty::DestroyValue(void *) const,#119,as ours
 core,101693c0,virtual UArrayProperty::DestroyValue(void *) const,#90,as ours
 core,10169440,"virtual UStrProperty::ImportText(char const *, unsigned char *, int) const",#90 #134,as ours
@@ -1272,7 +1272,7 @@ core,10172b80,appGetDllHandle(char const *),#22,port:
 core,10172e30,FFileManagerGeneric::DeleteDirectory,#22,port:
 core,10173470,FFileManagerWindows::DeleteDirectory,#22,port:
 core,101735e0,FFileManagerWindows::FindFiles,#22,port:
-core,101737d0,"virtual USystem::Exec(char const *, class FOutputDevice &)",#90,as ours
+core,101737d0,"virtual USystem::Exec(char const *, class FOutputDevice &)",#90 #145,as ours
 core,10173d30,appCleanFileCache(void),#27,fixed
 core,101745a0,compress2,#128,as ours
 core,10174660,uncompress,#128,as ours
@@ -1364,28 +1364,28 @@ core,10182d30,FUN_10182d30,#125,as ours
 core,10182db0,FUN_10182db0,#125,as ours
 core,10182e30,FUN_10182e30,#125,as ours
 core,10182f20,FUN_10182f20,#125,as ours
-ctgame,10001000,ACTMarker::SetMarkerNoGoalPriority(float),#87,as ours
-ctgame,10001050,ACTMarker::MakeObsolete(void),#87,as ours
+ctgame,10001000,ACTMarker::SetMarkerNoGoalPriority(float),#87 #145,as ours
+ctgame,10001050,ACTMarker::MakeObsolete(void),#87 #145,as ours
 ctgame,10001110,virtual ACTMarker::Initiate(class APawn *),#87 #134,as ours
-ctgame,10001180,virtual ACTMarker::UnderwayCallback(void),#87,as ours
-ctgame,10001200,virtual ACTMarker::FailMarker(class APawn *),#87,as ours
-ctgame,100012f0,virtual ACTMarker::RemoveParticipant(int),#87,as ours
-ctgame,10001340,"ACTMarker::execMemberKilled(struct FFrame &, void *)",#87,as ours
-ctgame,10001400,virtual ACTMarker::DebugOutputSelf(class FOutputDevice &),#87,as ours
-ctgame,100014c0,virtual ACTMarker::CancelMarker(class APawn *),#87,as ours
-ctgame,10001720,"ACTMarker::SnapActorToNavPt(class AActor *, class ANavigationPoint *)",#87,as ours
-ctgame,10001790,"virtual ACTMarker::MemberKilled(class APawn *, class AController *, class UClass *)",#87,as ours
-ctgame,10001860,virtual ACTMarker::FinishMarker(void),#87,as ours
+ctgame,10001180,virtual ACTMarker::UnderwayCallback(void),#87 #145,as ours
+ctgame,10001200,virtual ACTMarker::FailMarker(class APawn *),#87 #145,as ours
+ctgame,100012f0,virtual ACTMarker::RemoveParticipant(int),#87 #145,as ours
+ctgame,10001340,"ACTMarker::execMemberKilled(struct FFrame &, void *)",#87 #145,as ours
+ctgame,10001400,virtual ACTMarker::DebugOutputSelf(class FOutputDevice &),#87 #145,as ours
+ctgame,100014c0,virtual ACTMarker::CancelMarker(class APawn *),#87 #145,as ours
+ctgame,10001720,"ACTMarker::SnapActorToNavPt(class AActor *, class ANavigationPoint *)",#87 #145,as ours
+ctgame,10001790,"virtual ACTMarker::MemberKilled(class APawn *, class AController *, class UClass *)",#87 #145,as ours
+ctgame,10001860,virtual ACTMarker::FinishMarker(void),#87 #145,as ours
 ctgame,10001970,virtual ACTSquadNative::AssignStanceIcon(class APawn *),#87,as ours
 ctgame,100019c0,ACTSquadNative::AssignMovementRoles,#87,as ours
 ctgame,10001a40,ACTSquadNative::SetCommandedEnemy(class APawn *),#87,as ours
 ctgame,10001a50,virtual ACTSquadNative::IncapMaintainOrders(class APawn *),#87,as ours
-ctgame,10001a80,virtual ACTSquadNative::IncapReviveSquadLeader(class APawn *),#87,as ours
-ctgame,10001b60,"ACTSquadNative::SetRallyLocation(class ANavigationPoint *, bool, class AActor *)",#87,as ours
+ctgame,10001a80,virtual ACTSquadNative::IncapReviveSquadLeader(class APawn *),#87 #145,as ours
+ctgame,10001b60,"ACTSquadNative::SetRallyLocation(class ANavigationPoint *, bool, class AActor *)",#87 #145,as ours
 ctgame,10001c00,"ACTSquadNative::GetTetherObject(class APawn *, enum EStanceTetherObject)",#87,as ours
 ctgame,10001c90,"ACTSquadNative::GetMemberKilledLine(int &, class APawn *, class APawn *, class AController *, class UClass *)",#87 #134,as ours
-ctgame,10001de0,virtual ACTSquadNative::ReceiveStimulus(class UStimulus *),#87,as ours
-ctgame,10001f80,ACTSquadNative::GetIncapacitatedMemberFrom,#87,as ours
+ctgame,10001de0,virtual ACTSquadNative::ReceiveStimulus(class UStimulus *),#87 #145,as ours
+ctgame,10001f80,ACTSquadNative::GetIncapacitatedMemberFrom,#87 #145,as ours
 ctgame,10002190,"ACTBot::SetPreventTether(class AActor *, float, bool)",#87,as ours
 ctgame,100021d0,ACTBot::OutsidePreventTether(class AActor *),#87,as ours
 ctgame,10002290,virtual UGoalQueue::IsGoal(void) const,#87,as ours
@@ -1393,74 +1393,74 @@ ctgame,100023b0,virtual UGoalObject::GetSubject(void) const,#87,as ours
 ctgame,100023c0,virtual UGoalObject::IsLatent(void) const,#87,as ours
 ctgame,100023d0,virtual UGoalObject::IsGoal(void) const,#87,as ours
 ctgame,100023e0,virtual UGoalObject::Deactivate(void),#87,as ours
-ctgame,10002400,virtual UGoalObject::DebugOutputSelf(class FOutputDevice &),#87,as ours
+ctgame,10002400,virtual UGoalObject::DebugOutputSelf(class FOutputDevice &),#87 #145,as ours
 ctgame,10002450,"virtual UGoalObject::ModifySquadActionInfo(int &, int &, class FString &)",#87,as ours
 ctgame,10002460,virtual UGoalObject::OnActivate(void),#87,as ours
 ctgame,10002470,virtual UGoalObject::PreUpdate(float),#87,as ours
 ctgame,10002480,virtual UGoalObject::UpdateSelf(float),#87,as ours
 ctgame,10002660,UStateObject::IsActive(void) const,#87 #134,as ours
 ctgame,10002890,virtual ACTSquadNative::DefaultStanceClass(void),#87,as ours
-ctgame,100028a0,ACTSquadNative::FindIdleSpot(class ACTBot *),#87,as ours
+ctgame,100028a0,ACTSquadNative::FindIdleSpot(class ACTBot *),#87 #145,as ours
 ctgame,10002970,virtual ACTSquadNative::RemoveFromSquad(class APawn *),#87 #134,as ours
 ctgame,10002a50,virtual ACTSquadNative::MakeFreeAgent(class APawn *),#87,as ours
-ctgame,10002a90,ACTSquadNative::CancelAllMarkers(class APawn *),#87,as ours
-ctgame,10002b30,"ACTSquadNative::SetupSDIcon(int, class AActor *)",#87,as ours
-ctgame,10002c20,ACTSquadNative::SetupSearchAndDestroyIcon(void),#87,as ours
+ctgame,10002a90,ACTSquadNative::CancelAllMarkers(class APawn *),#87 #145,as ours
+ctgame,10002b30,"ACTSquadNative::SetupSDIcon(int, class AActor *)",#87 #145,as ours
+ctgame,10002c20,ACTSquadNative::SetupSearchAndDestroyIcon(void),#87 #145,as ours
 ctgame,10002c70,ACTSquadNative::GetIncapacitatedMember(void),#87,as ours
 ctgame,10002c90,ACTSquadNative::DetermineBattleStatus(void),#87 #134,as ours
-ctgame,10002f40,virtual ACTSquadNative::GetFutureObjective(void),#87,as ours
-ctgame,10002f90,ACTSquadNative::SetupNextTrigger(void),#87,as ours
+ctgame,10002f40,virtual ACTSquadNative::GetFutureObjective(void),#87 #145,as ours
+ctgame,10002f90,ACTSquadNative::SetupNextTrigger(void),#87 #145,as ours
 ctgame,10003010,ACTSquadNative::FindObjectivePoints(void),#87 #134,as ours
-ctgame,10003160,ACTSquadNative::SetupNextGoto(void),#87,as ours
-ctgame,10003270,ACTSquadNative::CompleteObjective(int),#87,as ours
+ctgame,10003160,ACTSquadNative::SetupNextGoto(void),#87 #145,as ours
+ctgame,10003270,ACTSquadNative::CompleteObjective(int),#87 #145,as ours
 ctgame,100033b0,"ACTSquadNative::FindAssignmentIndex(class UGoalObject const *, int) const",#87,as ours
 ctgame,10003430,"ACTSquadNative::FindAssignmentIndexByOwner(class UObject const *, class APawn *, int) const",#87 #134,as ours
-ctgame,10003480,"ACTSquadNative::FindAssignmentIndex(class UClass const *, class AActor const *, int) const",#87,as ours
-ctgame,100034d0,"ACTSquadNative::FindAssignmentIndex(class APawn const *, class UClass const *, class AActor const *, int) const",#87,as ours
-ctgame,10003570,virtual ACTSquadNative::DebugOutputSelf(class FOutputDevice &),#87,as ours
+ctgame,10003480,"ACTSquadNative::FindAssignmentIndex(class UClass const *, class AActor const *, int) const",#87 #145,as ours
+ctgame,100034d0,"ACTSquadNative::FindAssignmentIndex(class APawn const *, class UClass const *, class AActor const *, int) const",#87 #145,as ours
+ctgame,10003570,virtual ACTSquadNative::DebugOutputSelf(class FOutputDevice &),#87 #145,as ours
 ctgame,10003830,"ACTSquadNative::execCompleteWaitFor(struct FFrame &, void *)",#87,as ours
-ctgame,10004040,virtual ACTSquadNative::PostEditChange(void),#87,as ours
-ctgame,100040c0,ACTSquadNative::CheckForSquadDeath(void),#87,as ours
-ctgame,10004200,ACTSquadNative::ClearanceToFire(void),#87,as ours
+ctgame,10004040,virtual ACTSquadNative::PostEditChange(void),#87 #145,as ours
+ctgame,100040c0,ACTSquadNative::CheckForSquadDeath(void),#87 #145,as ours
+ctgame,10004200,ACTSquadNative::ClearanceToFire(void),#87 #145,as ours
 ctgame,10004300,ACTSquadNative::ResetTethers(void),#87 #94,port:
-ctgame,100043a0,virtual ACTSquadNative::UpdateSquadActionInfo(class APawn *),#87,as ours
+ctgame,100043a0,virtual ACTSquadNative::UpdateSquadActionInfo(class APawn *),#87 #145,as ours
 ctgame,100044b0,virtual ACTSquadNative::AssignStackingRole(class APawn *),#87 #134,as ours
 ctgame,10004670,ACTSquadNative::ToggleCautious(void),#87 #94,port:
-ctgame,100047d0,"ACTSquadNative::FindEngageLocation(class FVector const &, float)",#87,as ours
-ctgame,100048f0,"ACTSquadNative::SetupMemberTether(class APawn *, class USquadStance *)",#87,as ours
-ctgame,10004a10,ACTSquadNative::SetupTethers(class USquadStance *),#87,as ours
-ctgame,10004ac0,ACTSquadNative::PurgeStanceOrderLines(void),#87,as ours
-ctgame,10004b60,ACTSquadNative::UpdateVoice(float),#87,as ours
+ctgame,100047d0,"ACTSquadNative::FindEngageLocation(class FVector const &, float)",#87 #145,as ours
+ctgame,100048f0,"ACTSquadNative::SetupMemberTether(class APawn *, class USquadStance *)",#87 #145,as ours
+ctgame,10004a10,ACTSquadNative::SetupTethers(class USquadStance *),#87 #145,as ours
+ctgame,10004ac0,ACTSquadNative::PurgeStanceOrderLines(void),#87 #145,as ours
+ctgame,10004b60,ACTSquadNative::UpdateVoice(float),#87 #145,as ours
 ctgame,10004d90,ACTSquadNative::CompleteGotoObjective(int),#87,as ours
-ctgame,10004dc0,"ACTSquadNative::RemoveAssignment(int, bool)",#87,as ours
+ctgame,10004dc0,"ACTSquadNative::RemoveAssignment(int, bool)",#87 #145,as ours
 ctgame,10004fa0,virtual ACTSquadNative::PostBeginPlayEx(void),#87 #134,as ours
-ctgame,10005030,ACTSquadNative::CheckGotoForCompletion(int),#87,as ours
-ctgame,10005120,"ACTSquadNative::RemoveAssignmentsByOwner(class UObject *, class APawn *)",#87,as ours
-ctgame,100051e0,virtual ACTSquadNative::RemoveAssignmentsByMember(class APawn *),#87,as ours
-ctgame,10005330,"ACTSquadNative::ChangeStance(class UClass *, bool, class AActor *)",#87,as ours
-ctgame,100057d0,ACTSquadNative::GoalDeletionCallback(class UGoalObject *),#87,as ours
+ctgame,10005030,ACTSquadNative::CheckGotoForCompletion(int),#87 #145,as ours
+ctgame,10005120,"ACTSquadNative::RemoveAssignmentsByOwner(class UObject *, class APawn *)",#87 #145,as ours
+ctgame,100051e0,virtual ACTSquadNative::RemoveAssignmentsByMember(class APawn *),#87 #145,as ours
+ctgame,10005330,"ACTSquadNative::ChangeStance(class UClass *, bool, class AActor *)",#87 #145,as ours
+ctgame,100057d0,ACTSquadNative::GoalDeletionCallback(class UGoalObject *),#87 #145,as ours
 ctgame,10005980,ACTSquadNative::PrepareObjective(void),#87 #134,as ours
 ctgame,10005b60,ACTSquadNative::PostMarkerCleanup(class ASquadMarker *),#87,as ours
-ctgame,10005b70,"virtual ACTSquadNative::InitiateMarker(class ASquadMarker *, class APawn *)",#87,as ours
-ctgame,10005c40,"ACTSquadNative::execSetStance(struct FFrame &, void *)",#87,as ours
-ctgame,10005e10,virtual ACTSquadNative::AssignMovementRoles(bool),#87,as ours
-ctgame,100060d0,ACTSquadNative::Recall(class APawn *),#87,as ours
+ctgame,10005b70,"virtual ACTSquadNative::InitiateMarker(class ASquadMarker *, class APawn *)",#87 #145,as ours
+ctgame,10005c40,"ACTSquadNative::execSetStance(struct FFrame &, void *)",#87 #145,as ours
+ctgame,10005e10,virtual ACTSquadNative::AssignMovementRoles(bool),#87 #145,as ours
+ctgame,100060d0,ACTSquadNative::Recall(class APawn *),#87 #145,as ours
 ctgame,10006120,ACTSquadNative::EngageTarget(class AActor *),#87,as ours
-ctgame,10006140,ACTSquadNative::EngageLocation(class FVector const &),#87,as ours
-ctgame,100061c0,virtual ACTSquadNative::PlayerWentBerserk(class APawn *),#87,as ours
+ctgame,10006140,ACTSquadNative::EngageLocation(class FVector const &),#87 #145,as ours
+ctgame,100061c0,virtual ACTSquadNative::PlayerWentBerserk(class APawn *),#87 #145,as ours
 ctgame,100062e0,"ACTSquadNative::MemberKilled(class APawn *, class AController *, class UClass *)",#87 #134,as ours
-ctgame,10006410,"ACTSquadNative::AddAssignment(class APawn *, class UGoalObject *, class UObject *, class UClass *, bool)",#22 #87,as ours
-ctgame,100064b0,"ACTSquadNative::AddSquadGoal(class APawn *, float, class UGoalObject *, class UObject *, bool, bool)",#87,as ours
-ctgame,10006550,ACTSquadNative::Update(float),#87,as ours
-ctgame,10006940,"ACTSquadNative::AddMarkerGoal(class APawn *, float, class UGoalObject *, class ASquadMarker *, bool)",#87,as ours
-ctgame,100069e0,ACTSquadNative::ReviveOrder(class APawn *),#87,as ours
-ctgame,10006b30,"ACTSquadNative::execUpdate(struct FFrame &, void *)",#87,as ours
-ctgame,10006ba0,"ACTSquadNative::execMemberKilled(struct FFrame &, void *)",#87,as ours
+ctgame,10006410,"ACTSquadNative::AddAssignment(class APawn *, class UGoalObject *, class UObject *, class UClass *, bool)",#22 #87 #145,as ours
+ctgame,100064b0,"ACTSquadNative::AddSquadGoal(class APawn *, float, class UGoalObject *, class UObject *, bool, bool)",#87 #145,as ours
+ctgame,10006550,ACTSquadNative::Update(float),#87 #145,as ours
+ctgame,10006940,"ACTSquadNative::AddMarkerGoal(class APawn *, float, class UGoalObject *, class ASquadMarker *, bool)",#87 #145,as ours
+ctgame,100069e0,ACTSquadNative::ReviveOrder(class APawn *),#87 #145,as ours
+ctgame,10006b30,"ACTSquadNative::execUpdate(struct FFrame &, void *)",#87 #145,as ours
+ctgame,10006ba0,"ACTSquadNative::execMemberKilled(struct FFrame &, void *)",#87 #145,as ours
 ctgame,10006c70,"ACTMarker::AddMarkerGoal(class APawn *, float, class UGoalObject *)",#87,as ours
 ctgame,10006de0,virtual AMarkerGetBactaNative::Update(void),#87 #134,as ours
-ctgame,10006e80,"virtual AMarkerGetBactaNative::SortParticipants(int, int)",#87,as ours
-ctgame,10006fb0,virtual AMarkerReviveOther::CompleteMarker(void),#87,as ours
-ctgame,10007030,virtual AMarkerReviveOther::Update(void),#87,as ours
+ctgame,10006e80,"virtual AMarkerGetBactaNative::SortParticipants(int, int)",#87 #145,as ours
+ctgame,10006fb0,virtual AMarkerReviveOther::CompleteMarker(void),#87 #145,as ours
+ctgame,10007030,virtual AMarkerReviveOther::Update(void),#87 #145,as ours
 ctgame,100071b0,FUN_100071b0,#77,as ours
 ctgame,100071c0,FMoveModeStandStill::GetName,#87,as ours
 ctgame,100071f0,FMoveModeCircleStrafe::GetName,#87,as ours
@@ -1478,7 +1478,7 @@ ctgame,10007470,FUN_10007470,#77,as ours
 ctgame,10007490,FUN_10007490,#77,as ours
 ctgame,100074c0,FUN_100074c0,#77 #134,as ours
 ctgame,100074e0,FUN_100074e0,#77,as ours
-ctgame,100074f0,FMoveModeAmbush::Update,#87,as ours
+ctgame,100074f0,FMoveModeAmbush::Update,#87 #145,as ours
 ctgame,10007540,FMoveModeCorner::Begin,#56 #87,fixed
 ctgame,10007660,ACTBot::SetPawnIdle(enum EIdleState),#87,as ours
 ctgame,100076e0,ACTBot::GetReservedCombatNode(void) const,#87 #134,as ours
@@ -1488,32 +1488,32 @@ ctgame,100079f0,virtual UGOAL_ChangePhysics::IsLatent(void) const,#87,as ours
 ctgame,10007c90,virtual UGOAL_Follow::GetSubject(void) const,#87,as ours
 ctgame,10008140,FMoveModeFollow::GetName,#87,as ours
 ctgame,10008170,FMoveModeSnipe::GetName,#87,as ours
-ctgame,10008190,FMoveModeCircleStrafe::Update,#87,as ours
+ctgame,10008190,FMoveModeCircleStrafe::Update,#87 #145,as ours
 ctgame,100081f0,FUN_100081f0,#77,as ours
-ctgame,10008210,FMoveModeDodgeLR::Begin,#87,as ours
-ctgame,10008700,FMoveModeFollow::Activate,#87,as ours
-ctgame,10008790,FUN_10008790,#77,as ours
+ctgame,10008210,FMoveModeDodgeLR::Begin,#87 #145,as ours
+ctgame,10008700,FMoveModeFollow::Activate,#87 #145,as ours
+ctgame,10008790,FUN_10008790,#77 #145,as ours
 ctgame,100087e0,FUN_100087e0,#77,as ours
-ctgame,10008800,FMoveModeMeleeAttack::Activate,#87,as ours
-ctgame,10008930,FMoveModeSnipe::Begin,#87,as ours
+ctgame,10008800,FMoveModeMeleeAttack::Activate,#87 #145,as ours
+ctgame,10008930,FMoveModeSnipe::Begin,#87 #145,as ours
 ctgame,10008b60,FMoveModeStack::Begin,#77 #87,fixed
-ctgame,10008d10,FMoveModeStack::Update,#87,as ours
-ctgame,10008f80,FMoveModeAmbush::Begin,#87,as ours
+ctgame,10008d10,FMoveModeStack::Update,#87 #145,as ours
+ctgame,10008f80,FMoveModeAmbush::Begin,#87 #145,as ours
 ctgame,100094d0,FMoveModeCorner::Activate,#87 #134,as ours
-ctgame,100096e0,FUN_100096e0,#77,as ours
-ctgame,10009780,FMoveMode::CoverStillValid,#87,as ours
-ctgame,10009930,"ACTBot::execAssignToSquad(struct FFrame &, void *)",#87,as ours
+ctgame,100096e0,FUN_100096e0,#77 #145,as ours
+ctgame,10009780,FMoveMode::CoverStillValid,#87 #145,as ours
+ctgame,10009930,"ACTBot::execAssignToSquad(struct FFrame &, void *)",#87 #145,as ours
 ctgame,100099a0,ACTBot::UnForceState(void),#87,as ours
-ctgame,100099c0,"ACTBot::execUnForceState(struct FFrame &, void *)",#87,as ours
-ctgame,10009a90,ACTBot::SnapRotationTo(class FVector &),#87,as ours
-ctgame,10009b60,ACTBot::GetStimulusResponse(class UStimulus *),#87,as ours
-ctgame,10009bb0,ACTBot::CanSeeEnemy(class AActor *),#87,as ours
+ctgame,100099c0,"ACTBot::execUnForceState(struct FFrame &, void *)",#87 #145,as ours
+ctgame,10009a90,ACTBot::SnapRotationTo(class FVector &),#87 #145,as ours
+ctgame,10009b60,ACTBot::GetStimulusResponse(class UStimulus *),#87 #145,as ours
+ctgame,10009bb0,ACTBot::CanSeeEnemy(class AActor *),#87 #145,as ours
 ctgame,10009c20,ACTBot::ForceDecision(void),#87,as ours
 ctgame,10009c40,ACTBot::SetGestureSuite(enum EBotGestureSuite),#87 #134,as ours
 ctgame,10009ca0,ACTBot::Crouch(bool),#87,as ours
-ctgame,10009ce0,ACTBot::Stop(void),#87,as ours
+ctgame,10009ce0,ACTBot::Stop(void),#87 #145,as ours
 ctgame,10009d40,ACTBot::FullStop(void),#87,as ours
-ctgame,10009d70,"ACTBot::MaintainDistance(class FVector const &, class FVector const &, float, float, bool)",#87,as ours
+ctgame,10009d70,"ACTBot::MaintainDistance(class FVector const &, class FVector const &, float, float, bool)",#87 #145,as ours
 ctgame,10009eb0,ACTBot::SetDesiredSpeed(float),#87,as ours
 ctgame,10009ef0,ACTBot::AllowedToFire(void) const,#87,as ours
 ctgame,10009f10,ACTBot::ClearEnemyInfo(void),#87,as ours
@@ -1521,12 +1521,12 @@ ctgame,10009f40,virtual ACTBot::SetEnemy(class AActor *),#87 #134,as ours
 ctgame,10009f90,ACTBot::SuggestEnemy(class AActor *),#87,as ours
 ctgame,10009fe0,ACTBot::GetReservedCover(void) const,#87,as ours
 ctgame,1000a000,ACTBot::MaxAimError(void),#87,as ours
-ctgame,1000a030,ACTBot::Run(bool),#87,as ours
-ctgame,1000a0b0,ACTBot::PauseShooting(int),#87,as ours
-ctgame,1000a180,virtual ACTBot::WeaponFired(void),#87,as ours
-ctgame,1000a210,ACTBot::CanPathTo(class AActor *),#87,as ours
+ctgame,1000a030,ACTBot::Run(bool),#87 #145,as ours
+ctgame,1000a0b0,ACTBot::PauseShooting(int),#87 #145,as ours
+ctgame,1000a180,virtual ACTBot::WeaponFired(void),#87 #145,as ours
+ctgame,1000a210,ACTBot::CanPathTo(class AActor *),#87 #145,as ours
 ctgame,1000a260,ACTBot::CanPathNear(class AActor *),#56 #87,fixed
-ctgame,1000a2b0,ACTBot::CanThrowGrenadeTo(class FVector const &),#87,as ours
+ctgame,1000a2b0,ACTBot::CanThrowGrenadeTo(class FVector const &),#87 #145,as ours
 ctgame,1000a570,"ACTBot::execBeginPawnRevive(struct FFrame &, void *)",#87 #134,as ours
 ctgame,1000a5f0,virtual ACTBot::DebugDraw(class FLineBatcher &),#87 #134,as ours
 ctgame,1000aac0,ACTBot::SetShotCounter(int),#108,as ours
@@ -1536,121 +1536,121 @@ ctgame,1000aeb0,virtual UGOAL_GotoPointBlind::IsLatent(void) const,#87,as ours
 ctgame,1000b060,virtual UGOAL_PlaySound::IsLatent(void) const,#87,as ours
 ctgame,1000b340,virtual UGOAL_WaitForLanding::IsLatent(void) const,#87,as ours
 ctgame,1000b4e0,UStateObject::Setup(class ACTBot *),#87,as ours
-ctgame,1000b710,virtual ACTBot::FixupSubObjectPointers(void),#87,as ours
+ctgame,1000b710,virtual ACTBot::FixupSubObjectPointers(void),#87 #145,as ours
 ctgame,1000b810,virtual ACTBot::ScriptedGoalsFinished(void) const,#87,as ours
-ctgame,1000b830,ACTBot::ClearStimuliFromInstigator(class APawn *),#87,as ours
-ctgame,1000b890,"ACTBot::DoShieldReaction(class UStimulus *, class UGoalQueue *)",#87,as ours
+ctgame,1000b830,ACTBot::ClearStimuliFromInstigator(class APawn *),#87 #145,as ours
+ctgame,1000b890,"ACTBot::DoShieldReaction(class UStimulus *, class UGoalQueue *)",#87 #145,as ours
 ctgame,1000baf0,ACTBot::ResetTether(void),#87 #134,as ours
-ctgame,1000bb20,ACTBot::ChangeSquadTether(class AActor *),#87,as ours
+ctgame,1000bb20,ACTBot::ChangeSquadTether(class AActor *),#87 #145,as ours
 ctgame,1000bba0,ACTBot::FindLocalActorOfInterest(void),#87 #134,as ours
-ctgame,1000bd40,ACTBot::GetLookDirectorGestures(void),#87,as ours
+ctgame,1000bd40,ACTBot::GetLookDirectorGestures(void),#87 #145,as ours
 ctgame,1000c0d0,ACTBot::GetModifiedDestination(class ANavigationPoint *) const,#87 #130,as ours
-ctgame,1000c160,"ACTBot::GenerateGoalsFromPath(class TArray<class UReachSpec *> const &, class UGoalQueue *, float, float)",#87,as ours
-ctgame,1000c4f0,ACTBot::DetermineStackRole(void),#87,as ours
-ctgame,1000c590,ACTBot::DefaultStance(void),#87,as ours
-ctgame,1000c630,"ACTBot::MaintainDistance(class AActor const *, float, float, bool)",#87,as ours
-ctgame,1000c690,"ACTBot::ComputeDesiredSpeed(class FVector const &, float, class FVector const &, bool)",#87,as ours
-ctgame,1000c7e0,"ACTBot::execFriendlyFireCallback(struct FFrame &, void *)",#87,as ours
+ctgame,1000c160,"ACTBot::GenerateGoalsFromPath(class TArray<class UReachSpec *> const &, class UGoalQueue *, float, float)",#87 #145,as ours
+ctgame,1000c4f0,ACTBot::DetermineStackRole(void),#87 #145,as ours
+ctgame,1000c590,ACTBot::DefaultStance(void),#87 #145,as ours
+ctgame,1000c630,"ACTBot::MaintainDistance(class AActor const *, float, float, bool)",#87 #145,as ours
+ctgame,1000c690,"ACTBot::ComputeDesiredSpeed(class FVector const &, float, class FVector const &, bool)",#87 #145,as ours
+ctgame,1000c7e0,"ACTBot::execFriendlyFireCallback(struct FFrame &, void *)",#87 #145,as ours
 ctgame,1000c8b0,ACTBot::UpdateFiring(float),#87 #130,as ours
-ctgame,1000cab0,ACTBot::ReserveNode(class ANavigationPoint *),#87,as ours
+ctgame,1000cab0,ACTBot::ReserveNode(class ANavigationPoint *),#87 #145,as ours
 ctgame,1000cb20,ACTBot::StartShooting(int),#87,as ours
 ctgame,1000cb60,ACTBot::StopShooting(void),#87,as ours
-ctgame,1000cba0,ACTBot::ThrowGrenade(void),#87,as ours
-ctgame,1000cc40,ACTBot::CanJumpTo(class FVector const &),#87,as ours
-ctgame,1000d0d0,"ACTBot::IsClearTo(class FVector const &, bool, bool, class FVector const &, class AActor *)",#87,as ours
-ctgame,1000d1d0,"ACTBot::CanMoveTo(class FVector const &, class AActor *)",#87,as ours
-ctgame,1000d300,"ACTBot::DoDodgeAndShoot(enum EDirection, class UGoalQueue *)",#87,as ours
-ctgame,1000d530,"ACTBot::DoCornerOut(enum EDirection, class UGoalQueue *)",#87,as ours
+ctgame,1000cba0,ACTBot::ThrowGrenade(void),#87 #145,as ours
+ctgame,1000cc40,ACTBot::CanJumpTo(class FVector const &),#87 #145,as ours
+ctgame,1000d0d0,"ACTBot::IsClearTo(class FVector const &, bool, bool, class FVector const &, class AActor *)",#87 #145,as ours
+ctgame,1000d1d0,"ACTBot::CanMoveTo(class FVector const &, class AActor *)",#87 #145,as ours
+ctgame,1000d300,"ACTBot::DoDodgeAndShoot(enum EDirection, class UGoalQueue *)",#87 #145,as ours
+ctgame,1000d530,"ACTBot::DoCornerOut(enum EDirection, class UGoalQueue *)",#87 #145,as ours
 ctgame,1000d780,"ACTBot::DoCornerReturn(enum EDirection, class UGoalQueue *)",#87 #134,as ours
-ctgame,1000d8b0,"ACTBot::DoCornerAndShoot(enum EDirection, class UGoalQueue *)",#87,as ours
-ctgame,1000d940,"ACTBot::DoStepAndShoot(enum EDirection, bool, class UGoalQueue *)",#87,as ours
-ctgame,1000df10,"ACTBot::DoLeanAndShoot(enum EDirection, class UGoalQueue *)",#87,as ours
+ctgame,1000d8b0,"ACTBot::DoCornerAndShoot(enum EDirection, class UGoalQueue *)",#87 #145,as ours
+ctgame,1000d940,"ACTBot::DoStepAndShoot(enum EDirection, bool, class UGoalQueue *)",#87 #145,as ours
+ctgame,1000df10,"ACTBot::DoLeanAndShoot(enum EDirection, class UGoalQueue *)",#87 #145,as ours
 ctgame,1000e1b0,"ACTBot::DoMeleeAttack(class AActor *, class UGoalQueue *)",#56 #87,fixed
-ctgame,1000e310,ACTBot::DoThrowGrenade(class UGoalQueue *),#87,as ours
-ctgame,1000e4d0,"ACTBot::DoBumpResponse(class UStimulus *, class UGoalQueue *)",#87,as ours
+ctgame,1000e310,ACTBot::DoThrowGrenade(class UGoalQueue *),#87 #145,as ours
+ctgame,1000e4d0,"ACTBot::DoBumpResponse(class UStimulus *, class UGoalQueue *)",#87 #145,as ours
 ctgame,1000e9a0,"ACTBot::DoStandingDodge(class APawn *, class UGoalQueue *)",#87,fixed
 ctgame,1000f010,"ACTBot::DoFlyingDodge(class APawn *, class UGoalQueue *)",#87,fixed
-ctgame,1000f5c0,"ACTBot::execAddScriptedGotoGoal(struct FFrame &, void *)",#87,as ours
-ctgame,1000f7c0,"ACTBot::execAddScriptedShootGoal(struct FFrame &, void *)",#87,as ours
-ctgame,1000faa0,"virtual ACTBot::AddReflexAnimGoal(class FName, class FName, int, float, int)",#87,as ours
-ctgame,1000fb70,virtual ACTBot::AddReflexSleepGoal(float),#87,as ours
-ctgame,1000fbe0,virtual ACTBot::DebugOutputSelf(class FOutputDevice &),#87,as ours
-ctgame,100105b0,"ACTBot::execAdjustAim(struct FFrame &, void *)",#87,as ours
-ctgame,10010cc0,"ACTBot::FindLegalMoveDirectionAway(class FVector const &, class FVector &, float)",#87,as ours
-ctgame,100113c0,"ACTBot::DoGrenadeReaction(class UStimulus *, class UGoalQueue *)",#87,as ours
+ctgame,1000f5c0,"ACTBot::execAddScriptedGotoGoal(struct FFrame &, void *)",#87 #145,as ours
+ctgame,1000f7c0,"ACTBot::execAddScriptedShootGoal(struct FFrame &, void *)",#87 #145,as ours
+ctgame,1000faa0,"virtual ACTBot::AddReflexAnimGoal(class FName, class FName, int, float, int)",#87 #145,as ours
+ctgame,1000fb70,virtual ACTBot::AddReflexSleepGoal(float),#87 #145,as ours
+ctgame,1000fbe0,virtual ACTBot::DebugOutputSelf(class FOutputDevice &),#87 #145,as ours
+ctgame,100105b0,"ACTBot::execAdjustAim(struct FFrame &, void *)",#87 #145,as ours
+ctgame,10010cc0,"ACTBot::FindLegalMoveDirectionAway(class FVector const &, class FVector &, float)",#87 #145,as ours
+ctgame,100113c0,"ACTBot::DoGrenadeReaction(class UStimulus *, class UGoalQueue *)",#87 #145,as ours
 ctgame,10011900,ACTBot::CanSeeOrHear(class APawn *),#56 #87,fixed
-ctgame,10011a70,ACTBot::StateChanged(void),#87,as ours
-ctgame,10011bb0,ACTBot::PreventTetherDistSqr(class AActor *),#87,as ours
+ctgame,10011a70,ACTBot::StateChanged(void),#87 #145,as ours
+ctgame,10011bb0,ACTBot::PreventTetherDistSqr(class AActor *),#87 #145,as ours
 ctgame,10011cd0,"ACTBot::OutsidePreventTether(class AActor *, float)",#87,as ours
-ctgame,10011d10,ACTBot::AllowedByPreventTether(class AActor *),#87,as ours
-ctgame,10011de0,"ACTBot::GeneratePathingGoals(class ANavigationPoint *, class ANavigationPoint *, class UGoalQueue *, bool)",#87,as ours
-ctgame,10011ee0,"ACTBot::FindBestCoverpoint(class FVector const &, class FVector const &, float, int, int, int, int, int)",#87,as ours
-ctgame,10012310,"ACTBot::FindSquadCoverOrCombat(class FVector const &, class FVector const &, class TArray<class ANavigationPoint *> const &, float, int, int, int, int, int)",#87,as ours
+ctgame,10011d10,ACTBot::AllowedByPreventTether(class AActor *),#87 #145,as ours
+ctgame,10011de0,"ACTBot::GeneratePathingGoals(class ANavigationPoint *, class ANavigationPoint *, class UGoalQueue *, bool)",#87 #145,as ours
+ctgame,10011ee0,"ACTBot::FindBestCoverpoint(class FVector const &, class FVector const &, float, int, int, int, int, int)",#87 #145,as ours
+ctgame,10012310,"ACTBot::FindSquadCoverOrCombat(class FVector const &, class FVector const &, class TArray<class ANavigationPoint *> const &, float, int, int, int, int, int)",#87 #145,as ours
 ctgame,10012840,"ACTBot::FindBestIdleCover(class FVector const &, float, int, int)",#56 #87,fixed
 ctgame,10012aa0,ACTBot::CombatPointCost,#56 #87,fixed
 ctgame,10012bc0,ACTBot::IdleCombatPointCost,#56 #87,fixed
-ctgame,10012c90,"ACTBot::FindClosestBactaDispenser(class FVector const &, float)",#87,as ours
+ctgame,10012c90,"ACTBot::FindClosestBactaDispenser(class FVector const &, float)",#87 #145,as ours
 ctgame,10012e00,"ACTBot::FindNearestNavNode(class FVector const &, class UClass *, float, int, int, int)",#56 #87,fixed
-ctgame,10013160,ACTBot::GetBestEnemy(void),#87,as ours
-ctgame,100132c0,ACTBot::EnableBotCombat(bool),#87,as ours
+ctgame,10013160,ACTBot::GetBestEnemy(void),#87 #145,as ours
+ctgame,100132c0,ACTBot::EnableBotCombat(bool),#87 #145,as ours
 ctgame,10013310,"virtual ACTBot::SafeToShoot(class AActor *, class FVector const &)",#87 #130,as ours
-ctgame,10013b50,"ACTBot::CanStep(enum EDirection, class ACoverPoint *)",#87,as ours
+ctgame,10013b50,"ACTBot::CanStep(enum EDirection, class ACoverPoint *)",#87 #145,as ours
 ctgame,10013f90,ACTBot::FindClosestCombatPointInner,#56 #87,fixed
 ctgame,10014410,ACTBot::FindClosestIdleCombatPoint,#56 #87,fixed
 ctgame,100146a0,ACTBot::SetBestEnemy(void),#87,as ours
-ctgame,100146c0,ACTBot::ClearUnprocessedStimuli(void),#87,as ours
-ctgame,10014710,ACTBot::CacheStrongestStimulus(void),#87,as ours
+ctgame,100146c0,ACTBot::ClearUnprocessedStimuli(void),#87 #145,as ours
+ctgame,10014710,ACTBot::CacheStrongestStimulus(void),#87 #145,as ours
 ctgame,100147c0,ACTBot::MakeDecision(void),#87 #134,as ours
-ctgame,10014900,ACTBot::AddNextAutoIdleSequence(void),#87,as ours
-ctgame,10015050,ACTBot::UpdateGestures(float),#87,as ours
+ctgame,10014900,ACTBot::AddNextAutoIdleSequence(void),#87 #145,as ours
+ctgame,10015050,ACTBot::UpdateGestures(float),#87 #145,as ours
 ctgame,100154b0,"ACTBot::FindClosestCombatPoint(class FVector const &, class FVector const &, float, int)",#87,as ours
 ctgame,10015520,"ACTBot::FindSquadIdleCombatPoint(class FVector const &, float)",#87 #134,as ours
-ctgame,10015560,ACTBot::UpdateCombat(float),#87,as ours
-ctgame,100158d0,ACTBot::DoReload(class UGoalQueue *),#87,as ours
-ctgame,10015c40,ACTBot::PostDiedOrIncapacitatedCleanup(void),#87,as ours
+ctgame,10015560,ACTBot::UpdateCombat(float),#87 #145,as ours
+ctgame,100158d0,ACTBot::DoReload(class UGoalQueue *),#87 #145,as ours
+ctgame,10015c40,ACTBot::PostDiedOrIncapacitatedCleanup(void),#87 #145,as ours
 ctgame,10015ea0,virtual ACTBot::Destroy(void),#56 #87,fixed
-ctgame,10015fc0,ACTBot::ProcessStimulus(class UStimulus *),#87,as ours
-ctgame,10016740,ACTBot::Update(float),#87,as ours
-ctgame,10016ac0,ACTBot::AddStateObject(class UClass *),#87,as ours
+ctgame,10015fc0,ACTBot::ProcessStimulus(class UStimulus *),#87 #145,as ours
+ctgame,10016740,ACTBot::Update(float),#87 #145,as ours
+ctgame,10016ac0,ACTBot::AddStateObject(class UClass *),#87 #145,as ours
 ctgame,10016b50,ACTBot::AddWrapperStateObject(class FName),#87,as ours
-ctgame,10016b70,"ACTBot::GetStateObject(class UClass *, int)",#87,as ours
+ctgame,10016b70,"ACTBot::GetStateObject(class UClass *, int)",#87 #145,as ours
 ctgame,10016be0,"ACTBot::SetMarkerStatePriority(float, int)",#87,as ours
 ctgame,10016c40,"ACTBot::EnableState(class UClass *, int, int)",#87,as ours
-ctgame,10016c70,"ACTBot::ForceState(class UClass *, int, float)",#87,as ours
-ctgame,10016d40,"ACTBot::GetWrapperStateObject(class FName, int)",#87,as ours
-ctgame,10016db0,ACTBot::SetScriptingPriority(float),#87,as ours
-ctgame,10016e00,"ACTBot::execForceState(struct FFrame &, void *)",#87,as ours
-ctgame,10016ed0,"ACTBot::execGetState(struct FFrame &, void *)",#87,as ours
-ctgame,10016f60,"ACTBot::execGetWrapperState(struct FFrame &, void *)",#87,as ours
-ctgame,10016ff0,virtual ACTBot::ReceiveStimulus(class UStimulus *),#87,as ours
+ctgame,10016c70,"ACTBot::ForceState(class UClass *, int, float)",#87 #145,as ours
+ctgame,10016d40,"ACTBot::GetWrapperStateObject(class FName, int)",#87 #145,as ours
+ctgame,10016db0,ACTBot::SetScriptingPriority(float),#87 #145,as ours
+ctgame,10016e00,"ACTBot::execForceState(struct FFrame &, void *)",#87 #145,as ours
+ctgame,10016ed0,"ACTBot::execGetState(struct FFrame &, void *)",#87 #145,as ours
+ctgame,10016f60,"ACTBot::execGetWrapperState(struct FFrame &, void *)",#87 #145,as ours
+ctgame,10016ff0,virtual ACTBot::ReceiveStimulus(class UStimulus *),#87 #145,as ours
 ctgame,10017110,virtual ACTBot::TickAuthoritative(float),#87,as ours
 ctgame,10017130,"ACTBot::FindRandomNavNode(class FVector const &, class UClass *, float, int, int, int)",#87 #134,as ours
-ctgame,100173f0,virtual ACTBot::Spawned(void),#87,as ours
-ctgame,100175b0,"virtual AFactory::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#87,as ours
-ctgame,100177d0,"virtual APawnFactory::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#14 #87,as ours
-ctgame,10017ad0,"virtual ASpawnPoint::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#14 #87,as ours
-ctgame,10017dc0,virtual AActivateTrap::AddMyMarker(class AActor *),#87,as ours
+ctgame,100173f0,virtual ACTBot::Spawned(void),#87 #145,as ours
+ctgame,100175b0,"virtual AFactory::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#87 #145,as ours
+ctgame,100177d0,"virtual APawnFactory::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#14 #87 #145,as ours
+ctgame,10017ad0,"virtual ASpawnPoint::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#14 #87 #145,as ours
+ctgame,10017dc0,virtual AActivateTrap::AddMyMarker(class AActor *),#87 #145,as ours
 ctgame,10017e10,virtual AKnockoverProp::AddMyMarker(class AActor *),#87 #134,as ours
-ctgame,10017ea0,AActivateTrap::IncrementRadiusTrapReferences(void),#87,as ours
-ctgame,10017f70,AActivateTrap::DecrementRadiusTrapReferences(void),#87,as ours
+ctgame,10017ea0,AActivateTrap::IncrementRadiusTrapReferences(void),#87 #145,as ours
+ctgame,10017f70,AActivateTrap::DecrementRadiusTrapReferences(void),#87 #145,as ours
 ctgame,10018020,virtual AActivateTrap::PostNavListBuild(void),#87,as ours
 ctgame,10018370,"AActivateTrap::execIncrementRadiusTrapReferences(struct FFrame &, void *)",#87,as ours
 ctgame,100183b0,"AActivateTrap::execDecrementRadiusTrapReferences(struct FFrame &, void *)",#87 #134,as ours
 ctgame,10018e30,"ACTBot::execMaxAimError(struct FFrame &, void *)",#87,as ours
-ctgame,10018e70,"ACTBot::execEnableState(struct FFrame &, void *)",#87,as ours
-ctgame,10018f20,"ACTBot::execSuggestEnemy(struct FFrame &, void *)",#87,as ours
-ctgame,10018f80,"ACTBot::execSetScriptingPriority(struct FFrame &, void *)",#87,as ours
+ctgame,10018e70,"ACTBot::execEnableState(struct FFrame &, void *)",#87 #145,as ours
+ctgame,10018f20,"ACTBot::execSuggestEnemy(struct FFrame &, void *)",#87 #145,as ours
+ctgame,10018f80,"ACTBot::execSetScriptingPriority(struct FFrame &, void *)",#87 #145,as ours
 ctgame,10019030,virtual ACTBot::IsAvailable(void) const,#87,as ours
 ctgame,100190c0,"ACTPlayer::execSelectTargetType(struct FFrame &, void *)",#87,as ours
-ctgame,10019710,"ACTSquadNative::execUpdateVoice(struct FFrame &, void *)",#87,as ours
+ctgame,10019710,"ACTSquadNative::execUpdateVoice(struct FFrame &, void *)",#87 #145,as ours
 ctgame,10019770,"ACTSquadNative::execReviveOrder(struct FFrame &, void *)",#87 #134,as ours
-ctgame,100197d0,"ACTSquadNative::execCancelAllMarkers(struct FFrame &, void *)",#87,as ours
-ctgame,10019830,"ACTSquadNative::execEngageLocation(struct FFrame &, void *)",#87,as ours
-ctgame,100198a0,"ACTSquadNative::execEngageTarget(struct FFrame &, void *)",#87,as ours
-ctgame,10019900,"ACTSquadNative::execCancelAllOrders(struct FFrame &, void *)",#87,as ours
-ctgame,10019960,"ACTSquadNative::execRecall(struct FFrame &, void *)",#87,as ours
+ctgame,100197d0,"ACTSquadNative::execCancelAllMarkers(struct FFrame &, void *)",#87 #145,as ours
+ctgame,10019830,"ACTSquadNative::execEngageLocation(struct FFrame &, void *)",#87 #145,as ours
+ctgame,100198a0,"ACTSquadNative::execEngageTarget(struct FFrame &, void *)",#87 #145,as ours
+ctgame,10019900,"ACTSquadNative::execCancelAllOrders(struct FFrame &, void *)",#87 #145,as ours
+ctgame,10019960,"ACTSquadNative::execRecall(struct FFrame &, void *)",#87 #145,as ours
 ctgame,100199c0,"ACTSquadNative::execToggleCautious(struct FFrame &, void *)",#87,as ours
-ctgame,10019a00,"ACTSquadNative::execSetCommandedEnemy(struct FFrame &, void *)",#87,as ours
+ctgame,10019a00,"ACTSquadNative::execSetCommandedEnemy(struct FFrame &, void *)",#87 #145,as ours
 ctgame,10019b70,virtual ACTTeamInfo::GetRelationTowards(class ATeamInfo const *) const,#87,as ours
 ctgame,10019b90,virtual ACTTeamInfo::GetRelationTowards(int) const,#87,as ours
 ctgame,10019e00,"ACTMarker::execMakeObsolete(struct FFrame &, void *)",#87,as ours
@@ -1704,110 +1704,110 @@ ctgame,100225c0,virtual UStateDispensing::DebugColor(void) const,#87,as ours
 ctgame,10023830,virtual UStateShutdown::DebugColor(void) const,#87,as ours
 ctgame,10023fb0,virtual UStateTether::DebugColor(void) const,#87,as ours
 ctgame,100248a0,virtual ABactaDispenser::GetAnchor(void),#87,as ours
-ctgame,10029f10,ACTPlayer::SelectTargetType(void),#87 #140,as ours
-ctgame,1002a970,"ACTPlayer::execAssignSquadMembers(struct FFrame &, void *)",#87,as ours
-ctgame,1002abc0,"ACTPawn::DetermineFootstepSound(unsigned char, unsigned char, class USound *) const",#87,as ours
-ctgame,1002acb0,"virtual ACTPawn::PlayFootstepSound(unsigned char, unsigned char, class USound *)",#87,as ours
+ctgame,10029f10,ACTPlayer::SelectTargetType(void),#87 #140 #145,as ours
+ctgame,1002a970,"ACTPlayer::execAssignSquadMembers(struct FFrame &, void *)",#87 #145,as ours
+ctgame,1002abc0,"ACTPawn::DetermineFootstepSound(unsigned char, unsigned char, class USound *) const",#87 #145,as ours
+ctgame,1002acb0,"virtual ACTPawn::PlayFootstepSound(unsigned char, unsigned char, class USound *)",#87 #145,as ours
 ctgame,1002ad00,"virtual ACTPawn::PlayOwnedFootstepSound(unsigned char, unsigned char, class USound *)",#87,as ours
-ctgame,1002ad30,"virtual ACTPlayer::CrossesMyFire(class FVector const &, class FVector const &)",#87,as ours
-ctgame,1002b0c0,virtual UGOAL_ChangeAimTurn::OnActivate(void),#87,as ours
+ctgame,1002ad30,"virtual ACTPlayer::CrossesMyFire(class FVector const &, class FVector const &)",#87 #145,as ours
+ctgame,1002b0c0,virtual UGOAL_ChangeAimTurn::OnActivate(void),#87 #145,as ours
 ctgame,1002b130,virtual UGOAL_ChangeAimTurn::UpdateSelf(float),#87,as ours
-ctgame,1002b140,virtual UGOAL_ChangePhysics::OnActivate(void),#87,as ours
+ctgame,1002b140,virtual UGOAL_ChangePhysics::OnActivate(void),#87 #145,as ours
 ctgame,1002b280,virtual UGOAL_ChangePhysics::UpdateSelf(float),#87,as ours
 ctgame,1002b290,virtual UGOAL_ChangeWeapon::UpdateSelf(float),#87 #134,as ours
-ctgame,1002b2d0,virtual UGOAL_ChangeWeapon::OnActivate(void),#87,as ours
+ctgame,1002b2d0,virtual UGOAL_ChangeWeapon::OnActivate(void),#87 #145,as ours
 ctgame,1002b3c0,virtual UGOAL_CheckCorpse::Destroy(void),#87,as ours
 ctgame,1002b400,virtual UGOAL_CheckCorpse::GetSubject(void) const,#87,as ours
 ctgame,1002b410,virtual UGOAL_CheckCorpse::UpdateSelf(float),#87,as ours
-ctgame,1002b430,virtual UGOAL_CheckCorpse::OnActivate(void),#87,as ours
+ctgame,1002b430,virtual UGOAL_CheckCorpse::OnActivate(void),#87 #145,as ours
 ctgame,1002b650,virtual UGOAL_CheckCorpse::Deactivate(void),#87,as ours
 ctgame,1002b690,virtual UGOAL_Crouch::OnActivate(void),#87,as ours
 ctgame,1002b6b0,virtual UGOAL_Crouch::UpdateSelf(float),#87,as ours
-ctgame,1002b6c0,virtual UGOAL_ExecuteMarker::OnActivate(void),#87,as ours
+ctgame,1002b6c0,virtual UGOAL_ExecuteMarker::OnActivate(void),#87 #145,as ours
 ctgame,1002b710,virtual UGOAL_ExecuteMarker::UpdateSelf(float),#87,as ours
 ctgame,1002b720,virtual UGOAL_FinishingMove::UpdateSelf(float),#87,as ours
-ctgame,1002b810,virtual UGOAL_FinishingMove::Deactivate(void),#87,as ours
-ctgame,1002ba20,virtual UGOAL_FinishingMove::OnActivate(void),#87,as ours
+ctgame,1002b810,virtual UGOAL_FinishingMove::Deactivate(void),#87 #145,as ours
+ctgame,1002ba20,virtual UGOAL_FinishingMove::OnActivate(void),#87 #145,as ours
 ctgame,1002c490,virtual UGOAL_Follow::OnActivate(void),#87 #134,as ours
-ctgame,1002c4c0,UGOAL_Follow::GetDestinationAnchor(class FVector const &),#87,as ours
+ctgame,1002c4c0,UGOAL_Follow::GetDestinationAnchor(class FVector const &),#87 #145,as ours
 ctgame,1002c510,virtual UGOAL_Follow::GetFormationOffset(void),#87,as ours
 ctgame,1002c640,virtual UGOAL_Follow::Deactivate(void),#87,as ours
-ctgame,1002c680,UGOAL_Follow::AdjustDesiredPositionForFormation(class FVector &),#87,as ours
-ctgame,1002c860,virtual UGOAL_Follow::DebugOutputSelf(class FOutputDevice &),#87,as ours
-ctgame,1002c940,UGOAL_Follow::GetDesiredFuturePosition(void),#87,as ours
+ctgame,1002c680,UGOAL_Follow::AdjustDesiredPositionForFormation(class FVector &),#87 #145,as ours
+ctgame,1002c860,virtual UGOAL_Follow::DebugOutputSelf(class FOutputDevice &),#87 #145,as ours
+ctgame,1002c940,UGOAL_Follow::GetDesiredFuturePosition(void),#87 #145,as ours
 ctgame,1002c9f0,UGOAL_Follow::ShouldMove(void),#87 #134,as ours
-ctgame,1002cb30,virtual UGOAL_Follow::PreUpdate(float),#87,as ours
-ctgame,1002cbc0,virtual UGOAL_Follow::UpdateSelf(float),#87,as ours
-ctgame,1002d5a0,virtual UGOAL_FollowLink::DebugDraw(class FLineBatcher &),#87,as ours
+ctgame,1002cb30,virtual UGOAL_Follow::PreUpdate(float),#87 #145,as ours
+ctgame,1002cbc0,virtual UGOAL_Follow::UpdateSelf(float),#87 #145,as ours
+ctgame,1002d5a0,virtual UGOAL_FollowLink::DebugDraw(class FLineBatcher &),#87 #145,as ours
 ctgame,1002d760,virtual UGOAL_FollowLink::OnActivate(void),#87 #130,as ours
 ctgame,1002dc60,virtual UGOAL_FollowLink::Deactivate(void),#87 #130,as ours
 ctgame,1002dd50,virtual UGOAL_FollowLink::UpdateSelf(float),#87 #130,as ours
-ctgame,1002e380,virtual UGOAL_GetBacta::OnActivate(void),#87,as ours
+ctgame,1002e380,virtual UGOAL_GetBacta::OnActivate(void),#87 #145,as ours
 ctgame,1002e420,"virtual UGOAL_GetBacta::ModifySquadActionInfo(int &, int &, class FString &)",#87 #134,as ours
 ctgame,1002e450,virtual UGOAL_GetBacta::GetSubject(void) const,#87,as ours
-ctgame,1002e490,virtual UGOAL_GetBacta::Replan(void),#87,as ours
-ctgame,1002e520,virtual UGOAL_GetBacta::PreUpdate(float),#87,as ours
+ctgame,1002e490,virtual UGOAL_GetBacta::Replan(void),#87 #145,as ours
+ctgame,1002e520,virtual UGOAL_GetBacta::PreUpdate(float),#87 #145,as ours
 ctgame,1002e5c0,virtual UGOAL_GetBacta::Deactivate(void),#87 #134,as ours
-ctgame,1002e6f0,virtual UGOAL_GetBacta::UpdateSelf(float),#87,as ours
+ctgame,1002e6f0,virtual UGOAL_GetBacta::UpdateSelf(float),#87 #145,as ours
 ctgame,1002ea40,virtual UGOAL_GoThroughDoor::OnActivate(void),#87 #134,as ours
 ctgame,1002ea50,virtual UGOAL_GoThroughDoor::PreUpdate(float),#87,as ours
 ctgame,1002ea70,virtual UGOAL_GoThroughDoor::UpdateSelf(float),#87,as ours
-ctgame,1002ea80,virtual UGOAL_GoThroughDoor::Replan(void),#87,as ours
-ctgame,1002eb20,virtual UGOAL_Goto::Replan(void),#87,as ours
+ctgame,1002ea80,virtual UGOAL_GoThroughDoor::Replan(void),#87 #145,as ours
+ctgame,1002eb20,virtual UGOAL_Goto::Replan(void),#87 #145,as ours
 ctgame,1002ec20,virtual UGOAL_Goto::OnActivate(void),#87,as ours
 ctgame,1002ede0,virtual UGOAL_Goto::Deactivate(void),#87,as ours
 ctgame,1002ee10,virtual UGOAL_Goto::PreUpdate(float),#87 #134,as ours
-ctgame,1002eeb0,virtual UGOAL_Goto::UpdateSelf(float),#87,as ours
-ctgame,1002f1d0,UGOAL_GotoCautious::CoverLinkCost,#87,as ours
+ctgame,1002eeb0,virtual UGOAL_Goto::UpdateSelf(float),#87 #145,as ours
+ctgame,1002f1d0,UGOAL_GotoCautious::CoverLinkCost,#87 #145,as ours
 ctgame,1002f2d0,virtual UGOAL_GotoCautious::OnActivate(void),#87,as ours
 ctgame,1002f510,virtual UGOAL_GotoCautious::Deactivate(void),#87,as ours
-ctgame,1002f750,virtual UGOAL_GotoCautious::PreUpdate(float),#87,as ours
-ctgame,1002f7f0,virtual UGOAL_GotoCautious::UpdateSelf(float),#87,as ours
-ctgame,1002fde0,FUN_1002fde0,#87,as ours
+ctgame,1002f750,virtual UGOAL_GotoCautious::PreUpdate(float),#87 #145,as ours
+ctgame,1002f7f0,virtual UGOAL_GotoCautious::UpdateSelf(float),#87 #145,as ours
+ctgame,1002fde0,FUN_1002fde0,#87 #145,as ours
 ctgame,1002ffb0,UGOAL_GotoCautious::SearchCoverWeighted,#87 #134,as ours
-ctgame,100303e0,virtual UGOAL_GotoCautious::Replan(void),#87,as ours
-ctgame,100305a0,virtual UGOAL_GotoPointBlind::PreUpdate(float),#87,as ours
+ctgame,100303e0,virtual UGOAL_GotoCautious::Replan(void),#87 #145,as ours
+ctgame,100305a0,virtual UGOAL_GotoPointBlind::PreUpdate(float),#87 #145,as ours
 ctgame,10030620,virtual UGOAL_GotoPointBlind::UpdateSelf(float),#87 #134,as ours
-ctgame,100306b0,virtual UGOAL_GotoPointBlind::OnActivate(void),#87,as ours
+ctgame,100306b0,virtual UGOAL_GotoPointBlind::OnActivate(void),#87 #145,as ours
 ctgame,100307c0,virtual UGOAL_GotoSpecial::Destroy(void),#87,as ours
 ctgame,100307d0,virtual UGOAL_GotoSpecial::PreUpdate(float),#87 #134,as ours
 ctgame,100307f0,virtual UGOAL_GotoSpecial::UpdateSelf(float),#87,as ours
 ctgame,10030860,virtual UGOAL_GotoSpecial::Deactivate(void),#87,as ours
-ctgame,100308a0,virtual UGOAL_GotoSpecial::OnActivate(void),#87,as ours
-ctgame,10030cf0,virtual UGOAL_GotoSpecial::Replan(void),#87,as ours
-ctgame,10031720,virtual UGOAL_HealOther::OnActivate(void),#87,as ours
-ctgame,100317c0,virtual UGOAL_HealOther::Destroy(void),#87,as ours
+ctgame,100308a0,virtual UGOAL_GotoSpecial::OnActivate(void),#87 #145,as ours
+ctgame,10030cf0,virtual UGOAL_GotoSpecial::Replan(void),#87 #145,as ours
+ctgame,10031720,virtual UGOAL_HealOther::OnActivate(void),#87 #145,as ours
+ctgame,100317c0,virtual UGOAL_HealOther::Destroy(void),#87 #145,as ours
 ctgame,10031830,"virtual UGOAL_HealOther::ModifySquadActionInfo(int &, int &, class FString &)",#87,as ours
 ctgame,10031860,virtual UGOAL_HealOther::GetSubject(void) const,#87,as ours
-ctgame,10031870,virtual UGOAL_HealOther::PreUpdate(float),#87,as ours
-ctgame,10031950,virtual UGOAL_HealOther::Replan(void),#87,as ours
-ctgame,10031a40,virtual UGOAL_HealOther::Deactivate(void),#87,as ours
-ctgame,10031b40,virtual UGOAL_HealOther::UpdateSelf(float),#87,as ours
+ctgame,10031870,virtual UGOAL_HealOther::PreUpdate(float),#87 #145,as ours
+ctgame,10031950,virtual UGOAL_HealOther::Replan(void),#87 #145,as ours
+ctgame,10031a40,virtual UGOAL_HealOther::Deactivate(void),#87 #145,as ours
+ctgame,10031b40,virtual UGOAL_HealOther::UpdateSelf(float),#87 #145,as ours
 ctgame,10032060,virtual UGOAL_JumpTo::UpdateSelf(float),#87,as ours
-ctgame,100320a0,virtual UGOAL_JumpTo::OnActivate(void),#87,as ours
-ctgame,10032840,virtual UGOAL_JumpTo::PreUpdate(float),#87,as ours
+ctgame,100320a0,virtual UGOAL_JumpTo::OnActivate(void),#87 #145,as ours
+ctgame,10032840,virtual UGOAL_JumpTo::PreUpdate(float),#87 #145,as ours
 ctgame,10032fa0,virtual UGOAL_LaunchMissiles::OnActivate(void),#87,as ours
-ctgame,10032fb0,virtual UGOAL_LaunchMissiles::UpdateSelf(float),#87,as ours
+ctgame,10032fb0,virtual UGOAL_LaunchMissiles::UpdateSelf(float),#87 #145,as ours
 ctgame,10033320,virtual UGOAL_ManTurret::OnActivate(void),#87 #134,as ours
-ctgame,10033480,virtual UGOAL_ManTurret::UpdateSelf(float),#87,as ours
-ctgame,10033530,virtual UGOAL_ManTurret::Deactivate(void),#87,as ours
+ctgame,10033480,virtual UGOAL_ManTurret::UpdateSelf(float),#87 #145,as ours
+ctgame,10033530,virtual UGOAL_ManTurret::Deactivate(void),#87 #145,as ours
 ctgame,100335a0,virtual UGOAL_ManTurret::PreUpdate(float),#87 #134,as ours
 ctgame,10033990,virtual UGOAL_MeleeAttack::UpdateSelf(float),#87,as ours
-ctgame,100339a0,virtual UGOAL_MeleeAttack::OnActivate(void),#87,as ours
+ctgame,100339a0,virtual UGOAL_MeleeAttack::OnActivate(void),#87 #145,as ours
 ctgame,10033a50,virtual UGOAL_MeleeAttack::Deactivate(void),#87,as ours
 ctgame,10033a70,virtual UGOAL_MeleeAttack::PreUpdate(float),#87 #134,as ours
 ctgame,10033ea0,virtual UGOAL_MoveAndRotate::GetSubject(void) const,#87,as ours
 ctgame,10033eb0,virtual UGOAL_MoveAndRotate::Deactivate(void),#87 #134,as ours
 ctgame,10033ee0,virtual UGOAL_MoveAndRotate::UpdateSelf(float),#87,fixed
-ctgame,10033fc0,virtual UGOAL_MoveAndRotate::OnActivate(void),#87,as ours
-ctgame,100340e0,virtual UGOAL_PlayAnim::UpdateSelf(float),#87,as ours
-ctgame,10034220,virtual UGOAL_PlayAnim::OnActivate(void),#87,as ours
-ctgame,10034410,virtual UGOAL_PlayAnim::Deactivate(void),#87,as ours
+ctgame,10033fc0,virtual UGOAL_MoveAndRotate::OnActivate(void),#87 #145,as ours
+ctgame,100340e0,virtual UGOAL_PlayAnim::UpdateSelf(float),#87 #145,as ours
+ctgame,10034220,virtual UGOAL_PlayAnim::OnActivate(void),#87 #145,as ours
+ctgame,10034410,virtual UGOAL_PlayAnim::Deactivate(void),#87 #145,as ours
 ctgame,10034550,virtual UGOAL_PlaySound::UpdateSelf(float),#87,as ours
-ctgame,10034590,virtual UGOAL_PlaySound::OnActivate(void),#87,as ours
-ctgame,10034660,virtual UGOAL_Shoot::OnActivate(void),#87,as ours
+ctgame,10034590,virtual UGOAL_PlaySound::OnActivate(void),#87 #145,as ours
+ctgame,10034660,virtual UGOAL_Shoot::OnActivate(void),#87 #145,as ours
 ctgame,10034740,virtual UGOAL_Shoot::UpdateSelf(float),#87 #134,as ours
-ctgame,100347b0,virtual UGOAL_Shoot::Deactivate(void),#87,as ours
+ctgame,100347b0,virtual UGOAL_Shoot::Deactivate(void),#87 #145,as ours
 ctgame,10034800,virtual UGOAL_Sleep::UpdateSelf(float),#87,as ours
 ctgame,100348d0,virtual UGOAL_SquadFollow::GetFormationOffset(void),#87,as ours
 ctgame,10034900,virtual UGOAL_ThrowGrenade::UpdateSelf(float),#87,as ours
@@ -1816,30 +1816,30 @@ ctgame,100349d0,virtual UGOAL_Trigger::OnActivate(void),#87,as ours
 ctgame,100349f0,virtual UGOAL_Trigger::UpdateSelf(float),#87,as ours
 ctgame,10034a00,virtual UGOAL_TurnTo::OnActivate(void),#87 #134,as ours
 ctgame,10034a70,virtual UGOAL_TurnTo::GetSubject(void) const,#87,as ours
-ctgame,10034a80,virtual UGOAL_TurnTo::Deactivate(void),#87,as ours
+ctgame,10034a80,virtual UGOAL_TurnTo::Deactivate(void),#87 #145,as ours
 ctgame,10034ad0,virtual UGOAL_TurnTo::UpdateSelf(float),#87,fixed
 ctgame,10034b60,"virtual UGOAL_UseActor::ModifySquadActionInfo(int &, int &, class FString &)",#87,as ours
 ctgame,10034b90,virtual UGOAL_UseActor::PreUpdate(float),#87,as ours
 ctgame,10034bb0,virtual UGOAL_UseActor::UpdateSelf(float),#87,as ours
-ctgame,10034bd0,virtual UGOAL_UseActor::OnActivate(void),#87,as ours
+ctgame,10034bd0,virtual UGOAL_UseActor::OnActivate(void),#87 #145,as ours
 ctgame,10034c80,virtual UGOAL_WaitForEvent::OnActivate(void),#87 #134,as ours
 ctgame,10034ca0,virtual UGOAL_WaitForEvent::UpdateSelf(float),#87,as ours
 ctgame,10034d10,virtual UGOAL_WaitForEvent::Deactivate(void),#87,as ours
 ctgame,10034d50,virtual UGOAL_WaitForLanding::UpdateSelf(float),#87,as ours
-ctgame,10034d80,virtual UGOAL_WaitForScriptState::UpdateSelf(float),#87,as ours
+ctgame,10034d80,virtual UGOAL_WaitForScriptState::UpdateSelf(float),#87 #145,as ours
 ctgame,10034e90,virtual UGOAL_WaitUntilNear::UpdateSelf(float),#87 #134,as ours
 ctgame,10034f10,virtual UGoalQueue::DebugOutput(class FOutputDevice &),#87,as ours
 ctgame,10034f50,virtual UGoalQueue::DebugDraw(class FLineBatcher &),#87,as ours
 ctgame,10034f80,UGoalQueue::Suspend(void),#87,as ours
-ctgame,10034fb0,UGoalQueue::RemoveGoal(class UGoalObject *),#87,as ours
-ctgame,10035030,virtual UGoalQueue::Destroy(void),#87,as ours
+ctgame,10034fb0,UGoalQueue::RemoveGoal(class UGoalObject *),#87 #145,as ours
+ctgame,10035030,virtual UGoalQueue::Destroy(void),#87 #145,as ours
 ctgame,10035090,virtual UGoalQueue::FixupSubObjectPointers(void),#87 #134,as ours
 ctgame,100350c0,UGoalQueue::AddGoal(class UGoalObject *),#87 #134,as ours
 ctgame,100350f0,UGoalQueue::AddGoalToFront(class UGoalObject *),#87,as ours
-ctgame,10035120,UGoalQueue::InsertGoalByUtility(class UGoalObject *),#87,as ours
+ctgame,10035120,UGoalQueue::InsertGoalByUtility(class UGoalObject *),#87 #145,as ours
 ctgame,100351b0,virtual UGoalQueue::GoalDeletionCallback(class UGoalObject *),#87,as ours
 ctgame,100351f0,virtual UGoalQueue::Replan(void),#87,as ours
-ctgame,10035220,UGoalQueue::PopFront(void),#87,as ours
+ctgame,10035220,UGoalQueue::PopFront(void),#87 #145,as ours
 ctgame,100352e0,UGoalQueue::Clear(void),#87 #130,as ours
 ctgame,10035390,UGoalQueue::UpdateSubgoals(float),#87 #130,as ours
 ctgame,10035470,"UGoalQueue::execAddGoal(struct FFrame &, void *)",#87 #134,as ours
@@ -1848,17 +1848,17 @@ ctgame,10035540,"ULocalSituation::Assess(class ACTBot *, float)",#56 #87,fixed
 ctgame,100359a0,virtual UStateAbstractAttack::Destroy(void),#87,as ours
 ctgame,100359c0,virtual UStateAbstractAttack::Replan(void),#87,as ours
 ctgame,100359d0,virtual UStateAbstractAttack::UpdatePre(float),#87,as ours
-ctgame,100359e0,UStateAbstractAttack::ComputeEssentials(void),#87,as ours
+ctgame,100359e0,UStateAbstractAttack::ComputeEssentials(void),#87 #145,as ours
 ctgame,10035c50,UStateAbstractAttack::BeginOffensiveCycle(void),#87,as ours
-ctgame,10035c80,UStateAbstractAttack::UpdateAttackTimers(void),#87,as ours
+ctgame,10035c80,UStateAbstractAttack::UpdateAttackTimers(void),#87 #145,as ours
 ctgame,10035d10,UStateAbstractAttack::ShutdownCurrentMode(void),#87 #134,as ours
 ctgame,10035d40,UStateAbstractAttack::SetMoveMode(int),#77 #87,fixed
 ctgame,10035ef0,virtual UStateAbstractAttack::FixupSubObjectPointers(void),#87,as ours
 ctgame,10035f10,virtual UStateAbstractAttack::DebugOutputSelf(class FOutputDevice &),#87 #134,as ours
-ctgame,10035f70,virtual UStateAbstractAttack::OnActivate(void),#87,as ours
-ctgame,10035ff0,virtual UStateAbstractAttack::OnShutdown(void),#87,as ours
-ctgame,10036060,virtual UStateAbstractAttack::ExecuteManeuver(enum UStateAbstractAttack::EManuvers),#87,as ours
-ctgame,10036450,"virtual UStateAbstractAttack::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
+ctgame,10035f70,virtual UStateAbstractAttack::OnActivate(void),#87 #145,as ours
+ctgame,10035ff0,virtual UStateAbstractAttack::OnShutdown(void),#87 #145,as ours
+ctgame,10036060,virtual UStateAbstractAttack::ExecuteManeuver(enum UStateAbstractAttack::EManuvers),#87 #145,as ours
+ctgame,10036450,"virtual UStateAbstractAttack::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87 #145,as ours
 ctgame,10036510,virtual UStateAsleep::ProcessStimulus(class UStimulus *),#87,as ours
 ctgame,10036550,virtual UStateAttack::Destroy(void),#87,as ours
 ctgame,10036560,virtual UStateAttack::OnActivate(void),#87,as ours
@@ -1868,15 +1868,15 @@ ctgame,10036590,virtual UStateAttack::UpdateSelf(float),#87,as ours
 ctgame,100365b0,virtual UStateBattleDroidAttack::OnSetup(void),#87,as ours
 ctgame,100365c0,virtual UStateBattleDroidAttack::OnShutdown(void),#87,as ours
 ctgame,100365d0,virtual UStateBattleDroidAttack::UpdatePre(float),#87,as ours
-ctgame,100365e0,virtual UStateBattleDroidAttack::OnActivate(void),#87,as ours
-ctgame,100366b0,virtual UStateBattleDroidAttack::UpdateSelf(float),#87,as ours
-ctgame,10036f20,virtual UStateBattleDroidAttack::ProcessStimulus(class UStimulus *),#87,as ours
+ctgame,100365e0,virtual UStateBattleDroidAttack::OnActivate(void),#87 #145,as ours
+ctgame,100366b0,virtual UStateBattleDroidAttack::UpdateSelf(float),#87 #145,as ours
+ctgame,10036f20,virtual UStateBattleDroidAttack::ProcessStimulus(class UStimulus *),#87 #145,as ours
 ctgame,10036fe0,virtual UStateBerserk::OnShutdown(void),#87,as ours
 ctgame,10036ff0,virtual UStateBerserk::UpdatePre(float),#87,as ours
 ctgame,10037000,virtual UStateBerserk::ProcessStimulus(class UStimulus *),#87,as ours
-ctgame,10037010,virtual UStateBerserk::UpdateSelf(float),#87,as ours
-ctgame,10037220,"virtual UStateBerserk::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
-ctgame,10037310,virtual UStateBerserk::OnActivate(void),#87,as ours
+ctgame,10037010,virtual UStateBerserk::UpdateSelf(float),#87 #145,as ours
+ctgame,10037220,"virtual UStateBerserk::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87 #145,as ours
+ctgame,10037310,virtual UStateBerserk::OnActivate(void),#87 #145,as ours
 ctgame,10037600,virtual UStateDispensing::OnSetup(void),#87,as ours
 ctgame,10037620,virtual UStateDispensing::OnActivate(void),#87,as ours
 ctgame,10037630,virtual UStateDispensing::OnShutdown(void),#87,as ours
@@ -1886,171 +1886,171 @@ ctgame,10037680,virtual UStateDispensing::UpdateSelf(float),#87,as ours
 ctgame,10037690,"virtual UStateDispensing::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
 ctgame,100376a0,virtual UStateDroidekaAttack::OnShutdown(void),#87,as ours
 ctgame,100376b0,virtual UStateDroidekaAttack::UpdatePre(float),#87,as ours
-ctgame,100376c0,virtual UStateDroidekaAttack::OnActivate(void),#87,as ours
-ctgame,10037740,virtual UStateDroidekaAttack::UpdateSelf(float),#87,as ours
+ctgame,100376c0,virtual UStateDroidekaAttack::OnActivate(void),#87 #145,as ours
+ctgame,10037740,virtual UStateDroidekaAttack::UpdateSelf(float),#87 #145,as ours
 ctgame,10037860,virtual UStateDroneAttack::OnSetup(void),#87,as ours
 ctgame,10037870,virtual UStateDroneAttack::OnShutdown(void),#87,as ours
 ctgame,10037880,virtual UStateDroneAttack::UpdatePre(float),#87,as ours
-ctgame,10037890,virtual UStateDroneAttack::OnActivate(void),#87,as ours
-ctgame,100379d0,virtual UStateDroneAttack::UpdateSelf(float),#87,as ours
-ctgame,10037fa0,virtual UStateDroneAttack::ProcessStimulus(class UStimulus *),#87,as ours
+ctgame,10037890,virtual UStateDroneAttack::OnActivate(void),#87 #145,as ours
+ctgame,100379d0,virtual UStateDroneAttack::UpdateSelf(float),#87 #145,as ours
+ctgame,10037fa0,virtual UStateDroneAttack::ProcessStimulus(class UStimulus *),#87 #145,as ours
 ctgame,10038150,virtual UStateFlyingAttack::UpdatePre(float),#87,as ours
-ctgame,10038180,virtual UStateFlyingAttack::OnActivate(void),#87,as ours
-ctgame,100383b0,virtual UStateFlyingAttack::OnShutdown(void),#87,as ours
-ctgame,10038480,virtual UStateFlyingAttack::ProcessStimulus(class UStimulus *),#87,as ours
+ctgame,10038180,virtual UStateFlyingAttack::OnActivate(void),#87 #145,as ours
+ctgame,100383b0,virtual UStateFlyingAttack::OnShutdown(void),#87 #145,as ours
+ctgame,10038480,virtual UStateFlyingAttack::ProcessStimulus(class UStimulus *),#87 #145,as ours
 ctgame,100386d0,virtual UStateFlyingAttack::UpdateSelf(float),#87,fixed
 ctgame,10039690,virtual UStateFreakOut::OnSetup(void),#87,as ours
-ctgame,100396a0,virtual UStateFreakOut::OnActivate(void),#87,as ours
+ctgame,100396a0,virtual UStateFreakOut::OnActivate(void),#87 #145,as ours
 ctgame,10039760,virtual UStateFreakOut::OnShutdown(void),#87,as ours
 ctgame,10039770,virtual UStateFreakOut::UpdatePre(float),#87,as ours
-ctgame,10039780,virtual UStateFreakOut::UpdateSelf(float),#87,as ours
+ctgame,10039780,virtual UStateFreakOut::UpdateSelf(float),#87 #145,as ours
 ctgame,10039820,"virtual UStateFreakOut::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
 ctgame,10039830,virtual UStateGeonosianWarriorAttack::OnSetup(void),#87,as ours
 ctgame,10039840,virtual UStateGeonosianWarriorAttack::OnShutdown(void),#87,as ours
 ctgame,10039850,virtual UStateGeonosianWarriorAttack::UpdatePre(float),#87,as ours
 ctgame,10039860,virtual UStateGeonosianWarriorAttack::OnActivate(void),#87 #134,as ours
-ctgame,100399a0,UStateGeonosianWarriorAttack::DoDefensiveJump(void),#87,as ours
+ctgame,100399a0,UStateGeonosianWarriorAttack::DoDefensiveJump(void),#87 #145,as ours
 ctgame,10039ee0,virtual UStateGeonosianWarriorAttack::UpdateSelf(float),#87 #134,as ours
 ctgame,1003a740,virtual UStateGeonosianWarriorAttack::ProcessStimulus(class UStimulus *),#14 #87,fixed
 ctgame,1003a920,virtual UStateHeavyAttack::OnSetup(void),#87,as ours
-ctgame,1003a930,virtual UStateHeavyAttack::OnShutdown(void),#87,as ours
+ctgame,1003a930,virtual UStateHeavyAttack::OnShutdown(void),#87 #145,as ours
 ctgame,1003a980,virtual UStateHeavyAttack::OnResume(void),#87,as ours
 ctgame,1003a9b0,virtual UStateHeavyAttack::UpdatePre(float),#87,as ours
-ctgame,1003a9f0,virtual UStateHeavyAttack::OnActivate(void),#87,as ours
-ctgame,1003ab40,virtual UStateHeavyAttack::UpdateSelf(float),#87,as ours
-ctgame,1003b980,virtual UStateHeavyAttack::ProcessStimulus(class UStimulus *),#87,as ours
+ctgame,1003a9f0,virtual UStateHeavyAttack::OnActivate(void),#87 #145,as ours
+ctgame,1003ab40,virtual UStateHeavyAttack::UpdateSelf(float),#87 #145,as ours
+ctgame,1003b980,virtual UStateHeavyAttack::ProcessStimulus(class UStimulus *),#87 #145,as ours
 ctgame,1003c430,virtual UStateIdle::OnSetup(void),#87,as ours
 ctgame,1003c440,virtual UStateIdle::OnShutdown(void),#87,as ours
 ctgame,1003c450,"virtual UStateIdle::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
-ctgame,1003c4d0,UStateIdle::CalculateNextIdle(void),#87,as ours
+ctgame,1003c4d0,UStateIdle::CalculateNextIdle(void),#87 #145,as ours
 ctgame,1003c560,virtual UStateIdle::OnActivate(void),#87,as ours
-ctgame,1003c5a0,virtual UStateIdle::UpdateSelf(float),#87,as ours
+ctgame,1003c5a0,virtual UStateIdle::UpdateSelf(float),#87 #145,as ours
 ctgame,1003c7d0,virtual UStateIdleSquad::OnSetup(void),#87,as ours
-ctgame,1003c7e0,UStateIdleSquad::GetValidBacta(void),#87,as ours
+ctgame,1003c7e0,UStateIdleSquad::GetValidBacta(void),#87 #145,as ours
 ctgame,1003c850,virtual UStateIdleSquad::OnResume(void),#87,as ours
-ctgame,1003c860,UStateIdleSquad::LookForBacta(void),#87,as ours
+ctgame,1003c860,UStateIdleSquad::LookForBacta(void),#87 #145,as ours
 ctgame,1003c8e0,virtual UStateIdleSquad::OnShutdown(void),#87 #134,as ours
-ctgame,1003c920,"virtual UStateIdleSquad::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
-ctgame,1003ca40,virtual UStateIdleSquad::ProcessStimulus(class UStimulus *),#87,as ours
+ctgame,1003c920,"virtual UStateIdleSquad::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87 #145,as ours
+ctgame,1003ca40,virtual UStateIdleSquad::ProcessStimulus(class UStimulus *),#87 #145,as ours
 ctgame,1003cac0,virtual UStateIdleSquad::DebugOutputSelf(class FOutputDevice &),#87,as ours
-ctgame,1003caf0,UStateIdleSquad::LookForCover(void),#87,as ours
-ctgame,1003cc60,virtual UStateIdleSquad::OnActivate(void),#87,as ours
-ctgame,1003d030,virtual UStateIdleSquad::UpdateSelf(float),#87,as ours
+ctgame,1003caf0,UStateIdleSquad::LookForCover(void),#87 #145,as ours
+ctgame,1003cc60,virtual UStateIdleSquad::OnActivate(void),#87 #145,as ours
+ctgame,1003d030,virtual UStateIdleSquad::UpdateSelf(float),#87 #145,as ours
 ctgame,1003d290,virtual UStateInvestigate::OnSetup(void),#87,as ours
 ctgame,1003d2a0,virtual UStateInvestigate::Destroy(void),#87,as ours
 ctgame,1003d2c0,virtual UStateInvestigate::FixupSubObjectPointers(void),#87,as ours
 ctgame,1003d2e0,virtual UStateInvestigate::OnResume(void),#87,as ours
-ctgame,1003d310,virtual UStateInvestigate::OnShutdown(void),#87,as ours
+ctgame,1003d310,virtual UStateInvestigate::OnShutdown(void),#87 #145,as ours
 ctgame,1003d370,virtual UStateInvestigate::DebugOutputSelf(class FOutputDevice &),#87,as ours
-ctgame,1003d3a0,"virtual UStateInvestigate::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
+ctgame,1003d3a0,"virtual UStateInvestigate::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87 #145,as ours
 ctgame,1003d460,UStateInvestigate::AddStimulusGoals(void),#87 #134,as ours
-ctgame,1003df00,virtual UStateInvestigate::UpdateSelf(float),#87,as ours
-ctgame,1003df50,virtual UStateInvestigate::OnActivate(void),#87,as ours
+ctgame,1003df00,virtual UStateInvestigate::UpdateSelf(float),#87 #145,as ours
+ctgame,1003df50,virtual UStateInvestigate::OnActivate(void),#87 #145,as ours
 ctgame,1003e170,virtual UStateMarker::OnSetup(void),#87,as ours
 ctgame,1003e180,virtual UStateMarker::Destroy(void),#87,as ours
-ctgame,1003e1a0,"virtual UStateMarker::ModifySquadActionInfo(int &, int &, class FString &)",#87,as ours
+ctgame,1003e1a0,"virtual UStateMarker::ModifySquadActionInfo(int &, int &, class FString &)",#87 #145,as ours
 ctgame,1003e1f0,virtual UStateMarker::FixupSubObjectPointers(void),#87,as ours
 ctgame,1003e210,virtual UStateMarker::OnActivate(void),#22 #87,as ours
 ctgame,1003e260,virtual UStateMarker::OnResume(void),#87 #134,as ours
 ctgame,1003e290,virtual UStateMarker::UpdateSelf(float),#87 #134,as ours
 ctgame,1003e2c0,virtual UStateMarker::OnShutdown(void),#87 #134,as ours
 ctgame,1003e2e0,virtual UStateMarker::GoalDeletionCallback(class UGoalObject *),#87,as ours
-ctgame,1003e300,virtual UStateMarker::SetupGoals(void),#87,as ours
+ctgame,1003e300,virtual UStateMarker::SetupGoals(void),#87 #145,as ours
 ctgame,1003e350,"virtual UStateMarker::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
 ctgame,1003e370,virtual UStateObject::DebugOutput(class FOutputDevice &),#87,as ours
 ctgame,1003e3b0,virtual UStateObject::SetupGoals(void),#87,as ours
 ctgame,1003e3c0,UStateObject::AddGestureGoal(class UGoalObject *),#87,as ours
 ctgame,1003e3e0,UStateObject::AddGoal(class UGoalObject *),#87 #134,as ours
 ctgame,1003e400,UStateObject::ClearGoals(void),#56 #87,fixed
-ctgame,1003e410,UStateObject::Update(float),#87,as ours
+ctgame,1003e410,UStateObject::Update(float),#87 #145,as ours
 ctgame,1003e460,virtual UStateObject::FixupSubObjectPointers(void),#87,as ours
 ctgame,1003e470,virtual UStatePatrol::OnSetup(void),#87,as ours
-ctgame,1003e480,virtual UStatePatrol::OnShutdown(void),#87,as ours
+ctgame,1003e480,virtual UStatePatrol::OnShutdown(void),#87 #145,as ours
 ctgame,1003e510,virtual UStatePatrol::UpdatePre(float),#87,as ours
-ctgame,1003e530,virtual UStatePatrol::OnActivate(void),#87,as ours
+ctgame,1003e530,virtual UStatePatrol::OnActivate(void),#87 #145,as ours
 ctgame,1003e620,virtual UStatePatrol::UpdateSelf(float),#87 #134,as ours
 ctgame,1003ea50,"virtual UStatePatrol::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
 ctgame,1003ea80,virtual UStatePerched::UpdatePre(float),#87,as ours
-ctgame,1003eac0,virtual UStatePerched::ProcessStimulus(class UStimulus *),#87,as ours
-ctgame,1003eb60,virtual UStatePerched::OnActivate(void),#87,as ours
-ctgame,1003ed30,virtual UStatePerched::OnShutdown(void),#87,as ours
+ctgame,1003eac0,virtual UStatePerched::ProcessStimulus(class UStimulus *),#87 #145,as ours
+ctgame,1003eb60,virtual UStatePerched::OnActivate(void),#87 #145,as ours
+ctgame,1003ed30,virtual UStatePerched::OnShutdown(void),#87 #145,as ours
 ctgame,1003f100,virtual UStateRetreat::UpdatePre(float),#87,as ours
 ctgame,1003f110,virtual UStateRetreat::UpdateSelf(float),#87,as ours
 ctgame,1003f120,virtual UStateRetreat::ProcessStimulus(class UStimulus *),#87,as ours
-ctgame,1003f130,virtual UStateRetreat::OnActivate(void),#87,as ours
+ctgame,1003f130,virtual UStateRetreat::OnActivate(void),#87 #145,as ours
 ctgame,1003f560,virtual UStateRetreat::OnShutdown(void),#87,as ours
-ctgame,1003f570,"virtual UStateRetreat::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
+ctgame,1003f570,"virtual UStateRetreat::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87 #145,as ours
 ctgame,1003f670,virtual UStateScriptWrapper::OnSetup(void),#87,as ours
 ctgame,1003f680,virtual UStateScriptWrapper::SetupGoals(void),#87,as ours
-ctgame,1003f690,virtual UStateScriptWrapper::OnActivate(void),#87,as ours
+ctgame,1003f690,virtual UStateScriptWrapper::OnActivate(void),#87 #145,as ours
 ctgame,1003f730,virtual UStateScriptWrapper::OnShutdown(void),#87 #134,as ours
 ctgame,1003f7f0,"virtual UStateScriptWrapper::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
 ctgame,1003f800,virtual UStateShutdown::ProcessStimulus(class UStimulus *),#87 #134,as ours
 ctgame,1003f830,"virtual UStateShutdown::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
-ctgame,1003f840,virtual UStateShutdown::OnActivate(void),#87,as ours
-ctgame,1003f990,virtual UStateShutdown::OnShutdown(void),#87,as ours
+ctgame,1003f840,virtual UStateShutdown::OnActivate(void),#87 #145,as ours
+ctgame,1003f990,virtual UStateShutdown::OnShutdown(void),#87 #145,as ours
 ctgame,1003fb70,virtual UStateSimpleAttack::OnSetup(void),#87,as ours
 ctgame,1003fb80,virtual UStateSimpleAttack::OnShutdown(void),#87,as ours
 ctgame,1003fb90,virtual UStateSimpleAttack::UpdatePre(float),#87,as ours
-ctgame,1003fba0,virtual UStateSimpleAttack::OnActivate(void),#87,as ours
-ctgame,1003fc10,virtual UStateSimpleAttack::UpdateSelf(float),#87,as ours
+ctgame,1003fba0,virtual UStateSimpleAttack::OnActivate(void),#87 #145,as ours
+ctgame,1003fc10,virtual UStateSimpleAttack::UpdateSelf(float),#87 #145,as ours
 ctgame,1003ffe0,virtual UStateSpiderDroidAttack::OnSetup(void),#87,as ours
 ctgame,1003fff0,virtual UStateSpiderDroidAttack::OnShutdown(void),#87,as ours
-ctgame,10040010,virtual UStateSpiderDroidAttack::OnActivate(void),#87,as ours
-ctgame,100401a0,virtual UStateSpiderDroidAttack::ProcessStimulus(class UStimulus *),#87,as ours
-ctgame,100406b0,virtual UStateSpiderDroidAttack::UpdateSelf(float),#14 #87,as ours
-ctgame,10041350,virtual UStateSpiderDroidAttack::UpdatePre(float),#87,as ours
+ctgame,10040010,virtual UStateSpiderDroidAttack::OnActivate(void),#87 #145,as ours
+ctgame,100401a0,virtual UStateSpiderDroidAttack::ProcessStimulus(class UStimulus *),#87 #145,as ours
+ctgame,100406b0,virtual UStateSpiderDroidAttack::UpdateSelf(float),#14 #87 #145,as ours
+ctgame,10041350,virtual UStateSpiderDroidAttack::UpdatePre(float),#87 #145,as ours
 ctgame,10041430,virtual UStateSquad::OnSetup(void),#87,as ours
 ctgame,10041440,virtual UStateSquad::OnActivate(void),#87,as ours
 ctgame,10041460,virtual UStateSquad::OnShutdown(void),#87 #134,as ours
 ctgame,10041480,virtual UStateSquad::GoalDeletionCallback(class UGoalObject *),#87,as ours
-ctgame,100414a0,virtual UStateSquad::SetupGoals(void),#87,as ours
+ctgame,100414a0,virtual UStateSquad::SetupGoals(void),#87 #145,as ours
 ctgame,10041510,"virtual UStateSquad::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
 ctgame,10041530,virtual UStateSquadAttack::UpdatePre(float),#87,as ours
 ctgame,10041540,virtual UStateSquadAttack::OnResume(void),#87,as ours
-ctgame,10041570,virtual UStateSquadAttack::OnActivate(void),#87,as ours
-ctgame,100417b0,virtual UStateSquadAttack::SelectWeapon(void),#87,as ours
+ctgame,10041570,virtual UStateSquadAttack::OnActivate(void),#87 #145,as ours
+ctgame,100417b0,virtual UStateSquadAttack::SelectWeapon(void),#87 #145,as ours
 ctgame,100418d0,virtual UStateSquadAttack::UpdateSelf(float),#14 #87,fixed
-ctgame,10041b10,virtual UStateSquadAttack::ComputeMoveMode(int),#87,as ours
-ctgame,10041f80,virtual UStateSquadAttack::OnShutdown(void),#87,as ours
+ctgame,10041b10,virtual UStateSquadAttack::ComputeMoveMode(int),#87 #145,as ours
+ctgame,10041f80,virtual UStateSquadAttack::OnShutdown(void),#87 #145,as ours
 ctgame,10042050,virtual UStateStationaryAttack::OnSetup(void),#87,as ours
 ctgame,10042060,virtual UStateStationaryAttack::OnResume(void),#87,as ours
 ctgame,10042070,virtual UStateStationaryAttack::UpdatePre(float),#87,as ours
-ctgame,10042080,virtual UStateStationaryAttack::OnActivate(void),#87,as ours
+ctgame,10042080,virtual UStateStationaryAttack::OnActivate(void),#87 #145,as ours
 ctgame,100421f0,virtual UStateStationaryAttack::OnShutdown(void),#87,as ours
-ctgame,10042210,virtual UStateStationaryAttack::UpdateSelf(float),#14 #87,as ours
+ctgame,10042210,virtual UStateStationaryAttack::UpdateSelf(float),#14 #87 #145,as ours
 ctgame,10042a30,virtual UStateTether::OnShutdown(void),#87,as ours
-ctgame,10042a40,virtual UStateTether::OnActivate(void),#87,as ours
-ctgame,10042d10,UStateTether::Plan(void),#87,as ours
+ctgame,10042a40,virtual UStateTether::OnActivate(void),#87 #145,as ours
+ctgame,10042d10,UStateTether::Plan(void),#87 #145,as ours
 ctgame,10042fc0,virtual UStateTether::Replan(void),#87,as ours
 ctgame,10043000,virtual UStateTether::UpdateSelf(float),#87,as ours
 ctgame,10043010,ASquad::TetherLowCheck,#87,as ours
-ctgame,10043070,"virtual UStateTether::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
+ctgame,10043070,"virtual UStateTether::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87 #145,as ours
 ctgame,100433e0,virtual UStateTrandoshanAttack::OnSetup(void),#87,as ours
 ctgame,100433f0,virtual UStateTrandoshanAttack::UpdatePre(float),#87,as ours
-ctgame,10043400,virtual UStateTrandoshanAttack::OnActivate(void),#87,as ours
+ctgame,10043400,virtual UStateTrandoshanAttack::OnActivate(void),#87 #145,as ours
 ctgame,10043650,virtual UStateTrandoshanAttack::OnShutdown(void),#87,as ours
-ctgame,10043680,virtual UStateTrandoshanAttack::ProcessStimulus(class UStimulus *),#87,as ours
-ctgame,100436e0,virtual UStateTrandoshanAttack::OnResume(void),#87,as ours
-ctgame,10043780,virtual UStateTrandoshanAttack::UpdateSelf(float),#87,as ours
+ctgame,10043680,virtual UStateTrandoshanAttack::ProcessStimulus(class UStimulus *),#87 #145,as ours
+ctgame,100436e0,virtual UStateTrandoshanAttack::OnResume(void),#87 #145,as ours
+ctgame,10043780,virtual UStateTrandoshanAttack::UpdateSelf(float),#87 #145,as ours
 ctgame,10044f00,virtual UStateTurretAttack::OnSetup(void),#87,as ours
-ctgame,10044f10,"virtual UStateTurretAttack::ModifySquadActionInfo(int &, int &, class FString &)",#87,as ours
+ctgame,10044f10,"virtual UStateTurretAttack::ModifySquadActionInfo(int &, int &, class FString &)",#87 #145,as ours
 ctgame,10044f60,virtual UStateTurretAttack::UpdatePre(float),#87,as ours
-ctgame,10044f70,virtual UStateTurretAttack::ProcessStimulus(class UStimulus *),#87,as ours
-ctgame,10045080,virtual UStateTurretAttack::OnActivate(void),#87,as ours
-ctgame,100451d0,virtual UStateTurretAttack::OnShutdown(void),#87,as ours
-ctgame,10045290,virtual UStateTurretAttack::UpdateSelf(float),#87,as ours
+ctgame,10044f70,virtual UStateTurretAttack::ProcessStimulus(class UStimulus *),#87 #145,as ours
+ctgame,10045080,virtual UStateTurretAttack::OnActivate(void),#87 #145,as ours
+ctgame,100451d0,virtual UStateTurretAttack::OnShutdown(void),#87 #145,as ours
+ctgame,10045290,virtual UStateTurretAttack::UpdateSelf(float),#87 #145,as ours
 ctgame,10045440,virtual UStateWander::OnSetup(void),#87,as ours
-ctgame,10045450,virtual UStateWander::OnActivate(void),#87,as ours
+ctgame,10045450,virtual UStateWander::OnActivate(void),#87 #145,as ours
 ctgame,100454b0,virtual UStateWander::OnShutdown(void),#87,as ours
 ctgame,100454d0,"virtual UStateWander::EstimateUtility(class ACTBot *, class ULocalSituation const *)",#87,as ours
 ctgame,100454e0,virtual UStateWander::UpdateSelf(float),#87 #134,as ours
 ctgame,100455d0,virtual UStateWookieeAttack::OnSetup(void),#87,as ours
 ctgame,100455e0,virtual UStateWookieeAttack::OnShutdown(void),#87 #134,as ours
 ctgame,10045600,virtual UStateWookieeAttack::UpdatePre(float),#87,as ours
-ctgame,10045610,virtual UStateWookieeAttack::OnActivate(void),#87,as ours
-ctgame,10045780,virtual UStateWookieeAttack::UpdateSelf(float),#87,as ours
-ctgame,10045e10,virtual UStateWookieeAttack::ProcessStimulus(class UStimulus *),#87,as ours
+ctgame,10045610,virtual UStateWookieeAttack::OnActivate(void),#87 #145,as ours
+ctgame,10045780,virtual UStateWookieeAttack::UpdateSelf(float),#87 #145,as ours
+ctgame,10045e10,virtual UStateWookieeAttack::ProcessStimulus(class UStimulus *),#87 #145,as ours
 ctmarkers,10001000,virtual AMarkerDemolitionNative::OnCancel(class APawn *),#87,as ours
 ctmarkers,10001220,virtual AMarkerDemolitionNative::FinishMarker(void),#22 #87,as ours
 ctmarkers,10001320,virtual AMarkerDemolitionNative::Update(void),#12 #87,as ours
@@ -6657,171 +6657,171 @@ xinterface,10701000,virtual AMenuBase::Destroy(void),#94,as ours
 xinterface,10701030,"AMenuBase::IsMenuClass(class UStructProperty const *, class FName) const",#94,as ours
 xinterface,107010e0,virtual AMenuBase::Spawned(void),#94,as ours
 xinterface,107011b0,"AMenuBase::execGetAppTime(struct FFrame &, void *)",#94,as ours
-xinterface,107014a0,FUN_107014a0,#94,as ours
-xinterface,107016a0,FUN_107016a0,#94,as ours
-xinterface,107018a0,FUN_107018a0,#94,as ours
-xinterface,10701aa0,FUN_10701aa0,#94,as ours
-xinterface,10701c60,FUN_10701c60,#94,as ours
+xinterface,107014a0,FUN_107014a0,#94 #145,as ours
+xinterface,107016a0,FUN_107016a0,#94 #145,as ours
+xinterface,107018a0,FUN_107018a0,#94 #145,as ours
+xinterface,10701aa0,FUN_10701aa0,#94 #145,as ours
+xinterface,10701c60,FUN_10701c60,#94 #145,as ours
 xinterface,10701e90,AMenuBase::RetrieveLocalizedKeyName(int),#94 #134,as ours
 xinterface,10701f40,TFieldIterator<UProperty>::TFieldIterator,#94 #134,as ours
 xinterface,10702110,AMenuBase::FitBorderBoxOf_MenuButtonEnum,#94 #134,as ours
 xinterface,10702290,AMenuBase::FitBorderBoxOf_MenuButtonText,#94,as ours
 xinterface,107024b0,"AMenuBase::FindStructProperty(class UStructProperty *, void *, struct FMenuWidgetBase const *) const",#94 #134,as ours
-xinterface,10702820,AMenuBase::FindStructProperty(struct FMenuWidgetBase const *) const,#94,as ours
-xinterface,10702970,"AMenuBase::ContainsWidget(class UStructProperty *, void *, struct FMenuWidgetBase const *) const",#94,as ours
+xinterface,10702820,AMenuBase::FindStructProperty(struct FMenuWidgetBase const *) const,#94 #145,as ours
+xinterface,10702970,"AMenuBase::ContainsWidget(class UStructProperty *, void *, struct FMenuWidgetBase const *) const",#94 #145,as ours
 xinterface,10702ce0,AMenuBase::FindContainingWidget(struct FMenuWidgetBase const *) const,#94 #134,as ours
-xinterface,10702e60,AMenuBase::FindWidget(class FName) const,#94,as ours
+xinterface,10702e60,AMenuBase::FindWidget(class FName) const,#94 #145,as ours
 xinterface,10703000,"static AMenuBase::FindSubProp(class UStructProperty *, class FName)",#94,as ours
 xinterface,107030f0,"AMenuBase::IsMenuClass(struct FMenuWidgetBase const *, class FName) const",#94,as ours
 xinterface,10703190,virtual AMenuBase::PostScriptDestroyed(void),#94,fixed
-xinterface,10703320,"AMenuBase::execCenterArray(struct FFrame &, void *)",#94,as ours
+xinterface,10703320,"AMenuBase::execCenterArray(struct FFrame &, void *)",#94 #145,as ours
 xinterface,10703600,"AMenuBase::execFitBorderBox(struct FFrame &, void *)",#94 #134,as ours
 xinterface,10703900,"AMenuBase::InterpolateDefaultProperties(int, int, float *, float, float, float)",#94 #134,as ours
 xinterface,10703980,AMenuBase::FillInDefaultProperties(struct FMenuText *),#94,as ours
 xinterface,10703a80,AMenuBase::FillInDefaultProperties(struct FMenuButton *),#94,as ours
 xinterface,10703b30,AMenuBase::FillInDefaultProperties(struct FMenuDecoText *),#94,as ours
-xinterface,10703c90,AMenuBase::FillInDefaultProperties(struct FMenuSprite *),#94,as ours
-xinterface,10703db0,"AMenuBase::FillInBinding(struct FMenuBindingBox *, int)",#94,as ours
-xinterface,10703f70,AMenuBase::FillInDefaultProperties(struct FMenuBindingBox *),#94,as ours
-xinterface,10704150,"AMenuBase::CopyDefaultProperties(class UProperty *, void *, void const *)",#94,as ours
-xinterface,10704400,AMenuBase::ContainsMenuClass(class UStructProperty const *) const,#94,as ours
+xinterface,10703c90,AMenuBase::FillInDefaultProperties(struct FMenuSprite *),#94 #145,as ours
+xinterface,10703db0,"AMenuBase::FillInBinding(struct FMenuBindingBox *, int)",#94 #145,as ours
+xinterface,10703f70,AMenuBase::FillInDefaultProperties(struct FMenuBindingBox *),#94 #145,as ours
+xinterface,10704150,"AMenuBase::CopyDefaultProperties(class UProperty *, void *, void const *)",#94 #145,as ours
+xinterface,10704400,AMenuBase::ContainsMenuClass(class UStructProperty const *) const,#94 #145,as ours
 xinterface,10704540,AMenuBase::CheckLocked(void),#94 #134,as ours
-xinterface,107046b0,AMenuBase::CheckPlatform(void),#94,as ours
-xinterface,10704810,"AMenuBase::InterpolateDefaultProperties(class UProperty *, int, int, void *, void const *, void const *, void const *)",#94,as ours
+xinterface,107046b0,AMenuBase::CheckPlatform(void),#94 #145,as ours
+xinterface,10704810,"AMenuBase::InterpolateDefaultProperties(class UProperty *, int, int, void *, void const *, void const *, void const *)",#94 #145,as ours
 xinterface,10704a60,"AMenuBase::InterpolateDefaultProperties(class UStruct *, unsigned char *)",#94 #134,as ours
 xinterface,10704c60,AMenuBase::InterpolateDefaultProperties(void),#94,as ours
-xinterface,10704ce0,"AMenuBase::FillDownDefaultProperties(class UStruct *, unsigned char *)",#94,as ours
+xinterface,10704ce0,"AMenuBase::FillDownDefaultProperties(class UStruct *, unsigned char *)",#94 #145,as ours
 xinterface,10704e90,AMenuBase::FillDownDefaultProperties(void),#94,as ours
-xinterface,10704f10,"AMenuBase::FillAcrossDefaultProperties(class UProperty *, void *)",#94,as ours
+xinterface,10704f10,"AMenuBase::FillAcrossDefaultProperties(class UProperty *, void *)",#94 #145,as ours
 xinterface,107052f0,AMenuBase::FillAcrossDefaultProperties(void),#94,as ours
-xinterface,107053f0,"AMenuBase::CopyMenuDefaultProperties(class UProperty *, void *)",#94,as ours
+xinterface,107053f0,"AMenuBase::CopyMenuDefaultProperties(class UProperty *, void *)",#94 #145,as ours
 xinterface,107058b0,AMenuBase::CopyMenuDefaultProperties(void),#94,as ours
-xinterface,107059b0,"AMenuBase::FillInDefaultProperties(class UProperty *, void *)",#94,as ours
+xinterface,107059b0,"AMenuBase::FillInDefaultProperties(class UProperty *, void *)",#94 #145,as ours
 xinterface,10705bf0,AMenuBase::FillInDefaultProperties(void),#94,as ours
 xinterface,10705d30,"AMenuBase::DrawMenuSpriteScaled(class UCanvas *, struct FMenuSprite *, struct AMenuBase::FSpriteLayoutInfo &)",#94,as ours
 xinterface,10705e30,"AMenuBase::DrawMenuMovieScaled(class UCanvas *, struct FMenuMovie *, struct AMenuBase::FSpriteLayoutInfo &)",#94,as ours
 xinterface,10705f80,AMenuBase::ShouldDrawFocused(struct FMenuActiveWidget *),#94,as ours
-xinterface,10705fe0,"AMenuBase::DrawMenuProgressBar(class UCanvas *, struct FMenuProgressBar *, struct FRenderBounds &)",#94,as ours
+xinterface,10705fe0,"AMenuBase::DrawMenuProgressBar(class UCanvas *, struct FMenuProgressBar *, struct FRenderBounds &)",#94 #145,as ours
 xinterface,10706200,"AMenuBase::execLayoutMenuDecoText(struct FFrame &, void *)",#94,as ours
-xinterface,10706300,AMenuBase::UpdatePageUpDownAreas(struct FMenuScrollBar *),#94,as ours
+xinterface,10706300,AMenuBase::UpdatePageUpDownAreas(struct FMenuScrollBar *),#94 #145,as ours
 xinterface,10706710,FMenuText::operator=(struct FMenuText const &),#108,as ours
 xinterface,107067d0,FMenuActiveWidget::operator=(struct FMenuActiveWidget const &),#108,as ours
 xinterface,10706890,FMenuButton::operator=(struct FMenuButton const &),#108,as ours
 xinterface,107068e0,FMenuButtonText::operator=(struct FMenuButtonText const &),#108,as ours
-xinterface,10706a40,"AMenuBase::DrawMenuSpriteStretched(class UCanvas *, struct FMenuSprite *, struct AMenuBase::FSpriteLayoutInfo &)",#94,as ours
-xinterface,10706e80,"AMenuBase::DrawMenuSprite(class UCanvas *, struct FMenuSprite *, struct FRenderBounds &)",#94,as ours
-xinterface,107070f0,"AMenuBase::DrawMenuMovieStretched(class UCanvas *, struct FMenuMovie *, struct AMenuBase::FSpriteLayoutInfo &)",#94,as ours
-xinterface,10707530,"AMenuBase::DrawMenuMovie(class UCanvas *, struct FMenuMovie *, struct FRenderBounds &)",#94,as ours
-xinterface,107077a0,"AMenuBase::ApplyFontMappings(class UFont *&, float &, float &)",#94,as ours
-xinterface,107079f0,"AMenuBase::GetWrappedTextHeight(class UCanvas *, struct FMenuText *)",#94,as ours
-xinterface,10707b20,"AMenuBase::DrawMenuText(class UCanvas *, struct FMenuText *, char const *, struct FRenderBounds &, bool)",#94,as ours
-xinterface,10707e90,"AMenuBase::DrawMenuText(class UCanvas *, struct FMenuText *, struct FRenderBounds &)",#94,as ours
-xinterface,10708320,"AMenuBase::DrawMenuDecoText(class UCanvas *, struct FMenuDecoText *, struct FRenderBounds &)",#94,as ours
+xinterface,10706a40,"AMenuBase::DrawMenuSpriteStretched(class UCanvas *, struct FMenuSprite *, struct AMenuBase::FSpriteLayoutInfo &)",#94 #145,as ours
+xinterface,10706e80,"AMenuBase::DrawMenuSprite(class UCanvas *, struct FMenuSprite *, struct FRenderBounds &)",#94 #145,as ours
+xinterface,107070f0,"AMenuBase::DrawMenuMovieStretched(class UCanvas *, struct FMenuMovie *, struct AMenuBase::FSpriteLayoutInfo &)",#94 #145,as ours
+xinterface,10707530,"AMenuBase::DrawMenuMovie(class UCanvas *, struct FMenuMovie *, struct FRenderBounds &)",#94 #145,as ours
+xinterface,107077a0,"AMenuBase::ApplyFontMappings(class UFont *&, float &, float &)",#94 #145,as ours
+xinterface,107079f0,"AMenuBase::GetWrappedTextHeight(class UCanvas *, struct FMenuText *)",#94 #145,as ours
+xinterface,10707b20,"AMenuBase::DrawMenuText(class UCanvas *, struct FMenuText *, char const *, struct FRenderBounds &, bool)",#94 #145,as ours
+xinterface,10707e90,"AMenuBase::DrawMenuText(class UCanvas *, struct FMenuText *, struct FRenderBounds &)",#94 #145,as ours
+xinterface,10708320,"AMenuBase::DrawMenuDecoText(class UCanvas *, struct FMenuDecoText *, struct FRenderBounds &)",#94 #145,as ours
 xinterface,10708600,"AMenuBase::DrawMenuButtonBackground(class UCanvas *, struct FMenuButton *, struct FRenderBounds &, float, float)",#94 #134,as ours
 xinterface,10708700,"AMenuBase::DrawMenuBindingBoxBackground(class UCanvas *, struct FMenuBindingBox *, struct FRenderBounds &)",#94,as ours
 xinterface,107087f0,"AMenuBase::DrawMenuButtonSprite(class UCanvas *, struct FMenuButtonSprite *, struct FRenderBounds &)",#94,as ours
-xinterface,107088d0,"AMenuBase::DrawMenuButtonText(class UCanvas *, struct FMenuButtonText *, struct FRenderBounds &)",#94,as ours
-xinterface,107089d0,"AMenuBase::DrawMenuEditBox(class UCanvas *, struct FMenuEditBox *, struct FRenderBounds &)",#94,as ours
-xinterface,10708cd0,"AMenuBase::DrawMenuButtonEnum(class UCanvas *, struct FMenuButtonEnum *, struct FRenderBounds &)",#94,as ours
-xinterface,10708e30,"AMenuBase::DrawMenuCheckBoxSprite(class UCanvas *, struct FMenuCheckBoxSprite *, struct FRenderBounds &)",#94,as ours
-xinterface,10708f70,"AMenuBase::DrawMenuCheckBoxText(class UCanvas *, struct FMenuCheckBoxText *, struct FRenderBounds &)",#94,as ours
+xinterface,107088d0,"AMenuBase::DrawMenuButtonText(class UCanvas *, struct FMenuButtonText *, struct FRenderBounds &)",#94 #145,as ours
+xinterface,107089d0,"AMenuBase::DrawMenuEditBox(class UCanvas *, struct FMenuEditBox *, struct FRenderBounds &)",#94 #145,as ours
+xinterface,10708cd0,"AMenuBase::DrawMenuButtonEnum(class UCanvas *, struct FMenuButtonEnum *, struct FRenderBounds &)",#94 #145,as ours
+xinterface,10708e30,"AMenuBase::DrawMenuCheckBoxSprite(class UCanvas *, struct FMenuCheckBoxSprite *, struct FRenderBounds &)",#94 #145,as ours
+xinterface,10708f70,"AMenuBase::DrawMenuCheckBoxText(class UCanvas *, struct FMenuCheckBoxText *, struct FRenderBounds &)",#94 #145,as ours
 xinterface,107090b0,"AMenuBase::DrawMenuBindingBox(class UCanvas *, struct FMenuBindingBox *, struct FRenderBounds &)",#94,as ours
-xinterface,10709160,"AMenuBase::DrawMenuLayer(class UCanvas *, struct FMenuLayer *)",#94,as ours
-xinterface,10709330,"AMenuBase::DrawMenuActor(class UCanvas *, struct FMenuActor *)",#94,as ours
-xinterface,10709450,"AMenuBase::DrawScrollArea(class UCanvas *, struct FMenuScrollArea *)",#94,as ours
+xinterface,10709160,"AMenuBase::DrawMenuLayer(class UCanvas *, struct FMenuLayer *)",#94 #145,as ours
+xinterface,10709330,"AMenuBase::DrawMenuActor(class UCanvas *, struct FMenuActor *)",#94 #145,as ours
+xinterface,10709450,"AMenuBase::DrawScrollArea(class UCanvas *, struct FMenuScrollArea *)",#94 #145,as ours
 xinterface,107095e0,AMenuBase::LayoutMenuStringList(struct FMenuStringList *),#94 #134,as ours
 xinterface,107099d0,"AMenuBase::execLayoutMenuStringList(struct FFrame &, void *)",#94,as ours
-xinterface,10709ab0,"AMenuBase::LayoutMenuScrollBar(struct FMenuScrollBar *, float)",#94,as ours
+xinterface,10709ab0,"AMenuBase::LayoutMenuScrollBar(struct FMenuScrollBar *, float)",#94 #145,as ours
 xinterface,10709ce0,AMenuBase::LayoutMenuScrollBar(struct FMenuScrollBar *),#94 #134,as ours
 xinterface,10709d90,"AMenuBase::execLayoutMenuScrollBar(struct FFrame &, void *)",#94,as ours
 xinterface,10709e70,"AMenuBase::LayoutMenuScrollBarEx(struct FMenuScrollBar *, struct FMenuActiveWidget *, struct FMenuActiveWidget *)",#94,as ours
-xinterface,10709f00,"AMenuBase::execLayoutMenuScrollBarEx(struct FFrame &, void *)",#94,as ours
+xinterface,10709f00,"AMenuBase::execLayoutMenuScrollBarEx(struct FFrame &, void *)",#94 #145,as ours
 xinterface,1070a060,FUN_1070a060,#94,as ours
-xinterface,1070a190,"AMenuBase::DrawMenuWidgetBase(class UCanvas *, struct FMenuWidgetBase *, enum EName)",#94,as ours
-xinterface,1070a570,"AMenuBase::execGetWrappedTextHeight(struct FFrame &, void *)",#94,as ours
+xinterface,1070a190,"AMenuBase::DrawMenuWidgetBase(class UCanvas *, struct FMenuWidgetBase *, enum EName)",#94 #145,as ours
+xinterface,1070a570,"AMenuBase::execGetWrappedTextHeight(struct FFrame &, void *)",#94 #145,as ours
 xinterface,1070a670,"AMenuBase::DrawMenuStringList(class UCanvas *, struct FMenuStringList *)",#94,as ours
-xinterface,1070a740,"AMenuBase::DrawMenuWidgetBase(class UCanvas *, struct FMenuWidgetBase *, class UStructProperty *)",#94,as ours
-xinterface,1070acc0,"AMenuBase::DrawMenu(class UCanvas *, class UStruct *, unsigned char *, int)",#94,as ours
+xinterface,1070a740,"AMenuBase::DrawMenuWidgetBase(class UCanvas *, struct FMenuWidgetBase *, class UStructProperty *)",#94 #145,as ours
+xinterface,1070acc0,"AMenuBase::DrawMenu(class UCanvas *, class UStruct *, unsigned char *, int)",#94 #145,as ours
 xinterface,1070af50,"AMenuBase::DrawMenu(class UCanvas *, int)",#94,fixed
 xinterface,1070b4a0,"virtual AMenuBase::NativeDrawMenu(class UCanvas *, int)",#94,as ours
-xinterface,1070b4b0,"AMenuBase::FindCallback(class FName, class FName, class FName)",#94,as ours
+xinterface,1070b4b0,"AMenuBase::FindCallback(class FName, class FName, class FName)",#94 #145,as ours
 xinterface,1070b5e0,"AMenuBase::DispatchCallback(class FName, class FName, class FName, int)",#94,as ours
 xinterface,1070b7c0,"AMenuBase::DeSelectCheckbox(struct FMenuCheckBox *, class FName, struct FMenuCheckBox const *)",#94,as ours
 xinterface,1070b890,"AMenuBase::SelectWidget(struct FMenuBindingBox *, class FName)",#94,as ours
 xinterface,1070b970,"AMenuBase::OnBlur(struct FMenuEditBox *, class FName)",#94,as ours
 xinterface,1070ba30,"AMenuBase::OnFocus(struct FMenuEditBox *, class FName)",#94,as ours
 xinterface,1070bca0,"AMenuBase::execHandleInputBack(struct FFrame &, void *)",#94,as ours
-xinterface,1070bd50,"AMenuBase::HandleInputKey(struct FMenuEditBox *, class FName, unsigned char)",#94,as ours
-xinterface,1070bfd0,"AMenuBase::execHandleInputKey(struct FFrame &, void *)",#94,as ours
-xinterface,1070c170,"AMenuBase::execDeSelectCheckbox(struct FFrame &, void *)",#94,as ours
+xinterface,1070bd50,"AMenuBase::HandleInputKey(struct FMenuEditBox *, class FName, unsigned char)",#94 #145,as ours
+xinterface,1070bfd0,"AMenuBase::execHandleInputKey(struct FFrame &, void *)",#94 #145,as ours
+xinterface,1070c170,"AMenuBase::execDeSelectCheckbox(struct FFrame &, void *)",#94 #145,as ours
 xinterface,1070c2c0,AMenuBase::OnFocusChange(void),#94,as ours
 xinterface,1070c340,AMenuBase::OnSelectionChange(void),#94,as ours
 xinterface,1070c430,"AMenuBase::DispatchCallback(class FName, class FName, class FName, class FString const &)",#94,as ours
 xinterface,1070c510,"AMenuBase::DispatchCallback(class FName, class FName, class FName, class FName)",#94,as ours
-xinterface,1070c5d0,AMenuBase::NextLeft,#94,as ours
+xinterface,1070c5d0,AMenuBase::NextLeft,#94 #145,as ours
 xinterface,1070c770,AMenuBase::NextRight,#94 #134,as ours
 xinterface,1070c910,AMenuBase::NextUp,#94 #134,as ours
-xinterface,1070cab0,AMenuBase::NextDown,#94,as ours
+xinterface,1070cab0,AMenuBase::NextDown,#94 #145,as ours
 xinterface,1070cc50,"AMenuBase::SelectWidget(struct FMenuButtonEnum *, class FName)",#94 #134,as ours
 xinterface,1070cd10,"AMenuBase::OnBlur(struct FMenuBindingBox *, class FName)",#94 #134,as ours
 xinterface,1070ce20,"AMenuBase::OnFocus(struct FMenuBindingBox *, class FName)",#94,as ours
 xinterface,1070cec0,"AMenuBase::UpdateThumbPosition(struct FMenuScrollBar *, class FName)",#5 #94,fixed
-xinterface,1070d170,"AMenuBase::execClearListStickyFocus(struct FFrame &, void *)",#94,as ours
-xinterface,1070d270,AMenuBase::GetKeyName(unsigned char),#94,as ours
-xinterface,1070d390,AMenuBase::GetKeyAlias(char const *),#94,as ours
-xinterface,1070d4b0,"AMenuBase::BindKey(char const *, char const *)",#94,as ours
-xinterface,1070d680,"AMenuBase::DeSelectCheckboxes(class UStruct *, unsigned char *, struct FMenuCheckBox *)",#94,as ours
-xinterface,1070d840,"AMenuBase::SelectWidget(struct FMenuCheckBox *, class FName)",#94,as ours
+xinterface,1070d170,"AMenuBase::execClearListStickyFocus(struct FFrame &, void *)",#94 #145,as ours
+xinterface,1070d270,AMenuBase::GetKeyName(unsigned char),#94 #145,as ours
+xinterface,1070d390,AMenuBase::GetKeyAlias(char const *),#94 #145,as ours
+xinterface,1070d4b0,"AMenuBase::BindKey(char const *, char const *)",#94 #145,as ours
+xinterface,1070d680,"AMenuBase::DeSelectCheckboxes(class UStruct *, unsigned char *, struct FMenuCheckBox *)",#94 #145,as ours
+xinterface,1070d840,"AMenuBase::SelectWidget(struct FMenuCheckBox *, class FName)",#94 #145,as ours
 xinterface,1070d980,"AMenuBase::SelectWidget(struct FMenuScrollBar *, class FName)",#94,as ours
-xinterface,1070da50,AMenuBase::CheckForAutoFocus(void),#94,as ours
+xinterface,1070da50,AMenuBase::CheckForAutoFocus(void),#94 #145,as ours
 xinterface,1070dcb0,"AMenuBase::HandleMouseMove(class UStruct *, unsigned char *, float, float, bool)",#5 #94,fixed
-xinterface,1070e020,AMenuBase::HandleMouseMove(bool),#94,as ours
-xinterface,1070e190,"AMenuBase::FocusOnNextWidget(class UStruct *, unsigned char *, struct FMenuActiveWidget * (__fastcall *)(struct FMenuActiveWidget *, struct FMenuActiveWidget *, struct FMenuActiveWidget *), struct FMenuActiveWidget *, struct FMenuActiveWidget *&, class UStructProperty *&, struct FMenuCheckBox *&)",#94,as ours
-xinterface,1070e460,AMenuBase::UpdateBindingBoxes(struct FMenuBindingBox *),#94,as ours
-xinterface,1070e660,"AMenuBase::HandleInputKeyRaw(struct FMenuBindingBox *, class FName, unsigned char)",#94,as ours
-xinterface,1070e880,"AMenuBase::FindActiveScrollArea(float, float, struct FMenuScrollArea *&, class FName &, bool)",#94,as ours
+xinterface,1070e020,AMenuBase::HandleMouseMove(bool),#94 #145,as ours
+xinterface,1070e190,"AMenuBase::FocusOnNextWidget(class UStruct *, unsigned char *, struct FMenuActiveWidget * (__fastcall *)(struct FMenuActiveWidget *, struct FMenuActiveWidget *, struct FMenuActiveWidget *), struct FMenuActiveWidget *, struct FMenuActiveWidget *&, class UStructProperty *&, struct FMenuCheckBox *&)",#94 #145,as ours
+xinterface,1070e460,AMenuBase::UpdateBindingBoxes(struct FMenuBindingBox *),#94 #145,as ours
+xinterface,1070e660,"AMenuBase::HandleInputKeyRaw(struct FMenuBindingBox *, class FName, unsigned char)",#94 #145,as ours
+xinterface,1070e880,"AMenuBase::FindActiveScrollArea(float, float, struct FMenuScrollArea *&, class FName &, bool)",#94 #145,as ours
 xinterface,1070eac0,"AMenuBase::execHandleInputMouseMove(struct FFrame &, void *)",#94,as ours
 xinterface,1070eb70,"AMenuBase::SetMousePos(int, int)",#94 #134,as ours
 xinterface,1070ed00,"AMenuBase::FocusOnWidget(struct FMenuActiveWidget *, class UStructProperty *, bool)",#94,fixed
-xinterface,1070f050,AMenuBase::FocusOnSomething(void),#94,as ours
-xinterface,1070f260,"AMenuBase::FocusOnNextWidget(struct FMenuActiveWidget * (__fastcall *)(struct FMenuActiveWidget *, struct FMenuActiveWidget *, struct FMenuActiveWidget *), struct FMenuActiveWidget * (__fastcall *)(struct FMenuActiveWidget *, struct FMenuActiveWidget *, struct FMenuActiveWidget *))",#94,as ours
-xinterface,1070f500,"AMenuBase::execHandleInputLeft(struct FFrame &, void *)",#94,as ours
-xinterface,1070f690,"AMenuBase::execHandleInputRight(struct FFrame &, void *)",#94,as ours
-xinterface,1070f830,"AMenuBase::execHandleInputUp(struct FFrame &, void *)",#94,as ours
-xinterface,1070faa0,"AMenuBase::execHandleInputDown(struct FFrame &, void *)",#94,as ours
-xinterface,1070fd50,"AMenuBase::HandleInputKeyRaw(struct FMenuEditBox *, class FName, unsigned char)",#94,as ours
-xinterface,1070fec0,"AMenuBase::execFocusOnWidget(struct FFrame &, void *)",#94,as ours
-xinterface,10710000,"AMenuBase::SelectWidget(struct FMenuEditBox *, class FName)",#94,as ours
-xinterface,10710110,"AMenuBase::SelectWidget(struct FMenuActiveWidget *, class UStructProperty *)",#94,as ours
+xinterface,1070f050,AMenuBase::FocusOnSomething(void),#94 #145,as ours
+xinterface,1070f260,"AMenuBase::FocusOnNextWidget(struct FMenuActiveWidget * (__fastcall *)(struct FMenuActiveWidget *, struct FMenuActiveWidget *, struct FMenuActiveWidget *), struct FMenuActiveWidget * (__fastcall *)(struct FMenuActiveWidget *, struct FMenuActiveWidget *, struct FMenuActiveWidget *))",#94 #145,as ours
+xinterface,1070f500,"AMenuBase::execHandleInputLeft(struct FFrame &, void *)",#94 #145,as ours
+xinterface,1070f690,"AMenuBase::execHandleInputRight(struct FFrame &, void *)",#94 #145,as ours
+xinterface,1070f830,"AMenuBase::execHandleInputUp(struct FFrame &, void *)",#94 #145,as ours
+xinterface,1070faa0,"AMenuBase::execHandleInputDown(struct FFrame &, void *)",#94 #145,as ours
+xinterface,1070fd50,"AMenuBase::HandleInputKeyRaw(struct FMenuEditBox *, class FName, unsigned char)",#94 #145,as ours
+xinterface,1070fec0,"AMenuBase::execFocusOnWidget(struct FFrame &, void *)",#94 #145,as ours
+xinterface,10710000,"AMenuBase::SelectWidget(struct FMenuEditBox *, class FName)",#94 #145,as ours
+xinterface,10710110,"AMenuBase::SelectWidget(struct FMenuActiveWidget *, class UStructProperty *)",#94 #145,as ours
 xinterface,10710330,AMenuBase::FocusOnNothing(void),#94,as ours
 xinterface,107103b0,"AMenuBase::execHandleInputSelect(struct FFrame &, void *)",#94,as ours
 xinterface,10710470,"AMenuBase::execHandleInputStart(struct FFrame &, void *)",#94,as ours
-xinterface,10710530,"AMenuBase::HandleInputKeyRaw(struct FMenuScrollArea *, class FName, unsigned char)",#94,as ours
-xinterface,10710780,"AMenuBase::execHandleInputKeyRaw(struct FFrame &, void *)",#94,as ours
-xinterface,10710a30,"AMenuBase::execHandleInputMouseDown(struct FFrame &, void *)",#94,as ours
-xinterface,10710bf0,"AMenuBase::execHandleInputMouseUp(struct FFrame &, void *)",#94,as ours
-xinterface,10710d00,"AMenuBase::execHandleInputWheelUp(struct FFrame &, void *)",#94,as ours
-xinterface,10710e40,"AMenuBase::execHandleInputWheelDown(struct FFrame &, void *)",#94,as ours
+xinterface,10710530,"AMenuBase::HandleInputKeyRaw(struct FMenuScrollArea *, class FName, unsigned char)",#94 #145,as ours
+xinterface,10710780,"AMenuBase::execHandleInputKeyRaw(struct FFrame &, void *)",#94 #145,as ours
+xinterface,10710a30,"AMenuBase::execHandleInputMouseDown(struct FFrame &, void *)",#94 #145,as ours
+xinterface,10710bf0,"AMenuBase::execHandleInputMouseUp(struct FFrame &, void *)",#94 #145,as ours
+xinterface,10710d00,"AMenuBase::execHandleInputWheelUp(struct FFrame &, void *)",#94 #145,as ours
+xinterface,10710e40,"AMenuBase::execHandleInputWheelDown(struct FFrame &, void *)",#94 #145,as ours
 xinterface,10710f80,"AMenuBase::execFocusOnNothing(struct FFrame &, void *)",#94,as ours
-xinterface,10711020,"AMenuBase::execSelectWidget(struct FFrame &, void *)",#94,as ours
-xinterface,10711160,"AMenuBase::execSetDefaultFocusWidget(struct FFrame &, void *)",#94,as ours
+xinterface,10711020,"AMenuBase::execSelectWidget(struct FFrame &, void *)",#94 #145,as ours
+xinterface,10711160,"AMenuBase::execSetDefaultFocusWidget(struct FFrame &, void *)",#94 #145,as ours
 xinterface,107112a0,"AMenuBase::Tick(struct FMenuEditBox *, float)",#94,as ours
 xinterface,10711300,"AMenuBase::Tick(struct FMenuMovie *, float)",#94,as ours
 xinterface,107113a0,AMenuBase::TickHelpText(float),#94,fixed
 xinterface,10711610,AMenuBase::LayoutMenuDecoText(struct FMenuDecoText *),#94,as ours
-xinterface,10711700,"AMenuBase::Tick(struct FMenuDecoText *, float)",#94,as ours
-xinterface,107118d0,"virtual AMenuBase::Tick(float, enum ELevelTick)",#94,as ours
+xinterface,10711700,"AMenuBase::Tick(struct FMenuDecoText *, float)",#94 #145,as ours
+xinterface,107118d0,"virtual AMenuBase::Tick(float, enum ELevelTick)",#94 #145,as ours
 xinterface,10711d30,AMenuBase::StopBackgroundMovie(void),#94,as ours
-xinterface,10711dc0,"AMenuBase::PlaySound(class USound *, float, float)",#94,as ours
-xinterface,10711ed0,"AMenuBase::OverlayMenu(class AMenu *, class FString const &)",#94,as ours
-xinterface,107120a0,"AMenuBase::GotoMenu(class AMenu *, class FString const &)",#94,as ours
-xinterface,107122d0,"AMenuBase::CallMenu(class AMenu *, class FString const &)",#94,as ours
-xinterface,107124a0,AMenuBase::CloseMenu(void),#94,as ours
+xinterface,10711dc0,"AMenuBase::PlaySound(class USound *, float, float)",#94 #145,as ours
+xinterface,10711ed0,"AMenuBase::OverlayMenu(class AMenu *, class FString const &)",#94 #145,as ours
+xinterface,107120a0,"AMenuBase::GotoMenu(class AMenu *, class FString const &)",#94 #145,as ours
+xinterface,107122d0,"AMenuBase::CallMenu(class AMenu *, class FString const &)",#94 #145,as ours
+xinterface,107124a0,AMenuBase::CloseMenu(void),#94 #145,as ours
 xinterface,10712690,AMenuVirtualKeyboard::SetEditBox(struct FMenuEditBox *),#94,as ours
 xinterface,10712760,"AMenuVirtualKeyboard::execUpdateEditBox(struct FFrame &, void *)",#94,as ours
-xinterface,10712820,"CalcPivotCoords(enum EDrawPivot, float &, float &, float, float)",#94,as ours
+xinterface,10712820,"CalcPivotCoords(enum EDrawPivot, float &, float &, float, float)",#94 #145,as ours
 xinterface,10712950,"MemoryIsZero(void const *, unsigned int)",#94,as ours
-xinterface,10712d10,"APreCacheGame::execCachePackageList(struct FFrame &, void *)",#94,as ours
+xinterface,10712d10,"APreCacheGame::execCachePackageList(struct FFrame &, void *)",#94 #145,as ours
 xinterface,107144f0,"AMenuBase::execDrawMenu(struct FFrame &, void *)",#94,as ours
 xinterface,10714570,virtual AMenuBase::PostEditChange(void),#94,as ours
 xinterface,107145f0,"AMenuBase::execOverlayMenu(struct FFrame &, void *)",#94,as ours
