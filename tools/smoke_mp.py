@@ -99,6 +99,19 @@ def supported_games(data):
     return games
 
 
+def kills_scored(text):
+    """Each player's kills as the game scored them, from the server's score lines: the rises in each player's count, so
+    a player who leaves and joins again (and starts again from nothing) keeps what it scored before."""
+    last, total = {}, Counter()
+    for line in re.findall(r"NT: server scores (.*)", text):
+        for name, count in re.findall(r"\[(\S+) team=\S+ score=\S+ kills=(\d+)", line):
+            count = int(count)
+            if count > last.get(name, 0):
+                total[name] += count - last.get(name, 0)
+            last[name] = count
+    return total
+
+
 def strip_kills(line):
     """A server score line as a client sees it (the clients are not sent the kills), its players in any order."""
     line = re.sub(r" kills=\d+", "", line).strip().lower()
@@ -229,13 +242,12 @@ def run_pair(job, args, slots, lock):
         server_text = (out / "server.txt").read_text(errors="replace")
         server_result = parse_log(server_text, args.exe, server_hung)
         kills = Counter(re.findall(r"NT: kill (\S+) by (\S+)", server_text))
+        players_in_match = args.clients + (1 if args.listen else 0)
         if args.fight:
-            # the game's own kills: each player's kills on the server's last score line before the map ended
-            for line in reversed(re.findall(r"NT: server scores (.*)", server_text)):
-                players = re.findall(r"\[(\S+) team=\S+ score=\S+ kills=(\d+)", line)
-                if len(players) >= args.clients:
-                    kills = Counter({("the others", name): int(count) for name, count in players if int(count)})
-                    break
+            # the game's own kills: each player's kills on the server's last score line before the map ended (after a
+            # travel the next map's board starts again from nothing)
+            scored = kills_scored(server_text.split("ProcessServerTravel:")[0])
+            kills = Counter({("the others", name): count for name, count in scored.items() if count})
         sides = {"server": {"end": ended(server_result, server_code, server_hung), **pick(server_result)}}
         joined, in_map, scores, followed, matched, adjusts = [], [], [], [], [], []
         travel = re.search(r"ProcessServerTravel: ([^.?\s]+)", server_text)
@@ -264,7 +276,7 @@ def run_pair(job, args, slots, lock):
         spawn_failures = Counter(re.findall(r"Couldn't spawn player of type \S+ at (\S+)", server_text))
         pairs = set(kills)
         if args.fight:
-            each_way = len({killer for _, killer in pairs}) >= min(args.clients, 2)
+            each_way = len({killer for _, killer in pairs}) >= min(players_in_match, 2)
         else:
             each_way = any((killer, victim) in pairs for victim, killer in pairs) or args.clients < 2
         result = {
