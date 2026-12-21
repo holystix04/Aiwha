@@ -1034,9 +1034,12 @@ void NearTrace(ULevel* Level, const char* Spec, FLOAT Now)
             if (!A || A->bDeleteMe || A->IsA(ANavigationPoint::StaticClass()))
                 continue;
             FLOAT Dist = (A->Location - Point).Size();
+            FString BoxText(TEXT("-"));
             if (A->bCollideActors && A->GetPrimitive())
             {
                 const FBox Box = A->GetPrimitive()->GetCollisionBoundingBox(A);
+                if (Box.IsValid)
+                    BoxText = FString::Printf(TEXT("%.0f,%.0f,%.0f to %.0f,%.0f,%.0f"), Box.Min.X, Box.Min.Y, Box.Min.Z, Box.Max.X, Box.Max.Y, Box.Max.Z);
                 if (Box.IsValid)
                 {
                     const FVector Near(Clamp(Point.X, Box.Min.X, Box.Max.X), Clamp(Point.Y, Box.Min.Y, Box.Max.Y), Clamp(Point.Z, Box.Min.Z, Box.Max.Z));
@@ -1046,10 +1049,10 @@ void NearTrace(ULevel* Level, const char* Spec, FLOAT Now)
             if (Dist > Radius)
                 continue;
             const FStateFrame* Frame = A->GetStateFrame();
-            const FString Line = FString::Printf(TEXT("%s (%s) at %.0f,%.0f,%.0f, %.0f from it: collides %d blocks actors %d players %d, hidden %d, draw %d %s, state %s, physics %d, tag %s event %s"),
+            const FString Line = FString::Printf(TEXT("%s (%s) at %.0f,%.0f,%.0f, %.0f from it: collides %d blocks actors %d players %d, hidden %d, draw %d %s, state %s, physics %d, tag %s event %s, box %s"),
                 A->GetName(), A->GetClass()->GetName(), A->Location.X, A->Location.Y, A->Location.Z, Dist, (INT)A->bCollideActors, (INT)A->bBlockActors,
                 (INT)A->bBlockPlayers, (INT)A->bHidden, (INT)A->DrawType, A->StaticMesh ? A->StaticMesh->GetName() : TEXT("-"),
-                Frame && Frame->StateNode ? Frame->StateNode->GetName() : TEXT("none"), (INT)A->Physics, *A->Tag, *A->Event);
+                Frame && Frame->StateNode ? Frame->StateNode->GetName() : TEXT("none"), (INT)A->Physics, *A->Tag, *A->Event, *BoxText);
             Now_[A] = std::string(*Line);
         }
         for (const auto& [A, Line] : Now_)
