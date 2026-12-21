@@ -47,16 +47,19 @@ namespace
 {
 
 // a class's property by name, looked up once per class and name: FindField walks every property of the class, and the
-// goal search asks of every actor many times a second. The names are string literals, so their address is the key
+// goal search asks of every actor many times a second. The names are string literals, so their address is the key.
+// A map's own classes are freed when the next map loads, and a new class can then be made at the same address, so
+// the autopilot empties this at each new level (Begin)
+std::map<std::pair<UClass*, const TCHAR*>, UProperty*> KnownProperties;
+
 UProperty* PropertyOf(UClass* Class, const TCHAR* Name)
 {
-    static std::map<std::pair<UClass*, const TCHAR*>, UProperty*> Known;
     const auto Key = std::make_pair(Class, Name);
-    auto Found = Known.find(Key);
-    if (Found != Known.end())
+    auto Found = KnownProperties.find(Key);
+    if (Found != KnownProperties.end())
         return Found->second;
     UProperty* Property = FindField<UProperty>(Class, Name);
-    Known[Key] = Property;
+    KnownProperties[Key] = Property;
     return Property;
 }
 
@@ -214,6 +217,9 @@ struct FAutopilot
     void Begin(ULevel* NewLevel)
     {
         ReleaseAll();
+        // the classes of the map before may be gone, and others made where they were
+        KnownProperties.clear();
+        EventFields.clear();
         Level = NewLevel;
         LevelLoad = GPortLevelLoads;
         MapName = Level->GetOuter()->GetName();
