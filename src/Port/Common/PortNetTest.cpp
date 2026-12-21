@@ -1,18 +1,29 @@
 // dev aid: drives multiplayer tests on one machine. not part of the decompilation. each run logs "NT:" lines.
 //
-// AIWHA_SERVERTEST=<seconds> on a dedicated server (-SERVER) runs it for that long, then exits:
+// AIWHA_SERVERTEST=<seconds> on a dedicated server (-SERVER), or on a listen server running mpclient below, runs it
+// for that long, then exits:
 // - whenever they change, the map, the game's state, each player's name, team, score, kills and deaths, and the
 //   teams' scores; every 10 seconds each player's ping as the server has it.
 // - when two players on different teams (any two in deathmatch) have pawns, every AIWHA_SERVERTEST_KILLEVERY seconds
 //   (4 by default) one is killed by the other, by turns, so kills go each way. in capture the flag and assault the
 //   pawns are put on the flags and bases instead, the first two players by turns, and killed in between. 0 kills no one.
+// - AIWHA_SERVERTEST_MEETEVERY=<seconds> (0, off, by default) instead brings two such players together: every so
+//   often the pawn of one is put a few metres in front of the other's, facing it, and nothing else is done. clients
+//   that fight (AIWHA_MP_FIGHT) then see each other and shoot, so the kills are the game's own.
 // - AIWHA_SERVER_EXEC="SERVERTRAVEL dm_canyon@60,EXIT@90" runs console commands on the server at seconds after start.
 //   KICK <name> calls the game's GameInfo.Kick.
 //
 // AIWHA_AUTOTEST_MODE=mpclient with AIWHA_AUTOTEST=<seconds> on a client runs it for that long, then exits. it logs
-// what the client sees: its level, its state, the open menu, each player's name, team, score and deaths and the
-// teams' scores whenever they change, and its own ping every 10 seconds. a dead or waiting player presses fire to
-// restart, and the team menu gets Enter, which chooses a team by itself. AIWHA_EXEC_SEQ drives the rest.
+// what the client sees: its level, its state, the open menu, each player's name, team, score and deaths (kills are
+// not replicated) and the teams' scores whenever they change, and its own ping every 10 seconds. a dead or waiting
+// player presses fire to restart, and the team menu gets Enter, which chooses a team by itself. AIWHA_EXEC_SEQ drives
+// the rest.
+//
+// AIWHA_MP_FIGHT=1 with it makes the client play: while it has a pawn and no menu is open it turns to the nearest
+// living pawn of another player (another team's in team games), walks towards it (W), strafes (A, D) and holds fire
+// (left mouse) while it can see it, and otherwise walks and turns to look for one. it presses only keys and turns the
+// view, as a player does, so the shots and the damage go through the game's own weapons, and the kills are scored
+// with the shooter as their instigator. logs "NT: client fight" when its target changes.
 #include "EngineClasses.h"
 #include "UnEngineGlobals.h"
 
@@ -22,6 +33,8 @@
 #include <set>
 #include <string>
 #include <vector>
+
+void PortAutopilotKey(UEngine* Engine, UViewport* Viewport, INT Key, UBOOL bDown);
 
 namespace
 {
@@ -92,8 +105,11 @@ struct FNetScene
         }
     }
 
-    // the players and the teams' scores, as a line that changes only when they do
-    std::string Scores() const
+    // the players and the teams' scores, as a line that changes only when they do. Kills is not replicated (neither
+    // the script's replication block nor the native list has it, on the pc as here): a client learns it only from
+    // MPPlayer.ClientSendStats when the stats screen asks, so a client's line leaves it out. the scoreboard draws
+    // score and deaths.
+    std::string Scores(bool bKills = true) const
     {
         std::string Line;
         char Text[256];
@@ -101,8 +117,11 @@ struct FNetScene
         {
             if (NetBool(Pri, TEXT("bOnlySpectator")) == 1)
                 continue;
-            snprintf(Text, sizeof(Text), "%s[%s team=%d score=%.0f kills=%d deaths=%.0f%s]", Line.empty() ? "" : " ", **NetField<FString>(Pri, TEXT("PlayerName")),
-                     TeamIndex(Pri), *NetField<FLOAT>(Pri, TEXT("Score")), *NetField<INT>(Pri, TEXT("Kills")), *NetField<FLOAT>(Pri, TEXT("Deaths")),
+            char Kills[32] = "";
+            if (bKills)
+                snprintf(Kills, sizeof(Kills), " kills=%d", *NetField<INT>(Pri, TEXT("Kills")));
+            snprintf(Text, sizeof(Text), "%s[%s team=%d score=%.0f%s deaths=%.0f%s]", Line.empty() ? "" : " ", **NetField<FString>(Pri, TEXT("PlayerName")),
+                     TeamIndex(Pri), *NetField<FLOAT>(Pri, TEXT("Score")), Kills, *NetField<FLOAT>(Pri, TEXT("Deaths")),
                      NetBool(Pri, TEXT("bBot")) == 1 ? " bot" : "");
             Line += Text;
         }
@@ -155,7 +174,7 @@ std::vector<std::pair<double, std::string>> ParseTimed(const char* Text)
 
 struct FServerTest
 {
-    double Seconds = 0.0, Start = 0.0, KillEvery = 4.0, NextKill = 0.0, NextPing = 0.0, LevelStart = 0.0;
+    double Seconds = 0.0, Start = 0.0, KillEvery = 4.0, NextKill = 0.0, NextPing = 0.0, LevelStart = 0.0, MeetEvery = 0.0;
     std::vector<std::pair<double, std::string>> Commands;
     size_t NextCommand = 0;
     ULevel* Level = nullptr;
@@ -184,6 +203,42 @@ struct FServerTest
                    Where->GetName(), NetState(Where), Params.ReturnValue);
     }
 
+    // puts Mover's pawn in front of Other's, facing it, at the first spot it fits
+    void Meet(APawn* Mover, APawn* Other)
+    {
+        const FVector Ahead = Other->Rotation.Vector();
+        const FVector Dir = FVector(Ahead.X, Ahead.Y, 0.f).SafeNormal();
+        const FVector Side(-Dir.Y, Dir.X, 0.f);
+        const FVector Tries[] = {Dir * 450.f, Dir * 300.f, Side * 350.f, Side * -350.f, Dir * -350.f, Dir * 180.f};
+        for (const FVector& Offset : Tries)
+        {
+            struct
+            {
+                FVector Location;
+                UBOOL bNoCheck;
+                UBOOL ReturnValue;
+            } Params = {Other->Location + Offset, 0, 0};
+            Mover->ProcessEvent(Mover->FindFunctionChecked(FName(TEXT("SetLocation"), FNAME_Intrinsic)), &Params);
+            if (!Params.ReturnValue)
+                continue;
+            FCheckResult Hit(1.f);
+            Mover->XLevel->SingleLineCheck(Hit, Mover, Other->Location, Mover->Location, 0x86, FVector(0.f, 0.f, 0.f));
+            if (Hit.Actor && Hit.Actor != Other)
+                continue;
+            const FRotator Facing = (Other->Location - Mover->Location).Rotation();
+            Mover->SetRotation(FRotator(0, Facing.Yaw, 0));
+            if (Mover->Controller)
+            {
+                // the client keeps its own view; the server's is put the same way until the client's next move
+                Mover->Controller->SetRotation(FRotator(0, Facing.Yaw, 0));
+            }
+            GLog->Logf(TEXT("NT: meet %s at %s"), **NetField<FString>(*NetField<UObject*>(Mover->Controller, TEXT("PlayerReplicationInfo")), TEXT("PlayerName")),
+                       **NetField<FString>(*NetField<UObject*>(Other->Controller, TEXT("PlayerReplicationInfo")), TEXT("PlayerName")));
+            return;
+        }
+        GLog->Logf(TEXT("NT: meet found no spot"));
+    }
+
     // the flag or base of a team, of a class
     static AActor* Object(const FNetScene& Scene, const char* Class, INT Team, bool bHiddenToo = false)
     {
@@ -198,7 +253,8 @@ struct FServerTest
 
     void Act(const FNetScene& Scene, double Now)
     {
-        if (KillEvery <= 0.0 || Now < NextKill || !Scene.Game || strcmp(NetState(Scene.Game), "MatchInProgress"))
+        const bool bMeet = MeetEvery > 0.0;
+        if ((KillEvery <= 0.0 && !bMeet) || Now < NextKill || !Scene.Game || strcmp(NetState(Scene.Game), "MatchInProgress"))
             return;
         std::vector<AController*> Alive;
         for (AController* Player : Scene.Players)
@@ -231,6 +287,13 @@ struct FServerTest
             char Text[96];
             snprintf(Text, sizeof(Text), "waiting players=%d alive=%d", static_cast<INT>(Scene.Players.size()), static_cast<INT>(Alive.size()));
             Say(LastWait, Text);
+            return;
+        }
+        if (bMeet)
+        {
+            NextKill = Now + MeetEvery;
+            Turn++;
+            Meet(Victim->Pawn, Killer->Pawn);
             return;
         }
         NextKill = Now + KillEvery;
@@ -321,12 +384,126 @@ struct FServerTest
     }
 };
 
+// AIWHA_MP_FIGHT: the keys and the view of a player who looks for the others and shoots them
+struct FClientFight
+{
+    enum { KEY_Fire = 0x01, KEY_Left = 'A', KEY_Forward = 'W', KEY_Right = 'D' };
+    bool bDown[256] = {};
+    AActor* Target = nullptr;
+    FVector LastSpot = FVector(0, 0, 0);
+    double NextStrafe = 0.0, NextTurn = 0.0, NextStuckCheck = 0.0;
+    INT Strafe = 0, TurnStep = 0;
+
+    void Key(UEngine* Engine, UViewport* Viewport, INT Code, bool bWant)
+    {
+        if (bDown[Code] == bWant)
+            return;
+        bDown[Code] = bWant;
+        PortAutopilotKey(Engine, Viewport, Code, bWant);
+    }
+
+    void Release(UEngine* Engine, UViewport* Viewport)
+    {
+        static const INT Codes[] = {KEY_Fire, KEY_Left, KEY_Forward, KEY_Right};
+        for (INT Code : Codes)
+            Key(Engine, Viewport, Code, false);
+        Target = nullptr;
+    }
+
+    static bool Sees(ULevel* Level, APawn* Own, AActor* Other)
+    {
+        FCheckResult Hit(1.f);
+        // the world and the actors that block, as the autopilot's sight check traces
+        Level->SingleLineCheck(Hit, Own, Other->Location + FVector(0, 0, Other->CollisionHeight * 0.4f), Own->Location + FVector(0, 0, Own->BaseEyeHeight), 0x86,
+                               FVector(0.f, 0.f, 0.f));
+        return !Hit.Actor || Hit.Actor == Other;
+    }
+
+    void Tick(UEngine* Engine, UViewport* Viewport, ULevel* Level, APlayerController* PC, double Now)
+    {
+        APawn* Own = PC->Pawn;
+        if (!Own || Own->Health <= 0)
+        {
+            Release(Engine, Viewport);
+            return;
+        }
+        const INT OwnTeam = TeamIndex(*NetField<UObject*>(PC, TEXT("PlayerReplicationInfo")));
+        AActor* Best = nullptr;
+        bool bBestSeen = false;
+        FLOAT BestDist = 0.f;
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            AActor* Actor = Level->Actors[i];
+            if (!Actor || Actor->bDeleteMe || Actor == Own || !Actor->IsA(APawn::StaticClass()))
+                continue;
+            APawn* Other = static_cast<APawn*>(Actor);
+            UObject** Pri = NetField<UObject*>(Other, TEXT("PlayerReplicationInfo"));
+            if (Other->Health <= 0 || !Pri || !*Pri || Other->bHidden)
+                continue;
+            const INT Team = TeamIndex(*Pri);
+            if (OwnTeam >= 0 && Team == OwnTeam)
+                continue;
+            const bool bSeen = Sees(Level, Own, Other);
+            const FLOAT Dist = (Other->Location - Own->Location).Size();
+            if (!Best || (bSeen && !bBestSeen) || (bSeen == bBestSeen && Dist < BestDist))
+            {
+                Best = Other;
+                bBestSeen = bSeen;
+                BestDist = Dist;
+            }
+        }
+        if (Best != Target)
+        {
+            Target = Best;
+            UObject** Pri = Best ? NetField<UObject*>(Best, TEXT("PlayerReplicationInfo")) : nullptr;
+            GLog->Logf(TEXT("NT: client fight target %s dist=%.0f seen=%d"), Pri && *Pri ? **NetField<FString>(*Pri, TEXT("PlayerName")) : "none", BestDist, bBestSeen);
+        }
+        FRotator View = PC->Rotation;
+        if (Best)
+        {
+            const FVector Eye = Own->Location + FVector(0, 0, Own->BaseEyeHeight);
+            const FRotator To = (Best->Location + FVector(0, 0, Best->CollisionHeight * 0.4f) - Eye).Rotation();
+            View = bBestSeen ? To : FRotator(0, To.Yaw, 0);
+        }
+        // walk on, and turn away from a wall the pawn has stopped against
+        if (Now >= NextStuckCheck)
+        {
+            const bool bStuck = (Own->Location - LastSpot).Size() < 40.f;
+            LastSpot = Own->Location;
+            NextStuckCheck = Now + 1.0;
+            if (bStuck && (!Best || !bBestSeen))
+            {
+                NextTurn = 0.0;
+                TurnStep += 1;
+            }
+        }
+        if ((!Best || !bBestSeen) && Now >= NextTurn)
+        {
+            NextTurn = Now + 3.0;
+            TurnStep += 1;
+        }
+        if (!Best || !bBestSeen)
+            View.Yaw += (TurnStep % 4) * 16384 + (TurnStep / 4 % 2) * 8192;
+        if (Now >= NextStrafe)
+        {
+            NextStrafe = Now + 1.2;
+            Strafe = (Strafe + 1) % 3;
+        }
+        PC->SetRotation(FRotator(View.Pitch, View.Yaw, 0));
+        Key(Engine, Viewport, KEY_Fire, Best && bBestSeen);
+        Key(Engine, Viewport, KEY_Forward, !Best || !bBestSeen || BestDist > 500.f);
+        Key(Engine, Viewport, KEY_Left, Best && bBestSeen && Strafe == 1);
+        Key(Engine, Viewport, KEY_Right, Best && bBestSeen && Strafe == 2);
+    }
+};
+
 struct FClientTest
 {
     double Seconds = 0.0, Start = 0.0, NextPress = 0.0, NextPing = 0.0, LevelStart = 0.0;
     ULevel* Level = nullptr;
     std::string LevelName, LastLine, LastScores, LastPings, LastMenu;
-    bool bExited = false;
+    bool bExited = false, bFight = false;
+    FClientFight Fight;
 
     void Press(UEngine* Engine, UViewport* Viewport, INT Key, const char* Name)
     {
@@ -366,7 +543,7 @@ struct FClientTest
         char Text[200];
         snprintf(Text, sizeof(Text), "client map=%s state=%s pawn=%d net=%d", LevelName.c_str(), NetState(PC), PC->Pawn != nullptr, Level->GetLevelInfo()->NetMode);
         Say(LastLine, Text);
-        Say(LastScores, "client scores " + Scene.Scores());
+        Say(LastScores, "client scores " + Scene.Scores(false));
         if (Now >= NextPing)
         {
             NextPing = Now + 10.0;
@@ -375,7 +552,13 @@ struct FClientTest
             LastPings.clear();
             Say(LastPings, Text + Scene.Pings());
         }
-        if (PC->Pawn || Now < NextPress || Now - LevelStart < 8.0 || Level->GetLevelInfo()->NetMode != 3) // only a client: NM_Client
+        // a client (NM_Client), or the player of a listen server (NM_ListenServer), who plays as a client does
+        const bool bClient = Level->GetLevelInfo()->NetMode == 3 || Level->GetLevelInfo()->NetMode == 2;
+        if (bFight && bClient && !(Menu && *Menu))
+            Fight.Tick(Engine, Viewport, Level, PC, Now);
+        else if (bFight)
+            Fight.Release(Engine, Viewport);
+        if (PC->Pawn || Now < NextPress || Now - LevelStart < 8.0 || !bClient)
             return;
         NextPress = Now + 3.0;
         if (!strcmp(NetState(PC), "ChooseTeam") || (Menu && *Menu && NetIsA(*Menu, "MenuChooseTeam")))
@@ -402,6 +585,8 @@ void RunServerTest(UEngine* Engine)
         Out.Start = appSeconds();
         if (const char* Every = getenv("AIWHA_SERVERTEST_KILLEVERY"))
             Out.KillEvery = atof(Every);
+        if (const char* Every = getenv("AIWHA_SERVERTEST_MEETEVERY"))
+            Out.MeetEvery = atof(Every);
         Out.Commands = ParseTimed(getenv("AIWHA_SERVER_EXEC"));
         return Out;
     }();
@@ -411,10 +596,16 @@ void RunServerTest(UEngine* Engine)
 // AIWHA_AUTOTEST_MODE=mpclient, from RunAutoTest
 void RunNetClientTest(UEngine* Engine, UViewport* Viewport, double Seconds)
 {
+    // on a listen server the server test runs here, as the launcher runs it only for a dedicated server
+    ULevel* Level = static_cast<UGameEngine*>(Engine)->GLevel;
+    if (Level && Level->GetLevelInfo()->NetMode == 2)
+        RunServerTest(Engine);
     static FClientTest Test = [Seconds] {
         FClientTest Out;
         Out.Seconds = Seconds;
         Out.Start = appSeconds();
+        const char* Fight = getenv("AIWHA_MP_FIGHT");
+        Out.bFight = Fight && atoi(Fight) != 0;
         return Out;
     }();
     Test.Tick(Engine, Viewport);

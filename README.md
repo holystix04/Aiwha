@@ -219,7 +219,8 @@ How to host and join is under [Playing](#playing). For development:
 - CD keys: a port server lets every player in without a key check, and a port client answers a server's key challenge with an empty answer.
 - A dedicated server also runs from a normal development build, as `aiwha BASEDIR=<copy>/GameData/System/ "dm_canyon.ctm?Game=MPGame.DMGame" -SERVER`. A build made with `-DAIWHA_HEADLESS=ON`, which needs neither SDL3 nor OpenAL Soft, runs as one too: clients of a normal build join it and play.
 - `LOG=<name>` on the command line writes the log to that file in the user's `Out` folder, as the dedicated server the host menu starts does with `-log=server.log`; `ABSLOG=<path>` names a whole path.
-- `AIWHA_SERVERTEST=<seconds>` on a server logs its players' scores and pings, kills one player by another every `AIWHA_SERVERTEST_KILLEVERY` seconds once two have pawns, carries the flags in capture the flag and assault, runs the console commands in `AIWHA_SERVER_EXEC` at the seconds given (such as `KICK Smoke2@30,SERVERTRAVEL dm_hangar@60`) and quits after the given time. `AIWHA_AUTOTEST=<seconds>` with `AIWHA_AUTOTEST_MODE=mpclient` on a client that joins it logs what reaches the client, restarts its dead player and picks a team. Both are in `src/Port/Common/PortNetTest.cpp`.
+- `AIWHA_SERVERTEST=<seconds>` on a server logs its players' scores and pings, kills one player by another every `AIWHA_SERVERTEST_KILLEVERY` seconds once two have pawns, carries the flags in capture the flag and assault, runs the console commands in `AIWHA_SERVER_EXEC` at the seconds given (such as `KICK Smoke2@30,SERVERTRAVEL dm_hangar@60`) and quits after the given time. `AIWHA_AUTOTEST=<seconds>` with `AIWHA_AUTOTEST_MODE=mpclient` on a client that joins it logs what reaches the client (scores and deaths: kills are not replicated to clients), restarts its dead player and picks a team. Both are in `src/Port/Common/PortNetTest.cpp`.
+- To play with the game's own weapons instead of the test's kills: `AIWHA_SERVERTEST_KILLEVERY=0` with `AIWHA_SERVERTEST_MEETEVERY=<seconds>` only brings two players together now and then, and `AIWHA_MP_FIGHT=1` on the `mpclient` clients turns them to the nearest other player, walks, strafes and shoots with the keys. On a listen server (the map's URL with `?Listen`) running `mpclient`, the server test runs too, and its player fights as the clients do.
 - `AIWHA_AUTOTEST_MODE=teamhost` on a listen server and `teamclient` on a client that joins it play a team match between them: kills both ways, and in capture the flag the captures, a dropped flag and its return, until the goal score ends the match and the server travels on.
 
 ### Smoke runs
@@ -259,9 +260,12 @@ tools/smoke_maps.py --drive --save-check 120 geo_03a
 ```
 tools/smoke_mp.py                        # every multiplayer map, 60 s each, one at a time
 tools/smoke_mp.py dm_canyon ctf_hangar   # only these
+tools/smoke_mp.py --fight dm_powsmall    # the clients shoot each other; the server test kills no one
 ```
 
-- The server runs `AIWHA_SERVERTEST` and the clients `mpclient`, so each map has kills each way, and the flags carried on the capture the flag maps. Deathmatch is played on the `dm_` maps and the others, capture the flag on the `ctf_` maps; `--game` picks another type for all of them.
+- The maps played by default are those the game offers for multiplayer: the entries of `System/XMapList.int`, which the host menu's map choice reads, with `bNetworkOK` set. `1138` and `mpcustom` are in `Maps` but not in that list, and have one player start each, so they are left out.
+
+- The server runs `AIWHA_SERVERTEST` and the clients `mpclient`, so each map has kills each way, and the flags carried on the capture the flag maps. With `--fight` the kills are the clients' own shots instead, and a map is played when at least two players killed. `--copies` puts the run copies somewhere other than `~/.cache/aiwha/run-smoke-mp`, for runs side by side. Deathmatch is played on the `dm_` maps and the others, capture the flag on the `ctf_` maps; `--game` picks another type for all of them.
 - Each process has its own run copy in `~/.cache/aiwha/run-smoke-mp` and an empty user folder, the servers of maps played at the same time (`-j`) have their own ports, and the copies search only `127.0.0.1` for LAN games, so nothing reaches the network.
 - The results go to `build/smoke-mp`: for each map whether both clients got in, the kills each way, the scores the clients saw, how each process ended and the script warnings of each, grouped. The exit status is 0 when every map was played.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Host each multiplayer map on a dedicated server, join it with two clients, play it, and report what happened.
 
-    tools/smoke_mp.py                        every multiplayer map (dm_*, ctf_* and the others), 60 s each, one at a time
+    tools/smoke_mp.py                        every map the game offers for multiplayer, 60 s each, one at a time
     tools/smoke_mp.py dm_canyon ctf_hangar   only these
     tools/smoke_mp.py --seconds 90 -j 2      two maps at a time: six game processes
 
@@ -51,9 +51,25 @@ from smoke_maps import CACHE, CAMPAIGN, REPO, convert_frames, make_slot, parse_l
 GAMES = {"dm": "MPGame.DMGame", "td": "MPGame.TDGame", "ctf": "MPGame.CTFGame", "as": "MPGame.ASGame"}
 
 
-def multiplayer_maps(maps_dir):
-    names = sorted(path.stem.lower() for path in maps_dir.iterdir() if path.suffix.lower() == ".ctm")
-    return [name for name in names if not CAMPAIGN.match(name)]
+def multiplayer_maps(data):
+    """The maps the game offers for multiplayer: those of its map list (System/XMapList.int, whose Public section
+    the host menu's map choice reads through xUtil.GetMapList) with bNetworkOK set and a .ctm file. Other maps in
+    Maps, such as 1138 and mpcustom with one player start each, are not offered."""
+    system = data / "System"
+    listed = []
+    for path in sorted(system.iterdir()):
+        if path.name.lower() != "xmaplist.int":
+            continue
+        for line in path.read_text(errors="replace").splitlines():
+            entry = re.match(r"(?i)\s*Map\+?=\((.*)\)\s*$", line)
+            if not entry:
+                continue
+            name = re.search(r'(?i)FileName="?([^",)]+)', entry.group(1))
+            network = re.search(r"(?i)bNetworkOK=(\d+)", entry.group(1))
+            if name and network and int(network.group(1)):
+                listed.append(name.group(1).lower())
+    files = {path.stem.lower() for path in (data / "Maps").iterdir() if path.suffix.lower() == ".ctm"}
+    return sorted(name for name in set(listed) if name in files and not CAMPAIGN.match(name))
 
 
 def game_for(name, forced):
@@ -110,7 +126,7 @@ def ended(result, code, timed_out):
 def run_pair(name, args, slots, lock):
     slot = slots.get()
     try:
-        root = CACHE / "run-smoke-mp"
+        root = args.copies
         out = args.out / name
         if out.exists():
             shutil.rmtree(out)
@@ -120,15 +136,20 @@ def run_pair(name, args, slots, lock):
         url = f"{name}?Game={game}?GoalScore=0?TimeLimit=0"
         server_system = make_slot(root / f"server{slot}", args.data)
         local_lan_only(server_system)
+        server_env = {"AIWHA_SERVERTEST": str(args.seconds + 40), "AIWHA_SERVERTEST_KILLEVERY": str(args.kill_every)}
+        if args.fight:
+            # no kills by the test: it only brings the players together, and the clients shoot each other
+            server_env.update({"AIWHA_SERVERTEST_KILLEVERY": "0", "AIWHA_SERVERTEST_MEETEVERY": str(args.fight)})
         server, server_log = start(args.exe, server_system, root / f"server{slot}-user", [url, "-server", f"PORT={port}"],
-                                   {"AIWHA_SERVERTEST": str(args.seconds + 40), "AIWHA_SERVERTEST_KILLEVERY": str(args.kill_every)},
-                                   out / "server.txt")
+                                   server_env, out / "server.txt")
         time.sleep(6)
         clients = []
         for index in range(1, args.clients + 1):
             system = make_slot(root / f"client{slot}-{index}", args.data)
             local_lan_only(system)
             env = {"AIWHA_AUTOTEST": str(args.seconds + 20), "AIWHA_AUTOTEST_MODE": "mpclient"}
+            if args.fight:
+                env["AIWHA_MP_FIGHT"] = "1"
             if index == 1:
                 shots = ",".join(f"SHOT@{t}" for t in (args.seconds // 2, args.seconds))
                 env.update({"AIWHA_DUMP_DIR": str(out), "AIWHA_DUMP_EVERY": "100000000", "AIWHA_EXEC_SEQ": shots})
@@ -145,6 +166,13 @@ def run_pair(name, args, slots, lock):
         server_text = (out / "server.txt").read_text(errors="replace")
         server_result = parse_log(server_text, args.exe, server_hung)
         kills = Counter(re.findall(r"NT: kill (\S+) by (\S+)", server_text))
+        if args.fight:
+            # the game's own kills: each player's kills on the server's last score line before the map ended
+            for line in reversed(re.findall(r"NT: server scores (.*)", server_text)):
+                players = re.findall(r"\[(\S+) team=\S+ score=\S+ kills=(\d+)", line)
+                if len(players) >= args.clients:
+                    kills = Counter({("the others", name): int(count) for name, count in players if int(count)})
+                    break
         sides = {"server": {"end": ended(server_result, server_code, server_hung), **pick(server_result)}}
         joined, in_map, scores = [], [], []
         for index, (code, hung) in enumerate(ends, 1):
@@ -158,7 +186,10 @@ def run_pair(name, args, slots, lock):
         # a map with too few player starts for its players: the game's script logs this when every start is taken
         spawn_failures = Counter(re.findall(r"Couldn't spawn player of type \S+ at (\S+)", server_text))
         pairs = set(kills)
-        each_way = any((killer, victim) in pairs for victim, killer in pairs) or args.clients < 2
+        if args.fight:
+            each_way = len({killer for _, killer in pairs}) >= min(args.clients, 2)
+        else:
+            each_way = any((killer, victim) in pairs for victim, killer in pairs) or args.clients < 2
         result = {
             "map": name, "game": game, "port": port, "joined": all(joined), "in_map": all(in_map),
             "kills": {f"{killer} killed {victim}": count for (victim, killer), count in kills.items()},
@@ -221,15 +252,19 @@ def main():
     parser.add_argument("maps", nargs="*", help="maps to run (default: every multiplayer map)")
     parser.add_argument("--seconds", type=int, default=60, help="how long each pair plays (default 60)")
     parser.add_argument("--kill-every", type=float, default=6.0, help="seconds between the server test's kills (default 6)")
+    parser.add_argument("--fight", type=float, nargs="?", const=10.0, default=0.0, metavar="SECONDS",
+                        help="no kills by the server test: it brings two players together every SECONDS (default 10) and "
+                             "the clients shoot each other (AIWHA_MP_FIGHT), so the kills are the game's own")
     parser.add_argument("--game", choices=sorted(GAMES), help="one game type for every map (default: CTF on ctf_ maps, else DM)")
     parser.add_argument("--clients", type=int, default=2, help="clients joining each server (default 2: a kill each way needs two players)")
     parser.add_argument("-j", "--jobs", type=int, default=1, help="maps at a time, each a server and its clients (default 1)")
     parser.add_argument("--exe", type=Path, default=REPO / "build" / "src" / "Launch" / "aiwha")
     parser.add_argument("--data", type=Path, default=CACHE / "steam" / "GameData")
     parser.add_argument("--out", type=Path, default=REPO / "build" / "smoke-mp")
+    parser.add_argument("--copies", type=Path, default=CACHE / "run-smoke-mp", help="where the run copies go (default ~/.cache/aiwha/run-smoke-mp)")
     args = parser.parse_args()
     args.exe = args.exe.resolve()
-    maps = [name.lower() for name in args.maps] or multiplayer_maps(args.data / "Maps")
+    maps = [name.lower() for name in args.maps] or multiplayer_maps(args.data)
     args.out.mkdir(parents=True, exist_ok=True)
     slots = Queue()
     for slot in range(args.jobs):
