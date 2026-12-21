@@ -1572,8 +1572,11 @@ struct FAutopilot
         if (Marked && Marked->SquadMarker && !strcmp(StateOf(Marked->SquadMarker), "Completed"))
             Marked = nullptr;
         const bool bUse = Marked && (Is(Marked, "UseTrigger") || Is(Marked, "SquadMarker") || (Is(Marked, "ActivateItem") && BoolOf(Marked, TEXT("bIsUsable"))));
+        // given up on a minute ago at most, as the scripts' goals are: on ras_04d the last terminal's marker was tried
+        // while a script still held it Disabled, and the tracker never went back to it once it was on
+        const auto GivenLately = [&](const std::string& Key) { auto It = Given.find(Key); return It != Given.end() && Now - It->second < 60.0; };
         if (!Close && bDest && Marked && (Direct > 400.f || bUse) && (!Best || BestCost > Direct * 1.5f) && !Done.count(Marked) &&
-            !Given.count(std::string("near ") + Marked->GetName()) && !Given.count(std::string("use ") + Marked->GetName()))
+            !GivenLately(std::string("near ") + Marked->GetName()) && !GivenLately(std::string("use ") + Marked->GetName()))
         {
             // already heading there: its timers go on, or no fallback would ever come
             if (Goal.Target == Marked && Goal.Why == "objective tracker")
@@ -2698,7 +2701,12 @@ struct FAutopilot
                     UseSince = MarkerPressAt = MarkerUnderwayAt = MarkerFightAt = FightFirst = HandsAt = 0.0;
                     return;
                 }
-                Done.insert(Target);
+                // a marker that was off and never ordered is not done: a script may turn it on later (on ras_04d the
+                // last terminal's marker, tried before its script was there); it is given up on for a while
+                if (Is(Target, "SquadMarker") && !strcmp(StateOf(Target), "Disabled") && MarkerPressAt == 0.0)
+                    Given[GoalKey] = Now;
+                else
+                    Done.insert(Target);
                 Goal = FGoal();
                 GoalKey.clear();
                 return;
