@@ -730,7 +730,7 @@ Now and then a part of a destroyed droid falls through a floor and out of the wo
 
 **Step by step:** 1,093 steps of the 13 lost parts were replayed, 35 of them with contacts. 1,085 agree, 7 differ by at most 0.00003 m, and one differs by 0.16 m. In that one the hull rests on three of its corners, and the PC's code picked another corner than ours. The replay builds the hull again from its corners, and not in the order the game had them: with the corners shuffled, the PC's code picks exactly our three contacts in 22 of 80 orders.
 
-**The last digit:** in 38 steps without contacts that were compared bit for bit, the velocities were the same in all and the rotation in 12. The rotation is stepped by the engine's own `KIntegrateTransforms` (`0x1057cd30`), which the PC sums in doubles and ours in floats. With the emulator's x87 set to single precision the rotation is the same in all 38. It is left as it is here, and has no part in the lost parts.
+**The last digit:** in 38 steps without contacts that were compared bit for bit, the velocities were the same in all and the rotation in 12. The rotation is stepped by the engine's own `KIntegrateTransforms` (`0x1057cd30`). The PC keeps the inverse of the quaternion's length in double precision there, and ours rounded it. That has no part in the lost parts, and has since been corrected (see [The engine's Karma code to the last digit](#the-engines-karma-code-to-the-last-digit)).
 
 **What happens:** a part thrown at the floor moves its own thickness in one step. The contacts of the next step push it up too little, or push it up first and down later, once it has sunk past its middle. A fast part can also pass the floor without a contact at all. 500 random boxes (sides of 0.2 to 0.9 m, thrown at a flat floor at 6 to 24 m/s) in the PC's code:
 
@@ -760,6 +760,69 @@ A thin box the size of a droid's knee (0.45 by 0.35 by 0.3 m), thrown down at 1,
 - Six of the 13 lost parts settle nothing by themselves. For four the record holds no floor crossing. A fifth touches another object in the step after it crosses the floor, so its free run ends there. The sixth is the hull above.
 - Steps in which a part shares its solve with another body, or touches something other than the level's triangles, were not replayed. Nor were 14 steps that follow such steps, since the friction's history was missing.
 - The PC's own gathering of triangles was read against ours, but not run on these states. For the seven parts above the floor's triangle was in the list, so a missing one is not the cause.
+
+## The engine's Karma code to the last digit
+
+The code of `engine.dll` that runs around Karma's library in a physics step was compared with ours bit for bit, on 2026-12-21, on main at e133467. Before, it differed in the last digit in most places where the PC's code is x87 or adds three or more terms in an order of its own. Now it is the same, and so is the whole step.
+
+**Function by function:** the PC's function in an emulator, with its x87 at 53 bits, and ours compiled for the same emulator, each given the same 1,000 random inputs (500 or 600 for the four slowest). "Same" means every bit of every output:
+
+| Function | Address in engine.dll | Same before | Same now |
+|---|---|---|---|
+| `KIntegrateTransforms` | `0x1057cd30` | 273 of 1,000 | all |
+| `KPredictComTransform` | `0x1057d2c0` | 468 of 1,000 | all |
+| `KTriListQuery`: static mesh triangles, BSP, terrain | `0x1058d150` | 0 of 1,000 | all |
+| `KPerContactCB` | `0x1057fd90` | 919 of 1,000 | all |
+| `FindModelSafetime` | `0x105873e0` | 0 of 500 | all |
+| `KInitActorDynamics`: mass, inertia, centre, start velocities | `0x1058f0f0` | 10 of 500 | all |
+| `KInitConstraintKarma` | `0x105902c0` | 465 of 1,000 | all |
+| `AKConstraint::PostEditMove` | `0x105798d0` | 5 of 1,000 | all |
+| `AKHinge::preKarmaStep` | `0x10574c50` | 787 of 1,000 | all |
+| `AActor::postKarmaStep` | `0x10580af0` | 788 of 1,000 | all |
+| `AActor::physKarmaRagDoll`: the last velocity | `0x1058c9b0` | 723 of 1,000 | all |
+| `KFindNearestActorBody` | `0x1057f8f0` | 985 of 1,000 | all |
+| `FSphere(Points, Count)` | core `0x101475d0` | 665 of 1,000 | all |
+| `FInterpCurve::Eval` | core `0x10146de0` | 733 of 1,000 | all |
+
+These were the same already: `AActor::physKarma`, `preKarmaStep` and `preKarmaStep_skeletal` (gravity, buoyancy, damping), `KBodyIsAwake`, `KU2METransform`, `KME2UTransform` and `UKarmaParams::PostEditChange`. `postKarmaStep_skeletal` came out the same in all 600, but was brought into the PC's order as well.
+
+**Step by step:** the replay of [Parts that fall through floors](#parts-that-fall-through-floors), on lost parts recorded with the old and the new code. The PC's code was given this processor's own estimates of roots, as the game gets them:
+
+| Steps recorded with | Without contacts | Same to the last bit | With contacts | Same to the last bit |
+|---|---|---|---|---|
+| the old code | 1,058 | 306 | 35 | 11 |
+| the new code | 1,494 | 1,494 | 31 | 30 |
+
+Of the steps without contacts at a part's birth, the rotation was the same in 12 of 38 with the old code. It is now in all 174. The one step left has three contacts, which the replay found in another order than the game: it builds the hull again from its corners, and not in the order the game had them. With the corners shuffled, the PC's code gave our order in 29 of 80 tries, and all 29 were the same to the last bit.
+
+**What the differences were:**
+
+- **Order of the terms.** Most of the engine's code is SSE and rounds every operation to a float, as ours does. But the PC's compiler chose an order for each sum of three terms, down to different ones for X, Y and Z of the same corner.
+- **Double precision.** Where the code is x87, a length or its inverse stays a double until it is stored.
+- **Estimated roots.** Static mesh normals, the last velocity of a ragdoll and the direction of a shot use the processor's estimate of 1 / sqrt with one Newton step. Ours now does the same there (`appInvSqrtEst`).
+
+**Three were more than a last digit:**
+
+- **The last edge of a BSP polygon.** `KAddBSPTriangles` splits a polygon into a fan and marks which edges may collide. The edge back to the first corner was meant to be marked on the last triangle, but the PC tests for one triangle past it (`0x1057f7f5`), so that edge never collides as an edge. Ours marked it. Now it does as the PC does. The polygon's face is not affected. It does not cost more parts: 2,000 random boxes thrown at a tiled floor in the PC's code were lost 531 times with that edge and 509 times without it at 1/30 s, and 117 and 103 times of 1,500 at 1/60 s.
+- **The safe time code never ran.** It looks for bodies made of several shapes by the geometry's type, which is one byte with a reference count above it. Ours compared the whole word, so it never found one. No actor in the game's data sets `SafeTimeMode`, so nobody could have seen it.
+- **The contact normal's length.** Contacts with a normal shorter than 0.98 are refused. The PC tests the length before it is rounded, which can only matter right at the limit.
+
+**In the game**, driven by the autopilot at a fixed 30 fps:
+
+| Map | Code | Runs | Game time, from start to exit | SimErrors | Parts lost, by run |
+|---|---|---|---|---|---|
+| RAS_04D | old | 6 | 326 to 420 s | 0 | 0, 0, 1, 0, 1, 1 |
+| RAS_04D | new | 4 | 340 to 425 s | 0 | 3, 1, 1, 1 |
+| GEO_01C | old | 3 | 131 to 138 s | 0 | 0 |
+| GEO_01C | new | 3 | 125 to 139 s | 0 | 0 |
+
+One RAS_04D run of each was still there at 420 s and was sent on by the autopilot. In all others the squad left the map by itself. The runs are too few to compare the parts lost: a fight that throws one part at the floor often throws several. The logs of 6 more runs, 2 of each kind but RAS_04D's old one, were overwritten by later runs, so only their ends are known: they all left the map. The script warnings and the autopilot's fallbacks were as many with either code. The runs were not watched on a screen.
+
+**What this does not cover:**
+
+- The force of `AKConstraint::physKarma` and the direction of a ragdoll's shot were read against the PC's instructions, not run. So were the scaling of shapes and ragdoll limits, which are single products.
+- The hulls Karma makes of blocking volumes (`AddConvexPrim`) were read in #140 and not compared again.
+- The estimate of a root belongs to the processor. The same step can end in another last digit on another machine, on the PC as well.
 
 ## What the end of engine.dll holds that the game never runs
 

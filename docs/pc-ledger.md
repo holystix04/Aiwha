@@ -641,6 +641,32 @@ python3 tools/pc_read.py --merge                  # settle a conflict in read.cs
 - What the lists of one kind of fault cover (#102) is not in it. They look at one instruction pattern
   in every function, not at the function.
 
+## The last digit of a float
+
+Where the port does the PC's sums, its results are the PC's, but the last digit of a float can still differ.
+How the PC gets that digit depends on the code:
+
+- **SSE code** rounds every operation to a float, as the port does. Most of the game's own code is of this
+  kind: of the functions of `engine.dll` outside Karma's library that do float arithmetic, 482 use SSE only, 53
+  the x87 only and 175 both. What can still move the digit is the order in which three or more terms are
+  added, which the PC's compiler chose anew for each sum.
+- **x87 code** computes in 53 bits, a double, and rounds a value when it is stored. Karma's library is almost all
+  of this kind. In the rest it turns up in square roots and inverse roots, points taken into another frame, and
+  a few sums and divisions.
+- **Estimated roots.** The PC's inlined vector lengths and normalisations take the processor's estimate of
+  1 / sqrt and one Newton step, not the exact root. The estimate is the processor's own, so the PC's last digit
+  is not the same on every machine. Ours takes the exact root (`appSqrt`, `appInvSqrt`).
+
+**What the port matches to the last digit:** Karma's library, its solver (whose SSE build is single precision on
+the PC too, with the same estimates), and the engine's own code around the physics step (see
+[docs/findings.md](findings.md#the-engines-karma-code-to-the-last-digit)). Beyond those, only single functions
+that a reader wrote out in double, in the PC's order or with the estimate (`appInvSqrtEst`), each with the PC's
+address in a comment.
+
+**What it does not:** everywhere else the last digit may differ, where the PC's code is x87, estimates a root or
+adds in another order than the source reads. The readers judged that this does not change play. No place is known
+outside Karma where that digit decides a branch that matters; nobody has searched for one.
+
 ## Other output
 
 `progress/pc/xbox-names.csv` lists Xbox functions whose PC counterpart has a different
