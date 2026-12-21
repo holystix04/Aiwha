@@ -697,7 +697,16 @@ struct FAutopilot
         return Parms.ReturnValue != 0;
     }
 
-    // a free spot beside the target, on a path node if one is close
+    // whether there is floor under a spot, close enough to stand on: a teleport must not leave the player over a drop
+    bool Grounded(const FVector& Spot)
+    {
+        FCheckResult Hit(1.f);
+        Level->SingleLineCheck(Hit, Player, Spot - FVector(0, 0, 400.f), Spot + FVector(0, 0, 40.f), 0x86, FVector(0.f, 0.f, 0.f));
+        return Hit.Actor != nullptr;
+    }
+
+    // a free spot beside the target, on a path node if one is close, never one over a drop. A goal that hangs in the
+    // air (a tracker point or a trigger over a ledge) gets the ground spot nearest it
     bool TeleportNear(AActor* Target)
     {
         ANavigationPoint* Best = nullptr;
@@ -705,7 +714,7 @@ struct FAutopilot
         for (ANavigationPoint* Node = Level->GetLevelInfo()->NavigationPointList; Node; Node = Node->nextNavigationPoint)
         {
             const FLOAT D = (Node->Location - Target->Location).Size();
-            if (D < BestDist && D > Target->CollisionRadius)
+            if (D < BestDist && D > Target->CollisionRadius && !Is(Node, "FlyingPathNode") && Grounded(Node->Location))
             {
                 BestDist = D;
                 Best = Node;
@@ -716,10 +725,12 @@ struct FAutopilot
         for (INT Angle = 0; Angle < 8; Angle++)
         {
             const FVector Off(cosf(Angle * 0.785398f), sinf(Angle * 0.785398f), 0.f);
-            if (Teleport(Target->Location + Off * (Target->CollisionRadius + Player->CollisionRadius + 40.f)))
+            const FVector Spot = Target->Location + Off * (Target->CollisionRadius + Player->CollisionRadius + 40.f);
+            if (Grounded(Spot) && Teleport(Spot))
                 return true;
         }
-        return Teleport(Target->Location + FVector(0, 0, Target->CollisionHeight + Player->CollisionHeight));
+        const FVector Above = Target->Location + FVector(0, 0, Target->CollisionHeight + Player->CollisionHeight);
+        return Grounded(Above) && Teleport(Above);
     }
 
     // ---- fighting
@@ -820,6 +831,10 @@ struct FAutopilot
             Route.clear();
         }
         Progress();
+        // in PlayerController's Briefing state the player only turns (PlayerMove updates the rotation alone): an intro
+        // or a briefing is waited out, not counted as a stall
+        if (!strcmp(StateOf(PC), "Briefing"))
+            LastProgress = GoalBestTime = Now;
         const double Stalled = Now - LastProgress;
 
         if (Now >= NextThink)
@@ -1083,15 +1098,21 @@ struct FAutopilot
         if (Now - GoalBestTime > TeleportAfter && !(bThere && Goal.Kind == FGoal::Kill))
         {
             GoalBestTime = Now;
-            // the way out is never jumped to: that would skip what is between
-            if (GoalTeleports++ < 2 && Goal.Kind != FGoal::Exit)
+            // the way out is jumped to only when nothing else is wanted: otherwise that would skip what is between
+            bool bOnlyExits = true;
+            if (Goal.Kind == FGoal::Exit)
+                for (const FGoal& G : Wanted())
+                    bOnlyExits = bOnlyExits && G.Kind == FGoal::Exit;
+            if (GoalTeleports++ < 2 && (Goal.Kind != FGoal::Exit || bOnlyExits))
             {
                 Fallback("teleport", GoalKey + " from " + std::to_string((INT)Player->Location.X) + "," + std::to_string((INT)Player->Location.Y) + "," +
                                          std::to_string((INT)Player->Location.Z) + " dist " + std::to_string((INT)Dist));
                 if (Goal.Kind == FGoal::Touch || Goal.Kind == FGoal::Exit)
                 {
-                    // into it from above, since starting inside a trigger never touches it
-                    Teleport(Target->Location + FVector(0, 0, Target->CollisionHeight + Player->CollisionHeight + 20.f));
+                    // into it from above, since starting inside a trigger never touches it; where that spot is in a
+                    // wall, beside it
+                    if (!Teleport(Target->Location + FVector(0, 0, Target->CollisionHeight + Player->CollisionHeight + 20.f)))
+                        TeleportNear(Target);
                 }
                 else
                     TeleportNear(Target);
