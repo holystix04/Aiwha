@@ -79,6 +79,9 @@ Music streams from Ogg files, with four buffers of 64 KB (`FALSoundBuffer::Init`
 same with a thread that decodes ahead. Voices are sounds like any other. `windrv.dll` sets no volume on a movie's
 sound, and neither does the port.
 
+A full screen movie is stretched over the whole picture on both. The PC has no Bink: `GetNewMovie` (`d3ddrv.dll`
+`0x100161a0`) opens RoQ files and what DirectShow plays, and the game ships only `.avi` and `.mpg`.
+
 ## What still differs
 
 - **The listener's up direction.** `SetListenerTranforms` (`0x10005940`) takes the absolute value of one part of it, so
@@ -87,6 +90,10 @@ sound, and neither does the port.
 - **The end of a stream.** The PC pads the last buffer with silence; the port ends the stream where it ends.
 - **Occlusion switched off.** A sound marked for no occlusion keeps whatever its source had before on the PC. The port
   gives it none.
+- **A movie on the HUD** (`HUD.PlayMovieDirect`, drawn by `RenderMovie` `0x10016080` in `d3ddrv.dll`) is heard and not
+  drawn by the port. Only a test command of the scripts plays one, a file the game does not ship.
+- **Pausing a movie in a texture** or asking it to stop at its end does nothing on the PC (`0x1002b750`, `0x1002b780`).
+  The port does both. The game never asks: its one such movie, behind the menus, loops until it is stopped.
 - **Device choice** is OpenAL Soft's.
 
 # Input
