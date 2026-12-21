@@ -7077,12 +7077,12 @@ void FEngineStats::Render(UViewport* Viewport, UEngine* Engine)
         Wrap();
         Print(Canvas->TinyFont, 0, Text);
         Canvas->DrawColor = ArgbColor(0xff00ff00);
-        Wrap();
     };
+    // pc (engine 0x10400160): a full column wraps before the next line, not after the last
     const auto Line = [&](const FString& Text)
     {
-        Print(Canvas->TinyFont, 0, *Text);
         Wrap();
+        Print(Canvas->TinyFont, 0, *Text);
     };
     if (Unknown1)
     {
@@ -7091,7 +7091,6 @@ void FEngineStats::Render(UViewport* Viewport, UEngine* Engine)
         Wrap();
         Print(Canvas->TinyFont, 0, TEXT("   ===== MAIN ====="));
         Canvas->DrawColor = ArgbColor(0xff00ff00);
-        Wrap();
         Line(FStatRecord::Main().ToString());
         Heading(TEXT("- Render -------"));
         Line(FString::Printf(TEXT("%2.2f %s ms"), Ms(StatRender.Pad1), StatRender.Tag));
@@ -7146,11 +7145,7 @@ void FEngineStats::Render(UViewport* Viewport, UEngine* Engine)
         Heading(TEXT("- Particle -----"));
         Line(FString::Printf(TEXT("%2.2f %s ms"), Ms(StatRender_Particles_SpriteSetup.Pad1), StatRender_Particles_SpriteSetup.Tag));
         Line(FString::Printf(TEXT("%2.2f %s ms"), Ms(StatRender_Particles_Render.Pad1), StatRender_Particles_Render.Tag));
-        Heading(TEXT("- PushBuffer ---"));
-        Line(FString::Printf(TEXT("%u %s"), StatRender_PushBuffer_Runnable.Pad2, StatRender_PushBuffer_Runnable.Tag));
-        Line(FString::Printf(TEXT("%u %s"), StatRender_PushBuffer_RunnableMem.Pad2, StatRender_PushBuffer_RunnableMem.Tag));
-        Line(FString::Printf(TEXT("%u %s"), StatRender_PushBuffer_RunAsCopy.Pad2, StatRender_PushBuffer_RunAsCopy.Tag));
-        Line(FString::Printf(TEXT("%u %s"), StatRender_PushBuffer_RunAsCopyMem.Pad2, StatRender_PushBuffer_RunAsCopyMem.Tag));
+        // pc (engine 0x10400160): the xbox also has a group on its push buffer
     }
 
     DrawStatTree(&FStatRecord::Main(), 0, Unknown4 ? FStatRecord::Main().Pad1 >> 7 : 0, Viewport);
@@ -7275,11 +7270,10 @@ void FEngineStats::Render(UViewport* Viewport, UEngine* Engine)
             Print(Canvas->TinyFont, 0, TEXT("--- Network Stats / Client ---"));
         }
         Canvas->DrawColor = ArgbColor(0xff00ff00);
-        Wrap();
         const auto NetLine = [&](INT Value, const TCHAR* Label)
         {
-            Canvas->WrappedPrintf(Canvas->MedFont, 0, TEXT("%8u, %s"), Value, Label);
             Wrap();
+            Canvas->WrappedPrintf(Canvas->MedFont, 0, TEXT("%8u, %s"), Value, Label);
         };
         NetLine(Ping, TEXT("Ping           "));
         NetLine(Channels, TEXT("Channels       "));

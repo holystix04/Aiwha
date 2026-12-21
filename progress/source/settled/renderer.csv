@@ -133,6 +133,7 @@ address,kind,side,value,note
 001680e8,constant,ours,512,a trace flag tested in the second byte
 0016bdc4,constant,xbox,2.38221e-44,the integers 17 and 36 read as floats
 0016bdc4,constant,xbox,5.04467e-44,the integers 17 and 36 read as floats
+0016bdc4,string,xbox,- PushBuffer ---,"the pc's statistics page (engine 0x10400160) has no push buffer group, as ours"
 0016ff99,constant,ours,19,"LightEffect 19, compared with a byte in hexadecimal form"
 001721df,string,xbox,sha1:7d9ff4f0de,the name of an xbox profiler counter
 001721df,string,xbox,sha1:c3d83c7ea0,the name of an xbox profiler counter
