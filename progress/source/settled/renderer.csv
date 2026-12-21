@@ -56,7 +56,6 @@ address,kind,side,value,note
 000a03e9,callee,ours,UObject::StaticFindObject,"called through a small template wrapper (0009f753, 0009f769)"
 000a03e9,string,ours,sha1:ceb9babefc,"the last %s is always empty, so the name is the same"
 000a03e9,string,xbox,sha1:0dbc59bc6b,"the last %s is always empty, so the name is the same"
-000a220b,callee,xbox,TransformBy,inlined: ours moves the eight corners in place
 000a24dd,callee,xbox,FillGrid,"inlined, with its address in a comment"
 000a24dd,callee,xbox,FillQuad,"inlined, with its address in a comment"
 000a346c,callee,xbox,FindLightingActor,inlined: ours follows the base in place while bUseLightingFromBase is set
