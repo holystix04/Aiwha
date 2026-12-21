@@ -1383,7 +1383,9 @@ struct FAutopilot
         return Best;
     }
 
-    // the nearest path node to a place, for path lengths between places
+    // the nearest path node to a place, for path lengths between places. one with no links is none: a map's player
+    // start stands outside the network (GEO_03D's, GEO_04A's), and so do some perches, and FindPath from or to one
+    // finds nothing
     ANavigationPoint* NodeNear(const FVector& Where)
     {
         ANavigationPoint* Best = nullptr;
@@ -1391,7 +1393,7 @@ struct FAutopilot
         for (ANavigationPoint* Node = Level->GetLevelInfo()->NavigationPointList; Node; Node = Node->nextNavigationPoint)
         {
             const FLOAT D = (Node->Location - Where).SizeSquared();
-            if (D < BestDist && !Node->bBlocked)
+            if (D < BestDist && !Node->bBlocked && Node->PathList.Num())
             {
                 BestDist = D;
                 Best = Node;
