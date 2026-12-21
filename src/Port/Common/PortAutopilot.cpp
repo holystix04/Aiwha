@@ -167,6 +167,7 @@ struct FAutopilot
     std::map<std::string, double> Given; // goals given up on, and when
     std::set<AActor*> Guarded;            // friends kept alive
     std::set<AActor*> Done;               // goals met: a trigger touched, a thing used. scripts that wait in a loop want them again
+    std::set<AActor*> ClosedExits;        // ways out seen shut: once the scripts open one, the level is done
     struct FTouched { double At = 0.0; INT Times = 0; };
     AActor* PropShot = nullptr;           // the thing in sight it shoots at, and since when
     double PropSince = 0.0;
@@ -235,6 +236,7 @@ struct FAutopilot
         GoalKey.clear();
         Given.clear();
         Done.clear();
+        ClosedExits.clear();
         Touched.clear();
         GatherAt.clear();
         PropShot = nullptr;
@@ -729,7 +731,8 @@ struct FAutopilot
             else
                 Providers(Actor->Tag, Depth + 1, Here, Out, Seen);
         }
-        // a script that triggers the event further on, and what it waits for first
+        // a script that triggers the event further on, or sets the collision of what has it as its tag (a way out that
+        // does not collide is opened so), and what it waits for first
         for (INT i = 0; i < Level->Actors.Num(); i++)
         {
             AActor* Controller = Level->Actors[i];
@@ -744,7 +747,10 @@ struct FAutopilot
             for (INT j = Max(*At, 0); j < Actions->Num(); j++)
             {
                 UObject* Action = (*Actions)[j];
-                FName* Fires = Action && Is(Action, "ACTION_TriggerEvent") ? Field<FName>(Action, TEXT("Event")) : nullptr;
+                FName* Fires = !Action                            ? nullptr
+                             : Is(Action, "ACTION_TriggerEvent") ? Field<FName>(Action, TEXT("Event"))
+                             : Is(Action, "ACTION_SetCollision") ? Field<FName>(Action, TEXT("CollideActorTag"))
+                                                                : nullptr;
                 if (Fires && *Fires == Event)
                 {
                     Waits(Controller, Depth + 1, Why + " <- script " + (*Script)->GetName(), Out, Seen);
@@ -918,6 +924,14 @@ struct FAutopilot
                     FString* Url = Field<FString>(Actor, TEXT("URL"));
                     if (Url && strpbrk(**Url, "/#") && BoolOf(Actor, TEXT("bEnabled")) != 0 && Actor->bCollideActors)
                         Out.push_back({FGoal::Exit, Actor, NAME_None, std::string("exit to ") + **Url});
+                    // a way out that is off is turned on by its tag (Teleporter.Trigger) or made solid by a script's
+                    // ACTION_SetCollision: what does that is what the end waits for, whether or not a script waits on
+                    // it too
+                    else if (Url && strpbrk(**Url, "/#") && Actor->Tag != NAME_None && Actor->Tag != Actor->GetClass()->GetFName())
+                    {
+                        ClosedExits.insert(Actor);
+                        Providers(Actor->Tag, 0, std::string("exit ") + Actor->GetName() + " off, tag " + *Actor->Tag, Out, Seen);
+                    }
                 }
             }
             for (size_t i = First; Pass == 1 && i < Out.size(); i++)
@@ -1445,8 +1459,11 @@ struct FAutopilot
             FLOAT Cost = WalkCost(PlaceOf(G.Target));
             if (bDest && G.Kind != FGoal::Exit)
                 Cost = 0.5f * Cost + (Cost + PathCost(G.Target->Location, NodeNear(G.Target->Location), Dest) - Direct);
-            // the way out only when the scripts want nothing else: it is often open long before the level is done
-            if (G.Kind == FGoal::Exit)
+            // the way out only when the scripts want nothing else: it is often open long before the level is done.
+            // Not so one the scripts have opened since it was seen shut (on GEO_03D the last script makes it solid):
+            // that is the level's end, and the dialog triggers and side rooms still wanted are left, as a player
+            // leaves them
+            if (G.Kind == FGoal::Exit && !ClosedExits.count(G.Target))
                 Cost += 1e9f;
             else if (G.bHolds)
                 Cost += 5e8f;
@@ -2777,7 +2794,7 @@ struct FAutopilot
             if (Goal.Kind == FGoal::Exit)
                 for (const FGoal& G : Wanted())
                     bOnlyExits = bOnlyExits && (G.Kind == FGoal::Exit || G.bLoops || G.bSpare);
-            if (GoalTeleports++ < 2 && (Goal.Kind != FGoal::Exit || bOnlyExits || Dist < 2000.f))
+            if (GoalTeleports++ < 2 && (Goal.Kind != FGoal::Exit || bOnlyExits || Dist < 2000.f || ClosedExits.count(Target)))
             {
                 Fallback("teleport", GoalKey + " from " + std::to_string((INT)Player->Location.X) + "," + std::to_string((INT)Player->Location.Y) + "," +
                                          std::to_string((INT)Player->Location.Z) + " dist " + std::to_string((INT)Dist));
