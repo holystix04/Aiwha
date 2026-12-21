@@ -1,7 +1,7 @@
 # Our source against the Xbox functions its comments name
 
 Written by `tools/source_check.py --summary`. Counts only: list a file's rows with
-`tools/source_check.py --list --files <path>`. Run on 6165 addresses in comments, 6337 bodies read, 66 declarations with no definition found, 10 comments left above another; 572 rows, 128 settled rows used.
+`tools/source_check.py --list --files <path>`. Run on 6165 addresses in comments, 6337 bodies read, 66 declarations with no definition found, 10 comments left above another; 412 rows, 217 settled rows used.
 
 ## By module
 
@@ -9,7 +9,6 @@ Written by `tools/source_check.py --summary`. Counts only: list a file's rows wi
 |---|---:|---:|---:|---:|---:|---:|
 | src/Core | 84 | 45 | 30 | 5 | 3 | 167 |
 | src/Engine | 68 | 78 | 69 | 18 | 9 | 242 |
-| src/Karma | 77 | 43 | 37 | 3 | 0 | 160 |
 | src/Port | 1 | 0 | 1 | 0 | 1 | 3 |
 
 ## By file
@@ -63,24 +62,4 @@ Written by `tools/source_check.py --summary`. Counts only: list a file's rows wi
 | src/Engine/Src/UnTerrain.cpp | 0 | 5 | 0 | 0 | 0 | 5 |
 | src/Engine/Src/UnTex.cpp | 5 | 5 | 3 | 0 | 1 | 14 |
 | src/Engine/Src/UnVertMesh.cpp | 0 | 1 | 0 | 0 | 0 | 1 |
-| src/Karma/Src/McdBatch.cpp | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/Karma/Src/McdTypes.cpp | 1 | 24 | 6 | 1 | 0 | 32 |
-| src/Karma/Src/MdtConstraint.cpp | 0 | 8 | 1 | 0 | 0 | 9 |
-| src/Karma/Src/MdtKea.cpp | 4 | 0 | 3 | 0 | 0 | 7 |
-| src/Karma/Src/MdtWorld.cpp | 0 | 1 | 0 | 0 | 0 | 1 |
-| src/Karma/Src/MeAssetDBXML.cpp | 46 | 0 | 0 | 0 | 0 | 46 |
-| src/Karma/Src/MeFAsset.cpp | 0 | 1 | 10 | 0 | 0 | 11 |
-| src/Karma/Src/MeMessage.cpp | 1 | 0 | 0 | 1 | 0 | 2 |
-| src/Karma/Src/MeXML.cpp | 4 | 0 | 0 | 0 | 0 | 4 |
-| src/Karma/Src/MstBridge.cpp | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/Karma/Src/Qhull.cpp | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/Karma/Src/QhullGeom2.cpp | 0 | 0 | 8 | 0 | 0 | 8 |
-| src/Karma/Src/QhullGlobal.cpp | 1 | 0 | 4 | 0 | 0 | 5 |
-| src/Karma/Src/QhullIo.cpp | 9 | 0 | 0 | 0 | 0 | 9 |
-| src/Karma/Src/QhullMem.cpp | 1 | 0 | 0 | 0 | 0 | 1 |
-| src/Karma/Src/QhullMerge.cpp | 1 | 9 | 0 | 0 | 0 | 10 |
-| src/Karma/Src/QhullPoly2.cpp | 5 | 0 | 1 | 0 | 0 | 6 |
-| src/Karma/Src/QhullSet.cpp | 0 | 0 | 0 | 1 | 0 | 1 |
-| src/Karma/Src/QhullStat.cpp | 3 | 0 | 1 | 0 | 0 | 4 |
-| src/Karma/Src/QhullUser.cpp | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/Port/Common/UnPortRenderDevice.cpp | 1 | 0 | 1 | 0 | 1 | 3 |
