@@ -3584,9 +3584,9 @@ void APawn::physSwimming(FLOAT DeltaTime, INT Iterations)
     {
         if (Physics == 3)
             setPhysics(2, nullptr, FVector(0.f, 0.f, 1.f));
-        // a slow rise out of the water becomes a hop up onto the bank
+        // a slow rise out of the water becomes a hop up onto the bank, worked out in double
         if (Velocity.Z < 160.f && Velocity.Z > 0.f)
-            Velocity.Z = Velocity.Size2D() * 0.4f + 40.f;
+            Velocity.Z = static_cast<FLOAT>(Velocity.Size2D() * 0.4 + 40.0);
     }
     if (Physics != 3)
         startNewPhysics(RemainingTime, Iterations);
