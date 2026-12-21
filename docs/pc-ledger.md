@@ -21,12 +21,20 @@ python3 tools/pc_ledger.py --show engine:10360ac0 core:10101200
 - `tools/pc_ledger.py` writes the ledger and updates the table in `README.md`.
 - `--show` prints what was compared for a function, using its PC address, beside its
   Xbox counterpart. Give it several to see them all from one run of the ledger.
+- `--unlisted` counts the code that gets no row (see "What the game reaches").
 - `--redundant` lists the rows of `progress/pc/reviewed.csv` that the code-shape rules
   (see `inline` below) settle the same way by themselves, so the hand row can go.
 
 Both need the game files to be set up with `tools/setup_env.py`. They also need the
 `capstone` package that the setup installs into `~/.cache/aiwha/venv`, so run the ledger
 with that environment's Python.
+
+**A row's size** is the sum of the function's pieces. The compiler puts some pieces elsewhere: the
+code around a `catch` block, or a branch it takes to be rare. For 829 rows (603 of them in
+`engine.dll`, such as `TArray::Realloc`) the address plus the size therefore passes the start of the
+next row. Those sizes are right, and no two functions share a byte. One more row passes the next for
+another reason: `11125610` in `windrv.dll` is a table in the code that a pointer in data makes look
+like a function.
 
 ## Statuses
 
@@ -86,8 +94,12 @@ The ledger builds the graph over all the PC binaries:
   static initializer lists and exception tables. Also each binary's entry point, every
   exported `exec` native, and whatever the binaries the port replaces import.
 
-The exe has no relocations, so there every constant and every aligned word in data that
-equals a function's address counts instead.
+A pointer in code counts for the function that code belongs to: the listed function before it,
+unless new code starts between the two, on 16 bytes after padding. Such code has no row because
+nothing leads to it, so its pointers lead nowhere either.
+
+The exe has no relocations, so there every four bytes of a function's code and every aligned word
+in data that equal a function's address count instead.
 
 - **Editor only.** The editor's roots are counted apart: the vtables of `UEditor*`,
   commandlet, factory, exporter and brush builder classes, and the editor's virtual
@@ -112,9 +124,48 @@ function pointer stored into a structure). A relocated pointer to code that no l
 function covers, aligned on 16 bytes as the builds start functions, is added as a function
 when it lies in data, or in code as an instruction's immediate operand (`push`, `mov r, imm`,
 `mov [mem], imm`). Other relocated words in code are jump tables and the like, and what is
-not aligned is an exception handler's unwind code. A function whose address is pushed just
+not aligned is an exception handler's unwind code. In the exe any `push` or `mov` of such an
+address counts.
+
+Ghidra also takes code that is only jumped to (a tail call, or the jump behind a
+this-adjusting entry) for a part of the function that jumps, or lists it nowhere. The ledger follows
+the calls and jumps of every listed function to code that none covers, and from there on, and adds
+what starts on 16 bytes after padding or a return and looks like a function. A block that ends with
+an epilogue, uses the frame of a function around it or jumps back into one is a piece of that
+function. Where Ghidra lists the target as a piece of the function that jumps to it, it stays one:
+`qh_settempfree_all` (`105d6040`) is in `qh_freebuild`'s row. This and the wider search for
+addresses in code added 52 rows on 2026-12-21: 19 in `engine.dll`, 14 in the exe, 9 in
+`d3ddrv.dll`, 10 in `windrv.dll` and none elsewhere. `docs/findings.md` says what they are.
+
+A function whose address is pushed just
 before a call to `atexit` (or `_onexit`) is the compiler's destructor for a global object, so
 it is `library`.
+
+**Code without a row.** 8,356 functions (350,525 bytes) get none, because no listed function calls
+them, jumps to them or points at them:
+
+| Binary | Functions | Bytes |
+|---|---:|---:|
+| `core.dll` | 839 | 21,792 |
+| `engine.dll` | 5,708 | 204,717 |
+| `ctgame.dll` | 339 | 8,641 |
+| `ctmarkers.dll` | 33 | 910 |
+| `gameplay.dll` | 34 | 704 |
+| `ipdrv.dll` | 118 | 2,929 |
+| `xgame.dll` | 95 | 2,632 |
+| `xinterface.dll` | 133 | 3,295 |
+| `SWRepublicCommando.exe` | 89 | 15,966 |
+| `d3ddrv.dll` | 223 | 14,809 |
+| `windrv.dll` | 554 | 62,263 |
+| `alaudio.dll` | 73 | 4,209 |
+| `gamespymgr.dll` | 118 | 7,658 |
+
+`--unlisted` counts them, in about 10 seconds: every address on 16 bytes, after padding or a return,
+that lies in no listed function, looks like the start of one by the rules above and does not hold a
+jump table. The size runs to the next start, without the padding. Most are small functions of the
+headers and templates that the compiler wrote out and the linker kept. They have no
+row because the game cannot run them, and a listed `unused` function may have such code as its
+only caller.
 
 ## The game's exe
 

@@ -1,4 +1,11 @@
 binary,address,name,pr,verdict
+SWRepublicCommando,109012d0,InitSplash,#155,port:
+SWRepublicCommando,10901770,FUN_10901770,#155,port:
+SWRepublicCommando,10901c30,FUN_10901c30,#155,port:
+SWRepublicCommando,10901c40,FUN_10901c40,#155,port:
+SWRepublicCommando,10901cb0,FUN_10901cb0,#155,port:
+SWRepublicCommando,10907270,FConfigCacheIni::FConfigCacheIni,#155,as ours
+SWRepublicCommando,10908630,CreateConfigCacheIni,#155,as ours
 core,10101000,"FMemStack::PushBytes(int, int)",#125,as ours
 core,101010c0,FMemMark::Pop(void),#125,as ours
 core,101011f0,virtual FOutputDevice::Flush(void),#125,as ours
@@ -2873,6 +2880,7 @@ engine,103ab6f0,BaddiesAllDead,#108 #107,as ours
 engine,103ab870,IMuseSetRoom,#108 #107,fixed
 engine,103ab8f0,StartOverlay,#108 #107,as ours
 engine,103ab9b0,IMuseStartEpisode,#108 #107,as ours
+engine,103aba10,IMuseEndEpisode,#155,as ours
 engine,103aba80,IMuseStopMusic,#108 #107,as ours
 engine,103abb10,CheckOverlayTime,#108 #107,as ours
 engine,103abb70,FindBattleZone,#108 #107,as ours
@@ -3861,6 +3869,7 @@ engine,10427f30,FConfigCacheIni::GetStr,#119,as ours
 engine,10428010,"AActor::execGetCacheEntry(struct FFrame &, void *)",#108,as ours
 engine,10428300,"AActor::execMoveCacheEntry(struct FFrame &, void *)",#108,as ours
 engine,10428960,FUN_10428960,#108,as ours
+engine,10428970,FUN_10428970,#155,as ours
 engine,10428ed0,virtual UHsBumpDiffSpec::SetupShaderWrapper(class FRenderInterface *),#128,as ours
 engine,10429060,virtual UHsBumpDiffBlend::SetupShaderWrapper(class FRenderInterface *),#119,as ours
 engine,10429160,virtual UHsBumpDiffBlendMask::SetupShaderWrapper(class FRenderInterface *),#119,as ours
@@ -4525,6 +4534,7 @@ engine,104a3cf0,"FLevelSceneNode::FLevelSceneNode(class FLevelSceneNode *, int, 
 engine,104a5210,MirrorMatrix,#119 #123,as ours
 engine,104a5590,"FMirrorSceneNode::FMirrorSceneNode(class FLevelSceneNode *, class FPlane const &, int, int)",#112,as ours
 engine,104a55d0,"FWarpZoneSceneNode::FWarpZoneSceneNode(class FLevelSceneNode *, class AWarpZoneInfo *)",#30 #140,as ours
+engine,104a5c80,FUN_104a5c80,#155,as ours
 engine,104a5d00,FCoronaRender::IsOccluded,#112,as ours
 engine,104a5e60,RequiresSorting,#123,as ours
 engine,104a6070,"FLevelSceneNode::FLevelSceneNode(class UViewport *, class FRenderTarget *)",#112,as ours
@@ -5453,6 +5463,7 @@ engine,10573520,"virtual UDemoRecDriver::InitListen(class FNetworkNotify *, clas
 engine,105738b0,UNetPendingLevel::NotifyReceivedText,#99,fixed
 engine,105743e0,UDownload::DownloadDone,#127,as ours
 engine,105743f0,virtual UDownload::DownloadDone(void),#21 #99 #140,as ours
+engine,10574a40,KContactGroupDestroyCB,#155,as ours
 engine,10574a60,KBatchContextCreate,#128,as ours
 engine,10574bb0,KLogConstraintType,#128,as ours
 engine,10574c50,virtual AKHinge::preKarmaStep(float),#128,as ours
@@ -5647,7 +5658,8 @@ engine,10591d60,KUpdateRagdollTrilist,#117,as ours
 engine,10591f90,KTickLevelKarma,#92 #134,as ours
 engine,10592380,MdtConstraintCreate,#137,as ours
 engine,105923c0,MdtConstraintReset,#137,as ours
-engine,10592520,FUN_10592520,#137,as ours
+engine,10592520,MdtConstraintSetBodiesDefault,#137,as ours
+engine,10592550,MdtConstraintSetAxisDefault,#155,as ours
 engine,10592770,MdtConstraintDestroy,#137,as ours
 engine,105927c0,MdtConstraintEnable,#137,as ours
 engine,10592850,MdtConstraintDisable,#137,as ours
@@ -5766,6 +5778,7 @@ engine,10595ae0,MdtBodySetAngularVelocity,#137,as ours
 engine,10595b10,MdtBodySetLinearVelocityDamping,#137,as ours
 engine,10595b30,MdtBodySetAngularVelocityDamping,#137,as ours
 engine,10595b50,MdtBodySetFastSpinAxis,#137,fixed
+engine,10595c10,FUN_10595c10,#155,port:
 engine,10595c30,MdtBodySetInertiaTensor,#137,fixed
 engine,10595dc0,MdtBodyUpdateInvInertia,#137,fixed
 engine,10595f40,MdtBodySetCenterOfMassRelativePosition,#137,as ours
@@ -5839,6 +5852,7 @@ engine,10598420,MdtAngular3Reset,#137,as ours
 engine,10598480,FUN_10598480,#139,as ours
 engine,10598490,MdtConstraintDCastAngular3,#137,as ours
 engine,105984d0,MdtContactGroupGetCount,#137,as ours
+engine,105984e0,MdtAngular3SetBodies,#155,as ours
 engine,10598540,MdtAngular3EnableRotation,#137,as ours
 engine,10598560,MdtAngular3SetStiffness,#137,as ours
 engine,10598580,FUN_10598580,#137,as ours
@@ -5994,6 +6008,9 @@ engine,105acc40,MstBridgeSetPerPairCB,#154,as ours
 engine,105acca0,MstBridgeSetPerContactCB,#154,as ours
 engine,105acd60,MstBridgeSetUnknown0C,#154,as ours
 engine,105ad3a0,MstHandleTransitions,#154,as ours
+engine,105ad660,FUN_105ad660,#155,port:
+engine,105ad690,FUN_105ad690,#155,port:
+engine,105ad6c0,FUN_105ad6c0,#155,port:
 engine,105ad8c0,McdModelCreate,#154,as ours
 engine,105ad940,McdModelDestroy,#154,as ours
 engine,105ad9c0,McdGeometryInstanceReset,#154,as ours
@@ -6001,6 +6018,8 @@ engine,105ada00,McdModelGetGeometryType,#154,as ours
 engine,105ada20,FixedPoolGetUsed,#139,as ours
 engine,105ada40,FUN_105ada40,#154,as ours
 engine,105ada60,McdModelUpdate,#154,as ours
+engine,105adad0,FUN_105adad0,#155,port:
+engine,105adb30,FUN_105adb30,#155,port:
 engine,105adb40,McdModelGetAABB,#154,as ours
 engine,105adb50,FUN_105adb50,#154,as ours
 engine,105adb60,McdModelGetTransformPtr,#154,as ours
@@ -6322,8 +6341,11 @@ engine,105c8de0,FUN_105c8de0,#154,fixed
 engine,105c8f20,McdBoxPlaneSafeTime,#154,fixed
 engine,105c9060,McdBoxPlaneRegisterInteraction,#154,as ours
 engine,105c90b0,FUN_105c90b0,#154,as ours
+engine,105c90c0,FUN_105c90c0,#155 #154,port:
 engine,105c90f0,FUN_105c90f0,#154,as ours
+engine,105c9100,FUN_105c9100,#155 #154,port:
 engine,105c9130,FUN_105c9130,#154,as ours
+engine,105c9140,FUN_105c9140,#155 #154,port:
 engine,105c9170,McdBoxBoxIntersect,#154,fixed
 engine,105c93d0,McdVector3Copy,#154,as ours
 engine,105c93f0,McdVector3Dot,#154,fixed
@@ -6872,6 +6894,7 @@ engine,105fa4f0,FUN_105fa4f0,#153,port:
 engine,105fa740,IsIdentityMatrix3,#139,fixed
 engine,105fae30,IsValidOrientationMatrix3,#139,fixed
 engine,105fb2b0,IsValidTM,#139,as ours
+engine,105fb520,FUN_105fb520,#155,port:
 engine,105fba80,MeMatrix4TMCompose,#139,fixed
 engine,105fbbe0,MeChunkInit,#139,as ours
 engine,105fbc10,MeChunkTerm,#139,as ours
@@ -7133,6 +7156,7 @@ engine,10607c20,ReadModel,#139,as ours
 engine,10607cb0,ReadDynamics,#139,as ours
 engine,10607f20,ReadJoint,#139,as ours
 engine,10608d80,ReadPart,#139,as ours
+engine,10608e20,ReadNoCollision,#155,as ours
 engine,10608e80,MeAssetDBXMLReadKarma,#139,as ours
 engine,10608ef0,MeXMLNodeCreate,#139,as ours
 engine,10608f30,FUN_10608f30,#139,as ours
@@ -7531,11 +7555,13 @@ engine,10622770,MdtSpring6SetLinearStiffness,#137,as ours
 engine,10622790,MdtSpring6SetLinearDamping,#137,as ours
 engine,106227b0,MdtSpring6SetAngularStiffness,#137,as ours
 engine,106227d0,MdtSpring6SetAngularDamping,#137,as ours
+engine,10622850,MdtSpring6SetBodies,#155,as ours
 engine,106228a0,MdtPrismaticCreate,#137,as ours
 engine,106228f0,FUN_106228f0,#137,as ours
 engine,10622930,FUN_10622930,#139,as ours
 engine,10622940,MdtConstraintDCastPrismatic,#137,as ours
 engine,10622960,FUN_10622960,#137,as ours
+engine,10622970,MdtPrismaticSetAxis,#155,as ours
 engine,10622c90,MdtCarWheelCreate,#137,as ours
 engine,10622ce0,MdtCarWheelReset,#137,as ours
 engine,10622db0,FUN_10622db0,#139,as ours
