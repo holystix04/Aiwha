@@ -30,8 +30,7 @@ public:
 
     INT GetMaxIndex() const { return FieldsBase + Fields.Num(); }
 
-    // 0x000545b8. searches this class and then its supers.
-    // 0x00053983
+    // 0x00053983. searches this class and then its supers.
     FFieldNetCache* GetFromIndex(INT Index)
     {
         for (FClassNetCache* C = this; C; C = C->Super)
@@ -41,6 +40,7 @@ public:
         }
         return nullptr;
     }
+    // 0x000545b8. searches this class and then its supers.
     FFieldNetCache* GetFromField(UObject* Field)
     {
         for (FClassNetCache* C = this; C; C = C->Super)

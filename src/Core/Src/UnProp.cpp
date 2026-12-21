@@ -510,12 +510,13 @@ void UObjectProperty::CopyCompleteValue(void* Dest, void* Src, UObject* Subobjec
         return;
     }
 
-    // inline objects are duplicated for the new owner instead of shared
+    // inline objects are duplicated for the new owner instead of shared.
+    // pc (core 0x10166850): next to the owner, in the owner's own outer, not inside it
     for (INT i = 0; i < ArrayDim; i++)
     {
         UObject* Template = static_cast<UObject**>(Src)[i];
         static_cast<UObject**>(Dest)[i] = Template
-            ? StaticConstructObject(Template->GetClass(), SubobjectRoot, NAME_None, 0, Template, GError, SubobjectRoot)
+            ? StaticConstructObject(Template->GetClass(), SubobjectRoot->GetOuter(), NAME_None, 0, Template, GError, SubobjectRoot)
             : nullptr;
     }
 }

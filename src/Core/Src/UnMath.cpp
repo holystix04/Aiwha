@@ -48,10 +48,15 @@ FCoords FCoords::Inverse() const
     return Result;
 }
 
+// pi as both builds' double angle factors have it: rounded to a float first. with a double's pi an exact right angle
+// is truncated to 16384 where the game has 16383.
+static constexpr double FloatPi = 3.1415926535897932f;
+
 // 0x001354bc. truncates.
+// pc (core 0x10145ac0): the factor is 10430.37806
 FRotator FCoords::OrthoRotation() const
 {
-    const double Scale = 32768.0 / 3.141592653589793;
+    const double Scale = 32768.0 / FloatPi;
     FRotator R;
     R.Pitch = static_cast<INT>(atan2(static_cast<double>(XAxis.Z), static_cast<double>(appSqrt(XAxis.X * XAxis.X + XAxis.Y * XAxis.Y))) * Scale);
     R.Yaw = static_cast<INT>(atan2(static_cast<double>(XAxis.Y), static_cast<double>(XAxis.X)) * Scale);
@@ -76,9 +81,10 @@ void FVector::FindBestAxisVectors(FVector& Axis1, FVector& Axis2) const
 }
 
 // 0x00133a41. truncates; roll is always 0.
+// pc (core 0x10143790): the factor is 10430.218905
 FRotator FVector::Rotation() const
 {
-    const double Scale = 65535.0 / (2.0 * 3.141592653589793);
+    const double Scale = 65535.0 / (2.0 * FloatPi);
     FRotator R;
     R.Yaw = static_cast<INT>(atan2(static_cast<double>(Y), static_cast<double>(X)) * Scale);
     R.Pitch = static_cast<INT>(atan2(static_cast<double>(Z), static_cast<double>(Size2D())) * Scale);
@@ -119,6 +125,9 @@ FMatrix FCoords::Matrix() const
     return R;
 }
 
+// 0x00134396
+// pc (core 0x101441b0): the 1 meant for the corner is written to [3][1], and the corner is never set. nothing reads
+// either; the corner is 1 here.
 FMatrix FMatrix::TransposeAdjoint() const
 {
     FMatrix TA;
@@ -135,7 +144,7 @@ FMatrix FMatrix::TransposeAdjoint() const
     TA.M[2][2] = M[1][1] * M[0][0] - M[1][0] * M[0][1];
     TA.M[2][3] = 0.f;
     TA.M[3][0] = 0.f;
-    TA.M[3][1] = 0.f;
+    TA.M[3][1] = 1.f;
     TA.M[3][2] = 0.f;
     TA.M[3][3] = 1.f;
     return TA;
@@ -318,9 +327,9 @@ FVector FQuat::RotateVector(const FVector& V) const
     const FLOAT T = W * W - (Y * Y + Z * Z + X * X);
     const FLOAT D2 = (V.X * X + V.Z * Z + Y * V.Y) * 2.f;
     return FVector(
-        X * D2 + V.X * T + (V.Z * Y - Z * V.Y) * W2,
-        D2 * Y + T * V.Y + (V.X * Z - V.Z * X) * W2,
-        D2 * Z + V.Z * T + (X * V.Y - V.X * Y) * W2);
+        X * D2 + (V.X * T + (V.Z * Y - Z * V.Y) * W2),
+        D2 * Y + (T * V.Y + (V.X * Z - V.Z * X) * W2),
+        D2 * Z + (V.Z * T + (X * V.Y - V.X * Y) * W2));
 }
 
 const FQuat FQuat::Identity(0.f, 0.f, 0.f, 1.f);
