@@ -35,7 +35,7 @@ address,size,status,xbox,how,name
 10901f60,20,inline,,compiler-generated,GameSpyCDKeyResponseInterface::operator=(class GameSpyCDKeyResponseInterface const &)
 10901f80,39,unused,,nothing reaches it,FUN_10901f80
 10901fb0,79,unused,,nothing reaches it,FUN_10901fb0
-10902000,15,replaced,,reviewed: a slot of the windows feedback context's vtable; ours is Core's FFeedbackContextStdout,FUN_10902000
+10902000,15,changed,,"reviewed: the log file's Flush; written in the port: src/Launch/Src/Launch.cpp, FOutputDeviceLogFile. port: every line is flushed too, since the port's file writer holds megabytes where the pc's held 4 KB",FUN_10902000
 10902010,27,unused,,nothing reaches it,FUN_10902010
 10902030,365,replaced,,"reviewed: the windows error device (appError): logs the error and windows' last error, shuts objects down and fills the error history; ours is Core's stdout error device, which shuts objects down as well, and src/Port's crash handler",FUN_10902030
 109021b0,53,unused,,nothing reaches it,FUN_109021b0

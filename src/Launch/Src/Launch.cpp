@@ -172,6 +172,15 @@ public:
         Write(TEXT(": "));
         Write(Text);
         Write(TEXT("\n"));
+        // port: the pc's writer held 4 KB at most. the port's holds megabytes, so a crash would leave an empty log.
+        File->Flush();
+    }
+
+    // pc (exe 0x10902000)
+    void Flush() override
+    {
+        if (File)
+            File->Flush();
     }
 
     void Write(const TCHAR* Text)
