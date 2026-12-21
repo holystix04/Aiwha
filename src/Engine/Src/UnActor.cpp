@@ -6819,7 +6819,7 @@ void ASecurity::execNativePerform(FFrame& Stack, RESULT_DECL)
         {
             if (!appStricmp(GObjLoaders[i]->LinkerRoot->GetName(), *Param1))
             {
-                eventServerCallback(SecType, DigestToString(GObjLoaders[i]->Unknown90));
+                eventServerCallback(SecType, GObjLoaders[i]->QuickMD5()); // pc: core's ULinker::QuickMD5
                 return;
             }
         }
@@ -6833,7 +6833,7 @@ void ASecurity::execNativePerform(FFrame& Stack, RESULT_DECL)
             UFunction* Function = Cast<UFunction>(GObjObjects[i]);
             if (Function && !appStricmp(Function->GetFullName(), *FullName))
             {
-                eventServerCallback(SecType, DigestToString(Function->ScriptMD5));
+                eventServerCallback(SecType, Function->FunctionMD5()); // pc: core's UStruct::FunctionMD5
                 return;
             }
         }
@@ -8002,7 +8002,16 @@ void AActor::PostLoad()
     const FLOAT Y = DrawScale3D.Y * DrawScale;
     const FLOAT Z = DrawScale3D.Z * DrawScale;
     if (Abs(X) < 0.0001f && Abs(Y) < 0.0001f && Abs(Z) < 0.0001f)
+    {
         GLog->Logf(TEXT("%s is has a scale of Zero! Fix Immediately."), GetFullName());
+        // pc (engine 0x103c6f47): and in a message box when System.ini's [Warnings] DisplayZeroScaleWarning
+        // is set (False as shipped). the pc first takes the game's first viewport out of fullscreen; the
+        // port's message box shows over a fullscreen window, so that step is left out
+        UBOOL Display = 0;
+        GConfig->GetBool(TEXT("Warnings"), TEXT("DisplayZeroScaleWarning"), Display, TEXT("System.ini"));
+        if (Display)
+            appMsgf(0, TEXT("%s is has a scale of Zero! Fix Immediately."), GetFullName());
+    }
 
     for (INT i = 0; i < Attached.Num(); i++)
     {
@@ -8029,24 +8038,12 @@ void AActor::PostEditChange()
     ClearRenderData();
 }
 
-// 0x0009a96d. whether Name is this class's name followed by digits, as automatic names are.
-static UBOOL IsAutoName(UClass* Class, const TCHAR* Name)
-{
-    const TCHAR* Digit = Name + appStrlen(Name) - 1;
-    while (Digit > Name && *Digit >= TEXT('0') && *Digit <= TEXT('9'))
-        Digit--;
-    Digit++;
-    if (!*Digit)
-        return 0;
-    const INT Length = (INT)(Digit - Name);
-    return Length == appStrlen(Class->GetName()) && appStrnicmp(Name, Class->GetName(), Length) == 0;
-}
-
 // 0x0010ddf8
 FString AActor::GetDescription() const
 {
     FString Result;
-    if (IsAutoName(GetClass(), GetName()))
+    // an automatic name (the class's name and digits) stands alone (xbox 0x0009a96d, pc core's IsUselessName)
+    if (GetClass()->IsUselessName(GetName()))
     {
         Result = GetName();
     }

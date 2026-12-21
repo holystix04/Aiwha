@@ -2800,7 +2800,7 @@ namespace
                 const FLOAT TimeSeconds = Actor->Level->TimeSeconds;
                 const FSphere NoSphere(FVector(0.f, 0.f, 0.f), 0.f);
                 AActor* ProjectorBase = Actor->GetProjectorBase();
-                if (ProjectorBase->Projectors.Num() && !Viewport->IsPendingKill() && (ShowFlags & 0x20000000))
+                if (ProjectorBase->Projectors.Num() && !ViewportIsWire(Viewport) && (ShowFlags & 0x20000000))
                 {
                     RI->PushState(0x8000000e);
                     for (INT i = 0; i < ProjectorBase->Projectors.Num(); i++)
@@ -2821,7 +2821,7 @@ namespace
                     }
                     RI->PopState(0);
                 }
-                if (!Viewport->IsPendingKill() && (ShowFlags & 0x20000000))
+                if (!ViewportIsWire(Viewport) && (ShowFlags & 0x20000000))
                 {
                     RI->PushState(0x8000000e);
                     for (TMemLink<FProjectorRenderInfo*>* Link = Projectors; Link; Link = Link->Next)
@@ -3095,7 +3095,7 @@ namespace
                     RI->EnableLighting(1, 1, 0, nullptr, bLightingOnly, Data->BoundingSphere, 0);
                     RI->SetAmbientLight(FColor(0xff, 0xff, 0xff, 0xff));
                 }
-                else if (!Viewport->IsPendingKill())
+                else if (!ViewportIsWire(Viewport))
                 {
                     if (Actor->StaticMeshInstance && Actor->StaticMeshInstance->Unknown30.Colors.Num() == Mesh->VertexStream.Vertices.Num())
                         Instance = Actor->StaticMeshInstance;
@@ -3137,7 +3137,7 @@ namespace
             DrawUnbatchedStaticMesh(Data, SceneNode, Projectors, RI, Instance, bHardwareShader, bTangents);
 
         const DWORD ShowFlags = Viewport->Actor->ShowFlags;
-        if (!Viewport->IsPendingKill() && (ShowFlags & 0x20000000))
+        if (!ViewportIsWire(Viewport) && (ShowFlags & 0x20000000))
         {
             const FLOAT TimeSeconds = Actor->Level->TimeSeconds;
             for (INT i = 0; i < Actor->StaticMeshProjectors.Num(); i++)
@@ -3239,7 +3239,7 @@ namespace
         ABrush* Brush = Cast<ABrush>(Data->Actor);
         UModel* Model = Brush->Brush;
         UViewport* Viewport = SceneNode->Viewport;
-        if (Model && Brush->IsABrush() && Brush->bStatic && !Brush->IsAVolume() && !Viewport->IsPendingKill() && !Brush->bSelected)
+        if (Model && Brush->IsABrush() && Brush->bStatic && !Brush->IsAVolume() && !ViewportIsWire(Viewport) && !Brush->bSelected)
             return;
 
         UEngine* Engine = Cast<UClient>(Viewport->GetOuter())->Engine;
@@ -3791,7 +3791,7 @@ namespace
 
             const INT BaseVertex = RI->SetDynamicStream(VS_FixedFunction, &Vertices);
             const INT FirstIndex = RI->SetDynamicIndexBuffer(&Indices, BaseVertex);
-            if (!Viewport->IsPendingKill())
+            if (!ViewportIsWire(Viewport))
                 RI->SetMaterial(Fluid->Skins.Num() ? Fluid->Skins[0] : nullptr, nullptr, nullptr, nullptr);
             else
             {
@@ -3828,14 +3828,15 @@ namespace
         }
     }
 
-    // 0x001436ed. each channel from A at 0 to B at 1.
+    // 0x001436ed (pc 0x10338390). each channel from A at 0 to B at 1, cut to a whole number as both builds'
+    // _ftol does
     FColor LerpColor(const FColor& A, const FColor& B, FLOAT Alpha)
     {
         const FLOAT Inv = 1.f - Alpha;
-        const BYTE R = static_cast<BYTE>(appRound(A.R * Inv + B.R * Alpha));
-        const BYTE G = static_cast<BYTE>(appRound(A.G * Inv + B.G * Alpha));
-        const BYTE Blue = static_cast<BYTE>(appRound(A.B * Inv + B.B * Alpha));
-        const BYTE Al = static_cast<BYTE>(appRound(A.A * Inv + B.A * Alpha));
+        const BYTE R = static_cast<BYTE>(static_cast<INT>(A.R * Inv + B.R * Alpha));
+        const BYTE G = static_cast<BYTE>(static_cast<INT>(A.G * Inv + B.G * Alpha));
+        const BYTE Blue = static_cast<BYTE>(static_cast<INT>(A.B * Inv + B.B * Alpha));
+        const BYTE Al = static_cast<BYTE>(static_cast<INT>(A.A * Inv + B.A * Alpha));
         return FColor(Blue, G, R, Al);
     }
 

@@ -1322,7 +1322,6 @@ engine.dll,104ee8b0,same,checked by hand
 engine.dll,103ec0b0,same,checked by hand
 engine.dll,104e98a0,same,checked by hand
 engine.dll,1032d130,same,"checked by hand: PlayerShootingGhosts, inlined"
-engine.dll,103f0c60,new,"checked by hand: SetFocus(FVector), which sets FocalPoint; our source has only the actor overload, which the xbox pair is"
 engine.dll,103f0d30,same,"checked by hand: our SetFocus(AActor*), xbox 0x000fdb03"
 engine.dll,104ee940,same,checked by hand
 engine.dll,104e9680,same,checked by hand: the flag tested is bHidden
@@ -4256,3 +4255,399 @@ engine.dll,10528f90,unused,"checked by hand: FindVertexIndex, called only from U
 engine.dll,105293d0,unused,"checked by hand: FindEdgeIndex, called only from UStaticMesh::Build (10529500), which the game never runs: every static mesh in the pc's data has InternalVersion 9 or more, so PostLoad never builds, and PostEditChange is the editor's"
 engine.dll,10527b00,unused,"checked by hand: which side of a plane a triangle's three corners lie on (front, back or both), for UStaticMesh::Build (10529500) and BuildBSPCollision only; the game never builds a static mesh (every one in the pc's data has InternalVersion 9 or more)"
 engine.dll,10508b70,same,"checked by hand: AnalogTrack::Serialize: the packed keys from version 141 with the old rotations repacked before 151, and the older full keys packed on load (the position scale, the byte times, the keys inserted and blended over gaps of more than 255 frames), as ours"
+engine.dll,10301050,inline,"frees memory through GMalloc (its Free slot); appFree in our headers, a copy the compiler kept"
+engine.dll,10302220,inline,"frees memory through GMalloc (its Free slot); appFree in our headers, a copy the compiler kept"
+engine.dll,1032daf0,inline,"a one-argument call to GMalloc's allocation slot; operator new or appMalloc from our headers, reached from the karma library's catch code and the roq movie code"
+engine.dll,103020b0,inline,"UNetConnection's override of the pc's UPlayer::CheckPad, returning false; a trivial body from a class declaration (ReadInput beside it is inline too). our UPlayer leaves CheckPad to UViewport and UClient"
+engine.dll,10302980,inline,compiler-generated destructor of a struct with two FStrings
+engine.dll,10304700,inline,"TArray destructor body (frees the data unless the array is flagged), from our headers; reached from unwind funclets"
+engine.dll,10304d00,inline,TArray<FString>::Empty: destroys the strings and reallocates; an instance of our TArray template
+engine.dll,103052d0,inline,compiler-generated destructor helper of UNetConnection's members
+engine.dll,10305480,inline,"TArray destructor body (frees the data unless the array is flagged), from our headers"
+engine.dll,103059c0,inline,"TArray copy (empties, then copies the data and count); an instance of our TArray template"
+engine.dll,10305a90,inline,"TArray copy (empties, then copies the data and count); an instance of our TArray template"
+engine.dll,10305ae0,inline,"TArray copy (empties, then copies the data and count); an instance of our TArray template"
+engine.dll,10305c10,inline,TArray resize through Remove or AddZeroed and Realloc; an instance of our TArray template
+engine.dll,10305e20,inline,TArray destructor that destroys each element; an instance of our TArray template
+engine.dll,10306840,inline,TArray operator=; an instance of our TArray template
+engine.dll,10306c90,inline,TArray destructor that destroys each element; an instance of our TArray template
+engine.dll,10317270,inline,TArray<FPlayerNameInfo> destructor; an instance of our TArray template
+engine.dll,103172e0,inline,TArray<FVoiceChatterInfo> destructor; an instance of our TArray template
+engine.dll,10317370,inline,TArray<FSquadObjective> destructor; an instance of our TArray template
+engine.dll,10317570,inline,TArray<FSubtitleGroup> destructor; an instance of our TArray template
+engine.dll,103175d0,inline,TArray<FSubtitleEntry> destructor; an instance of our TArray template
+engine.dll,1031a680,same,the FTranslationMatrix constructor (identity with the delta in the last row); ours is FTranslationMatrix in src/Core/Src/UnMath.cpp
+engine.dll,1032d8d0,same,"checked by hand: operator<< for FStaticMeshSection, the same fields in the same order as ours in UnStaticMesh.cpp; ours also serializes the xbox's compiled push buffer when one is set, which is null after loading. the source index missed ours"
+engine.dll,1032db70,same,"clears GCubemapManager; ours is UCubemapManager::Release (xbox 0x000b1224), called from UGameEngine::LoadMap as here"
+engine.dll,1032ea20,inline,a destructor that only resets the vtable to FRenderResource's; compiler-generated
+engine.dll,1032ea50,inline,compiler-generated scalar deleting destructor of a render resource
+engine.dll,1032ea80,inline,a destructor that only resets the vtable to FRenderResource's; compiler-generated
+engine.dll,1032eae0,inline,compiler-generated scalar deleting destructor of a render resource
+engine.dll,1032fbf0,inline,"TArray destructor that destroys each element, from UStaticMesh's destructor; an instance of our TArray template"
+engine.dll,103315e0,inline,TArray::Empty; an instance of our TArray template
+engine.dll,10332c50,inline,"compiler-generated destructor of TVertexStream<FStaticMeshUV> (frees its array, resets the vtable)"
+engine.dll,10332df0,inline,"compiler-generated destructor of TVertexStream<FStaticMeshUVRaw> (frees its array, resets the vtable)"
+engine.dll,10332fd0,inline,"compiler-generated destructor of the static mesh vertex stream (frees its array, resets the vtable)"
+engine.dll,10333040,inline,"compiler-generated destructor of the static mesh colour stream (frees its array, resets the vtable)"
+engine.dll,103330b0,inline,"compiler-generated destructor of the static mesh tangent stream (frees its array, resets the vtable)"
+engine.dll,10333410,replaced,"renderer: FStaticMeshColorStream's GetSize (colour, specular); the port's FStaticMeshColorStream (UnStaticMesh.h) covers it"
+engine.dll,10333420,replaced,"renderer: FStaticMeshColorStream's GetComponents (colour, specular); the port's FStaticMeshColorStream (UnStaticMesh.h) covers it"
+engine.dll,10333440,replaced,renderer: FStaticMeshColorStream's GetStreamData; the port's FStaticMeshColorStream (UnStaticMesh.h) covers it
+engine.dll,10333470,replaced,renderer: FStaticMeshColorStream's GetRawStreamData; the port's FStaticMeshColorStream (UnStaticMesh.h) covers it
+engine.dll,10333490,inline,compiler-generated scalar deleting destructor of the static mesh colour stream
+engine.dll,10333600,replaced,"renderer: the static mesh instance colour stream's GetSize (colour, diffuse); the port's FStaticMeshInstanceColorStream (UnStaticMesh.h) covers it"
+engine.dll,10333610,replaced,"renderer: the static mesh instance colour stream's GetComponents (colour, diffuse); the port's FStaticMeshInstanceColorStream (UnStaticMesh.h) covers it"
+engine.dll,10333630,replaced,renderer: the static mesh instance colour stream's GetStreamData; the port's FStaticMeshInstanceColorStream (UnStaticMesh.h) covers it
+engine.dll,10333660,replaced,renderer: the static mesh instance colour stream's GetRawStreamData; the port's FStaticMeshInstanceColorStream (UnStaticMesh.h) covers it
+engine.dll,10333680,inline,compiler-generated scalar deleting destructor of the static mesh instance colour stream
+engine.dll,10334a90,same,"checked by hand: ours is FStaticMeshLegacyMaterial's operator<< in UnStaticMesh.h (xbox 0x0009741b): the object, a skipped byte array before version 147, then an int"
+engine.dll,10336610,replaced,"renderer: FStaticMeshVertexStream's GetComponents (float position and normal, 24-byte vertices on the pc); the port's FStaticMeshVertexStream (UnStaticMesh.h) covers it"
+engine.dll,10336630,replaced,renderer: FStaticMeshVertexStream's GetSize; the port's FStaticMeshVertexStream (UnStaticMesh.h) covers it
+engine.dll,10336640,replaced,renderer: FStaticMeshVertexStream's GetStreamData; the port's FStaticMeshVertexStream (UnStaticMesh.h) covers it
+engine.dll,10336670,replaced,renderer: FStaticMeshVertexStream's GetRawStreamData; the port's FStaticMeshVertexStream (UnStaticMesh.h) covers it
+engine.dll,10336690,inline,compiler-generated scalar deleting destructor of the static mesh vertex stream
+engine.dll,103367b0,replaced,renderer: FStaticMeshTangentStream's GetComponents (float tangent and binormal on the pc); the port's FStaticMeshTangentStream (UnStaticMesh.h) covers it
+engine.dll,103367d0,replaced,renderer: FStaticMeshTangentStream's GetSize; the port's FStaticMeshTangentStream (UnStaticMesh.h) covers it
+engine.dll,103367e0,replaced,renderer: FStaticMeshTangentStream's GetStreamData; the port's FStaticMeshTangentStream (UnStaticMesh.h) covers it
+engine.dll,10336810,replaced,renderer: FStaticMeshTangentStream's GetRawStreamData; the port's FStaticMeshTangentStream (UnStaticMesh.h) covers it
+engine.dll,10336830,inline,compiler-generated scalar deleting destructor of the static mesh tangent stream
+engine.dll,10337490,same,"the FInverseRotationMatrix constructor (FMatrix(0, Rot).Inverse()); ours is FInverseRotationMatrix in src/Core/Src/UnMath.cpp"
+engine.dll,10338390,same,"checked by hand: the per-channel colour lerp, xbox 0x001436ed (the same code, both truncate with _ftol); ours is LerpColor in UnRenderLevel.cpp, which rounds instead"
+engine.dll,1033a940,inline,a destructor that only resets the vtable to FRenderResource's; compiler-generated
+engine.dll,1033a970,inline,compiler-generated scalar deleting destructor of a render resource
+engine.dll,1033a9a0,inline,a destructor that only resets the vtable to FRenderResource's; compiler-generated
+engine.dll,1033aa10,inline,compiler-generated scalar deleting destructor of a render resource
+engine.dll,10347110,same,"the ClientSetBadCDKey event wrapper, called by ipdrv's master server link; ours is EventClientSetBadCDKey in src/IpDrv/Src/UnMasterServer.cpp"
+engine.dll,10347680,inline,compiler-generated constructor of ShowMenu's event parameters (five FStrings)
+engine.dll,10347840,inline,compiler-generated destructor of an event's parameters (three FStrings)
+engine.dll,103478a0,inline,compiler-generated constructor of ClientOpenXMenu's event parameters (FStrings)
+engine.dll,10348a50,inline,compiler-generated constructor of PreLogin's event parameters (FStrings)
+engine.dll,10348b30,inline,compiler-generated constructor of Login's event parameters (FStrings)
+engine.dll,1034b170,inline,"returns ExtraCost; an accessor the xbox inlines into ctgame's path code, where ours reads the field"
+engine.dll,1034b180,inline,"returns cost plus FutureCost; an accessor the xbox inlines into ctgame's path code, where ours reads the fields"
+engine.dll,1034ecc0,inline,compiler-generated constructor of LoadingStarted's event parameters (four FStrings)
+engine.dll,1034ed30,inline,compiler-generated destructor of LoadingStarted's event parameters (four FStrings)
+engine.dll,10354df0,inline,"returns the stimulus's Location; an accessor ctgame's AddStimulusGoals reads, where ours reads the field"
+engine.dll,103550a0,inline,an empty pc-only UEngine virtual; a trivial body from a class declaration
+engine.dll,10355130,inline,an empty pc-only UEngine virtual; a trivial body from a class declaration
+engine.dll,10355150,inline,an empty pc-only UEngine virtual; a trivial body from a class declaration
+engine.dll,103551c0,inline,a pc-only UEngine virtual returning false; a trivial body from a class declaration
+engine.dll,10355cb0,inline,a destructor that only resets the vtable to FRenderResource's; compiler-generated
+engine.dll,10355cc0,inline,a destructor that only resets the vtable to FRenderResource's; compiler-generated
+engine.dll,10355d90,inline,an empty UViewport virtual the windows viewport overrides; a trivial body from a class declaration
+engine.dll,10355da0,inline,an empty UViewport virtual the windows viewport overrides; a trivial body from a class declaration
+engine.dll,10355e00,unused,"checked by hand: whether the view actor's RendMap is an editor perspective mode; ProcessNode calls it only under GIsEditor (0x104da540), so only the editor reaches it"
+engine.dll,10355f50,inline,an empty UViewport virtual the windows viewport overrides; a trivial body from a class declaration
+engine.dll,10355f60,inline,an empty UViewport virtual the windows viewport overrides; a trivial body from a class declaration
+engine.dll,10355f70,inline,"a UViewport virtual returning false, which the windows viewport overrides; a trivial body from a class declaration"
+engine.dll,10355f80,inline,an empty UViewport profiling virtual; a trivial body from a class declaration
+engine.dll,10355f90,inline,a UViewport profiling virtual returning 0; a trivial body from a class declaration
+engine.dll,10355fa0,inline,a UViewport profiling virtual returning 0; a trivial body from a class declaration
+engine.dll,10355ff0,replaced,"renderer: a pc-only FBaseTexture virtual (the byte at +0x10), shared by every texture interface's vtable and read only by d3ddrv; nothing in the port's renderer covers it yet"
+engine.dll,10356000,replaced,"renderer: a pc-only FBaseTexture virtual (the byte at +0x11), shared by every texture interface's vtable and read only by d3ddrv; nothing in the port's renderer covers it yet"
+engine.dll,10356010,inline,compiler-generated scalar deleting destructor of a texture render interface
+engine.dll,10358800,inline,a destructor that only resets the vtable to FRenderResource's; compiler-generated
+engine.dll,10358850,inline,compiler-generated scalar deleting destructor of a render resource
+engine.dll,10359530,inline,an empty UAudioSubsystem virtual; a trivial body from a class declaration
+engine.dll,10359540,inline,an empty UAudioSubsystem virtual; a trivial body from a class declaration
+engine.dll,10359620,inline,a UAudioSubsystem virtual returning 0; a trivial body from a class declaration
+engine.dll,10359780,inline,compiler-generated destructor helper of UAudioSubsystem's members
+engine.dll,10359c30,inline,"CDKeyResponseInterface's empty GetResponse, the base of the cd key responder; a trivial body from a class declaration"
+engine.dll,1035a9d0,inline,destroys a run of 0xa4-byte elements through their virtual destructors; TArray::Remove's element loop from our template
+engine.dll,1035f390,inline,a destructor that only resets the vtable to FRenderResource's; compiler-generated
+engine.dll,1035f3c0,inline,compiler-generated scalar deleting destructor of a render resource
+engine.dll,10360300,replaced,"renderer: the GetDebugColor event wrapper, called only by the pc's debug display of actors under show flags (104d7b60); nothing in the port's renderer covers it yet"
+engine.dll,10361430,same,"operator<< for FKeyValuePair (key, value); ours is in src/IpDrv/Src/UnMasterServer.cpp"
+engine.dll,103619a0,inline,"sets a squad member's MovementRole by GetMemberIndex; ours has it inline in UStateTether::OnActivate (CTStates.cpp), as the xbox"
+engine.dll,10362fa0,inline,compiler-generated scalar deleting destructor of a texture render interface
+engine.dll,103631d0,same,"checked by hand: FBspVertex's operator<< (position, the two uv pairs, the normal from version 109) as ours in UnModel.h (xbox 0x000ab555)"
+engine.dll,103636e0,inline,"TArray destructor that destroys each element, from FTerrainTools' destructor; an instance of our TArray template"
+engine.dll,10363ce0,inline,"TArray destructor that destroys each element, from UModel's destructor; an instance of our TArray template"
+engine.dll,103683e0,inline,frees a TArray member at +0x10; compiler-generated destructor from our TArray template
+engine.dll,103684a0,inline,frees a TArray member at +0x20; compiler-generated destructor from our TArray template
+engine.dll,1036d440,inline,TArray::Empty; an instance of our TArray template
+engine.dll,1036d480,inline,TArray::Empty; an instance of our TArray template
+engine.dll,10376ca0,inline,TArray<FRebuildOptions> destructor; an instance of our TArray template
+engine.dll,10376db0,inline,compiler-generated destructor helper of UFont's members
+engine.dll,10376ea0,inline,TArray<FLevelLoadingInfoEntry> destructor; an instance of our TArray template
+engine.dll,10376f00,inline,TArray<FLoadingHint> destructor; an instance of our TArray template
+engine.dll,10377090,replaced,"renderer: FBspVertexStream's GetComponents (float position and normal, two uv sets: 40-byte vertices); the port's FBspVertexStream (UnModel.h) covers it"
+engine.dll,103770c0,replaced,renderer: FBspVertexStream's GetSize; the port's FBspVertexStream (UnModel.h) covers it
+engine.dll,103770d0,replaced,renderer: FBspVertexStream's GetStreamData; the port's FBspVertexStream (UnModel.h) covers it
+engine.dll,10377100,replaced,renderer: FBspVertexStream's GetRawStreamData; the port's FBspVertexStream (UnModel.h) covers it
+engine.dll,10377120,inline,compiler-generated scalar deleting destructor of FBspVertexStream
+engine.dll,103771e0,inline,compiler-generated destructor helper of ULevel's members
+engine.dll,103776a0,inline,"TArray copy (empties, then copies the data and count); an instance of our TArray template"
+engine.dll,10377830,inline,TArray<FKeyValuePair>::Empty; an instance of our TArray template
+engine.dll,103778b0,inline,"TArray copy (empties, then copies the data and count); an instance of our TArray template"
+engine.dll,10377db0,inline,"TArray copy (empties, then copies the data and count); an instance of our TArray template"
+engine.dll,10378030,inline,frees a TArray member at +0x1c; compiler-generated destructor from our TArray template
+engine.dll,10378570,inline,TArray resize through Remove or AddZeroed and Realloc; an instance of our TArray template
+engine.dll,10378960,inline,TArray resize through Remove or AddZeroed and Realloc; an instance of our TArray template
+engine.dll,1037a1a0,inline,TArray resize through Remove or AddZeroed and Realloc; an instance of our TArray template
+engine.dll,1037ccb0,same,"operator<< for FPlayerResponseLine, called by ipdrv's server query; ours is in src/IpDrv/Src/UnMasterServer.cpp (xbox 0x0022f0de)"
+engine.dll,1037e210,same,"checked by hand: operator<< for FModelUnknown30 (actor, visibility bytes, two ints, the stride after version 90, the bounds after 106); ours is in UnModel.cpp (xbox 0x000abb8e)"
+engine.dll,10380ed0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103811f0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10381770,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103817f0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10381a20,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10381c90,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10381cf0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10381d50,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10387910,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,10388db0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103c5b50,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103c7e60,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103c8580,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103ca6f0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103ca750,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103ca7e0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103cbd70,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103cefa0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103e4180,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103f8d90,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103f8e30,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103f98f0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103fd230,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103c35d0,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103df010,inline,"a TArray's destructor, from our headers' templates"
+engine.dll,103c3610,inline,"a destructor freeing a TArray held at +8 of a struct: compiler-made, from our headers' templates"
+engine.dll,1037f0f0,inline,"a TArray of TMap pairs taking over another's memory, from our headers' templates"
+engine.dll,103c2e90,inline,"a TArray taking over another's memory, from our headers' templates"
+engine.dll,1037f750,inline,"TArray::SetSize for 0x14-byte TMap pairs (remove or add zeroed), from our headers' templates"
+engine.dll,103c3650,inline,"TArray::SetSize (remove or add zeroed), from our headers' templates"
+engine.dll,10380ae0,inline,"TArray::AddUniqueItem, from our headers' templates"
+engine.dll,103ac800,inline,"TArray::AddUniqueItem, from our headers' templates; CheckBattle's mBattleBaddies.AddUniqueItem"
+engine.dll,103df6e0,inline,"TArray::AddUniqueItem, from our headers' templates"
+engine.dll,103df070,inline,"TArray::RemoveItem, from our headers' templates; UViewport::Destroy's Client->Viewports.RemoveItem"
+engine.dll,103d4780,inline,"TArray::FindItem, from our headers' templates"
+engine.dll,10380fb0,inline,"TArray::operator=, from our headers' templates"
+engine.dll,103813c0,inline,"TArray::operator=, from our headers' templates"
+engine.dll,103c7a90,inline,"TArray::operator=, from our headers' templates"
+engine.dll,10381bd0,inline,"a TMap's default constructor (no hash, HashCount 8, Rehash), from our headers' templates"
+engine.dll,103987d0,inline,"TMap::operator= (copies the pairs and HashCount, then Rehash), from our headers' templates"
+engine.dll,103f73f0,inline,compiler-made destructor of a TMap pair whose value is an FString at +4
+engine.dll,103f7400,inline,compiler-made destructor of a TMap pair whose value is an FString at +4
+engine.dll,103f9880,inline,"a TMap's destructor (frees the hash, then the pairs), a member of FStatGraph; from our headers' templates"
+engine.dll,103f99b0,inline,"a TMap's destructor (frees the hash, then the pairs), a member of FStatGraph; from our headers' templates"
+engine.dll,103e25f0,inline,"compiler-made destructor of FProfileInfo (three FStrings at 0, 8 and 0x10)"
+engine.dll,103c6670,inline,compiler-made destructor of a mesh struct holding an FAnimMeshVertexStream at 0x14 and an FRawIndexBuffer at 0x38
+engine.dll,103cc800,inline,"compiler-made constructor of a mesh member struct (FRawIndexBuffer at +4, empty TArray at 0x1c), from USkeletalMesh's and UVertMesh's constructors"
+engine.dll,103cc7b0,inline,"compiler-made destructor of that mesh member struct (its TArray, then the FRawIndexBuffer)"
+engine.dll,103f76a0,inline,"compiler-made destructor of a commandlet (ConditionalDestroy, ~UCommandlet); only its scalar deleting destructor calls it"
+engine.dll,103f8a80,inline,"UGlobalTempObjects' constructor (vtable 0x1066e440, empty array, AddToRoot), the inline one in CppText/UGlobalTempObjects.h; UEngine::Init makes it"
+engine.dll,103f8b10,inline,"UGlobalTempObjects' compiler-made destructor (ConditionalDestroy, its array, ~UObject)"
+engine.dll,103adab0,inline,"a scalar deleting destructor, made by the compiler (the vtable it sets is its own, 0x10669154)"
+engine.dll,103fc270,inline,"a scalar deleting destructor over ~FArchiveCountMem, made by the compiler"
+engine.dll,103a78b0,inline,"ConstructObject<T>: StaticConstructObject with no template and GError, from the engine's headers"
+engine.dll,103de300,inline,the ParseObject<UClass> template from the engine's headers; our UViewport::Exec (UnIn.cpp) passes UClass::StaticClass() to ParseObject itself
+engine.dll,103df140,inline,"TObjectIterator<APawn>::operator++, from the engine's headers; our UViewport::Exec (UnIn.cpp) walks GObjObjects itself"
+engine.dll,103df5e0,inline,"TObjectIterator::operator++ wrapper (next index after the current object), from the engine's headers; UViewport::Exec's loops are written over GObjObjects in ours"
+engine.dll,103df5a0,inline,"TObjectIterator::operator++ wrapper (next index after the current object), from the engine's headers; UViewport::Exec's loops are written over GObjObjects in ours"
+engine.dll,103fb610,inline,"TObjectIterator<UObject>::operator++ (any object, optionally within an outer), from the engine's headers; our callers walk GObjObjects themselves"
+engine.dll,103dd6f0,inline,"FStringOutputDevice's constructor, from our UnOutputDevice.h"
+engine.dll,103dd720,inline,"FStringOutputDevice::Serialize (*this += Text), from our UnOutputDevice.h"
+engine.dll,103dd760,inline,"FReplay::Replaying: Ar && !bRecording; our FInputReplay::Start (UnIn.cpp) tests the two fields in place, as the xbox"
+engine.dll,103c53a0,inline,"operator<< for FVertInfluence (weight, point, bone), the friend in our UnSkeletalMesh.h"
+engine.dll,103c5670,inline,"operator<< for FMeshWedge (vertex index, u, v), the friend in our UnSkeletalMesh.h"
+engine.dll,103c6020,inline,"operator<< for FSkelMeshFace (three wedges, material, byte, smoothing groups), the friend in our UnSkeletalMesh.h"
+engine.dll,103abe00,inline,"the iMuse part of APawn::PostScriptDestroyed: clears GIMusePlayerPawn or removes the pawn from mBattleBaddies; the xbox inlines it, and our APawn::PostScriptDestroyed (UnActor.cpp) has it in place"
+engine.dll,103d49d0,inline,"an instance of our Sort template (UnTemplate.h) ordering the sources by Priority (+0x30), as SortSourcesByPriority in UnAudio.cpp"
+engine.dll,103fa250,inline,adds one memory count (three ints) to another; our FEngineMemStats::Update (UnGame.cpp) sums in place
+engine.dll,103fa690,inline,adds one memory budget (four ints) to another; our FEngineMemStats::Update (UnGame.cpp) sums in place
+engine.dll,103fa630,inline,"makes a memory budget from a count (max, 0, slack - max, 0); our FEngineMemStats::Update (UnGame.cpp) does it in place"
+engine.dll,103fa980,inline,"FMemStats::GetStat: FString::Printf(""%.3f,"", value / 1048576); the xbox inlines it into FEngineMemStats::SaveRow (0x0016ae16 calls Printf 28 times), as ours"
+engine.dll,103fa280,inline,"FString::Printf(""%d"") of an int, a small helper; SaveMemReport (UnGame.cpp) formats the build number in place"
+engine.dll,103fb910,inline,"a string plus Printf(""%d"") of an int, a small helper; SaveMemReport (UnGame.cpp) builds the file name in place"
+engine.dll,103dde40,inline,"trivial: UViewport::GetServer returns 0, a body from the class declaration; nothing in our viewport needs it"
+engine.dll,103de0b0,inline,trivial: the base UViewport::CheckPad returns 1; our UPortViewport::CheckPad returns true
+engine.dll,103e24b0,inline,an empty Tick in UProfileManager's vtable; our FProfileManager (UnProfile.h) has none
+engine.dll,103f7210,inline,trivial: the base UEngine::ChallengeResponse returns 0; UGameEngine::ChallengeResponse (UnLevel.cpp) overrides it
+engine.dll,103a7410,same,"FFrameGrid::GetVertexPosLocal: the grid point x*Spacing + Origin (half a step more on odd columns of a hex grid, rows 0.866025 apart), Origin.Z; as FDistortionGrid::GridToWorld (UnRender.cpp, xbox 0x001a1d8f)"
+engine.dll,103a7a70,same,"FFrameGrid::GetNearestIndex: rounds (P - Origin) / Spacing (0.866025 rows for hex grids), clamped to the grid; as FDistortionGrid::WorldToGrid (UnRender.cpp, xbox 0x001a1e09)"
+engine.dll,103a9450,same,"FFrameGrid::Tick: step 1/UpdateRate, Accumulator += delta, simulate one step, Accumulator -= step, returns 1; as FDistortionGrid::Update (UnRender.cpp), the xbox's 0x001a2f0c"
+engine.dll,103a9780,same,"FFrameGrid::Init: the same defaults (spacing 6.4516, 32x32, speed 90.14, damp 0.5, drop rate 60, force -0.7..0.7, update rate 50, alpha 10/0x80, wave 62000/5000/10, origin -100,-100,0.9) and 0x400-entry arrays as FDistortionGrid's constructor (UnRender.cpp, 0x001a2f5f)"
+engine.dll,103a95e0,unused,"FFrameGrid::execSonicPulse, exported but FFrameGrid is not a UObject: no native table or code refers to it, so script cannot call it (SonicPulse itself is reached through UFrameFX)"
+engine.dll,103a7560,replaced,"renderer: FFrameGrid's vertex stream GetSize (SizeX*SizeY*36), the PC's d3d stream for the frame distortion grid; the port's FDistortionGrid::FStream and FIndices (UnRender.cpp) cover it"
+engine.dll,103a7590,replaced,"renderer: FFrameGrid's vertex stream GetComponents (position, normal, diffuse, uv), the PC's d3d stream for the frame distortion grid; the port's FDistortionGrid::FStream and FIndices (UnRender.cpp) cover it"
+engine.dll,103a75d0,replaced,"renderer: FFrameGrid's index buffer GetSize ((SizeX-1)*(SizeY-1)*12), the PC's d3d stream for the frame distortion grid; the port's FDistortionGrid::FStream and FIndices (UnRender.cpp) cover it"
+engine.dll,103a7b30,replaced,"renderer: FFrameGrid's index buffer GetContents, a jump to FillIndexBuffer, the PC's d3d stream for the frame distortion grid; the port's FDistortionGrid::FStream and FIndices (UnRender.cpp) cover it"
+engine.dll,103a9500,replaced,"renderer: FFrameGrid's vertex stream GetStreamData, a jump to FillVertexBuffer, the PC's d3d stream for the frame distortion grid; the port's FDistortionGrid::FStream and FIndices (UnRender.cpp) cover it"
+engine.dll,103a79c0,inline,compiler-made destructor of FFrameGrid's vertex stream (sets the FRenderResource vtable)
+engine.dll,103a79f0,inline,compiler-made destructor of FFrameGrid's index buffer (sets the FRenderResource vtable)
+engine.dll,103a8af0,inline,"a scalar deleting destructor, made by the compiler, of FFrameGrid's vertex stream"
+engine.dll,103a8ba0,inline,"a scalar deleting destructor, made by the compiler, of FFrameGrid's index buffer"
+engine.dll,103dccb0,replaced,"renderer: the beam emitter's index buffer GetSize; the pc draws beams from one dynamic vertex and index buffer, where the port writes the triangles itself, as the xbox: UBeamEmitter::RenderParticles (UnParticleRender.cpp) covers it"
+engine.dll,103dccd0,replaced,"renderer: the beam emitter's index buffer GetContents, six indices per quad of each active beam's sheets; the pc draws beams from one dynamic vertex and index buffer, where the port writes the triangles itself, as the xbox: UBeamEmitter::RenderParticles (UnParticleRender.cpp) covers it"
+engine.dll,103dcf40,replaced,"renderer: the beam emitter's vertex streams' GetComponents (position, diffuse, uv); the pc draws beams from one dynamic vertex and index buffer, where the port writes the triangles itself, as the xbox: UBeamEmitter::RenderParticles (UnParticleRender.cpp) covers it"
+engine.dll,103dcf70,replaced,"renderer: GetSize of the beam emitter's array-backed vertex stream (24-byte vertices); the pc draws beams from one dynamic vertex and index buffer, where the port writes the triangles itself, as the xbox: UBeamEmitter::RenderParticles (UnParticleRender.cpp) covers it"
+engine.dll,103dcf80,replaced,"renderer: GetStreamData of the beam emitter's array-backed vertex stream (copies the array); the pc draws beams from one dynamic vertex and index buffer, where the port writes the triangles itself, as the xbox: UBeamEmitter::RenderParticles (UnParticleRender.cpp) covers it"
+engine.dll,103dcfb0,replaced,"renderer: GetRawStreamData of the beam emitter's vertex streams; the pc draws beams from one dynamic vertex and index buffer, where the port writes the triangles itself, as the xbox: UBeamEmitter::RenderParticles (UnParticleRender.cpp) covers it"
+engine.dll,103dd380,replaced,"renderer: GetSize of the beam emitter's dynamic vertex stream; the pc draws beams from one dynamic vertex and index buffer, where the port writes the triangles itself, as the xbox: UBeamEmitter::RenderParticles (UnParticleRender.cpp) covers it"
+engine.dll,103dd3a0,replaced,"renderer: GetStreamData of the beam emitter's dynamic vertex stream, which asks the emitter (slot 0xa4) to fill it; the pc draws beams from one dynamic vertex and index buffer, where the port writes the triangles itself, as the xbox: UBeamEmitter::RenderParticles (UnParticleRender.cpp) covers it"
+engine.dll,103dad80,inline,compiler-made destructor of the beam emitter's index buffer (sets the FRenderResource vtable)
+engine.dll,103dce70,inline,"a scalar deleting destructor, made by the compiler, of the beam emitter's index buffer"
+engine.dll,103dcfd0,inline,"a scalar deleting destructor, made by the compiler, of the beam emitter's array-backed vertex stream"
+engine.dll,103dd3c0,inline,"a scalar deleting destructor, made by the compiler, of the beam emitter's dynamic vertex stream"
+engine.dll,103857c0,same,"operator<< for FServerResponseLine (id, ip, ports, names, counts, then the info and player arrays); as the static operator<< in UnMasterServer.cpp, which the xbox inlines into its callers"
+engine.dll,103865e0,same,"FLightMap::Serialize: seven compact indices, the matrix and three vectors, static lights from version 107 (an int below 108), level and revision from 110; as operator<<(FArchive&, FLightMap&) in UnModel.cpp"
+engine.dll,103975e0,same,"FBspSection::Serialize: render resource, vertices, revision, material, nodes, poly flags, light map index (none below 107); the same order on disk as operator<<(FArchive&, FBspSection&) in UnModel.cpp, where the stream is a member"
+engine.dll,103c4630,same,"FSkinVertexStream::Serialize: render resource, an object when not persistent, revision, two ints and the vertices; as operator<<(FArchive&, FSkinVertexStream&) in UnSkeletalMesh.cpp, which skips the two ints"
+engine.dll,103ac210,same,"GetActiveSounds: the battle cue, episode, room and overlay put first in turn, as GetActiveSounds (0x00179ced) in UnIMuse.cpp"
+engine.dll,103ac3c0,same,"PlayerWentDown: down loop, fade overrides on the active sounds, switch to the loop, end the episode, clear the overlay, mark the player down; as PlayerWentDown (0x00179e81) in UnIMuse.cpp"
+engine.dll,103acba0,same,"PlayerGotUp: back to the room and overlay, the battle cue, or the battle lost; to the room clears it; clears the down bit; as PlayerGotUp (0x0017a412) in UnIMuse.cpp"
+engine.dll,103d1b70,same,"the sine fade curve, sin(x*pi/2) clamped to 0..1; FadeSine (0x00070d32) in UnAudio.cpp"
+engine.dll,103d1c50,same,"the decibel fade curve, 10^((x*100-100)/20) clamped to 0..1; FadeDecibel (0x00070d68) in UnAudio.cpp"
+engine.dll,103d1ca0,same,"the mirrored decibel curve, 2x minus the decibel curve; FadeDecibelMirrored (0x00070db3) in UnAudio.cpp"
+engine.dll,103d1dc0,same,"FSoundFade::GetValue: maps the position through the curve, then stops at the target; as ours in UnAudio.cpp (0x00070ed8)"
+engine.dll,103d2240,same,"FWaveModInfo::ReadWaveInfo, written from the pc's code in UnAudio.cpp (UnSoundData.h): pointers to the riff wave's fmt, data and smpl fields, which the low quality downsampling changes in place. the port's ALAudio.cpp has its own reader for its buffers"
+engine.dll,103d7e20,same,"FSoundData::GetPeriod, written from the pc's code in UnAudio.cpp: the sound's length, data bytes*8 / (channels*bits*rate), which FSoundData::Load stores as the sound's duration"
+engine.dll,103de1c0,same,"FViewportRenderTarget::GetWidth, the viewport's SizeX; as ours in UnCamera.cpp (0x000af22f)"
+engine.dll,103de1d0,same,"FViewportRenderTarget::GetHeight, the viewport's SizeY; as ours in UnCamera.cpp (0x000af239)"
+engine.dll,103de1e0,same,"FViewportRenderTarget::GetFormat, RGB16 when ColorBytes is 2 else RGBA8; as ours in UnCamera.cpp (0x000af243)"
+engine.dll,103df280,same,"UViewport::Destroy: lets the audio go of it, deletes input, console and canvas, flushes or deletes the render device, leaves the client's list; the port's UPortViewport::Destroy (UnPortClient.cpp) does the same steps"
+engine.dll,103eb7c0,same,an empty function on the pc; our execPauseLevelMusic (UnActor.cpp) does nothing either
+engine.dll,103ebd90,same,an empty function on the pc; our execResumeLevelMusic (UnActor.cpp) does nothing either
+engine.dll,103effa0,same,"the pc's name for our AController::execPollMoveToward (UnPath.cpp, 0x000ffef6): ends the latent move once there is no pawn or ScriptedGoalsFinished (slot 0x224) says so"
+engine.dll,103f0c60,same,"the pc's SetFocus(FVector): focal point, no focus actor, bRotateToDesired off, the pawn's desired rotation; as our AController::SetFocalPoint (UnSquad.cpp, 0x000fdabd)"
+engine.dll,103fc2a0,same,"FMemStats::SaveStats: the 28 budgets in megabytes, in the same order as our FEngineMemStats::SaveRow (UnGame.cpp, xbox 0x0016ae16)"
+engine.dll,103fef20,same,"FArchiveCountMem::Merge: adds another counter's total and each category through Find; ours in UnGame.cpp (the xbox's 0x00169f20, which no pc row pairs)"
+engine.dll,103fefa0,same,"the object memory of a counter archive from its R, M and U categories; ours is ObjectMem in UnGame.cpp (the xbox's 0x00169fa1, which no pc row pairs)"
+engine.dll,10403e20,inline,compiler-generated destructor of a struct whose TArray member is freed unless flagged; from our headers
+engine.dll,10403e60,inline,compiler-generated destructor of a struct whose TArray member is freed unless flagged; from our headers
+engine.dll,10404220,inline,compiler-generated destructor of a struct whose TArray member is freed unless flagged; from our headers
+engine.dll,1040cbb0,inline,compiler-generated destructor of a struct whose TArray member is freed unless flagged; from our headers
+engine.dll,10404cd0,inline,a TArray's destructor or Empty that destroys each element and frees the data; an instance of our TArray template
+engine.dll,10404d30,inline,a TArray's destructor or Empty that destroys each element and frees the data; an instance of our TArray template
+engine.dll,10404e50,inline,a TArray's destructor or Empty that destroys each element and frees the data; an instance of our TArray template
+engine.dll,10405130,inline,a TArray's destructor or Empty that destroys each element and frees the data; an instance of our TArray template
+engine.dll,10405dc0,inline,a TArray's destructor or Empty that destroys each element and frees the data; an instance of our TArray template
+engine.dll,10407f60,same,"FFluidSurfaceVertexStream::GetComponents: position, normal, color and one uv, four components, as ours in UnRenderLevel.cpp (the xbox's 0x001a1a8c)"
+engine.dll,10408320,same,"FFluidSurfaceVertexStream's constructor: the fluid, a vertex stream cache id and revision 0, as ours in UnRenderLevel.cpp"
+engine.dll,10409b70,same,"FFluidSurfaceIndexBuffer's constructor: the fluid, an index buffer cache id and revision 1, as ours in UnRenderLevel.cpp"
+engine.dll,104083a0,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,104083b0,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
+engine.dll,10409b40,inline,compiler-generated deleting destructor of a fluid surface stream
+engine.dll,10409bf0,inline,compiler-generated deleting destructor of a fluid surface stream
+engine.dll,1040a270,replaced,"renderer: FFluidSurfaceVertexStream::GetStreamData, choosing the pc's simple or full vertex fill by a level detail flag; the port's FFluidSurfaceVertexStream::GetStreamData (UnRenderLevel.cpp, from the xbox) covers it"
+engine.dll,1040a2f0,replaced,"renderer: FFluidSurfaceIndexBuffer::GetContents, choosing the pc's simple or full index fill by a level detail flag; the port's FFluidSurfaceIndexBuffer::GetContents (UnRenderLevel.cpp, from the xbox) covers it"
+engine.dll,1040c630,inline,"operator<< for FFontCharacter, the friend in our UnFont.h; the xbox inlines it into the TArray's Serialize"
+engine.dll,10414c50,inline,"FGuid's operator==, four dwords compared; from our headers"
+engine.dll,10414d50,same,"the engine feedback context's BeginSlowTask; ours is FEngineFeedbackContext::BeginSlowTask in UnGame.cpp (the xbox's 0x0011f4eb, which no pc row pairs)"
+engine.dll,10414dd0,same,"the engine feedback context's EndSlowTask; ours is FEngineFeedbackContext::EndSlowTask in UnGame.cpp (the xbox's 0x0011e712, which no pc row pairs)"
+engine.dll,10417190,same,"the engine feedback context's StatusUpdatef, at most ten times a second; ours is FEngineFeedbackContext::StatusUpdatef in UnGame.cpp (the xbox's 0x0011e75e, which no pc row pairs)"
+engine.dll,10417260,same,"the engine feedback context's SetProgressRange with SetProgress(0) inlined; ours is FEngineFeedbackContext::SetProgressRange in UnGame.cpp (the xbox's 0x0011e818, which no pc row pairs)"
+engine.dll,10415a90,inline,"a TMap<FString,FString> pair's constructor from two strings; our TMap template"
+engine.dll,10418dd0,inline,"TMap<FString,FString>::Add: appends the pair, links it into the hash and rehashes when full; our TMap template"
+engine.dll,10415d60,unused,"UGameEngine::FullscreenToggled, pc only: captures or frees the mouse when the window changes mode. only windrv.dll calls it (slot 0xd4 through its client's engine), which the port replaces"
+engine.dll,10416ba0,inline,"TObjectIterator<USkeletalMesh>::operator++ with an outer filter, template code the xbox inlines; our source walks GObjObjects in place"
+engine.dll,10416c10,inline,"TObjectIterator<UMaterial>::operator++ with an outer filter, template code the xbox inlines; our source walks GObjObjects in place"
+engine.dll,10416e00,inline,"TObjectIterator<UClass>::operator++ with an outer filter, template code the xbox inlines; our source walks GObjObjects in place"
+engine.dll,10417f80,inline,"TObjectIterator<ALevelLoadingView>::operator++ with an outer filter, template code the xbox inlines; our source walks GObjObjects in place"
+engine.dll,10417ff0,inline,"TObjectIterator<UModifier>::operator++ with an outer filter, template code the xbox inlines; our source walks GObjObjects in place"
+engine.dll,10418060,inline,"TObjectIterator<UCombiner>::operator++ with an outer filter, template code the xbox inlines; our source walks GObjObjects in place"
+engine.dll,104180d0,inline,"TObjectIterator<UShader>::operator++ with an outer filter, template code the xbox inlines; our source walks GObjObjects in place"
+engine.dll,10416e80,same,UGameEngine::UnloadHints destroys the loading hints and empties the array; ours does LoadingHints.Empty() in place in UGameEngine::LoadMap (UnGame.cpp). its one call site is listed as a catch funclet but is LoadMap's own code
+engine.dll,104176c0,same,"renames the unnamed actors of a pawn's inventory chain, then exports each with ExportTravel; ours is ExportTravelActors in UnGame.cpp (the xbox's 0x0011ea8e, which no pc row pairs). its call sites are listed as catch funclets but are UGameEngine::Tick's own code"
+engine.dll,10422070,inline,compiler-generated operator= of a config value (a string and a flag); from our headers
+engine.dll,104222c0,inline,"a TMultiMap<FName,FConfigValue> pair's constructor; our TMap template"
+engine.dll,104225e0,inline,compiler-generated deleting destructor of an abstract base (the vtable is all purecall stubs)
+engine.dll,104226c0,inline,"TMap<FName,...>::Find, the hash chain walk; our TMap template"
+engine.dll,10422870,inline,"TMap<FString,FConfigFile>::Find, the hash chain walk with a case-insensitive string hash; our TMap template"
+engine.dll,10422980,inline,"destroys a range of FRegistryObjectInfo elements, part of TArray::Remove; our TArray template"
+engine.dll,10422a60,inline,"TMapBase::Relax: halves the hash while it is oversized, then rehashes; our TMap template"
+engine.dll,10422bb0,inline,"TMapBase::Relax: halves the hash while it is oversized, then rehashes; our TMap template"
+engine.dll,10422d30,inline,"TMapBase::Relax: halves the hash while it is oversized, then rehashes; our TMap template"
+engine.dll,104431e0,inline,"TMapBase::Relax: halves the hash while it is oversized, then rehashes; our TMap template"
+engine.dll,10422aa0,inline,TMapBase::Rehash for an FString-keyed map: reallocates the hash and relinks every pair; our TMap template
+engine.dll,104241f0,inline,"TMultiMap<FName,FConfigValue>::Add: appends the pair and links it into the hash; our TMap template"
+engine.dll,104242f0,inline,TArray::Empty for a config section's pairs: destroys each then reallocates; our TArray template
+engine.dll,10424330,inline,"a TArray copy helper (resize, copy the pairs, remove the rest) used by a config map's operator=; our TArray template"
+engine.dll,104243b0,inline,"a TArray copy helper (resize, copy the pairs, remove the rest) used by a config map's operator=; our TArray template"
+engine.dll,104259d0,inline,"a TArray copy helper (resize, copy the pairs, remove the rest) used by a config map's operator=; our TArray template"
+engine.dll,10425a50,inline,"a TArray copy helper (resize, copy the pairs, remove the rest) used by a config map's operator=; our TArray template"
+engine.dll,10425d80,inline,"a TArray copy helper (resize, copy the pairs, remove the rest) used by a config map's operator=; our TArray template"
+engine.dll,10424f80,inline,"compiler-generated destructor of a TMap<FString,FConfigSection> pair: the section, then the key"
+engine.dll,10425680,inline,FConfigSection's copy constructor: copies the pairs and rehashes; our TMap template
+engine.dll,10425900,inline,a TArray's destructor that destroys each FConfigSection pair; our TArray template
+engine.dll,10425960,inline,"compiler-generated operator= of a TMap<FString,FConfigSection> pair; our TMap template"
+engine.dll,10425b10,inline,"TMap<FString,FConfigSection>'s destructor: frees the hash, then destroys the pairs; our TMap template"
+engine.dll,10425b80,inline,"a TMap<FString,FConfigSection> pair's constructor from a key and a section; our TMap template"
+engine.dll,10425c00,inline,FConfigFile's constructor (an empty map of eight hash slots and its flags); from FConfigCacheIni.h
+engine.dll,10425fc0,inline,"copy constructor of a TMap<FString,FConfigFile> pair; our TMap template"
+engine.dll,10426360,inline,a TArray's destructor that destroys each FConfigFile pair; our TArray template
+engine.dll,10426520,inline,"a TMap<FString,FConfigFile> pair's constructor from a key and a file; our TMap template"
+engine.dll,104265f0,inline,"TMap<FString,FConfigFile>'s destructor, called by FConfigCacheIni's; our TMap template"
+engine.dll,10426740,inline,"TMap<FString,FConfigFile>::Add: appends the pair, links it into the hash and rehashes when full; our TMap template"
+engine.dll,10426850,inline,FConfigFile's default constructor (an empty map and two strings); from FConfigCacheIni.h
+engine.dll,10427030,inline,"TMap<FString,FConfigFile>::Set: finds the key and assigns the file, or adds it; our TMap template"
+engine.dll,10427fe0,inline,FConfigCacheIni's compiler-generated deleting destructor
+engine.dll,10428960,same,"FConfigCacheIni::Serialize, a this-adjusting entry that serializes the map of files; ours in Core's FConfigCacheIni.cpp"
+engine.dll,10428b40,inline,"operator<< for a TMap: serializes the pairs and rehashes; our TMap template, which the xbox inlines"
+engine.dll,10428d10,inline,"operator<< for a TMap: serializes the pairs and rehashes; our TMap template, which the xbox inlines"
+engine.dll,1042ba60,changed,"UHelmet::DrawPromptText, ours DrawButtonPrompt in UnRender.cpp (the xbox's 0x000cf6cd, which no pc row pairs). each @ becomes the quoted key name from the viewport, drawn with WrappedPrintf; the pc never draws a button icon, where ours draws the xbox button texture for keys 200 to 205 with WrappedIconPrintf"
+engine.dll,1042fbc0,same,"checked by hand: UHelmet::DrawTextInfo, which picks the one prompt to show each frame, does what ours does as DrawHelmetPrompts in UnRender.cpp (the xbox's 0x000d0f00, which no pc row pairs): the same order, flag bits, critical message scroll and stance and incap calls"
+engine.dll,1043b240,same,"UInput::FindFirstKey, the first of 255 keys bound to the command, 0 if none; ours is FindBoundKey in UnRender.cpp (the xbox's 0x000a4b66, which no pc row pairs)"
+engine.dll,1043a7b0,inline,compiler-generated constructor of a UInput member with an uninitialised FString
+engine.dll,1043a7e0,inline,an empty StaticConstructor from the pc's headers
+engine.dll,1043d260,inline,"UInteractionMaster::DisplayCopyright, an empty stub; the xbox's UGameEngine::Init calls an empty stub there too and ours leaves it out"
+engine.dll,104439a0,inline,compiler-generated destructor of a map pair with an FString key
+engine.dll,10446510,same,"the navigation cost heap's push (sift up by DistanceToNextObjective); the xbox's 0x000a5e1b, which no pc row pairs. ours writes it in place in ALevelInfo::CalculateCostsToGoal (UnPath.cpp)"
+engine.dll,104466c0,same,"the navigation cost heap's sift down; the xbox's 0x000a5e95, which no pc row pairs. ours writes it in place in ALevelInfo::CalculateCostsToGoal (UnPath.cpp)"
+engine.dll,10448600,same,"the navigation cost heap's pop: moves the last item down and removes it; the xbox's 0x000a7812, which no pc row pairs. ours writes it in place in ALevelInfo::CalculateCostsToGoal (UnPath.cpp)"
+engine.dll,104485b0,inline,"reserves the navigation cost heap's TArray to at least n items; TArray template code, ours lets the array grow"
+engine.dll,104467a0,inline,"default constructor of a struct with two FStrings, the element TArray::Serialize constructs; from our headers"
+engine.dll,1044f5c0,inline,"operator<< for a 40-byte struct (three words, eight dwords), the element serializer a TArray's Serialize calls; from our headers"
+engine.dll,1044fb70,inline,TMapBase::Rehash for an FName-keyed map; our TMap template
+engine.dll,1044fc00,inline,"TMap<FName,...>::Find, the hash chain walk; our TMap template"
+engine.dll,10450c90,inline,"a TMap's default constructor (eight hash slots, then Rehash); our TMap template"
+engine.dll,10450ff0,inline,"TMap<FName,...>::Add: appends the pair, links it into the hash and rehashes when full; our TMap template"
+engine.dll,10451080,inline,"TMap<FName,...>::FindOrAdd: the hash chain walk, then Add; our TMap template"
+engine.dll,10456db0,same,"FBezier::Evaluate: steps a cubic bezier by forward differences and returns the length walked; ours is EvalBezier in UnMatinee.cpp (the xbox's 0x00183c1c, which no pc row pairs). the pc sums lengths with an SSE rsqrt"
+engine.dll,1045c340,unused,"HBrushVertex::IsA, a hit proxy's type test from DECLARE_HIT_PROXY; brush vertex hit proxies are only pushed while hit testing, which only the editor does"
+engine.dll,1045cb60,inline,"operator<< for FVert, the friend in our UnModel.h; the xbox inlines it into the TArray's Serialize"
+engine.dll,1045e9e0,inline,"TTransArray::Empty: records the array with GUndo, destroys the elements and reallocates; our TTransArray template"
+engine.dll,104620c0,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,104620d0,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,104620e0,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,104620f0,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462100,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462110,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462120,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,104621a0,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,104621b0,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,104621c0,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,104621d0,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,104621e0,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,104621f0,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462200,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462210,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462220,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462230,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462240,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462250,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462260,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462270,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462280,unused,"a slot of the forwarding render interface FLightMapSceneNode::Render draws through (it passes the call to the real render interface); only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462930,unused,"constructor of the forwarding render interface FLightMapSceneNode::Render draws through: pushes state and clears to black; only the editor's BSP lighting build (UModel::Illuminate, editor-only) reaches it"
+engine.dll,10462500,unused,"projects three points onto a plane along their own normal, for a surface's light map frame; only SetupSurfaceLightMap and the light map scene nodes call it, the editor's BSP lighting build (UModel::Illuminate, editor-only)"
+engine.dll,10462820,same,"FOrthoMatrix's constructor (1/width, 1/height, z scale and z offset); ours is OrthoMatrix in UnRender.cpp (the xbox's 0x00136d77, which no pc row pairs)"
+engine.dll,10468070,unused,"finds room for a light map in a texture by its column heights and claims it; only SetupSurfaceLightMap and the BSP lighting build call it, both reached only from UModel::Illuminate (editor-only)"
+engine.dll,10468630,unused,part of the editor's BSP lighting build; only UModel::Illuminate (editor-only) and its local helpers call it
+engine.dll,10468ec0,unused,part of the editor's BSP lighting build (sizes a light map's byte array); only UModel::Illuminate (editor-only) calls it
+engine.dll,10468f90,unused,"part of the editor's BSP lighting build; only CreateLightMapTexture and 104696f0 call it, both reached only from UModel::Illuminate (editor-only)"
+engine.dll,104696f0,unused,"the editor's BSP lighting build's light map pass (light map scene nodes, texture packing); only UModel::Illuminate (editor-only) calls it"
+engine.dll,10468370,inline,"a global's constructor that zeroes its array fields, called from a static initializer"
+engine.dll,10468380,inline,compiler-generated destructor of a struct whose TArray member is freed unless flagged; from our headers
+engine.dll,1046bfa0,inline,FMovie::IsPlaying returns the playing flag; ours is FRoQMovie::IsPlaying inline in UnMovie.h
+engine.dll,1046e310,inline,"ConstructObject<UReachSpec>, the template wrapper round StaticConstructObject; our source calls StaticConstructObject directly"
+engine.dll,1047a8e0,unused,"APathNode::IsSquadObjective: whether a squad's objective list holds this node; only APathNode::UpdateNodeTexture calls it, which is unused"
+engine.dll,103d0a30,same,"FWaveModInfo::HalveReduce16to8, written from the pc's code in UnAudio.cpp: pairs of 16 bit samples to one 8 bit sample, the error carried on. runs only with the low quality sound option, and was not seen running"
+engine.dll,103d0ab0,same,"FWaveModInfo::Reduce16to8, written from the pc's code in UnAudio.cpp. runs only with the low quality sound option, and was not seen running"
+engine.dll,103d0b20,same,"FWaveModInfo::HalveData, written from the pc's code in UnAudio.cpp: half the rate, for 16 or 8 bit samples. runs only with the low quality sound option, and was not seen running"
+engine.dll,103d70e0,same,"FWaveModInfo::UpdateWaveData, written from the pc's code in UnAudio.cpp: shrinks the data chunk and fixes the header and the smpl loop points. runs only with the low quality sound option, and was not seen running"
+engine.dll,103d7c20,same,"FSoundData::CheckForDownSample, written from the pc's code in UnAudio.cpp: with the audio subsystem's low quality option, 16 bit to 8 bit and rates of 22050 and up halved. reached on every sound load; the downsampling itself was not seen running"
+engine.dll,103d8880,same,"FSoundData::Load, written from the pc's code in UnAudio.cpp: loads the lazy data, stores GetPeriod as the sound's duration, then CheckForDownSample. USound::Data is an FSoundData now. seen running under gdb as geo_01a's sounds load"
+engine.dll,103de950,same,"UViewport::SetDrag, written from the pc's code in UnIn.cpp: the first mouse press and the last release go to the engine's MouseDelta, which captures and frees the mouse in a window. the port's UpdatePCInput calls it as windrv's window procedure (0x11108760) does. not seen running: the smoke runs press no mouse buttons"
+engine.dll,103e24d0,same,"UClient::Destroy, written from the pc's code in UnTex.cpp: clears UTexture::__Client, then UObject::Destroy; the port's client calls it from its own Destroy. seen running under gdb at shutdown"

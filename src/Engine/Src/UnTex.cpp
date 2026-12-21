@@ -244,6 +244,13 @@ UClient::UClient()
     UTexture::__Client = this;
 }
 
+// pc 0x103e24d0
+void UClient::Destroy()
+{
+    UTexture::__Client = nullptr;
+    UObject::Destroy();
+}
+
 // 0x0007d246
 void UClient::Serialize(FArchive& Ar)
 {
@@ -693,6 +700,7 @@ void UMovieTexture::InitializeMovie()
         else
         {
             GLog->Logf(TEXT("Movie dimensions are not powers of two."));
+            // pc (engine 0x1046d831): the editor also says so in a message box; the port has no editor
             Init(0, 0);
         }
     }

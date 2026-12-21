@@ -1303,6 +1303,17 @@ void UAudioSubsystem::Start(UViewport* InViewport)
     StartTime = GUnknown462110;
     bStarted = 1;
     bWasPaused = 0;
+    // pc (engine 0x103d8720): outside the editor, every loaded sound but a multisound's group and
+    // the music (category 0) is registered now, so none loads in the middle of play; the xbox
+    // (0x00070b64) does not
+    for (INT i = 0; i < GObjObjects.Num(); i++)
+    {
+        USound* Sound = Cast<USound>(GObjObjects[i]);
+        if (!Sound || Sound->IsA(USoundMultiple::StaticClass()) || !Sound->GetParams()->Category)
+            continue;
+        GWarn->StatusUpdatef(Sound->GetIndex(), GObjObjects.Num(), nullptr);
+        RegisterSound(Sound);
+    }
     PawnEnvironment = NULL;
     Environment = NULL;
     PreAmbientSourceId = 0;
@@ -2031,7 +2042,7 @@ void UAudioSubsystem::Update(FSceneNode* SceneNode)
             if (!Source->IsQueued() || !(Source->Flags & 0x40) || (Source->Flags & 0x100))
                 continue;
             const TCHAR* Name = Source->Sound->GetName();
-            if (std::strncmp(Name, "imp_", 4) != 0 && appStrcmp(Name, "exp_GEN_proxMine_01") != 0)
+            if (appStrncmp(Name, TEXT("imp_"), 4) != 0 && appStrcmp(Name, "exp_GEN_proxMine_01") != 0)
                 continue;
             if (FreeVoices > 0 && !(Source->Priority < 1.88))
                 continue;
@@ -2316,7 +2327,242 @@ void UAudioSubsystem::Render(INT Unused)
     }
 }
 
+// --- the pc's wave data: its length, and the low quality option's downsampling ----------------
+
+// pc 0x103d2240
+UBOOL FWaveModInfo::ReadWaveInfo(TArray<BYTE>& WavData)
+{
+    // port: the pc reads the header of an empty array too
+    if (WavData.Num() < 12)
+        return 0;
+    BYTE* Base = WavData.GetData();
+    WaveDataEnd = Base + WavData.Num();
+    if (*reinterpret_cast<DWORD*>(Base + 8) != 0x45564157) // WAVE
+        return 0;
+    pMasterSize = reinterpret_cast<DWORD*>(Base + 4);
+
+    // each search walks the chunks from the first; a chunk's length is padded to an even size
+    auto Find = [&](DWORD Id) -> BYTE*
+    {
+        BYTE* Chunk = Base + 12;
+        if (Base + 20 < WaveDataEnd)
+        {
+            do
+            {
+                if (*reinterpret_cast<DWORD*>(Chunk) == Id)
+                    return Chunk;
+                Chunk += ((*reinterpret_cast<DWORD*>(Chunk + 4) + 1) & ~1u) + 8;
+            } while (Chunk + 8 < WaveDataEnd);
+        }
+        return Chunk;
+    };
+    // port: the pc reads the id at the walk's end even past the data
+    auto Is = [&](BYTE* Chunk, DWORD Id) { return Chunk + 4 <= WaveDataEnd && *reinterpret_cast<DWORD*>(Chunk) == Id; };
+
+    BYTE* Format = Find(0x20746d66); // fmt
+    if (!Is(Format, 0x20746d66))
+        return 0;
+    pSamplesPerSec = reinterpret_cast<DWORD*>(Format + 12);
+    pAvgBytesPerSec = reinterpret_cast<DWORD*>(Format + 16);
+    pFormat = Format + 8;
+    pBlockAlign = reinterpret_cast<_WORD*>(Format + 20);
+    pChannels = reinterpret_cast<_WORD*>(Format + 10);
+    pBitsPerSample = reinterpret_cast<_WORD*>(Format + 22);
+
+    BYTE* Data = Find(0x61746164); // data
+    if (!Is(Data, 0x61746164))
+        return 0;
+    SampleDataStart = Data + 8;
+    pWaveDataSize = reinterpret_cast<DWORD*>(Data + 4);
+    SampleDataSize = *pWaveDataSize;
+    OldBitsPerSample = *pBitsPerSample;
+    SampleDataEnd = SampleDataStart + SampleDataSize;
+    NewDataSize = SampleDataSize;
+
+    // the sample loops, whose points UpdateWaveData moves
+    BYTE* Sampler = Find(0x6c706d73); // smpl
+    if (Sampler + 4 < WaveDataEnd && *reinterpret_cast<DWORD*>(Sampler) == 0x6c706d73)
+    {
+        SampleLoopsNum = reinterpret_cast<INT*>(Sampler + 8)[7];
+        pSampleLoop = reinterpret_cast<FSampleLoop*>(Sampler + 44);
+    }
+    return 1;
+}
+
+// pc 0x103d70e0
+UBOOL FWaveModInfo::UpdateWaveData(TArray<BYTE>& WavData)
+{
+    if (NewDataSize < SampleDataSize)
+    {
+        *pWaveDataSize = NewDataSize;
+        const INT Shrink = static_cast<INT>(((SampleDataSize + 1) & ~1u) - ((NewDataSize + 1) & ~1u));
+        *pMasterSize -= Shrink;
+        *pBlockAlign = static_cast<_WORD>((*pBitsPerSample >> 3) * *pChannels);
+        *pAvgBytesPerSec = *pBlockAlign * *pSamplesPerSec;
+        if (SampleLoopsNum)
+        {
+            const DWORD Scale = (*pBitsPerSample * SampleDataSize) / NewDataSize;
+            FSampleLoop* Loop = pSampleLoop;
+            for (INT i = 0; i < SampleLoopsNum; i++, Loop++)
+            {
+                Loop->dwStart = (OldBitsPerSample * Loop->dwStart) / Scale;
+                Loop->dwEnd = (OldBitsPerSample * Loop->dwEnd) / Scale;
+            }
+        }
+        // the chunks after the samples move down over what was freed
+        for (INT i = 0; i < WaveDataEnd - SampleDataEnd; i++)
+            SampleDataEnd[i - Shrink] = SampleDataEnd[i];
+        WavData.Remove(WavData.Num() - Shrink, Shrink);
+        ReadWaveInfo(WavData);
+    }
+    return 1;
+}
+
+// pc 0x103d0a30. each pair of 16 bit samples becomes one 8 bit sample, the error carried on.
+void FWaveModInfo::HalveReduce16to8()
+{
+    SWORD* Samples = reinterpret_cast<SWORD*>(SampleDataStart);
+    const DWORD Count = SampleDataSize >> 2;
+    INT Previous = Samples[0];
+    INT Error = 0;
+    for (DWORD i = 0; i < Count; i++)
+    {
+        const INT Next = Samples[i * 2 + 1];
+        Error += Next + 0x20000 + Samples[i * 2] * 2 + Previous;
+        INT Out = (Error + 0x200) & static_cast<INT>(0xfffffc00);
+        if (Out > 0x3fc00)
+            Out = 0x3fc00;
+        Error -= Out;
+        SampleDataStart[i] = static_cast<BYTE>(Out >> 10);
+        Previous = Next;
+    }
+    NewDataSize = Count;
+    *pBitsPerSample = 8;
+    *pSamplesPerSec >>= 1;
+    NoiseGate = 1;
+}
+
+// pc 0x103d0ab0. 16 bit samples to 8 bit, the error carried on.
+void FWaveModInfo::Reduce16to8()
+{
+    SWORD* Samples = reinterpret_cast<SWORD*>(SampleDataStart);
+    const DWORD Count = SampleDataSize >> 1;
+    INT Error = 0;
+    for (DWORD i = 0; i < Count; i++)
+    {
+        Error = Samples[i] + 0x8000 + Error;
+        INT Out = (Error + 0x7f) & static_cast<INT>(0xffffff00);
+        if (Out > 0xff00)
+            Out = 0xff00;
+        Error -= Out;
+        SampleDataStart[i] = static_cast<BYTE>(static_cast<DWORD>(Out) >> 8);
+    }
+    NewDataSize = Count;
+    *pBitsPerSample = 8;
+    NoiseGate = 1;
+}
+
+// pc 0x103d0b20. half the rate, each new sample from a pair of old ones.
+void FWaveModInfo::HalveData()
+{
+    if (*pBitsPerSample == 16)
+    {
+        SWORD* Samples = reinterpret_cast<SWORD*>(SampleDataStart);
+        const DWORD Count = SampleDataSize >> 2;
+        INT Previous = Samples[0];
+        INT Error = 0;
+        for (DWORD i = 0; i < Count; i++)
+        {
+            const INT Next = Samples[i * 2 + 1];
+            Error += Next + 0x20000 + Samples[i * 2] * 2 + Previous;
+            DWORD Out = static_cast<DWORD>(Error + 2) & 0x3fffc;
+            if (Out > 0x3fffc)
+                Out = 0x3fffc;
+            Error -= static_cast<INT>(Out);
+            Samples[i] = static_cast<SWORD>(static_cast<SWORD>(static_cast<INT>(Out) >> 2) - 0x8000);
+            Previous = Next;
+        }
+        NewDataSize = Count * 2;
+        *pSamplesPerSec >>= 1;
+    }
+    else if (*pBitsPerSample == 8)
+    {
+        BYTE* Samples = SampleDataStart;
+        const DWORD Count = SampleDataSize >> 1;
+        INT Error = 0;
+        DWORD Previous = Samples[0];
+        for (DWORD i = 0; i < Count; i++)
+        {
+            const DWORD Next = Samples[i * 2 + 1];
+            Error += static_cast<INT>(Next + Samples[i * 2] * 2 + Previous);
+            DWORD Out = static_cast<DWORD>(Error + 2) & 0x3fc;
+            if (Out > 0x3fc)
+                Out = 0x3fc;
+            Error -= static_cast<INT>(Out);
+            Samples[i] = static_cast<BYTE>(Out >> 2);
+            Previous = Next;
+        }
+        NewDataSize = Count;
+        *pSamplesPerSec >>= 1;
+    }
+}
+
+// pc 0x103d8880
+void FSoundData::Load()
+{
+    if (SavedPos > 0)
+    {
+        TLazyArray<BYTE>::Load();
+        Owner->Duration = GetPeriod();
+        CheckForDownSample();
+    }
+}
+
+// pc 0x103d7c20. with the low quality option, 16 bit data becomes 8 bit and rates of 22050 and up
+// are halved. the editor keeps its sounds whole.
+void FSoundData::CheckForDownSample()
+{
+    UBOOL bReduce = 0;
+    UBOOL bHalve = 0;
+    if (GAudioSubsystem && GAudioSubsystem->GetUseLowQualitySound())
+        bReduce = bHalve = 1;
+    if (!bReduce && !bHalve)
+        return;
+    FWaveModInfo Info;
+    if (Info.ReadWaveInfo(*this) && Info.SampleDataSize > 4)
+    {
+        bReduce = bReduce && *Info.pBitsPerSample == 16;
+        bHalve = bHalve && *Info.pSamplesPerSec > 22049;
+        if (bReduce)
+        {
+            if (bHalve)
+                Info.HalveReduce16to8();
+            else
+                Info.Reduce16to8();
+        }
+        else if (bHalve)
+        {
+            Info.HalveData();
+        }
+        Info.UpdateWaveData(*this);
+    }
+}
+
+// pc 0x103d7e20
+FLOAT FSoundData::GetPeriod()
+{
+    TLazyArray<BYTE>::Load();
+    FWaveModInfo Info;
+    if (!Info.ReadWaveInfo(*this))
+        return 0.f;
+    const INT Rate = static_cast<INT>(*Info.pChannels * *Info.pBitsPerSample * *Info.pSamplesPerSec);
+    if (!Rate)
+        return 0.f;
+    return static_cast<FLOAT>(*Info.pWaveDataSize) * 8.f / static_cast<FLOAT>(Rate);
+}
+
 USound::USound()
+    : Data(this)
 {
     Looping = 0;
     Streaming = 0;

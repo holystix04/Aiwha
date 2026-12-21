@@ -15,6 +15,7 @@
     UBOOL bShowPhysicsVolumes;  // 0x144
     FRenderInterface* RI;       // 0x180, only valid while the viewport is locked
     TArray<INT> HitSizes;       // 0x1a4, the size of each pushed hit proxy
+    UBOOL bDragging = 0;        // pc 0xa8, a mouse button held in the window; the xbox has no mouse
 
     // 0x000afb19. appends itself to the client's viewports and makes the canvas and input.
     UViewport();
@@ -79,6 +80,9 @@
     virtual void ReadInput(FLOAT DeltaSeconds);
     // slot 0x7c. whether the viewport's pad is plugged in.
     virtual bool CheckPad() = 0;
+    // pc 0x103de950, slot 0x8c. a mouse button held or let go in the window; the engine hears of the
+    // first press and the last release, which capture and free the mouse. returns the old state.
+    virtual UBOOL SetDrag(UBOOL NewDrag);
     // slot 0x90
     virtual UBOOL IsFullscreen() = 0;
     // slot 0x94. pc name.

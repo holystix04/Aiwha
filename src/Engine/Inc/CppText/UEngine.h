@@ -21,8 +21,8 @@
     virtual void Draw(UViewport* Viewport, UBOOL Blit = 1, BYTE* HitData = nullptr, INT* HitSize = nullptr) {}
     // slot 0x8c (name invented). the attract mode timers.
     virtual void SetAttractTiming(FLOAT InTimeUntilExit, FLOAT InInitialAttractTime, UBOOL bInExitDuringMovie) {}
-    // slot 0xf4 (name invented).
-    virtual UBOOL HasViewport() { return 0; }
+    // slot 0xf4. pc name: whether DisplayError has a viewport to draw on.
+    virtual UBOOL CanDisplayError() { return 0; }
     // slot 0xa8. pc name.
     virtual void MouseDelta(UViewport* Viewport, DWORD Buttons, FLOAT DX, FLOAT DY) {}
     // 0x00011074, slot 0xac. does nothing here.
@@ -32,8 +32,8 @@
     virtual void SetProgress(const TCHAR* Str1, const TCHAR* Str2, FLOAT Seconds) {}
     // 0x000afd8c (empty), slot 0xbc. the game engine stores it on the viewport.
     virtual void SetClientTravel(UPlayer* Viewport, const TCHAR* NextURL, UBOOL bItems, BYTE TravelType) {}
-    // slot 0xcc (name invented). the game engine draws it straight to the screen.
-    virtual void DrawDiscReadError(const TCHAR* Message) {}
+    // slot 0xcc. pc name. the game engine draws it straight to the screen.
+    virtual void DisplayError(const TCHAR* Message) {}
     // 0x000afd8c, slot 0xd0. the game engine plays it on the client.
     virtual void PlayMovie(const TCHAR* Name, UBOOL bLoop, UBOOL bInterruptable, UBOOL bPauseMusic, UBOOL bPauseSound, UBOOL bDisassociatePads) {}
     // slot 0xd4 (name invented). the game engine captures or frees the mouse on the first viewport.

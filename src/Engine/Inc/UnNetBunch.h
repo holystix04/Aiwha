@@ -59,6 +59,9 @@ public:
     // 0x0005276a
     FArchive& operator<<(UObject*& Object) override;
     using FBitReader::operator<<;
+    // 0x000547c6 (shared, slot 23 of the vtable at 0x003cd5d8): a received string
+    // longer than this marks the bunch as an error
+    INT GetMaxSerializeSize() override { return 10000; }
 
     INT             PacketId = 0;     // 0x30
     FInBunch*       Next = nullptr;   // 0x34

@@ -550,15 +550,6 @@ void UInteraction::execScreenToWorld(FFrame& Stack, RESULT_DECL)
 // package still has to be fetched
 static const DWORD PKG_Need = 0x8000;
 
-// 0x000353ae
-UBOOL ParseDword(const TCHAR* Stream, const TCHAR* Match, DWORD& Value)
-{
-    const TCHAR* Found = appStrfind(Stream, Match);
-    if (Found)
-        Value = strtoul(Found + appStrlen(Match), nullptr, 10);
-    return Found != nullptr;
-}
-
 static void PendingClientMessage(APlayerController* Player, const FString& Message, FName Type);
 
 // 0x00058771
@@ -675,7 +666,7 @@ void UDemoPlayPendingLevel::NotifyReceivedText(UNetConnection* Connection, const
         Parse(Text, TEXT("GEN="), Info.RemoteGeneration);
         Parse(Text, TEXT("SIZE="), Info.FileSize);
         Info.Unknown20 = Info.FileSize;
-        ParseDword(Text, TEXT("FLAGS="), Info.PackageFlags);
+        Parse(Text, TEXT("FLAGS="), Info.PackageFlags); // core's Parse for a DWORD (xbox 0x000353ae, pc core)
         Parse(Text, TEXT("PKG="), PackageName, NAME_SIZE);
         Info.Parent = CreatePackage(nullptr, PackageName);
         return;
@@ -780,7 +771,7 @@ void UNetPendingLevel::NotifyReceivedText(UNetConnection* Connection, const TCHA
         Parse(Text, TEXT("GEN="), Info.RemoteGeneration);
         Parse(Text, TEXT("SIZE="), Info.FileSize);
         Info.Unknown20 = Info.FileSize;
-        ParseDword(Text, TEXT("FLAGS="), Info.PackageFlags);
+        Parse(Text, TEXT("FLAGS="), Info.PackageFlags); // core's Parse for a DWORD (xbox 0x000353ae, pc core)
         Parse(Text, TEXT("PKG="), PackageName, NAME_SIZE);
         Parse(Text, TEXT("FNAME="), Info.URL);
         Info.Parent = CreatePackage(nullptr, PackageName);
