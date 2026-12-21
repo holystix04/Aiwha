@@ -577,7 +577,7 @@ Measured in the port at 25 to 45 frames a second, against the game's own data (`
 | `Shotgun` | 1.100 | 1.110 | 8 | by the shell | by the shell |
 | `Bowcaster` | 0.750 | 0.752 | 12 | 1.767 | 1.763 |
 | `ConcussionRifle` | 2.000 | 2.011 | 5 | 4.067 | 4.043 |
-| `RocketLauncher` | 4.000 | 4.10 | 5 | 1.700 | not measured |
+| `RocketLauncher` | 4.000 | 4.10 | 5 | 1.700 | comes with one clip |
 
 A shot waits for the first frame after its delay, so a held automatic fires a little slower at a low frame rate. The scripts do that on the PC too. `EliteBeam`'s delay is 0.01 seconds, so it uses one round every frame.
 
