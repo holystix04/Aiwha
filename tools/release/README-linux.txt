@@ -58,7 +58,6 @@ What does not work yet
 - Starting it from the Steam client has not been tried yet.
 - Controllers are off, as in the PC version, until a setting turns them on and buttons are bound to
   them; https://github.com/holystix04/Aiwha#playing says how. No real controller has been tried.
-- Full-screen anti-aliasing (FSAA) is not offered.
 
 What is in this archive
 - install.py and the files it needs: the installer.
