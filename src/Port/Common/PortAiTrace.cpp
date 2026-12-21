@@ -425,6 +425,24 @@ void RunAiTrace(UViewport* Viewport)
             DumpProperties(A);
         }
     }
+    // AIWHA_AI_TRACE_EVENT=<name>: once, every actor whose Tag or Event is that name, with its properties
+    static const char* EventName = getenv("AIWHA_AI_TRACE_EVENT");
+    static bool bEventDumped = false;
+    if (EventName && !bEventDumped && Now > 2.f)
+    {
+        bEventDumped = true;
+        const FName Name(*FString(EventName));
+        ULevel* Level = Viewport->Actor->XLevel;
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            AActor* A = Level->Actors[i];
+            if (!A || (A->Tag != Name && A->Event != Name))
+                continue;
+            GLog->Logf(TEXT("AID: actor %s (%s) at %.0f %.0f %.0f tag %s event %s"), A->GetName(), A->GetClass()->GetName(), A->Location.X,
+                A->Location.Y, A->Location.Z, *A->Tag, *A->Event);
+            DumpProperties(A);
+        }
+    }
     // AIWHA_AI_TRACE_WHY=<pawn name>: why each other pawn is or isn't an enemy candidate for it
     static const char* WhyName = getenv("AIWHA_AI_TRACE_WHY");
     if (WhyName)
@@ -601,5 +619,18 @@ void RunAiTrace(UViewport* Viewport)
                     Mine ? (Mine->Location - P->Location).Size() : -1.f, NameOf(His), His ? (His->Location - Lead->Location).Size() : -1.f,
                     Mine && His ? Info->Reachable(Mine, His, P, 0) : -1);
             }
+        // a squad member's tether: what it is tied to, the squad's stance and leader, and its movement role
+        if (ASquad* Squad = P->Squad)
+        {
+            AActor** Target = TraceField<AActor*>(C, TEXT("TetherTarget"));
+            APawn** TPawn = TraceField<APawn*>(C, TEXT("TetherPawn"));
+            INT Role = -1;
+            for (INT i = 0; i < Squad->SquadMembers.Num(); i++)
+                if (Squad->SquadMembers[i].Pawn == P)
+                    Role = Squad->SquadMembers[i].MovementRole;
+            GLog->Logf(TEXT("AI4: %s squad %s leader %s stance %d (%s) role %d tether %s pawn %s hp %.0f lp %.0f"), NameOf(P), NameOf(Squad),
+                NameOf(Squad->SquadLeader), Squad->StanceType, NameOf(Squad->Stance), Role, Target ? NameOf(*Target) : TEXT("?"),
+                TPawn ? NameOf(*TPawn) : TEXT("?"), std::sqrt(Squad->TetherHPActivateRadiusSqr), std::sqrt(Squad->TetherLPActivateRadiusSqr));
+        }
     }
 }

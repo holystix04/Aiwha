@@ -121,7 +121,8 @@ struct FAutopilot
 
     FGoal Goal;
     std::string GoalKey;
-    double GoalSince = 0.0, GoalBestTime = 0.0, UseSince = 0.0, InsideSince = 0.0;
+    double GoalSince = 0.0, GoalBestTime = 0.0, UseSince = 0.0, InsideSince = 0.0, MarkerPressAt = 0.0, MarkerUnderwayAt = 0.0, MarkerFightAt = 0.0, PropShotAt = 0.0;
+    INT PropHealth = 0;
     FLOAT GoalBest = 1e10f;
     INT GoalTeleports = 0;
     std::map<std::string, double> Given; // goals given up on, and when
@@ -190,6 +191,10 @@ struct FAutopilot
             return false;
         if (Is(Actor, "Pawn"))
             return static_cast<APawn*>(Actor)->Health > 0.f;
+        // a prop is broken when its health is gone
+        if (Is(Actor, "Prop"))
+            if (INT* Health = Field<INT>(Actor, TEXT("Health")))
+                return *Health > 0;
         return true;
     }
 
@@ -221,6 +226,22 @@ struct FAutopilot
     }
 
     FVector Eye() { return Player->Location + FVector(0, 0, Player->BaseEyeHeight); }
+
+    // where a player aims to target something: a squad marker is targeted through the helmet icon of the actor that
+    // carries it, drawn HUDMarkerIconZOffset above that actor (the helmet's marker icons, UnRender.cpp)
+    FVector IconOf(AActor* Target)
+    {
+        ASquadMarker* Marker = Cast<ASquadMarker>(Target);
+        if (!Marker && Target->SquadMarker && Target->bDrawHUDMarkerIcon)
+            return Target->Location + FVector(0, 0, Target->HUDMarkerIconZOffset);
+        for (INT i = 0; Marker && i < Level->Actors.Num(); i++)
+        {
+            AActor* Actor = Level->Actors[i];
+            if (Actor && !Actor->bDeleteMe && Actor->SquadMarker == Marker && Actor->bDrawHUDMarkerIcon)
+                return Actor->Location + FVector(0, 0, Actor->HUDMarkerIconZOffset);
+        }
+        return Target->Location;
+    }
 
     bool CanSee(AActor* Actor, const FVector& At)
     {
@@ -261,6 +282,17 @@ struct FAutopilot
                     Out.push_back({FGoal::Near, Actor, Event, Why + " <- factory " + Actor->GetName()});
                 Providers(Actor->Tag, Depth + 1, Why + " <- factory " + Actor->GetName(), Out, Seen);
                 continue;
+            }
+            // a prop that fires the event when it is destroyed (DestroyedState.Event), such as a window to shoot out
+            if (UStructProperty* State = FindField<UStructProperty>(Actor->GetClass(), TEXT("DestroyedState")))
+            {
+                UNameProperty* Fires = FindField<UNameProperty>(State->Struct, TEXT("Event"));
+                if (Fires && *reinterpret_cast<FName*>(reinterpret_cast<BYTE*>(Actor) + State->Offset + Fires->Offset) == Event)
+                {
+                    if (Alive(Actor) && Actor->bCollideActors)
+                        Out.push_back({FGoal::Kill, Actor, Event, Why + " <- destroyed " + Actor->GetClass()->GetName() + " " + Actor->GetName()});
+                    continue;
+                }
             }
             if (Actor->Event != Event)
                 continue;
@@ -573,6 +605,7 @@ struct FAutopilot
         GoalBest = 1e10f;
         GoalTeleports = 0;
         UseSince = 0.0;
+        MarkerPressAt = MarkerUnderwayAt = MarkerFightAt = PropShotAt = 0.0;
         Route.clear();
         NextRoute = 0.0;
         std::string Detail;
@@ -760,7 +793,9 @@ struct FAutopilot
         {
             bGod = true;
             PC->ProcessEvent(PC->FindFunctionChecked(FName(TEXT("AddCheats"), FNAME_Intrinsic)), nullptr);
-            if (!PC->bGodMode)
+            // AIWHA_AUTOPILOT_MORTAL=1 leaves god mode off, for a stretch in which the player can be downed and revived
+            const char* Mortal = getenv("AIWHA_AUTOPILOT_MORTAL");
+            if (!PC->bGodMode && !(Mortal && *Mortal && *Mortal != '0'))
                 Viewport->Exec(TEXT("TheMatulaakLives"), *GLog);
             GLog->Logf(TEXT("AT: drive god=%d"), (INT)PC->bGodMode);
         }
@@ -820,8 +855,10 @@ struct FAutopilot
         // aim: at the enemy in sight, else where it walks
         FRotator View = PC->Rotation;
         AActor* Aim = Enemy && Alive(Enemy) ? Enemy : (Goal.Kind == FGoal::Kill && Alive(Goal.Target) && CanSee(Goal.Target, Goal.Target->Location) ? Goal.Target : nullptr);
-        // while it works something with its hands it looks at that, and god mode keeps it alive
-        if (Goal.Kind == FGoal::Use && UseSince)
+        // while it works something with its hands it looks at that, and god mode keeps it alive. Once it has ordered
+        // the squad onto a marker and stepped back it fights again: the squad breaks off a marker to fight what
+        // threatens it, and waits for that to be dealt with
+        if (Goal.Kind == FGoal::Use && UseSince && !(MarkerPressAt > 0.0 && Now - MarkerPressAt > 1.6))
             Aim = nullptr;
         if (Aim)
         {
@@ -852,7 +889,11 @@ struct FAutopilot
             GoalBestTime = Now;
         }
         // close enough for what the goal needs
-        const FLOAT Reach = Goal.Kind == FGoal::Use ? 110.f + Target->CollisionRadius
+        // once a marker is ordered the player stands back from it and stays there. CTPlayer.SelectTargetType sets no
+        // distance on ordering a marker, so it orders one from a few steps back, out of the squad's stack
+        const FLOAT Reach = Goal.Kind == FGoal::Use && MarkerPressAt > 0.0 ? 700.f
+                          : Goal.Kind == FGoal::Use && Is(Target, "SquadMarker") ? 300.f
+                          : Goal.Kind == FGoal::Use ? 110.f + Target->CollisionRadius
                           : Goal.Kind == FGoal::Near ? 200.f
                           : Goal.Kind == FGoal::Kill ? 900.f
                           : 0.f;
@@ -865,16 +906,48 @@ struct FAutopilot
         {
             Stop();
             if (!Aim)
-                View = (Target->Location - Eye()).Rotation();
+                View = (IconOf(Target) - Eye()).Rotation();
             if (!UseSince)
             {
                 UseSince = Now;
+                MarkerPressAt = 0.0;
+                MarkerUnderwayAt = 0.0;
+                MarkerFightAt = 0.0;
                 GLog->Logf(TEXT("AT: drive use %s dist=%.0f targettype=%d"), Target->GetName(), Dist, (INT)PC->TargetType);
             }
-            // tap for a squad marker, hold for what the player does with its own hands
-            const bool bMarker = Is(Target, "SquadMarker");
-            Key(KEY_Use, bMarker ? Now - UseSince < 0.3 : Now - UseSince < 12.0);
-            if (Now - UseSince > (bMarker ? 6.0 : 14.0))
+            // tap for a squad marker, hold for what the player does with its own hands. CTPlayer.Use orders the squad
+            // onto a marker only when the press comes while the marker is the player's target (target types 4 and
+            // 5), so the tap waits for that, with the key let go first
+            // 5 would cancel a marker the squad is already carrying out: then it waits for the squad instead
+            const bool bTargeted = PC->TargetType == 4;
+            const bool bUnderway = PC->TargetType == 5;
+            if (bUnderway)
+                MarkerUnderwayAt = Now;
+            const bool bMarker = Is(Target, "SquadMarker") || bTargeted || bUnderway;
+            if (MarkerPressAt > 0.0 && Aim)
+                MarkerFightAt = Now;
+            if (bMarker)
+            {
+                // ordered again once a fight that drew the squad off the marker is over
+                const bool bAgain = MarkerFightAt > MarkerPressAt && Now - MarkerFightAt > 1.0;
+                if ((!MarkerPressAt || bAgain) && bTargeted && !Held[KEY_Use])
+                {
+                    MarkerPressAt = Now;
+                    GLog->Logf(TEXT("AT: drive order %s targettype=%d"), Target->GetName(), (INT)PC->TargetType);
+                }
+                Key(KEY_Use, MarkerPressAt > 0.0 && Now - MarkerPressAt < 0.3);
+                // then steps back out of the squad's way, as a player does: the stack and breach positions are by
+                // the marker
+                Key(KEY_Back, MarkerPressAt > 0.0 && Now - MarkerPressAt > 0.4 && Now - MarkerPressAt < 1.6);
+            }
+            else
+                Key(KEY_Use, Now - UseSince < 12.0);
+            // a marker under way is waited for, up to a minute and a half, while the squad does it, and so is a fight
+            // after the order
+            const bool bWaiting = Now - UseSince < 90.0 && ((MarkerUnderwayAt > 0.0 && Now - MarkerUnderwayAt < 2.0) ||
+                                                            (MarkerFightAt > 0.0 && Now - MarkerFightAt < 3.0));
+            const double Since = Max(UseSince, Max(MarkerPressAt, MarkerFightAt));
+            if (!bWaiting && Now - Since > (bMarker ? 6.0 : 14.0))
             {
                 Key(KEY_Use, false);
                 GLog->Logf(TEXT("AT: drive used %s targettype=%d state=%s"), Target->GetName(), (INT)PC->TargetType, StateOf(Target));
@@ -908,6 +981,22 @@ struct FAutopilot
             {
                 UseSince = 0.0;
                 Stop();
+                // a prop that twenty seconds of fire in sight leaves whole is not one the player breaks: let it be
+                INT* Health = Goal.Kind == FGoal::Kill && Is(Target, "Prop") ? Field<INT>(Target, TEXT("Health")) : nullptr;
+                if (Health && (!PropShotAt || *Health != PropHealth))
+                {
+                    PropShotAt = Now;
+                    PropHealth = *Health;
+                }
+                else if (Health && Now - PropShotAt > 20.0)
+                {
+                    GLog->Logf(TEXT("AT: drive unhurt %s health=%d"), Target->GetName(), *Health);
+                    Done.insert(Target);
+                    Goal = FGoal();
+                    GoalKey.clear();
+                    Route.clear();
+                    return;
+                }
             }
             else
             {
@@ -979,6 +1068,9 @@ struct FAutopilot
         }
 
         // no headway to the goal: put the player beside it, twice, then try another goal
+        // a marker the squad is carrying out is no lack of headway, nor a fight after the order
+        if ((MarkerUnderwayAt > 0.0 && Now - MarkerUnderwayAt < 2.0) || (MarkerFightAt > 0.0 && Now - MarkerFightAt < 3.0))
+            GoalBestTime = Now;
         if (Now - GoalBestTime > TeleportAfter && !(bThere && Goal.Kind == FGoal::Kill))
         {
             GoalBestTime = Now;
