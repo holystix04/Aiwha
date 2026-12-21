@@ -726,7 +726,8 @@ struct FAutopilot
             INT* At = Field<INT>(Controller, TEXT("ActionNum"));
             if (!Actions || !At)
                 continue;
-            for (INT j = *At; j < Actions->Num(); j++)
+            // a script that has been cleared is at action -1
+            for (INT j = Max(*At, 0); j < Actions->Num(); j++)
             {
                 UObject* Action = (*Actions)[j];
                 FName* Fires = Action && Is(Action, "ACTION_TriggerEvent") ? Field<FName>(Action, TEXT("Event")) : nullptr;
@@ -770,7 +771,7 @@ struct FAutopilot
         AActor** Script = Field<AActor*>(Controller, TEXT("SequenceScript"));
         TArray<UObject*>* Actions = Script && *Script ? Field<TArray<UObject*>>(*Script, TEXT("Actions")) : nullptr;
         INT* At = Field<INT>(Controller, TEXT("ActionNum"));
-        for (INT j = At ? *At : 0; Actions && j < Actions->Num(); j++)
+        for (INT j = At ? Max(*At, 0) : 0; Actions && j < Actions->Num(); j++)
         {
             UObject* Action = (*Actions)[j];
             if (Action && Is(Action, "ACTION_Briefing") && BoolOf(Action, TEXT("bEndBriefing")) != 1)
@@ -785,7 +786,7 @@ struct FAutopilot
         AActor** Script = Field<AActor*>(Controller, TEXT("SequenceScript"));
         TArray<UObject*>* Actions = Script && *Script ? Field<TArray<UObject*>>(*Script, TEXT("Actions")) : nullptr;
         INT* At = Field<INT>(Controller, TEXT("ActionNum"));
-        for (INT j = At ? *At + 1 : 0; At && Actions && j < Actions->Num(); j++)
+        for (INT j = At ? Max(*At + 1, 0) : 0; At && Actions && j < Actions->Num(); j++)
         {
             UObject* Action = (*Actions)[j];
             if (!Action || Is(Action, "ACTION_WaitForEvent"))
@@ -798,7 +799,7 @@ struct FAutopilot
             if (Is(Action, "ACTION_GotoLabel"))
             {
                 FString* To = Field<FString>(Action, TEXT("LabelName"));
-                for (INT k = 0; To && k <= *At; k++)
+                for (INT k = 0; To && k <= *At && k < Actions->Num(); k++)
                 {
                     FString* Label = (*Actions)[k] && Is((*Actions)[k], "ACTION_Label") ? Field<FString>((*Actions)[k], TEXT("LabelName")) : nullptr;
                     if (Label && *Label == *To)
