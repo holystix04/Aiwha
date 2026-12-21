@@ -14,7 +14,6 @@ engine.dll,1047bfd0,"APathNode::PostEditChange: the base's, after UpdateNodeText
 engine.dll,1047c050,"APathNode::PostEditLoad: the editor icon; our source never calls PostEditLoad"
 engine.dll,10321ef0,"AProjector::PostEditLoad: our source never calls PostEditLoad, which only the editor's map load calls"
 engine.dll,103c9300,"AZoneInfo::PostEditChange: AActor's, then a block under GIsEditor"
-engine.dll,104fde00,"UAnimation::Serialize: reads nothing; no package holds an Animation and our source makes none"
 engine.dll,104c1100,"UIndexBuffer::Serialize: no package holds one and our source makes none"
 engine.dll,104c11a0,"USkinVertexBuffer::Serialize: no package holds one and our source makes none"
 engine.dll,1037c120,"UVertexBuffer::Serialize: no package holds one and our source makes none"

@@ -177,6 +177,7 @@ core,1010c390,virtual UStructProperty::GetElementSize(void) const,#119,as ours
 core,1010c3a0,virtual UStructProperty::GetAlign(void) const,#119,as ours
 core,1010c5d0,virtual UDelegateProperty::GetElementSize(void) const,#119,as ours
 core,1010c700,UObject::IsA(class UClass *) const,#119,as ours
+core,1010c730,UObject::IsA(class FName) const,#128,as ours
 core,1010c760,UObject::IsIn(class UObject *) const,#119,as ours
 core,1010cb70,UExporter::StaticConstructor(void),#119,as ours
 core,1010cd10,UStruct::IsChildOf (ghidra text),#119,as ours
@@ -192,6 +193,7 @@ core,1010ec80,"virtual UFactory::FactoryCreateBinary(class UClass *, class UObje
 core,1010ec90,"virtual UFactory::FactoryCreateNew(class UClass *, class UObject *, class FName, unsigned long, class UObject *, class FFeedbackContext *)",#119,as ours
 core,1010ecb0,virtual UFactory::Serialize(class FArchive &),#119,as ours
 core,1010ee60,UFactory::StaticConstructor(void),#119,as ours
+core,1010f220,Sort,#128,as ours
 core,1010f730,"static UFactory::StaticImportObject(class ULevel *, class UClass *, class UObject *, class FName, unsigned long, char const *, class UObject *, class UFactory *, char const *, class FFeedbackContext *)",#119,as ours
 core,1010fef0,appIsNan(double),#119,as ours
 core,1010ff10,appRandInit(int),#119,as ours
@@ -347,6 +349,7 @@ core,1011d510,virtual UStruct::Register(void),#119,as ours
 core,1011d5a0,UClass::RegisterNatives(void),#119,as ours
 core,1011d620,virtual UStruct::PostLoad(void),#119,as ours
 core,1011d690,virtual UFunction::PostLoad(void),#119,as ours
+core,1011e300,FGuid<<,#128,as ours
 core,1011e480,virtual ULinkerLoad::operator<<(class FName &),#95,as ours
 core,1011e5b0,FVector::GetAbsMax(void) const,#125,as ours
 core,1011e6b0,FVector::GetNonParallel(void),#125,as ours
@@ -382,6 +385,8 @@ core,10123870,virtual UStruct::CleanupDestroyed(unsigned char *),#119,as ours
 core,10123a50,"UState::UState(enum EStaticConstructor, int, char const *, char const *, unsigned long)",#22,as ours
 core,10123ae0,virtual UState::Destroy(void),#119,as ours
 core,10123b70,virtual UState::Serialize(class FArchive &),#119,as ours
+core,10123c40,UState::FindStruct(class FName) const,#128,as ours
+core,10123ca0,"UClass::FindNativeFunc(char const *, int)",#128,as ours
 core,10123ee0,"UClass::UClass(enum ENativeConstructor, unsigned long, unsigned long, class UClass *, class UClass *, class FGuid, char const *, char const *, char const *, unsigned long, void (__fastcall *)(void *), void (__thiscall UObject::*)(void))",#22,as ours
 core,10124130,UClass::IsDefaultsOverride(void) const,#90,as ours
 core,10124190,UClass::IsUselessName(char const *) const,#27,fixed
@@ -741,6 +746,9 @@ core,1013ea40,virtual ULinkerLoad::TotalSize(void),#119,as ours
 core,1013ea50,"virtual ULinkerLoad::Serialize(void *, int)",#119,as ours
 core,1013ea60,ULinkerSave::Destroy,#119,as ours
 core,1013ee00,"operator<<(class FArchive &, struct FObjectExport &)",#95,as ours
+core,1013ef10,ULinker::GetBasePackageName(void) const,#128,as ours
+core,1013ef60,ULinkerLoad::GetExportClassPackage(int),#128,as ours
+core,1013efd0,ULinkerLoad::GetExportClassName(int),#128,as ours
 core,1013f020,virtual ULinkerLoad::Preload(class UObject *),#90,as ours
 core,1013f2c0,virtual ULinkerLoad::LinksToCode(void),#27,fixed
 core,1013f6d0,"ULinker::ULinker(class UObject *, char const *)",#22,as ours
@@ -755,6 +763,7 @@ core,10140430,virtual ULinkerLoad::DetachLazyLoader(class FLazyLoader *),#90,as 
 core,101404f0,ULinkerSave::ULinkerSave,#90 #95,as ours
 core,101409b0,FPackageFileSummary::Serialize(class FArchive &),#95,as ours
 core,10140c10,ULinkerLoad::CreateExport(int),#22 #90,as ours
+core,10140f80,ULinker::GetImportFullName(int),#128,as ours
 core,10141ea0,ULinker::QuickMD5(void),#27,fixed
 core,10142040,"ULinkerLoad::ULinkerLoad(class UObject *, char const *, unsigned long)",#22 #90 #95,as ours
 core,10142820,ULinkerLoad::VerifyImport(int),#90 #95,fixed
@@ -841,8 +850,11 @@ core,1014b600,"LocalizeError(char const *, char const *, char const *)",#119,as 
 core,1014b620,"LocalizeProgress(char const *, char const *, char const *)",#119,as ours
 core,1014b640,"LocalizeQuery(char const *, char const *, char const *)",#119,as ours
 core,1014b660,"LocalizeGeneral(char const *, char const *, char const *)",#119,as ours
+core,1014b680,appUpdateFileModTime(char *),#128,as ours
+core,1014b7f0,"appCreateTempFilename(char const *, char *)",#128,as ours
 core,1014b890,appPreExit(void),#22 #90,as ours
 core,1014b950,appExit(void),#22 #90,as ours
+core,1014baa0,appFromUnicode(unsigned short const *),#128,as ours
 core,1014bda0,"static FString::Printf(char const *, ...)",#125,as ours
 core,1014bee0,"ParseToken(char const *&, int)",#22,as ours
 core,1014bf50,"appLoadFileToArray(class TArray<unsigned char> &, char const *, class FFileManager *)",#119,as ours
@@ -880,6 +892,7 @@ core,10153550,virtual UObject::IsRuntimeStatic(void),#95,as ours
 core,10153560,UObject::ConditionalRegister(void),#119,as ours
 core,10153610,static UObject::StaticTick(void),#119,as ours
 core,101536c0,UObject::ConditionalShutdownAfterError(void),#119,as ours
+core,10153940,"static UObject::SafeLoadError(unsigned long, char const *, char const *, ...)",#128,as ours
 core,10153ae0,static UObject::GetTransientPackage(void),#119,as ours
 core,10153b00,FUN_10153b00,#22,as ours
 core,10153b10,virtual UCommandlet::Main(char const *),#119,as ours
@@ -890,6 +903,7 @@ core,10154590,UBitArray::Get(unsigned long),#119,as ours
 core,101545c0,"UBitArray::Set(unsigned long, int)",#119,as ours
 core,101546d0,"UBitArray2D::Get(unsigned long, unsigned long)",#119,as ours
 core,10154710,"UBitArray2D::Set(unsigned long, unsigned long, int)",#119,as ours
+core,10154760,UBitArray2D::DebugPrint(void),#128,as ours
 core,10154800,"UObject::UObject(enum EStaticConstructor, char const *, char const *, unsigned long)",#22,as ours
 core,10154860,UObject::GetPackage(void),#119,as ours
 core,101548a0,virtual UObject::IsDefaultValue(struct FPropertyInstance const &),#119,as ours
@@ -930,6 +944,7 @@ core,10158b40,static UObject::PurgeGarbage(bool),#90,as ours
 core,10158f30,virtual UTextBuffer::Serialize(class FArchive &),#119,as ours
 core,10158ff0,"UCommandlet::execMain(struct FFrame &, void *)",#90,as ours
 core,101590c0,virtual UPackage::Serialize(class FArchive &),#119,as ours
+core,101594b0,thunk_FUN_000162c4 (ghidra text),#128,as ours
 core,10159b60,UTextBufferFactory::StaticConstructor,#119,as ours
 core,10159d90,"virtual UObject::Rename(char const *, class UObject *)",#119,as ours
 core,10159eb0,UObject::IsValid(void),#90,as ours
@@ -949,6 +964,7 @@ core,1015b270,static UObject::SetLanguage(char const *),#119,as ours
 core,1015b660,virtual UObject::Destroy(void),#90 #124,as ours
 core,1015b760,virtual UObject::~UObject(void),#90,as ours
 core,1015b8d0,static UObject::ProcessRegistrants(void),#119,as ours
+core,1015ba40,static UObject::CountMem(class FArchiveCountMem &),#128,as ours
 core,1015bb10,FArchiveSaveTagExports::Process,#90,as ours
 core,1015bd30,FUN_1015bd30,#90,as ours
 core,1015be30,FArchiveTagImports::operator_name,#125,as ours
@@ -958,6 +974,7 @@ core,1015bfc0,UObject::AddObject(int),#90,as ours
 core,1015c0e0,"static UObject::SerializeRootSet(class FArchive &, unsigned long, unsigned long)",#119,as ours
 core,1015c1b0,"static UObject::CollectGarbage(unsigned long, bool)",#119,as ours
 core,1015c470,virtual UEnum::Serialize(class FArchive &),#119,as ours
+core,1015c5b0,virtual UPackage::Destroy(void),#128,port:
 core,1015c660,virtual UBitArray::Serialize(class FArchive &),#119,as ours
 core,1015c770,FUN_1015c770,#125,as ours
 core,1015ccd0,virtual UBitMatrix::Serialize(class FArchive &),#119,as ours
@@ -1155,6 +1172,7 @@ core,1016b3c0,FUN_1016b3c0,#22,port:
 core,1016b410,appRequestExit(int),#90,fixed
 core,1016b4b0,appGetSystemErrorMessage(int),#22,port:
 core,1016b5a0,virtual USystem::GetMemory(void) const,#45,fixed
+core,1016b650,appClipboardCopy(char const *),#128,port:
 core,1016b7d0,"appMsgf(int, char const *, ...)",#27,fixed
 core,1016b9c0,appIsDebuggerPresent(void),#27,fixed
 core,1016ba40,appSeconds(void),#119,port:
@@ -1162,6 +1180,7 @@ core,1016bab0,appSecondsSlow(void),#27,fixed
 core,1016bae0,appProcessSeconds(void),#119,port:
 core,1016bb40,appSleep(float),#22,port:
 core,1016bb60,"appSystemTime(int &, int &, int &, int &, int &, int &, int &, int &)",#119,port:
+core,1016bc00,"appTime64ToLocalTime(__int64, int &, int &, int &, int &, int &, int &, int &, int &)",#128,port:
 core,1016bdf0,FUN_1016bdf0,#22,port:
 core,1016bf60,FCriticalSection::Lock(void),#27,fixed
 core,1016bf70,FCriticalSection::Unlock(void),#27,fixed
@@ -1247,6 +1266,52 @@ core,10173470,FFileManagerWindows::DeleteDirectory,#22,port:
 core,101735e0,FFileManagerWindows::FindFiles,#22,port:
 core,101737d0,"virtual USystem::Exec(char const *, class FOutputDevice &)",#90,as ours
 core,10173d30,appCleanFileCache(void),#27,fixed
+core,101745a0,compress2,#128,as ours
+core,10174660,uncompress,#128,as ours
+core,101747f0,putShortMSB,#128,as ours
+core,10174820,flush_pending,#128,as ours
+core,10174890,deflate,#128,as ours
+core,10174b20,deflateEnd,#128,as ours
+core,10174dd0,lm_init,#128,as ours
+core,101756e0,deflate_slow,#128,as ours
+core,10175ad0,deflateReset,#128,as ours
+core,10175dd0,deflateInit2_,#128,as ours
+core,10175ff0,deflateInit_,#128,as ours
+core,10176010,inflateReset,#128,as ours
+core,10176050,inflateEnd,#128,as ours
+core,10176090,inflateInit2_,#128,as ours
+core,10176190,inflateInit_,#128,as ours
+core,101761b0,inflate,#128,as ours
+core,10176720,adler32,#128,as ours
+core,10176860,init_block,#128,as ours
+core,101768d0,pqdownheap,#128,as ours
+core,101769a0,gen_bitlen,#128,as ours
+core,10176be0,scan_tree,#128,as ours
+core,10176cc0,send_tree,#128,as ours
+core,101771d0,send_all_trees,#128,as ours
+core,101774e0,compress_block,#128,as ours
+core,10177910,set_data_type,#128,as ours
+core,10177a40,bi_windup,#128,as ours
+core,10177b40,_tr_init,#128,as ours
+core,10177bb0,gen_codes,#128,as ours
+core,10177c30,build_tree,#128,as ours
+core,10177e20,build_bl_tree,#128,as ours
+core,10177e90,_tr_stored_block,#128,as ours
+core,10177f30,_tr_align,#128,as ours
+core,10178120,_tr_flush_block,#128,as ours
+core,10178360,inflate_blocks_reset,#128,as ours
+core,101783d0,inflate_blocks_new,#128,as ours
+core,10178470,inflate_blocks,#128,as ours
+core,10178fb0,inflate_blocks_free,#128,as ours
+core,10179060,inflate_codes_new,#128,as ours
+core,101790a0,inflate_codes,#128,as ours
+core,10179790,inflate_codes_free,#128,as ours
+core,101797a0,huft_build,#128,as ours
+core,10179c90,inflate_trees_bits,#128,as ours
+core,10179d30,inflate_trees_dynamic,#128,as ours
+core,10179e90,inflate_trees_fixed,#128,as ours
+core,10179ec0,inflate_flush,#128,as ours
+core,1017a000,inflate_fast,#128,as ours
 core,1017f680,FUN_1017f680,#125,as ours
 core,1017f750,FUN_1017f750,#125,fixed
 core,1017f770,FUN_1017f770,#125,fixed
@@ -2185,12 +2250,12 @@ engine,1031c530,virtual AVolume::IsAVolume(void),#108,as ours
 engine,1031c980,virtual AController::SetAnchor(class ANavigationPoint *),#108,as ours
 engine,1031c990,virtual AController::DebugDraw(class FLineBatcher &),#108,as ours
 engine,1031c9a0,virtual AController::ScriptedGoalsFinished(void) const,#62,as ours
-engine,1031ca80,"virtual AAIController::AddReflexAnimGoal(class FName, class FName, int, float, int)",#127,as ours
-engine,1031ca90,virtual AAIController::AddReflexSleepGoal(float),#127,as ours
+engine,1031ca80,"virtual AAIController::AddReflexAnimGoal(class FName, class FName, int, float, int)",#128 #127,as ours
+engine,1031ca90,virtual AAIController::AddReflexSleepGoal(float),#128 #127,as ours
 engine,1031da90,virtual ATeamInfo::GetRelationTowards(class ATeamInfo const *) const,#64,as ours
 engine,1031dac0,virtual ATeamInfo::GetRelationTowards(int) const,#64,as ours
-engine,1031f0e0,virtual AKConstraint::preKarmaStep(float),#129,as ours
-engine,1031f0f0,virtual AKConstraint::postKarmaStep(void),#129,as ours
+engine,1031f0e0,virtual AKConstraint::preKarmaStep(float),#128 #129,as ours
+engine,1031f0f0,virtual AKConstraint::postKarmaStep(void),#128 #129,as ours
 engine,10320090,virtual ASquadMarker::Update(void),#108,as ours
 engine,103200a0,virtual ASquadMarker::IsRelevantFor(class APawn *),#108,as ours
 engine,103200b0,virtual ASquadMarker::CanInitiateFor(class APawn *),#108,as ours
@@ -2305,8 +2370,8 @@ engine,1032d2c0,virtual UProjectorPrimitive::GetEncroachCenter(class AActor *),#
 engine,1032d770,virtual FStaticMeshUVStream::GetComponents(struct FVertexComponent *),#123,as ours
 engine,1032d8d0,"operator<<(class FArchive &, class FStaticMeshSection &)",#43,as ours
 engine,1032d9c0,"operator<<(class FArchive &, struct FStaticMeshCollisionNode &)",#123,as ours
-engine,1032db70,UCubemapManager::CleanupObjects(void),#127,as ours
-engine,1032db80,"UCubemapManager::SetCurrentActor(class AActor *, class TList<class FDynamicLight *> *)",#127 #119,as ours
+engine,1032db70,UCubemapManager::CleanupObjects(void),#128 #127,as ours
+engine,1032db80,"UCubemapManager::SetCurrentActor(class AActor *, class TList<class FDynamicLight *> *)",#119 #127,as ours
 engine,1032dba0,"UCubemapManager::SetCamera(class FVector const &, class FRotator const &)",#112,as ours
 engine,1032f2b0,"operator<<(class FArchive &, struct FStaticMeshCollisionTriangle &)",#123,as ours
 engine,1032f320,virtual UCubemapManager::Destroy(void),#112,as ours
@@ -2545,7 +2610,7 @@ engine,10358ba0,virtual FStaticMeshBatchVertexStream::GetSize(void),#123,as ours
 engine,10358bb0,virtual FStaticMeshBatchVertexStream::GetStride(void),#123,as ours
 engine,10358cf0,virtual FStaticMeshBatchIndexBuffer::GetSize(void),#123,as ours
 engine,10358d00,virtual FStaticMeshBatchIndexBuffer::GetIndexSize(void),#123,as ours
-engine,10358e70,virtual ULevel::NotifyGetLevel(void),#129,as ours
+engine,10358e70,virtual ULevel::NotifyGetLevel(void),#128 #129,as ours
 engine,10358e80,"FAbstractSource::Matches(class AActor *, class USound *) const",#108 #107,as ours
 engine,10358eb0,virtual FAbstractSource::Clear(void),#108 #107,as ours
 engine,10358ef0,virtual FAbstractSource::Play(void),#108 #107,as ours
@@ -2675,6 +2740,7 @@ engine,10361970,"ASquad::SetCombatRole(class APawn *, enum ESquadCombatRole)",#1
 engine,103619d0,ATeamInfo::GetTeamColor(void),#108,as ours
 engine,10361b10,"ALevelInfo::ServerTravel(class FString const &, int)",#95,as ours
 engine,10361bc0,"AWeapon::GetFireStart(class FVector const &, class FVector const &, class FVector const &)",#108,as ours
+engine,10361cd0,AMenu::Init(class FString const &),#128,as ours
 engine,10361eb0,"APawn::TossWeapon(class AWeapon *, class FVector const &)",#108,as ours
 engine,10361f50,APawn::EyePosition(void),#64,as ours
 engine,10362020,APawn::SetAnimAction(class FName),#108,as ours
@@ -2691,9 +2757,10 @@ engine,10362d60,UGameEngine::GetNextLevel(int),#95,as ours
 engine,10362e30,UGameEngine::GetLevelMissionStart(class FString const &),#95,as ours
 engine,103631d0,FBspVertex::Serialize(class FArchive &),#39,as ours
 engine,10363230,virtual FLightMapTexture::GetNumChildren(void),#119,as ours
-engine,10363390,ULevel::GetActorIndex(class AActor *),#129,port:
-engine,10363450,ULevel::GetLevelInfo(void),#129,as ours
-engine,10363460,ULevel::GetZoneActor(int),#129,as ours
+engine,10363310,FKAggregateGeom::GetElementCount(void),#128,as ours
+engine,10363390,ULevel::GetActorIndex(class AActor *),#128 #129,port:
+engine,10363450,ULevel::GetLevelInfo(void),#128 #129,as ours
+engine,10363460,ULevel::GetZoneActor(int),#128 #129,as ours
 engine,10363ad0,virtual TVertexStream<class FLineVertex>::GetStreamData(void *),#123,as ours
 engine,103656c0,FUN_103656c0,#108,as ours
 engine,103678e0,FUN_103678e0,#108,as ours
@@ -3525,7 +3592,7 @@ engine,103f2490,virtual APlayerController::GetViewTarget(void),#64 #119,as ours
 engine,103f2630,"virtual AController::SafeToShoot(class AActor *, class FVector const &)",#62,as ours
 engine,103f2780,"AController::LineOfSightTo(class AActor *, int)",#64,as ours
 engine,103f2c00,"AController::CanHear(class FVector const &, float, float, float, class AActor *)",#64,as ours
-engine,103f2dd0,virtual AAIController::AcceptNearbyPath(class AActor *),#127,port:
+engine,103f2dd0,virtual AAIController::AcceptNearbyPath(class AActor *),#128 #127,port:
 engine,103f2e10,virtual APlayerController::PostScriptDestroyed(void),#108 #119,as ours
 engine,103f2eb0,"APlayerController::UpdateRotation(float, float)",#70,fixed
 engine,103f3350,virtual APlayerController::SetAnchor(class ANavigationPoint *),#61 #119,as ours
@@ -3619,6 +3686,7 @@ engine,103fee00,FUN_103fee00,#108,as ours
 engine,103fee90,FArchiveCountMem::Find,#127,fixed
 engine,103fef20,FUN_103fef20,#108,as ours
 engine,103fefa0,FUN_103fefa0,#108,as ours
+engine,103ff040,FMemStats::Gather(bool),#128,port:
 engine,103ffdd0,"FEngineStats::SaveMem(class FString const &, class FString const &)",#127,as ours
 engine,103ffe00,StatRangeColor,#108,as ours
 engine,103fffb0,FEngineStats::DrawMemRow,#25,as ours
@@ -3784,10 +3852,12 @@ engine,10427f30,FConfigCacheIni::GetStr,#119,as ours
 engine,10428010,"AActor::execGetCacheEntry(struct FFrame &, void *)",#108,as ours
 engine,10428300,"AActor::execMoveCacheEntry(struct FFrame &, void *)",#108,as ours
 engine,10428960,FUN_10428960,#108,as ours
+engine,10428ed0,virtual UHsBumpDiffSpec::SetupShaderWrapper(class FRenderInterface *),#128,as ours
 engine,10429060,virtual UHsBumpDiffBlend::SetupShaderWrapper(class FRenderInterface *),#119,as ours
 engine,10429160,virtual UHsBumpDiffBlendMask::SetupShaderWrapper(class FRenderInterface *),#119,as ours
 engine,10429320,virtual UHsBumpDiffBlendMaskIllum::SetupShaderWrapper(class FRenderInterface *),#119,as ours
 engine,104294e0,virtual UHsWorldDistortion::SetupShaderWrapper(class FRenderInterface *),#119,as ours
+engine,10429760,virtual UHsHologram::SetupShaderWrapper(class FRenderInterface *),#128,as ours
 engine,10429860,virtual UHsFalloff::SetupShaderWrapper(class FRenderInterface *),#119,as ours
 engine,10429c30,"UHelmet::PlaySound(class AActor *, class USound *, int)",#91,as ours
 engine,10429cd0,"UHelmet::StopSound(class AActor *, class USound *, float)",#91,as ours
@@ -3876,7 +3946,7 @@ engine,1043de10,virtual AActor::PostLoadBeginPlayEx(void),#95,as ours
 engine,1043de50,virtual AVolume::SetVolumes(void),#108,as ours
 engine,1043de60,virtual ALevelInfo::SetVolumes(void),#108,as ours
 engine,1043df00,CompareHits,#123,as ours
-engine,1043e000,virtual ULevel::SpawnBrush(void),#129,as ours
+engine,1043e000,virtual ULevel::SpawnBrush(void),#128 #129,as ours
 engine,1043e0d0,virtual ULevel::CleanupDestroyed(int),#81 #124,as ours
 engine,1043e280,virtual AActor::NotifyBumpEx(class AActor *),#108,as ours
 engine,1043e290,virtual APawn::NotifyBumpEx(class AActor *),#108,as ours
@@ -3896,7 +3966,7 @@ engine,10442c00,"virtual ULevel::SingleLineCheck(struct FCheckResult &, class AA
 engine,10442d50,"virtual AActor::SetZone(int, int)",#81,as ours
 engine,10442f20,"virtual APawn::SetZone(int, int)",#108,as ours
 engine,10443280,"virtual ULevel::DestroyActor(class AActor *, int)",#81 #124,as ours
-engine,10443820,virtual ULevel::CompactActors(void),#129,port:
+engine,10443820,virtual ULevel::CompactActors(void),#128 #129,port:
 engine,10443a20,"virtual ULevel::SpawnActor(class UClass *, class FName, class FVector const &, class FRotator, class AActor *, int, int, class AActor *, class APawn *)",#81,as ours
 engine,10443f00,virtual AActor::SetVolumes(void),#81,as ours
 engine,104440b0,"virtual ULevel::MultiPointCheck(class FMemStack &, class FVector const &, class FVector const &, unsigned long, class ALevelInfo *, int, int, int)",#84,as ours
@@ -3904,9 +3974,9 @@ engine,10444580,"virtual ULevel::MultiLineCheck(class FMemStack &, class FVector
 engine,10444f50,"virtual ULevel::SpawnPlayActor(class UPlayer *, enum ENetRole, class FURL const &, class FString &)",#95,as ours
 engine,10445b20,virtual ULevelBase::Destroy(void),#127,as ours
 engine,10445bc0,"virtual ULevelBase::NotifyProgress(char const *, char const *, float)",#127,as ours
-engine,10445c50,virtual ULevel::ShrinkLevel(void),#129,as ours
-engine,10445cd0,virtual ULevel::Modify(bool),#129,as ours
-engine,10445d50,virtual ULevel::IsServer(void),#129,as ours
+engine,10445c50,virtual ULevel::ShrinkLevel(void),#128 #129,as ours
+engine,10445cd0,virtual ULevel::Modify(bool),#128 #129,as ours
+engine,10445d50,virtual ULevel::IsServer(void),#128 #129,as ours
 engine,10445d80,virtual ULevel::NotifyAcceptedConnection(class UNetConnection *),#99,as ours
 engine,10445e50,virtual ULevel::NotifyAcceptingChannel(class UChannel *),#99,as ours
 engine,10445fd0,"virtual ULevel::NotifyReceivedFile(class UNetConnection *, int, char const *, int)",#99,as ours
@@ -3921,16 +3991,16 @@ engine,10446360,ALevelInfo::IsSystemLink(void),#108,as ours
 engine,10446370,ALevelInfo::IsSplitScreen(void) const,#108,as ours
 engine,10446510,FUN_10446510,#61,as ours
 engine,104466c0,FUN_104466c0,#108,as ours
-engine,10446810,virtual ULevel::RememberActors(void),#129,as ours
+engine,10446810,virtual ULevel::RememberActors(void),#128 #129,as ours
 engine,104468b0,"virtual ULevel::IsAudibleAt(class FVector const &, class FVector const &, class AActor *)",#64,as ours
 engine,10446a70,"ALevelInfo::FindBestEndAnchor(class APawn *, class FVector const &, class ANavigationPoint *) const",#61,as ours
 engine,10446bb0,"ALevelInfo::GetReachableNeighbor(class ANavigationPoint *, class ANavigationPoint *, class APawn *) const",#61,as ours
 engine,10446c40,virtual ALevelInfo::Destroy(void),#108,as ours
-engine,10446dc0,virtual ULevel::DetailChange(enum EDetailMode),#129,as ours
+engine,10446dc0,virtual ULevel::DetailChange(enum EDetailMode),#128 #129,as ours
 engine,10446e90,"virtual ULevel::SetActorCollision(int, int)",#81,as ours
-engine,10447060,virtual ULevel::Destroy(void),#129,as ours
+engine,10447060,virtual ULevel::Destroy(void),#128 #129,as ours
 engine,10447130,virtual ULevel::ReconcileActors(void),#95,as ours
-engine,10447450,"virtual ULevel::Exec(char const *, class FOutputDevice &)",#129,as ours
+engine,10447450,"virtual ULevel::Exec(char const *, class FOutputDevice &)",#128 #129,as ours
 engine,10447610,"ULevel::ToFloor(class AActor *, int, class AActor *)",#84,as ours
 engine,104478e0,virtual ULevel::Listen(class FString &),#99,as ours
 engine,10447ce0,virtual ULevel::IsDedicatedServer(void),#25,fixed
@@ -4037,6 +4107,8 @@ engine,10452b40,virtual UTexPannerTriggered::GetMatrix(float),#112,as ours
 engine,10452c20,virtual UTexRotator::GetMatrix(float),#25,as ours
 engine,10453960,virtual UTexOscillator::GetMatrix(float),#25,as ours
 engine,10454830,virtual UTexCoordSource::PostEditChange(void),#123,as ours
+engine,10454860,virtual UMaterialSwitch::PostEditChange(void),#128,as ours
+engine,10454910,virtual UMaterialSequence::PostEditChange(void),#128,as ours
 engine,10454a10,virtual UFadeColor::GetColor(float),#112,fixed
 engine,10454cf0,virtual UTexOscillatorTriggered::GetMatrix(float),#112,as ours
 engine,10454de0,"UMaterial::ConvertPolyFlagsToMaterial(class UMaterial *, unsigned long)",#25,as ours
@@ -4487,7 +4559,7 @@ engine,104b78e0,FBspStencilDrawList::Render,#127 #119,as ours
 engine,104b7ca0,FBspDrawList::Render,#30,fixed
 engine,104b85b0,"virtual ACamera::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#127,as ours
 engine,104b85c0,"virtual AActor::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#108,as ours
-engine,104b8780,"virtual AKConstraint::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#129,as ours
+engine,104b8780,"virtual AKConstraint::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#128 #129,as ours
 engine,104b89d0,"virtual AProjector::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#112,as ours
 engine,104b8a60,"virtual AInterpolationPoint::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#127,port:
 engine,104ba540,"virtual APawn::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#108,as ours
@@ -4513,6 +4585,7 @@ engine,104c0c10,static FVertexPool::UpdateVertexPools(class UViewport *),#123,po
 engine,104c0cf0,FRenderResource::Serialize(class FArchive &),#123,as ours
 engine,104c0d70,FUN_104c0d70,#108,as ours
 engine,104c0de0,virtual URenderResource::Serialize(class FArchive &),#123,as ours
+engine,104c1100,virtual UIndexBuffer::Serialize(class FArchive &),#128,port:
 engine,104c11a0,virtual USkinVertexBuffer::Serialize(class FArchive &),#123,port:
 engine,104c1300,DrawStaticMeshSection,#112,as ours
 engine,104c1390,FUN_104c1390,#112,as ours
@@ -5364,17 +5437,27 @@ engine,10573520,"virtual UDemoRecDriver::InitListen(class FNetworkNotify *, clas
 engine,105738b0,UNetPendingLevel::NotifyReceivedText,#99,fixed
 engine,105743e0,UDownload::DownloadDone,#127,as ours
 engine,105743f0,virtual UDownload::DownloadDone(void),#21 #99,as ours
-engine,10574d70,virtual AKConstraint::getKModel(void) const,#129,as ours
-engine,10574d80,virtual AKConstraint::getKConstraint(void) const,#129,as ours
-engine,10574d90,virtual AKConstraint::KUpdateConstraintParams(void),#129,as ours
-engine,10574da0,virtual AKConstraint::PostEditChange(void),#129,as ours
-engine,10574e30,virtual AKConstraint::CheckForErrors(void),#129,as ours
-engine,10574f10,"AKConstraint::execKUpdateConstraintParams(struct FFrame &, void *)",#129,as ours
+engine,10574a60,KBatchContextCreate,#128,as ours
+engine,10574bb0,KLogConstraintType,#128,as ours
+engine,10574c50,virtual AKHinge::preKarmaStep(float),#128,as ours
+engine,10574d70,virtual AKConstraint::getKModel(void) const,#128 #129,as ours
+engine,10574d80,virtual AKConstraint::getKConstraint(void) const,#128 #129,as ours
+engine,10574d90,virtual AKConstraint::KUpdateConstraintParams(void),#128 #129,as ours
+engine,10574da0,virtual AKConstraint::PostEditChange(void),#128 #129,as ours
+engine,10574e30,virtual AKConstraint::CheckForErrors(void),#128 #129,as ours
+engine,10574f10,"AKConstraint::execKUpdateConstraintParams(struct FFrame &, void *)",#128 #129,as ours
+engine,10574fb0,virtual AKConeLimit::KUpdateConstraintParams(void),#128,as ours
+engine,10575080,virtual AKHinge::KUpdateConstraintParams(void),#128,as ours
+engine,10575240,KBuildPartitions,#128,as ours
+engine,105756a0,KGeometryInnerRadius,#128,as ours
 engine,10575780,CallPreConstraintStep,#123,as ours
 engine,105759e0,KModelBoxesOverlap,#117,as ours
 engine,10575ae0,ActorsShouldCollide,#117,as ours
 engine,105760d0,MstContactGroupCreate,#123,as ours
 engine,105762b0,KBatchIntersectBucket,#30,as ours
+engine,10576770,KBatchTest,#128,as ours
+engine,10576880,KBatchFlatten,#128,as ours
+engine,10576e10,KBatchIntersectEach,#128,as ours
 engine,10576f70,virtual AActor::getKModel(void) const,#108,as ours
 engine,10576f80,AActor::KGetRigidBodyState(struct FKRigidBodyState *),#108,as ours
 engine,105771c0,"AActor::execKGetRBQuaternion(struct FFrame &, void *)",#108,as ours
@@ -5387,18 +5470,50 @@ engine,105776e0,"AActor::execKGetFriction(struct FFrame &, void *)",#108,as ours
 engine,10577790,"AActor::execKSetImpactThreshold(struct FFrame &, void *)",#108,as ours
 engine,10577860,"AActor::execKGetImpactThreshold(struct FFrame &, void *)",#108,as ours
 engine,105779c0,KarmaTriListDataInit(struct _KarmaTriListData *),#123,as ours
+engine,105779e0,KMemCreate,#128,as ours
 engine,10577aa0,KMemCreateZeroed,#35,as ours
+engine,10577ad0,KMemDestroy,#128,as ours
+engine,10577b90,KMemResize,#128,port:
+engine,10577cc0,KPoolReset,#128,as ours
+engine,10577ce0,KPoolInit,#128,as ours
+engine,10577d10,KPoolDestroy,#128,as ours
 engine,10577d30,KPoolGetStruct,#35,as ours
+engine,10577d70,KPoolPutStruct,#128,as ours
+engine,10577dc0,KPoolGetUsed,#128,as ours
+engine,10577dd0,KDebugShow,#128,as ours
 engine,10577de0,KDebugShow,#35,as ours
+engine,10577e70,KMessageHandler,#128,as ours
+engine,10577f80,KMessageHandler,#128,as ours
+engine,10578160,"KU2METransform(float (*const)[4], class FVector const &, class FRotator const &)",#128,as ours
+engine,105781d0,"KME2UTransform(class FVector *, class FRotator *, float const (*const)[4])",#128,as ours
+engine,10578270,"KU2MEPosition(float *const, class FVector const &)",#128,as ours
+engine,105782b0,"KME2UPosition(class FVector *, float const *const)",#128,as ours
+engine,105783f0,KExecCommand,#128,as ours
+engine,10578710,KModelGetActor,#128,as ours
 engine,10578c70,MdtBodySetInertiaTensor_LTCG,#123,as ours
 engine,10578ea0,MdtBodySetMass,#123,as ours
-engine,10579450,"virtual AKConstraint::Tick(float, enum ELevelTick)",#129,as ours
-engine,105794e0,virtual AKConstraint::physKarma(float),#129,as ours
-engine,105798d0,virtual AKConstraint::PostEditMove(void),#129,as ours
-engine,1057a840,"AKConstraint::execKGetConstraintForce(struct FFrame &, void *)",#129,as ours
-engine,1057a970,"AKConstraint::execKGetConstraintTorque(struct FFrame &, void *)",#129,as ours
+engine,10578f10,KGMDestroyGeometry,#128,as ours
+engine,10579200,KBridgeCreate,#128,as ours
+engine,10579320,KCheckActor,#128,as ours
+engine,10579450,"virtual AKConstraint::Tick(float, enum ELevelTick)",#128 #129,as ours
+engine,105794e0,virtual AKConstraint::physKarma(float),#128 #129,as ours
+engine,105798d0,virtual AKConstraint::PostEditMove(void),#128 #129,as ours
+engine,1057a840,"AKConstraint::execKGetConstraintForce(struct FFrame &, void *)",#128 #129,as ours
+engine,1057a970,"AKConstraint::execKGetConstraintTorque(struct FFrame &, void *)",#128 #129,as ours
+engine,1057aaa0,KSphereDraw,#128,as ours
+engine,1057ad20,KSphylDraw,#128,as ours
+engine,1057b370,KBoxDraw,#128,as ours
+engine,1057b5e0,KCylinderDraw,#128,as ours
+engine,1057b820,KConvexDraw,#128,as ours
 engine,1057b857,FUN_1057b857,#108,as ours
+engine,1057bad0,KAggregateDraw,#128,as ours
+engine,1057bc00,KGeometryDraw,#128,as ours
+engine,1057bd60,KModelDraw,#128,as ours
+engine,1057bfe0,KConstraintDraw,#128,as ours
 engine,1057caf0,KBodyIsAwake,#117,as ours
+engine,1057cc10,KAutoDisableLastPartition,#128,as ours
+engine,1057cd30,KIntegrateTransforms,#128,as ours
+engine,1057d2c0,KPredictComTransform,#128,as ours
 engine,1057d5c0,GetModels,#123,as ours
 engine,1057d6d0,KHandleCollisions,#117,as ours
 engine,1057da90,virtual AKActor::Spawned(void),#91,as ours
@@ -5409,11 +5524,19 @@ engine,1057ddb0,"AActor::execKGetCOMPosition(struct FFrame &, void *)",#108,as o
 engine,1057def0,"AActor::execKIsAwake(struct FFrame &, void *)",#108,as ours
 engine,1057dfa0,"AActor::execKGetSkelMass(struct FFrame &, void *)",#108,as ours
 engine,1057e160,"AActor::execKIsRagdollAvailable(struct FFrame &, void *)",#108,as ours
+engine,1057e4f0,KUpdateSkeletonKarmaBounds,#128,as ours
+engine,1057e670,KUpdateSkeletonKarma,#128,as ours
+engine,1057e7f0,KSetSkelVel,#128,as ours
 engine,1057e960,AActor::postKarmaStep_skeletal(void),#108,as ours
+engine,1057eed0,KScaleRagdollLimits,#128,as ours
+engine,1057f8d0,KMemCreateAligned,#128,as ours
+engine,1057f8f0,KFindNearestActorBody,#128,as ours
+engine,1057fb30,KBodyGetActor,#128,as ours
 engine,1057fc70,FUN_1057fc70,#108,as ours
 engine,1057fd90,KPerContactCB,#117,as ours
 engine,10580670,PartitionContainsRagdoll,#123,as ours
 engine,10580720,CallPreBodyStep,#123,as ours
+engine,105807e0,virtual UKarmaParams::PostEditChange(void),#128,as ours
 engine,10580af0,virtual AActor::postKarmaStep(void),#92,as ours
 engine,10580dc0,virtual AActor::physKarma(float),#92,as ours
 engine,105813a0,virtual AActor::preContactUpdate(void),#108,as ours
@@ -5431,17 +5554,31 @@ engine,10582010,"AActor::execKSetSkelVel(struct FFrame &, void *)",#108,as ours
 engine,10582250,"AActor::execKSetStayUpright(struct FFrame &, void *)",#108,as ours
 engine,10582380,"AActor::execKSetStayUprightParams(struct FFrame &, void *)",#108,as ours
 engine,105824a0,AActor::preKarmaStep_skeletal(float),#92,as ours
+engine,10582740,KUpdateJoined,#128,as ours
 engine,10582b40,FUN_10582b40,#108,as ours
+engine,10582d20,KTermGameKarma(void),#128,as ours
+engine,10583000,KTermConstraintKarma,#128,as ours
 engine,10583100,virtual AActor::preKarmaStep(float),#92,as ours
 engine,10583390,"AActor::execKAddBoneLifter(struct FFrame &, void *)",#108,as ours
+engine,10583620,KTermBodyConstraints,#128,as ours
 engine,10583940,FUN_10583940,#108,as ours
+engine,10583b00,KTermStaticMeshKarma,#128,as ours
 engine,10585270,GenerateSelfOverlapPairs,#117,as ours
 engine,10585410,GenerateOverlapPairs,#117,as ours
+engine,105857c0,KGoodbyeModelPair,#128,as ours
+engine,105858e0,KGoodbyePair,#128,as ours
+engine,10585980,KGoodbyeAffectedPairs,#128,as ours
+engine,10585a10,KCloseActorPairs,#128,as ours
+engine,10585ab0,KEnablePairCollision,#128,as ours
 engine,10585b40,"AActor::execKRemoveLifterFromBone(struct FFrame &, void *)",#108,as ours
 engine,10585cd0,"AActor::execKRemoveAllBoneLifters(struct FFrame &, void *)",#108,as ours
 engine,10585e60,"AActor::execKEnableCollision(struct FFrame &, void *)",#108,as ours
 engine,10585f50,"KAggregateGeomInstance(class FKAggregateGeom *, class FVector const &, struct McdGeomMan *, char const *)",#21,port:
+engine,10586c10,"KUpdateMassProps(class UKMeshProps *, char const *)",#128,as ours
 engine,10586f80,KActorContactGen,#117,as ours
+engine,10587080,KModelDestroy,#128,as ours
+engine,10587160,KTermActorDynamics,#128,as ours
+engine,105872d0,KTermActorCollision,#128,as ours
 engine,105873e0,FindModelSafetime,#117,as ours
 engine,10587850,CheckSim,#92,as ours
 engine,10587b90,AddPostBodyStep,#35,as ours
@@ -5455,22 +5592,36 @@ engine,10588a20,"AActor::KDrawRigidBodyState(struct FKRigidBodyState *, int)",#1
 engine,10588e30,"AActor::execKDrawRigidBodyState(struct FFrame &, void *)",#108,as ours
 engine,10588f20,"AActor::execKFreezeRagdoll(struct FFrame &, void *)",#108,as ours
 engine,10588fc0,"AActor::execKMakeRagdollAvailable(struct FFrame &, void *)",#108,as ours
+engine,10589060,KDestroyRagdollModel,#128,as ours
+engine,10589110,KTermSkeletonKarma,#128,as ours
 engine,10589460,AActor::KDestroyJointChain(int),#108,as ours
+engine,10589690,KLevelDebugDraw,#128,port:
 engine,10589750,AddConvexPrim,#35,as ours
 engine,1058a2c0,ModelToHullsWorker,#35,as ours
+engine,1058a580,"KModelToHulls(class FKAggregateGeom *, class UModel *, class FVector const &)",#128,as ours
 engine,1058a780,RemoveActiveActorFromBody,#117,as ours
 engine,1058a820,AddActiveActorFromBody,#117,as ours
+engine,1058a8d0,KCreateActorGeometry,#128,fixed
 engine,1058af80,KInitActorCollision,#117,as ours
+engine,1058b150,KTermActorKarma,#128,as ours
+engine,1058b290,KTermLevelKarma,#128,as ours
 engine,1058b5c0,KSetActorCollision,#117,as ours
 engine,1058b780,KHelloModelPair,#117,as ours
+engine,1058b8f0,KEnablePairCollision,#128,as ours
 engine,1058b9b0,"AActor::execKSetBlockKarma(struct FFrame &, void *)",#108,as ours
 engine,1058bab0,"AActor::execKDisableCollision(struct FFrame &, void *)",#108,as ours
+engine,1058bba0,KAssetInstanceCreate,#128,as ours
+engine,1058c010,KInitSkeletonKarma,#128,as ours
+engine,1058c540,KActivateSkeletonKarma,#128,as ours
 engine,1058c9b0,AActor::physKarmaRagDoll(float),#108,as ours
 engine,1058d150,KTriListQuery,#117,as ours
 engine,1058ebd0,KTriListGenerator,#117,port:
 engine,1058ee30,KCreateAssetDB,#21,as ours
+engine,1058f0f0,KInitActorDynamics,#128,as ours
+engine,1058f710,KInitActorKarma,#128,as ours
 engine,1058f8d0,KInitLevelKarma,#117,as ours
 engine,1058ffa0,KInitGameKarma,#21,as ours
+engine,105902c0,KInitConstraintKarma,#128,as ours
 engine,10591370,UpdateModelPairs,#117,as ours
 engine,105914c0,KUpdateContacts,#117,as ours
 engine,105918f0,AActor::KWake(void),#108,as ours
@@ -5700,11 +5851,19 @@ xgame,10701630,UDumpWeaponListCommandlet::Main,#100,as ours
 xgame,10701b70,FGameTypeRecord::operator=(struct FGameTypeRecord const &),#100,as ours
 xgame,10701db0,FMapRecord::operator=(struct FMapRecord const &),#100,as ours
 xgame,107040d0,virtual UxUtil::LanguageChange(void),#56 #100,fixed
+xgame,107040e0,static UxUtil::GenerateGameList(char const *),#128,as ours
+xgame,107040f0,"static UxUtil::GenerateMapList(char const *, char const *)",#128,as ours
+xgame,10704100,static UxUtil::GenerateWeaponList(char const *),#128,as ours
+xgame,10704110,static UxUtil::GenerateMutatorList(char const *),#128,as ours
+xgame,10704150,UxUtil::GetPlayerList(void),#128,as ours
+xgame,10704160,UxUtil::SortPlayerList(void),#128,as ours
 xgame,10704170,"UxUtil::execCheckLoadLimits(struct FFrame &, void *)",#91 #100,as ours
 xgame,10704240,"UxUtil::execGetPlayerRecord(struct FFrame &, void *)",#12 #100,as ours
 xgame,10704300,"UxUtil::execGetRandPlayerRecord(struct FFrame &, void *)",#12 #100,as ours
 xgame,107043c0,"UxUtil::execFindPlayerRecord(struct FFrame &, void *)",#91 #100,as ours
 xgame,10704490,"UxUtil::execLoadPlayerRecordResources(struct FFrame &, void *)",#91 #100,as ours
+xgame,10704550,UxUtil::LoadWeaponList(void),#128,as ours
+xgame,10704560,UxUtil::LoadMutatorList(void),#128,as ours
 xgame,10704670,"UxUtil::execGetDamagedContentCount(struct FFrame &, void *)",#91 #100,as ours
 xgame,10704720,"UxUtil::execGetDamagedContentName(struct FFrame &, void *)",#12 #100,as ours
 xgame,10704a10,"UxUtil::execClearDamagedContent(struct FFrame &, void *)",#12 #100,as ours

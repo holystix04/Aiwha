@@ -4807,7 +4807,7 @@ address,size,status,xbox,how,name
 103632e0,46,unused,,nothing reaches it,FUN_103632e0
 10363310,54,same,00084474,alike,FKAggregateGeom::GetElementCount(void)
 10363350,58,inline,,inlined into ABrush::CheckForErrors on the Xbox,ULevel::Brush(void)
-10363390,127,same,00128802,name,ULevel::GetActorIndex(class AActor *)
+10363390,127,same,00128802,"name; reviewed: checked by hand; port: searches from the end; an actor is listed once, so the index is the same",ULevel::GetActorIndex(class AActor *)
 1036340f,20,library,,,Catch@1036340f
 10363423,30,library,,,Catch@10363423
 10363450,6,inline,,inlined into AMenuBase::CheckLocked on the Xbox,ULevel::GetLevelInfo(void)
@@ -10294,7 +10294,7 @@ address,size,status,xbox,how,name
 1044363d,30,library,,,Catch@1044363d
 104437c6,20,library,,,Catch@104437c6
 104437da,54,library,,,Catch@104437da
-10443820,264,same,0012cec5,name,virtual ULevel::CompactActors(void)
+10443820,264,same,0012cec5,name; reviewed: checked by hand; port: packs the list only when an actor slot was emptied since the last packing,virtual ULevel::CompactActors(void)
 10443928,20,library,,,Catch@10443928
 1044393c,29,library,,,Catch@1044393c
 10443990,15,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10443990
@@ -15575,7 +15575,7 @@ address,size,status,xbox,how,name
 10589560,243,inline,,inlined into KBuildTriList on the Xbox,KLineDraw
 10589653,20,library,,,Catch@10589653
 10589667,30,library,,,Catch@10589667
-10589690,127,same,0008af8a,calls,KLevelDebugDraw
+10589690,127,same,0008af8a,"calls; reviewed: checked by hand; port: with no debug draw flags the walk over the constraints is skipped, as it draws nothing",KLevelDebugDraw
 105896fc,20,library,,,Catch@105896fc
 10589710,30,library,,,Catch@10589710
 10589750,2853,same,,"reviewed: checked by hand: KAddLeafHull (xbox 0008afd1): a convex element from the plane stack, each plane's quad (262144) clipped by the others, the corners snapped to model points within 0.1 and scaled by 0.02, kept only with volume (0.99 and 0.01 tests), as ours",AddConvexPrim
@@ -15595,7 +15595,7 @@ address,size,status,xbox,how,name
 1058a820,122,same,0008bc6b,alike,AddActiveActorFromBody
 1058a89a,20,library,,,Catch@1058a89a
 1058a8ae,30,library,,,Catch@1058a8ae
-1058a8d0,1658,same,0008bcab,calls: calls 23/23; vcalls -0x8 -0x4; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KCreateActorGeometry
+1058a8d0,1658,same,0008bcab,"calls: calls 23/23; vcalls -0x8 -0x4; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers. our-source fix, both builds: with bUseAltKarmaPrim, a capsule whose length comes out negative keeps that length as its vertical offset (0x1058ab27), where ours took 0",KCreateActorGeometry
 1058af4a,20,library,,,Catch@1058af4a
 1058af5e,30,library,,,Catch@1058af5e
 1058af80,330,same,0008c235,name,KInitActorCollision
