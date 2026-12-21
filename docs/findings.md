@@ -172,7 +172,7 @@ Ghidra's first pass missed about 15% of the code (functions reached only through
 - The ini cache keeps a dirty flag per file, per section and per value. Values match case-insensitively, and the same nonzero number written differently (`1.0` and `1`) is not a change.
 - `Flush` writes only files that changed, with unchanged values commented out as `;  Key=Value`. `User.ini` goes to the profile's directory (`0x45a808`, empty until a profile is chosen) and other files to `0x45a820`, which starts as `<INVALID>` and blocks saving until the launcher sets it. A new file needs 16 KB free on `U:`.
 - Reading `User.ini` or `System.ini` also reads the copy in those directories over the disc's copy.
-- Package search (`appFindPackageFile`): a name with an extension is tried as a path and relative to the base directory, then each `Paths` entry (skipping ones containing `Linear` unless `bLinearLoad`), localized `Name.<lang>_ext` before `Name.ext`, then the mod directory, then the cache when a guid is given. Names ending in `.dll` are never found.
+- Package search (`appFindPackageFile`): a name with an extension is tried as a path and relative to the base directory, then each `Paths` entry (skipping ones containing `Linear` unless `bLinearLoad`), localized `Name.<lang>_ext` before `Name.ext`, then the same paths in the CD directory (`GCdPath`, which nothing sets; the Xbox has a mod's directory there), then the cache when a guid is given. Names ending in `.dll` are never found.
 - Log messages are dropped when their event name has flag `0x1000` (set from `[Core.System] Suppress=`).
 
 ## Port decisions

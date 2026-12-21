@@ -5,6 +5,7 @@ address,kind,side,value,note
 000b4b40,callee,xbox,InsertZeroed,AddZeroed at the end of the array is the same
 000b525b,callee,xbox,TFieldIterator,"the members are walked by hand, supers included"
 000b5a2d,callee,xbox,TFieldIterator,"the members are walked by hand, supers included"
+000b5a2d,string,xbox,sha1:88056dff27,UStructProperty::ImportText: the pc (core 0x10168c30) has the message but cannot reach it: an opening quote is taken for its own closing one
 000c3165,duplicate,ours,FMeshMaterial::operator<< (src/Engine/Inc/UnSkeletalMesh.h:45),both read two ints the same way; the Xbox linker folded them
 000c43c1,callee,xbox,GetExportClassName,ours has it; the check takes the braces of ExportHash{} in the initialiser list for the body
 000c43c1,callee,xbox,GetExportClassPackage,ours has it; the check takes the braces of ExportHash{} in the initialiser list for the body
