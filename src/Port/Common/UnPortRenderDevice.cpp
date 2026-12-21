@@ -645,7 +645,12 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         {
         // as 0x0026dec1
         case 1: Out.BlendMode = Blend::Alpha; break;
-        case 2: Out.BlendMode = Blend::Modulate2X; Out.ParticleMode = 1; break;
+        // pc (d3ddrv 0x10006020): the texture and the colour are mixed by the vertices' alpha, which a mesh particle
+        // lacks, so the card takes 1 and its texture shows alone
+        case 2:
+            Out.BlendMode = Blend::Modulate2X;
+            Out.ParticleMode = Particle->UseTFactor ? 0 : 1;
+            break;
         case 3: Out.BlendMode = Blend::Add; break;
         case 4: Out.BlendMode = Blend::Premultiplied; break;
         case 5: Out.BlendMode = Blend::Darken; break;
@@ -655,7 +660,7 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         // blending between frames carries the fraction in the vertex alpha
         if (Particle->BlendBetweenSubdivisions)
             Out.ParticleMode = 2;
-        Out.bUseGlobalColor = Particle->UseTFactor != 0;
+        Out.bUseGlobalColor = Particle->UseTFactor && Particle->ParticleBlending != 2;
         Flatten(Particle->BitmapMaterial, Out, Depth + 1);
         FoldModifier(Out);
         Out.bAlwaysVertexColor = true;
@@ -2829,6 +2834,15 @@ void FPortRenderInterface::FillWork(port::gfx::VertexWork& W, const port::gfx::G
         W.CoordsGen = MakeEnvGen(M.EnvSource, true);
 }
 
+// pc (d3ddrv 0x1002dc80): a texture's mips end where its shorter side is one texel wide
+static INT UsedMips(FBaseTexture* Base)
+{
+    INT Count = 0;
+    for (INT Side = Min(Base->GetWidth(), Base->GetHeight()); Side > 0; Side >>= 1)
+        Count++;
+    return Min(Base->GetNumMips(), Count);
+}
+
 void* FPortRenderInterface::ResolveTexture(FBaseTexture* Base, bool& ClampU, bool& ClampV)
 {
     FPortZone Zone(PZ_Textures);
@@ -2930,7 +2944,7 @@ void* FPortRenderInterface::ResolveTexture(FBaseTexture* Base, bool& ClampU, boo
     };
 
     // cooked packages keep only some mips, so start at the nearest one the engine's choice can use
-    const INT NumMips = Base->GetNumMips();
+    const INT NumMips = UsedMips(Base);
     const INT Wanted = Base->GetFirstMip();
     INT First = INDEX_NONE;
     for (INT Mip = Wanted; Mip < NumMips && First == INDEX_NONE; Mip++)
@@ -3011,7 +3025,7 @@ void* FPortRenderInterface::ResolveTexture(FBaseTexture* Base, bool& ClampU, boo
     return Cached.Handle;
 }
 
-// one mip of six static faces. faces rendered at runtime have no texels to read and leave it unbound.
+// six static faces and, as on the pc (d3ddrv 0x1002dc80), all their mips. faces rendered at runtime have no texels to read and leave it unbound.
 void* FPortRenderInterface::ResolveHwStage(INT Stage, bool& ClampU, bool& ClampV)
 {
     FBaseTexture* Base = State.HwTextures[Stage] ? State.HwTextures[Stage]->GetRenderInterface() : nullptr;
@@ -3064,12 +3078,23 @@ void* FPortRenderInterface::ResolveCubemap(FBaseTexture* Base)
 
     INT Mip = First->GetFirstMip();
     INT Row = 0;
-    while (Mip < First->GetNumMips() && !ReadFace(FirstSource, Mip, Max(First->GetWidth() >> Mip, 1), Row))
+    const INT NumMips = UsedMips(First);
+    while (Mip < NumMips && !ReadFace(FirstSource, Mip, Max(First->GetWidth() >> Mip, 1), Row))
         Mip++;
-    if (Mip >= First->GetNumMips())
+    if (Mip >= NumMips)
         return nullptr;
     const INT Size = Max(First->GetWidth() >> Mip, 1);
-    void* Handle = CreateCubeTexture(Target, Size);
+    // port: no further than every face goes; the pc counts the first one's
+    INT Shared = NumMips;
+    for (INT Face = 1; Face < 6; Face++)
+    {
+        if (FBaseTexture* FaceBase = Cube->GetFace(Face))
+            Shared = Min(Shared, Max(FaceBase->GetNumMips(), Mip + 1));
+    }
+    INT Levels = 1;
+    while (Mip + Levels < Shared && ReadFace(FirstSource, Mip + Levels, Max(Size >> Levels, 1), Row))
+        Levels++;
+    void* Handle = CreateCubeTexture(Target, Size, Levels);
     for (INT Face = 0; Face < 6; Face++)
     {
         FBaseTexture* FaceBase = Cube->GetFace(Face);
@@ -3081,12 +3106,16 @@ void* FPortRenderInterface::ResolveCubemap(FBaseTexture* Base)
                 GLog->Logf(TEXT("cubemap face %d: format %d %dx%d %d mips, face 0 format %d %dx%d %d mips"), Face, FaceBase->GetFormat(), FaceBase->GetWidth(),
                     FaceBase->GetHeight(), FaceBase->GetNumMips(), SourceFormat, First->GetWidth(), First->GetHeight(), First->GetNumMips());
         }
-        if (!Source || !ReadFace(Source, Mip, Size, Row))
+        for (INT Level = 0; Level < Levels; Level++)
         {
-            DestroyTexture(Handle);
-            return nullptr;
+            const INT LevelSize = Max(Size >> Level, 1);
+            if (!Source || !ReadFace(Source, Mip + Level, LevelSize, Row))
+            {
+                DestroyTexture(Handle);
+                return nullptr;
+            }
+            UploadCubeFace(Handle, Face, Level, LevelSize, Buffer.data(), Row);
         }
-        UploadCubeFace(Handle, Face, Size, Buffer.data(), Row);
     }
     Cached.Handle = Handle;
     return Handle;

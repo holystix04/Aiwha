@@ -5,6 +5,7 @@
 
 #include "Core.h"
 #include "Karma.h"
+#include "PCSort.h"
 
 // ---------------------------------------------------------------------------------------------- reading values
 
@@ -932,7 +933,7 @@ namespace
         T** P = Out;
         for (MeFAssetNode* Node = List->Next; Node->Item; Node = Node->Next)
             *P++ = static_cast<T*>(Node->Item);
-        qsort(Out, Count, sizeof(T*), [](const void* A, const void* B) { return strcmp(*static_cast<char* const*>(A), *static_cast<char* const*>(B)); });
+        PCQsort(Out, Count, sizeof(T*), [](const void* A, const void* B) { return strcmp(*static_cast<char* const*>(A), *static_cast<char* const*>(B)); });
     }
 
     // 0x001cc160. writes an asset as xml inside the element at Depth; returns the asset element's depth. the attribute

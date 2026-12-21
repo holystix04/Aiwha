@@ -98,18 +98,21 @@ UBOOL USystem::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
     {
         TArray<FString> Files = GFileManager->FindFiles(Cmd, 1, 0);
         TArray<FString> Directories = GFileManager->FindFiles(Cmd, 0, 1);
-        // each list is sorted through an array of pointers, ignoring case
-        auto Compare = [](FString* const& A, FString* const& B) { return appStricmp(**A, **B); };
+        // each list is sorted through an array of pointers, ignoring case. pc (core 0x101737d0): with appQsort
+        const QSORT_COMPARE Compare = [](const void* A, const void* B)
+        {
+            return static_cast<int>(appStricmp(***static_cast<FString* const*>(A), ***static_cast<FString* const*>(B)));
+        };
         TArray<FString*> Sorted;
         for (INT i = 0; i < Directories.Num(); i++)
             Sorted.AddItem(&Directories[i]);
-        Sort(Sorted.GetData(), Sorted.Num(), Compare);
+        appQsort(Sorted.GetData(), Sorted.Num(), sizeof(FString*), Compare);
         for (INT i = 0; i < Sorted.Num(); i++)
             Ar.Logf(TEXT("[%s]"), **Sorted[i]);
         Sorted.Empty();
         for (INT i = 0; i < Files.Num(); i++)
             Sorted.AddItem(&Files[i]);
-        Sort(Sorted.GetData(), Sorted.Num(), Compare);
+        appQsort(Sorted.GetData(), Sorted.Num(), sizeof(FString*), Compare);
         for (INT i = 0; i < Sorted.Num(); i++)
             Ar.Logf(TEXT("%s"), **Sorted[i]);
     }

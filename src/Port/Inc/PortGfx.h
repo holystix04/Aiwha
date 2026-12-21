@@ -290,8 +290,8 @@ bool SupportsHwStreams();
 void DrawHwStreams(const HwDrawState& state, Prim prim, const Stream* streams, int numStreams, const HwInput* inputs, int numInputs,
     int firstVertex, int vertexCount, const uint32_t* indices, int indexCount, void* keptIndices16);
 
-void* CreateCubeTexture(Format format, int size);
-void UploadCubeFace(void* texture, int face, int size, const void* data, int bytesPerRow);
+void* CreateCubeTexture(Format format, int size, int mips);
+void UploadCubeFace(void* texture, int face, int mip, int size, const void* data, int bytesPerRow);
 // a render target owns a colour texture and a depth buffer. null names the window.
 void* CreateRenderTarget(int width, int height);
 // new contents at a new size, under the same handle

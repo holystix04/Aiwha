@@ -44,7 +44,7 @@ material and collects them (`0x100099f0` and its nine siblings):
 | `Combiner` | `SetSimpleMaterial` (`0x10013360`) with `HandleCombinedMaterial` (`0x1000a310`): the combiner's colour and alpha operations, its mask (a bitmap, the vertex colour, a constant, or either input's alpha), `Modulate2X`/`4X`, `InvertMask` | One pass: `CombineOp`, `AlphaOp`, `MaskSource` |
 | `ConstantMaterial`, `BitmapMaterial` | `SetSimpleMaterial` | `Flatten` |
 | `TerrainMaterial` | `SetTerrainMaterial` (`0x10013bc0`), by the render method the engine picks. Method 1, with pixel shaders and three layers: a ps.1.1 shader with the weights in one map's red, green and blue. Method 0, one or two opaque layers: one pass of texture stages, each layer times its own weight map. Both sum the layers, multiply 2X by the vertex lighting, and replace on the first pass and add after it, fogged to black. (The shader for four layers exists, but `GetRenderCaps` never reports more than three.) Method 2, a transparent layer: blended by its alpha map | Up to three layers a pass, as the PC, summed by the fixed function shader: method 0 each by its own map's alpha, method 1 by the first map's red, green and blue. Method 2 blends one layer by its alpha map. The port reports pixel shader version 0, so the engine picks method 0, see the gaps |
-| `ParticleMaterial` | `SetParticleMaterial` (`0x10006020`) | `Flatten`, the same blend table |
+| `ParticleMaterial` | `SetParticleMaterial` (`0x10006020`), which also draws up to four projectors on particles | `Flatten`, the same blend table; no projectors (see "Gaps") |
 | `ProjectorMultiMaterial` | `SetProjectorMultiMaterial` (`0x1000c3d0`): several projectors in the passes the stages allow | One entry each time the material is set |
 | `ProjectorMaterial` | `SetProjectorMaterial` (`0x1000df70`): the projected texture, the base material's blending, the gradient, the directional attenuation, backface projection | `ProjectorFB`, `ProjectorBase`, `Gradient`, generated coordinates |
 | `HardwareShaderWrapper` | Its `SetupShaderWrapper`, then its shader | The same |
@@ -164,7 +164,9 @@ it premultiplied, and an alpha blended entry (2) fades to black in fog, where a 
   worked out); DXT1, DXT3 and DXT5 compressed (`DecompressTextures` expands them); `TEXF_L8` as L8, expanded to
   A8R8G8B8 where the device lacks it; `TEXF_V8U8` (bump offsets) as V8U8. Palettised textures are expanded on
   upload. The port uploads BGRA8, DXT1/3/5, V8U8 and signed RGBA8, expanding the rest itself.
-- Mips: all of a texture's mips from its first used one (texture detail drops the top ones).
+- Mips: all of a texture's mips from its first used one (texture detail drops the top ones), ending where the
+  shorter side is one texel. A cubemap's faces keep all their mips too; until they were read a second time the port
+  gave them only the first, so a small or far reflection was not filtered.
 - Filtering (`SetRes`, `0x10018c90`, on every texture stage): linear minification and magnification, or
   anisotropic when `LevelOfAnisotropy` is above 1 (held to the card's maximum); the mip filter is linear with
   `UseTrilinear`, otherwise point; the mip LOD bias is `DetailTexMipBias` on detail texture stages
@@ -367,9 +369,16 @@ in the sections above.
     inside the upload (`0x1002dc80`). The menu's texture quality only sets the levels (`SetTextureDetail`) and says it needs a
     restart, as on the PC.
 12. Settings that do not apply to OpenGL or that the release leaves off, in the table above.
+13. Closed: **projectors on particles** and the "modulated" particle style are used by nothing in the game: none of
+    the 4,256 emitters in the packages and maps has `AcceptsProjectors` set or `DrawStyle` 2. The style's alpha and its
+    mesh particles follow the PC's stages, unseen. The projectors are not drawn.
 
 ## Checked
 
+- The cubemaps' mips and the shorter side's end of a texture's mips: five maps (`ras_02b`, `dm_hangar`, `ctf_engine`,
+  `geo_01c`, `yyy_04c`), three frames each at a fixed step, before and after. The two multiplayer maps are the same to the
+  bit, `ras_02b` differs by one level of 255, and the other two in small spots by up to 59 (in `geo_01c` along the edges
+  of a squad member's armour), nothing the eye finds side by side. The Metal backend has the same change, not run.
 - The materials' stages (see "A material's stages"): a camera taken to one spot for each material of `geo_01c`, `geo_05a`,
   `ras_01b`, `ras_02b`, `ras_03a`, `yyy_06a`, `yyy_35a` and `dm_canyon`, before and after, with bump mapping at 0 and, on
   three of the maps, at 2. What changed: the floors of `ras_03a` and `geo_01c` reflect less or, at 0, not at all; the

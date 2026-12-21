@@ -36,11 +36,8 @@ UBOOL PortGetSaveContainer(const FString& Root, const FString& Name, FString& Co
 UBOOL PortGetSavesAndContainers(const FString& Root, const FString& Prefix, TArray<FString>& Saves, TArray<FString>& Containers)
 {
     TArray<FString> Found = GFileManager->FindFiles(*SaveHostPath(Root, Prefix + TEXT("*")), 0, 1);
-    for (INT i = 0; i < Found.Num(); i++)
-    {
-        Saves.AddItem(Found[i]);
-        Containers.AddItem(Found[i]);
-    }
+    Saves = Found;
+    Containers = Found;
     return 1;
 }
 

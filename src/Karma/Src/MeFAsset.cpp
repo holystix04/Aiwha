@@ -4,6 +4,7 @@
 
 #include "Core.h"
 #include "Karma.h"
+#include "PCSort.h"
 
 // ---------------------------------------------------------------------------------------------- strings and ids
 
@@ -1112,7 +1113,7 @@ void MeFAssetGetPartsSortedByName(MeFAsset* Asset, MeFPart** Parts)
     MeFPart** Out = Parts;
     for (MeFAssetNode* Node = Asset->Parts->Next; Node->Item; Node = Node->Next)
         *Out++ = static_cast<MeFPart*>(Node->Item);
-    qsort(Parts, Asset->PartCount, sizeof(MeFPart*), ComparePartNames);
+    PCQsort(Parts, Asset->PartCount, sizeof(MeFPart*), ComparePartNames);
 }
 
 // ---------------------------------------------------------------------------------------------- joints
