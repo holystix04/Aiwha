@@ -758,6 +758,11 @@ void port::ScriptKey(int key, bool down)
         GKeyQueue.push_back({down ? KEY_Down : KEY_Up, key, false});
 }
 
+void port::ScriptText(const char* utf8)
+{
+    OnText(utf8);
+}
+
 void port::ScriptMotion(float dx, float dy)
 {
     std::lock_guard<std::mutex> Guard(GInputLock);

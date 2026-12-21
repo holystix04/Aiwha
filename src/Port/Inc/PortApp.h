@@ -102,6 +102,8 @@ void ReadMouseMotion(float& dx, float& dy);
 // in raw counts, as a player's hands would give them
 void ScriptKey(int key, bool down);
 void ScriptMotion(float dx, float dy);
+// dev aid: utf-8 text typed as the host's text input gives it, through the same conversion to the game's characters
+void ScriptText(const char* utf8);
 // captured, the pointer is hidden and held in the window, and only motion is read
 void SetMouseCapture(bool capture);
 // the system clipboard's text, in UTF-8: replaced, and read (empty when it holds no text)

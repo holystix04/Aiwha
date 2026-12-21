@@ -78,6 +78,6 @@ A run on Windows can still overturn any of this, and these most of all, because 
 - **the Start menu shortcut**, which Wine's PowerShell cannot make (CI makes one on Windows and reads it back), SmartScreen's and the virus scanner's opinion of an unsigned program, and starting from the Steam client
 - **the firewall's** question when a game is hosted, and broadcasts on a real network
 - **UTF-8 as the program's code page**, for user names outside the system's
-- **controllers:** none has been tried, on either system, and the port reads one only with `UseJoystick=True`
+- **controllers:** none has been tried, on either system, and the port reads one only with `UseJoystick=True` or `XboxController=True`
 
 One thing seen here belongs to the headless display: sway allows one full-screen window at a time and gives an X11 program's first full-screen window its old size, so a picture can fill only part of the screen. Windows alone in the display came out right eight times of eight.

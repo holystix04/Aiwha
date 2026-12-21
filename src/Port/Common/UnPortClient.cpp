@@ -446,9 +446,9 @@ static void RunExecSequence(UEngine* Engine)
         }
         else if (Items[Next].second.compare(0, 5, "TYPE ") == 0 && Viewport)
         {
-            // "TYPE text" types the text's characters, as the host's text input does
-            for (const char* C = Items[Next].second.c_str() + 5; *C; C++)
-                Engine->Key(Viewport, static_cast<BYTE>(*C), static_cast<TCHAR>(*C));
+            // "TYPE text" types the text's characters, as the host's text input does: the text is utf-8, and each
+            // character reaches the game as one byte of windows-1252, or not at all when that code page lacks it
+            port::ScriptText(Items[Next].second.c_str() + 5);
         }
         else if (Items[Next].second.compare(0, 6, "CLICK ") == 0 && Viewport)
         {

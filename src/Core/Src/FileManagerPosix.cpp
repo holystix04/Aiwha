@@ -150,7 +150,6 @@ namespace
     const std::string& OnDiskCase(const std::string& Path) { return Path; }
 #endif
 
-#if defined(_WIN32)
     // the characters of windows-1252 from 0x80 to 0x9f; the five it leaves open stand for themselves
     const _WORD GAnsiHigh[32] = {
         0x20ac, 0x81, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021, 0x02c6, 0x2030, 0x0160, 0x2039, 0x0152, 0x8d, 0x017d, 0x8f,
@@ -176,14 +175,17 @@ namespace
         return Length;
     }
 
-    // what a player typed, such as a profile's name, is windows-1252, and the program's file names are utf-8
-    // (aiwha.manifest): a byte that is no utf-8 is not a name the standard library takes, and it throws. so those bytes
-    // become utf-8 here, and what is utf-8 already, such as the user's folder in front of the name, stays. a windows
-    // too old for the manifest takes the bytes as they are.
+    // what a player typed, such as a profile's name, is windows-1252, and the program's file names are utf-8: on
+    // windows by aiwha.manifest, where a byte that is no utf-8 is not a name the standard library takes, and it throws;
+    // on linux and macos by custom, where such a byte is a name nothing else shows. so those bytes become utf-8 here,
+    // and what is utf-8 already, such as the user's folder in front of the name, stays. a windows too old for the
+    // manifest takes the bytes as they are.
     std::string ToHostName(const std::string& Text)
     {
+#if defined(_WIN32)
         if (GetACP() != CP_UTF8)
             return Text;
+#endif
         std::string Result;
         for (size_t At = 0; At < Text.size();)
         {
@@ -212,8 +214,10 @@ namespace
     // a name found on disk as the game's text shows it, when that leads back to the same file
     std::string FromHostName(const std::string& Name)
     {
+#if defined(_WIN32)
         if (GetACP() != CP_UTF8)
             return Name;
+#endif
         std::string Result;
         for (size_t At = 0; At < Name.size();)
         {
@@ -237,10 +241,32 @@ namespace
         }
         return ToHostName(Result) == Name ? Result : Name;
     }
-#else
-    // the game's bytes are the file's name
-    const std::string& ToHostName(const std::string& Text) { return Text; }
-    const std::string& FromHostName(const std::string& Name) { return Name; }
+
+#if !defined(_WIN32)
+    // before the port wrote utf-8 here, a typed name's bytes were the file's name: a part of the path that is not on
+    // disk as utf-8 but is under its old bytes is used as it is, so a profile made then is still found
+    std::string WithOldNames(const std::string& Path, const std::string& Host)
+    {
+        std::error_code Error;
+        if (Host == Path || fs::exists(Host, Error))
+            return Host;
+        std::string Result;
+        size_t Start = 0;
+        while (Start <= Path.size())
+        {
+            const size_t End = std::min(Path.find('/', Start), Path.size());
+            const std::string Part = Path.substr(Start, End - Start);
+            const std::string HostPart = ToHostName(Part);
+            if (HostPart != Part && !fs::exists(OnDiskCase(Result + HostPart), Error) && fs::exists(OnDiskCase(Result + Part), Error))
+                Result += Part;
+            else
+                Result += HostPart;
+            if (End < Path.size())
+                Result += '/';
+            Start = End + 1;
+        }
+        return Result;
+    }
 #endif
 
     // the engine writes paths with either slash. a windows host's own paths, such as C:\Games, pass through.
@@ -252,7 +278,11 @@ namespace
             if (Ch == '\\')
                 Ch = '/';
         }
+#if defined(_WIN32)
         return OnDiskCase(ToHostName(Path));
+#else
+        return OnDiskCase(WithOldNames(Path, ToHostName(Path)));
+#endif
     }
 
     class FArchiveFileReaderPosix : public FArchive

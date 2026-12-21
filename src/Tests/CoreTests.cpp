@@ -359,6 +359,24 @@ namespace
         Check(GFileManager->FileSize(*TypedFile) == 3, "a file in it");
         const TArray<FString> Accented = GFileManager->FindFiles(*(Root * TEXT("Save") * TEXT("Zo*")), 0, 1);
         Check(Accented.Num() == 1 && Accented[0] == Typed, "an accented name found as it was typed");
+#if !defined(_WIN32)
+        // on disk the name is utf-8, as the windows build writes it
+        Check(std::filesystem::exists(std::filesystem::path(Dir) / "Save" / "Zo\xc3\xa9 \xc3\xbc\xe2\x82\xac" / "User.ini"), "an accented name is utf-8 on disk");
+        // a folder made when the typed bytes were the name is still found under them
+        const std::filesystem::path OldFolder = std::filesystem::path(Dir) / "Save" / "Old\xe9";
+        std::filesystem::create_directories(OldFolder);
+        if (FILE* Old = fopen((OldFolder / "User.ini").c_str(), "wb"))
+        {
+            fputs("1234", Old);
+            fclose(Old);
+        }
+        const FString OldName(TEXT("Old\xe9"));
+        Check(GFileManager->FileSize(*(Root * TEXT("Save") * *OldName * TEXT("User.ini"))) == 4, "a file in a folder of the old bytes");
+        const TArray<FString> OldFound = GFileManager->FindFiles(*(Root * TEXT("Save") * TEXT("Old*")), 0, 1);
+        Check(OldFound.Num() == 1 && OldFound[0] == OldName, "a folder of the old bytes found as it was typed");
+        Check(appSaveStringToFile(FString(TEXT("12")), *(Root * TEXT("Save") * *OldName * TEXT("Other.ini"))) && std::filesystem::exists(OldFolder / "Other.ini"),
+            "a new file goes into the old folder");
+#endif
 #endif
 
         // the working directory takes a full path, and ../Save is beside it
