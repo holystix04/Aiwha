@@ -27,9 +27,9 @@ With --drive the port's autopilot (AIWHA_AUTOPILOT, src/Port/Common/PortAutopilo
 in place of a person: god mode, then it walks the level's path network with the movement keys towards what the
 level's scripts wait for, uses what has to be used and shoots the enemies, so the map ends by its own trigger. It
 falls back to putting the player beside its goal, killing the enemies a script waits for, causing the awaited event,
-and last, when --seconds of game time have gone, to the level-skip cheat. A map that met a goal (reached, touched or
-ordered one) within the last --grace seconds (120) is not skipped then but played on while it goes on meeting them, up to
---max-seconds (twice --seconds), so a slow map is not taken for a stuck one. The report says which were needed, which
+and last, when --seconds of game time have gone, to the level-skip cheat. A map that met a goal (reached or touched
+one, or ordered a marker for the first time) within the last --grace seconds (120) is not skipped then but played on
+while it goes on meeting them, up to --max-seconds (twice --seconds), so a slow map is not taken for a stuck one. The report says which were needed, which
 markers the squad was ordered onto and which squad members were revived. With
 --campaign the maps are played in one run from the first one named (default pro), each from the travel the one
 before ended with, until the menus' map is reached (or the map --until names). --save-check <s> quick-saves each map s seconds in and loads that

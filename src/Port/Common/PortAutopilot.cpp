@@ -235,6 +235,7 @@ struct FAutopilot
         MapName = Level->GetOuter()->GetName();
         LevelStart = LastProgress = MetAt = Now;
         LiftOn = RideLift = nullptr;
+        OrderedOnce.clear();
         if (Tally.Since > 0.0)
             SayTally(LastClock - Tally.Since);
         // every time here is by the map's clock, which starts again with each map: one left from a long map would come due
@@ -741,8 +742,10 @@ struct FAutopilot
     // node inside it that is nearest its middle
     std::map<AActor*, FVector> Insides;
     double LastClock = 0.0;
-    // the game time a goal was last met (reached, touched or a marker ordered): a map still meeting goals is not stuck
+    // the game time a goal was last met (reached, touched or a marker ordered for the first time on the map): a map
+    // still meeting goals is not stuck. a marker ordered over and over is the same goal not met
     double MetAt = 0.0;
+    std::set<AActor*> OrderedOnce;
     // the lift the player stands on, where it was and when it last moved
     AMover* LiftOn = nullptr;
     FVector LiftWas = FVector(0, 0, 0);
@@ -3740,7 +3743,8 @@ struct FAutopilot
                 {
                     MarkerPressAt = Now;
                     GLog->Logf(TEXT("AT: drive order %s targettype=%d"), Target->GetName(), (INT)PC->TargetType);
-                    MetAt = Now;
+                    if (OrderedOnce.insert(Target).second)
+                        MetAt = Now;
                 }
                 // close by, what is targeted may be the thing itself (8, a panel): then the player's own hands do it
                 const bool bHands = PC->TargetType == 8 && !MarkerPressAt;
