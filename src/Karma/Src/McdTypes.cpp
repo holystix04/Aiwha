@@ -5593,26 +5593,26 @@ namespace
     // 0x001c2eb0. name invented. the edge Origin + t * Dir, t in Lo..Hi: the points where it enters and leaves the
     // cylinder, added at *End.
     void McdCylinderEdgeCrossings(FLOAT** End, const FLOAT* Origin, const FLOAT* Dir, FLOAT Radius, FLOAT HalfHeight,
-        FLOAT Lo, FLOAT Hi, FLOAT Scale)
+        FLOAT Lo, FLOAT Hi, FLOAT Scale, UBOOL RoundX = 0)
     {
         FLOAT T0 = Lo;
         FLOAT T1 = Hi;
         if (!McdCylinderClipSegment(Dir, Origin, &T0, &T1, Radius, HalfHeight, Scale))
             return;
         if (T0 > Lo)
-            McdEdgePointAdd(Origin, Dir, T0, End, 0);
+            McdEdgePointAdd(Origin, Dir, T0, End, RoundX);
         if (T1 < Hi)
-            McdEdgePointAdd(Origin, Dir, T1, End, 0);
+            McdEdgePointAdd(Origin, Dir, T1, End, RoundX);
     }
 
     // 0x001c2fb0. name invented. the same edge's part inside the cylinder: both its ends.
     void McdCylinderEdgeInside(FLOAT** End, const FLOAT* Origin, const FLOAT* Dir, FLOAT Radius, FLOAT HalfHeight,
-        FLOAT Lo, FLOAT Hi, FLOAT Scale)
+        FLOAT Lo, FLOAT Hi, FLOAT Scale, UBOOL RoundX = 0)
     {
         if (!McdCylinderClipSegment(Dir, Origin, &Lo, &Hi, Radius, HalfHeight, Scale))
             return;
-        McdEdgePointAdd(Origin, Dir, Lo, End, 0);
-        McdEdgePointAdd(Origin, Dir, Hi, End, 0);
+        McdEdgePointAdd(Origin, Dir, Lo, End, RoundX);
+        McdEdgePointAdd(Origin, Dir, Hi, End, RoundX);
     }
 
     // 0x001c3190. name invented. the cylinder, placed by Rel in the box's frame, stood in for by four lines along its
@@ -5940,20 +5940,23 @@ namespace
         FLOAT Start[4];
         FLOAT Dir[4];
         INT   Count;
-        FLOAT (*Func)(const FLOAT*);
+        DOUBLE (*Func)(const FLOAT*);
         void  (*Grad)(FLOAT*, const FLOAT*);
     };
     McdLineSearch GLineSearch;
+
+    // pc (engine 0x10624260 to 0x10624c10): the minimization keeps its places and values as floats but works in double
+    // precision between them, and a value just returned is compared before it is rounded.
 
     // 0x001e85f0. name invented. Out = S * A + B for Count values.
     void McdVectorAddScaled(INT Count, FLOAT* Out, const FLOAT* A, FLOAT S, const FLOAT* B)
     {
         for (INT i = 0; i < Count; i++)
-            Out[i] = S * A[i] + B[i];
+            Out[i] = static_cast<FLOAT>(McdMul(S, A[i]) + B[i]);
     }
 
     // 0x001e8630. name invented. the function at T along the search line.
-    FLOAT McdLineSearchValue(FLOAT T)
+    DOUBLE McdLineSearchValue(FLOAT T)
     {
         FLOAT P[4];
         for (INT i = 0; i < GLineSearch.Count; i++)
@@ -5964,7 +5967,7 @@ namespace
     }
 
     // 0x001e86a0. name invented. the function's slope at T along the search line.
-    FLOAT McdLineSearchSlope(FLOAT T)
+    DOUBLE McdLineSearchSlope(FLOAT T)
     {
         FLOAT P[4];
         FLOAT G[4];
@@ -5973,20 +5976,21 @@ namespace
         for (INT i = 0; i < GLineSearch.Count; i++)
             P[i] = GLineSearch.Start[i] + P[i];
         GLineSearch.Grad(G, P);
-        FLOAT Slope = 0.f;
+        DOUBLE Slope = 0.;
         for (INT i = 0; i < GLineSearch.Count; i++)
-            Slope += GLineSearch.Dir[i] * G[i];
+            Slope += McdMul(GLineSearch.Dir[i], G[i]);
         return Slope;
     }
 
     // 0x001e8750. name invented. walks downhill from A and B until C brackets a minimum of F: F(B) is below F(A)
     // and F(C). steps grow by the golden ratio, with parabolic guesses limited to 100 times the last step.
-    void McdBracketMinimum(FLOAT* A, FLOAT* B, FLOAT* C, FLOAT* FA, FLOAT* FB, FLOAT* FC, FLOAT (*F)(FLOAT))
+    void McdBracketMinimum(FLOAT* A, FLOAT* B, FLOAT* C, FLOAT* FA, FLOAT* FB, FLOAT* FC, DOUBLE (*F)(FLOAT))
     {
         const FLOAT Gold = 1.618034f;
-        *FA = F(*A);
-        *FB = F(*B);
-        if (*FB > *FA)
+        *FA = static_cast<FLOAT>(F(*A));
+        const DOUBLE AtB = F(*B);
+        *FB = static_cast<FLOAT>(AtB);
+        if (AtB > *FA)
         {
             const FLOAT T = *A;
             *A = *B;
@@ -5995,26 +5999,29 @@ namespace
             *FB = *FA;
             *FA = FT;
         }
-        *C = (*B - *A) * Gold + *B;
-        *FC = F(*C);
-        if (*FC >= *FB)
+        const auto Less = [](FLOAT X, FLOAT Y) { return static_cast<DOUBLE>(X) - Y; };
+        *C = static_cast<FLOAT>(Less(*B, *A) * Gold + *B);
+        const DOUBLE AtC = F(*C);
+        *FC = static_cast<FLOAT>(AtC);
+        // pc (engine 0x10624380): a value that is not a number ends it here
+        if (!(AtC < *FB))
             return;
+        DOUBLE FU;
         do
         {
-            const FLOAT R = (*FB - *FC) * (*B - *A);
-            const FLOAT Q = (*FB - *FA) * (*B - *C);
-            const FLOAT Diff = Q - R;
-            FLOAT Denominator = fabsf(Diff);
+            const DOUBLE R = Less(*FB, *FC) * Less(*B, *A);
+            const DOUBLE Q = Less(*FB, *FA) * Less(*B, *C);
+            const DOUBLE Diff = Q - R;
+            DOUBLE Denominator = fabs(Diff);
             if (!(Denominator > 1e-20f))
                 Denominator = 1e-20f;
-            Denominator = fabsf(Denominator);
-            if (Diff < 0.0)
+            if (static_cast<FLOAT>(Diff) < 0.f)
                 Denominator = -Denominator;
-            FLOAT U = *B - ((*B - *C) * Q - (*B - *A) * R) / (Denominator + Denominator);
-            const FLOAT Step = *C - *B;
-            const FLOAT Limit = Step * 100.f + *B;
-            FLOAT FU;
-            if ((*B - U) * (U - *C) > 0.f)
+            FLOAT U = static_cast<FLOAT>(*B - (Less(*B, *C) * Q - Less(*B, *A) * R) / (Denominator + Denominator));
+            const DOUBLE FullStep = Less(*C, *B);
+            const FLOAT Step = static_cast<FLOAT>(FullStep);
+            const FLOAT Limit = static_cast<FLOAT>(FullStep * 100.f + *B);
+            if (Less(*B, U) * Less(U, *C) > 0.)
             {
                 FU = F(U);
                 if (FU < *FC)
@@ -6022,19 +6029,19 @@ namespace
                     *A = *B;
                     *B = U;
                     *FA = *FB;
-                    *FB = FU;
+                    *FB = static_cast<FLOAT>(FU);
                     return;
                 }
                 if (FU > *FB)
                 {
                     *C = U;
-                    *FC = FU;
+                    *FC = static_cast<FLOAT>(FU);
                     return;
                 }
-                U = (*C - *B) * Gold + *C;
+                U = static_cast<FLOAT>(Less(*C, *B) * Gold + *C);
                 FU = F(U);
             }
-            else if ((*C - U) * (U - Limit) > 0.f)
+            else if (Less(*C, U) * Less(U, Limit) > 0.)
             {
                 FU = F(U);
                 if (FU < *FC)
@@ -6042,15 +6049,15 @@ namespace
                     *B = *C;
                     *C = U;
                     *FB = *FC;
-                    U = (U - *B) * Gold + U;
-                    *FC = FU;
+                    U = static_cast<FLOAT>(Less(U, *B) * Gold + U);
+                    *FC = static_cast<FLOAT>(FU);
                     FU = F(U);
                 }
             }
             else
             {
-                if ((Limit - *C) * (U - Limit) < 0.f)
-                    U = Step * Gold + *C;
+                if (Less(Limit, *C) * Less(U, Limit) < 0.)
+                    U = static_cast<FLOAT>(McdMul(Step, Gold) + *C);
                 else
                     U = Limit;
                 FU = F(U);
@@ -6060,24 +6067,25 @@ namespace
             *C = U;
             *FA = *FB;
             *FB = *FC;
-            *FC = FU;
-        } while (*FB > *FC);
+            *FC = static_cast<FLOAT>(FU);
+        } while (FU < *FB);
     }
 
     // 0x001e89c0. name invented. the minimum of F in the bracket A, B, C to within Tolerance, using its slope DF:
     // secant steps on the slope while they stay inside and shrink, else halving. at most 100 steps; returns the
     // value there and the place in *Min. after 100 steps it returns F(*Min) with *Min untouched.
-    FLOAT McdBrentMinimum(FLOAT* Min, FLOAT A, FLOAT B, FLOAT C, FLOAT (*F)(FLOAT), FLOAT (*DF)(FLOAT), FLOAT Tolerance)
+    DOUBLE McdBrentMinimum(FLOAT* Min, FLOAT A, FLOAT B, FLOAT C, DOUBLE (*F)(FLOAT), DOUBLE (*DF)(FLOAT), FLOAT Tolerance)
     {
         FLOAT Lo = A < C ? A : C;
         FLOAT Hi = A > C ? A : C;
         FLOAT X = B;
         FLOAT V = B;
         FLOAT W = B;
-        FLOAT FX = F(X);
+        const auto Less = [](FLOAT P, FLOAT Q) { return static_cast<DOUBLE>(P) - Q; };
+        FLOAT FX = static_cast<FLOAT>(F(X));
         FLOAT FV = FX;
         FLOAT FW = FX;
-        FLOAT DX = DF(X);
+        FLOAT DX = static_cast<FLOAT>(DF(X));
         FLOAT DV = DX;
         FLOAT DW = DX;
         FLOAT D = 0.f;
@@ -6085,10 +6093,10 @@ namespace
         for (INT Steps = 100; Steps > 0;)
         {
             Steps--;
-            const FLOAT Mid = (Hi + Lo) * 0.5f;
-            const FLOAT Tol1 = (fabsf(X) + 1e-10f) * Tolerance;
-            const FLOAT Tol2 = Tol1 + Tol1;
-            if (Tol2 - (Hi - Lo) * 0.5f >= fabsf(X - Mid))
+            const FLOAT Mid = static_cast<FLOAT>((static_cast<DOUBLE>(Hi) + Lo) * 0.5);
+            const DOUBLE Tol1 = (static_cast<DOUBLE>(fabsf(X)) + 1e-10f) * Tolerance;
+            const FLOAT Tol2 = static_cast<FLOAT>(Tol1 + Tol1);
+            if (Tol2 - Less(Hi, Lo) * 0.5 >= fabs(Less(X, Mid)))
             {
                 *Min = X;
                 return FX;
@@ -6096,30 +6104,31 @@ namespace
             UBOOL Golden = 1;
             if (fabsf(E) > Tol1)
             {
-                FLOAT D1 = (Hi - Lo) + (Hi - Lo);
-                FLOAT D2 = D1;
+                // the first guess stays unrounded, the second is a float
+                DOUBLE D1 = Less(Hi, Lo) + Less(Hi, Lo);
+                FLOAT D2 = static_cast<FLOAT>(D1);
                 if (DW != DX)
-                    D1 = (W - X) * DX / (DX - DW);
+                    D1 = Less(W, X) * DX / Less(DX, DW);
                 if (DV != DX)
-                    D2 = (V - X) * DX / (DX - DV);
-                const FLOAT U1 = X + D1;
+                    D2 = static_cast<FLOAT>(Less(V, X) * DX / Less(DX, DV));
+                const DOUBLE U1 = X + D1;
                 const FLOAT U2 = D2 + X;
-                const UBOOL Ok1 = (Lo - U1) * (U1 - Hi) > 0.f && DX * D1 < 0.f;
-                const UBOOL Ok2 = (Lo - U2) * (U2 - Hi) > 0.f && D2 * DX < 0.f;
+                const UBOOL Ok1 = (Lo - U1) * (U1 - Hi) > 0. && DX * D1 < 0.;
+                const UBOOL Ok2 = Less(Lo, U2) * Less(U2, Hi) > 0. && McdMul(D2, DX) < 0.;
                 const FLOAT OldE = E;
                 E = D;
                 if (Ok1 || Ok2)
                 {
                     if (Ok1 && Ok2)
-                        D = fabsf(D2) > fabsf(D1) ? D1 : D2;
+                        D = fabsf(D2) > fabs(D1) ? static_cast<FLOAT>(D1) : D2;
                     else
-                        D = Ok1 ? D1 : D2;
-                    if (fabsf(OldE * 0.5f) >= fabsf(D))
+                        D = Ok1 ? static_cast<FLOAT>(D1) : D2;
+                    if (fabs(OldE * 0.5) >= fabsf(D))
                     {
                         Golden = 0;
-                        const FLOAT U = D + X;
+                        const DOUBLE U = static_cast<DOUBLE>(D) + X;
                         if (U - Lo < Tol2 || Hi - U < Tol2)
-                            D = Mid - X < 0.0 ? -fabsf(Tol1) : fabsf(Tol1);
+                            D = static_cast<FLOAT>(Mid - X < 0.f ? -fabs(Tol1) : fabs(Tol1));
                     }
                 }
             }
@@ -6133,19 +6142,20 @@ namespace
             if (fabsf(D) >= Tol1)
             {
                 U = D + X;
-                FU = F(U);
+                FU = static_cast<FLOAT>(F(U));
             }
             else
             {
-                U = (D < 0.0 ? -fabsf(Tol1) : fabsf(Tol1)) + X;
-                FU = F(U);
-                if (FU > FX)
+                U = static_cast<FLOAT>((D < 0.f ? -fabs(Tol1) : fabs(Tol1)) + X);
+                const DOUBLE AtU = F(U);
+                FU = static_cast<FLOAT>(AtU);
+                if (AtU > FX)
                 {
                     *Min = X;
                     return FX;
                 }
             }
-            const FLOAT DU = DF(U);
+            const FLOAT DU = static_cast<FLOAT>(DF(U));
             if (FU < FX)
             {
                 if (U < X)
@@ -6190,7 +6200,7 @@ namespace
 
     // 0x001e8e70. name invented. moves P to the minimum of Func along Dir; returns the value there. Dir is not
     // rescaled.
-    FLOAT McdLineMinimize(INT Count, FLOAT* P, const FLOAT* Dir, FLOAT Tolerance, FLOAT (*Func)(const FLOAT*),
+    DOUBLE McdLineMinimize(INT Count, FLOAT* P, const FLOAT* Dir, FLOAT Tolerance, DOUBLE (*Func)(const FLOAT*),
         void (*Grad)(FLOAT*, const FLOAT*))
     {
         GLineSearch.Func = Func;
@@ -6207,7 +6217,7 @@ namespace
         FLOAT FB;
         FLOAT FC;
         McdBracketMinimum(&A, &B, &C, &FA, &FB, &FC, McdLineSearchValue);
-        const FLOAT Value = McdBrentMinimum(&B, A, B, C, McdLineSearchValue, McdLineSearchSlope, Tolerance);
+        const DOUBLE Value = McdBrentMinimum(&B, A, B, C, McdLineSearchValue, McdLineSearchSlope, Tolerance);
         McdVectorAddScaled(Count, P, Dir, B, P);
         return Value;
     }
@@ -6215,13 +6225,13 @@ namespace
     // 0x001e8f60. name invented. minimizes Func of Count values (4 at most) from P by conjugate gradients
     // (Polak-Ribiere), stopping when a step improves it by less than Ftol relatively, or after 100 steps.
     // returns the value at P.
-    FLOAT McdConjugateGradientMinimize(INT Count, FLOAT* P, FLOAT Tolerance, FLOAT Ftol, FLOAT (*Func)(const FLOAT*),
+    FLOAT McdConjugateGradientMinimize(INT Count, FLOAT* P, FLOAT Tolerance, FLOAT Ftol, DOUBLE (*Func)(const FLOAT*),
         void (*Grad)(FLOAT*, const FLOAT*))
     {
         FLOAT Xi[4];
         FLOAT G[4];
         FLOAT H[4];
-        FLOAT FP = Func(P);
+        FLOAT FP = static_cast<FLOAT>(Func(P));
         Grad(Xi, P);
         for (INT i = 0; i < Count; i++)
             Xi[i] = -Xi[i];
@@ -6233,27 +6243,29 @@ namespace
         for (INT Steps = 100;;)
         {
             Steps--;
-            Value = McdLineMinimize(Count, P, Xi, Tolerance, Func, Grad);
-            if ((fabsf(FP) + fabsf(Value) + 1e-10f) * Ftol >= fabsf(Value - FP) + fabsf(Value - FP))
+            const DOUBLE Reached = McdLineMinimize(Count, P, Xi, Tolerance, Func, Grad);
+            Value = static_cast<FLOAT>(Reached);
+            const DOUBLE Change = fabs(Reached - FP) * 2.;
+            if ((static_cast<DOUBLE>(fabsf(FP)) + fabsf(Value) + 1e-10f) * Ftol >= Change)
                 return Value;
-            FLOAT GG = 0.f;
+            DOUBLE GG = 0.;
             for (INT i = 0; i < Count; i++)
-                GG += G[i] * G[i];
-            if (GG == 0.f)
+                GG += McdMul(G[i], G[i]);
+            if (GG == 0.)
                 return Value;
-            FP = Func(P);
+            FP = static_cast<FLOAT>(Func(P));
             Grad(Xi, P);
             FLOAT Sum[4];
             for (INT i = 0; i < Count; i++)
                 Sum[i] = G[i] + Xi[i];
-            FLOAT DGG = 0.f;
+            DOUBLE DGG = 0.;
             for (INT i = 0; i < Count; i++)
-                DGG += Sum[i] * Xi[i];
+                DGG += McdMul(Sum[i], Xi[i]);
             for (INT i = 0; i < Count; i++)
                 G[i] = -Xi[i];
-            const FLOAT Inverse = 1.f / GG;
+            const DOUBLE Ratio = DGG / static_cast<FLOAT>(GG);
             for (INT i = 0; i < Count; i++)
-                H[i] = Inverse * H[i] * DGG + G[i];
+                H[i] = static_cast<FLOAT>(Ratio * H[i] + G[i]);
             for (INT i = 0; i < Count; i++)
                 Xi[i] = H[i];
             if (Steps <= 0)
@@ -6281,12 +6293,12 @@ namespace
 
     // 0x001bf190. name invented. half the squared distance between the rim points at angles A[0] (circle 1) and
     // A[1] (circle 2), less the part that does not depend on them.
-    FLOAT McdRimDistance(const FLOAT* A)
+    DOUBLE McdRimDistance(const FLOAT* A)
     {
-        const FLOAT CA = cosf(A[0]);
-        const FLOAT SA = sinf(A[0]);
-        const FLOAT CB = cosf(A[1]);
-        const FLOAT SB = sinf(A[1]);
+        const DOUBLE CA = cos(static_cast<DOUBLE>(A[0]));
+        const DOUBLE SA = sin(static_cast<DOUBLE>(A[0]));
+        const DOUBLE CB = cos(static_cast<DOUBLE>(A[1]));
+        const DOUBLE SB = sin(static_cast<DOUBLE>(A[1]));
         const McdRimPair& P = GRimPair;
         return (P.CV * SB + P.CU * CB) * P.R2 - (P.Cy * SA + P.Cx * CA) * P.R1
             - (P.VY * SB * SA + P.UY * CB * SA + P.VX * SB * CA + P.UX * CB * CA) * P.R1 * P.R2;
@@ -6295,15 +6307,24 @@ namespace
     // 0x001bf220. name invented. McdRimDistance's gradient.
     void McdRimDistanceGradient(FLOAT* Out, const FLOAT* A)
     {
-        const FLOAT CA = cosf(A[0]);
-        const FLOAT SA = sinf(A[0]);
-        const FLOAT CB = cosf(A[1]);
-        const FLOAT SB = sinf(A[1]);
+        const DOUBLE CA = cos(static_cast<DOUBLE>(A[0]));
+        const DOUBLE SA = sin(static_cast<DOUBLE>(A[0]));
+        const DOUBLE CB = cos(static_cast<DOUBLE>(A[1]));
+        const DOUBLE SB = sin(static_cast<DOUBLE>(A[1]));
         const McdRimPair& P = GRimPair;
-        Out[0] = -((P.Cy * CA - P.Cx * SA) * P.R1)
-            - (((P.VY * SB + P.UY * CB) * CA - P.UX * CB * SA) - P.VX * SB * SA) * P.R2 * P.R1;
-        Out[1] = (P.CV * CB - P.CU * SB) * P.R2
-            - (((P.VY * SA + P.VX * CA) * CB - P.UX * SB * CA) - P.UY * SB * SA) * P.R2 * P.R1;
+        Out[0] = static_cast<FLOAT>(-((P.Cy * CA - P.Cx * SA) * P.R1)
+            - (((P.VY * SB + P.UY * CB) * CA - P.UX * CB * SA) - P.VX * SB * SA) * P.R2 * P.R1);
+        Out[1] = static_cast<FLOAT>((P.CV * CB - P.CU * SB) * P.R2
+            - (((P.VY * SA + P.VX * CA) * CB - P.UX * SB * CA) - P.UY * SB * SA) * P.R2 * P.R1);
+    }
+
+    // V made a unit vector, left as it is when its length is 0.
+    // pc (engine, inlined in 0x105bfdf0): the length is rounded to a float, its inverse is not
+    void McdVector3NormalizeRounded(FLOAT* V)
+    {
+        const FLOAT Length = static_cast<FLOAT>(sqrt(McdVector3Dot(V, V)));
+        if (Length != 0.f)
+            McdVector3Unit(V, Length);
     }
 
     // 0x001bfaa0. name invented. two unit directions across N: Out2 is N crossed with V (or with Fallback, or with
@@ -6322,7 +6343,9 @@ namespace
                 McdVectorCrossAxis(Out2, N, K);
             }
         }
-        McdVector3NormalizeLength(Out2);
+        const DOUBLE Length = sqrt(McdVector3Dot(Out2, Out2));
+        if (Length != 0.)
+            McdVector3Unit(Out2, Length);
         McdVector3Cross(Out1, Out2, N);
     }
 
@@ -6336,6 +6359,9 @@ namespace
     {
         FLOAT Inverse[16];
         McdMatrix4InvertRigid(Inverse, Rel);
+        // pc (engine 0x105be980): summed in the order of the point transform
+        const FLOAT Back[3] = { -Rel[12], -Rel[13], -Rel[14] };
+        McdTransformVectorUp(Inverse, Back, Inverse + 12);
         FLOAT O[3];
         auto Offset = [&O](const FLOAT* Base, const FLOAT* V, FLOAT S) {
             for (INT i = 0; i < 3; i++)
@@ -6345,12 +6371,12 @@ namespace
         // each cylinder's lines in the other's frame, clipped to it
         const auto Lines = [&](FLOAT** Out, const FLOAT* T, const FLOAT* Ra, const FLOAT* Rb, const FLOAT* HA,
                                FLOAT Radius, FLOAT HalfHeight) {
-            McdCylinderEdgeCrossings(Out, Offset(T, HA, 1.f), Ra, Radius, HalfHeight, -1.f, 1.f, Scale);
-            McdCylinderEdgeCrossings(Out, Offset(T, HA, -1.f), Ra, Radius, HalfHeight, -1.f, 1.f, Scale);
-            McdCylinderEdgeInside(Out, Offset(T, Ra, 1.f), HA, Radius, HalfHeight, -1.f, 1.f, Scale);
-            McdCylinderEdgeInside(Out, Offset(T, Ra, -1.f), HA, Radius, HalfHeight, -1.f, 1.f, Scale);
-            McdCylinderEdgeInside(Out, Offset(T, Rb, 1.f), HA, Radius, HalfHeight, -1.f, 1.f, Scale);
-            McdCylinderEdgeInside(Out, Offset(T, Rb, -1.f), HA, Radius, HalfHeight, -1.f, 1.f, Scale);
+            McdCylinderEdgeCrossings(Out, Offset(T, HA, 1.f), Ra, Radius, HalfHeight, -1.f, 1.f, Scale, 1);
+            McdCylinderEdgeCrossings(Out, Offset(T, HA, -1.f), Ra, Radius, HalfHeight, -1.f, 1.f, Scale, 1);
+            McdCylinderEdgeInside(Out, Offset(T, Ra, 1.f), HA, Radius, HalfHeight, -1.f, 1.f, Scale, 1);
+            McdCylinderEdgeInside(Out, Offset(T, Ra, -1.f), HA, Radius, HalfHeight, -1.f, 1.f, Scale, 1);
+            McdCylinderEdgeInside(Out, Offset(T, Rb, 1.f), HA, Radius, HalfHeight, -1.f, 1.f, Scale, 1);
+            McdCylinderEdgeInside(Out, Offset(T, Rb, -1.f), HA, Radius, HalfHeight, -1.f, 1.f, Scale, 1);
         };
         if (Do2)
         {
@@ -6372,8 +6398,8 @@ namespace
             FLOAT Ra[3];
             FLOAT Rb[3];
             FLOAT HA[3];
-            McdTransformVector(Inverse, V1a, Ra);
-            McdTransformVector(Inverse, V1b, Rb);
+            McdTransformVectorUp(Inverse, V1a, Ra);
+            McdTransformVectorUp(Inverse, V1b, Rb);
             for (INT i = 0; i < 3; i++)
             {
                 Ra[i] *= R1;
@@ -6385,7 +6411,7 @@ namespace
             {
                 FLOAT* Out = *End;
                 *End += 3;
-                McdTransformPoint(Rel, P, Out);
+                McdTransformPointUp(Rel, P, Out);
             }
         }
     }
@@ -6409,7 +6435,7 @@ namespace
         FLOAT V2a[3];
         FLOAT V2b[3];
         // cylinder 2's directions across its axis, U along z = 0
-        FLOAT U[3] = { A2[1], -A2[0], 0.f };
+        FLOAT U[3] = { A2[1], -A2[0], -0.f };
         FLOAT W[3];
         if (!(McdMul(U[1], U[1]) + McdMul(U[0], U[0]) >= 1e-15f))
         {
@@ -6422,20 +6448,13 @@ namespace
         }
         else
         {
-            const FLOAT Length = sqrtf(McdMul(U[1], U[1]) + McdMul(U[0], U[0]));
-            if (Length != 0.f)
-            {
-                const FLOAT Inverse = 1.f / Length;
-                U[0] = A2[1] * Inverse;
-                U[1] = -A2[0] * Inverse;
-                U[2] = Inverse * 0.f;
-            }
+            McdVector3NormalizeRounded(U);
             McdVector3Cross(W, U, A2);
         }
         const FLOAT AbsZ = fabsf(A2[2]);
         UBOOL Apart;
         BYTE Code = 0xc;
-        FLOAT Best = fabsf(T[2]) - (fabsf(W[2]) * R2 + AbsZ * H2 + H1);
+        FLOAT Best = static_cast<FLOAT>(fabsf(T[2]) - (McdMul(fabsf(W[2]), R2) + McdMul(AbsZ, H2) + H1));
         FLOAT Sign = T[2] > 0.f ? -1.f : 1.f;
         FLOAT Sep = -H1 - Best;
         // the candidates' own directions, kept for the contact frames
@@ -6456,14 +6475,15 @@ namespace
         FLOAT Xv[3] = { 0.f, 0.f, 0.f };
         FLOAT Dv[3] = { 0.f, 0.f, 0.f };
         FLOAT Mid[3] = { 0.f, 0.f, 0.f };
-        const auto Consider = [&](FLOAT D, FLOAT P, BYTE NewCode, FLOAT NewSep) {
+        // pc (engine 0x105bfdf0): the distance D and the side P are compared before they are rounded
+        const auto Consider = [&](DOUBLE D, DOUBLE P, BYTE NewCode, FLOAT NewSep) {
             if (!(D > Best))
                 return 0;
-            Best = D;
-            Sign = P > 0.f ? -1.f : 1.f;
+            Best = static_cast<FLOAT>(D);
+            Sign = P > 0. ? -1.f : 1.f;
             Code = NewCode;
             Sep = NewSep;
-            Apart = D > Padding;
+            Apart = Best > Padding;
             return Apart ? 2 : 1;
         };
         Apart = Best > Padding;
@@ -6471,7 +6491,7 @@ namespace
             goto Done;
         {
             // cylinder 2's axis
-            const FLOAT L = static_cast<FLOAT>(McdMul(A2[0], A2[0]) + McdMul(A2[1], A2[1]));
+            const DOUBLE L = McdMul(A2[0], A2[0]) + McdMul(A2[1], A2[1]);
             if (!(L >= 1e-15f))
             {
                 for (INT i = 0; i < 3; i++)
@@ -6482,12 +6502,13 @@ namespace
             }
             else
             {
-                McdVector3NormalizeLength(V);
+                McdVector3NormalizeRounded(V);
                 McdVectorCrossAxis(Q, V, 2);
             }
-            const FLOAT P = static_cast<FLOAT>(McdVector3Dot(A2, T));
-            const FLOAT D = static_cast<FLOAT>(fabsf(P) - (fabs(McdVector3Dot(Q, A2)) * R1 + McdMul(AbsZ, H1) + H2));
-            if (Consider(D, P, 3, H2 - fabsf(P)) == 2)
+            const DOUBLE P = McdVector3Dot(A2, T);
+            const FLOAT Away = static_cast<FLOAT>(fabs(P));
+            const DOUBLE D = Away - (fabs(McdVector3Dot(Q, A2)) * R1 + McdMul(AbsZ, H1) + H2);
+            if (Consider(D, P, 3, H2 - Away) == 2)
                 goto Done;
             // across both axes in z = 0
             X[0] = -A2[1];
@@ -6501,10 +6522,10 @@ namespace
             }
             if (McdMul(X[1], X[1]) + McdMul(X[0], X[0]) >= 1e-15f)
             {
-                McdVector3NormalizeLength(X);
-                const FLOAT PX = static_cast<FLOAT>(McdVector3Dot(X, T));
-                const FLOAT DX = static_cast<FLOAT>(fabsf(PX) - (R1 + R2));
-                if (Consider(DX, PX, 0xa, -R1 - DX) == 2)
+                McdVector3NormalizeRounded(X);
+                const DOUBLE PX = McdVector3Dot(X, T);
+                const DOUBLE DX = fabs(PX) - (static_cast<DOUBLE>(R1) + R2);
+                if (Consider(DX, PX, 0xa, -R1 - static_cast<FLOAT>(DX)) == 2)
                     goto Done;
             }
         }
@@ -6517,13 +6538,13 @@ namespace
             if (Pa - McdMul(A2[2], T[2]) > 0.)
             {
                 for (INT i = 0; i < 3; i++)
-                    E[i] = static_cast<FLOAT>(T[i] - McdMul(H2, A2[i]));
+                    E[i] = T[i] - static_cast<FLOAT>(H2 * A2[i]);
                 PaE = Pa - H2;
             }
             else
             {
                 for (INT i = 0; i < 3; i++)
-                    E[i] = static_cast<FLOAT>(McdMul(H2, A2[i]) + T[i]);
+                    E[i] = static_cast<FLOAT>(H2 * A2[i]) + T[i];
                 PaE = Pa + H2;
             }
             const FLOAT Zend = McdMul(PaE, A2[2]) - T[2] > 0. ? -H1 : H1;
@@ -6531,23 +6552,23 @@ namespace
             {
                 // from where cylinder 1's axis meets cylinder 2's end plane, across cylinder 2's axis
                 FLOAT Vv[3] = { -E[0], -E[1], PaE / A2[2] - E[2] };
-                McdVector3NormalizeLength(Vv);
+                McdVector3NormalizeRounded(Vv);
                 Wp[0] = Vv[0] * R2;
                 Wp[1] = Vv[1] * R2;
                 Wp[2] = 0.f;
                 if (McdMul(Wp[1], Wp[1]) + McdMul(Wp[0], Wp[0]) > 1e-15f)
                 {
-                    McdVector3NormalizeLength(Wp);
+                    McdVector3NormalizeRounded(Wp);
                     McdVector3Cross(Y, A2, Wp);
                     if (McdVector3Dot(Y, Y) > 1e-15f)
                     {
-                        McdVector3NormalizeLength(Y);
+                        McdVector3NormalizeRounded(Y);
                         McdVector3Cross(Z, Y, A2);
-                        const FLOAT P = static_cast<FLOAT>(McdVector3Dot(Wp, T));
-                        const FLOAT D = static_cast<FLOAT>(fabsf(P)
+                        const DOUBLE P = McdVector3Dot(Wp, T);
+                        const DOUBLE D = fabs(P)
                             - (fabs(McdVector3Dot(Wp, A2)) * H2
-                                + fabs(McdVector3Dot(Z, Wp)) * R2 + R1));
-                        if (Consider(D, P, 6, -R1 - D) == 2)
+                                + fabs(McdVector3DotSecondLast(Z, Wp)) * R2 + R1);
+                        if (Consider(D, P, 6, -R1 - static_cast<FLOAT>(D)) == 2)
                             goto Done;
                     }
                 }
@@ -6555,28 +6576,29 @@ namespace
             if (AbsZ > 1e-8)
             {
                 // from cylinder 1's end centre to where cylinder 2's axis meets that end plane
-                const FLOAT K = (Zend - T[2]) / A2[2];
-                FLOAT Vv[3] = { K * A2[0] + T[0], K * A2[1] + T[1], (K * A2[2] + T[2]) - Zend };
-                McdVector3NormalizeLength(Vv);
-                const FLOAT Rx = Vv[0] * R1;
-                const FLOAT Ry = Vv[1] * R1;
-                const FLOAT Rz = Vv[2] * R1;
-                const DOUBLE S = McdMul(Rz, A2[2]) + McdMul(Ry, A2[1]) + McdMul(Rx, A2[0]);
-                G[0] = static_cast<FLOAT>(Rx - McdMul(S, A2[0]));
-                G[1] = static_cast<FLOAT>(Ry - McdMul(S, A2[1]));
-                G[2] = static_cast<FLOAT>(Rz - McdMul(S, A2[2]));
+                const DOUBLE K = (static_cast<DOUBLE>(Zend) - T[2]) / A2[2];
+                FLOAT Vv[3];
+                for (INT i = 0; i < 3; i++)
+                    Vv[i] = static_cast<FLOAT>(K * A2[i]) + T[i];
+                Vv[2] -= Zend;
+                McdVector3NormalizeRounded(Vv);
+                const FLOAT Rv[3] = { Vv[0] * R1, Vv[1] * R1, Vv[2] * R1 };
+                const DOUBLE S = McdMul(Vv[2], R1) * A2[2] + McdMul(Rv[1], A2[1]) + McdMul(Rv[0], A2[0]);
+                for (INT i = 0; i < 3; i++)
+                    G[i] = Rv[i] - static_cast<FLOAT>(S * A2[i]);
                 if (McdVector3Dot(G, G) > 1e-15f)
                 {
-                    McdVector3NormalizeLength(G);
+                    McdVector3NormalizeRounded(G);
                     McdAxisCrossVector(Nn, 2, G);
                     if (McdVector3Dot(Nn, Nn) > 1e-15f)
                     {
-                        McdVector3NormalizeLength(Nn);
+                        McdVector3NormalizeRounded(Nn);
                         McdVectorCrossAxis(Qq, Nn, 2);
-                        const FLOAT P = static_cast<FLOAT>(McdVector3Dot(G, T));
-                        const FLOAT D = static_cast<FLOAT>(fabsf(P)
-                            - (fabs(McdVector3Dot(Qq, G)) * R1 + McdMul(fabsf(G[2]), H1) + R2));
-                        if (Consider(D, P, 9, R2 - fabsf(P)) == 2)
+                        const DOUBLE P = McdVector3Dot(G, T);
+                        const FLOAT Away = static_cast<FLOAT>(fabs(P));
+                        const DOUBLE D = Away
+                            - (fabs(McdVector3DotSecondLast(Qq, G)) * R1 + McdMul(fabsf(G[2]), H1) + R2);
+                        if (Consider(D, P, 9, R2 - Away) == 2)
                             goto Done;
                     }
                 }
@@ -6584,50 +6606,50 @@ namespace
             {
                 // from cylinder 1's axis to cylinder 2's end centre, across cylinder 2's axis
                 const DOUBLE S = McdMul(-E[1], A2[1]) + McdMul(-E[0], A2[0]) + A2[2] * 0.f;
-                J[0] = static_cast<FLOAT>(-E[0] - McdMul(S, A2[0]));
-                J[1] = static_cast<FLOAT>(-E[1] - McdMul(S, A2[1]));
-                J[2] = static_cast<FLOAT>(-(S * A2[2]));
+                J[0] = -E[0] - static_cast<FLOAT>(S * A2[0]);
+                J[1] = -E[1] - static_cast<FLOAT>(S * A2[1]);
+                J[2] = -static_cast<FLOAT>(S * A2[2]);
                 if (McdVector3Dot(J, J) > 1e-15f)
                 {
-                    McdVector3NormalizeLength(J);
+                    McdVector3NormalizeRounded(J);
                     McdVector3Cross(K3, A2, J);
                     Lv[0] = static_cast<FLOAT>(McdMul(J[0], R2) + E[0]);
                     Lv[1] = static_cast<FLOAT>(McdMul(J[1], R2) + E[1]);
                     Lv[2] = 0.f;
                     if (McdMul(Lv[1], Lv[1]) + McdMul(Lv[0], Lv[0]) > 1e-15f)
                     {
-                        McdVector3NormalizeLength(Lv);
-                        const FLOAT P = static_cast<FLOAT>(McdVector3Dot(Lv, T));
-                        const FLOAT D = static_cast<FLOAT>(fabsf(P)
+                        McdVector3NormalizeRounded(Lv);
+                        const DOUBLE P = McdVector3Dot(Lv, T);
+                        const DOUBLE D = fabs(P)
                             - (fabs(McdVector3Dot(Lv, A2)) * H2
-                                + fabs(McdVector3Dot(Lv, J)) * R2 + R1));
-                        if (Consider(D, P, 8, -R1 - D) == 2)
+                                + fabs(McdVector3Dot(Lv, J)) * R2 + R1);
+                        if (Consider(D, P, 8, -R1 - static_cast<FLOAT>(D)) == 2)
                             goto Done;
                     }
                 }
             }
             {
                 // from cylinder 2's axis to cylinder 1's end rim, across cylinder 2's axis
-                const DOUBLE S = McdMul(T[2] - Zend, A2[2]) + McdMul(T[1], A2[1]) + McdMul(T[0], A2[0]);
-                FLOAT M2[3] = { static_cast<FLOAT>(T[0] - S * A2[0]), static_cast<FLOAT>(T[1] - S * A2[1]), 0.f };
+                const DOUBLE S = (static_cast<DOUBLE>(T[2]) - Zend) * A2[2] + McdMul(T[1], A2[1]) + McdMul(T[0], A2[0]);
+                FLOAT M2[3] = { T[0] - static_cast<FLOAT>(S * A2[0]), T[1] - static_cast<FLOAT>(S * A2[1]), 0.f };
                 if (McdMul(M2[1], M2[1]) + McdMul(M2[0], M2[0]) > 1e-15f)
                 {
-                    McdVector3NormalizeLength(M2);
+                    McdVector3NormalizeRounded(M2);
                     for (INT i = 0; i < 3; i++)
                         Mc[i] = M2[i];
                     McdAxisCrossVector(Nq, 2, M2);
                     const FLOAT Wv[3] = { R1 * M2[0] - T[0], R1 * M2[1] - T[1], (Zend - T[2]) + R1 * M2[2] };
                     const DOUBLE S3 = McdVector3Dot(Wv, A2);
-                    Xv[0] = static_cast<FLOAT>(Wv[0] - McdMul(S3, A2[0]));
-                    Xv[1] = static_cast<FLOAT>(Wv[1] - McdMul(S3, A2[1]));
-                    Xv[2] = static_cast<FLOAT>(Wv[2] - McdMul(S3, A2[2]));
+                    for (INT i = 0; i < 3; i++)
+                        Xv[i] = Wv[i] - static_cast<FLOAT>(S3 * A2[i]);
                     if (McdVector3Dot(Xv, Xv) > 1e-15f)
                     {
-                        McdVector3NormalizeLength(Xv);
-                        const FLOAT P = static_cast<FLOAT>(McdVector3Dot(Xv, T));
-                        const FLOAT D = static_cast<FLOAT>(fabsf(P)
-                            - (fabs(McdVector3Dot(Xv, Mc)) * R1 + McdMul(fabsf(Xv[2]), H1) + R2));
-                        if (Consider(D, P, 2, R2 - fabsf(P)) == 2)
+                        McdVector3NormalizeRounded(Xv);
+                        const DOUBLE P = McdVector3Dot(Xv, T);
+                        const FLOAT Away = static_cast<FLOAT>(fabs(P));
+                        const DOUBLE D = Away
+                            - (fabs(McdVector3DotSecondLast(Xv, Mc)) * R1 + McdMul(fabsf(Xv[2]), H1) + R2);
+                        if (Consider(D, P, 2, R2 - Away) == 2)
                             goto Done;
                     }
                 }
@@ -6641,14 +6663,14 @@ namespace
             FLOAT Tt = -H2;
             for (INT i = 0; i < 2; i++)
             {
-                const FLOAT Cx = static_cast<FLOAT>(McdMul(Tt, A2[0]) + T[0]);
-                const FLOAT Cy = static_cast<FLOAT>(McdMul(Tt, A2[1]) + T[1]);
-                const FLOAT Cz = static_cast<FLOAT>(McdMul(Tt, A2[2]) + T[2]);
+                const FLOAT Cx = static_cast<FLOAT>(Tt * A2[0]) + T[0];
+                const FLOAT Cy = static_cast<FLOAT>(Tt * A2[1]) + T[1];
+                const FLOAT Cz = static_cast<FLOAT>(Tt * A2[2]) + T[2];
                 FLOAT Zz = -H1;
                 for (INT j = 0; j < 2; j++)
                 {
                     const FLOAT Dz = Cz - Zz;
-                    const DOUBLE D2 = McdMul(Dz, Dz) + McdMul(Cx, Cx) + McdMul(Cy, Cy);
+                    const DOUBLE D2 = McdMul(Dz, Dz) + McdMul(Cy, Cy) + McdMul(Cx, Cx);
                     if (D2 < Nearest)
                     {
                         Nearest = static_cast<FLOAT>(D2);
@@ -6669,14 +6691,15 @@ namespace
             GRimPair.R2 = R2;
             FLOAT C[3];
             for (INT i = 0; i < 3; i++)
-                C[i] = static_cast<FLOAT>(McdMul(Ts, A2[i]) + T[i]);
-            const FLOAT SinAxis = AbsZ < 1.f ? static_cast<FLOAT>(sqrt(1. - McdMul(A2[2], A2[2]))) : 0.f;
+                C[i] = static_cast<FLOAT>(Ts * A2[i]) + T[i];
+            const DOUBLE SinAxis = AbsZ < 1.f ? sqrt(1. - McdMul(A2[2], A2[2])) : 0.;
             // only when each rim lies beyond the other cylinder's end plane by more than its own tilt
             if (!(fabsf(Zs) > fabsf(C[2])))
             {
-                const FLOAT Dz = C[2] - Zs;
-                const FLOAT Q2 = (Zs - T[2]) * A2[2] + -T[1] * A2[1] + -T[0] * A2[0];
-                if (!(SinAxis * R2 > fabsf(Dz)) && !(fabsf(Ts) > fabsf(Q2)) && !(SinAxis * R1 > fabsf(Q2 - Ts)))
+                const DOUBLE Apart2 = static_cast<DOUBLE>(C[2]) - Zs;
+                const FLOAT Dz = static_cast<FLOAT>(Apart2);
+                const DOUBLE Q2 = (static_cast<DOUBLE>(Zs) - T[2]) * A2[2] + McdMul(-T[1], A2[1]) + McdMul(-T[0], A2[0]);
+                if (!(SinAxis * R2 > fabs(Apart2)) && !(fabsf(Ts) > fabs(Q2)) && !(SinAxis * R1 > fabs(Q2 - Ts)))
                 {
                     GRimPair.Cx = C[0];
                     GRimPair.Cy = C[1];
@@ -6684,16 +6707,23 @@ namespace
                     GRimPair.CV = static_cast<FLOAT>(McdMul(C[1], Rel[5]) + McdMul(Dz, Rel[6]) + McdMul(C[0], Rel[4]));
                     FLOAT Angles[2] = { 0.f, 0.f };
                     McdConjugateGradientMinimize(2, Angles, 0.001f, 0.001f, McdRimDistance, McdRimDistanceGradient);
-                    const FLOAT P1[3] = { cosf(Angles[0]) * R1, sinf(Angles[0]) * R1, Zs };
-                    const FLOAT CB = cosf(Angles[1]) * R2;
-                    const FLOAT SB = sinf(Angles[1]) * R2;
+                    const DOUBLE Angle1 = Angles[0];
+                    const DOUBLE Angle2 = Angles[1];
+                    const FLOAT P1[3] = { static_cast<FLOAT>(cos(Angle1) * R1), static_cast<FLOAT>(sin(Angle1) * R1), Zs };
+                    const DOUBLE CB = cos(Angle2) * R2;
+                    const DOUBLE SB = sin(Angle2) * R2;
                     FLOAT P2[3];
                     for (INT i = 0; i < 3; i++)
-                        P2[i] = static_cast<FLOAT>(McdMul(CB, Rel[i]) + T[i] + McdMul(SB, Rel[4 + i]) + McdMul(Ts, A2[i]));
+                    {
+                        // each product and each sum is kept as a float
+                        const FLOAT Across = static_cast<FLOAT>(CB * Rel[i]) + T[i];
+                        const FLOAT Around = static_cast<FLOAT>(SB * Rel[4 + i]) + Across;
+                        P2[i] = static_cast<FLOAT>(Ts * A2[i]) + Around;
+                    }
                     Dv[0] = P2[0] - P1[0];
                     Dv[1] = P2[1] - P1[1];
                     Dv[2] = P2[2] - Zs;
-                    McdVector3NormalizeLength(Dv);
+                    McdVector3NormalizeRounded(Dv);
                     for (INT i = 0; i < 3; i++)
                         Mid[i] = (P2[i] + P1[i]) * 0.5f;
                     FLOAT Nv[3];
@@ -6703,27 +6733,26 @@ namespace
                         E1 = H1;
                     else
                     {
-                        McdVector3NormalizeLength(Nv);
+                        McdVector3NormalizeRounded(Nv);
                         FLOAT Fv[3];
                         McdVectorCrossAxis(Fv, Nv, 2);
-                        E1 = static_cast<FLOAT>(fabs(McdVector3Dot(Fv, Dv)) * R1 + fabsf(Dv[2]) * H1);
+                        E1 = static_cast<FLOAT>(fabs(McdVector3Dot(Fv, Dv)) * R1 + McdMul(fabsf(Dv[2]), H1));
                     }
                     FLOAT Gv[3];
                     McdVector3Cross(Gv, A2, Dv);
-                    FLOAT E2;
+                    DOUBLE E2;
                     if (!(McdVector3Dot(Gv, Gv) >= 1e-15f))
                         E2 = H2;
                     else
                     {
-                        McdVector3NormalizeLength(Gv);
+                        McdVector3NormalizeRounded(Gv);
                         FLOAT Hv[3];
                         McdVector3Cross(Hv, Gv, A2);
-                        E2 = static_cast<FLOAT>(fabs(McdVector3Dot(Dv, A2)) * H2
-                            + fabs(McdVector3Dot(Hv, Dv)) * R2);
+                        E2 = fabs(McdVector3Dot(Dv, A2)) * H2 + fabs(McdVector3DotSecondLast(Hv, Dv)) * R2;
                     }
-                    const FLOAT P = static_cast<FLOAT>(McdVector3Dot(Dv, T));
-                    const FLOAT D = static_cast<FLOAT>(fabsf(P) - (E2 + E1));
-                    Consider(D, P, static_cast<BYTE>(BestI << 2 | BestJ), E2 - fabsf(P));
+                    const DOUBLE P = McdVector3Dot(Dv, T);
+                    const FLOAT Away = static_cast<FLOAT>(fabs(P));
+                    Consider(Away - (E2 + E1), P, static_cast<BYTE>(BestI << 2 | BestJ), static_cast<FLOAT>(E2 - Away));
                 }
             }
         }
@@ -6863,21 +6892,22 @@ namespace
         if (!McdCylinderCylinderSeparatingAxis(&Depth, Normal, &Separation, &End, &Dims, Padding, R1, H1, R2, H2, Rel,
                 Framework->Scale))
             return 0;
-        Result->Normal[0] = Normal[2] * TM1[8] + Normal[1] * TM1[4] + Normal[0] * TM1[0];
-        Result->Normal[1] = Normal[2] * TM1[9] + Normal[1] * TM1[5] + Normal[0] * TM1[1];
-        Result->Normal[2] = Normal[2] * TM1[10] + Normal[1] * TM1[6] + Normal[0] * TM1[2];
+        // pc (engine 0x105c24c0): each component is summed in its own order
+        for (INT i = 0; i < 3; i++)
+            Result->Normal[i] = static_cast<FLOAT>(McdRotatedComponent(TM1, i, Normal, i == 0 ? 0 : 1));
         Result->ContactCount = 0;
         McdContact* Contact = Result->Contacts;
         for (const FLOAT* P = Points[0]; P != End; P += 3)
         {
             if (Result->ContactCount >= Result->ContactMaxCount)
                 break;
-            const FLOAT D = (Normal[2] * P[2] + Normal[1] * P[1] + Normal[0] * P[0]) - Separation;
-            if (!(D < Depth * 0.01f))
+            const DOUBLE D = McdVector3DotUp(Normal, P) - Separation;
+            if (!(D < McdMul(Depth, 0.01f)))
                 continue;
-            McdTransformPoint(TM1, P, Contact->Position);
+            for (INT i = 0; i < 3; i++)
+                Contact->Position[i] = static_cast<FLOAT>(McdRotatedComponent(TM1, i, P, i == 0 ? 2 : 1) + TM1[12 + i]);
             Contact->Dims = Dims;
-            Contact->Separation = D;
+            Contact->Separation = static_cast<FLOAT>(D);
             Contact->Normal[0] = Result->Normal[0];
             Contact->Normal[1] = Result->Normal[1];
             Contact->Normal[2] = Result->Normal[2];
