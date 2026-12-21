@@ -35,7 +35,6 @@ address,kind,side,value,note
 00035121,constant,ours,*,"as the PC (core 0x10148a40), which adds 8 to 16 for it"
 00035191,constant,ours,*,the last byte's shift; the Xbox stores the bytes
 00035ad3,callee,xbox,*,ours returns its own buffer or an FString in place of the shared one
-00035b40,callee,xbox,*,ours returns its own buffer or an FString in place of the shared one
 00035c11,callee,xbox,*,three sums kept by a small function of the Xbox; ours adds in place
 00035d31,constant,ours,*,"two of MD5's constants, which the Xbox adds negated"
 00036cc9,callee,xbox,*,a string that does not own its text takes a copy first; ours always owns it

@@ -1864,10 +1864,10 @@ void FPeriodicCallbacks::Tick()
     }
 }
 
-// 0x00035b40
+// 0x00035b40, pc (core 0x10104d00)
 const TCHAR* FGuid::String() const
 {
-    static TCHAR Result[33];
+    TCHAR* Result = appStaticString1024();
     appSprintf(Result, TEXT("%08X%08X%08X%08X"), A, B, C, D);
     return Result;
 }
@@ -1885,8 +1885,8 @@ const TCHAR* UObject::GetLanguage()
 void UObject::PostLoad()
 {
     ObjectFlags |= RF_DebugPostLoad;
-    // swrc localizes every loaded object by its own name, except scripted prompt actions
-    if (Class && appStricmp(Class->GetName(), TEXT("ACTION_ShowPrompt")))
+    // both builds (pc core 0x1015dbca): of the loaded objects only scripted prompt actions get their text by their own name
+    if (Class && !appStricmp(Class->GetName(), TEXT("ACTION_ShowPrompt")))
         ObjectFlags |= RF_PerObjectLocalized;
     if (ObjectFlags & RF_PerObjectLocalized)
         LoadLocalized();
