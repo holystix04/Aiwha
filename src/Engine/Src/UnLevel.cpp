@@ -2721,6 +2721,7 @@ INT UGameEngine::ChallengeResponse(INT Challenge)
 }
 
 // 0x000a6de2
+// pc (engine 0x10447d00): the messages name the level itself
 EAcceptConnection ULevel::NotifyAcceptingConnection()
 {
     if (NetDriver->ServerConnection)
@@ -2730,17 +2731,18 @@ EAcceptConnection ULevel::NotifyAcceptingConnection()
     }
     if (GetLevelInfo()->NextURL != TEXT(""))
     {
-        GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingConnection: Server %s refused"), GetOuter()->GetName());
+        GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingConnection: Server %s refused"), GetName());
         return ACCEPTC_Ignore;
     }
-    GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingConnection: Server %s accept"), GetOuter()->GetName());
+    GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingConnection: Server %s accept"), GetName());
     return ACCEPTC_Accept;
 }
 
 // 0x000a6e7e
+// pc (engine 0x10445d80): the line names the level itself
 void ULevel::NotifyAcceptedConnection(UNetConnection* Connection)
 {
-    GLog->Logf(static_cast<EName>(0x313), TEXT("Open %s %s %s"), GetOuter()->GetName(), appTimestamp(1, 1), *Connection->LowLevelGetRemoteAddress());
+    GLog->Logf(static_cast<EName>(0x313), TEXT("Open %s %s %s"), GetName(), appTimestamp(1, 1), *Connection->LowLevelGetRemoteAddress());
 }
 
 // 0x000a5c53
