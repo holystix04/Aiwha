@@ -424,18 +424,26 @@ static void RunExecSequence(UEngine* Engine)
         else if (Items[Next].second.compare(0, 5, "GOTO ") == 0 && Viewport && Viewport->Actor && Viewport->Actor->Pawn)
         {
             // "GOTO <actor>" puts the player where that actor stands, or as near above it as the player fits, as a
-            // test that starts at a pickup or a door wants; the player walks the last step itself
+            // test that starts at a pickup or a door wants; the player walks the last step itself. "GOTO x y z [yaw]"
+            // puts it at a place, facing that way
             APawn* Pawn = Viewport->Actor->Pawn;
             ULevel* Level = Viewport->Actor->XLevel;
             const FString Name(Items[Next].second.c_str() + 5);
+            FVector Place(0, 0, 0);
+            INT Yaw = -1;
+            const bool bPlace = sscanf(Items[Next].second.c_str() + 5, "%f %f %f %d", &Place.X, &Place.Y, &Place.Z, &Yaw) >= 3;
             AActor* Target = nullptr;
-            for (INT i = 0; i < Level->Actors.Num() && !Target; i++)
+            for (INT i = 0; i < Level->Actors.Num() && !Target && !bPlace; i++)
                 if (Level->Actors[i] && !appStricmp(Level->Actors[i]->GetName(), *Name))
                     Target = Level->Actors[i];
             bool bPlaced = false;
-            for (INT Up = 0; Target && Up < 8 && !bPlaced; Up++)
-                bPlaced = Level->FarMoveActor(Pawn, Target->Location + FVector(0, 0, Pawn->CollisionHeight + Up * 32.f)) != 0;
-            GLog->Logf(TEXT("ExecSeq: GOTO %s %s, player at %.0f,%.0f,%.0f"), *Name, !Target ? TEXT("found no such actor") : bPlaced ? TEXT("done") : TEXT("found no room"),
+            if (Target)
+                Place = Target->Location + FVector(0, 0, Pawn->CollisionHeight);
+            for (INT Up = 0; (Target || bPlace) && Up < 8 && !bPlaced; Up++)
+                bPlaced = Level->FarMoveActor(Pawn, Place + FVector(0, 0, Up * 32.f)) != 0;
+            if (bPlaced && Yaw >= 0)
+                Viewport->Actor->SetRotation(FRotator(0, Yaw, 0));
+            GLog->Logf(TEXT("ExecSeq: GOTO %s %s, player at %.0f,%.0f,%.0f"), *Name, !Target && !bPlace ? TEXT("found no such actor") : bPlaced ? TEXT("done") : TEXT("found no room"),
                 Pawn->Location.X, Pawn->Location.Y, Pawn->Location.Z);
         }
         else if (Items[Next].second == "SHOT")
