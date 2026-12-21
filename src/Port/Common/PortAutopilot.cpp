@@ -259,7 +259,9 @@ struct FAutopilot
         Hanging.clear();
         Insides.clear();
         LeftProps.clear();
+        Sought.clear();
         CoverSince = NextCover = DoorAt = 0.0;
+        Ward = nullptr;
         CoverHas = 0.f;
         LainAt = 0.0;
         LookedAt = 0.0;
@@ -952,8 +954,40 @@ struct FAutopilot
 
     // god mode keeps the player going after the mission is lost, which no player could. So a friend whose death a
     // script waits for to fail the mission is kept alive with it, once it is badly hurt
+    APawn* Ward = nullptr;
+
+    // whether a pawn is after the friend that has to live
+    bool After(AActor* Foe, APawn* Friend)
+    {
+        AController* C = Friend && Present(Friend) && Alive(Friend) ? static_cast<APawn*>(Foe)->Controller : nullptr;
+        return C && (C->Enemy == Friend || C->Target == Friend);
+    }
+
+    // the nearest to that friend of those after it, once it has lost some of its health: a player stays and helps
+    AActor* Harasser()
+    {
+        if (!Ward || !Present(Ward) || !Alive(Ward) || Ward->Health > Ward->MaxHealth * 0.85f)
+            return nullptr;
+        AActor* Best = nullptr;
+        FLOAT BestDist = 3000.f;
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            APawn* Foe = Cast<APawn>(Level->Actors[i]);
+            if (!Foe || Foe->bDeleteMe || Foe->bHidden || !Alive(Foe) || !IsEnemy(Foe) || !After(Foe, Ward) || Unhurt.count(Foe) || (Given.count(KeyOf({FGoal::Kill, Foe, NAME_None, ""})) && Now - Given[KeyOf({FGoal::Kill, Foe, NAME_None, ""})] < 60.0))
+                continue;
+            const FLOAT D = (Foe->Location - Ward->Location).Size() * (Foe == Goal.Target ? 0.5f : 1.f);
+            if (D < BestDist && (CanSee(Foe, Foe->Location) || PathLeads(Foe->Location)))
+            {
+                BestDist = D;
+                Best = Foe;
+            }
+        }
+        return Best;
+    }
+
     void Guard()
     {
+        Ward = nullptr;
         for (INT i = 0; i < Level->Actors.Num(); i++)
         {
             AActor* Controller = Level->Actors[i];
@@ -966,7 +1000,10 @@ struct FAutopilot
             for (INT j = 0; j < Level->Actors.Num(); j++)
             {
                 APawn* Friend = Cast<APawn>(Level->Actors[j]);
-                if (!Friend || Friend->bDeleteMe || Friend == Player || Friend->Event != *Event || !Alive(Friend) || IsEnemy(Friend) || Friend->Health > Friend->MaxHealth * 0.5f)
+                if (!Friend || Friend->bDeleteMe || Friend == Player || Friend->Event != *Event || !Alive(Friend) || IsEnemy(Friend))
+                    continue;
+                Ward = Friend;
+                if (Friend->Health > Friend->MaxHealth * 0.5f)
                     continue;
                 Friend->Health = Friend->MaxHealth;
                 AActor** By = Field<AActor*>(Friend, TEXT("LastHitBy"));
@@ -1519,6 +1556,13 @@ struct FAutopilot
                 SetGoal({FGoal::Use, Marker, NAME_None, "a dispenser at work"}, WalkCost(Marker->Location), "the dispenser");
             return;
         }
+        // a friend whose death ends the mission is helped
+        if (AActor* Foe = Harasser())
+        {
+            if (Goal.Target != Foe)
+                SetGoal({FGoal::Kill, Foe, NAME_None, std::string("it is after ") + Ward->GetName()}, WalkCost(Foe->Location), Ward->GetName());
+            return;
+        }
         // what stands in the way comes first
         if (Way.Kind != FGoal::None && (!Present(Way.Target) || !Alive(Way.Target) || Done.count(Way.Target) || Given.count(KeyOf(Way))))
             Way = FGoal();
@@ -1721,8 +1765,8 @@ struct FAutopilot
     void SetGoal(const FGoal& New, FLOAT BestCost, const std::string& DestName)
     {
         Goal = New;
-        // what the squad can work through a marker is ordered there
-        if (Goal.Kind == FGoal::Use && Is(Goal.Target, "ActivateItem") && Orderable(Goal.Target->SquadMarker) && !Done.count(Goal.Target->SquadMarker))
+        // what the squad can work through a marker is ordered there, but for the bacta the player itself needs
+        if (Goal.Kind == FGoal::Use && Is(Goal.Target, "ActivateItem") && !Is(Goal.Target, "BactaDispenser") && Orderable(Goal.Target->SquadMarker) && !Done.count(Goal.Target->SquadMarker))
             Goal.Target = Goal.Target->SquadMarker;
         GoalKey = KeyOf(Goal);
         GoalSince = GoalBestTime = StuckSince = Now;
@@ -2293,7 +2337,8 @@ struct FAutopilot
             AActor* Actor = Level->Actors[i];
             if (!Actor || Actor->bDeleteMe || !Is(Actor, "Pawn") || Actor->bHidden)
                 continue;
-            const FLOAT D = (Actor->Location - Player->Location).Size();
+            // what is after a friend that has to live counts as much nearer
+            const FLOAT D = (Actor->Location - Player->Location).Size() * (Ward && After(Actor, Ward) ? 0.3f : 1.f);
             if (D >= BestDist || !IsEnemy(static_cast<APawn*>(Actor)) || !CanSee(Actor, Actor->Location))
                 continue;
             auto Left = Unhurt.find(Actor);
@@ -2518,6 +2563,32 @@ struct FAutopilot
     // while either. A fight that goes on is headway, but not for ever: a dispenser may go on making droids
     bool NoHeadway(double After) { return Now - LastProgress > 3.0 * After || (Now - LastProgress > After && Now - HarmAt > 45.0); }
 
+    // whether a way out can be walked to
+    bool WayOut(const std::vector<FGoal>& Goals)
+    {
+        for (const FGoal& G : Goals)
+            if (G.Kind == FGoal::Exit && ComesNear(G))
+                return true;
+        return false;
+    }
+
+    // an enemy that most of a minute of going after it does not bring in sight is left when the way out is open: it may
+    // stand behind something the paths know nothing of, as those outside the ramp that shuts behind the squad on yyy_01b
+    std::map<AActor*, double> Sought;
+
+    void SeekFoe()
+    {
+        if (Goal.Kind != FGoal::Kill || !Is(Goal.Target, "Pawn") || !Alive(Goal.Target))
+            return;
+        double& For = Sought[Goal.Target];
+        For = CanSee(Goal.Target, Goal.Target->Location) ? 0.0 : For + 0.5;
+        if (For < 45.0 || !WayOut(Wanted()))
+            return;
+        Explain(static_cast<APawn*>(Goal.Target), "leaves", "not in sight after 45 s");
+        For = 0.0;
+        GiveUp("not to be found, and the way out is open");
+    }
+
     void KillWaitedEnemies()
     {
         static UClass* Damage = Cast<UClass>(UObject::StaticFindObject(UClass::StaticClass(), ANY_PACKAGE, TEXT("DamageType"), 0));
@@ -2545,9 +2616,7 @@ struct FAutopilot
         };
         // and a thing to shoot is let be while the way out can be walked to: the map does not need it
         const std::vector<FGoal> All = Wanted();
-        bool bWayOut = false;
-        for (const FGoal& G : All)
-            bWayOut = bWayOut || (G.Kind == FGoal::Exit && ComesNear(G));
+        const bool bWayOut = WayOut(All);
         for (const FGoal& G : All)
         {
             if (G.Kind == FGoal::Kill && Alive(G.Target) && Met(G.Target) && (Is(G.Target, "Pawn") || !bWayOut))
@@ -2758,6 +2827,7 @@ struct FAutopilot
             WatchHanging();
             WatchFire();
             Enemy = PickEnemy();
+            SeekFoe();
             // what the scripts want destroyed is in sight: enemies further off can wait
             if (Enemy && Goal.Kind == FGoal::Kill && Is(Goal.Target, "Prop") && (Enemy->Location - Player->Location).Size() > 500.f &&
                 (Goal.Target == PropShot || ((Goal.Target->Location - Player->Location).Size() < 900.f && CanHit(Goal.Target))))
@@ -3286,6 +3356,7 @@ struct FAutopilot
                     if (!Since.second && Now - Since.first > 30.0)
                     {
                         Since.second = true;
+                        ExplainMates(Target, "not all there");
                         Fallback("teleport", std::string("the squad to ") + Target->GetName());
                         BringSquad();
                     }
@@ -3344,6 +3415,11 @@ struct FAutopilot
                         Given[KeyOf(G)] = Now;
                 }
                 GiveUp("no way in sight of it");
+                return;
+            }
+            if (Ward && Goal.Kind == FGoal::Kill && After(Goal.Target, Ward))
+            {
+                GiveUp("no way to what is after the friend");
                 return;
             }
             // the way out is jumped to only when nothing else is wanted, or from near by (over a pile of crates the
