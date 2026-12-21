@@ -1189,10 +1189,16 @@ namespace
                     Dist[j] = static_cast<FLOAT>(McdDot(L, Corners[j]) - D);
                 if (Dist[j] >= 0.f)
                     continue;
+                // pc (engine 0x105d1d30): what is a float on the way differs between x, y and z
                 const DOUBLE Scale = 1. / (static_cast<DOUBLE>(Dist[i]) - Dist[j]);
-                DOUBLE P[3];
-                for (INT a = 0; a < 3; a++)
-                    P[a] = Scale * (-static_cast<DOUBLE>(Dist[j]) * Corners[i][a] + static_cast<DOUBLE>(Dist[i]) * Corners[j][a]);
+                const FLOAT Kept = static_cast<FLOAT>(Scale);
+                const DOUBLE Below = -Dist[j];
+                const DOUBLE Above = Dist[i];
+                const DOUBLE P[3] = {
+                    static_cast<FLOAT>(Scale * (Below * Corners[i][0] + Above * Corners[j][0])),
+                    Kept * (Below * Corners[i][1] + static_cast<FLOAT>(Above * Corners[j][1])),
+                    static_cast<DOUBLE>(Kept) * static_cast<FLOAT>(Below * Corners[i][2] + static_cast<FLOAT>(Above * Corners[j][2])),
+                };
                 McdTransform(Out + *Count * 3, TM, P);
                 if (++*Count == Max)
                     return;
@@ -1210,14 +1216,16 @@ namespace
         if (Max < 1)
             return;
         const FLOAT* TM = Instance->TM;
-        FLOAT H = static_cast<FLOAT>(Height - McdDot(TM + 12, N));
-        const DOUBLE L[3] = { McdDot(TM, N), McdDot(TM + 4, N), static_cast<FLOAT>(McdDot(TM + 8, N)) };
-        if (fabs(L[2]) < 0.001f)
+        // pc (engine 0x105d24e0): what is rounded on the way follows its registers
+        const DOUBLE HeightSum = Height - McdDot(TM + 12, N);
+        const DOUBLE Upright = McdDot(TM + 8, N);
+        const DOUBLE L[3] = { McdDot(TM, N), McdDot(TM + 4, N), static_cast<FLOAT>(Upright) };
+        if (fabs(Upright) < 0.001f)
         {
-            if (fabsf(H) > static_cast<DOUBLE>(Cylinder->Radius) + 1e-6f)
+            if (fabs(HeightSum) > static_cast<DOUBLE>(Cylinder->Radius) + 1e-6f)
                 return;
             FLOAT P[3] = { TM[12], TM[13], TM[14] };
-            McdAddScaled(P, H, N);
+            McdAddScaled(P, HeightSum, N);
             const FLOAT Half = Cylinder->HalfHeight;
             for (INT i = 0; i < 3; i++)
                 Out[i] = static_cast<FLOAT>(static_cast<DOUBLE>(Half) * TM[8 + i] + P[i]);
@@ -1231,7 +1239,18 @@ namespace
         }
         // V runs along the plane across the axis, W from the axis to the rim's point in the plane
         FLOAT V[3] = { static_cast<FLOAT>(L[1]), static_cast<FLOAT>(-L[0]), 0.f };
-        McdNormalize(V);
+        const DOUBLE LengthSq = McdDot(V, V);
+        if (LengthSq > 0.)
+        {
+            const DOUBLE Inverse = 1. / sqrt(LengthSq);
+            V[0] = static_cast<FLOAT>(L[1] * Inverse);
+            V[1] = static_cast<FLOAT>(V[1] * Inverse);
+        }
+        else
+        {
+            V[0] = 1.f;
+            V[1] = 0.f;
+        }
         FLOAT W[3] = {
             static_cast<FLOAT>(V[2] * L[1] - V[1] * L[2]),
             static_cast<FLOAT>(V[0] * L[2] - V[2] * L[0]),
@@ -1245,7 +1264,7 @@ namespace
             W[i] = static_cast<FLOAT>(W[i] * Scale);
         for (INT i = 0; i < 3; i++)
             V[i] *= Cylinder->Radius;
-        H = static_cast<FLOAT>(InvZ * H);
+        const FLOAT H = static_cast<FLOAT>(InvZ * HeightSum);
         FLOAT P[3];
         if (W[2] < 1e-6f)
         {
@@ -1266,22 +1285,29 @@ namespace
         }
         const FLOAT InvW = static_cast<FLOAT>(1. / W[2]);
         // where the top rim and then the bottom rim cross the plane, as a fraction of W
-        const FLOAT Top = static_cast<FLOAT>((static_cast<DOUBLE>(Cylinder->HalfHeight) - H) * InvW);
-        if (Top >= 1.f)
+        const DOUBLE TopSum = (static_cast<DOUBLE>(Cylinder->HalfHeight) - H) * InvW;
+        const FLOAT Top = static_cast<FLOAT>(TopSum);
+        // the first top point goes through TM with its z unrounded for the world's x
+        const auto TransformTop = [&P, TM, Out, Count](DOUBLE Z) {
+            FLOAT* Point = Out + *Count * 3;
+            P[2] = static_cast<FLOAT>(Z);
+            McdTransform(Point, TM, P);
+            Point[0] = static_cast<FLOAT>(TM[8] * Z + static_cast<DOUBLE>(TM[4]) * P[1] + static_cast<DOUBLE>(TM[0]) * P[0] + TM[12]);
+        };
+        if (TopSum >= 1.)
         {
             P[0] = W[0];
             P[1] = W[1];
-            P[2] = H + W[2];
-            McdTransform(Out + *Count * 3, TM, P);
+            TransformTop(static_cast<DOUBLE>(H) + W[2]);
             if (++*Count >= Max)
                 return;
         }
         else if (Top > -1.f)
         {
             const DOUBLE Side = sqrt(1. - static_cast<DOUBLE>(Top) * Top);
-            for (INT i = 0; i < 3; i++)
-                P[i] = static_cast<FLOAT>(static_cast<DOUBLE>(W[i]) * Top + V[i] * Side + (i == 2 ? H : 0.f));
-            McdTransform(Out + *Count * 3, TM, P);
+            P[0] = static_cast<FLOAT>(V[0] * Side + static_cast<DOUBLE>(W[0]) * Top);
+            P[1] = static_cast<FLOAT>(V[1] * Side + static_cast<DOUBLE>(W[1]) * Top);
+            TransformTop(static_cast<DOUBLE>(Top * W[2]) + H);
             if (++*Count >= Max)
                 return;
             McdAddScaled(P, Side * -2., V);
@@ -1289,8 +1315,9 @@ namespace
             if (++*Count >= Max)
                 return;
         }
-        const FLOAT Bottom = static_cast<FLOAT>((static_cast<DOUBLE>(H) + Cylinder->HalfHeight) * InvW);
-        if (Bottom >= 1.f)
+        const DOUBLE BottomSum = (static_cast<DOUBLE>(H) + Cylinder->HalfHeight) * InvW;
+        const FLOAT Bottom = static_cast<FLOAT>(BottomSum);
+        if (BottomSum >= 1.)
         {
             P[0] = -W[0];
             P[1] = -W[1];
@@ -1302,12 +1329,13 @@ namespace
         else if (Bottom > -1.f)
         {
             const DOUBLE Side = sqrt(1. - static_cast<DOUBLE>(Bottom) * Bottom);
-            for (INT i = 0; i < 3; i++)
-                P[i] = static_cast<FLOAT>(-static_cast<DOUBLE>(W[i]) * Bottom + V[i] * Side + (i == 2 ? H : 0.f));
+            P[0] = static_cast<FLOAT>(V[0] * Side - static_cast<DOUBLE>(W[0]) * Bottom);
+            P[1] = static_cast<FLOAT>(V[1] * Side - W[1] * Bottom);
+            P[2] = H - W[2] * Bottom;
             McdTransform(Out + *Count * 3, TM, P);
             if (++*Count >= Max)
                 return;
-            McdAddScaled(P, Side * -2., V);
+            McdAddScaled(P, static_cast<FLOAT>(Side * -2.), V);
             McdTransform(Out + *Count * 3, TM, P);
             if (++*Count >= Max)
                 return;
