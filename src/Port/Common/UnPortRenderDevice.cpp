@@ -2906,8 +2906,9 @@ void* FPortRenderInterface::ResolveTexture(FBaseTexture* Base, bool& ClampU, boo
                 for (INT x = 0; x < W; x++)
                 {
                     const _WORD Texel = *reinterpret_cast<const _WORD*>(&Buffer[y * Row + x * 2]);
-                    const INT U = static_cast<INT>(Texel << 27) >> 27;
-                    const INT V = static_cast<INT>((Texel >> 5) << 27) >> 27;
+                    // five bits with a sign, from -16 to 15, without shifting into an int's sign bit
+                    const INT U = (Texel & 0x1f) - ((Texel & 0x10) << 1);
+                    const INT V = ((Texel >> 5) & 0x1f) - (((Texel >> 5) & 0x10) << 1);
                     const INT L = Texel >> 10;
                     BYTE* Out = &Widened[(y * W + x) * 4];
                     Out[0] = static_cast<BYTE>(static_cast<SBYTE>(Clamp(U * 127 / 15, -127, 127)));
