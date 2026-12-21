@@ -901,7 +901,12 @@ struct FAutopilot
             }
             else if (Is(Actor, "ActivateItem"))
             {
-                if (AActor* By = WorkedBy(Actor))
+                // a charge that is set goes off only when the player fires it (HandSignal.FireWeapon), however far
+                // away the player is: SetCharge looks no further than 3000 units, and on RAS_02E the way up to the
+                // jammer's charge leads further off than that first
+                if (IsSet(Actor))
+                    Out.push_back({FGoal::Use, Actor, Event, Here + " (fire it)"});
+                else if (AActor* By = WorkedBy(Actor))
                     Out.push_back({FGoal::Use, By, Event, Here});
                 Providers(Actor->Tag, Depth + 1, Here, Out, Seen);
             }
