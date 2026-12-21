@@ -2189,6 +2189,8 @@ engine,1031ca80,"virtual AAIController::AddReflexAnimGoal(class FName, class FNa
 engine,1031ca90,virtual AAIController::AddReflexSleepGoal(float),#127,as ours
 engine,1031da90,virtual ATeamInfo::GetRelationTowards(class ATeamInfo const *) const,#64,as ours
 engine,1031dac0,virtual ATeamInfo::GetRelationTowards(int) const,#64,as ours
+engine,1031f0e0,virtual AKConstraint::preKarmaStep(float),#129,as ours
+engine,1031f0f0,virtual AKConstraint::postKarmaStep(void),#129,as ours
 engine,10320090,virtual ASquadMarker::Update(void),#108,as ours
 engine,103200a0,virtual ASquadMarker::IsRelevantFor(class APawn *),#108,as ours
 engine,103200b0,virtual ASquadMarker::CanInitiateFor(class APawn *),#108,as ours
@@ -2543,6 +2545,7 @@ engine,10358ba0,virtual FStaticMeshBatchVertexStream::GetSize(void),#123,as ours
 engine,10358bb0,virtual FStaticMeshBatchVertexStream::GetStride(void),#123,as ours
 engine,10358cf0,virtual FStaticMeshBatchIndexBuffer::GetSize(void),#123,as ours
 engine,10358d00,virtual FStaticMeshBatchIndexBuffer::GetIndexSize(void),#123,as ours
+engine,10358e70,virtual ULevel::NotifyGetLevel(void),#129,as ours
 engine,10358e80,"FAbstractSource::Matches(class AActor *, class USound *) const",#108 #107,as ours
 engine,10358eb0,virtual FAbstractSource::Clear(void),#108 #107,as ours
 engine,10358ef0,virtual FAbstractSource::Play(void),#108 #107,as ours
@@ -2688,6 +2691,9 @@ engine,10362d60,UGameEngine::GetNextLevel(int),#95,as ours
 engine,10362e30,UGameEngine::GetLevelMissionStart(class FString const &),#95,as ours
 engine,103631d0,FBspVertex::Serialize(class FArchive &),#39,as ours
 engine,10363230,virtual FLightMapTexture::GetNumChildren(void),#119,as ours
+engine,10363390,ULevel::GetActorIndex(class AActor *),#129,port:
+engine,10363450,ULevel::GetLevelInfo(void),#129,as ours
+engine,10363460,ULevel::GetZoneActor(int),#129,as ours
 engine,10363ad0,virtual TVertexStream<class FLineVertex>::GetStreamData(void *),#123,as ours
 engine,103656c0,FUN_103656c0,#108,as ours
 engine,103678e0,FUN_103678e0,#108,as ours
@@ -3870,6 +3876,7 @@ engine,1043de10,virtual AActor::PostLoadBeginPlayEx(void),#95,as ours
 engine,1043de50,virtual AVolume::SetVolumes(void),#108,as ours
 engine,1043de60,virtual ALevelInfo::SetVolumes(void),#108,as ours
 engine,1043df00,CompareHits,#123,as ours
+engine,1043e000,virtual ULevel::SpawnBrush(void),#129,as ours
 engine,1043e0d0,virtual ULevel::CleanupDestroyed(int),#81 #124,as ours
 engine,1043e280,virtual AActor::NotifyBumpEx(class AActor *),#108,as ours
 engine,1043e290,virtual APawn::NotifyBumpEx(class AActor *),#108,as ours
@@ -3889,6 +3896,7 @@ engine,10442c00,"virtual ULevel::SingleLineCheck(struct FCheckResult &, class AA
 engine,10442d50,"virtual AActor::SetZone(int, int)",#81,as ours
 engine,10442f20,"virtual APawn::SetZone(int, int)",#108,as ours
 engine,10443280,"virtual ULevel::DestroyActor(class AActor *, int)",#81 #124,as ours
+engine,10443820,virtual ULevel::CompactActors(void),#129,port:
 engine,10443a20,"virtual ULevel::SpawnActor(class UClass *, class FName, class FVector const &, class FRotator, class AActor *, int, int, class AActor *, class APawn *)",#81,as ours
 engine,10443f00,virtual AActor::SetVolumes(void),#81,as ours
 engine,104440b0,"virtual ULevel::MultiPointCheck(class FMemStack &, class FVector const &, class FVector const &, unsigned long, class ALevelInfo *, int, int, int)",#84,as ours
@@ -3896,6 +3904,9 @@ engine,10444580,"virtual ULevel::MultiLineCheck(class FMemStack &, class FVector
 engine,10444f50,"virtual ULevel::SpawnPlayActor(class UPlayer *, enum ENetRole, class FURL const &, class FString &)",#95,as ours
 engine,10445b20,virtual ULevelBase::Destroy(void),#127,as ours
 engine,10445bc0,"virtual ULevelBase::NotifyProgress(char const *, char const *, float)",#127,as ours
+engine,10445c50,virtual ULevel::ShrinkLevel(void),#129,as ours
+engine,10445cd0,virtual ULevel::Modify(bool),#129,as ours
+engine,10445d50,virtual ULevel::IsServer(void),#129,as ours
 engine,10445d80,virtual ULevel::NotifyAcceptedConnection(class UNetConnection *),#99,as ours
 engine,10445e50,virtual ULevel::NotifyAcceptingChannel(class UChannel *),#99,as ours
 engine,10445fd0,"virtual ULevel::NotifyReceivedFile(class UNetConnection *, int, char const *, int)",#99,as ours
@@ -3910,12 +3921,16 @@ engine,10446360,ALevelInfo::IsSystemLink(void),#108,as ours
 engine,10446370,ALevelInfo::IsSplitScreen(void) const,#108,as ours
 engine,10446510,FUN_10446510,#61,as ours
 engine,104466c0,FUN_104466c0,#108,as ours
+engine,10446810,virtual ULevel::RememberActors(void),#129,as ours
 engine,104468b0,"virtual ULevel::IsAudibleAt(class FVector const &, class FVector const &, class AActor *)",#64,as ours
 engine,10446a70,"ALevelInfo::FindBestEndAnchor(class APawn *, class FVector const &, class ANavigationPoint *) const",#61,as ours
 engine,10446bb0,"ALevelInfo::GetReachableNeighbor(class ANavigationPoint *, class ANavigationPoint *, class APawn *) const",#61,as ours
 engine,10446c40,virtual ALevelInfo::Destroy(void),#108,as ours
+engine,10446dc0,virtual ULevel::DetailChange(enum EDetailMode),#129,as ours
 engine,10446e90,"virtual ULevel::SetActorCollision(int, int)",#81,as ours
+engine,10447060,virtual ULevel::Destroy(void),#129,as ours
 engine,10447130,virtual ULevel::ReconcileActors(void),#95,as ours
+engine,10447450,"virtual ULevel::Exec(char const *, class FOutputDevice &)",#129,as ours
 engine,10447610,"ULevel::ToFloor(class AActor *, int, class AActor *)",#84,as ours
 engine,104478e0,virtual ULevel::Listen(class FString &),#99,as ours
 engine,10447ce0,virtual ULevel::IsDedicatedServer(void),#25,fixed
@@ -4472,6 +4487,7 @@ engine,104b78e0,FBspStencilDrawList::Render,#127 #119,as ours
 engine,104b7ca0,FBspDrawList::Render,#30,fixed
 engine,104b85b0,"virtual ACamera::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#127,as ours
 engine,104b85c0,"virtual AActor::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#108,as ours
+engine,104b8780,"virtual AKConstraint::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#129,as ours
 engine,104b89d0,"virtual AProjector::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#112,as ours
 engine,104b8a60,"virtual AInterpolationPoint::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#127,port:
 engine,104ba540,"virtual APawn::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#108,as ours
@@ -5350,6 +5366,12 @@ engine,10573520,"virtual UDemoRecDriver::InitListen(class FNetworkNotify *, clas
 engine,105738b0,UNetPendingLevel::NotifyReceivedText,#99,fixed
 engine,105743e0,UDownload::DownloadDone,#127,as ours
 engine,105743f0,virtual UDownload::DownloadDone(void),#21 #99,as ours
+engine,10574d70,virtual AKConstraint::getKModel(void) const,#129,as ours
+engine,10574d80,virtual AKConstraint::getKConstraint(void) const,#129,as ours
+engine,10574d90,virtual AKConstraint::KUpdateConstraintParams(void),#129,as ours
+engine,10574da0,virtual AKConstraint::PostEditChange(void),#129,as ours
+engine,10574e30,virtual AKConstraint::CheckForErrors(void),#129,as ours
+engine,10574f10,"AKConstraint::execKUpdateConstraintParams(struct FFrame &, void *)",#129,as ours
 engine,10575780,CallPreConstraintStep,#123,as ours
 engine,105759e0,KModelBoxesOverlap,#117,as ours
 engine,10575ae0,ActorsShouldCollide,#117,as ours
@@ -5372,6 +5394,11 @@ engine,10577d30,KPoolGetStruct,#35,as ours
 engine,10577de0,KDebugShow,#35,as ours
 engine,10578c70,MdtBodySetInertiaTensor_LTCG,#123,as ours
 engine,10578ea0,MdtBodySetMass,#123,as ours
+engine,10579450,"virtual AKConstraint::Tick(float, enum ELevelTick)",#129,as ours
+engine,105794e0,virtual AKConstraint::physKarma(float),#129,as ours
+engine,105798d0,virtual AKConstraint::PostEditMove(void),#129,as ours
+engine,1057a840,"AKConstraint::execKGetConstraintForce(struct FFrame &, void *)",#129,as ours
+engine,1057a970,"AKConstraint::execKGetConstraintTorque(struct FFrame &, void *)",#129,as ours
 engine,1057b857,FUN_1057b857,#108,as ours
 engine,1057caf0,KBodyIsAwake,#117,as ours
 engine,1057d5c0,GetModels,#123,as ours
