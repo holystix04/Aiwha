@@ -760,7 +760,8 @@ struct FAutoTest
     std::vector<double> SmokeShots;
     size_t SmokeShot = 0;
     INT SmokeFrames = 0, SmokeStatusFrames = 0, SmokePresses = 0;
-    bool bSmokeMenuShot = false, bSmokeEnterDown = false;
+    bool bSmokeMenuShot = false, bSmokeEnterDown = false, bSmokeYesChosen = false;
+    INT SmokeLoads = 0, SmokeAsked = 0;   // loads of the last save after a death, and how many were asked for
 
     static std::string Lower(std::string Text)
     {
@@ -904,6 +905,17 @@ struct FAutoTest
                 GLog->Logf(TEXT("AT: smoke reloaded map=%s"), LevelName.c_str());
                 return;
             }
+            // so is the last save loaded after a death, for a driven run: it plays on, five times at most
+            if (bDrive && SmokeAsked > SmokeLoads && SmokeLoads < 5 && Lower(LevelName) == SmokeTarget)
+            {
+                SmokeLoads = SmokeAsked;
+                SmokeSerial = LevelSerial;
+                SmokeStart += Info->TimeSeconds - SmokeLastTime;
+                SmokeLastTime = Info->TimeSeconds;
+                SmokeNextState = Info->TimeSeconds - SmokeStart;
+                GLog->Logf(TEXT("AT: smoke reloaded map=%s after a death, load %d, game=%.1f"), LevelName.c_str(), SmokeLoads, SmokeLastTime - SmokeStart);
+                return;
+            }
             GLog->Logf(TEXT("AT: smoke left map=%s for=%s real=%.1f how=%s game=%.1f"), SmokeTarget.c_str(), LevelName.c_str(), Now - SmokeRealStart,
                        bSmokeSkipped ? "skip" : "own", SmokeLastTime - SmokeStart);
             if (bDrive)
@@ -1020,8 +1032,20 @@ struct FAutoTest
                     GLog->Logf(TEXT("AT: smoke shot menu=%s after=%.0f"), MenuName.c_str(), Now - SmokeMenuSince);
                 }
             }
+            // a player that died without god mode is asked whether to load the last save: a question starts on its NO,
+            // and YES is to the right of it
+            else if (bDrive && MenuName == "MenuQuestionYesNo" && !bSmokeYesChosen && Now >= SmokeNextPress)
+            {
+                bSmokeYesChosen = true;
+                SmokeAsked++;
+                SmokeNextPress = Now + 0.5;
+                GLog->Logf(TEXT("AT: smoke chooses yes"));
+                Engine->InputEvent(Viewport, 0x27, 1, 0.f);
+                Engine->InputEvent(Viewport, 0x27, 5, 0.f);
+            }
             else if (Now >= SmokeNextPress)
             {
+                bSmokeYesChosen = false;
                 SmokeNextPress = Now + 3.0;
                 SmokePresses++;
                 GLog->Logf(TEXT("AT: smoke enter menu=%s press=%d"), MenuName.c_str(), SmokePresses);
