@@ -41,6 +41,9 @@ with that environment's Python.
 | `replaced` | It is in a binary the port replaces with its own code: `d3ddrv.dll`, `windrv.dll`, `alaudio.dll` and `gamespymgr.dll`. Also set by hand on engine code only the PC's renderer needs, which the port's renderer does its own way: the light map scene nodes, the fluid surface's and frame grid's vertex fills, the vertex streams, `FRenderInterface` and the null render device (see `docs/pc-renderer.md`). |
 | `library` | Exception-handling funclets, import thunks, the C runtime's start-up code, the destructors of global objects that start-up code registers with `atexit`, and the D3DX library in the exe. |
 
+What the port does in place of the replaced DLLs is compared with the PC in `docs/pc-renderer.md` (`d3ddrv.dll`) and
+`docs/pc-audio-input.md` (`alaudio.dll` and `windrv.dll`).
+
 The code-shape rules can hide two kinds of real difference:
 
 - **A trivial body can be an override our class lacks.** The base's body may return

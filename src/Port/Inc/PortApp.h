@@ -45,6 +45,8 @@ struct PadState
 // controllers 0 to 3. pad 0 always exists, whether or not one is connected.
 void ReadPad(int index, PadState* state);
 bool PadConnected(int index);
+// whether a controller is plugged in as pad index, or a pad sequence names it: pad 0 counts only then
+bool PadPresent(int index);
 
 // bits of MouseState::Buttons
 enum MouseButton

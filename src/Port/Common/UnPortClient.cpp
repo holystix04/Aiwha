@@ -1,6 +1,7 @@
 // the port viewport manager: one window, split between up to four views as the xbox splits its screen.
 #include "EngineClasses.h"
 #include "UnRender.h"
+#include "UnAudio.h"
 #include "UnEngineGlobals.h"
 #include "FConfigCacheIni.h"
 #include "PortApp.h"
@@ -101,15 +102,12 @@ class UPortClient : public UClient
 {
     DECLARE_CLASS(UPortClient, UClient, 0xc, UObject)
 public:
-    // each pad's buttons and sticks: read by the viewport that owns the pad, else by Tick, as the xbox does
+    // each pad's buttons and sticks for GetPadState, read by Tick
     struct FPad
     {
         BYTE Buttons[16];
         FVector LeftStick;
         FVector RightStick;
-        // port: whether each stick sent a nonzero value last frame
-        UBOOL bLeftSent;
-        UBOOL bRightSent;
     };
     FPad Pads[4];
     // -1 for the split layout, else the one view shown over the whole window
@@ -122,6 +120,8 @@ public:
     FLOAT MouseYMultiplier = 1.f;
     // the windows client's StartupFullscreen (windrv.dll, 0xfc of its client): the window opens full screen
     UBOOL StartupFullscreen = 0;
+    // the windows client's UseJoystick (0xf8 of its client, off in the game's ini): the first controller is read
+    UBOOL UseJoystick = 0;
     // whether the game has the frame full screen (the windows viewport's BLIT_Fullscreen), and the size the frame is
     // drawn at. port: the frame keeps this size and the window shows it scaled to fit, in a window or full screen.
     UBOOL bFullscreen = 0;
@@ -158,6 +158,7 @@ public:
         if (!GConfig->GetFloat(Section, TEXT("MouseYMultiplier"), MouseYMultiplier) || MouseYMultiplier == 0.f)
             MouseYMultiplier = 1.f;
         GConfig->GetBool(Section, TEXT("StartupFullscreen"), StartupFullscreen);
+        GConfig->GetBool(Section, TEXT("UseJoystick"), UseJoystick);
         // the windows client's Init (0x11101ce0) makes its GameSpy manager here
         GameSpy = new GameSpyMgr(InEngine, 0);
         // as the windows client's Init (0x11101ce0): -defaultres puts both sizes at 640x480
@@ -217,6 +218,8 @@ public:
 
     // the host's full screen state at the last pump, to see the host leave full screen on its own
     INT bHostWasFullscreen = -1;
+    // the key the joystick's hat holds down, 0xd4 to 0xd7 (the windows viewport's 0x1e8), or 0
+    INT JoyPovKey = 0;
 
     UPortViewport() {}
     UBOOL Exec(const TCHAR* Cmd, FOutputDevice& Ar) override;
@@ -238,6 +241,7 @@ public:
 
     void PumpPCMessages();
     void UpdatePCInput(UBOOL Reset, FLOAT DeltaSeconds);
+    void UpdatePCJoystick(FLOAT DeltaSeconds);
 };
 
 static void CopyHostName(TCHAR* Result, const char* HostName)
@@ -358,7 +362,8 @@ void PortSaveStateCommand(UEngine* Engine, const char* Command);
 // types text. "CLICK x y" puts the pointer there too, and presses the left button 0.15 s later, once a menu has focused
 // what is under it, and lets it go 0.15 s after that. "KEY k" presses a key, named by its letter or digit or by its
 // virtual key code, and lets it go 0.15 s later. both keep to this sequence's clock, where AIWHA_MOUSE_SEQ and
-// AIWHA_KEY_SEQ count from the program's start.
+// AIWHA_KEY_SEQ count from the program's start. "SOUNDAT metres sound" plays a sound that far in front of
+// the listener, to measure a recording by.
 extern bool GMetalDumpRequest;
 static void RunExecSequence(UEngine* Engine)
 {
@@ -408,6 +413,25 @@ static void RunExecSequence(UEngine* Engine)
             FLOAT X = 0.f, Y = 0.f;
             sscanf(Items[Next].second.c_str() + 5, "%f %f", &X, &Y);
             Engine->MousePosition(Viewport, 0, X, Y);
+        }
+        else if (Items[Next].second.compare(0, 8, "SOUNDAT ") == 0 && Viewport && Engine->Audio)
+        {
+            FLOAT Metres = 0.f;
+            char Name[256] = "";
+            sscanf(Items[Next].second.c_str() + 8, "%f %255s", &Metres, Name);
+            USound* Sound = Cast<USound>(UObject::StaticLoadObject(USound::StaticClass(), nullptr, Name, nullptr, 0, nullptr));
+            if (Sound)
+            {
+                const UAudioParams* Params = Sound->GetParams();
+                const FVector Place = Engine->Audio->GetListener(0)->Location + Viewport->Actor->Rotation.Vector() * (Metres * 100.f);
+                const INT Id = Engine->Audio->PlayUSound(nullptr, Sound, Place, 0, -1.f, 0, 1.f);
+                ULevel* Level = Viewport->Actor->XLevel;
+                GLog->Logf(TEXT("SoundAt: %f metres, %s"), Metres,
+                    Level->IsAudibleAt(Place, Engine->Audio->GetListener(0)->Location, nullptr) ? TEXT("in the open") : TEXT("through other zones"));
+                GLog->Logf(TEXT("SoundAt: %s id %d radius %f volume %f to %f pitch %f to %f, no place %d no falloff %d no occlusion %d"), Sound->GetPathName(), Id,
+                    Params->Radius, Params->MinVolume, Params->MaxVolume, Params->MinPitch, Params->MaxPitch, (INT)Params->NonPositional,
+                    (INT)Params->bDisable3DFalloff, (INT)Params->bDisable3DOcclusion);
+            }
         }
         else if (Items[Next].second.compare(0, 5, "TYPE ") == 0 && Viewport)
         {
@@ -732,16 +756,9 @@ void UPortClient::Tick()
     if (!bMenuResolutionsAdded && GIsRunning)
         AddMenuResolutions();
 
+    // port: every pad is read here for GetPadState; the view's own joystick is read again by UpdateInput
     for (INT Pad = 0; Pad < 4; Pad++)
     {
-        UBOOL bOwned = 0;
-        for (INT i = 0; i < Viewports.Num(); i++)
-        {
-            if (Viewports[i]->GamePadIndex == Pad)
-                bOwned = 1;
-        }
-        if (bOwned)
-            continue;
         port::PadState State;
         port::ReadPad(Pad, &State);
         const FLOAT Scale = 1.f / 32768.f;
@@ -939,142 +956,80 @@ void UPortClient::GetPadState(BYTE Pad, TArray<BYTE>& Buttons, FVector& LeftStic
     RightStick = Pads[Pad].RightStick;
 }
 
-// the xbox stick response at 0x23830d: dead zone, then eight (x, y) pairs, then exponent and scale
-static void ApplyStickCurve(FLOAT& Value, FLOAT Direction, const FLOAT* Points, FLOAT DeadZone, FLOAT Ramp, FLOAT* Timer, FLOAT Exponent, FLOAT Scale)
-{
-    const FLOAT Sign = Value >= 0.f ? 1.f : -1.f;
-    FLOAT Magnitude = Value * Sign;
-    FLOAT Dir = fabsf(Direction);
-    if (Dir != 0.f)
-        Magnitude /= Dir;
-    if (!(DeadZone < Magnitude))
-    {
-        Value = 0.f;
-        return;
-    }
-    FLOAT PrevX = 0.f, PrevY = 0.f;
-    for (INT i = 0; i < 8; i++)
-    {
-        const FLOAT X = Points[i * 2];
-        FLOAT Y = Points[i * 2 + 1];
-        if (Magnitude <= X || 1.f <= X)
-        {
-            if (1.f <= X && X < Magnitude)
-                Magnitude = X;
-            if (X != PrevX)
-            {
-                if (Dir == 0.f)
-                    Dir = 1.f;
-                const FLOAT T = (Magnitude - PrevX) / (X - PrevX);
-                Y = (1.f - T) * PrevY + T * Y;
-                if (X < 1.f || Ramp <= 0.f)
-                {
-                    if (Timer)
-                        *Timer = 0.f;
-                }
-                else if (Timer && *Timer < Ramp)
-                {
-                    Y = *Timer / Ramp * (Y - PrevY) + PrevY;
-                }
-                if (Exponent != 1.f)
-                    Y = powf(Y, Exponent);
-                Value = Y * Sign * Dir * Scale;
-                return;
-            }
-        }
-        PrevX = X;
-        PrevY = Y;
-    }
-    if (Exponent != 1.f)
-        Magnitude = powf(Magnitude, Exponent);
-    Value = Magnitude * Sign * Dir * Scale;
-}
-
-// the keyboard and mouse, then the view's controller as the xbox read it at 0x2384b7
+// as the pc's windows viewport (0x11107340): the keyboard and mouse, then the joystick when the client's UseJoystick
+// is set. the xbox's pads, its stick curves and its split screen are not the pc's.
 void UPortViewport::UpdateInput(UBOOL Reset, FLOAT DeltaSeconds)
 {
     if (!Input->Viewport || !Actor || !Actor->PlayerInput)
         return;
-    UPortClient* Client = static_cast<UPortClient*>(GetOuter());
-    // the keyboard and mouse as the pc's windows viewport read them. a controller plays as pad 0.
     UpdatePCInput(Reset, DeltaSeconds);
-    if (GamePadIndex >= 4)
+    if (static_cast<UPortClient*>(GetOuter())->UseJoystick && GamePadIndex == 0 && !bIgnoreInput)
+        UpdatePCJoystick(DeltaSeconds);
+}
+
+// the pc read the first game controller directinput found, as a DIJOYSTATE2 with every axis ranged 0 to 65535 and no
+// dead zone of its own. buttons 1 to 12 are the keys 200 to 211 and the first hat is 212 to 215 for up, right, down and
+// left. the engine still names those keys for the xbox's pad, GameA to GameRStick, so the names in user.ini do not
+// match the buttons. the axes go to the input as they are, centred and scaled to -0.5 to 0.5, each frame: x JoyX, y
+// JoyY, z JoyZ, rx JoyR, ry JoyU, rz JoyV and the two sliders. they go straight to the input (its DirectAxis), past
+// the console and the menus. a binding's DeadZone and Speed do the rest. the game's own bindings have none of these.
+// port: sdl's controller is read as windows' directinput saw an xbox controller: a, b, x, y, the left and right
+// shoulders, back, start and the two stick presses as buttons 1 to 10, the pad as the hat, the left stick as x and
+// y, the triggers together on z (the left one up, the right one down), the right stick as rx and ry. it has no rz or
+// sliders, which directinput left at 0, the low end.
+void UPortViewport::UpdatePCJoystick(FLOAT DeltaSeconds)
+{
+    UPortClient* Client = static_cast<UPortClient*>(GetOuter());
+    if (!port::PadPresent(0))
         return;
-    UPortClient::FPad& State = Client->Pads[GamePadIndex];
-    UPlayerInput* Player = Actor->PlayerInput;
-
     port::PadState Pad;
-    port::ReadPad(GamePadIndex, &Pad);
-
-    for (INT Key = 0; Key < 16; Key++)
+    port::ReadPad(0, &Pad);
+    const UBOOL Buttons[12] = {
+        Pad.Analog[port::PAD_A] != 0, Pad.Analog[port::PAD_B] != 0, Pad.Analog[port::PAD_X] != 0, Pad.Analog[port::PAD_Y] != 0,
+        Pad.Analog[port::PAD_White] != 0, Pad.Analog[port::PAD_Black] != 0,
+        (Pad.Digital & port::PAD_Back) != 0, (Pad.Digital & port::PAD_Start) != 0,
+        (Pad.Digital & port::PAD_LeftThumb) != 0, (Pad.Digital & port::PAD_RightThumb) != 0, 0, 0,
+    };
+    for (INT i = 0; i < 12; i++)
     {
-        UBOOL bDown;
-        if (Key < 8)
-        {
-            const FLOAT DeadZone = Key < 6 ? Player->ButtonDeadZone : Player->TriggerDeadZone;
-            bDown = static_cast<FLOAT>(Pad.Analog[Key]) > DeadZone * 255.f;
-        }
-        else
-        {
-            bDown = (Pad.Digital & (1 << (Key - 8))) != 0;
-        }
-
-        BYTE& Previous = State.Buttons[Key];
-        if (!Previous)
-        {
-            if (!bDown)
-                continue;
-            // only one dpad direction at a time
-            if (Key >= 8 && Key < 12 && (State.Buttons[8] || State.Buttons[9] || State.Buttons[10] || State.Buttons[11]))
-                continue;
-            if (!bIgnoreInput)
-                Client->Engine->InputEvent(this, 200 + Key, 1, DeltaSeconds);
-            Previous = 1;
-        }
-        else if (!bDown)
-        {
-            if (!bIgnoreInput)
-                Client->Engine->InputEvent(this, 200 + Key, 5, DeltaSeconds);
-            Previous = 0;
-        }
+        const INT Key = 200 + i;
+        if (!Input->KeyDown(Key) && Buttons[i])
+            Client->Engine->InputEvent(this, Key, 1, DeltaSeconds);
+        else if (Input->KeyDown(Key) && !Buttons[i])
+            Client->Engine->InputEvent(this, Key, 5, DeltaSeconds);
     }
 
-    const FLOAT Scale = 1.f / 32768.f;
-    State.LeftStick = FVector(Pad.LeftX * Scale, Pad.LeftY * Scale, 0.f);
-    State.RightStick = FVector(Pad.RightX * Scale, Pad.RightY * Scale, 0.f);
-
-    Player->JoyMaxTimerX += DeltaSeconds;
-    Player->JoyMaxTimerY += DeltaSeconds;
-    Player->JoyMaxTimerU += DeltaSeconds;
-    Player->JoyMaxTimerV += DeltaSeconds;
-
-    FVector Left = State.LeftStick;
-    FVector Direction = FVector(Left.X, Left.Y, 0.f).SafeNormal();
-    FLOAT X = Left.X, Y = Left.Y;
-    ApplyStickCurve(X, Direction.X, Player->JoyResponseCurveX, Player->JoyDeadZone, Player->JoyTimeToMaxX, &Player->JoyMaxTimerX, Player->JoyAccelX, Player->JoySensitivityXY);
-    ApplyStickCurve(Y, Direction.Y, Player->JoyResponseCurveY, Player->JoyDeadZone, Player->JoyTimeToMaxY, &Player->JoyMaxTimerY, Player->JoyAccelY, Player->JoySensitivityXY);
-    // port: a key drops the stick from full to zero in one frame, where a real stick passes through small values on
-    // its way back; the menus need one of those to see the release, so a release sends one zero
-    const UBOOL bLeftMoved = X != 0.f || Y != 0.f;
-    if ((bLeftMoved || State.bLeftSent) && !bIgnoreInput)
+    // the hat in hundredths of a degree, clockwise from up, or none
+    const bool bUp = (Pad.Digital & port::PAD_DpadUp) != 0, bDown = (Pad.Digital & port::PAD_DpadDown) != 0;
+    const bool bLeft = (Pad.Digital & port::PAD_DpadLeft) != 0, bRight = (Pad.Digital & port::PAD_DpadRight) != 0;
+    INT Angle = -1;
+    if (bUp && bRight) Angle = 4500;
+    else if (bDown && bRight) Angle = 13500;
+    else if (bDown && bLeft) Angle = 22500;
+    else if (bUp && bLeft) Angle = 31500;
+    else if (bUp) Angle = 0;
+    else if (bRight) Angle = 9000;
+    else if (bDown) Angle = 18000;
+    else if (bLeft) Angle = 27000;
+    INT PovKey = 0;
+    if (Angle >= 0)
+        PovKey = Angle < 4500 ? 0xd4 : Angle < 13500 ? 0xd5 : Angle < 22500 ? 0xd6 : Angle < 31500 ? 0xd7 : 0xd4;
+    if (PovKey != JoyPovKey)
     {
-        Client->Engine->InputEvent(this, 0xf0, 8, X);
-        Client->Engine->InputEvent(this, 0xf1, 8, Y);
+        if (JoyPovKey)
+            Client->Engine->InputEvent(this, JoyPovKey, 5, DeltaSeconds);
+        if (PovKey)
+            Client->Engine->InputEvent(this, PovKey, 1, DeltaSeconds);
+        JoyPovKey = PovKey;
     }
-    State.bLeftSent = bLeftMoved;
 
-    FVector Right = State.RightStick;
-    Direction = FVector(Right.X, Right.Y, 0.f).SafeNormal();
-    FLOAT U = Right.X, V = Right.Y;
-    ApplyStickCurve(U, Direction.X, Player->JoyResponseCurveU, Player->JoyDeadZone, Player->JoyTimeToMaxU, &Player->JoyMaxTimerU, Player->JoyAccelU, Player->JoySensitivityUV);
-    ApplyStickCurve(V, Direction.Y, Player->JoyResponseCurveV, Player->JoyDeadZone, Player->JoyTimeToMaxV, &Player->JoyMaxTimerV, Player->JoyAccelV, Player->JoySensitivityUV);
-    const UBOOL bRightMoved = U != 0.f || V != 0.f;
-    if ((bRightMoved || State.bRightSent) && !bIgnoreInput)
-    {
-        Client->Engine->InputEvent(this, 0xe8, 8, U);
-        Client->Engine->InputEvent(this, 0xe9, 8, V);
-    }
-    State.bRightSent = bRightMoved;
+    // sdl's sticks run -32768 to 32767 with y down, as directinput's do from 0 to 65535; port::PadState holds y up
+    const auto Raw = [](INT Centred) { return Clamp(Centred + 32768, 0, 65535); };
+    const INT Triggers = (static_cast<INT>(Pad.Analog[port::PAD_LeftTrigger]) - static_cast<INT>(Pad.Analog[port::PAD_RightTrigger])) * 32767 / 255;
+    const INT Axes[8] = { Raw(Pad.LeftX), Raw(-Pad.LeftY), Raw(Triggers), Raw(Pad.RightX), Raw(-Pad.RightY), 0, 0, 0 };
+    static const BYTE Keys[8] = { 0xf0, 0xf1, 0xf2, 0xf3, 0xe8, 0xe9, 0xea, 0xeb };
+    for (INT i = 0; i < 8; i++)
+        Input->DirectAxis(Keys[i], (static_cast<FLOAT>(Axes[i]) - 32768.f) * (1.f / 65535.f), DeltaSeconds);
 }
 
 // the windows viewport's BLIT_Fullscreen (0x11105380): what the game set, whether or not the host shows it yet
@@ -1118,6 +1073,8 @@ void UPortViewport::PumpPCMessages()
             const UBOOL bWanted = bMouseCaptured;
             SetMouseCapture(0, 0, 0);
             bMouseCaptured = bWanted;
+            // the pc also ends a drag on WM_ACTIVATE, WM_CANCELMODE and WM_ENTERMENULOOP; here all of them are this
+            SetDrag(0);
         }
         if (Actor)
             Input->ResetInput();
@@ -1339,6 +1296,8 @@ void UPortViewport::UpdatePCInput(UBOOL Reset, FLOAT DeltaSeconds)
     for (INT Key = 0; Key < 255; Key++)
     {
         if (Key == 0x01 || Key == 0x02 || Key == 0x04 || (Key >= 0xc1 && Key <= 0xc5))
+            continue;
+        if (!bPressHeld && !Input->KeyDown(Key))
             continue;
         const int Held = port::KeyHeld(Key);
         if (Held < 0 || GAutopilotKeys[Key])
