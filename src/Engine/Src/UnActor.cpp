@@ -2347,7 +2347,8 @@ UBOOL APawn::PickWallAdjust(const FVector& WallHitNormal)
     }
 
     // PHYS_Walking
-    if (Physics != 1 || !bCanJump)
+    // pc (engine 0x10486f20): the jump is for pawns that may fall off ledges, as on the xbox; this read bCanJump
+    if (Physics != 1 || !bCanLedgeFall)
         return 0;
     XLevel->SingleLineCheck(Hit, this, Location + FVector(0.f, 0.f, 96.f), Location, 0x86, Extent);
     const FLOAT UpTime = Hit.Time;
