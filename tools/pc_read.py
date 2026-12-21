@@ -47,6 +47,7 @@ PAIRED = ["engine", "ctgame", "core", "xinterface", "ipdrv", "xgame", "gameplay"
 
 # Karma's own library inside engine.dll, from its first function to its last
 KARMA = ("10592380", "10625fff")
+LIBRARY = "Karma's library"
 TEMPLATE = re.compile(r"T(Array|ArrayNoInit|TransArray|LazyArray|Map|MultiMap|MapBase|List|DoubleLinkedList)\b")
 
 
@@ -94,7 +95,7 @@ def made(row, source):
 def group(binary, row):
     """What the unread functions are listed under: the class, or a kind of free function."""
     if binary == "engine" and KARMA[0] <= row["address"] <= KARMA[1] and "FRoQ" not in row["name"]:
-        return "Karma's library"
+        return LIBRARY
     k = key(row["name"])
     cls = k.rpartition("::")[0]
     if cls:
@@ -209,18 +210,25 @@ def check():
 
 def report(binaries, top, unread):
     source, rows = source_index(), load()
-    counts, left = [], {}
+    # "not compared" is not a reading
+    read = {k for k, r in rows.items() if r["verdict"] != VERDICTS[0]}
+    counts, left, alone = [], {}, []
+
+    def count(name, b, game):
+        done = [r for r in game if (b, r["address"]) in read]
+        rest = [r for r in game if (b, r["address"]) not in read]
+        fixed = sum(rows[b, r["address"]]["verdict"] == "fixed" for r in done)
+        counts.append((name, len(game), len(done), fixed, len(rest), sum(int(r["size"]) for r in rest)))
+        return rest
+
     for b in binaries:
         game = code(b, source)
-        # "not compared" is not a reading
-        done = [r for r in game if rows.get((b, r["address"]), {}).get("verdict", VERDICTS[0]) != VERDICTS[0]]
-        lib = [r for r in game if group(b, r) == "Karma's library"]
-        seen = {r["address"] for r in done}
-        left[b] = [r for r in game if r["address"] not in seen]
-        libleft = sum(group(b, r) == "Karma's library" for r in left[b])
-        fixed = sum(rows[b, r["address"]]["verdict"] == "fixed" for r in done)
-        counts.append((b, len(game) - len(lib), len(done) - len(lib) + libleft, fixed, len(left[b]) - libleft,
-                       sum(int(r["size"]) for r in left[b] if group(b, r) != "Karma's library"), libleft))
+        lib = [r for r in game if group(b, r) == LIBRARY]
+        left[b] = count(b, b, [r for r in game if group(b, r) != LIBRARY])
+        if lib:
+            left[b] += count(f"{b}: {LIBRARY}", b, lib)
+            only = [r for r in ledger(b) if r["status"] == "library" and group(b, r) == LIBRARY]
+            alone.append((b, len(only), sum((b, r["address"]) in read for r in only)))
     if unread:
         for b in binaries:
             for r in left[b]:
@@ -229,16 +237,15 @@ def report(binaries, top, unread):
         return
     print("| Binary | Code of the game | Read | of them fixed | Unread | Unread bytes |")
     print("|---|---:|---:|---:|---:|---:|")
-    for b, n, done, fixed, un, size, _ in counts:
+    for b, n, done, fixed, un, size in counts:
         print(f"| {b} | {n:,} | {done:,} | {fixed:,} | {un:,} | {size:,} |")
-    for b, *_, lib in counts:
-        if lib:
-            print(f"\nNot in the counts: {lib:,} functions of Karma's library inside {b}.dll.")
+    for b, n, seen in alone:
+        print(f"\nNot in the counts: {n:,} functions of {LIBRARY} in {b}.dll that the Xbox's has not, {seen:,} of them read.")
     for b in binaries:
         groups = collections.defaultdict(list)
         for r in left[b]:
             groups[group(b, r)].append(int(r["size"]))
-        groups.pop("Karma's library", None)
+        groups.pop(LIBRARY, None)
         if not groups:
             continue
         print(f"\n**{b}**: {len(groups)} classes with unread functions, largest first (functions, bytes)\n")

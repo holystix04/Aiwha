@@ -132,8 +132,11 @@ MdtWorld* MdtWorldCreate(INT MaxBodies, INT MaxConstraints, FLOAT LengthScale, F
     World->LengthScale = LengthScale;
     World->MassScale = MassScale;
     World->DensityScale = MassScale / (LengthScale * LengthScale * LengthScale);
-    // 0x001d4190 returns 0
-    World->KeaParameters.Unknown1C = 0;
+    // the xbox's check (0x001d4190) returns 0. pc (engine 0x1059b530): which of kea's two builds the processor gets, 1
+    // for the plain one and 2 for the sse one. ours is the sse one's arithmetic, and nothing of ours reads this.
+    MeInfo(0, "Autodetecting CPU for SSE");
+    MeInfo(0, "Using SSE Optimizations");
+    World->KeaParameters.Unknown1C = 2;
     MeChunkInit(&World->Unknown9C, 0x10);
     World->BodyCount = 0;
     World->EnabledBodyCount = 0;
@@ -305,7 +308,7 @@ void MdtContactParamsSetRestitution(MdtContactParams* Params, FLOAT Restitution)
         Restitution = 0.f;
     }
     Params->Restitution = Restitution;
-    if (fabsf(Restitution) >= 1e-6f)
+    if (!(fabsf(Restitution) < 1e-6f))
         Params->Options |= 2;
     else
         Params->Options &= ~2;
@@ -320,7 +323,7 @@ void MdtContactParamsSetSoftness(MdtContactParams* Params, FLOAT Softness)
         Softness = 0.f;
     }
     Params->Softness = Softness;
-    if (fabsf(Softness) >= 1e-6f)
+    if (!(fabsf(Softness) < 1e-6f))
         Params->Options |= 4;
     else
         Params->Options &= ~4;
@@ -354,7 +357,7 @@ void MdtContactParamsSetFrictionCoefficient(MdtContactParams* Params, FLOAT Coef
 void MdtContactParamsSetMaxAdhesiveForce(MdtContactParams* Params, FLOAT Force)
 {
     Params->MaxAdhesiveForce = Force;
-    if (fabsf(Force) >= 1e-6f)
+    if (!(fabsf(Force) < 1e-6f))
         Params->Options |= 8;
     else
         Params->Options &= ~8;
@@ -369,7 +372,7 @@ void MdtContactParamsSetPrimarySlip(MdtContactParams* Params, FLOAT Slip)
         Slip = 0.f;
     }
     Params->PrimarySlip = Slip;
-    if (fabsf(Slip) >= 1e-6f)
+    if (!(fabsf(Slip) < 1e-6f))
         Params->Options |= 0x10;
     else
         Params->Options &= ~0x10;
@@ -384,7 +387,7 @@ void MdtContactParamsSetSecondarySlip(MdtContactParams* Params, FLOAT Slip)
         Slip = 0.f;
     }
     Params->SecondarySlip = Slip;
-    if (fabsf(Slip) >= 1e-6f)
+    if (!(fabsf(Slip) < 1e-6f))
         Params->Options |= 0x20;
     else
         Params->Options &= ~0x20;
@@ -459,9 +462,13 @@ void MdtBodyResetImpulses(MdtBody* Body)
 // ---------------------------------------------------------------------------------------------- partition split
 
 // 0x001864d0 (name invented). the same test as the game's KBodyIsAwake.
+// pc (engine 0x10596640): the squares are summed in doubles
 UBOOL MdtBodyIsMoving(const MdtBody* Body, const MdtWorld* World)
 {
-    auto LengthSquared = [](const FLOAT* V) { return V[0] * V[0] + V[1] * V[1] + V[2] * V[2]; };
+    auto LengthSquared = [](const FLOAT* V)
+    {
+        return static_cast<DOUBLE>(V[0]) * V[0] + static_cast<DOUBLE>(V[1]) * V[1] + static_cast<DOUBLE>(V[2]) * V[2];
+    };
     if (LengthSquared(Body->LinearVelocity) > World->AutoDisableVelocityThreshold
         || LengthSquared(Body->AngularVelocity) > World->AutoDisableAngularVelocityThreshold
         || LengthSquared(Body->Acceleration) > World->AutoDisableAccelerationThreshold
@@ -517,6 +524,7 @@ namespace
     }
 
     // 0x0018b830. a joint always goes first and an empty contact group last.
+    // pc (engine 0x10597e20): each running sum is stored as a float, what is added to it is worked out in doubles
     FLOAT MdtSplitConstraintPriority(MdtConstraint* Constraint, const MdtWorld* World)
     {
         MdtBody* Body1 = Constraint->Body[0];
@@ -526,8 +534,8 @@ namespace
             return FLT_MAX;
         if (!Group->Count)
             return -FLT_MAX;
-        FLOAT Base = (Group->Base.Body[1] ? 0.f : World->SplitWorldPriority) + World->SplitGroupPriority
-            + static_cast<FLOAT>(Group->Base.MaxRows) * World->SplitRowPriority;
+        FLOAT Base = static_cast<FLOAT>(static_cast<DOUBLE>(Group->Base.MaxRows) * World->SplitRowPriority
+            + (static_cast<DOUBLE>(Group->Base.Body[1] ? 0.f : World->SplitWorldPriority) + World->SplitGroupPriority));
         if (Body1->AliveTime > 0.f || !(Body1->EnabledFlags & 4) || (Body2 && (Body2->AliveTime > 0.f || !(Body2->EnabledFlags & 4))))
             Base += World->SplitAwakePriority;
         FLOAT Penetration = 0.f;
@@ -537,10 +545,12 @@ namespace
             Penetration += Contact->Penetration;
             FLOAT V[3];
             MdtContactGetRelativeVelocity(Contact, V);
-            Speed = V[1] * Contact->Normal[1] + V[2] * Contact->Normal[2] + V[0] * Contact->Normal[0] + Speed;
+            Speed = static_cast<FLOAT>(static_cast<DOUBLE>(V[2]) * Contact->Normal[2] + static_cast<DOUBLE>(V[1]) * Contact->Normal[1]
+                + static_cast<DOUBLE>(V[0]) * Contact->Normal[0] + Speed);
         }
         const DOUBLE Count = Group->Count;
-        return static_cast<FLOAT>(Penetration * World->SplitPenetrationPriority / Count + Base + Speed * World->SplitVelocityPriority / Count);
+        return static_cast<FLOAT>(static_cast<DOUBLE>(Penetration) * World->SplitPenetrationPriority / Count + Base
+            + static_cast<DOUBLE>(Speed) * World->SplitVelocityPriority / Count);
     }
 
     // inlined. puts the body in the group.
@@ -623,6 +633,8 @@ namespace
     // 0x0018ba00. cuts a contact group down to the rows it was given, shallowest contacts first: while few of its
     // contacts have friction (or none do) a frictionless contact goes, otherwise a contact loses its friction. the
     // xbox keeps both lists on the stack and does not bound its searches.
+    // port: contacts of equal depth come out of our C library's qsort in another order than out of the pc's. nothing
+    // reaches this in the game: the most rows a partition may have is never set lower than the 0x7ffffffc it starts at.
     void MdtSplitTrimContactGroup(MdtConstraint* Constraint, const MdtWorld* World)
     {
         MdtContactGroup* Group = reinterpret_cast<MdtContactGroup*>(MdtConstraintDCastContactGroup(Constraint));
@@ -643,7 +655,7 @@ namespace
         qsort(Contacts.GetData(), Count, sizeof(MdtContact*), MdtSplitComparePenetration);
         for (INT Rows = Group->Base.MaxRows; Rows > Group->Base.SplitRows;)
         {
-            if (static_cast<FLOAT>(WithFriction) / static_cast<FLOAT>(Count) < World->SplitFrictionShare || !WithFriction)
+            if (static_cast<DOUBLE>(WithFriction) / Count < World->SplitFrictionShare || !WithFriction)
             {
                 INT i = 0;
                 while (i < Total && (Contacts[i]->Params.Type || Removed[i] == 1))

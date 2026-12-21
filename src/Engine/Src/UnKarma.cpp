@@ -513,7 +513,7 @@ namespace
             MdtBodySetFlag8(Body);
             FLOAT Inertia[9];
             MeFModelGetInertiaTensor(Source, Inertia);
-            MdtBodySetInertiaTensor(Body, Inertia);
+            MdtBodySetInertiaTensorEngine(Body, Inertia);
             MdtBodySetLinearVelocityDamping(Body, Source->LinearDamping);
             MdtBodySetAngularVelocityDamping(Body, Source->AngularDamping);
             if (Source->UseFastSpin)
@@ -3409,7 +3409,7 @@ void UKarmaParams::PostEditChange()
         const FVector Com(Full->KCOMOffset.X * SX, Full->KCOMOffset.Y * SY, Full->KCOMOffset.Z * SZ);
         if (!MeDictFirst(&Body->Constraints))
             MdtBodySetCenterOfMassRelativePosition(Body, &Com.X);
-        MdtBodySetInertiaTensor(Body, Inertia);
+        MdtBodySetInertiaTensorEngine(Body, Inertia);
     }
     MdtBodySetMass(Body, KMass);
     if (bKNonSphericalInertia)
@@ -3523,7 +3523,7 @@ void KInitActorDynamics(AActor* Actor)
         Inertia[4] = I[3] * Mass * SX * SZ;
         Inertia[5] = Inertia[7] = I[4] * Mass * SZ * SY;
         Inertia[8] = I[5] * Mass * SX * SY;
-        MdtBodySetInertiaTensor(Body, Inertia);
+        MdtBodySetInertiaTensorEngine(Body, Inertia);
         MdtBodySetMass(Body, Mass);
         const FVector Com(Props->CenterOfMass.X * SX, Props->CenterOfMass.Y * SY, Props->CenterOfMass.Z * SZ);
         if (!MeDictFirst(&Body->Constraints))

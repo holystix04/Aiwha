@@ -3893,7 +3893,8 @@ UBOOL FCodecBWT::Decode(FArchive& In, FArchive& Out)
             Pos = Temp[Pos];
         }
     }
-    return 0;
+    // pc (engine 0x105707e0): 1. nothing reads it.
+    return 1;
 }
 
 // vtable 0x003cd18c
@@ -3940,7 +3941,8 @@ UBOOL FCodecMTF::Decode(FArchive& In, FArchive& Out)
             List[i] = List[i - 1];
         List[0] = C;
     }
-    return 0;
+    // pc (engine 0x1056a2f0): 1. nothing reads it.
+    return 1;
 }
 
 // 0x18 bytes on the xbox
@@ -4102,7 +4104,8 @@ UBOOL FCodecHuffman::Decode(FArchive& In, FArchive& Out)
         BYTE B = (BYTE)Node->Ch;
         Out.Serialize(&B, 1);
     }
-    return 0;
+    // pc (engine 0x10570a40): 1. nothing reads it.
+    return 1;
 }
 
 // vtable 0x003cd3c8
@@ -4122,7 +4125,8 @@ public:
     UBOOL Encode(FArchive& In, FArchive& Out) override
     {
         Code(In, Out, 1, 0, &FCodec::Encode);
-        return 1;
+        // pc (engine 0x105711a0): 0. nothing reads it.
+        return 0;
     }
     // 0x00056198
     UBOOL Decode(FArchive& In, FArchive& Out) override

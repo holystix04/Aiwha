@@ -18,37 +18,90 @@
 #if defined(__ARM_NEON__)
 #include <arm_neon.h>
 #endif
+#if defined(__SSE__) || defined(_M_X64)
+#include <xmmintrin.h>
+#define KEA_SSE 1
+#endif
 
 // Kea, Karma's constraint solver. Each partition's rows go through J M^-1 J^T, a block Cholesky factorisation of it
 // and a solve for forces between each row's limits. The solver's own names come from its pool and dump strings.
 
 namespace
 {
-    // port: the 4x4 block kernels on neon, one lane per output and each lane's products and sums in the
-    // order of the scalar code (vmla rounds between the multiply and the add, as the scalar code does). only results
-    // within a hair of zero change, as neon flushes denormals.
-#if defined(__ARM_NEON__)
-    // Acc[c] = P[12+c] X3 + P[8+c] X2 + P[4+c] X1 + P[c] X0 + Acc[c]
+    // pc: karma has two builds of the solver, a plain one and one for SSE, and picks by the cpu (engine 0x1059b530).
+    // any pc the game runs on today takes the SSE one, so its sums and their order are the ones here. what the SSE build
+    // leaves in x87 code keeps 53 bits until a store, as the game's d3d device is made with D3DCREATE_FPU_PRESERVE; those
+    // expressions are in DOUBLE here.
+
+    // the approximate instructions the pc refines. port: other processors get an exact result cut to about as many bits.
+    inline FLOAT KeaCutBits(FLOAT X)
+    {
+        DWORD Bits;
+        memcpy(&Bits, &X, 4);
+        Bits = (Bits + 0x400) & ~0x7ffu;
+        memcpy(&X, &Bits, 4);
+        return X;
+    }
+
+    // pc (engine 0x1059db60): 1 / sqrt(X) from rsqrtps and one Newton step, which never comes out above the true root.
+    // the factor's squares are then a little small and the next pivots a little large. 0 and below give a nan.
+    inline FLOAT KeaInvSqrt(FLOAT X)
+    {
+#if defined(KEA_SSE)
+        const FLOAT Y = _mm_cvtss_f32(_mm_rsqrt_ss(_mm_set_ss(X)));
+#else
+        const FLOAT Y = KeaCutBits(1.f / sqrtf(X));
+#endif
+        const FLOAT XY = X * Y;
+        return 0.5f * (Y * (3.f - XY * Y));
+    }
+
+    // pc (engine 0x1059c490): 1 / X from rcpps and one Newton step
+    inline FLOAT KeaInverse(FLOAT X)
+    {
+#if defined(KEA_SSE)
+        const FLOAT Y = _mm_cvtss_f32(_mm_rcp_ss(_mm_set_ss(X)));
+#else
+        const FLOAT Y = KeaCutBits(1.f / X);
+#endif
+        const FLOAT YX = Y * X;
+        return (Y + Y) - YX * Y;
+    }
+
+    // Acc[c] = Acc[c] + P[c] X0 + P[4+c] X1 + P[8+c] X2 + P[12+c] X3, added in that order
     inline void KeaAccRows(FLOAT* Acc, const FLOAT* P, const FLOAT* X)
     {
-        float32x4_t T = vmulq_n_f32(vld1q_f32(P + 12), X[3]);
-        T = vmlaq_n_f32(T, vld1q_f32(P + 8), X[2]);
-        T = vmlaq_n_f32(T, vld1q_f32(P + 4), X[1]);
-        T = vmlaq_n_f32(T, vld1q_f32(P), X[0]);
-        vst1q_f32(Acc, vaddq_f32(T, vld1q_f32(Acc)));
-    }
-    // Acc[r] = P[4r] X0 + P[4r+A] XA + P[4r+B] XB + P[4r+3] X3 + Acc[r], with (A, B) = (2, 1) or (1, 2)
-    template <INT A, INT B>
-    inline void KeaAccCols(FLOAT* Acc, const FLOAT* P, const FLOAT* X)
-    {
-        const float32x4x4_t Cols = vld4q_f32(P);
-        float32x4_t T = vmulq_n_f32(Cols.val[0], X[0]);
-        T = vmlaq_n_f32(T, Cols.val[A], X[A]);
-        T = vmlaq_n_f32(T, Cols.val[B], X[B]);
-        T = vmlaq_n_f32(T, Cols.val[3], X[3]);
-        vst1q_f32(Acc, vaddq_f32(T, vld1q_f32(Acc)));
-    }
+#if defined(__ARM_NEON__)
+        float32x4_t T = vld1q_f32(Acc);
+        for (INT r = 0; r < 4; r++)
+            T = vmlaq_n_f32(T, vld1q_f32(P + r * 4), X[r]);
+        vst1q_f32(Acc, T);
+#else
+        for (INT r = 0; r < 4; r++)
+            for (INT c = 0; c < 4; c++)
+                Acc[c] = P[r * 4 + c] * X[r] + Acc[c];
 #endif
+    }
+
+    // the products of each of P's rows with X, one sum per column: L[r * 4 + c] += P[r * 4 + c] X[c]
+    inline void KeaAccLanes(FLOAT* L, const FLOAT* P, const FLOAT* X)
+    {
+#if defined(__ARM_NEON__)
+        const float32x4_t V = vld1q_f32(X);
+        for (INT r = 0; r < 4; r++)
+            vst1q_f32(L + r * 4, vmlaq_f32(vld1q_f32(L + r * 4), vld1q_f32(P + r * 4), V));
+#else
+        for (INT r = 0; r < 4; r++)
+            for (INT c = 0; c < 4; c++)
+                L[r * 4 + c] = P[r * 4 + c] * X[c] + L[r * 4 + c];
+#endif
+    }
+
+    // the four columns' sums added up, in the pc's order
+    inline FLOAT KeaLaneSum(const FLOAT* L)
+    {
+        return (L[1] + L[3]) + (L[0] + L[2]);
+    }
 
     // rounds X up to a multiple of M (the xbox's signed version; X is never negative here)
     INT KeaRoundUp(INT X, INT M)
@@ -127,7 +180,10 @@ namespace
             Permissions = 0600;
             break;
         case 2:
-            Flags = O_RDWR;
+            // pc (engine 0x105fc7b0): made when it is not there, and written at its end
+            Flags = O_RDWR | O_CREAT | O_APPEND;
+            // port: the pc passes the mode, 2, as the permissions
+            Permissions = 0600;
             break;
         case 3:
             Flags = O_RDONLY;
@@ -154,10 +210,17 @@ namespace
 
     // 0x001cf9a0 (name invented). opens Name under the first resource directory, or each in turn with SearchAll.
     // a name that already starts with the directory is used as it is. the xbox looked on its disc first.
+    // pc (engine 0x105fc8e0, the list at 0x10681cf0): the first directory is the one the game runs in, and there are
+    // 21. port: the pc returns whatever a register holds when none has the file, ours the last failure.
     INT MeOpenResource(const char* Name, INT Mode, UBOOL SearchAll)
     {
-        static const char* const Directories[] = { "Resources/", "../Resources/",
-            "../../Resources/", "../../../Resources/", nullptr };
+        static const char* const Directories[] = { "", "Resources/", "../Resources/",
+            "../../Resources/", "../../../Resources/", "../../../../Resources/", "../bin/Resources/",
+            "../../bin/Resources/", "../../../bin/Resources/", "../../../../bin/Resources/",
+            "../../../../demos/Resources/", "../Resources/ka_files/", "../../Resources/ka_files/",
+            "../../../Resources/ka_files/", "../../../../Resources/ka_files/", "../bin/Resources/ka_files/",
+            "../../bin/Resources/ka_files/", "../../../bin/Resources/ka_files/", "../../../../bin/Resources/ka_files/",
+            "../../../../demos/Resources/ka_files/", "Resources/ka_files/", nullptr };
         INT File = 0;
         for (const char* const* Dir = Directories; *Dir; Dir++)
         {
@@ -402,12 +465,13 @@ namespace
     {
     public:
         // 0x001c57f0. JM = J M^-1 for every block entry, and the right hand side c/h - (gamma + xgamma) xi/h^2 -
-        // J (v/h + M^-1 f).
+        // J (v/h + M^-1 f). pc (engine 0x1059c490): only the upper triangle of the world's inverse inertia is read, so
+        // that J M^-1 J^T stays symmetric to the last digit.
         virtual void CalcJMAndRhs(FLOAT* Rhs, FLOAT* JM, const FLOAT* J, const FLOAT* XGamma, const FLOAT* C,
             const FLOAT* Xi, const FLOAT* InvIWorld, const INT* Bl2Body, const INT* JLen, const FLOAT* Vhmf,
             INT NumBodies, INT NumRows, INT NumRowsIncPadding, FLOAT StepSize, FLOAT Gamma)
         {
-            const FLOAT InvStep = 1.f / StepSize;
+            const FLOAT InvStep = KeaInverse(StepSize);
             for (INT b = 0; b < NumRows / 4; b++)
             {
                 FLOAT* R = Rhs + b * 4;
@@ -421,13 +485,15 @@ namespace
                     const FLOAT* W = InvIWorld + Body * 12;
                     for (INT i = 0; i < 12; i++)
                         JM[i] = W[3] * J[i];
+                    static const INT Upper[3][3] = { { 0, 1, 2 }, { 1, 5, 6 }, { 2, 6, 10 } };
                     for (INT i = 0; i < 3; i++)
                         for (INT r = 0; r < 4; r++)
-                            JM[12 + i * 4 + r] = W[8 + i] * J[20 + r] + W[4 + i] * J[16 + r] + W[i] * J[12 + r];
+                            JM[12 + i * 4 + r] = W[Upper[i][0]] * J[12 + r] + W[Upper[i][1]] * J[16 + r]
+                                + W[Upper[i][2]] * J[20 + r];
                     const FLOAT* V = Vhmf + Body * 8;
                     for (INT r = 0; r < 4; r++)
-                        R[r] = V[6] * J[20 + r] + V[5] * J[16 + r] + V[4] * J[12 + r] + V[2] * J[8 + r]
-                            + V[1] * J[4 + r] + V[0] * J[r] + R[r];
+                        R[r] = R[r] + V[0] * J[r] + V[1] * J[4 + r] + V[2] * J[8 + r] + V[4] * J[12 + r]
+                            + V[5] * J[16 + r] + V[6] * J[20 + r];
                 }
                 for (INT r = 0; r < 4; r++)
                 {
@@ -439,7 +505,7 @@ namespace
 
         // 0x001c53c0. each body's world inverse inertia (the largest diagonal entry's inverse for a spherical body)
         // with its inverse mass in the first row's spare entry, its gyroscopic torque when asked for, and
-        // Vhmf = v/h + M^-1 f.
+        // Vhmf = v/h + M^-1 f. pc: 0x1059c0e0.
         virtual void CalcIWorldAndVhmf(FLOAT* InvIWorld, FLOAT* Vhmf, MdtBody* const* Bodies, const FLOAT* Transforms,
             INT NumBodies, FLOAT StepSize)
         {
@@ -465,11 +531,12 @@ namespace
                     FLOAT M[3][3];
                     for (INT k = 0; k < 3; k++)
                         for (INT c = 0; c < 3; c++)
-                            M[k][c] = Body->InvInertia[0][c] * T[k] + Body->InvInertia[1][c] * T[4 + k]
-                                + Body->InvInertia[2][c] * T[8 + k];
+                            M[k][c] = static_cast<FLOAT>(DOUBLE(Body->InvInertia[0][c]) * T[k]
+                                + DOUBLE(Body->InvInertia[2][c]) * T[8 + k] + DOUBLE(Body->InvInertia[1][c]) * T[4 + k]);
                     for (INT k = 0; k < 3; k++)
                         for (INT c = 0; c < 3; c++)
-                            W[k * 4 + c] = T[4 + c] * M[k][1] + T[8 + c] * M[k][2] + T[c] * M[k][0];
+                            W[k * 4 + c] = static_cast<FLOAT>(DOUBLE(T[c]) * M[k][0] + DOUBLE(T[8 + c]) * M[k][2]
+                                + DOUBLE(T[4 + c]) * M[k][1]);
                 }
                 W[3] = Body->InvMass;
                 W[11] = 0.f;
@@ -477,18 +544,20 @@ namespace
                 if (Body->Flags & 8)
                 {
                     const FLOAT* w = Body->AngularVelocity;
-                    FLOAT L[3];
+                    DOUBLE L[3];
                     for (INT k = 0; k < 3; k++)
-                        L[k] = T[k * 4] * w[0] + T[k * 4 + 2] * w[2] + T[k * 4 + 1] * w[1];
+                        L[k] = DOUBLE(T[k * 4]) * w[0] + DOUBLE(T[k * 4 + 2]) * w[2] + DOUBLE(T[k * 4 + 1]) * w[1];
                     FLOAT H[3];
                     for (INT k = 0; k < 3; k++)
-                        H[k] = L[0] * Body->Inertia[0][k] + L[1] * Body->Inertia[1][k] + L[2] * Body->Inertia[2][k];
+                        H[k] = static_cast<FLOAT>(L[2] * Body->Inertia[2][k] + L[0] * Body->Inertia[0][k]
+                            + L[1] * Body->Inertia[1][k]);
                     FLOAT A[3];
                     for (INT k = 0; k < 3; k++)
-                        A[k] = H[0] * T[k] + H[1] * T[4 + k] + H[2] * T[8 + k];
-                    Body->Torque[0] = (A[1] * w[2] - A[2] * w[1]) + Body->Torque[0];
-                    Body->Torque[1] = (A[2] * w[0] - A[0] * w[2]) + Body->Torque[1];
-                    Body->Torque[2] = (A[0] * w[1] - A[1] * w[0]) + Body->Torque[2];
+                        A[k] = static_cast<FLOAT>(DOUBLE(H[2]) * T[8 + k] + DOUBLE(H[0]) * T[k] + DOUBLE(H[1]) * T[4 + k]);
+                    Body->Torque[0] = static_cast<FLOAT>((DOUBLE(A[1]) * w[2] - DOUBLE(A[2]) * w[1]) + Body->Torque[0]);
+                    Body->Torque[1] = static_cast<FLOAT>((DOUBLE(A[2]) * w[0] - DOUBLE(A[0]) * w[2]) + Body->Torque[1]);
+                    const FLOAT Z = static_cast<FLOAT>(DOUBLE(A[0]) * w[1] - DOUBLE(A[1]) * w[0]);
+                    Body->Torque[2] = Z + Body->Torque[2];
                 }
             }
             const FLOAT InvStep = 1.f / StepSize;
@@ -498,21 +567,19 @@ namespace
                 const FLOAT* W = InvIWorld + b * 12;
                 FLOAT* V = Vhmf + b * 8;
                 for (INT i = 0; i < 3; i++)
-                    V[i] = InvStep * Body->LinearVelocity[i] + Body->Force[i] * W[3];
+                    V[i] = static_cast<FLOAT>(DOUBLE(InvStep) * Body->LinearVelocity[i] + DOUBLE(Body->Force[i]) * W[3]);
                 V[3] = 0.f;
                 for (INT i = 0; i < 3; i++)
                     V[4 + i] = InvStep * Body->AngularVelocity[i];
-                for (INT i = 0; i < 3; i++)
-                    V[4 + i] = W[i] * Body->Torque[0] + V[4 + i];
-                for (INT i = 0; i < 3; i++)
-                    V[4 + i] = W[4 + i] * Body->Torque[1] + V[4 + i];
-                for (INT i = 0; i < 3; i++)
-                    V[4 + i] = Body->Torque[2] * W[8 + i] + V[4 + i];
+                for (INT k = 0; k < 3; k++)
+                    for (INT i = 0; i < 3; i++)
+                        V[4 + i] = static_cast<FLOAT>(DOUBLE(W[k * 4 + i]) * Body->Torque[k] + V[4 + i]);
                 V[7] = 0.f;
             }
         }
 
         // 0x001c51c0. J^T lambda: each (constraint, body) pair's force and torque, added to the body as well.
+        // pc: 0x1059bf20.
         virtual void CalcConstraintForces(MdtBody* const* Bodies, FLOAT* Forces, const FLOAT* J, const INT* Jbody,
             const FLOAT* Lambda, const INT* Bl2Body, const INT* Bl2CBody, const INT* JLen, INT NumRows,
             INT NumRowsIncPadding, INT NumConstraints, INT NumBodies)
@@ -530,7 +597,7 @@ namespace
                     for (INT k = 0; k < 6; k++)
                     {
                         const FLOAT* Row = J + k * 4;
-                        const FLOAT S = Row[2] * L[2] + Row[3] * L[3] + Row[1] * L[1] + Row[0] * L[0];
+                        const FLOAT S = (Row[1] * L[1] + Row[3] * L[3]) + (Row[0] * L[0] + Row[2] * L[2]);
                         if (k < 3)
                         {
                             F[k] = S + F[k];
@@ -546,7 +613,7 @@ namespace
             }
         }
 
-        // 0x001c5100
+        // 0x001c5100 (pc 0x1059bea0)
         virtual void CalcAccelerations(MdtBody* const* Bodies, const FLOAT* InvIWorld, INT NumBodies)
         {
             for (INT b = 0; b < NumBodies; b++)
@@ -556,8 +623,8 @@ namespace
                 for (INT i = 0; i < 3; i++)
                     Body->Acceleration[i] = Body->Force[i] * Body->InvMass;
                 for (INT i = 0; i < 3; i++)
-                    Body->AngularAcceleration[i] = W[i * 4 + 1] * Body->Torque[1] + W[i * 4] * Body->Torque[0]
-                        + W[i * 4 + 2] * Body->Torque[2];
+                    Body->AngularAcceleration[i] = static_cast<FLOAT>(DOUBLE(W[i * 4 + 2]) * Body->Torque[2]
+                        + DOUBLE(W[i * 4]) * Body->Torque[0] + DOUBLE(W[i * 4 + 1]) * Body->Torque[1]);
             }
         }
 
@@ -662,7 +729,8 @@ namespace
         }
 
         // 0x001c73c0. A = J M^-1 J^T over the block rows that share a body, plus eps + slip / h down the diagonal;
-        // padding rows get 1. JLen and Bl2Body are the 12 padded block lists.
+        // padding rows get 1. JLen and Bl2Body are the 12 padded block lists. pc (engine 0x1059d270): the sums run on
+        // from one shared body to the next.
         virtual void BuildFromJacobian(const FLOAT* JM, const FLOAT* J, const INT* JLen, const INT* Bl2Body,
             const FLOAT* Slip, FLOAT Epsilon, FLOAT InvStep)
         {
@@ -677,6 +745,7 @@ namespace
                 for (INT j = 0; j <= i; j++, Index++)
                 {
                     UBOOL Found = 0;
+                    FLOAT T[16] = {};
                     for (INT e = 0; e < JLen[j]; e++)
                     {
                         const INT Body = Bl2Body[j * 8 + e];
@@ -688,14 +757,10 @@ namespace
                                 continue;
                             const FLOAT* P = JMCol + e * 24;
                             const FLOAT* Q = JRow + m * 24;
-                            for (INT r = 0; r < 4; r++)
-                                for (INT c = 0; c < 4; c++)
-                                {
-                                    FLOAT S = 0.f;
-                                    for (INT k = 0; k < 6; k++)
-                                        S += P[k * 4 + r] * Q[k * 4 + c];
-                                    CBlock[r * 4 + c] = Found ? S + CBlock[r * 4 + c] : S;
-                                }
+                            for (INT k = 0; k < 6; k++)
+                                for (INT r = 0; r < 4; r++)
+                                    for (INT c = 0; c < 4; c++)
+                                        T[r * 4 + c] = P[k * 4 + r] * Q[k * 4 + c] + T[r * 4 + c];
                             Found = 1;
                         }
                     }
@@ -708,7 +773,8 @@ namespace
                     {
                         NAZ[Index] = ABlock;
                         NCZ[Index] = CBlock;
-                        memcpy(ABlock, CBlock, 16 * sizeof(FLOAT));
+                        memcpy(CBlock, T, sizeof(T));
+                        memcpy(ABlock, T, sizeof(T));
                         CBlock += 16;
                         ABlock += 16;
                         if (j < First)
@@ -730,8 +796,8 @@ namespace
                 DC = NCZ[i * (NumBlocks + 1)];
                 for (INT k = 0; k < 4; k++)
                 {
-                    D[k * 5] = InvStep * Slip[k] + D[k * 5] + Epsilon;
-                    DC[k * 5] = InvStep * Slip[k] + DC[k * 5] + Epsilon;
+                    D[k * 5] = static_cast<FLOAT>(DOUBLE(InvStep) * Slip[k] + D[k * 5] + Epsilon);
+                    DC[k * 5] = static_cast<FLOAT>(DOUBLE(InvStep) * Slip[k] + DC[k * 5] + Epsilon);
                 }
             }
             for (INT k = ((NumRows - 1) & 3) + 1; k < 4; k++)
@@ -770,7 +836,8 @@ namespace
         }
 
         // 0x001c7a60. the block Cholesky factorisation, in place in the NCZ blocks. a block below the diagonal that
-        // was zero gets one from the end of Achol. a negative pivot is reported and gives a nan.
+        // was zero gets one from the end of Achol. pc: 0x1059d800, with 0x1059db60 and 0x1059d8c0. port: the message
+        // for a pivot below 0 is the plain build's (0x1059ed30); the SSE one says nothing. the pivot gives a nan in both.
         virtual void Factorise()
         {
             FLOAT T[16];
@@ -803,10 +870,11 @@ namespace
                 FLOAT* R = rsD + i * 4;
                 for (INT r = 0; r < 4; r++)
                 {
-                    if (D[r * 5] - T[r * 5] < 0.f)
+                    const FLOAT Pivot = D[r * 5] - T[r * 5];
+                    if (Pivot < 0.f)
                         printf("BADCHOL! %d\n", Count);
-                    D[r * 5] = sqrtf(D[r * 5] - T[r * 5]);
-                    R[r] = 1.f / D[r * 5];
+                    R[r] = KeaInvSqrt(Pivot);
+                    D[r * 5] = Pivot * R[r];
                     for (INT c = r + 1; c < 4; c++)
                         D[r * 4 + c] = (D[r * 4 + c] - T[r * 4 + c]) * R[r];
                     for (INT s = r + 1; s < 4; s++)
@@ -849,7 +917,7 @@ namespace
                     for (INT r = 0; r < 4; r++)
                     {
                         for (INT c = 0; c < 4; c++)
-                            X[r * 4 + c] = Fill ? -(T[r * 4 + c] * R[r]) : (X[r * 4 + c] - T[r * 4 + c]) * R[r];
+                            X[r * 4 + c] = ((Fill ? 0.f : X[r * 4 + c]) - T[r * 4 + c]) * R[r];
                         for (INT s = r + 1; s < 4; s++)
                             for (INT c = 0; c < 4; c++)
                                 T[s * 4 + c] = X[r * 4 + c] * U[r * 4 + s] + T[s * 4 + c];
@@ -860,7 +928,7 @@ namespace
             }
         }
 
-        // 0x001c68d0. Out = A^-1 In through the factor; In may be Out.
+        // 0x001c68d0 (pc 0x1059dd80). Out = A^-1 In through the factor; In may be Out.
         virtual void Solve(FLOAT* Out, const FLOAT* In)
         {
             if (Out != In)
@@ -871,15 +939,7 @@ namespace
                 FLOAT Acc[4] = { 0.f, 0.f, 0.f, 0.f };
                 for (INT j = 0; j < i; j++)
                     if (const FLOAT* P = NCZ[i * NumBlocks + j])
-                    {
-#if defined(__ARM_NEON__)
                         KeaAccRows(Acc, P, Out + j * 4);
-#else
-                        for (INT c = 0; c < 4; c++)
-                            Acc[c] = P[12 + c] * Out[j * 4 + 3] + P[8 + c] * Out[j * 4 + 2] + P[4 + c] * Out[j * 4 + 1]
-                                + Out[j * 4] * P[c] + Acc[c];
-#endif
-                    }
                 const FLOAT* U = NCZ[i * NumBlocks + i];
                 FLOAT* Y = Out + i * 4;
                 for (INT r = 0; r < 4; r++)
@@ -891,23 +951,18 @@ namespace
             }
             for (INT i = NumBlocks - 1; i >= 0; i--)
             {
-                FLOAT Acc[4] = { 0.f, 0.f, 0.f, 0.f };
+                FLOAT Lanes[16] = {};
                 for (INT j = NumBlocks - 1; j > i; j--)
                     if (const FLOAT* P = NCZ[j * NumBlocks + i])
-                    {
-#if defined(__ARM_NEON__)
-                        KeaAccCols<2, 1>(Acc, P, Out + j * 4);
-#else
-                        for (INT r = 0; r < 4; r++)
-                            Acc[r] = Out[j * 4] * P[r * 4] + P[r * 4 + 2] * Out[j * 4 + 2] + P[r * 4 + 1] * Out[j * 4 + 1]
-                                + P[r * 4 + 3] * Out[j * 4 + 3] + Acc[r];
-#endif
-                    }
+                        KeaAccLanes(Lanes, P, Out + j * 4);
+                FLOAT Acc[4];
+                for (INT r = 0; r < 4; r++)
+                    Acc[r] = KeaLaneSum(Lanes + r * 4);
                 const FLOAT* U = NCZ[i * NumBlocks + i];
                 FLOAT* X = Out + i * 4;
                 for (INT r = 3; r >= 0; r--)
                 {
-                    for (INT c = r + 1; c < 4; c++)
+                    for (INT c = 3; c > r; c--)
                         Acc[r] = X[c] * U[r * 4 + c] + Acc[r];
                     X[r] = (X[r] - Acc[r]) * rsD[i * 4 + r];
                 }
@@ -916,7 +971,7 @@ namespace
                 Out[i] = 0.f;
         }
 
-        // 0x001c6640. Out = A X, then zeros to the next multiple of 12 rows.
+        // 0x001c6640 (pc 0x1059d600). Out = A X, then zeros to the next multiple of 12 rows.
         virtual void Multiply(FLOAT* Out, const FLOAT* X)
         {
             for (INT i = 0; i < NumBlocks; i++)
@@ -924,35 +979,20 @@ namespace
                 FLOAT Acc[4] = { 0.f, 0.f, 0.f, 0.f };
                 for (INT j = 0; j < i; j++)
                     if (const FLOAT* P = NAZ[i * NumBlocks + j])
-                    {
-#if defined(__ARM_NEON__)
                         KeaAccRows(Acc, P, X + j * 4);
-#else
-                        for (INT c = 0; c < 4; c++)
-                            Acc[c] = P[12 + c] * X[j * 4 + 3] + P[8 + c] * X[j * 4 + 2] + P[4 + c] * X[j * 4 + 1]
-                                + P[c] * X[j * 4] + Acc[c];
-#endif
-                    }
+                FLOAT Lanes[16] = {};
                 for (INT j = i; j < NumBlocks; j++)
                     if (const FLOAT* P = NAZ[j * NumBlocks + i])
-                    {
-#if defined(__ARM_NEON__)
-                        KeaAccCols<1, 2>(Acc, P, X + j * 4);
-#else
-                        for (INT r = 0; r < 4; r++)
-                            Acc[r] = P[r * 4] * X[j * 4] + P[r * 4 + 1] * X[j * 4 + 1] + P[r * 4 + 2] * X[j * 4 + 2]
-                                + P[r * 4 + 3] * X[j * 4 + 3] + Acc[r];
-#endif
-                    }
+                        KeaAccLanes(Lanes, P, X + j * 4);
                 for (INT r = 0; r < 4; r++)
-                    Out[i * 4 + r] = Acc[r];
+                    Out[i * 4 + r] = Acc[r] + KeaLaneSum(Lanes + r * 4);
             }
             for (INT i = NumRows; i != KeaRoundUp(NumRows, 12); i++)
                 Out[i] = 0.f;
         }
 
         // 0x001c6df0. fills in row c of Ainv with A^-1 e_c for each clamped row c not yet cached. the forward pass
-        // skips the blocks above c, where the row is still zero.
+        // skips the blocks above c, where the row is still zero. pc: 0x1059e100.
         virtual void SolveRows(FLOAT* Ainv, INT* Cached, const INT* Clamped, INT NumClamped, INT Stride)
         {
             // port: the xbox keeps the list on the stack
@@ -994,11 +1034,12 @@ namespace
                     if ((New[l] >> 2) > i)
                         continue;
                     FLOAT* Y = Ainv + New[l] * Stride + i * 4;
+                    FLOAT Acc[4] = { 0.f, 0.f, 0.f, 0.f };
                     for (INT r = 0; r < 4; r++)
                     {
-                        Y[r] = rsD[i * 4 + r] * Y[r];
+                        Y[r] = rsD[i * 4 + r] * (Y[r] - Acc[r]);
                         for (INT c = r + 1; c < 4; c++)
-                            Y[c] = Y[c] - U[r * 4 + c] * Y[r];
+                            Acc[c] = U[r * 4 + c] * Y[r] + Acc[c];
                     }
                 }
             }
@@ -1014,7 +1055,7 @@ namespace
                         const FLOAT* Z = Ainv + New[l] * Stride + j * 4;
                         FLOAT* X = Ainv + New[l] * Stride + i * 4;
                         for (INT r = 0; r < 4; r++)
-                            X[r] = X[r] - (Z[0] * P[r * 4] + P[r * 4 + 2] * Z[2] + P[r * 4 + 3] * Z[3] + P[r * 4 + 1] * Z[1]);
+                            X[r] = X[r] - ((P[r * 4 + 1] * Z[1] + P[r * 4 + 3] * Z[3]) + (P[r * 4] * Z[0] + P[r * 4 + 2] * Z[2]));
                     }
                 }
                 const FLOAT* U = NCZ[i * NumBlocks + i];
@@ -1023,9 +1064,10 @@ namespace
                     FLOAT* X = Ainv + New[l] * Stride + i * 4;
                     for (INT r = 3; r >= 0; r--)
                     {
-                        for (INT c = r + 1; c < 4; c++)
-                            X[r] = X[r] - X[c] * U[r * 4 + c];
-                        X[r] = rsD[i * 4 + r] * X[r];
+                        FLOAT Acc = 0.f;
+                        for (INT c = 3; c > r; c--)
+                            Acc = X[c] * U[r * 4 + c] + Acc;
+                        X[r] = rsD[i * 4 + r] * (X[r] - Acc);
                     }
                 }
             }
@@ -1066,7 +1108,7 @@ namespace
                 {
                     const FLOAT* P = Source->Block(c, Free[k], SourceBlocks);
                     if (P)
-                        Rhs[k] = Rhs[k] - P[Source->BlockIndex(c, Free[k])] * ClampedValues[c];
+                        Rhs[k] = static_cast<FLOAT>(Rhs[k] - DOUBLE(P[Source->BlockIndex(c, Free[k])]) * ClampedValues[c]);
                 }
             }
         }
@@ -1272,29 +1314,14 @@ namespace
                 InitialSolve[i] = x[i];
         }
 
-        // 0x001c9550. clamps every row the unconstrained solve put outside its limits.
+        // 0x001c9550. clamps every row the unconstrained solve put outside its limits. pc (engine 0x105a17e0): a row
+        // that is not a number stays free.
         void InitialStates(INT* IsClamped, INT* AtUpper)
         {
             for (INT i = 0; i < NumRows; i++)
             {
-                if (Lower[i] <= x[i])
-                {
-                    if (x[i] <= Upper[i])
-                    {
-                        IsClamped[i] = 0;
-                        AtUpper[i] = 0;
-                    }
-                    else
-                    {
-                        IsClamped[i] = -1;
-                        AtUpper[i] = -1;
-                    }
-                }
-                else
-                {
-                    IsClamped[i] = -1;
-                    AtUpper[i] = 0;
-                }
+                IsClamped[i] = x[i] < Lower[i] || x[i] > Upper[i] ? -1 : 0;
+                AtUpper[i] = !(x[i] < Lower[i]) && x[i] > Upper[i] ? -1 : 0;
             }
         }
 
@@ -1315,7 +1342,8 @@ namespace
         }
 
         // 0x001c9650. on a repeat, each row takes the state it held in most of the repeating iterations, at the
-        // nearer limit; returns the past iterations that still match.
+        // nearer limit (pc, engine 0x105a18e0: the upper one when the distances do not compare); returns the past
+        // iterations that still match.
         DWORD BreakCycle(DWORD Mask, INT* IsClamped, INT* AtUpper, const INT* ClampedHistory, const INT* UpperHistory)
         {
             DWORD Result = 0xffffffff;
@@ -1333,7 +1361,7 @@ namespace
                 if (Set > Bits / 2)
                 {
                     IsClamped[i] = -1;
-                    AtUpper[i] = fabsf(x[i] - Upper[i]) <= fabsf(x[i] - Lower[i]) ? -1 : 0;
+                    AtUpper[i] = fabs(DOUBLE(x[i]) - Upper[i]) > fabs(DOUBLE(x[i]) - Lower[i]) ? 0 : -1;
                 }
                 else
                     IsClamped[i] = 0;
@@ -1470,7 +1498,7 @@ namespace
             {
                 const FLOAT* Row = Inverse + ClampedList[l] * RowStride;
                 for (INT k = 0; k < NumFree; k++)
-                    X[FreeList[k]] = Row[FreeList[k]] * Q[l] + X[FreeList[k]];
+                    X[FreeList[k]] = static_cast<FLOAT>(DOUBLE(Row[FreeList[k]]) * Q[l] + X[FreeList[k]]);
             }
             for (INT k = 0; k < NumClamped; k++)
                 X[ClampedList[k]] = ClampedValues[ClampedList[k]];
@@ -1478,122 +1506,132 @@ namespace
     };
 
     // 0x0018f5a0. v += a h and w += alpha h, then each transform moves by v h and turns by w h (about the fast spin
-    // axis first for a body that has one), its quaternion normalised.
+    // axis first for a body that has one), its quaternion normalised. pc: 0x1059a650 beside the SSE solver, x87 code
+    // that rounds only what it stores (0x1059ab20 beside the plain one computes the same).
     void KeaIntegrate(MdtBody* const* Bodies, FLOAT* Transforms, INT NumBodies, MdtKeaParameters Parameters)
     {
-        const FLOAT h = Parameters.StepSize;
+        const DOUBLE h = Parameters.StepSize;
         for (INT b = 0; b < NumBodies; b++)
         {
             MdtBody* Body = Bodies[b];
             for (INT i = 0; i < 3; i++)
-                Body->LinearVelocity[i] = h * Body->Acceleration[i] + Body->LinearVelocity[i];
+                Body->LinearVelocity[i] = static_cast<FLOAT>(h * Body->Acceleration[i] + Body->LinearVelocity[i]);
             for (INT i = 0; i < 3; i++)
-                Body->AngularVelocity[i] = h * Body->AngularAcceleration[i] + Body->AngularVelocity[i];
+                Body->AngularVelocity[i] = static_cast<FLOAT>(h * Body->AngularAcceleration[i] + Body->AngularVelocity[i]);
         }
         for (INT b = 0; b < NumBodies; b++)
         {
             MdtBody* Body = Bodies[b];
             FLOAT* T = Transforms + b * 16;
             for (INT i = 0; i < 3; i++)
-                T[12 + i] = h * Body->LinearVelocity[i] + T[12 + i];
+                T[12 + i] = static_cast<FLOAT>(h * Body->LinearVelocity[i] + T[12 + i]);
             T[15] = 1.f;
             FLOAT W[3] = { Body->AngularVelocity[0], Body->AngularVelocity[1], Body->AngularVelocity[2] };
             if (Body->Flags & 1)
             {
                 const FLOAT* Axis = Body->FastSpinAxis;
-                const FLOAT Spin = W[0] * Axis[0] + W[1] * Axis[1] + W[2] * Axis[2];
-                MeQuaternionFiniteRotation(Body->Quaternion, Axis, Spin * h);
+                const DOUBLE Spin = DOUBLE(W[2]) * Axis[2] + DOUBLE(W[1]) * Axis[1] + DOUBLE(W[0]) * Axis[0];
+                MeQuaternionFiniteRotation(Body->Quaternion, Axis, static_cast<FLOAT>(Spin * h));
                 for (INT i = 0; i < 3; i++)
-                    W[i] = W[i] - Spin * Axis[i];
+                    W[i] = static_cast<FLOAT>(W[i] - DOUBLE(static_cast<FLOAT>(Spin)) * Axis[i]);
             }
             FLOAT* Q = Body->Quaternion;
-            const FLOAT Q1 = ((W[0] * Q[0] + W[1] * Q[3]) - W[2] * Q[2]) * 0.5f;
-            const FLOAT Q2 = (W[1] * Q[0] + (W[2] * Q[1] - W[0] * Q[3])) * 0.5f;
-            const FLOAT Q3 = (W[2] * Q[0] + (W[0] * Q[2] - W[1] * Q[1])) * 0.5f;
-            Q[0] = ((-(W[0] * Q[1]) - W[1] * Q[2]) - W[2] * Q[3]) * 0.5f * h + Q[0];
-            Q[1] = Q1 * h + Q[1];
-            Q[2] = Q2 * h + Q[2];
-            Q[3] = Q3 * h + Q[3];
+            const DOUBLE w0 = W[0], w1 = W[1], w2 = W[2];
+            const DOUBLE Q0 = ((-(w0 * Q[1]) - w1 * Q[2]) - w2 * Q[3]) * 0.5;
+            const DOUBLE Q1 = ((w1 * Q[3] + w0 * Q[0]) - w2 * Q[2]) * 0.5;
+            const FLOAT Q2 = static_cast<FLOAT>(((w2 * Q[1] - w0 * Q[3]) + w1 * Q[0]) * 0.5);
+            const FLOAT Q3 = static_cast<FLOAT>(((w0 * Q[2] - w1 * Q[1]) + w2 * Q[0]) * 0.5);
+            Q[0] = static_cast<FLOAT>(Q0 * h + Q[0]);
+            Q[1] = static_cast<FLOAT>(Q1 * h + Q[1]);
+            Q[2] = static_cast<FLOAT>(Q2 * h + Q[2]);
+            Q[3] = static_cast<FLOAT>(Q3 * h + Q[3]);
             T[3] = 0.f;
             T[7] = 0.f;
             T[11] = 0.f;
-            const FLOAT Inv = 1.f / sqrtf(Q[3] * Q[3] + Q[2] * Q[2] + Q[1] * Q[1] + Q[0] * Q[0]);
+            DOUBLE Sum = 0.0;
             for (INT i = 0; i < 4; i++)
-                Q[i] = Inv * Q[i];
-            T[0] = ((Q[0] * Q[0] + Q[1] * Q[1]) - Q[2] * Q[2]) - Q[3] * Q[3];
-            T[4] = (Q[2] * Q[1] + Q[2] * Q[1]) - (Q[3] * Q[0] + Q[3] * Q[0]);
-            T[8] = (Q[2] * Q[0] + Q[3] * Q[1]) + (Q[2] * Q[0] + Q[3] * Q[1]);
-            T[1] = (Q[3] * Q[0] + Q[2] * Q[1]) + (Q[3] * Q[0] + Q[2] * Q[1]);
-            T[5] = (Q[2] * Q[2] + (Q[0] * Q[0] - Q[1] * Q[1])) - Q[3] * Q[3];
-            T[9] = (Q[3] * Q[2] + Q[3] * Q[2]) - (Q[1] * Q[0] + Q[1] * Q[0]);
-            T[2] = (Q[3] * Q[1] + Q[3] * Q[1]) - (Q[2] * Q[0] + Q[2] * Q[0]);
-            T[6] = (Q[1] * Q[0] + Q[3] * Q[2]) + (Q[1] * Q[0] + Q[3] * Q[2]);
-            T[10] = Q[3] * Q[3] + ((Q[0] * Q[0] - Q[1] * Q[1]) - Q[2] * Q[2]);
+                Sum = DOUBLE(Q[i]) * Q[i] + Sum;
+            const DOUBLE Inv = 1.0 / sqrt(Sum);
+            for (INT i = 0; i < 4; i++)
+                Q[i] = static_cast<FLOAT>(Inv * Q[i]);
+            const DOUBLE a = Q[0], b1 = Q[1], c = Q[2], d = Q[3];
+            T[0] = static_cast<FLOAT>(((a * a + b1 * b1) - c * c) - d * d);
+            T[4] = static_cast<FLOAT>(2.0 * (c * b1) - 2.0 * (d * a));
+            T[8] = static_cast<FLOAT>(2.0 * (d * b1 + c * a));
+            T[1] = static_cast<FLOAT>(2.0 * (c * b1 + d * a));
+            T[5] = static_cast<FLOAT>(((a * a - b1 * b1) + c * c) - d * d);
+            T[9] = static_cast<FLOAT>(2.0 * (d * c) - 2.0 * (b1 * a));
+            T[2] = static_cast<FLOAT>(2.0 * (d * b1) - 2.0 * (c * a));
+            T[6] = static_cast<FLOAT>(2.0 * (d * c + b1 * a));
+            T[10] = static_cast<FLOAT>(((a * a - b1 * b1) - c * c) + d * d);
         }
     }
 
     // 0x0018e910 (name invented). before the solve: flag 2 for a body with constraints, damping, gravity, the age
-    // and the impulses since the last step turned into force and torque.
+    // and the impulses since the last step turned into force and torque. pc: 0x105986c0, rounding only what it stores.
     void MdtBodyPrepareStep(MdtBody* Body, FLOAT StepSize, const FLOAT* Gravity)
     {
         if (Body->Constraints.NodeCount)
             Body->Flags |= 2;
         else
             Body->Flags &= ~2u;
-        const FLOAT Damping = (Body->Inertia[2][2] + Body->Inertia[1][1] + Body->Inertia[0][0]) * (1.f / 3.f);
+        const DOUBLE Damping = (DOUBLE(Body->Inertia[2][2]) + Body->Inertia[1][1] + Body->Inertia[0][0]) * (1.f / 3.f);
         for (INT i = 0; i < 3; i++)
-            Body->Torque[i] = Body->Torque[i] - Body->AngularVelocity[i] * Body->AngularDamping * Damping;
+            Body->Torque[i] = static_cast<FLOAT>(Body->Torque[i] - DOUBLE(Body->AngularVelocity[i]) * Body->AngularDamping * Damping);
         for (INT i = 0; i < 3; i++)
-            Body->Force[i] = (-(Body->LinearVelocity[i] * Body->LinearDamping) + Gravity[i]) * Body->Mass + Body->Force[i];
+            Body->Force[i] = static_cast<FLOAT>((-(DOUBLE(Body->LinearVelocity[i]) * Body->LinearDamping) + Gravity[i])
+                * Body->Mass + Body->Force[i]);
         Body->AliveTime = StepSize + Body->AliveTime;
         if (Body->HasImpulse)
         {
-            const FLOAT InvStep = 1.f / StepSize;
+            const DOUBLE InvStep = 1.0 / StepSize;
             for (INT i = 0; i < 4; i++)
             {
                 const FLOAT I = Body->Impulse[i];
                 Body->Impulse[i] = 0.f;
-                Body->Force[i] = InvStep * I + Body->Force[i];
+                Body->Force[i] = static_cast<FLOAT>(InvStep * I + Body->Force[i]);
                 const FLOAT A = Body->AngularImpulse[i];
                 Body->AngularImpulse[i] = 0.f;
-                Body->Torque[i] = InvStep * A + Body->Torque[i];
+                Body->Torque[i] = static_cast<FLOAT>(InvStep * A + Body->Torque[i]);
             }
             Body->HasImpulse = 0;
         }
     }
 }
 
-// 0x0018c500
+// 0x0018c500 (pc 0x105f9fb0: rounds only what it stores, and compares with a double)
 void MeQuaternionFiniteRotation(FLOAT* Q, const FLOAT* Axis, FLOAT Angle)
 {
-    const FLOAT Length = sqrtf(Axis[2] * Axis[2] + Axis[1] * Axis[1] + Axis[0] * Axis[0]);
-    if (fabsf(Length) < 0.0001f)
+    const DOUBLE Length = sqrt(DOUBLE(Axis[0]) * Axis[0] + DOUBLE(Axis[1]) * Axis[1] + DOUBLE(Axis[2]) * Axis[2]);
+    if (fabs(Length) < 0.0001)
         return;
-    const FLOAT Inv = 1.f / Length;
-    const FLOAT N[3] = { Inv * Axis[0], Inv * Axis[1], Inv * Axis[2] };
-    const FLOAT Half = Length * Angle * 0.5f;
-    const FLOAT S = sinf(Half);
-    const FLOAT C = cosf(Half);
-    const FLOAT Q0 = Q[0], Q1 = Q[1], Q2 = Q[2], Q3 = Q[3];
-    Q[1] = C * Q1 + (N[0] * Q0 + (N[1] * Q3 - N[2] * Q2)) * S;
-    Q[2] = C * Q2 + (N[1] * Q0 + (N[2] * Q1 - N[0] * Q3)) * S;
-    Q[3] = C * Q3 + (N[2] * Q0 + (N[0] * Q2 - N[1] * Q1)) * S;
-    Q[0] = C * Q0 - (N[0] * Q1 + N[1] * Q2 + N[2] * Q3) * S;
+    const DOUBLE Inv = 1.0 / Length;
+    FLOAT N[3];
+    for (INT i = 0; i < 3; i++)
+        N[i] = static_cast<FLOAT>(Inv * Axis[i]);
+    const DOUBLE Half = Length * Angle * 0.5;
+    const FLOAT S = static_cast<FLOAT>(sin(Half));
+    const FLOAT C = static_cast<FLOAT>(cos(Half));
+    const DOUBLE Q0 = Q[0], Q1 = Q[1], Q2 = Q[2], Q3 = Q[3];
+    const FLOAT X[3] = { static_cast<FLOAT>(N[1] * Q3 - N[2] * Q2), static_cast<FLOAT>(N[2] * Q1 - N[0] * Q3),
+        static_cast<FLOAT>(N[0] * Q2 - N[1] * Q1) };
+    for (INT i = 0; i < 3; i++)
+        Q[1 + i] = static_cast<FLOAT>((N[i] * Q0 + X[i]) * S + DOUBLE(C) * Q[1 + i]);
+    Q[0] = static_cast<FLOAT>(C * Q0 - (N[2] * Q3 + N[1] * Q2 + N[0] * Q1) * S);
 }
 
-// 0x00185180
+// 0x00185180 (pc 0x10594ae0)
 void MdtBodySetComTransform(MdtBody* Body, const FLOAT* ComTM)
 {
     memcpy(Body->ComTM, ComTM, sizeof(Body->ComTM));
     memcpy(Body->TM, ComTM, sizeof(Body->TM));
     if (!Body->HasComOffset)
         return;
-    const FLOAT X = Body->ComOffset[0] * -1.f;
-    const FLOAT Y = Body->ComOffset[1] * -1.f;
-    const FLOAT Z = Body->ComOffset[2] * -1.f;
-    Body->TM[12] = X * ComTM[0] + Y * ComTM[4] + Z * ComTM[8] + ComTM[12];
-    Body->TM[13] = Y * ComTM[5] + X * ComTM[1] + Z * ComTM[9] + ComTM[13];
-    Body->TM[14] = Y * ComTM[6] + X * ComTM[2] + Z * ComTM[10] + ComTM[14];
+    const DOUBLE X = -Body->ComOffset[0];
+    const DOUBLE Y = -Body->ComOffset[1];
+    const DOUBLE Z = -Body->ComOffset[2];
+    for (INT i = 0; i < 3; i++)
+        Body->TM[12 + i] = static_cast<FLOAT>(Z * ComTM[8 + i] + Y * ComTM[4 + i] + X * ComTM[i] + ComTM[12 + i]);
 }
 
 // 0x0018ef80. the header, the per partition counts, then each array on a 64 byte boundary: Jstore has a block of 48
@@ -1896,8 +1934,8 @@ INT MdtUnpackForces(const FLOAT* Forces, INT P, MdtPartitionOutput* Output)
                 Sum.Force[1][k] = Sum.Force[1][k] + C.Force[1][k];
                 Sum.Torque[1][k] = C.Torque[1][k] + Sum.Torque[1][k];
             }
-            Group->NormalForce = C.Force[0][0] * Contact->Normal[0] + C.Force[0][1] * Contact->Normal[1]
-                + C.Force[0][2] * Contact->Normal[2] + Group->NormalForce;
+            Group->NormalForce = static_cast<FLOAT>(DOUBLE(C.Force[0][2]) * Contact->Normal[2]
+                + DOUBLE(C.Force[0][1]) * Contact->Normal[1] + DOUBLE(C.Force[0][0]) * Contact->Normal[0] + Group->NormalForce);
         }
     }
     return Used;
