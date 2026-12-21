@@ -1890,7 +1890,7 @@ engine.dll,105ceb00,library,"the karma physics library (MathEngine): the dot pro
 engine.dll,105d5400,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
 engine.dll,105d64a0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
 engine.dll,105d8ed0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
-engine.dll,105da050,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105da050,library,"the karma physics library (MathEngine): an emptied fprintf that returns 0; nearly all of qhull's messages go through it, so the pc prints none of them"
 engine.dll,105da060,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
 engine.dll,105da190,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
 engine.dll,105da2e0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
@@ -4689,7 +4689,7 @@ engine.dll,105cdc70,library,"the karma physics library (MathEngine): a helper 10
 engine.dll,105d0820,library,"the karma physics library (MathEngine): a helper 105d09a0 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
 engine.dll,105d1320,library,"the karma physics library (MathEngine): a helper McdEPAInit calls, which the xbox's (001e3960) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
 engine.dll,105d51b0,library,"the karma physics library (MathEngine): a helper 105d51d0 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
-engine.dll,105d5de0,library,"the karma physics library (MathEngine): a helper qh_setnew_delnthsorted calls, which the xbox's (001d3c20) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,105d5de0,library,"the karma physics library (MathEngine): not code but the jump table of the switch in qh_setnew_delnthsorted"
 engine.dll,105ff7e0,library,"the karma physics library (MathEngine): a helper 105ff080 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
 engine.dll,10623f00,library,"the karma physics library (MathEngine): a helper McdSphylSphylIntersect calls, which the xbox's (001b8420) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
 engine.dll,10595250,same,"checked by hand: the karma library as the xbox's: MdtBodyGetInertiaTensor: copies the 3x3 tensor; the builds lay the copy out differently"

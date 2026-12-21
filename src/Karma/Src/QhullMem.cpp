@@ -214,7 +214,7 @@ void qh_memstatistics(FILE* fp)
     if (qhmem.cntlarger)
     {
         fprintf(fp, "%7d calls to qh_setlarger\n%7.2g     average copy size\n", qhmem.cntlarger,
-                static_cast<double>(static_cast<float>(qhmem.totlarger) / qhmem.cntlarger));
+                static_cast<double>(qhmem.totlarger) / qhmem.cntlarger);
         fprintf(fp, "  freelists (bytes->count):");
     }
     for (int i = 0; i < qhmem.TABLEsize; i++)

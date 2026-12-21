@@ -769,6 +769,7 @@ void qh_initflags(const char* command)
                 case 'x':
                     qh_option("Qxact-merge", nullptr, nullptr);
                     qh_qh.MERGEexact = True;
+                    qh_qh.MERGING = True;
                     break;
                 case 'z':
                     qh_option("Qz-infinity-point", nullptr, nullptr);

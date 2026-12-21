@@ -10306,12 +10306,12 @@ address,size,status,xbox,how,name
 10444038,20,library,,,Catch@10444038
 1044404c,29,library,,,Catch@1044404c
 10444080,34,unused,,nothing reaches it,FUN_10444080
-104440b0,1149,same,0012d08f,name,"virtual ULevel::MultiPointCheck(class FMemStack &, class FVector const &, class FVector const &, unsigned long, class ALevelInfo *, int, int, int)"
+104440b0,1149,same,0012d08f,"name; reviewed: read against our source, port: the pc walks 64 zone slots, ours the level's zones. the slots past them only name the level info again, whose own terrain list UpdateTerrainArrays (0x10449720) leaves empty, so nothing is missed","virtual ULevel::MultiPointCheck(class FMemStack &, class FVector const &, class FVector const &, unsigned long, class ALevelInfo *, int, int, int)"
 10444482,20,library,,,Catch@10444482
 10444496,10,library,,,Catch@10444496
 1044454b,20,library,,,Catch@1044454b
 1044455f,29,library,,,Catch@1044455f
-10444580,2219,same,0012d353,name,"virtual ULevel::MultiLineCheck(class FMemStack &, class FVector const &, class FVector const &, class FVector const &, class ALevelInfo *, unsigned long, class AActor *)"
+10444580,2219,same,0012d353,"name; reviewed: read against our source, port: the pc walks 64 zone slots, ours the level's zones. the slots past them only name the level info again, whose own terrain list UpdateTerrainArrays (0x10449720) leaves empty, so nothing is missed","virtual ULevel::MultiLineCheck(class FMemStack &, class FVector const &, class FVector const &, class FVector const &, class ALevelInfo *, unsigned long, class AActor *)"
 1044486c,20,library,,,Catch@1044486c
 10444880,11,library,,,Catch@10444880
 10444b41,20,library,,,Catch@10444b41
@@ -16579,13 +16579,13 @@ address,size,status,xbox,how,name
 105d5980,86,inline,,inlined into qh_checkfacet on the Xbox,FUN_105d5980
 105d59e0,89,same,001d33b0,calls,qh_setfree
 105d5a80,48,same,001d3410,calls,qh_setfreelong
-105d5ab0,43,same,001d3440,calls,qh_setin
+105d5ab0,43,same,001d3440,by hand,qh_setin
 105d5ae0,58,same,001d3470,calls,qh_setindex
 105d5b20,166,inline,,inlined into qh_setaddnth on the Xbox,FUN_105d5b20
 105d5bd0,35,same,001d34c0,calls,qh_setlast
 105d5c00,156,same,001d34f0,alike,qh_setnew
 105d5ca0,319,same,001d3c20,alike,qh_setnew_delnthsorted
-105d5de0,48,library,,"reviewed: the karma physics library (MathEngine): a helper qh_setnew_delnthsorted calls, which the xbox's (001d3c20) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105d5de0
+105d5de0,48,library,,reviewed: the karma physics library (MathEngine): not code but the jump table of the switch in qh_setnew_delnthsorted,FUN_105d5de0
 105d5e10,137,same,001d3590,string,qh_setprint
 105d5ea0,115,same,001d3620,string,qh_setreplace
 105d5f20,91,same,001d36a0,string,qh_setsize
@@ -16604,14 +16604,14 @@ address,size,status,xbox,how,name
 105d6800,262,same,001d7d50,alike,qh_init_B
 105d6a30,8267,same,001d4ba0,string,qh_initflags
 105d8d90,319,same,001d46d0,alike,qh_initqhull_buffers
-105d8ed0,2446,same,001d6ea0,string: strings +0 -1; calls 43/23; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_initqhull_globals
+105d8ed0,2446,same,001d6ea0,string: strings +2 -0; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_initqhull_globals
 105d9860,130,same,001d4820,calls,qh_initqhull_mem
 105d98f0,389,same,001d48b0,string,qh_initqhull_start
 105d9a80,1146,same,001d7880,string,qh_initthresholds
 105d9f00,233,same,001d4a40,string,qh_option
 105d9ff0,41,same,001d4b40,calls,qh_strtod
 105da020,43,same,001d4b70,calls,qh_strtol
-105da050,3,same,001f1c60,calls: code 0.00; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,qh_srand
+105da050,3,library,,"inlined into qh_setaddnth on the Xbox; reviewed: the karma physics library (MathEngine): an emptied fprintf that returns 0; nearly all of qhull's messages go through it, so the pc prints none of them",FUN_105da050
 105da060,299,same,001d7e60,string: strings +0 -2; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_new_qhull
 105da190,332,same,001d81d0,string: strings +0 -10; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_errexit
 105da2e0,262,same,001d7fc0,calls: strings +0 -5; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_errprint
@@ -16797,7 +16797,7 @@ address,size,status,xbox,how,name
 105eaf70,698,same,001f38d0,string,qh_projectinput
 105eb230,280,same,001f1b10,string,qh_projectpoints
 105eb350,44,same,001f1c30,calls,qh_rand
-105eb380,43,inline,,inlined into qh_initqhull_start on the Xbox,FUN_105eb380
+105eb380,43,same,001f1c60,by hand,qh_srand
 105eb3b0,28,same,001f1c90,calls,qh_randomfactor
 105eb3d0,79,same,001f1ce0,calls,qh_randommatrix
 105eb420,86,same,001f3b80,calls,qh_rotateinput
