@@ -508,6 +508,47 @@ void RunAiTrace(UViewport* Viewport)
             DumpProperties(A);
         }
     }
+    // AIWHA_AI_TRACE_SCRIPT=<scripted sequence>: once, its actions in order with their properties; then, every ten
+    // seconds, which action each controller running it is at and in what state
+    static const char* ScriptName = getenv("AIWHA_AI_TRACE_SCRIPT");
+    static bool bScriptDumped = false;
+    static FLOAT NextScriptAt = 0.f;
+    if (ScriptName && Now > 2.f)
+    {
+        ULevel* Level = Viewport->Actor->XLevel;
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            AActor* A = Level->Actors[i];
+            if (!A)
+                continue;
+            // the sequence of that name, or every sequence with an action of that class
+            TArray<UObject*>* Actions = TraceField<TArray<UObject*>>(A, TEXT("Actions"));
+            bool bMatch = !appStricmp(A->GetName(), *FString(ScriptName));
+            for (INT j = 0; !bMatch && Actions && j < Actions->Num(); j++)
+                bMatch = (*Actions)[j] && !appStricmp((*Actions)[j]->GetClass()->GetName(), *FString(ScriptName));
+            if (!bScriptDumped && bMatch)
+            {
+                for (INT j = 0; Actions && j < Actions->Num(); j++)
+                {
+                    UObject* Action = (*Actions)[j];
+                    GLog->Logf(TEXT("AIS: %s action %d %s"), A->GetName(), j, Action ? Action->GetClass()->GetName() : TEXT("NULL"));
+                    if (Action)
+                        DumpProperties(Action);
+                }
+            }
+            AActor** Script = TraceField<AActor*>(A, TEXT("SequenceScript"));
+            if (Now >= NextScriptAt && Script && *Script && !appStricmp((*Script)->GetName(), *FString(ScriptName)))
+            {
+                INT* At = TraceField<INT>(A, TEXT("ActionNum"));
+                const FStateFrame* Frame = A->GetStateFrame();
+                GLog->Logf(TEXT("AIS: %.0f %s runs %s at action %d state %s"), Now, A->GetName(), ScriptName, At ? *At : -1,
+                    Frame && Frame->StateNode ? Frame->StateNode->GetName() : TEXT("none"));
+            }
+        }
+        if (Now >= NextScriptAt)
+            NextScriptAt = Now + 10.f;
+        bScriptDumped = true;
+    }
     // AIWHA_AI_TRACE_WHY=<pawn name>: why each other pawn is or isn't an enemy candidate for it
     static const char* WhyName = getenv("AIWHA_AI_TRACE_WHY");
     if (WhyName)

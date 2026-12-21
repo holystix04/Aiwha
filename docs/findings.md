@@ -542,3 +542,43 @@ Found while looking for why the squad on `GEO_01C` never left where the map star
 - **Not in the PC:** the port's `AnswerMelee` (`CTBot.cpp`), with which the player's squad turns on whoever hits it from close by, and after the second hit drops a marker job the player could cancel too.
 
 Three things can make a ledger row read "same" while the port differs, as it compares the PC with the Xbox and not with the port's source: an override the Xbox linker folded into another class's copy, source that was misread from both, and a hand check that was itself wrong. `CanSeeOrHear`'s row was one of the last kind.
+
+## Music on Geo_01a
+
+Geo_01a has no music on the PC either, whether it is reached from PRO and the briefing or loaded on its own:
+
+- The level's only music is its battle music (`LevelInfo.BattleMusic`, `GEO_BattleCues.GEO_battle_megamulti`). The map has no `ACTION_SetImuseState`, no `ACTION_PlayMusic` and no music volumes, so it never sets a room state.
+- Its one `ACTION_EnableBattleEngine` (in `IMuseTrigger0`) carries no `onOff`, so it is false. The map's name table has no `onOff` at all, while GEO_01B's and GEO_01C's have. The action runs at the map's start and switches the battle engine off. Nothing switches it back on, so `UpdateBattle` returns at once and no battle ever starts.
+- The music state is the level's own (`LevelInfo.MusicState`, made in `PreBeginPlay`), and `IMuseStartLevel` stops whatever the level before was playing. So nothing from PRO's states or the briefing carries into Geo_01a. In the PC ledger all of `engine.dll`'s iMUSE functions read the same as the Xbox's.
+- With `AIWHA_IMUSE_TRACE=1` the port shows exactly that. On Geo_01a the battle engine goes off at 0.0 s and nothing is switched to. GEO_01B switches to `musGEO_suspensestate06_lp` within half a second of its start.
+
+## Geonosis after GEO_01C, and the menus
+
+Found with `tools/smoke_maps.py --drive --campaign` from `geo_03a` on (god mode on, as in every autopilot run).
+
+- **The menus, round trip.** From the main menu with the smoke profile, LOAD GAME lists the run's `AutoSave` and `QuickSave`. A save is loaded by clicking its row and then SELECT (or by double-clicking it): `CTLoadGameMenu.SaveListOnSelect` only notes the row on the PC, and `SelectCurrentSave` loads only once a row is noted, so SELECT alone does nothing. Both saves load from the menu into `RAS_02C`. The quick save comes back at the position, view, health, progress and inventory the run had when it saved. NEW GAME opens `PRO` and plays its opening. Seen at 1024x768, with no renderer faults in the frames.
+- **How each Geonosis map ended** in the runs of 2026-12-20 (god mode on; a skip is the autopilot's `Darman` after 600 seconds, a fallback is where it could not do what the map wanted):
+
+  | Map | Ended by | Fallbacks |
+  |---|---|---|
+  | `GEO_01C` | own travel | 1 teleport (the sniper ledge) |
+  | `geo_03a` | skip, still making progress | 2 teleport, 3 kill, 1 event (`Wave01Dead`) |
+  | `GEO_03C` | own travel | 4 teleport, 2 kill |
+  | `GEO_03D` | skip | 13 teleport, 3 event, 1 kill |
+  | `GEO_04A` | skip | 1 teleport |
+  | `GEO_04B` | own travel | 2 teleport, 3 kill |
+  | `geo_04c` | skip | 15 teleport, 7 event, 1 kill |
+  | `GEO_04D` | skip | 7 teleport, 2 kill |
+  | `geo_05a` | skip | 13 teleport |
+  | `GEO_05B` | skip | 4 teleport, 1 kill |
+  | `GEO_05C` | skip | 4 teleport |
+
+  No map crashed, logged a critical error or hung, and the player was not downed. Every quick save loaded back at the state it was saved in. `geo_04c` waits for factories behind a breach door that counters open (`ActivateDoorBreach02`); the teleports there did not move the player. On `GEO_05C` the autopilot had nothing left that it saw a script wait for from about 125 seconds on; what the end of that map waits for has not been looked into.
+- **The `geo_03a` intro** holds the player in the `Briefing` state (`PlayerController.PlayerMove` only turns the view) for about 40 seconds, from an `ACTION_Briefing` until one with `bEndBriefing`. The autopilot now waits that out. It also leaves for last a goal whose waiting script goes on to another `ACTION_Briefing` without `bEndBriefing`: taken early, such a goal held the player in place for the rest of the map.
+- **Ammo.** The autopilot never picks up ammo, so on `geo_03a` its DC17m ran dry at about 180 seconds. The DC-15s sidearm alone killed nothing, and every later goal stalled until the map was skipped. It now fills a gun running low with the game's own ammo cheat (`CheatManager.Fierfek`, which calls `AllAmmo`), logs `AT: drive ammo`, and takes the gun up again. The negative counts the state lines show for the sidearm (`DC15s:-35`) are not a fault: recharging ammo counts in `Charge`, and `Ammunition.DeductAmmo` still takes one from the unused `AmmoAmount` for each shot.
+- **Two deaths on `GEO_03C` under god mode** ("Bleed out: 0.00" from `ACTSquadNative::CheckForSquadDeath`) came in runs where the autopilot cost about a second a frame. They have not come again since it costs under a millisecond, and the autopilot now logs what downs the player (`AT: drive player down`). A downed player ends in the death menu, which pauses the game, and the autopilot's skip counts game time, so such a run waits until it is stopped.
+- **Script warnings new on these maps:**
+  - `Console.Menuing.KeyEvent` ("Accessed None: CurMenu", "Attempt to assign variable through None"), twice when a key closes a hint menu, is the game's own. The function calls `CurMenu.HandleInputKeyRaw`, which may close the menu, and then sets `CurMenu.LastInputSource` without a test.
+  - `LaserWeapon.StopFire` ("Accessed None: AmmoType") once on `GEO_03C`, for a beam Geonosian: the function reads `AmmoType.TracerEmitter` without a test. That it comes from the order in which a dying pawn's inventory is destroyed has not been checked.
+  - "Factory FXFactory… has no prototype" on `GEO_03D`, like `PRO`'s: `FXFactory` has no default `Prototype`, so it comes from the map's data. The map's package has not been read to confirm it.
+  - "PlayAnim: Sequence 'ActionBreathe' not found" for the meshes `GeoTurret` and `GunshipBall`, and 'CrouchForward' for `BattleDroid`: the scripts ask for sequences those meshes do not have.
