@@ -657,8 +657,8 @@ This one differs on purpose:
 
 - **A contact made from nothing** (`McdConvexDistance`, engine `0x105ce760`, with `McdGJK`, `0x105ce400`). When two hulls overlap and neither GJK nor EPA settles, the PC tries again with one hull pushed along the line between their centres, up to four times. The last push is the sum of both radii, and the tolerance grows with it. That lets GJK stop on its first step, before it holds a single point. The PC takes this for a touch: the normal is the direction every search starts from (0.5, 0.6, 0.6245), and the point lies near the world's origin, thousands of units from the pair. It happened in 90 of the 1,500 pairs, on the PC and in the port alike, and every one of the 90 overlaps. With such a contact the solver loses a pivot, and the engine stops the body or destroys it (`SimError`).
   - **What the port does:** it counts that search as one that did not settle, which leads to the PC's own answer for a pair it gives up on: one contact near the second hull's centre, with the normal along the line between the centres and a separation of 0. The port already stops at crashes and overruns of the original, and a result read from an empty search is of that kind.
-  - **What it does not do:** the contact only stops the two from closing in along that line. In all 90 pairs the line ran nearly at right angles to the shortest way out, so it does not lift a body out of a floor. The PC's give-up contact is the same in every other case.
-  - **A pair that is apart** may also stop on the first step. That answer is right, and it is kept.
+  - **What it does not do:** the contact only stops the two from closing in along that line. In all 90 pairs the line ran nearly at right angles to the shortest way out, so it does not push a deeply sunk body out of a floor. It is the PC's own give-up contact, so it stays as it is.
+  - **When it acts:** only when the result would count as touching once the push is taken back out. A pair that is really apart may also stop on the first step; that answer is right, and it stays untouched.
 
 ## Music on Geo_01a
 

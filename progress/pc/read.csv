@@ -5647,6 +5647,35 @@ engine,10591f90,KTickLevelKarma,#92,as ours
 engine,10598c10,MdtUnpackForces,#30,as ours
 engine,105b06f0,McdAggregateIntersect,#117,as ours
 engine,105b0bf0,McdAggregateRegisterAllInteractions,#117,as ours
+engine,105b45e0,McdCylinderMaximumPoint,#135,fixed
+engine,105b5940,McdSphylMaximumPoint,#135,fixed
+engine,105ccfc0,McdBoxSupportPoint,#135,fixed
+engine,105cd0f0,McdConvexMeshSupport,#135,fixed
+engine,105cd230,McdConvexMeshSupportPoint,#135,fixed
+engine,105cd4c0,McdConvexCacheInit,#135,as ours
+engine,105cd520,McdConvexHello,#135,as ours
+engine,105cd840,McdGJKComputePoint,#135,fixed
+engine,105cda10,McdGJKTriangleNormal,#135,fixed
+engine,105cdec0,McdGJKSupport,#135,fixed
+engine,105cdff0,McdGJKUpdateDots,#135,fixed
+engine,105ce070,McdGJKDeterminants,#135,fixed
+engine,105ce400,McdGJK,#135,fixed
+engine,105ce760,McdConvexDistance,#135,port:
+engine,105ceb90,McdConvexWarmStart,#135,fixed
+engine,105cec90,McdConvexContacts,#135,fixed
+engine,105ceea0,McdConvexTest,#135,as ours
+engine,105cefe0,McdConvexIntersect,#135,as ours
+engine,105d0c20,McdClipPolygons,#135,fixed
+engine,105d1380,McdEPAAddTriangle,#135,fixed
+engine,105d15a0,McdEPASupport,#135,fixed
+engine,105d17e0,McdEPAValidate,#135,fixed
+engine,105d1a10,McdEPARun,#135,fixed
+engine,105d1d30,McdBoxFeatures,#135,fixed
+engine,105d2030,McdConvexMeshSlice,#135,fixed
+engine,105d23e0,McdConvexMeshFeatures,#135,fixed
+engine,105d24e0,McdCylinderFeatures,#135,fixed
+engine,105d2f00,McdConvexFeatures,#135,fixed
+engine,105d3010,McdConvexPlaneIntersect,#135,fixed
 engine,1061fdd0,FRoQData::ReadWord,#119 #123,as ours
 engine,1061fe00,FRoQData::ReadLong,#119 #123,as ours
 engine,1061fe50,FRoQData::Close,#119 #123,as ours

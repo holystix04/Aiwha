@@ -994,8 +994,9 @@ namespace
             const DOUBLE Shift = Try != 0 && Code == 0 ? McdDot(Dir, Cache->Normal) * Push : 0.;
             // port: the PC (engine 0x105ce760) also takes a contact here from a search that stopped on its first step,
             // before it had a single point: the normal is the search's fixed starting direction and the point lies by the
-            // world's origin. The solver breaks on it. It counts as a search that did not settle. A pair that is apart
-            // may stop there too, and stays apart. See docs/findings.md.
+            // world's origin. The solver breaks on it. Here it counts as a search that did not settle, but only when
+            // the result would count as touching once the push is taken back out: a pair that is really apart may stop
+            // there too, and stays untouched. See docs/findings.md.
             if (Code == 0 && S->Bits == 0 && Cache->Separation - Shift <= Tolerance)
                 Code = 2;
             if (Code == 0)
