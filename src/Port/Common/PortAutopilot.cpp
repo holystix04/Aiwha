@@ -162,8 +162,10 @@ struct FAutopilot
     std::set<AActor*> Guarded;            // friends kept alive
     std::set<AActor*> Done;               // goals met: a trigger touched, a thing used. scripts that wait in a loop want them again
     struct FTouched { double At = 0.0; INT Times = 0; };
+    AActor* LastTouch = nullptr;
     AActor* PropShot = nullptr;           // the thing in sight it shoots at, and since when
     double PropSince = 0.0;
+    std::map<AActor*, std::pair<double, bool>> GatherAt; // since when it waits for the squad in a trigger, and whether it was fetched
     std::map<AActor*, FTouched> Touched;  // when each trigger was last touched, and how often
     std::map<std::string, double> EventsCaused;
 
@@ -224,7 +226,9 @@ struct FAutopilot
         Given.clear();
         Done.clear();
         Touched.clear();
+        GatherAt.clear();
         PropShot = nullptr;
+        LastTouch = nullptr;
         Guarded.clear();
         Lookouts.clear();
         EventsCaused.clear();
@@ -449,6 +453,17 @@ struct FAutopilot
             if (*reinterpret_cast<FName*>(reinterpret_cast<BYTE*>(Actor) + F.Offset) == Event)
                 return F.Name;
         }
+        // a dispatcher sends a list of events, one after another
+        if (Is(Actor, "Dispatcher"))
+        {
+            UArrayProperty* List = Cast<UArrayProperty>(PropertyOf(Actor->GetClass(), TEXT("Events")));
+            UStructProperty* Entry = List ? Cast<UStructProperty>(List->Inner) : nullptr;
+            UNameProperty* Sends = Entry ? FindField<UNameProperty>(Entry->Struct, TEXT("Event")) : nullptr;
+            const FArray* Events = Sends ? reinterpret_cast<const FArray*>(reinterpret_cast<BYTE*>(Actor) + List->Offset) : nullptr;
+            for (INT i = 0; Events && i < Events->Num(); i++)
+                if (*reinterpret_cast<FName*>(List->GetAddress(Actor, i) + Sends->Offset) == Event)
+                    return "Events";
+        }
         return "";
     }
 
@@ -656,7 +671,7 @@ struct FAutopilot
                 const INT Active = BoolOf(Actor, TEXT("bInitiallyActive"));
                 BYTE* Type = Field<BYTE>(Actor, TEXT("TriggerType"));
                 UClass** Proximity = Field<UClass*>(Actor, TEXT("ClassProximityType"));
-                const bool bForPlayer = !Type || *Type == 0 || *Type == 1 || *Type == 3 || *Type == 5 ||
+                const bool bForPlayer = !Type || *Type == 0 || *Type == 1 || *Type == 3 || *Type == 5 || *Type == 7 /* the player's squad */ ||
                                         (*Type == 2 && Proximity && *Proximity && Player->GetClass()->IsChildOf(*Proximity));
                 if (Actor->bCollideActors && Active != 0 && Type && *Type == 4)
                     Out.push_back({FGoal::Kill, Actor, Event, Here + " (shoot)"});
@@ -1284,11 +1299,15 @@ struct FAutopilot
                 GLog->Logf(TEXT("AT: drive touches %s again"), G.Target->GetName());
             }
         }
-        // a thing to shoot that is in sight is shot from where the player stands: a step further may lose it again
+        // a thing to shoot that is in sight, and that no path comes near, is shot from where the player stands: a step
+        // further may lose it again
         for (const FGoal& G : Goals)
         {
             if (G.Kind != FGoal::Kill || G.bSpare || !Is(G.Target, "Prop") || Done.count(G.Target) || (Given.count(KeyOf(G)) && Now - Given[KeyOf(G)] < 60.0) ||
                 (G.Target->Location - Player->Location).Size() > PropRange || !CanSee(G.Target, SpotOn(G.Target)))
+                continue;
+            ANavigationPoint* End = ReachedNear(G.Target->Location);
+            if (End && Off(End, G.Target->Location) < 900.f)
                 continue;
             if (Goal.Target != G.Target || PropShot != G.Target)
             {
@@ -1869,7 +1888,9 @@ struct FAutopilot
             return;
         const char* Has = Player->Weapon->GetClass()->GetName();
         const FLOAT Away = Enemy ? (Enemy->Location - Player->Location).Size() : 0.f;
-        const bool bHeavy = Enemy && IsTough(Enemy) && static_cast<APawn*>(Enemy)->Health > 100.f && Away > 350.f && RoundsFor("DC17mAntiArmorAmmo") > 0;
+        // a thing far off that the rifle has not broken in a few seconds takes the launcher too
+        INT* Whole = !Enemy && PropShot && Goal.Target == PropShot && Goal.Kind == FGoal::Kill && Now - PropSince > 6.0 ? Field<INT>(PropShot, TEXT("Health")) : nullptr;
+        const bool bHeavy = ((Enemy && IsTough(Enemy) && static_cast<APawn*>(Enemy)->Health > 100.f && Away > 350.f) || (Whole && *Whole > 100)) && RoundsFor("DC17mAntiArmorAmmo") > 0;
         if (!strcmp(Has, bHeavy ? "DC17mAntiArmor" : "DC17mBlaster") || RoundsFor(bHeavy ? "DC17mAntiArmorAmmo" : "DC17mBlasterAmmo") < 0)
             return;
         NextWeapon = Now + 3.0;
@@ -2463,7 +2484,13 @@ struct FAutopilot
             else if (bThere)
             {
                 UseSince = 0.0;
-                if (!BackOff(Aim, View))
+                // shots at a thing that do nothing hit something nearer: a few steps on, into the middle of the place the
+                // trigger marks if it stands in one, may clear it
+                AActor* Mark = Goal.Kind == FGoal::Kill && Is(Target, "Prop") && PropShotAt && Now - PropShotAt > 4.0 && LastTouch && Present(LastTouch) &&
+                               Dist2D(LastTouch->Location, Player->Location) < LastTouch->CollisionRadius + 100.f ? LastTouch : nullptr;
+                if (Mark && Dist2D(Mark->Location, Player->Location) > 50.f)
+                    Steer(Mark->Location, View);
+                else if (!BackOff(Aim, View))
                     Stop();
                 // a prop that twenty seconds of fire in sight leaves whole is not one the player breaks: let it be
                 INT* Health = Goal.Kind == FGoal::Kill && Aim == Target && Is(Target, "Prop") ? Field<INT>(Target, TEXT("Health")) : nullptr;
@@ -2565,10 +2592,33 @@ struct FAutopilot
             INT Index = 0;
             if (Player->Touching.FindItem(Target, Index) || !Target->bCollideActors)
             {
+                // one that wants the whole squad in it: the player waits there for the others, who follow
+                INT* Need = Is(Target, "Trigger") && Target->bCollideActors && BoolOf(Target, TEXT("bMustExceedCountSimultaneously")) == 1 ? Field<INT>(Target, TEXT("TouchThreshold")) : nullptr;
+                INT* Have = Field<INT>(Target, TEXT("CurrentTouchCount"));
+                if (Need && Have && *Have < *Need && (GatherAt[Target].first == 0.0 || Now - GatherAt[Target].first < 60.0))
+                {
+                    auto& Since = GatherAt[Target];
+                    if (Since.first == 0.0)
+                        Since.first = Now;
+                    // in its middle, so that those who follow at a distance come in too
+                    if (Dist2D(Target->Location, Player->Location) > 60.f)
+                        Steer(Target->Location, View);
+                    else
+                        Stop();
+                    if (!Since.second && Now - Since.first > 30.0)
+                    {
+                        Since.second = true;
+                        Fallback("teleport", std::string("the squad to ") + Target->GetName());
+                        BringSquad();
+                    }
+                    GoalBestTime = Now;
+                    return;
+                }
                 GLog->Logf(TEXT("AT: drive touched %s"), Target->GetName());
                 Done.insert(Target);
                 Touched[Target].At = Now;
                 Touched[Target].Times++;
+                LastTouch = Target;
                 Goal = FGoal();
                 GoalKey.clear();
                 Route.clear();
