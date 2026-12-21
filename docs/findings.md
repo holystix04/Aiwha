@@ -452,6 +452,7 @@ The Xbox disc (USA) and the Steam release were built on the same day, 2005-01-26
 - Music is in `.xwb` and `.xsb` banks on the disc and in `.ogg` files on the PC. Movies are `.xmv` on the disc, `.avi` and `.mpg` on the PC.
 - The PC's file names are all lower case while the engine asks for them in mixed case, so a file system that tells case apart needs help.
 - The network port is 1000 on the Xbox and 7777 on the PC.
+- The PC ships its DLLs twice, in `System` and in `System-Scalar`, the second built without SSE. Only `System`'s run, and every PC address in this project is theirs: see "The two builds of the DLLs" in `docs/pc-ledger.md`.
 
 ## Running the campaign maps
 
