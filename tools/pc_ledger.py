@@ -3,6 +3,7 @@
 executable this project decompiled, and what that says about our source.
 
 usage: tools/pc_ledger.py [--readme] [--redundant] [--show MODULE:ADDRESS [MODULE:ADDRESS ...]]
+       tools/pc_ledger.py --overrides
 
 Needs the game set up with tools/setup_env.py and the PC function lists made by
 tools/pc_functions.sh. Writes progress/pc/<binary>.csv, one row per function:
@@ -31,6 +32,13 @@ xbox, note) pairs a function with its Xbox counterpart where the tools pair it w
 not at all; an empty xbox there means it has none. --show prints both functions' features
 side by side, for reviewing one; give it several MODULE:ADDRESS to see them all from
 one run of the ledger.
+
+--overrides lists the virtuals a PC class overrides that our class does not: the Xbox linker
+merges identical functions, so a PC override can pair with another class's copy and read
+as same while our class inherits its base's. For each exported PC vtable, a slot whose
+function is not the one in the same slot of the nearest ancestor with an exported vtable
+(the ancestors from our source's DECLARE_CLASS and base classes) is an override; our class,
+or one between it and that ancestor, must define the virtual. It writes nothing.
 """
 
 import bisect
@@ -1364,9 +1372,165 @@ def write_names(ledger):
         w.writerows(rows)
 
 
+def our_bases():
+    """{class: its base} as our source declares it: DECLARE_CLASS's super class, else the first
+    base in the class's definition."""
+    bases = {}
+    for path in sorted((ROOT / "src").rglob("*")):
+        if path.suffix not in (".h", ".cpp", ".inl") or any(s in path.parts for s in srcindex.SKIP):
+            continue
+        text = srcindex._strip_comments(path.read_text(errors="replace"))
+        for m in re.finditer(r"DECLARE_(?:BASE_)?CLASS\(\s*(\w+)\s*,\s*(\w+)", text):
+            if m.group(1) != m.group(2):
+                bases[m.group(1)] = m.group(2)
+        for m in re.finditer(r"\b(?:class|struct)\s+(?:[A-Z_]+_API\s+)?(\w+)\s*(?:final\s*)?:\s*(?:public|protected|private)?"
+                             r"\s*(?:virtual\s+)?(\w+)[^;{]*\{", text):
+            if m.group(1) != m.group(2):
+                bases.setdefault(m.group(1), m.group(2))
+    return bases
+
+
+def _method(name):
+    """The bare method name in a demangled or guard name: Tick in 'virtual AActor::Tick(float)'."""
+    m = re.search(r"::(~?\w+|operator\W+)\s*\(", name) or re.search(r"::(~?\w+)$", name)
+    return m.group(1) if m else None
+
+
+def _deleting_destructor(b, a):
+    """Whether the function is a deleting destructor the compiler makes: it tests the flags
+    argument for an array (2) or for freeing (1) before anything else."""
+    code = b.image.read(a, 16)
+    return code.startswith(b"\x53\x8a\x5c\x24\x08\xf6\xc3\x02") or b"\xf6\x44\x24\x08\x01" in code
+
+
+def lost_overrides(ledger):
+    """(binary, class, slot, PC function, method, ancestor) for each slot a PC class overrides
+    and our class does not."""
+    bases = our_bases()
+    idx = srcindex.index()
+    paired, noted = _paired(), _noted()
+    vt_of = {}
+    for b in ledger.bins.values():
+        for cls in b.vtables:
+            vt_of.setdefault(cls, b)
+
+    def resolve(b, a):
+        # a slot holding an inherited virtual from another binary holds a thunk to its import
+        if b.image.read(a, 2) == b"\xff\x25":
+            imp = b.image.imports.get(b.image.u32(a + 2))
+            if imp and (imp[1], imp[0]) in ledger.exporter:
+                return ledger.exporter[(imp[1], imp[0])]
+        return b.name, a
+
+    out, unknown = [], set()
+    for b in ledger.bins.values():
+        for cls in sorted(b.vtables):
+            if cls not in bases:
+                unknown.add((b.name, cls))
+                continue
+            between, anc = [cls], bases[cls]
+            while anc not in vt_of and anc in bases and anc not in between:
+                between.append(anc)
+                anc = bases[anc]
+            if anc not in vt_of:
+                continue
+            ab = vt_of[anc]
+            mine, theirs = b.vtable(cls), ab.vtable(anc)
+            for slot in range(min(len(mine), len(theirs))):
+                pc, base = resolve(b, mine[slot]), resolve(ab, theirs[slot])
+                if pc == base:
+                    continue
+                pb, pa = ledger.bins[pc[0]], pc[1]
+                bb, ba = ledger.bins[base[0]], base[1]
+                if _deleting_destructor(pb, pa):
+                    continue
+                # the same code compiled again for the class (return 1, return SuperField), or
+                # one that only calls the base's inside the PC's guard block: no loss
+                if pb.size.get(pa) and pb.size.get(pa) == bb.size.get(ba) and \
+                        pb.image.read(pa, pb.size[pa]) == bb.image.read(ba, bb.size[ba]):
+                    continue
+                f = pb.features(pa)
+                calls = [resolve(pb, c) if isinstance(c, int) else
+                         ledger.exporter.get((c[2], c[1]), c) if len(c) == 3 else c for c in f.calls]
+                if calls == [base] and not (f.vcalls or f.strings or f.globals or f.fields or f.imms):
+                    continue
+                names = [ledger.bins[base[0]].name_of(base[1]), pb.name_of(pa)]
+                method = next((m for m in map(_method, names) if m), None)
+                if any("destructor" in n or "::~" in n for n in names) or (method or "").startswith("~"):
+                    continue
+                if method and any(f"{k}::{method}" in idx for k in between):
+                    continue
+                # ours names it differently: the Xbox function the PC's pairs with is written on
+                # a definition of our class (the markers' Update is our IsLastStage)
+                if any(k in noted.get(paired.get(pc), ()) for k in between):
+                    continue
+                out.append((b.name, cls, slot, pc, method or "?", anc))
+    return out, unknown
+
+
+def _paired():
+    """{(binary, PC address): Xbox address} from the ledger's last run."""
+    out = {}
+    for name in BINARIES:
+        path = ROOT / "progress" / "pc" / (Path(name).stem + ".csv")
+        if path.exists():
+            with open(path) as f:
+                for row in csv.DictReader(f):
+                    if row["xbox"]:
+                        out[(name, int(row["address"], 16))] = int(row["xbox"], 16)
+    return out
+
+
+def _noted():
+    """{Xbox address: classes} for each address our source writes on a class's member: in the
+    class's CppText header, on a Class:: definition just below it, or inside the class's body."""
+    out = collections.defaultdict(set)
+    for path in sorted((ROOT / "src").rglob("*")):
+        if path.suffix not in (".h", ".cpp", ".inl") or any(s in path.parts for s in srcindex.SKIP):
+            continue
+        lines = path.read_text(errors="replace").splitlines()
+        owner = None
+        for k, line in enumerate(lines):
+            m = re.match(r"\s*(?:class|struct)\s+(?:[A-Z_]+_API\s+)?(\w+)\s*(?::[^;]*)?$", line)
+            if m and k + 1 < len(lines) and "{" in lines[k + 1] or m and line.rstrip().endswith("{"):
+                owner = m.group(1)
+            elif line.startswith("};"):
+                owner = None
+            for a in re.findall(r"//.*?\b0x(00[0-9a-f]{6})\b", line):
+                cls = path.stem if path.parent.name == "CppText" else owner
+                if not cls:
+                    for nxt in lines[k + 1:k + 4]:
+                        q = re.search(r"\b(\w+)::~?\w+\s*\(", nxt)
+                        if q:
+                            cls = q.group(1)
+                            break
+                if cls:
+                    out[int(a, 16)].add(cls)
+    return out
+
+
 def main():
     args = sys.argv[1:]
     ledger = Ledger()
+    if "--overrides" in args:
+        misses, unknown = lost_overrides(ledger)
+        per_bin = collections.Counter(m[0] for m in misses)
+        for bn in sorted(per_bin):
+            print(f"{bn}: {per_bin[bn]}")
+            by_cls = collections.defaultdict(list)
+            for m in misses:
+                if m[0] == bn:
+                    by_cls[m[1]].append(m)
+            for cls in sorted(by_cls):
+                print(f"  {cls} ({len(by_cls[cls])}, over {by_cls[cls][0][5]}):")
+                for _, _, slot, (pbn, pa), method, _ in by_cls[cls]:
+                    where = "" if pbn == bn else f" in {pbn}"
+                    print(f"    slot 0x{4 * slot:x} {method} {pa:08x}{where} {ledger.bins[pbn].name_of(pa)}")
+        if unknown:
+            print(f"classes with a PC vtable our source does not declare: {len(unknown)}")
+            for bn, cls in sorted(unknown):
+                print(f"  {bn} {cls}")
+        return
     ledger.run()
     ledger.reach()
     if "--show" in args:
