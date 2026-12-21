@@ -263,6 +263,7 @@ struct FAutopilot
         LeftProps.clear();
         Sought.clear();
         bFormedUp = false;
+        CalledAt = -100.0;
         CoverSince = NextCover = DoorAt = 0.0;
         Ward = nullptr;
         CoverHas = 0.f;
@@ -568,6 +569,7 @@ struct FAutopilot
     // the nearest place on the paths that such a trigger's sight is seen from. looked for again every few seconds, since
     // doors open and windows break
     std::map<AActor*, std::pair<double, FVector>> Lookouts;
+    std::set<std::string> NoSightSaid;
     FVector LookoutOf(ALineOfSightTrigger* Sight)
     {
         if (!Present(Sight->SeenActor))
@@ -584,6 +586,43 @@ struct FAutopilot
                 BestCost = Item.second.Cost;
                 Best = Item.first->Location;
             }
+        if (BestCost >= 1e20f)
+        {
+            // a step beside the path may do, past the frame of a window (yyy_01e's tower)
+            const FVector Seen = Best;
+            std::multimap<FLOAT, ANavigationPoint*> Near;
+            for (const auto& Item : Reached)
+                Near.insert({(Item.first->Location - Seen).Size(), Item.first});
+            const bool bSay = NoSightSaid.insert(std::string(Sight->GetName()) + "/" + std::to_string(Reached.size())).second;
+            INT Tried = 0;
+            for (const auto& Item : Near)
+            {
+                if (Item.first > Sight->MaxViewDist + 200.f || ++Tried > 6 || BestCost < 1e20f)
+                    break;
+                const FVector From = Item.second->Location;
+                for (INT i = 0; i < 24 && BestCost >= 1e20f; i++)
+                {
+                    const FVector Aside = From + FRotator(0, (i % 8) * 8192, 0).Vector() * (60.f * static_cast<FLOAT>(1 + i / 8));
+                    if (!Sees(Sight, Aside))
+                        continue;
+                    FCheckResult Hit(1.f);
+                    Level->SingleLineCheck(Hit, Player, Aside, From, 0x286, FVector(20.f, 20.f, 20.f));
+                    const bool bOpen = !Hit.Actor;
+                    Level->SingleLineCheck(Hit, Player, Aside - FVector(0.f, 0.f, 200.f), Aside, 0x286, FVector(0.f, 0.f, 0.f));
+                    if (!bOpen || !Hit.Actor)
+                        continue;
+                    BestCost = Reached[Item.second].Cost;
+                    Best = Aside;
+                }
+                if (bSay && BestCost >= 1e20f)
+                {
+                    FCheckResult Hit(1.f);
+                    Level->SingleLineCheck(Hit, Player, Seen, From + FVector(0, 0, Player->BaseEyeHeight), 0x286, FVector(0.f, 0.f, 0.f));
+                    GLog->Logf(TEXT("AT: drive unseen %s's %s from %s, %.0f of %.0f away: %s at %.0f,%.0f,%.0f is before it"), Sight->GetName(), Sight->SeenActor->GetName(), Item.second->GetName(), Item.first, Sight->MaxViewDist,
+                               Hit.Actor ? Hit.Actor->GetName() : "nothing", Hit.Location.X, Hit.Location.Y, Hit.Location.Z);
+                }
+            }
+        }
         Lookouts[Sight] = {Now, Best};
         return Best;
     }
@@ -625,6 +664,7 @@ struct FAutopilot
     double DoorAt = 0.0;                   // when a shut door last stood in the way
     std::set<std::string> LeftProps;       // things to shoot that were left once for want of a way in sight of them
     bool bFormedUp = false;
+    double CalledAt = -100.0;
     double LainAt = 0.0;                   // the last look at a player that lies on the ground
     FVector InsideOf(AActor* Trigger)
     {
@@ -1357,6 +1397,26 @@ struct FAutopilot
     std::map<AActor*, INT> Untargeted;
     double GoalLooked = 0.0, LastEnemy = 0.0, NextRevive = 0.0;
 
+    // the first door that stands in the way ahead, past the next node too: a player going to and fro before it has no way on
+    AActor* ShutAhead(FLOAT Far)
+    {
+        FVector From = Player->Location;
+        for (size_t i = RouteAt; i < Route.size() && Far > 0.f; i++)
+        {
+            FVector Leg = Route[i] - From;
+            const FLOAT Size = Leg.Size();
+            if (Size < 1.f)
+                continue;
+            FCheckResult Hit(1.f);
+            Level->SingleLineCheck(Hit, Player, From + Leg * (Min(Size, Far) / Size), From, 0x2 /* movers */, FVector(10.f, 10.f, 10.f));
+            if (Hit.Actor && Is(Hit.Actor, "Mover"))
+                return Hit.Actor;
+            Far -= Size;
+            From = Route[i];
+        }
+        return nullptr;
+    }
+
     void Clear(AActor* Block)
     {
         if (!Block)
@@ -1818,6 +1878,36 @@ struct FAutopilot
         NodeSince = Now;
         ReachedAt = -1.0;
         ANavigationPoint* End = (Dest - Player->Location).Size() < 200.f ? nullptr : ReachedNear(Dest);
+        // where the paths end short of an exit the game's own icon shows the way out: over crates that only a player
+        // climbs (yyy_06b). from a node with a clear way to it at the height of a jump
+        FVector Sign(0.f, 0.f, 0.f);
+        if (Goal.Kind == FGoal::Exit && End && Off(End, Dest) > 700.f)
+        {
+            for (INT i = 0; i < Level->Actors.Num(); i++)
+            {
+                AActor* Icon = Level->Actors[i];
+                if (!Icon || Icon->bDeleteMe || Icon->bHidden || !Is(Icon, "EndLevelIconProp") || (Icon->Location - Dest).Size() > 2500.f)
+                    continue;
+                FLOAT Nearest = 1200.f;
+                for (const auto& Item : Reached)
+                {
+                    const FVector From = Item.first->Location + FVector(0.f, 0.f, 70.f);
+                    const FLOAT D = Dist2D(From, Icon->Location);
+                    if (D >= Nearest || fabsf(From.Z - Icon->Location.Z) > 300.f)
+                        continue;
+                    FCheckResult Hit(1.f);
+                    Level->SingleLineCheck(Hit, Player, FVector(Icon->Location.X, Icon->Location.Y, From.Z), From, 0x86, FVector(20.f, 20.f, 20.f));
+                    if (Hit.Actor && Hit.Actor != Icon)
+                        continue;
+                    Nearest = D;
+                    End = Item.first;
+                    Sign = FVector(Icon->Location.X, Icon->Location.Y, Item.first->Location.Z);
+                }
+            }
+            // once past it, or on the way over, not back to the node
+            if (!Sign.IsZero() && Dist2D(Sign, Player->Location) < Dist2D(Sign, End->Location) - 50.f)
+                End = nullptr;
+        }
         for (ANavigationPoint* Node = End; Node;)
         {
             Route.insert(Route.begin(), Node->Location);
@@ -1832,6 +1922,8 @@ struct FAutopilot
             if (!Hit.Actor)
                 Route.erase(Route.begin());
         }
+        if (!Sign.IsZero() && Dist2D(Sign, Dest) < Dist2D(Player->Location, Dest) + 50.f)
+            Route.push_back(Sign);
         Route.push_back(Dest);
     }
 
@@ -2218,6 +2310,19 @@ struct FAutopilot
                 At++;
             At++;
         }
+    }
+
+    // how far off the nearest squad member on its feet is, or 1e20 with none
+    FLOAT NearestMate()
+    {
+        FLOAT Best = 1e20f;
+        for (INT i = 0; Player->Squad && i < Player->Squad->SquadMembers.Num(); i++)
+        {
+            APawn* Member = Player->Squad->SquadMembers[i].Pawn;
+            if (Member && Member != Player && !Member->bDeleteMe && !Member->IsIncapacitated())
+                Best = Min(Best, (Member->Location - Player->Location).Size());
+        }
+        return Best;
     }
 
     // the nearest squad member that is down and not far off, or wherever it is once all of them are
@@ -2891,8 +2996,19 @@ struct FAutopilot
         // while it works something with its hands it looks at that, and god mode keeps it alive. Once it has ordered
         // the squad onto a marker and stepped back it fights again: the squad breaks off a marker to fight what
         // threatens it, and waits for that to be dealt with
-        // formed up for a trigger that wanted all of them there: free to attack again
-        if (bFormedUp && Goal.Kind != FGoal::Touch)
+        // a marker to be ordered, and the whole squad still in a fight far behind: called, as a player would, or whoever
+        // is sent comes back to it through that fight alone
+        const bool bToOrder = Goal.Kind == FGoal::Use && Orderable(Goal.Target);
+        if (bToOrder && Now - CalledAt > 20.0 && NearestMate() > 2500.f && NearestMate() < 1e20f)
+        {
+            GLog->Logf(TEXT("AT: drive calls the squad, the nearest is %.0f off"), NearestMate());
+            CalledAt = Now;
+            bFormedUp = true;
+        }
+        if (Goal.Kind != FGoal::Touch)
+            Key(KEY_FormUp, Now - CalledAt < 0.2);
+        // formed up, for this or for a trigger that wanted all of them there: free to attack again
+        if (bFormedUp && Goal.Kind != FGoal::Touch && Now - CalledAt > 0.5 && (NearestMate() < 1200.f || Now - CalledAt > 40.0) && (bToOrder || !Goal.Target || !Is(Goal.Target, "SquadMarker")))
         {
             if (Held[KEY_Attack])
                 bFormedUp = false;
@@ -3337,7 +3453,9 @@ struct FAutopilot
                 if (Way.Kind == FGoal::None && Now - GoalBestTime > 6.0 && Now >= NextLook)
                 {
                     NextLook = Now + 3.0;
-                    AActor* Block = BlockedBy(Next, 300.f);
+                    AActor* Block = ShutAhead(500.f);
+                    if (!Block)
+                        Block = BlockedBy(Next, 300.f);
                     if (Is(Block, "Mover"))
                         DoorAt = Now;
                     if (Block && !Is(Block, "Pawn"))
