@@ -1319,23 +1319,14 @@ const TCHAR* UStructProperty::ImportText(const TCHAR* InBuffer, BYTE* Data, INT 
         }
         else
         {
-            // skip the value of an unknown member, minding quotes and nested parentheses
+            // skip the value of an unknown member, minding nested parentheses.
+            // pc (core 0x10168c30): a quote is passed over like any other character, so commas and parentheses
+            // within quotes count too. the xbox skips the whole quoted string.
             GWarn->Logf(NAME_Error, TEXT("Unknown member %s in %s"), Name, GetName());
             INT Depth = 0;
             for (; *Buffer && *Buffer != '\n' && *Buffer != '\r' && !(Depth < 1 && (*Buffer == ')' || *Buffer == ',')); Buffer++)
             {
-                if (*Buffer == '"')
-                {
-                    do
-                        Buffer++;
-                    while (*Buffer && *Buffer != '"' && *Buffer != '\n' && *Buffer != '\r');
-                    if (*Buffer != '"')
-                    {
-                        GWarn->Logf(NAME_Error, TEXT("ImportText: Bad quoted string in: %s"), InBuffer);
-                        return nullptr;
-                    }
-                }
-                else if (*Buffer == '(')
+                if (*Buffer == '(')
                 {
                     Depth++;
                 }

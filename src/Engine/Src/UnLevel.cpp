@@ -794,7 +794,7 @@ INT ULevel::ServerTickClients(FLOAT DeltaSeconds)
             if (!Connection->IsNetReady(0))
                 break;
             if (bRelevant)
-                Channel->RelevantTime = appRand() * (1.f / 32767.f) * 0.5f + NetDriver->Time;
+                Channel->RelevantTime = appRand() * (1.f / 32767.f) * 0.5f + static_cast<FLOAT>(NetDriver->Time); // pc (engine 0x1044c460): the sum is in float
             if (Channel->IsNetReady(0))
             {
                 Channel->ReplicateActor();
@@ -2239,6 +2239,8 @@ UBOOL ULevel::SingleLineCheck(FCheckResult& Hit, AActor* SourceActor, const FVec
     return First == nullptr;
 }
 
+// port: here and in MultiLineCheck the pc (engine 0x104440b0, 0x10444580) walks all 64 zone slots. those past the
+// level's zones only give the level info again, and ListZoneTerrains always leaves its own terrain list empty.
 // the level's model, then each terrain whose hit lies in its own zone, then the actors (only world geometry when
 // bOnlyWorldGeometry). the actor check replaces the list built so far. bSingleResult stops at the first hit.
 FCheckResult* ULevel::MultiPointCheck(FMemStack& Mem, const FVector& Location, const FVector& Extent,
@@ -2719,6 +2721,7 @@ INT UGameEngine::ChallengeResponse(INT Challenge)
 }
 
 // 0x000a6de2
+// pc (engine 0x10447d00): the messages name the level itself
 EAcceptConnection ULevel::NotifyAcceptingConnection()
 {
     if (NetDriver->ServerConnection)
@@ -2728,17 +2731,18 @@ EAcceptConnection ULevel::NotifyAcceptingConnection()
     }
     if (GetLevelInfo()->NextURL != TEXT(""))
     {
-        GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingConnection: Server %s refused"), GetOuter()->GetName());
+        GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingConnection: Server %s refused"), GetName());
         return ACCEPTC_Ignore;
     }
-    GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingConnection: Server %s accept"), GetOuter()->GetName());
+    GLog->Logf(NAME_DevNet, TEXT("NotifyAcceptingConnection: Server %s accept"), GetName());
     return ACCEPTC_Accept;
 }
 
 // 0x000a6e7e
+// pc (engine 0x10445d80): the line names the level itself
 void ULevel::NotifyAcceptedConnection(UNetConnection* Connection)
 {
-    GLog->Logf(static_cast<EName>(0x313), TEXT("Open %s %s %s"), GetOuter()->GetName(), appTimestamp(1, 1), *Connection->LowLevelGetRemoteAddress());
+    GLog->Logf(static_cast<EName>(0x313), TEXT("Open %s %s %s"), GetName(), appTimestamp(1, 1), *Connection->LowLevelGetRemoteAddress());
 }
 
 // 0x000a5c53
@@ -2887,7 +2891,8 @@ void ULevel::NotifyReceivedText(UNetConnection* Connection, const TCHAR* Text)
         INT Response = 0;
         if (Parse(Text, TEXT("RESPONSE="), Response) && CastChecked<UGameEngine>(Engine)->ChallengeResponse(Connection->Challenge) == Response)
         {
-            TCHAR Request[1024];
+            // pc (engine 0x10448940): cleared first, for a login without a url
+            TCHAR Request[1024] = {};
             FString Error, FailCode;
             Connection->UnknownF8 = 1;
             Parse(Text, TEXT("URL="), Request, 1024);

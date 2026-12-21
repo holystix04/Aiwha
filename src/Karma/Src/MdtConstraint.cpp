@@ -1936,13 +1936,16 @@ void MdtConstraintBodySetAxesRel(MdtConstraint* Constraint, INT Index, FLOAT PX,
     }
 }
 
-// 0x00165c70. world axes.
+// 0x00165c70. world axes. pc (engine 0x10592e40): both axes are stored as floats before the third is taken.
 void MdtConstraintBodySetAxes(MdtConstraint* Constraint, INT Index, FLOAT PX, FLOAT PY, FLOAT PZ, FLOAT OX, FLOAT OY, FLOAT OZ)
 {
     FLOAT P[3] = { PX, PY, PZ };
     FLOAT O[3] = { OX, OY, OZ };
-    FLOAT Third[3];
-    MakeAxes(P, O, Third);
+    if (!(fabs(Dot(P, P) - 1.0) < 0.001f))
+        MeVector3Normalize(P);
+    if (!(fabs(Dot(O, O) - 1.0) < 0.001f))
+        MeVector3Normalize(O);
+    const FLOAT Third[3] = { Round(CrossAt(P, O, 0)), Round(CrossAt(P, O, 1)), Round(CrossAt(P, O, 2)) };
     MdtBody* Body = Constraint->Body[Index];
     MdtConvertVector(nullptr, P, Body, Constraint->Frame[Index].Primary);
     MdtConvertVector(nullptr, O, Body, Constraint->Frame[Index].Orthogonal);

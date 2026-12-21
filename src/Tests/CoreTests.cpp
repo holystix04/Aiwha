@@ -8,12 +8,14 @@
 #include <vector>
 
 #include "Core.h"
+#include "Karma.h"
 #include "UnMath.h"
 #include "CTMarkersClasses.h"
 #include "IpDrvClasses.h"
 #include "XGameClasses.h"
 #include "XInterfaceLiveClasses.h"
 #include "FConfigCacheIni.h"
+#include "PCSort.h"
 #include "PortSave.h"
 #include "PortVideo.h"
 
@@ -889,6 +891,79 @@ namespace
         std::filesystem::remove_all(Dir);
     }
 
+    // a cube sunk into a slab a little off its middle. GJK settles only on the last try, whose first step stops it before
+    // it holds a point; the PC then reports the search's own starting direction, by the world's origin. the contact
+    // must be the one for a search that failed: along the line between the centres.
+    void TestKarmaContact()
+    {
+        McdFramework* Frame = McdInit(1, 10, 10, 0.95f);
+        McdPrimitivesRegisterTypes(Frame);
+        McdConvexMeshRegisterType(Frame);
+        McdConvexMeshConvexMeshRegisterInteraction(Frame);
+        INT* Request = McdFrameworkGetDefaultRequestPtr(Frame);
+        Request[0] = 10;
+        Request[1] = 1;
+
+        const auto Box = [Frame](FLOAT X, FLOAT Y, FLOAT Z) {
+            FLOAT Points[8][3];
+            for (INT i = 0; i < 8; i++)
+            {
+                Points[i][0] = i & 4 ? X : -X;
+                Points[i][1] = i & 2 ? Y : -Y;
+                Points[i][2] = i & 1 ? Z : -Z;
+            }
+            return McdConvexMeshCreateHull(Frame, Points[0], 8, 0.f);
+        };
+        McdGeometry* Cube = Box(0.5f, 0.5f, 0.5f);
+        McdGeometry* Slab = Box(4.f, 4.f, 0.5f);
+        const FLOAT World[3] = { 100.f, 50.f, 25.f };
+        const auto Collide = [&](FLOAT X, FLOAT Y, FLOAT Z, McdContact* Contacts, McdIntersectResult& Result) {
+            alignas(16) FLOAT CubeTM[16] = { 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f,
+                World[0] + X, World[1] + Y, World[2] + Z, 1.f };
+            alignas(16) FLOAT SlabTM[16] = { 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f,
+                World[0], World[1], World[2], 1.f };
+            McdModel* A = McdModelCreate(Cube);
+            McdModel* B = McdModelCreate(Slab);
+            McdModelSetTransformPtr(A, CubeTM);
+            McdModelSetTransformPtr(B, SlabTM);
+            McdModelUpdate(A);
+            McdModelUpdate(B);
+            McdModelPair* Pair = McdModelPairCreate(A, B);
+            McdHello(Pair);
+            Result = {};
+            Result.Pair = Pair;
+            Result.Contacts = Contacts;
+            Result.ContactMaxCount = 20;
+            McdIntersect(Pair, &Result);
+            McdGoodbye(Pair);
+            McdModelPairDestroy(Pair);
+            McdModelDestroy(A);
+            McdModelDestroy(B);
+        };
+
+        McdContact Contacts[21] = {};
+        McdIntersectResult Result;
+        Collide(2.f, 2.f, 0.875f, Contacts, Result);
+        const FLOAT Length = sqrtf(2.f * 2.f + 2.f * 2.f + 0.875f * 0.875f);
+        const McdContact& C = Contacts[0];
+        Check(Result.Touch && Result.ContactCount == 1, "a search that found nothing still gives one contact");
+        Check(fabsf(C.Normal[0] - 2.f / Length) < 1e-4f && fabsf(C.Normal[1] - 2.f / Length) < 1e-4f
+            && fabsf(C.Normal[2] - 0.875f / Length) < 1e-4f, "its normal runs between the two centres");
+        Check(C.Separation == 0.f, "it does not push");
+        Check(fabsf(C.Position[0] - World[0]) < 1.f && fabsf(C.Position[1] - World[1]) < 1.f
+            && fabsf(C.Position[2] - World[2]) < 1.f, "it lies by the pair, not by the world's origin");
+
+        Collide(2.f, 2.f, 0.99f, Contacts, Result);
+        Check(Result.Touch && Result.ContactCount == 4 && Contacts[0].Normal[2] > 0.999f
+            && fabsf(Contacts[0].Separation + 0.01f) < 1e-3f, "a cube resting on a slab has its four corners as contacts");
+        Collide(2.f, 2.f, 1.2f, Contacts, Result);
+        Check(!Result.Touch && Result.ContactCount == 0, "a cube above a slab does not touch it");
+
+        McdGeometryDestroy(Cube);
+        McdGeometryDestroy(Slab);
+        McdTerm(Frame);
+    }
+
     void TestExit()
     {
         UObject::StaticExit();
@@ -915,6 +990,111 @@ namespace
         Check(Seconds >= 0.002 && Seconds < 2.0, "a frame's time is counted");
         Check(Frame.Pad2 == 3 && Frame.Count == 0, "a frame's counts are shown");
         GStats = Old;
+    }
+
+    // arrays with many equal keys, and the order the PC game's own qsort leaves each one in: Order[i] is where the item
+    // that ends at i began. made by running that routine on the same arrays.
+    struct FSortCase
+    {
+        INT Shape, Count, Kinds, Seed;
+        std::vector<INT> Order;
+    };
+
+    const FSortCase SortCases[] = {
+        { 0, 2, 1, 1,
+            { 1, 0 } },
+        { 0, 5, 2, 2,
+            { 3, 0, 2, 4, 1 } },
+        { 0, 8, 3, 3,
+            { 1, 2, 7, 6, 5, 3, 0, 4 } },
+        { 3, 8, 2, 4,
+            { 6, 2, 4, 0, 5, 3, 7, 1 } },
+        { 0, 9, 2, 5,
+            { 6, 2, 5, 8, 4, 3, 1, 7, 0 } },
+        { 0, 9, 1, 6,
+            { 0, 1, 2, 3, 4, 5, 6, 7, 8 } },
+        { 0, 12, 3, 7,
+            { 0, 6, 3, 11, 5, 9, 7, 8, 1, 4, 10, 2 } },
+        { 1, 12, 4, 8,
+            { 1, 2, 0, 4, 5, 3, 6, 7, 8, 10, 11, 9 } },
+        { 2, 12, 4, 9,
+            { 10, 9, 11, 8, 7, 6, 4, 3, 5, 1, 0, 2 } },
+        { 3, 16, 3, 10,
+            { 0, 12, 9, 3, 15, 6, 7, 4, 1, 10, 13, 11, 2, 5, 14, 8 } },
+        { 0, 17, 4, 11,
+            { 1, 4, 3, 12, 14, 15, 0, 10, 8, 7, 16, 5, 9, 13, 2, 6, 11 } },
+        { 0, 24, 2, 12,
+            { 23, 19, 18, 22, 9, 7, 6, 5, 8, 4, 10, 3, 12, 13, 14, 15, 16, 17, 2, 1, 20, 21, 11, 0 } },
+        { 0, 33, 5, 13,
+            { 0, 30, 27, 32, 15, 8, 6, 20, 5, 1, 28, 24, 19, 18, 3, 2, 12, 10, 31, 17, 29, 21, 26, 4, 11, 22, 7, 13,
+            14, 9, 23, 25, 16 } },
+        { 3, 33, 4, 14,
+            { 0, 28, 24, 20, 4, 16, 12, 8, 32, 9, 21, 29, 17, 13, 5, 1, 25, 18, 30, 26, 10, 22, 6, 14, 2, 3, 27, 15,
+            11, 19, 23, 31, 7 } },
+        { 2, 40, 6, 15,
+            { 38, 37, 36, 35, 34, 33, 39, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 18, 17, 16, 15, 14, 13, 19, 12,
+            11, 10, 9, 8, 7, 6, 4, 3, 2, 1, 0, 5 } },
+        { 0, 48, 7, 16,
+            { 42, 46, 14, 32, 4, 26, 21, 36, 33, 9, 28, 3, 8, 13, 2, 7, 22, 17, 44, 38, 5, 16, 41, 47, 27, 0, 34, 12,
+            35, 40, 30, 6, 10, 15, 23, 45, 11, 37, 25, 39, 24, 20, 43, 31, 29, 1, 19, 18 } },
+        { 0, 64, 3, 17,
+            { 61, 1, 42, 3, 40, 38, 37, 45, 8, 9, 35, 34, 53, 13, 52, 50, 25, 49, 18, 24, 20, 23, 47, 43, 48, 16, 26, 27,
+            28, 29, 30, 31, 46, 33, 11, 54, 55, 6, 5, 39, 58, 41, 59, 21, 44, 36, 32, 22, 19, 17, 15, 51, 14, 12, 10, 7,
+            56, 57, 4, 2, 60, 0, 62, 63 } },
+        { 0, 100, 9, 18,
+            { 73, 88, 58, 92, 98, 25, 39, 41, 96, 3, 2, 64, 43, 65, 29, 68, 8, 50, 75, 77, 20, 44, 38, 89, 33, 87, 54, 45,
+            28, 21, 95, 40, 11, 49, 61, 17, 69, 37, 18, 7, 81, 67, 0, 1, 86, 83, 26, 99, 15, 31, 32, 16, 62, 94, 74, 76,
+            91, 5, 35, 59, 19, 53, 79, 63, 42, 46, 85, 56, 71, 24, 12, 10, 72, 23, 60, 22, 57, 36, 13, 97, 14, 4, 82, 48,
+            84, 9, 80, 78, 70, 27, 90, 30, 66, 93, 34, 6, 55, 52, 51, 47 } },
+    };
+
+    // an item is its key, where it began, and padding to Width bytes
+    bool SortsAsThePC(const FSortCase& Case, size_t Width)
+    {
+        std::vector<BYTE> Items(Case.Count * Width);
+        DWORD Random = Case.Seed;
+        for (INT i = 0; i < Case.Count; i++)
+        {
+            Random = Random * 1103515245 + 12345;
+            const INT Keys[4] = { static_cast<INT>((Random >> 16) % Case.Kinds), i * Case.Kinds / Case.Count,
+                (Case.Count - 1 - i) * Case.Kinds / Case.Count, i % Case.Kinds };
+            const INT Item[2] = { Keys[Case.Shape], i };
+            memset(&Items[i * Width], i, Width);
+            memcpy(&Items[i * Width], Item, sizeof(Item));
+        }
+        PCQsort(Items.data(), Case.Count, Width, [](const void* A, const void* B) {
+            INT X, Y;
+            memcpy(&X, A, sizeof(X));
+            memcpy(&Y, B, sizeof(Y));
+            return (X > Y) - (X < Y);
+        });
+        for (INT i = 0; i < Case.Count; i++)
+        {
+            INT Began;
+            memcpy(&Began, &Items[i * Width + sizeof(INT)], sizeof(Began));
+            if (Began != Case.Order[i])
+                return false;
+            // the rest of the item came along
+            for (size_t j = 2 * sizeof(INT); j < Width; j++)
+            {
+                if (Items[i * Width + j] != static_cast<BYTE>(Began))
+                    return false;
+            }
+        }
+        return true;
+    }
+
+    void TestSort()
+    {
+        for (const FSortCase& Case : SortCases)
+        {
+            Check(static_cast<INT>(Case.Order.size()) == Case.Count, "a sort case is whole");
+            Check(SortsAsThePC(Case, 8) && SortsAsThePC(Case, 20), "equal items come out in the PC's order");
+        }
+        INT One = 5;
+        PCQsort(&One, 1, sizeof(One), [](const void*, const void*) { return 1; });
+        PCQsort(nullptr, 0, sizeof(One), [](const void*, const void*) { return 1; });
+        Check(One == 5, "a single item stays");
     }
 }
 
@@ -952,6 +1132,7 @@ int main()
     TestPackageSearch();
     TestCoreDetails();
     TestMath();
+    TestSort();
     TestStats();
     TestNativeLayouts();
     TestLoadEngine();
@@ -959,6 +1140,7 @@ int main()
     TestURL();
     TestLifetimes();
     TestVideoSettings();
+    TestKarmaContact();
     TestExit();
 
     printf(Failures ? "%d test(s) failed\n" : "all tests passed\n", Failures);

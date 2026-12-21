@@ -2777,7 +2777,7 @@ APawn::ETestMoveResult APawn::walkMove(FVector Delta, FCheckResult& Hit, AActor*
         if (GoalActor && Hit.Actor == GoalActor)
             return HitGoal(GoalActor);
         XLevel->MoveActor(this, Down, Rotation, Hit, 1, 1, 0, 0, 0);
-        if (Hit.Time < 1.f && Hit.Normal.Z < 0.7f)
+        if (Hit.Time < 1.f && Hit.Normal.Z < 0.7)
         {
             XLevel->FarMoveActor(this, StepLocation, 1, 1, 0);
             return TESTMOVE_Stopped;
@@ -2786,7 +2786,7 @@ APawn::ETestMoveResult APawn::walkMove(FVector Delta, FCheckResult& Hit, AActor*
 
     const FVector BeforeDrop = Location;
     XLevel->MoveActor(this, FVector(0.f, 0.f, GravDir * 37.f), Rotation, Hit, 1, 1, 0, 0, 0);
-    if (Hit.Time == 1.f || Hit.Normal.Z < 0.7f)
+    if (Hit.Time == 1.f || Hit.Normal.Z < 0.7)
     {
         XLevel->FarMoveActor(this, BeforeDrop, 1, 1, 0);
         return TESTMOVE_Fell;
@@ -2932,7 +2932,7 @@ UBOOL APawn::jumpLanding(FVector TestVel, UBOOL bMoveActor)
         {
             if (Hit.Time < 1.f)
             {
-                if (0.7f <= Hit.Normal.Z)
+                if (0.7 <= Hit.Normal.Z)
                 {
                     bDone = 1;
                 }
@@ -2947,7 +2947,7 @@ UBOOL APawn::jumpLanding(FVector TestVel, UBOOL bMoveActor)
                         XLevel->MoveActor(this, Slide, Rotation, Hit, 1, 1, 0, 0, 0);
                         if (Hit.Time < 1.f)
                         {
-                            if (0.7f <= Hit.Normal.Z)
+                            if (0.7 <= Hit.Normal.Z)
                                 bDone = 1;
                             FVector Desired = Adjusted;
                             const FLOAT AdjustedSquared = Adjusted.SizeSquared();
@@ -2955,7 +2955,7 @@ UBOOL APawn::jumpLanding(FVector TestVel, UBOOL bMoveActor)
                                 Desired = Adjusted * (1.f / appSqrt(AdjustedSquared));
                             TwoWallAdjust(Desired, Slide, Hit.Normal, OldHitNormal, Hit.Time);
                             XLevel->MoveActor(this, Slide, Rotation, Hit, 1, 1, 0, 0, 0);
-                            if (0.7f <= Hit.Normal.Z)
+                            if (0.7 <= Hit.Normal.Z)
                                 bDone = 1;
                         }
                     }
@@ -3452,9 +3452,9 @@ INT ACoverPoint::AddMyMarker(AActor* Scout)
         return SizeSquared != 0.f ? appSqrt(SizeSquared) : 0.f;
     };
 
-    // the floor under the point, 500 down
-    FVector Floor(0.f, 0.f, 0.f);
-    if (Trace(FVector(Location.X, Location.Y, Location.Z - 500.f), Location, 0x86))
+    // the floor under the point, 500 down. pc (engine 0x1047c9e0): with nothing there, the trace's end.
+    FVector Floor(Location.X, Location.Y, Location.Z - 500.f);
+    if (Trace(Floor, Location, 0x86))
         Floor = Hit.Location;
     const FVector Base(Floor.X, Floor.Y, Floor.Z + 15.f);
 

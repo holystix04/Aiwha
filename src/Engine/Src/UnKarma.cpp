@@ -716,7 +716,8 @@ namespace
         Data->NormalCount = 0;
         Data->VertexCount = 0;
 
-        // port: the xbox walks all 64 slots; the ones past the level's zones only give the level info again
+        // port: the xbox walks all 64 slots; the ones past the level's zones only give the level info again,
+        // whose own terrain list ListZoneTerrains always leaves empty
         for (INT iZone = 0; iZone < Level->Model->NumZones; iZone++)
         {
             AZoneInfo* Zone = static_cast<AZoneInfo*>(Level->GetZoneActor(iZone));

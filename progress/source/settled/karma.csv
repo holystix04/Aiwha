@@ -23,6 +23,10 @@ address,kind,side,value,note
 001a8330,callee,ours,MeVector3PlaneSpace,"the Xbox calls the per-file copy 0x001a6f50 named in our comment; it differs only in loading 1.0 as a float, not a double"
 001aa9f0,callee,ours,MeVector3PlaneSpace,"the Xbox calls the per-file copy 0x001a6f50 named in our comment; it differs only in loading 1.0 as a float, not a double"
 001b1b60,constant,ours,65280,the Xbox masks with 0xffffff00 and compares the low 16 bits with 0x200: the same test on a 16-bit value
+001b3c90,callee,xbox,MeVector3Normalize,the PC (engine.dll) normalizes in double precision; McdNormalize in McdConvex.cpp stands in for the shared float helper
+001b49b0,callee,xbox,MeVector3Normalize,the PC (engine.dll) normalizes in double precision; McdNormalize in McdConvex.cpp stands in for the shared float helper
+001b4cc0,callee,xbox,MeVector3Normalize,the PC (engine.dll) normalizes in double precision; McdNormalize in McdConvex.cpp stands in for the shared float helper
+001b5040,callee,xbox,MeVector3Normalize,the PC (engine.dll) normalizes in double precision; McdNormalize in McdConvex.cpp stands in for the shared float helper
 001b5810,constant,ours,-1e+20,the Xbox stores -1e20f as the immediate 0xe0ad78ec
 001bf420,callee,ours,McdCylinderEdgeCrossings,the Xbox calls the per-file copy 0x001befb0; our Lines lambda is called twice where the Xbox doubles the calls
 001bf420,callee,ours,McdCylinderEdgeInside,the Xbox calls the per-file copy 0x001bf0b0; our Lines lambda is called twice where the Xbox doubles the calls
@@ -60,6 +64,10 @@ address,kind,side,value,note
 001de240,callee,ours,qh_appendmergeset,the Xbox inlines qh_appendmergeset: its qh_memalloc_ (0x001d8420) and qh_setappend (0x001d3e40) calls appear here
 001e0ec0,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
 001e24b0,callee,ours,qh_appendmergeset,the Xbox inlines qh_appendmergeset: its qh_memalloc_ (0x001d8420) and qh_setappend (0x001d3e40) calls appear here
+001e36c0,callee,xbox,MeVector3Normalize,the PC (engine.dll) normalizes in double precision; McdNormalize in McdConvex.cpp stands in for the shared float helper
+001e3b10,callee,xbox,MeVector3Normalize,the PC (engine.dll) normalizes in double precision; McdNormalize in McdConvex.cpp stands in for the shared float helper
+001e4830,callee,xbox,MeMatrix4TMTransform,the PC (engine.dll) sums in double precision; McdTransform in McdConvex.cpp stands in for the shared float helper
+001e4830,callee,xbox,MeVector3Normalize,the PC (engine.dll) normalizes in double precision; McdNormalize in McdConvex.cpp stands in for the shared float helper
 001ec0d0,constant,ours,600,"our 0600 is octal; the Xbox passes 0x180, the same permissions"
 001edf30,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
 001f0580,constant,xbox,0.25,qh_printstatistics prints only under qhull's statistics options or at an error exit; it changes no hull
