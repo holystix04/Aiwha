@@ -187,6 +187,7 @@ Ghidra's first pass missed about 15% of the code (functions reached only through
 - Karma splits a frame into two steps once the frame takes 0.025 s (`ME_DO_DOUBLETICK_TIMESTEP` in `Aiwha.ini`). That is the engine's compiled default. The game's `System.ini`, the PC's and the Xbox's alike, raises it to about 1/15 s. So above 15 fps every frame is one step of the whole frame, and below 40 fps that step is longer than the engine's default allows. A part thrown at the floor then moves its own thickness in a step: a droid knee thrown down at about 1,150 units a second moves 40 to 50 units per step at 30 fps. Its centre lands below the floor's plane, and the box against triangle test then pushes it down, not up: the contact normal points 30 degrees off straight down, with 37 units of penetration. It falls out of the world. On the PC this only shows at low frame rates.
   - **What the split fixed:** two driven runs each of RAS_04D and GEO_01C at about 30 fps. With the game's value, 7 parts fell out of the world; with the split, 1 did.
   - **What it costs:** Karma took 0.23 to 0.27% of the frame before, and 0.57 to 0.75% after. In the busiest 5 second windows it took 1.4 to 1.6% before and 2.2 to 3.0% after: about 0.5 ms more a frame at 30 fps.
+  - **The normals that push down are the PC's own.** The PC's Karma code was run on the same shapes and floors as ours: boxes, cylinders, capsules and hulls sunk to several depths into flat and gridded triangle floors. A hull sunk past its middle gets normals 15 to 30 degrees off straight down on the PC as well. So the shorter step stays the port's answer, and the tests are left as the PC has them.
   - **What it does not fix:** a part that has just become solid gets no level contacts on its first step. It starts with null geometry and gets its real one in `KSetActorCollision`, with no box update until `physKarma` moves it. The PC does the same (engine `0x1058b5c0`).
 
 ## Generated native classes
@@ -664,6 +665,19 @@ The library inside `engine.dll` was read against `src/Karma`: the world, bodies,
 - **Transforms of offset models** (`MeMatrix4TMCompose`, `0x105fba80`) and **world axes of a constraint** (`MdtConstraintBodySetAxes`, `0x10592e40`). The first is summed in doubles and rounded once, and the second rounds both axes before it takes the third from them. Both moved the last digit in ours.
 - **Port: messages.** A fatal error of the library opens a message box on the PC. Ours prints it with the others and ends the game the same way. The PC throws the library's debug messages away; ours would print them, but nothing sends one.
 - **Port: pools that grow.** The PC has a second set of pool functions, which make each struct as it is asked for. Nothing in the game uses it, and it is left out.
+
+## Karma's collision library compared with the PC's
+
+The PC's functions were run in an emulator and ours natively, on the same random shapes and places, and the results compared number by number. Begun on 2026-12-21 with the hull tests (GJK, EPA and the clipping of the two faces, engine `0x105ccf90` to `0x105d3010`).
+
+- **The PC computes in double precision.** Karma's code on the PC uses the x87, which Direct3D is asked to leave at 53 bits (see `docs/pc-renderer.md`). A dot product, a length or a transformed point is rounded to a float only when it is stored. Ours rounded each product and sum. GJK works on differences of points at map coordinates, so the rounding decided when it stopped: of 1,500 pairs of hulls, 63 differed from the PC by more than rounding. With the sums in double, one does.
+
+This one differs on purpose:
+
+- **A contact made from nothing** (`McdConvexDistance`, engine `0x105ce760`, with `McdGJK`, `0x105ce400`). When two hulls overlap and neither GJK nor EPA settles, the PC tries again with one hull pushed along the line between their centres, up to four times. The last push is the sum of both radii, and the tolerance grows with it. That lets GJK stop on its first step, before it holds a single point. The PC takes this for a touch: the normal is the direction every search starts from (0.5, 0.6, 0.6245), and the point lies near the world's origin, thousands of units from the pair. It happened in 90 of the 1,500 pairs, on the PC and in the port alike, and every one of the 90 overlaps. With such a contact the solver loses a pivot, and the engine stops the body or destroys it (`SimError`).
+  - **What the port does:** it counts that search as one that did not settle, which leads to the PC's own answer for a pair it gives up on: one contact near the second hull's centre, with the normal along the line between the centres and a separation of 0. The port already stops at crashes and overruns of the original, and a result read from an empty search is of that kind.
+  - **What it does not do:** the contact only stops the two from closing in along that line. In all 90 pairs the line ran nearly at right angles to the shortest way out, so it does not push a deeply sunk body out of a floor. It is the PC's own give-up contact, so it stays as it is.
+  - **When it acts:** only when the result would count as touching once the push is taken back out. A pair that is really apart may also stop on the first step; that answer is right, and it stays untouched.
 
 ## Music on Geo_01a
 

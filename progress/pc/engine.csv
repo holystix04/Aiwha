@@ -16489,7 +16489,7 @@ address,size,status,xbox,how,name
 105cdff0,127,same,001b45a0,by hand,McdGJKUpdateDots
 105ce070,912,same,001b4620,by hand,McdGJKDeterminants
 105ce400,860,same,001b49b0,by hand,McdGJK
-105ce760,924,same,001b4cc0,calls; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,McdConvexDistance
+105ce760,924,same,001b4cc0,calls; reviewed: port: the pc also takes a touch from a search that stopped on its first step with no point; ours counts it as not settled. see docs/findings.md,McdConvexDistance
 105ceb00,31,library,,"inlined into McdConvexDistance on the Xbox; reviewed: the karma physics library (MathEngine): the dot product of two vectors, which only McdConvexDistance (105ce760) calls; src/Karma has it inline there",FUN_105ceb00
 105ceb20,98,inline,,"inlined into McdConvexDistance on the Xbox; reviewed: the karma library: the second helper the pc's McdConvexDistance calls, which the xbox's (001b4cc0) inlines",FUN_105ceb20
 105ceb90,247,same,001b5040,calls,McdConvexWarmStart
