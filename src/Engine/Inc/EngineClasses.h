@@ -6937,6 +6937,8 @@ public:
 class UAnimation : public UObject
 {
     DECLARE_CLASS(UAnimation, UObject, 0x40, UObject)
+public:
+#include "CppText/UAnimation.h"
 };
 
 // 632 bytes on the xbox

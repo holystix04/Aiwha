@@ -80,7 +80,8 @@ same with a thread that decodes ahead. Voices are sounds like any other. `windrv
 sound, and neither does the port.
 
 A full screen movie is stretched over the whole picture on both. The PC has no Bink: `GetNewMovie` (`d3ddrv.dll`
-`0x100161a0`) opens RoQ files and what DirectShow plays, and the game ships only `.avi` and `.mpg`.
+`0x100161a0`) opens RoQ files and what DirectShow plays, and the game ships only `.avi` and `.mpg`. For that reason
+`FRoQMovie` and `FRoQData` are marked `not compared` in the reading record.
 
 ## What still differs
 
