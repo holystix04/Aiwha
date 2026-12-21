@@ -351,6 +351,16 @@ namespace
         const TArray<FString> Found = GFileManager->FindFiles(*(Root * TEXT("Save") * TEXT("Profile_*")), 0, 1);
         Check(Found.Num() == 1 && Found[0] == TEXT("Profile_One"), "folders found at a full path");
 
+#if !defined(__APPLE__)
+        // a name as a player types it, in windows-1252, is one the host takes, and it is found again as it was typed
+        const FString Typed(TEXT("Zo\xe9 \xfc\x80"));
+        const FString TypedFile = Root * TEXT("Save") * *Typed * TEXT("User.ini");
+        Check(GFileManager->MakeDirectory(*(Root * TEXT("Save") * *Typed), 1) && appSaveStringToFile(FString(TEXT("123")), *TypedFile), "a folder with an accented name");
+        Check(GFileManager->FileSize(*TypedFile) == 3, "a file in it");
+        const TArray<FString> Accented = GFileManager->FindFiles(*(Root * TEXT("Save") * TEXT("Zo*")), 0, 1);
+        Check(Accented.Num() == 1 && Accented[0] == Typed, "an accented name found as it was typed");
+#endif
+
         // the working directory takes a full path, and ../Save is beside it
         const FString Old = GFileManager->GetDefaultDirectory();
         GFileManager->MakeDirectory(*(Root * TEXT("System")), 0);

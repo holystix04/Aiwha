@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <string>
 #include <vector>
 
@@ -134,6 +135,22 @@ namespace
     // a critical error, or an exception nothing caught, ends in abort()
     void OnAbort(int)
     {
+        // a critical error is in the log already; an exception is not
+        if (const std::exception_ptr Thrown = std::current_exception())
+        {
+            try
+            {
+                std::rethrow_exception(Thrown);
+            }
+            catch (const std::exception& Error)
+            {
+                fprintf(stderr, "stopped by an exception: %s\n", Error.what());
+            }
+            catch (...)
+            {
+                fprintf(stderr, "stopped by an exception\n");
+            }
+        }
         fflush(stdout);
         fflush(stderr);
         TellStopped("an error it could not recover from");
