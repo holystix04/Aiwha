@@ -307,7 +307,10 @@ namespace
                 DOUBLE Across = 1. - McdMul(Axis, Axis);
                 if (i != 0)
                     Across = static_cast<FLOAT>(Across);
-                const FLOAT Root = Across > 0. ? static_cast<FLOAT>(sqrt(Across)) : 0.f;
+                // z's root is not rounded
+                DOUBLE Root = Across > 0. ? sqrt(Across) : 0.;
+                if (i != 2)
+                    Root = static_cast<FLOAT>(Root);
                 const DOUBLE Sum = McdMul(fabsf(Axis), Cylinder->HalfHeight) + McdMul(Root, Cylinder->Radius);
                 E[i] = i != 0 ? static_cast<FLOAT>(Sum) : Sum;
             }
@@ -833,8 +836,9 @@ namespace
         }
         for (INT i = 0; i < 3; i++)
         {
-            Min[i] = TM[12 + i] - Min[i] - Mesh->Fatness;
-            Max[i] = TM[12 + i] + Max[i] + Mesh->Fatness;
+            // pc (engine 0x105cc240): in double precision
+            Min[i] = static_cast<FLOAT>(static_cast<DOUBLE>(TM[12 + i]) - Min[i] - Mesh->Fatness);
+            Max[i] = static_cast<FLOAT>(static_cast<DOUBLE>(TM[12 + i]) + Mesh->Fatness + Max[i]);
         }
     }
 
@@ -4158,14 +4162,16 @@ namespace
         // 0 an end face, 1 the side, 2 the rim
         INT Feature = 0;
         const FLOAT AbsZ = fabsf(Center[2]);
-        FLOAT Best = AbsZ - Radius - HalfHeight;
+        // pc (engine 0x105c29f0): the distances are compared before they are rounded
+        FLOAT Best = static_cast<FLOAT>(static_cast<DOUBLE>(AbsZ) - Radius - HalfHeight);
         if (Best > Padding)
             return 0;
-        const FLOAT Across = sqrtf(Center[0] * Center[0] + Center[1] * Center[1]);
-        const FLOAT Side = Across - CylinderRadius - Radius;
+        const DOUBLE AcrossRoot = sqrt(McdMul(Center[0], Center[0]) + McdMul(Center[1], Center[1]));
+        const FLOAT Across = static_cast<FLOAT>(AcrossRoot);
+        const DOUBLE Side = AcrossRoot - CylinderRadius - Radius;
         if (Side > Best)
         {
-            Best = Side;
+            Best = static_cast<FLOAT>(Side);
             Feature = 1;
             if (Side > Padding)
                 return 0;
@@ -4177,13 +4183,16 @@ namespace
         {
             const FLOAT Scale = CylinderRadius / Across;
             const FLOAT Z = Center[2] > 0.f ? HalfHeight : -HalfHeight;
-            Rim[0] = Scale * Center[0] - Center[0];
-            Rim[1] = Scale * Center[1] - Center[1];
+            Rim[0] = static_cast<FLOAT>(McdMul(Scale, Center[0]) - Center[0]);
+            Rim[1] = static_cast<FLOAT>(Scale * Center[1]) - Center[1];
             Rim[2] = Z - Center[2];
-            const FLOAT Distance = McdVector3NormalizeLength(Rim) - Radius;
+            const DOUBLE Length = sqrt(McdVector3Dot(Rim, Rim));
+            if (Length != 0.)
+                McdVector3Unit(Rim, Length);
+            const DOUBLE Distance = Length - Radius;
             if (Distance > Best)
             {
-                Best = Distance;
+                Best = static_cast<FLOAT>(Distance);
                 Feature = 2;
                 if (Distance > Padding)
                     return 0;
@@ -4200,10 +4209,10 @@ namespace
         }
         else if (Feature == 1)
         {
-            const FLOAT Inverse = Across != 0.f ? 1.f / Across : 0.f;
+            const DOUBLE Inverse = Across != 0.f ? 1. / Across : 0.;
             Normal[2] = 0.f;
-            Normal[0] = -(Inverse * Center[0]);
-            Normal[1] = -(Inverse * Center[1]);
+            Normal[0] = static_cast<FLOAT>(-(Inverse * Center[0]));
+            Normal[1] = static_cast<FLOAT>(-(Inverse * Center[1]));
             *Dims = 0x303;
             *Curvature = CylinderRadius;
         }
@@ -4215,7 +4224,7 @@ namespace
             *Dims = 0x301;
             *Curvature = 0.f;
         }
-        Position[0] = Radius * Normal[0] + Center[0];
+        Position[0] = static_cast<FLOAT>(McdMul(Radius, Normal[0]) + Center[0]);
         Position[1] = Radius * Normal[1] + Center[1];
         Position[2] = Radius * Normal[2] + Center[2];
         return 1;
@@ -4734,14 +4743,14 @@ namespace
 
     // 0x001e9b00, and its copy 0x001c22b0 for the cylinder. name invented. the same edge's part below the plane:
     // both its ends.
-    void McdBoxEdgeBelow(const FLOAT* Origin, const FLOAT* Dir, FLOAT** End, FLOAT InvZ)
+    void McdBoxEdgeBelow(const FLOAT* Origin, const FLOAT* Dir, FLOAT** End, FLOAT InvZ, UBOOL RoundX = 0)
     {
         FLOAT Lo = -1.f;
         FLOAT Hi = 1.f;
         if (!McdClipBelowPlane(Origin, Dir, &Lo, &Hi, InvZ))
             return;
-        McdEdgePointAdd(Origin, Dir, Lo, End, 0);
-        McdEdgePointAdd(Origin, Dir, Hi, End, 0);
+        McdEdgePointAdd(Origin, Dir, Lo, End, RoundX);
+        McdEdgePointAdd(Origin, Dir, Hi, End, RoundX);
     }
 
     // 0x001e9bd0. name invented. the box's points at or below the plane z = 0, the box given by Rel in the plane's
@@ -4871,9 +4880,9 @@ namespace
                 O[i] = Sign > 0.f ? V[i] + T[i] : T[i] - V[i];
             return O;
         };
-        McdBoxEdgeBelow(Origin(RW, 1.f), HA, End, InvA);
-        McdBoxEdgeBelow(Origin(RU, 1.f), HA, End, InvA);
-        McdBoxEdgeBelow(Origin(RW, -1.f), HA, End, InvA);
+        McdBoxEdgeBelow(Origin(RW, 1.f), HA, End, InvA, 1);
+        McdBoxEdgeBelow(Origin(RU, 1.f), HA, End, InvA, 1);
+        McdBoxEdgeBelow(Origin(RW, -1.f), HA, End, InvA, 1);
         McdBoxEdgeBelow(Origin(RU, -1.f), HA, End, InvA);
         McdBoxEdgeCrossings(Origin(HA, 1.f), RU, End, InvU);
         McdBoxEdgeCrossings(Origin(HA, -1.f), RU, End, InvU);
@@ -4936,8 +4945,9 @@ namespace
                 McdVector3Unit(U, Length);
             McdVector3Cross(W, U, Axis);
         }
-        *Depth = static_cast<FLOAT>(Rel[14] - (McdMul(fabsf(W[2]), Radius) + McdMul(fabsf(Axis[2]), HalfHeight)));
-        if (*Depth > Padding)
+        const DOUBLE Low = Rel[14] - (McdMul(fabsf(W[2]), Radius) + McdMul(fabsf(Axis[2]), HalfHeight));
+        *Depth = static_cast<FLOAT>(Low);
+        if (Low > Padding)
             return 0;
         McdCylinderPlanePoints(U, W, End, Radius, HalfHeight, Axis, Rel);
         return 1;
@@ -4969,7 +4979,7 @@ namespace
         Result->Normal[1] = TM2[9];
         Result->Normal[2] = TM2[10];
         // the cylinder's feature: an end face when upright, the side when flat, else the rim
-        const FLOAT Z2 = Rel[10] * Rel[10];
+        const DOUBLE Z2 = McdMul(Rel[10], Rel[10]);
         INT Dims1;
         if (Z2 > 0.999999f)
             Dims1 = 2;
@@ -4982,7 +4992,7 @@ namespace
             if (Result->ContactCount >= Result->ContactMaxCount)
                 break;
             const FLOAT Separation = P[2];
-            if (!(Separation < Depth * 0.01f))
+            if (!(Separation < McdMul(Depth, 0.01f)))
                 continue;
             McdTransformPoint(TM2, P, Contact->Position);
             Contact->Dims = static_cast<_WORD>(Dims1 | 0x200);
