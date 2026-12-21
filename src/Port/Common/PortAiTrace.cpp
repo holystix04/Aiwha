@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 #include <vector>
 
 // UnPortClient.cpp: a key held for a dev aid, which the check for keys the keyboard has let go leaves alone
@@ -554,6 +555,58 @@ void RunAiTrace(UViewport* Viewport)
                 A->Location.Y, A->Location.Z, *A->Tag, *A->Event);
             DumpProperties(A);
         }
+    }
+    // AIWHA_AI_TRACE_NAMEREF=<name>[,<name>...]: once, every object of the map (actors, the actions of its scripts, volumes,
+    // markers) with a name or string property that holds that name, ignoring case: who sends or waits for an event that
+    // no actor's Event names, such as one a script's action triggers or a console command causes
+    static const char* RefName = getenv("AIWHA_AI_TRACE_NAMEREF");
+    static bool bRefDumped = false;
+    if (RefName && !bRefDumped && Now > 2.f)
+    {
+        bRefDumped = true;
+        // several names may be given, separated by commas
+        std::vector<FString> Names;
+        for (const char* Item = RefName; *Item;)
+        {
+            const char* End = strchr(Item, ',');
+            const std::string One(Item, End ? End - Item : strlen(Item));
+            if (!One.empty())
+                Names.push_back(FString(One.c_str()).Caps());
+            Item = End ? End + 1 : Item + One.size();
+        }
+        UObject* Map = Viewport->Actor->XLevel->GetOuter();
+        INT Found = 0;
+        for (INT i = 0; i < GObjObjects.Num(); i++)
+        {
+            UObject* O = GObjObjects[i];
+            if (!O || !O->IsIn(Map))
+                continue;
+            for (TFieldIterator<UProperty> It(O->GetClass()); It; ++It)
+            {
+                UProperty* P = *It;
+                UArrayProperty* Array = Cast<UArrayProperty>(P);
+                UProperty* Kind = Array ? Array->Inner : P;
+                if (!Cast<UNameProperty>(Kind) && !Cast<UStrProperty>(Kind))
+                    continue;
+                const INT Count = Array ? reinterpret_cast<FArray*>(reinterpret_cast<BYTE*>(O) + P->Offset)->Num() : P->ArrayDim;
+                for (INT Index = 0; Index < Count; Index++)
+                {
+                    BYTE* Data = Array ? static_cast<BYTE*>(reinterpret_cast<FArray*>(reinterpret_cast<BYTE*>(O) + P->Offset)->GetData()) + Index * Kind->GetElementSize()
+                                       : reinterpret_cast<BYTE*>(O) + P->Offset + Index * P->GetElementSize();
+                    const FString Value = Cast<UNameProperty>(Kind) ? FString(**reinterpret_cast<FName*>(Data)) : *reinterpret_cast<FString*>(Data);
+                    bool bHit = false;
+                    for (const FString& Wanted : Names)
+                        bHit = bHit || Value.Caps().InStr(*Wanted) >= 0;
+                    if (!bHit)
+                        continue;
+                    Found++;
+                    UObject* Outer = O->GetOuter();
+                    GLog->Logf(TEXT("AIN: %s (%s) in %s: %s[%d] = %s"), O->GetName(), O->GetClass()->GetName(), Outer ? Outer->GetName() : TEXT("none"),
+                        P->GetName(), Index, *Value);
+                }
+            }
+        }
+        GLog->Logf(TEXT("AIN: %d references to %s"), Found, RefName);
     }
     // AIWHA_AI_TRACE_SCRIPT=<scripted sequence>: once, its actions in order with their properties; then, every ten
     // seconds, which action each controller running it is at and in what state
