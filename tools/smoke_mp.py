@@ -253,6 +253,7 @@ def run_pair(job, args, slots, lock):
         travel = re.search(r"ProcessServerTravel: ([^.?\s]+)", server_text)
         later_map = travel.group(1).lower() if travel else None
         server_scores = [strip_kills(line) for line in re.findall(r"NT: server scores (.*)", server_text)]
+        server_scores_before_travel = [strip_kills(line) for line in re.findall(r"NT: server scores (.*)", server_text.split("ProcessServerTravel:")[0])]
         for index, (code, hung) in enumerate(ends, 1):
             text = (out / f"client{index}.txt").read_text(errors="replace")
             parsed = parse_log(text, args.exe, hung)
@@ -266,10 +267,15 @@ def run_pair(job, args, slots, lock):
                 followed.append(len(loads) > (2 if args.rejoin and index == 1 else 1) and loads[-1].lower() == later_map)
             seen = [line.strip() for line in re.findall(r"NT: client scores (.*)", text)]
             scores.append(seen[-1] if seen else "")
-            # the client's last scoreboard on the first map is one the server had
-            first_map = text.lower().split("state=gameended")[0]
+            # when the match ended, the client's last scoreboard on the first map is the server's last one: updates still
+            # reach it until it travels. in a match still going on, it is one the server had
+            lower = text.lower()
+            over = lower.find("state=gameended")
+            travels = lower.find("browse: ", over) if over >= 0 else -1
+            first_map = lower[:travels] if travels >= 0 else lower
             seen_first = [strip_kills(line) for line in re.findall(r"nt: client scores (.*)", first_map)]
-            matched.append(bool(seen_first) and seen_first[-1] in server_scores)
+            wanted = server_scores_before_travel[-1:] if travels >= 0 else server_scores
+            matched.append(bool(seen_first) and seen_first[-1] in wanted)
             counts = [int(n) for n in re.findall(r"NT: client pings own=\S+ adjusts=(\d+)", text)]
             adjusts.append(counts)
         # a map with too few player starts for its players: the game's script logs this when every start is taken

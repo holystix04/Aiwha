@@ -3813,7 +3813,7 @@ engine,10418230,UGameEngine::LoadHints(void),#108 #114 #119,as ours
 engine,104185b0,virtual UGameEngine::UnloadCurrentMap(void),#25 #95,port:
 engine,10419230,"virtual UGameEngine::Draw(class UViewport *, int, unsigned char *, int *)",#25,fixed
 engine,1041b920,virtual UGameEngine::Init(void),#25,port:
-engine,1041c5c0,"virtual UGameEngine::Exec(char const *, class FOutputDevice &)",#95,as ours
+engine,1041c5c0,"virtual UGameEngine::Exec(char const *, class FOutputDevice &)",#95 #131,as ours
 engine,1041d480,"virtual UGameEngine::Browse(class FURL const &, class TMap<class FString, class FString> const *, class FString &)",#25 #95,port:
 engine,1041de70,"virtual UGameEngine::LoadMap(class FURL const &, class UPendingLevel *, class TMap<class FString, class FString> const *, class FString &, bool)",#25 #95,port:
 engine,10420d90,virtual UGameEngine::Tick(float),#95,as ours
@@ -5407,9 +5407,9 @@ engine,1056c5f0,FUN_1056c5f0,#108,as ours
 engine,1056c880,virtual UChannel::Destroy(void),#99,as ours
 engine,1056c950,virtual UControlChannel::Destroy(void),#21 #99,as ours
 engine,1056c9d0,virtual UActorChannel::SetClosingFlag(void),#99,as ours
-engine,1056ca60,virtual UActorChannel::Destroy(void),#21 #99,as ours
+engine,1056ca60,virtual UActorChannel::Destroy(void),#21 #99 #131,as ours
 engine,1056cb90,virtual UFileChannel::Destroy(void),#21 #99,as ours
-engine,1056cc50,virtual UNetConnection::Destroy(void),#99,as ours
+engine,1056cc50,virtual UNetConnection::Destroy(void),#99 #131,as ours
 engine,1056cdb0,"UNetConnection::CreateChannel(enum EChannelType, int, int)",#99,as ours
 engine,1056cee0,UNetConnection::ReceiveFile(int),#99,as ours
 engine,1056d030,UDemoPlayPendingLevel::NotifyReceivedText,#21 #99,as ours
@@ -5661,6 +5661,21 @@ gameplay,10001530,UScriptedAction::GetActionActor(void),#12 #100,fixed
 gameplay,10002320,"UACTION_EnableAIVoice::execInitActionFor(struct FFrame &, void *)",#91 #100,as ours
 gameplay,100025d0,"virtual AScriptedSequence::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#100,as ours
 gameplay,10002bd0,virtual UScriptedAction::GetDescription(void) const,#100,as ours
+gamespymgr,10001290,GameSpyMgr::GetServerQueryNumResults(void) const,#131,as ours
+gamespymgr,100012b0,"GameSpyMgr::GetExtPlayerQueryResult(int, int)",#131,as ours
+gamespymgr,10001460,"static GameSpyMgr::SBCallback(struct _ServerBrowser *, enum SBCallbackReason, struct _SBServer *, void *)",#131,as ours
+gamespymgr,10001910,FUN_10001910,#131,as ours
+gamespymgr,10001980,"static GameSpyMgr::teamkey_callback(int, int, struct qr2_buffer_s *, void *)",#131,as ours
+gamespymgr,10001ca0,"GameSpyMgr::GetServerQueryResult(int, int)",#131,port:
+gamespymgr,10001ee0,GameSpyMgr::GetExtServerQueryResult(int),#131,port:
+gamespymgr,10002150,GameSpyMgr::BeginServerQuery(void),#131,port:
+gamespymgr,10002330,"GameSpyMgr::Exec(char const *, class FOutputDevice &)",#131,as ours
+gamespymgr,100027c0,"static GameSpyMgr::serverkey_callback(int, struct qr2_buffer_s *, void *)",#131,as ours
+gamespymgr,10002af0,"static GameSpyMgr::playerkey_callback(int, int, struct qr2_buffer_s *, void *)",#131,as ours
+gamespymgr,10002d40,"static GameSpyMgr::count_callback(enum qr2_key_type, void *)",#131,as ours
+gamespymgr,100091c0,FUN_100091c0,#131,as ours
+gamespymgr,10009220,FUN_10009220,#131,as ours
+gamespymgr,1000b540,FUN_1000b540,#131,port:
 ipdrv,10701000,UHTTPDownload::StaticConstructor,#113,as ours
 ipdrv,10701190,UHTTPDownload::TrySkipFile,#113,as ours
 ipdrv,10701250,UHTTPDownload::Destroy,#113,as ours
