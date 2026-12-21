@@ -2123,15 +2123,15 @@ core.dll,1011b960,inline,compiler-generated member-wise copy; the xbox inlines i
 core.dll,1011ba60,same,checked by hand: as our source; the xbox inlines it everywhere
 core.dll,1011c730,inline,FMatrix serialization from our headers; the xbox pair (FAttachAlias operator<<) is wrong
 core.dll,1011d300,same,checked by hand: as our source; the xbox inlines it everywhere
-core.dll,1011d340,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,1011d340,same,checked by hand: a constructor our source does not have; ours builds its core classes with the others
 core.dll,1011e3f0,inline,"TArray::InsertZeroed, from our headers' templates"
 core.dll,1011f8a0,same,"checked by hand: all six components under 0.0001, the xbox's 00147a64; exported, but no pc binary imports it"
 core.dll,1011f9e0,same,same calls and fields up to inlining; the builds compile it differently
-core.dll,10120a20,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,10120a20,same,checked by hand: a constructor our source does not have; ours builds its core classes with the others
 core.dll,10120d00,same,same calls and fields up to inlining; the builds compile it differently
 core.dll,10123170,same,checked by hand: as our source; the xbox inlines it everywhere
 core.dll,10123590,same,same calls and fields up to inlining; the builds compile it differently
-core.dll,10123a50,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,10123a50,same,checked by hand: a constructor our source does not have; ours builds its core classes with the others
 core.dll,10123c40,same,"checked by hand: our UState::FindHashedStruct: looks the name up in the first VfHash up the state chain; core calls it itself, no other pc binary imports it"
 core.dll,10123ca0,same,"checked by hand: the pc logs a found native to GNull, and in the editor checks only with -checkbind; the game is the same"
 core.dll,10124020,same,same calls and fields up to inlining; the builds compile it differently
@@ -2141,7 +2141,7 @@ core.dll,10125590,same,"checked by hand: as ours; the builds inline different he
 core.dll,10125f40,same,same calls and fields up to inlining; the builds compile it differently
 core.dll,101260e0,same,same calls and fields up to inlining; the builds compile it differently
 core.dll,10126200,same,"checked by hand: as ours, with the <Super>Defaults classes from the Properties package; the pc keeps Dependencies and PackageImports, which we read and discard, since nothing in the game reads them"
-core.dll,101267c0,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,101267c0,same,checked by hand: a constructor our source does not have; ours builds its core classes with the others
 core.dll,101270e0,inline,compiler-generated member-wise copy; the xbox inlines it
 core.dll,101271e0,same,same calls and fields up to inlining; the builds compile it differently
 core.dll,10127ba0,same,"checked by hand: as ours; the size check logs VERIFY and exits, then the replication tables"
@@ -2226,7 +2226,7 @@ core.dll,1014f410,same,checked by hand: FString::ReplaceMark with a number as ou
 core.dll,1014f4a0,same,same calls and fields up to inlining; the builds compile it differently
 core.dll,10153b00,same,checked by hand: as our source; the xbox inlines it everywhere
 core.dll,10153b10,same,same calls and fields up to inlining; the builds compile it differently
-core.dll,10154800,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,10154800,same,checked by hand: a constructor our source does not have; ours builds its core classes with the others
 core.dll,101548a0,same,same calls and fields up to inlining; the builds compile it differently
 core.dll,101548c0,same,same calls and fields up to inlining; the builds compile it differently
 core.dll,10154910,same,same calls and fields up to inlining; the builds compile it differently
@@ -2262,7 +2262,7 @@ core.dll,1015f610,same,"port: after binding a package's dll the pc registers its
 core.dll,1015f8f0,same,checked by hand: as ours; the extra strings are its localized errors' section names
 core.dll,1015fef0,same,checked by hand: as ours; the xbox looked in D:\System\
 core.dll,10160c50,same,same calls and strings; editor and commandlet export code
-core.dll,10160d10,same,checked by hand: as our source; the xbox inlines it everywhere
+core.dll,10160d10,same,checked by hand: a constructor our source does not have; ours builds its core classes with the others
 core.dll,10161360,same,"checked by hand: as ours; -CONFLICTS, -NOGC, 30000 objects, Transient package, UnrealShare remap"
 core.dll,10161860,same,"checked by hand: as ours; """"package """" names the load for BeginLoad"
 core.dll,10162a00,same,"checked by hand: UObject's native constructor; the xbox pair is UField's, which calls it"
