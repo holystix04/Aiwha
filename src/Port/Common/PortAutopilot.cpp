@@ -240,6 +240,7 @@ struct FAutopilot
         bGod = false;
         PossessedSince = 0.0;
         Waiting.clear();
+        LeftWhole.clear();
         LastWants.clear();
         Fallbacks.clear();
         ProgressSteps = 0;
@@ -343,16 +344,31 @@ struct FAutopilot
     // carries it, drawn HUDMarkerIconZOffset above that actor (the helmet's marker icons, UnRender.cpp)
     FVector IconOf(AActor* Target)
     {
-        ASquadMarker* Marker = Cast<ASquadMarker>(Target);
-        if (!Marker && Target->SquadMarker && Target->bDrawHUDMarkerIcon)
+        if (!Is(Target, "SquadMarker") && Target->SquadMarker && Target->bDrawHUDMarkerIcon)
             return Target->Location + FVector(0, 0, Target->HUDMarkerIconZOffset);
+        AActor* Carrier = IconCarrier(Target);
+        return Carrier ? Carrier->Location + FVector(0, 0, Carrier->HUDMarkerIconZOffset) : Target->Location;
+    }
+
+    // the actor a squad marker's icon is drawn over
+    AActor* IconCarrier(AActor* Target)
+    {
+        ASquadMarker* Marker = Cast<ASquadMarker>(Target);
         for (INT i = 0; Marker && i < Level->Actors.Num(); i++)
         {
             AActor* Actor = Level->Actors[i];
             if (Actor && !Actor->bDeleteMe && Actor->SquadMarker == Marker && Actor->bDrawHUDMarkerIcon)
-                return Actor->Location + FVector(0, 0, Actor->HUDMarkerIconZOffset);
+                return Actor;
         }
-        return Target->Location;
+        return nullptr;
+    }
+
+    // a squad marker is ordered by looking at its icon, so it is gone to where the icon is when that is far from the
+    // marker itself: on RAS_01C the marker for the rear turrets' terminal stands 4250 units from the terminal
+    AActor* OrderedAt(AActor* Target)
+    {
+        AActor* Carrier = Is(Target, "SquadMarker") ? IconCarrier(Target) : nullptr;
+        return Carrier && (Carrier->Location - Target->Location).Size() > 600.f ? Carrier : Target;
     }
 
     // where to shoot at an actor. a prop's mesh can stand well away from its pivot (the consoles of GEO_01C are 180
@@ -542,6 +558,15 @@ struct FAutopilot
         return "";
     }
 
+    // a prop that damage cannot hurt: ACTION_MakeInvulnerable sends it to the state None with bMakeGod, where Prop's
+    // global TakeDamage subtracts nothing, or to Invulnerable without; it is hurt only in a state of its own such as Damagable
+    std::set<AActor*> LeftWhole;
+    static bool Invulnerable(AActor* Actor)
+    {
+        const FStateFrame* Frame = Is(Actor, "Prop") ? Actor->GetStateFrame() : nullptr;
+        return Frame && (!Frame->StateNode || Frame->StateNode == Actor->GetClass() || !strcmp(Frame->StateNode->GetName(), "Invulnerable"));
+    }
+
     // a marker the squad can be ordered onto now
     bool Orderable(AActor* Actor)
     {
@@ -703,6 +728,8 @@ struct FAutopilot
 
     FVector PlaceOf(AActor* Target)
     {
+        if (AActor* Carrier = OrderedAt(Target); Carrier != Target)
+            return PlaceOf(Carrier);
         if (Is(Target, "Prop") && Alive(Target))
             return ShotAtFrom(Target);
         // a panel is worked from the side it faces
@@ -798,9 +825,11 @@ struct FAutopilot
             // a prop that fires the event when it is broken, such as a window to shoot out
             else if (Is(Actor, "Prop"))
             {
-                // in no state it takes no damage: a script made it invulnerable (ACTION_MakeInvulnerable) until later
-                if (Alive(Actor) && Actor->bCollideActors && strcmp(StateOf(Actor), Actor->GetClass()->GetName()))
+                // one held invulnerable is left to what lets it be hurt: on RAS_03C the ship, until both turrets are manned
+                if (Alive(Actor) && Actor->bCollideActors && !Invulnerable(Actor))
                     Out.push_back({FGoal::Kill, Actor, Event, Here});
+                else if (Alive(Actor) && Actor->bCollideActors && LeftWhole.insert(Actor).second)
+                    GLog->Logf(TEXT("AT: drive leaves %s be: it cannot be hurt in state %s"), Actor->GetName(), StateOf(Actor));
             }
             // a droid dispenser: the squad blows it up with a charge, or it is shot to pieces
             else if (Is(Actor, "DroidDispenser"))
@@ -1006,7 +1035,61 @@ struct FAutopilot
             if (Pawn && Alive(Pawn))
                 Out.push_back({FGoal::Near, Pawn, NAME_None, Why + " nearplayer " + Pawn->GetName()});
         }
+        else
+            Conditions(Controller, Depth, Why, Out, Seen);
     }
+
+    // the condition actor an ACTION_IfCondition reads, found by its tag as the action finds it
+    AActor* ConditionOf(FName Tag)
+    {
+        for (INT i = 0; Tag != NAME_None && i < Level->Actors.Num(); i++)
+        {
+            AActor* Actor = Level->Actors[i];
+            if (Actor && !Actor->bDeleteMe && Actor->Tag == Tag && Is(Actor, "TriggeredCondition"))
+                return Actor;
+        }
+        return nullptr;
+    }
+
+    // the ACTION_IfConditions a script reads from where it is on, or all of them if it goes round: on RAS_02E the
+    // level ends in a script that waits a second and goes back until JammerDestroyed and NoMoreBadGuys are both set
+    std::vector<FName> ConditionsRead(AActor* Controller)
+    {
+        std::vector<FName> Tags;
+        AActor** Script = Field<AActor*>(Controller, TEXT("SequenceScript"));
+        TArray<UObject*>* Actions = Script && *Script ? Field<TArray<UObject*>>(*Script, TEXT("Actions")) : nullptr;
+        INT* At = Field<INT>(Controller, TEXT("ActionNum"));
+        if (!Actions || !At)
+            return Tags;
+        for (INT j = GoesBack(Controller) ? 0 : Max(*At, 0); j < Actions->Num(); j++)
+        {
+            UObject* Action = (*Actions)[j];
+            if (Action && Is(Action, "ACTION_WaitForEvent"))
+                break;
+            FName* Tag = Action && Is(Action, "ACTION_IfCondition") ? Field<FName>(Action, TEXT("TriggeredConditionTag")) : nullptr;
+            if (Tag && *Tag != NAME_None)
+                Tags.push_back(*Tag);
+        }
+        return Tags;
+    }
+
+    // what sets each condition the script reads that is not met: TriggeredCondition.Trigger sets it when its tag is sent
+    void Conditions(AActor* Controller, INT Depth, const std::string& Why, std::vector<FGoal>& Out, std::set<INT>& Seen)
+    {
+        for (FName Tag : ConditionsRead(Controller))
+        {
+            AActor* Condition = ConditionOf(Tag);
+            if (!Condition)
+            {
+                if (ConditionSaid.insert(Tag.GetIndex()).second)
+                    GLog->Logf(TEXT("AT: drive finds no condition %s for %s"), *Tag, Controller->GetName());
+                continue;
+            }
+            if (BoolOf(Condition, TEXT("bEnabled")) != 1)
+                Providers(Tag, Depth, Why + " if " + *Tag, Out, Seen);
+        }
+    }
+    std::set<INT> ConditionSaid;
 
     // god mode keeps the player going after the mission is lost, which no player could. So a friend whose death a
     // script waits for to fail the mission is kept alive with it, once it is badly hurt
@@ -1119,7 +1202,10 @@ struct FAutopilot
                 {
                     AActor** Script = Field<AActor*>(Actor, TEXT("SequenceScript"));
                     const bool bMusic = Script && *Script && Is(*Script, "IMuseTrigger");
-                    if (Pass == (bMusic ? 2 : GoesBack(Actor) ? 1 : 0))
+                    // one that goes round reading conditions is a step on the way, not a switch
+                    UObject** Current = Field<UObject*>(Actor, TEXT("CurrentAction"));
+                    const bool bPolls = Current && *Current && !Is(*Current, "ACTION_WaitForEvent") && !ConditionsRead(Actor).empty();
+                    if (Pass == (bMusic ? 2 : GoesBack(Actor) && !bPolls ? 1 : 0))
                         Waits(Actor, 0, std::string("script ") + (Script && *Script ? (*Script)->GetName() : "?"), Out, Seen);
                 }
                 else if (Pass == 0 && Is(Actor, "Teleporter"))
@@ -1734,8 +1820,11 @@ struct FAutopilot
         if (Marked && Marked->SquadMarker && !strcmp(StateOf(Marked->SquadMarker), "Completed"))
             Marked = nullptr;
         const bool bUse = Marked && (Is(Marked, "UseTrigger") || Is(Marked, "SquadMarker") || (Is(Marked, "ActivateItem") && BoolOf(Marked, TEXT("bIsUsable"))));
+        // given up on a minute ago at most, as the scripts' goals are: on ras_04d the last terminal's marker was tried
+        // while a script still held it Disabled, and the tracker never went back to it once it was on
+        const auto GivenLately = [&](const std::string& Key) { auto It = Given.find(Key); return It != Given.end() && Now - It->second < 60.0; };
         if (!Close && bDest && Marked && (Direct > 400.f || bUse) && (!Best || BestCost > Direct * 1.5f) && !Done.count(Marked) &&
-            !Given.count(std::string("near ") + Marked->GetName()) && !Given.count(std::string("use ") + Marked->GetName()))
+            !GivenLately(std::string("near ") + Marked->GetName()) && !GivenLately(std::string("use ") + Marked->GetName()))
         {
             // already heading there: its timers go on, or no fallback would ever come
             if (Goal.Target == Marked && Goal.Why == "objective tracker")
@@ -2026,6 +2115,24 @@ struct FAutopilot
         if (bPlaced)
             GLog->Logf(TEXT("AT: drive teleported to %.0f,%.0f,%.0f after %d refused, now at %.0f,%.0f,%.0f"), Where.X, Where.Y, Where.Z + 40.f, TeleportsRefused,
                        Player->Location.X, Player->Location.Y, Player->Location.Z);
+        if (!bPlaced)
+        {
+            // why FarMoveActor refused the spot: the world geometry FindSpot tests (and whether it could shift the box
+            // clear), or, if a test move passes, a pawn or mover it would encroach; and what the lines up and down hit
+            const FVector At = Where + FVector(0, 0, 40.f);
+            const FVector Extent(Player->CollisionRadius, Player->CollisionRadius, Player->CollisionHeight);
+            FCheckResult World(1.f), Up(1.f), Down(1.f);
+            const bool bWorld = Level->EncroachingWorldGeometry(World, At, Extent, 0, Level->GetLevelInfo()) != 0;
+            const FVector Was = Player->Location;
+            const bool bTestMove = Level->FarMoveActor(Player, At, 1, 0, 0) != 0;
+            if (Player->Location != Was)
+                Level->FarMoveActor(Player, Was, 0, 1, 0);
+            Level->SingleLineCheck(Up, Player, At + FVector(0, 0, 1000.f), At, 0x86, FVector(0.f, 0.f, 0.f));
+            Level->SingleLineCheck(Down, Player, At - FVector(0, 0, 1000.f), At, 0x86, FVector(0.f, 0.f, 0.f));
+            GLog->Logf(TEXT("AT: drive teleport refused at %.0f,%.0f,%.0f: world %s, test move %s, up %s %.0f, down %s %.0f (half height %.0f)"), At.X, At.Y, At.Z,
+                       bWorld ? (World.Actor ? World.Actor->GetName() : TEXT("BSP")) : TEXT("clear"), bTestMove ? TEXT("passes (a pawn or mover in the way)") : TEXT("fails"),
+                       Up.Actor ? Up.Actor->GetName() : TEXT("none"), Up.Time * 1000.f, Down.Actor ? Down.Actor->GetName() : TEXT("none"), Down.Time * 1000.f, Player->CollisionHeight);
+        }
         TeleportsRefused = bPlaced ? 0 : TeleportsRefused + 1;
         return bPlaced;
     }
@@ -3142,8 +3249,10 @@ struct FAutopilot
             return;
         }
         AActor* Target = Goal.Target;
-        const FLOAT Dist = (Target->Location - Player->Location).Size();
-        const FLOAT Flat = Dist2D(Target->Location, Player->Location);
+        // a marker whose icon is far from it is near when its icon is
+        const FVector Near = OrderedAt(Target)->Location;
+        const FLOAT Dist = (Near - Player->Location).Size();
+        const FLOAT Flat = Dist2D(Near, Player->Location);
         // what is left of the way there: a long way round is headway too
         FLOAT Left = Dist;
         if (RouteAt < Route.size())
@@ -3421,7 +3530,12 @@ struct FAutopilot
                     UseSince = MarkerPressAt = MarkerUnderwayAt = MarkerFightAt = FightFirst = HandsAt = 0.0;
                     return;
                 }
-                Done.insert(Target);
+                // a marker that was off and never ordered is not done: a script may turn it on later (on ras_04d the
+                // last terminal's marker, tried before its script was there); it is given up on for a while
+                if (Is(Target, "SquadMarker") && !strcmp(StateOf(Target), "Disabled") && MarkerPressAt == 0.0)
+                    Given[GoalKey] = Now;
+                else
+                    Done.insert(Target);
                 Goal = FGoal();
                 GoalKey.clear();
                 return;
@@ -3684,7 +3798,7 @@ struct FAutopilot
                 ExplainTeleport(Target);
                 Fallback("teleport", GoalKey + " from " + std::to_string((INT)Player->Location.X) + "," + std::to_string((INT)Player->Location.Y) + "," +
                                          std::to_string((INT)Player->Location.Z) + " dist " + std::to_string((INT)Dist));
-                const bool bMoved = Goal.Kind == FGoal::Touch || Goal.Kind == FGoal::Exit ? TeleportInto(Target) : TeleportNear(Target);
+                const bool bMoved = Goal.Kind == FGoal::Touch || Goal.Kind == FGoal::Exit ? TeleportInto(Target) : TeleportNear(OrderedAt(Target));
                 if (!bMoved)
                     GLog->Logf(TEXT("AT: drive teleport found no spot: %d refused"), TeleportsRefused);
                 TeleportsRefused = 0;
