@@ -479,6 +479,24 @@ void WatchFall(APawn* P, FLOAT Depth, FLOAT Now)
             P->XLevel->SingleLineCheck(Hit, P, From - FVector(0, 0, 4000.f), From, 0xdf, FVector(0, 0, 0));
             GLog->Logf(TEXT("AIF:   below %.0f,%.0f,%.0f: %s at z %.0f"), From.X, From.Y, From.Z, Hit.Actor ? *BaseLine(Hit.Actor) : TEXT("nothing within 4000"), Hit.Location.Z);
         }
+        // whatever blocks a pawn and comes within 200 units of where it left the ground, and whether it holds the
+        // pawn's cylinder a step further on: what should have stopped it at the edge, if anything
+        const FVector Ahead = W.LeftAt + FVector(W.LeftVelocity.X, W.LeftVelocity.Y, 0.f).SafeNormal() * 40.f;
+        for (INT i = 0; i < P->XLevel->Actors.Num(); i++)
+        {
+            AActor* A = P->XLevel->Actors[i];
+            if (!A || A == P || A->bDeleteMe || !A->bCollideActors || !(A->bBlockActors || A->bBlockPlayers) || !A->GetPrimitive())
+                continue;
+            const FBox Box = A->GetPrimitive()->GetCollisionBoundingBox(A);
+            const FBox Near = Box.ExpandBy(200.f);
+            if (!Box.IsValid || W.LeftAt.X < Near.Min.X || W.LeftAt.X > Near.Max.X || W.LeftAt.Y < Near.Min.Y || W.LeftAt.Y > Near.Max.Y || W.LeftAt.Z < Near.Min.Z ||
+                W.LeftAt.Z > Near.Max.Z)
+                continue;
+            FCheckResult Hit(1.f);
+            const UBOOL bFree = A->GetPrimitive()->PointCheck(Hit, A, Ahead, FVector(P->CollisionRadius, P->CollisionRadius, P->CollisionHeight), 0);
+            GLog->Logf(TEXT("AIF:   near the edge: %s, blocks actors %d players %d, a step on is %s"), *BaseLine(A), (INT)A->bBlockActors, (INT)A->bBlockPlayers,
+                       bFree ? TEXT("free of it") : TEXT("inside it"));
+        }
     }
     if ((P->Location - W.Prev).SizeSquared() > 1.f)
     {
