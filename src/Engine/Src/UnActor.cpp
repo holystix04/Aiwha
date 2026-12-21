@@ -2974,7 +2974,7 @@ void APawn::startNewPhysics(FLOAT DeltaTime, INT Iterations)
         }
         // a bot that faces the enemy it focuses on has acquired it
         if (Controller && !IsHumanControlled() && Controller->Enemy && Controller->Focus == Controller->Enemy &&
-            Abs(static_cast<SWORD>(Rotation.Yaw - DesiredRotation.Yaw)) < 0x800)
+            Abs<INT>(static_cast<SWORD>(Rotation.Yaw - DesiredRotation.Yaw)) < 0x800)
             Controller->bEnemyAcquired = 1;
         break;
     }

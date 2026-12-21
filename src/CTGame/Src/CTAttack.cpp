@@ -280,7 +280,8 @@ void ACTBot::DoStandingDodge(AActor* Attacker, UGoalQueue* Queue)
     const SWORD YawOff = (SWORD)(Aimer->Rotation.Yaw - ToBot.Yaw);
     const SWORD PitchOff = (SWORD)(Aimer->Rotation.Pitch - ToBot.Pitch);
     // faithful: either axis being within the angle is enough
-    if (Abs<INT>(YawOff) >= MaxDodgeAngle && Abs<INT>(PitchOff) >= MaxDodgeAngle)
+    // both sizes stay 16 bits wide: an aim exactly the other way round is -32768 and counts as within the angle
+    if (Abs<SWORD>(YawOff) >= MaxDodgeAngle && Abs<SWORD>(PitchOff) >= MaxDodgeAngle)
         return;
     if (!(-0.5f > (Pawn->Rotation.Vector() | Dir)))
         return;
@@ -324,7 +325,7 @@ void ACTBot::DoFlyingDodge(AActor* Attacker, UGoalQueue* Queue)
         Aimer = AttackerController;
     const SWORD YawOff = (SWORD)(Aimer->Rotation.Yaw - ToBot.Yaw);
     const SWORD PitchOff = (SWORD)(Aimer->Rotation.Pitch - ToBot.Pitch);
-    if (Abs<INT>(YawOff) >= MaxDodgeAngle && Abs<INT>(PitchOff) >= MaxDodgeAngle)
+    if (Abs<SWORD>(YawOff) >= MaxDodgeAngle && Abs<SWORD>(PitchOff) >= MaxDodgeAngle)
         return;
     if (!(-0.5f > (Pawn->Rotation.Vector() | Dir)))
         return;
@@ -462,7 +463,7 @@ void UStateFlyingAttack::UpdateSelf(FLOAT DeltaTime)
             UBOOL bSeen = 0;
             if (EnemyController->IsA(APlayerController::StaticClass()))
             {
-                // a player only gets landed on from outside its field of view.
+                // a player only gets landed on by a droid inside its field of view.
                 const FVector Eye = Enemy->Location + FVector(0.f, 0.f, Enemy->BaseEyeHeight);
                 const FLOAT Dot = (P->Location - Eye).SafeNormal() | EnemyController->Rotation.Vector();
                 bSeen = (FLOAT)cos(EnemyController->FovAngle * 0.008726646f) > Dot;
@@ -475,7 +476,20 @@ void UStateFlyingAttack::UpdateSelf(FLOAT DeltaTime)
                     static FName NAME_CanSwitchWeapon(TEXT("CanSwitchWeapon"), FNAME_Intrinsic);
                     UBOOL bCanSwitch = 0;
                     Enemy->Weapon->ProcessEvent(Enemy->Weapon->FindFunctionChecked(NAME_CanSwitchWeapon), &bCanSwitch);
-                    if (bCanSwitch && !static_cast<ACTBot*>(EnemyController)->ExecutingCriticalGoal)
+                    // both builds read ExecutingCriticalGoal from any controller. in a player's, that place holds the first
+                    // number of RenderWorldToCamera (pc APlayerController + 0x4c0), and what counts is its second lowest bit.
+                    UBOOL bBusy = 0;
+                    if (APlayerController* Player = Cast<APlayerController>(EnemyController))
+                    {
+                        DWORD Bits;
+                        memcpy(&Bits, &Player->RenderWorldToCamera.M[0][0], sizeof(Bits));
+                        bBusy = (Bits & 2) != 0;
+                    }
+                    else if (ACTBot* EnemyBot = Cast<ACTBot>(EnemyController))
+                    {
+                        bBusy = EnemyBot->ExecutingCriticalGoal;
+                    }
+                    if (bCanSwitch && !bBusy)
                         Mask |= 0x200000;
                 }
                 if (Bot->Level->Reachable(P->GetAnchor(), Bot->Enemy->GetAnchor(), P, 0))

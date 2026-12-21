@@ -11755,7 +11755,7 @@ address,size,status,xbox,how,name
 10493e90,680,same,00115fe8,name: code 0.42; reviewed: checked by hand,"APawn::Swim(class FVector const &, struct FCheckResult &)"
 10494138,20,library,,,Catch@10494138
 1049414c,29,library,,,Catch@1049414c
-10494170,307,same,00117b87,name,"APawn::startNewPhysics(float, int)"
+10494170,307,same,00117b87,"name; reviewed: APawn::startNewPhysics: misread source, corrected: here the yaw difference is widened before its sign is taken on both builds, so a bot exactly half a turn from its enemy has not acquired it; ours kept 16 bits","APawn::startNewPhysics(float, int)"
 104942d0,2141,same,00117cb4,name: code 0.50; reviewed: checked by hand,"virtual APawn::processLanded(class FVector const &, class AActor *, float, int)"
 10494b2d,23,library,,,Catch@10494b2d
 10494b44,30,library,,,Catch@10494b44
