@@ -49,9 +49,16 @@ if(ffmpeg_POPULATED)
     aiwha_third_party("FFmpeg ${AIWHA_FFMPEG_WINDOWS_VERSION}, the LGPL shared build of BtbN's FFmpeg-Builds"
         "GNU LGPL 2.1 or later" "FFmpeg.txt" "game/avcodec-62.dll, avformat-62.dll, avutil-60.dll, swresample-6.dll, swscale-9.dll"
         "https://ffmpeg.org; the build names its commit, and how it was built is at https://github.com/BtbN/FFmpeg-Builds")
-elseif(AIWHA_RELEASE AND NOT WIN32)
+elseif((WIN32 AND AIWHA_FFMPEG_DIR) OR (AIWHA_RELEASE AND NOT WIN32))
     # the one tools/release/build_ffmpeg.sh built
-    set(Licences ${FFMPEG_libavformat_PREFIX}/share/licenses/ffmpeg)
+    if(WIN32)
+        file(REAL_PATH "${AIWHA_FFMPEG_DIR}" Folder BASE_DIRECTORY ${CMAKE_SOURCE_DIR})
+        set(Where "game/avcodec-62.dll, avformat-62.dll, avutil-60.dll, swresample-6.dll, swscale-9.dll")
+    else()
+        set(Folder ${FFMPEG_libavformat_PREFIX})
+        set(Where "game/aiwha-lib/libavcodec, libavformat, libavutil, libswresample, libswscale")
+    endif()
+    set(Licences ${Folder}/share/licenses/ffmpeg)
     install(FILES ${Licences}/COPYING.LGPLv2.1 DESTINATION licenses RENAME FFmpeg.txt COMPONENT aiwha)
     file(READ ${Licences}/VERSION Version)
     file(READ ${Licences}/CONFIGURATION Configuration)
@@ -59,7 +66,7 @@ elseif(AIWHA_RELEASE AND NOT WIN32)
     string(STRIP "${Configuration}" Configuration)
     aiwha_third_party("FFmpeg ${Version}, built by tools/release/build_ffmpeg.sh with only the codecs the game's movies use"
         "GNU LGPL 2.1 or later" "FFmpeg.txt"
-        "game/aiwha-lib/libavcodec, libavformat, libavutil, libswresample, libswscale\n    Configured with: ${Configuration}"
+        "${Where}\n    Configured with: ${Configuration}"
         "https://ffmpeg.org/releases/ffmpeg-${Version}.tar.xz")
 endif()
 
