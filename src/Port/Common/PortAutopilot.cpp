@@ -585,14 +585,36 @@ struct FAutopilot
             LastWants = Wants;
             GLog->Logf(TEXT("AT: drive wants %d: %s"), (INT)Goals.size(), Wants.substr(0, 900).c_str());
         }
+        // a squad marker close by is ordered as soon as it is wanted, before anything else: the squad takes its time
+        // over one, and a map may run a timer meanwhile (GEO_01C's Sun Fac escapes some 55 s after the door opens)
+        static FGoal CloseTracker;
+        const FGoal* Close = nullptr;
+        AActor* Marked = TrackerActor();
+        auto IsClose = [&](AActor* Marker)
+        {
+            auto Gave = Given.find(std::string("use ") + Marker->GetName());
+            return Is(Marker, "SquadMarker") && !Done.count(Marker) && (Gave == Given.end() || Now - Gave->second >= 60.0) &&
+                   (Marker->Location - Player->Location).Size() < (Marker == Goal.Target ? 2500.f : 1500.f) &&
+                   fabsf(Marker->Location.Z - Player->Location.Z) < 400.f;
+        };
+        for (const FGoal& G : Goals)
+            if (!Close && G.Kind == FGoal::Use && IsClose(G.Target))
+                Close = &G;
+        if (!Close && Marked && IsClose(Marked))
+        {
+            CloseTracker = {FGoal::Use, Marked, NAME_None, "objective tracker"};
+            Close = &CloseTracker;
+        }
+        if (Close && Goal.Kind == FGoal::Use && Goal.Target == Close->Target)
+            return;
         // the objective tracker's thing, once close, is finished before anything else
-        if (Goal.Kind != FGoal::None && Goal.Why == "objective tracker" && Goal.Target == TrackerActor() && !Done.count(Goal.Target) &&
+        if (!Close && Goal.Kind != FGoal::None && Goal.Why == "objective tracker" && Goal.Target == TrackerActor() && !Done.count(Goal.Target) &&
             (Goal.Target->Location - Player->Location).Size() < 600.f)
             return;
         // the current goal is kept while it is still wanted, so the player does not swing between two
         for (const FGoal& G : Goals)
         {
-            if (Goal.Kind != FGoal::None && KeyOf(G) == GoalKey && !Done.count(G.Target))
+            if (!Close && Goal.Kind != FGoal::None && KeyOf(G) == GoalKey && !Done.count(G.Target))
                 return;
         }
         // what lies on the way to where the player is heading comes first, and of that what is nearest: a trigger
@@ -604,8 +626,15 @@ struct FAutopilot
         const FLOAT Direct = bDest ? PathCost(Player->Location, Anchor, Dest) : 0.f;
         const FGoal* Best = nullptr;
         FLOAT BestCost = 1e20f;
+        if (Close)
+        {
+            Best = Close;
+            BestCost = 0.f;
+        }
         for (const FGoal& G : Goals)
         {
+            if (Close)
+                break;
             auto Gave = Given.find(KeyOf(G));
             if ((Gave != Given.end() && Now - Gave->second < 60.0) || Done.count(G.Target))
                 continue;
@@ -625,9 +654,8 @@ struct FAutopilot
         }
         // the objective tracker itself, when nothing the scripts want is on the way to it
         static FGoal Tracker;
-        AActor* Marked = TrackerActor();
         const bool bUse = Marked && (Is(Marked, "UseTrigger") || Is(Marked, "SquadMarker") || (Is(Marked, "ActivateItem") && BoolOf(Marked, TEXT("bIsUsable"))));
-        if (bDest && Marked && (Direct > 400.f || bUse) && (!Best || BestCost > Direct * 1.5f) && !Done.count(Marked) &&
+        if (!Close && bDest && Marked && (Direct > 400.f || bUse) && (!Best || BestCost > Direct * 1.5f) && !Done.count(Marked) &&
             !Given.count(std::string("near ") + Marked->GetName()) && !Given.count(std::string("use ") + Marked->GetName()))
         {
             // already heading there: its timers go on, or no fallback would ever come
@@ -912,8 +940,8 @@ struct FAutopilot
                     AAmmunition* Ammo = Gun ? Gun->AmmoType : nullptr;
                     if (!Ammo || Ammo->bIsRecharge || Gun->InventoryGroup < 1 || Gun->InventoryGroup > 4 || Ammo->AmmoAmount * 4 >= Ammo->MaxAmmo)
                         continue;
-                    GLog->Logf(TEXT("AT: drive ammo %s %d/%d holding %s"), Gun->GetName(), Ammo->AmmoAmount, Ammo->MaxAmmo,
-                               Player->Weapon ? Player->Weapon->GetName() : TEXT("none"));
+                    GLog->Logf(TEXT("AT: drive ammo %s %d/%d holding %s"), Gun->GetClass()->GetName(), Ammo->AmmoAmount, Ammo->MaxAmmo,
+                               Player->Weapon ? Player->Weapon->GetClass()->GetName() : TEXT("none"));
                     Viewport->Exec(TEXT("Fierfek"), *GLog);
                     if (Player->Weapon && Player->Weapon->AmmoType && Player->Weapon->AmmoType->bIsRecharge)
                         Viewport->Exec(*FString::Printf(TEXT("SwitchWeapon %d"), (INT)Gun->InventoryGroup), *GLog);
