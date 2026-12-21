@@ -452,6 +452,24 @@ void RunAiTrace(UViewport* Viewport)
     if (Now < Next && Now + 1.f > Next)
         return;
     Next = Now + static_cast<FLOAT>(atof(Text));
+    // AIWHA_SCRIPT_BYTES=<class>.<function>: once, the function's script code in hex, to tell which native a decompiled
+    // operator calls (the decompiler prints a byte's pre-decrement, native 138, as a post-decrement, 140)
+    static const char* BytesOf = getenv("AIWHA_SCRIPT_BYTES");
+    static bool bBytesDone = false;
+    if (BytesOf && !bBytesDone)
+    {
+        FString ClassName, FuncName;
+        FString(BytesOf).Split(TEXT("."), &ClassName, &FuncName);
+        UClass* Cls = Cast<UClass>(UObject::StaticFindObject(UClass::StaticClass(), ANY_PACKAGE, *ClassName, 0));
+        UFunction* Fn = Cls ? FindField<UFunction>(Cls, *FuncName) : nullptr;
+        // the class may only load with the first map
+        bBytesDone = Fn != nullptr;
+        FString Hex;
+        for (INT i = 0; Fn && i < Fn->Script.Num(); i++)
+            Hex += FString::Printf(TEXT("%02x "), Fn->Script[i]);
+        if (Fn)
+            GLog->Logf(TEXT("SCRIPTBYTES: %s size=%d: %s"), BytesOf, Fn->Script.Num(), *Hex);
+    }
     // AIWHA_AI_TRACE_DUMPAT=<seconds>: when the one-off dumps below are made (2 s into the level by default)
     static const char* DumpAtText = getenv("AIWHA_AI_TRACE_DUMPAT");
     static const FLOAT DumpAt = DumpAtText ? static_cast<FLOAT>(atof(DumpAtText)) : 2.f;
