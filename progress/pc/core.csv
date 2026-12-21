@@ -2158,7 +2158,7 @@ address,size,status,xbox,how,name
 101369e0,356,same,000bccda,name,"UObject::execQuatProduct(struct FFrame &, void *)"
 10136b50,159,same,000bce14,name,"UObject::execQuatInvert(struct FFrame &, void *)"
 10136bf0,135,same,000bce94,name,"UObject::execQuatRotateVector(struct FFrame &, void *)"
-10136c80,603,same,000bcf09,name,"UObject::execQuatFindBetween(struct FFrame &, void *)"
+10136c80,603,same,000bcf09,name; reviewed: execQuatFindBetween: the same as the xbox; ours was a misread of both: a not-a-number length is not taken for parallel vectors; corrected,"UObject::execQuatFindBetween(struct FFrame &, void *)"
 10136ee0,454,same,000bd11a,name,"UObject::execQuatFromAxisAndAngle(struct FFrame &, void *)"
 101370b0,147,same,000bd28c,name,"UObject::execQuatFromRotator(struct FFrame &, void *)"
 10137150,141,same,000bd305,name,"UObject::execQuatToRotator(struct FFrame &, void *)"
@@ -2198,11 +2198,11 @@ address,size,status,xbox,how,name
 101382a0,114,same,000bdff2,name,"UObject::execAbs(struct FFrame &, void *)"
 10138320,97,same,000be058,name,"UObject::execSquare(struct FFrame &, void *)"
 10138390,151,same,000be0b1,name,"UObject::execFMin(struct FFrame &, void *)"
-10138430,151,same,000be132,name,"UObject::execFMax(struct FFrame &, void *)"
+10138430,151,same,000be132,"name; reviewed: execFMax: the same as the xbox; ours was a misread of both: it takes A when A >= B, which tells for a not-a-number and for the sign of zero; corrected","UObject::execFMax(struct FFrame &, void *)"
 101384d0,220,same,000be1b3,name,"UObject::execFClamp(struct FFrame &, void *)"
 101385b0,170,same,000be261,name,"UObject::execVDistSq(struct FFrame &, void *)"
 10138660,147,same,000be2ff,name,"UObject::execVDist2DSq(struct FFrame &, void *)"
-10138700,553,same,000be388,name,"UObject::execCalculateAimPitch(struct FFrame &, void *)"
+10138700,553,same,000be388,"name; reviewed: execCalculateAimPitch: the same as the xbox; ours was a misread of both: a not-a-number under the root is no solution, as for a projectile with no speed; corrected","UObject::execCalculateAimPitch(struct FFrame &, void *)"
 10138930,174,same,000be584,name,"UObject::execClockwiseFrom_IntInt(struct FFrame &, void *)"
 101389e0,129,same,000be619,name,"UObject::execEqualEqual_NameName(struct FFrame &, void *)"
 10138a70,129,same,000be68c,name,"UObject::execNotEqual_NameName(struct FFrame &, void *)"
@@ -2427,7 +2427,7 @@ address,size,status,xbox,how,name
 101427db,8,library,,,Catch@101427db
 101427e3,20,library,,,Catch@101427e3
 101427f7,29,library,,,Catch@101427f7
-10142820,1412,same,000c48d1,"name: calls 34/30; vcalls +0xc; reviewed: checked by hand: strings and calls as ours (Missing, Failed import, Broken import)",ULinkerLoad::VerifyImport(int)
+10142820,1412,same,000c48d1,"name: calls 34/30; vcalls +0xc; reviewed: checked by hand: strings and calls as ours (Missing, Failed import, Broken import); ours was a misread of both in one test, corrected: a native class is taken without a linker when it is not NoAutoLoad, not when it is; only a patch package gets there",ULinkerLoad::VerifyImport(int)
 10142da4,20,library,,,Catch@10142da4
 10142db8,29,library,,,Catch@10142db8
 10142de0,135,same,000c4deb,name,ULinkerLoad::LoadAllObjects(void)
@@ -2451,10 +2451,10 @@ address,size,status,xbox,how,name
 101433d9,29,library,,,Catch@101433d9
 10143480,650,same,001337ef,name,FGlobalMath::FGlobalMath(void)
 10143710,119,same,001339d0,name,FRotator::Vector(void)
-10143790,209,same,00133a41,name,FVector::Rotation(void)
+10143790,209,same,00133a41,name; reviewed: FVector::Rotation: the same as the xbox; ours was a misread of both: the factor is 65535 / 2pi with a float's pi; a double's gave the next unit at exact right angles; corrected,FVector::Rotation(void)
 10143870,713,same,00133b0a,name,FCoords::Inverse(void) const
 10143b40,1633,same,00133d79,name,FMatrix::Inverse(void) const
-101441b0,343,same,00134396,name,FMatrix::TransposeAdjoint(void) const
+101441b0,343,same,00134396,"name; reviewed: FMatrix::TransposeAdjoint: the same as the xbox; ours was a misread of both: [3][1] is set to 1 and the corner is not set; corrected, nothing reads either",FMatrix::TransposeAdjoint(void) const
 10144310,103,inline,,in our headers,FCoords::FCoords(class FMatrix const &)
 10144380,275,inline,,inlined into FCoords::Matrix on the Xbox,FMatrix::FMatrix(class FCoords const &)
 101444a0,383,same,0013464b,calls,"FMatrix::FMatrix(class FRotator const &, class FVector const &)"
@@ -2466,7 +2466,7 @@ address,size,status,xbox,how,name
 10145380,301,inline,,in our headers,FCoords::FCoords(class FQuat const &)
 101454b0,918,same,00134fba,calls,"FLineExtentBoxIntersection(class FBox const &, class FVector const &, class FVector const &, class FVector const &, class FVector &, class FVector &, float &)"
 10145860,601,same,001352b7,name,"FVector::FindBestAxisVectors(class FVector &, class FVector &)"
-10145ac0,3189,same,001354bc,name,FCoords::OrthoRotation(void) const
+10145ac0,3189,same,001354bc,"name; reviewed: FCoords::OrthoRotation: the same as the xbox; ours was a misread of both: the factor is 32768 / pi with a float's pi, so an exact right angle gives 16383, not 16384; corrected",FCoords::OrthoRotation(void) const
 10146740,75,same,00135deb,name,"FBox::FBox(class FVector const *, int)"
 10146790,480,unused,,nothing reaches it,"FQuatFindBetween(class FVector const &, class FVector const &)"
 10146970,19,same,00134538,name,FCoords::Matrix(void) const
@@ -2708,7 +2708,7 @@ address,size,status,xbox,how,name
 1014fd23,28,library,,,Catch@1014fd23
 1014fda0,151,same,00092712,name,static FName::CountMem(class FArchiveCountMem &)
 1014fe40,68,unused,,nothing reaches it,FUN_1014fe40
-1014ff20,595,same,00092771,name,"FName::FName(char const *, enum EFindName)"
+1014ff20,595,same,00092771,"name; reviewed: FName::FName: the same as the xbox; ours was a misread of both: two defining adds that differ in case throw an error, they are not fatal; corrected","FName::FName(char const *, enum EFindName)"
 10150173,17,library,,,Catch@10150173
 10150184,7,library,,,Catch@10150184
 1015018b,20,library,,,Catch@1015018b
@@ -3200,7 +3200,7 @@ address,size,status,xbox,how,name
 10161a11,53,library,,,Catch@10161a11
 10161a6f,20,library,,,Catch@10161a6f
 10161a83,29,library,,,Catch@10161a83
-10161ab0,2300,changed,00029392,"name: strings +0 -1; calls 35/34; reviewed: checked by hand: UObject::SavePackage, as the xbox's except that a package saved without conforming gets a new GUID from appCreateGuid (the xbox left it unset); also resets the loaders and saves for edit only in the editor","static UObject::SavePackage(class UObject *, class UObject *, unsigned long, char const *, class FFeedbackContext *, class ULinkerLoad *, unsigned long, unsigned long)"
+10161ab0,2300,changed,00029392,"name: strings +0 -1; calls 35/34; reviewed: checked by hand: UObject::SavePackage, as the xbox's except that a package saved without conforming gets a new GUID from appCreateGuid (the xbox left it unset); also resets the loaders and saves for edit only in the editor; as both builds, a save that fails is caught, logged as a warning and returns 0, which ours did not do; corrected","static UObject::SavePackage(class UObject *, class UObject *, unsigned long, char const *, class FFeedbackContext *, class ULinkerLoad *, unsigned long, unsigned long)"
 10161f8f,20,library,,,Catch@10161f8f
 10161fa3,12,library,,,Catch@10161fa3
 101622f1,20,library,,,Catch@101622f1
@@ -3412,7 +3412,7 @@ address,size,status,xbox,how,name
 10166780,124,same,000b4366,name: strings +0 -1; reviewed: same calls; the xbox-only string is a name constant read as text,"virtual UObjectProperty::Link(class FArchive &, class UProperty *)"
 101667fc,20,library,,,Catch@101667fc
 10166810,52,library,,,Catch@10166810
-10166850,177,same,000b43a1,name,"virtual UObjectProperty::CopyCompleteValue(void *, void *, class UObject *) const"
+10166850,177,same,000b43a1,"name; reviewed: UObjectProperty::CopyCompleteValue: the same as the xbox; ours was a misread of both: an inline object's copy is made in the owner's outer, not in the owner; corrected","virtual UObjectProperty::CopyCompleteValue(void *, void *, class UObject *) const"
 10166910,557,same,000b4431,"name: strings +1 -0; calls 13/12; reviewed: checked by hand: as ours, warning of unresolved references except to sounds. after a plain name the pc skips one character even when it is the end of the text, and hands back a pointer past it; the port stops there (console arguments after a class name were read from past the line and crashed ParseNext)","virtual UObjectProperty::ImportText(char const *, unsigned char *, int) const"
 10166b3d,20,library,,,Catch@10166b3d
 10166b51,53,library,,,Catch@10166b51
@@ -3531,7 +3531,7 @@ address,size,status,xbox,how,name
 1016b390,43,same,,reviewed: port: part of the pc's pooled allocator; the port allocates through the host,FUN_1016b390
 1016b3c0,1,same,,"trivial (empty, or returns a constant): a body from a class declaration; reviewed: port: part of the pc's pooled allocator; the port allocates through the host",FUN_1016b3c0
 1016b3d0,39,unused,,nothing reaches it,FUN_1016b3d0
-1016b410,109,same,0003b4a0,name,appRequestExit(int)
+1016b410,109,changed,0003b4a0,"name; reviewed: appRequestExit: a forced exit ends the process with code 1; the xbox stops there for good, as ours did; corrected, nothing forces one",appRequestExit(int)
 1016b47d,20,library,,,Catch@1016b47d
 1016b491,28,library,,,Catch@1016b491
 1016b4b0,186,same,0003b4c9,"calls: strings +0 -1; code 0.00; reviewed: port: windows' text for an error code; only the windows launcher calls it, which src/Launch replaces",appGetSystemErrorMessage(int)

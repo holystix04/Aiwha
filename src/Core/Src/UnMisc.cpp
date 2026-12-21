@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <ctime>
 #include <thread>
 #if !defined(_WIN32)
@@ -31,7 +32,6 @@ DWORD GPhysicalMemory = 0;
 // a mod's directory, searched after the game's own when set
 TCHAR GModDir[256];
 
-// 0x00036f4b
 // 0x00036c0c
 UBOOL appLoadFileToArray(TArray<BYTE>& Result, const TCHAR* Filename, FFileManager* FileManager)
 {
@@ -86,6 +86,7 @@ const TCHAR* appFExt(const TCHAR* Filename)
     return Filename;
 }
 
+// 0x00036f4b
 UBOOL appLoadFileToString(FString& Result, const TCHAR* Filename, FFileManager* FileManager)
 {
     FArchive* Reader = FileManager->CreateFileReader(Filename, 0, GLogDetail);
@@ -557,8 +558,7 @@ UBOOL appCreateBitmap(const TCHAR* Pattern, INT Width, INT Height, DWORD* Data, 
     return 1;
 }
 
-// 0x000368ea. the xbox also frees a lock pool and a network lock that appInit makes there; the port's
-// appInit does not make them yet.
+// 0x00036897
 void appPreExit()
 {
     GLog->Logf(NAME_Exit, TEXT("Preparing to exit."));
@@ -573,18 +573,18 @@ void appPreExit()
     GSceneMem.Exit();
 }
 
+// 0x0003b4a0
+// pc (core 0x1016b410): a forced exit ends the process at once with code 1; the xbox stops there for good
 void appRequestExit(UBOOL Force)
 {
     GLog->Logf(TEXT("appRequestExit(%i)"), Force);
     if (Force)
-    {
-        for (;;)
-        {
-        }
-    }
+        std::_Exit(1);
     GIsRequestingExit = 1;
 }
 
+// 0x000368ea. the xbox also frees a lock pool and a network lock that appInit makes there; the port's
+// appInit does not make them yet.
 void appExit()
 {
     GLog->Logf(NAME_Exit, TEXT("Exiting."));

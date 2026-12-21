@@ -1,37 +1,18 @@
 # Our source against the Xbox functions its comments name
 
 Written by `tools/source_check.py --summary`. Counts only: list a file's rows with
-`tools/source_check.py --list --files <path>`. Run on 6165 addresses in comments, 6336 bodies read, 66 declarations with no definition found, 6 comments left above another; 222 rows, 378 settled rows used.
+`tools/source_check.py --list --files <path>`. Run on 6169 addresses in comments, 6341 bodies read, 66 declarations with no definition found, 2 comments left above another; 55 rows, 469 settled rows used.
 
 ## By module
 
 | Module | string | callee | constant | address | duplicate | total |
 |---|---:|---:|---:|---:|---:|---:|
-| src/Core | 84 | 45 | 30 | 5 | 3 | 167 |
 | src/Engine | 8 | 14 | 18 | 13 | 2 | 55 |
 
 ## By file
 
 | File | string | callee | constant | address | duplicate | total |
 |---|---:|---:|---:|---:|---:|---:|
-| src/Core/Inc/UnCoreNet.h | 0 | 0 | 0 | 1 | 0 | 1 |
-| src/Core/Src/Core.cpp | 7 | 1 | 7 | 1 | 0 | 16 |
-| src/Core/Src/FConfigCacheIni.cpp | 1 | 5 | 0 | 0 | 0 | 6 |
-| src/Core/Src/UnClass.cpp | 1 | 4 | 0 | 0 | 0 | 5 |
-| src/Core/Src/UnCoreNet.cpp | 0 | 1 | 0 | 0 | 0 | 1 |
-| src/Core/Src/UnFileCopy.cpp | 1 | 0 | 0 | 0 | 0 | 1 |
-| src/Core/Src/UnLinker.cpp | 10 | 6 | 0 | 0 | 1 | 17 |
-| src/Core/Src/UnMath.cpp | 0 | 0 | 5 | 0 | 0 | 5 |
-| src/Core/Src/UnMem.cpp | 0 | 0 | 2 | 0 | 0 | 2 |
-| src/Core/Src/UnMisc.cpp | 23 | 3 | 3 | 1 | 0 | 30 |
-| src/Core/Src/UnName.cpp | 0 | 1 | 0 | 1 | 0 | 2 |
-| src/Core/Src/UnObj.cpp | 18 | 8 | 0 | 1 | 1 | 28 |
-| src/Core/Src/UnProp.cpp | 0 | 4 | 2 | 0 | 0 | 6 |
-| src/Core/Src/UnSave.cpp | 1 | 0 | 0 | 0 | 0 | 1 |
-| src/Core/Src/UnScript.cpp | 5 | 8 | 4 | 0 | 1 | 18 |
-| src/Core/Src/UnString.cpp | 0 | 2 | 1 | 0 | 0 | 3 |
-| src/Core/Src/UnSystem.cpp | 11 | 0 | 0 | 0 | 0 | 11 |
-| src/Core/Src/UnZlib.cpp | 6 | 2 | 6 | 0 | 0 | 14 |
 | src/Engine/Inc/CppText/AController.h | 0 | 0 | 0 | 1 | 0 | 1 |
 | src/Engine/Inc/CppText/UConsole.h | 0 | 0 | 0 | 1 | 0 | 1 |
 | src/Engine/Inc/CppText/UMeshInstance.h | 0 | 0 | 0 | 0 | 1 | 1 |

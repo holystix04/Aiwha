@@ -367,7 +367,7 @@ xgame.dll,10708890,same,"checked by hand: IMPLEMENT_CLASS static constructor of 
 xgame.dll,10708930,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
 xgame.dll,107089f0,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
 xgame.dll,10708a90,same,checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox
-core.dll,10161ab0,changed,"checked by hand: UObject::SavePackage, as the xbox's except that a package saved without conforming gets a new GUID from appCreateGuid (the xbox left it unset); also resets the loaders and saves for edit only in the editor"
+core.dll,10161ab0,changed,"checked by hand: UObject::SavePackage, as the xbox's except that a package saved without conforming gets a new GUID from appCreateGuid (the xbox left it unset); also resets the loaders and saves for edit only in the editor; as both builds, a save that fails is caught, logged as a warning and returns 0, which ours did not do; corrected"
 core.dll,1016c100,changed,"appCreateGuid, the pc's only (CoCreateGuid); written in Core.cpp from 128 random bits"
 core.dll,101404f0,same,"checked by hand: ULinkerSave constructor; ArForEdit follows GIsEditor, which is 0 in the game"
 core.dll,1015acb0,same,checked by hand: FArchiveSaveTagExports::operator<< as the xbox
@@ -2200,7 +2200,7 @@ core.dll,1013f7e0,same,same calls and fields up to inlining; the builds compile 
 core.dll,1013ff40,same,checked by hand: as our source; the xbox inlines it everywhere
 core.dll,10140c10,same,checked by hand: calls as ours; the extra pc calls are log helpers
 core.dll,10142040,same,checked by hand: as ours; the extra strings are its localized errors' section names
-core.dll,10142820,same,"checked by hand: strings and calls as ours (Missing, Failed import, Broken import)"
+core.dll,10142820,same,"checked by hand: strings and calls as ours (Missing, Failed import, Broken import); ours was a misread of both in one test, corrected: a native class is taken without a linker when it is not NoAutoLoad, not when it is; only a patch package gets there"
 core.dll,10145010,inline,compiler-generated member-wise copy; the xbox inlines it
 core.dll,10148380,same,same calls and fields up to inlining; the builds compile it differently
 core.dll,10148d50,same,"checked by hand: makes the file streaming thread's table, as the xbox; nothing in the pc's game binaries streams through it (only ALAudio could, which the port replaces), so the port has none"
@@ -4683,3 +4683,12 @@ engine.dll,104565b0,same,"the same as the xbox; ours was a misread of both: an a
 engine.dll,1048ad70,same,"the same as the xbox; ours was a misread of both: it rounds Acceleration to a tenth, not Velocity; corrected, network play only"
 engine.dll,10494170,same,"APawn::startNewPhysics: misread source, corrected: here the yaw difference is widened before its sign is taken on both builds, so a bot exactly half a turn from its enemy has not acquired it; ours kept 16 bits"
 engine.dll,104f4a00,same,"the same as the xbox; ours was a misread of both: the loop body runs for every hit, and the class and bDeleteMe only decide whether the out values change; corrected"
+core.dll,10143790,same,"FVector::Rotation: the same as the xbox; ours was a misread of both: the factor is 65535 / 2pi with a float's pi; a double's gave the next unit at exact right angles; corrected"
+core.dll,10145ac0,same,"FCoords::OrthoRotation: the same as the xbox; ours was a misread of both: the factor is 32768 / pi with a float's pi, so an exact right angle gives 16383, not 16384; corrected"
+core.dll,101441b0,same,"FMatrix::TransposeAdjoint: the same as the xbox; ours was a misread of both: [3][1] is set to 1 and the corner is not set; corrected, nothing reads either"
+core.dll,10138430,same,"execFMax: the same as the xbox; ours was a misread of both: it takes A when A >= B, which tells for a not-a-number and for the sign of zero; corrected"
+core.dll,10138700,same,"execCalculateAimPitch: the same as the xbox; ours was a misread of both: a not-a-number under the root is no solution, as for a projectile with no speed; corrected"
+core.dll,10136c80,same,"execQuatFindBetween: the same as the xbox; ours was a misread of both: a not-a-number length is not taken for parallel vectors; corrected"
+core.dll,10166850,same,"UObjectProperty::CopyCompleteValue: the same as the xbox; ours was a misread of both: an inline object's copy is made in the owner's outer, not in the owner; corrected"
+core.dll,1014ff20,same,"FName::FName: the same as the xbox; ours was a misread of both: two defining adds that differ in case throw an error, they are not fatal; corrected"
+core.dll,1016b410,changed,"appRequestExit: a forced exit ends the process with code 1; the xbox stops there for good, as ours did; corrected, nothing forces one"

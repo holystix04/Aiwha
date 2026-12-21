@@ -836,7 +836,7 @@ public:
         return *this;
     }
 
-    // 0x000258a4. the xbox also logs names flagged 0x80000000 with the context's name.
+    // 0x000258a4. both builds also log names flagged 0x80000000 with the context's name; nothing gives a name that flag.
     FArchive& operator<<(FName& Name) override
     {
         FName::GetEntry(Name.GetIndex())->Flags &= ~RF_Unreachable;
@@ -1348,7 +1348,7 @@ UBOOL UObject::ResolveName(UObject*& InPackage, const TCHAR*& InName, UBOOL Crea
     return 1;
 }
 
-// 0x000245c9
+// 0x00024698
 UObject* UObject::StaticFindObjectChecked(UClass* ObjectClass, UObject* InOuter, const TCHAR* Name, UBOOL ExactClass)
 {
     UObject* Result = StaticFindObject(ObjectClass, InOuter, Name, ExactClass);

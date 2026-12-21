@@ -67,7 +67,7 @@ namespace
 
     void UTraceEnd(UObject* Object, UFunction* Function)
     {
-        GUTraceIndent = GUTraceIndent.Left(GUTraceIndent.Len() - 2);
+        GUTraceIndent = GUTraceIndent.Right(GUTraceIndent.Len() - 2);
         GLog->Logf(NAME_UTrace, TEXT("%sEND   %s %s"), *GUTraceIndent, Object->GetName(), Function->GetPathName());
     }
 
@@ -312,7 +312,7 @@ void UClass::Link(FArchive& Ar, UBOOL Props)
 
     if (NativePropertiesSize && PropertiesSize != NativePropertiesSize)
     {
-        GWarn->Logf(TEXT("VERIFY: Class %s size problem: Script=%i C++=%i"), GetName(), PropertiesSize, NativePropertiesSize);
+        GWarn->Logf(TEXT("VERIFY: Class %s size problem: Script=%i C++=%i\n"), GetName(), PropertiesSize, NativePropertiesSize);
         appExit();
     }
 
@@ -2595,12 +2595,13 @@ void UObject::execFMin(FFrame& Stack, RESULT_DECL)
 }
 
 // 0x000be132
+// pc (core 0x10138430): a value that is not a number gives B
 void UObject::execFMax(FFrame& Stack, RESULT_DECL)
 {
     P_GET_FLOAT(A);
     P_GET_FLOAT(B);
     P_FINISH;
-    *static_cast<FLOAT*>(Result) = A < B ? B : A;
+    *static_cast<FLOAT*>(Result) = A >= B ? A : B;
 }
 
 // 0x000be1b3
@@ -3370,7 +3371,8 @@ void UObject::execCalculateAimPitch(FFrame& Stack, RESULT_DECL)
     const FLOAT GOverSpeedSq = RSpeedSq * G;
     const FLOAT Disc = (HorizDist * HorizDist - GOverSpeedSq * GOverSpeedSq) + RSpeedSq * G * DeltaZ * 2.f;
     FLOAT Angle = 0.f;
-    if (Disc <= 0.f)
+    // pc (core 0x10138700): a projectile with no speed makes this not a number, which does not fire
+    if (!(Disc > 0.f))
     {
         *ShouldFire = 0;
     }
@@ -3652,7 +3654,8 @@ void UObject::execQuatFindBetween(FFrame& Stack, RESULT_DECL)
     const FVector Cross = A ^ B;
     const FLOAT CrossMag = Cross.Size();
     FQuat Q(0.f, 0.f, 0.f, 1.f);
-    if (CrossMag >= 0.0001f)
+    // pc (core 0x10136c80): not a number goes on
+    if (!(CrossMag < 0.0001f))
     {
         FLOAT Angle = static_cast<FLOAT>(asin(CrossMag));
         if ((A | B) < 0.f)
