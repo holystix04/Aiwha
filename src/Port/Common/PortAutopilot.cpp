@@ -856,7 +856,61 @@ struct FAutopilot
             if (Pawn && Alive(Pawn))
                 Out.push_back({FGoal::Near, Pawn, NAME_None, Why + " nearplayer " + Pawn->GetName()});
         }
+        else
+            Conditions(Controller, Depth, Why, Out, Seen);
     }
+
+    // the condition actor an ACTION_IfCondition reads, found by its tag as the action finds it
+    AActor* ConditionOf(FName Tag)
+    {
+        for (INT i = 0; Tag != NAME_None && i < Level->Actors.Num(); i++)
+        {
+            AActor* Actor = Level->Actors[i];
+            if (Actor && !Actor->bDeleteMe && Actor->Tag == Tag && Is(Actor, "TriggeredCondition"))
+                return Actor;
+        }
+        return nullptr;
+    }
+
+    // the ACTION_IfConditions a script reads from where it is on, or all of them if it goes round: on RAS_02E the
+    // level ends in a script that waits a second and goes back until JammerDestroyed and NoMoreBadGuys are both set
+    std::vector<FName> ConditionsRead(AActor* Controller)
+    {
+        std::vector<FName> Tags;
+        AActor** Script = Field<AActor*>(Controller, TEXT("SequenceScript"));
+        TArray<UObject*>* Actions = Script && *Script ? Field<TArray<UObject*>>(*Script, TEXT("Actions")) : nullptr;
+        INT* At = Field<INT>(Controller, TEXT("ActionNum"));
+        if (!Actions || !At)
+            return Tags;
+        for (INT j = GoesBack(Controller) ? 0 : Max(*At, 0); j < Actions->Num(); j++)
+        {
+            UObject* Action = (*Actions)[j];
+            if (Action && Is(Action, "ACTION_WaitForEvent"))
+                break;
+            FName* Tag = Action && Is(Action, "ACTION_IfCondition") ? Field<FName>(Action, TEXT("TriggeredConditionTag")) : nullptr;
+            if (Tag && *Tag != NAME_None)
+                Tags.push_back(*Tag);
+        }
+        return Tags;
+    }
+
+    // what sets each condition the script reads that is not met: TriggeredCondition.Trigger sets it when its tag is sent
+    void Conditions(AActor* Controller, INT Depth, const std::string& Why, std::vector<FGoal>& Out, std::set<INT>& Seen)
+    {
+        for (FName Tag : ConditionsRead(Controller))
+        {
+            AActor* Condition = ConditionOf(Tag);
+            if (!Condition)
+            {
+                if (ConditionSaid.insert(Tag.GetIndex()).second)
+                    GLog->Logf(TEXT("AT: drive finds no condition %s for %s"), *Tag, Controller->GetName());
+                continue;
+            }
+            if (BoolOf(Condition, TEXT("bEnabled")) != 1)
+                Providers(Tag, Depth, Why + " if " + *Tag, Out, Seen);
+        }
+    }
+    std::set<INT> ConditionSaid;
 
     // god mode keeps the player going after the mission is lost, which no player could. So a friend whose death a
     // script waits for to fail the mission is kept alive with it, once it is badly hurt
@@ -916,7 +970,10 @@ struct FAutopilot
                 {
                     AActor** Script = Field<AActor*>(Actor, TEXT("SequenceScript"));
                     const bool bMusic = Script && *Script && Is(*Script, "IMuseTrigger");
-                    if (Pass == (bMusic ? 2 : GoesBack(Actor) ? 1 : 0))
+                    // one that goes round reading conditions is a step on the way, not a switch
+                    UObject** Current = Field<UObject*>(Actor, TEXT("CurrentAction"));
+                    const bool bPolls = Current && *Current && !Is(*Current, "ACTION_WaitForEvent") && !ConditionsRead(Actor).empty();
+                    if (Pass == (bMusic ? 2 : GoesBack(Actor) && !bPolls ? 1 : 0))
                         Waits(Actor, 0, std::string("script ") + (Script && *Script ? (*Script)->GetName() : "?"), Out, Seen);
                 }
                 else if (Pass == 0 && Is(Actor, "Teleporter"))
