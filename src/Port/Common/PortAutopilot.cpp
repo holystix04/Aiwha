@@ -2208,10 +2208,11 @@ struct FAutopilot
         if (Now >= NextReport)
         {
             NextReport = Now + 10.0;
-            GLog->Logf(TEXT("AT: drive status t=%.0f pos=%.0f,%.0f,%.0f health=%.0f goal=%s enemy=%s%s steps=%d stalled=%.0f weapon=%s/%d/%d pcstate=%s"), Now - LevelStart, Player->Location.X,
+            GLog->Logf(TEXT("AT: drive status t=%.0f pos=%.0f,%.0f,%.0f health=%.0f goal=%s enemy=%s%s steps=%d stalled=%.0f weapon=%s/%d/%d pcstate=%s base=%s"), Now - LevelStart, Player->Location.X,
                        Player->Location.Y, Player->Location.Z, Player->Health, GoalKey.empty() ? "none" : (GoalKey + (Goal.Kind == FGoal::Use ? std::string("/") + StateOf(Goal.Target) : "")).c_str(), Enemy ? Enemy->GetClass()->GetName() : "none",
                        Enemy ? (" (" + std::to_string((INT)static_cast<APawn*>(Enemy)->Health) + " health, " + std::to_string((INT)(Enemy->Location - Player->Location).Size()) + " away)").c_str() : "", ProgressSteps,
-                       Stalled, Player->Weapon ? Player->Weapon->GetClass()->GetName() : "none", RoundsFor("DC17mBlasterAmmo"), RoundsFor("DC17mAntiArmorAmmo"), StateOf(PC));
+                       Stalled, Player->Weapon ? Player->Weapon->GetClass()->GetName() : "none", RoundsFor("DC17mBlasterAmmo"), RoundsFor("DC17mAntiArmorAmmo"), StateOf(PC),
+                       Player->Base ? Player->Base->GetName() : TEXT("none"));
         }
 
         // fallbacks for when the scripts stop moving
