@@ -3596,10 +3596,10 @@ address,size,status,xbox,how,name
 1016c570,3,unused,,nothing reaches it,"appMemCPUFastAccess(void *, unsigned long, unsigned long)"
 1016c580,146,same,,"reviewed: port: part of the windows file manager, allocator or error output; the port does this with the host",virtual FOutputDeviceAnsiError::HandleError(void)
 1016c612,6,library,,,Catch@1016c612
-1016c630,359,same,0003b8c8,alike,TAllocProfile::Dump5000
+1016c630,359,same,0003b8c8,alike; reviewed: port: part of the pc's pooled allocator; the port allocates through the host,TAllocProfile::Dump5000
 1016c7a0,359,same,,reviewed: port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host,FUN_1016c7a0
 1016c930,87,same,,reviewed: port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host,FUN_1016c930
-1016c9a0,87,same,0003ba4d,alike,TAllocProfile::Reset5000
+1016c9a0,87,same,0003ba4d,alike; reviewed: port: part of the pc's pooled allocator; the port allocates through the host,TAllocProfile::Reset5000
 1016cad0,287,same,,"reviewed: port: part of the windows file manager, allocator or error output; the port does this with the host","virtual FOutputDeviceAnsiError::Serialize(char const *, enum EName)"
 1016cbf0,150,same,,reviewed: port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host,FUN_1016cbf0
 1016cc90,250,same,0003bc85,"string: code 0.15; reviewed: port: the pc's allocator over a 256 MB reserve; the port allocates through the host, as it does for the xbox's",FMallocXBContiguous::FMallocXBContiguous
