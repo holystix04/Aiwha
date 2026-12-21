@@ -1,12 +1,100 @@
 address,kind,side,value,note
+000119d9,string,ours,*,port: the copy is logged
+00013a4a,string,ours,*,"the text between two quote character constants, which the tool takes for a string"
+00014580,callee,xbox,*,ours calls it; the tool takes the plain name Find for the map's
+0001466c,callee,xbox,*,ours calls it; the tool takes the plain name Find for the map's
+000146fc,callee,xbox,*,ours calls it; the tool takes the plain name Find for the map's
+00014770,callee,xbox,*,ours calls it; the tool takes the plain name Find for the map's
+00014869,callee,xbox,*,ours calls it; the tool takes the plain name Find for the map's
+0001e72a,string,xbox,*,"zlib's version, which ours does not check"
+0001e79a,string,xbox,*,"zlib's version, which ours does not check"
+0001ed61,string,ours,*,"zlib's error table, which ours writes in place"
+0001faeb,string,ours,*,"zlib's error table, which ours writes in place"
+00021625,string,xbox,*,"part of a table, not a string"
+000227e8,callee,ours,*,"the fixed tables, built on first use; the Xbox has them ready made"
+000227e8,constant,ours,*,"the fixed tables, built on first use; the Xbox has them ready made"
+00022e00,string,ours,*,"in the function's catch handler, which the Xbox and the PC hold apart from it"
+00023c26,callee,xbox,*,"ours joins the names with FString or appSprintf, the same text"
+00024ba6,callee,xbox,*,"ours cuts and joins the name with one format, the same text as the PC (core 0x10158970)"
+00024ba6,string,ours,*,"ours cuts and joins the name with one format, the same text as the PC (core 0x10158970)"
+000258a4,string,xbox,*,"a line for names flagged 0x80000000, which nothing sets"
+00027453,callee,xbox,*,"RemoveFromRoot, inlined in the Xbox"
+00027b09,callee,xbox,*,"the array's insert or add, inlined at some calls and not at others; ours calls AddZeroed or AddItem"
+000284d9,callee,xbox,*,"ours cuts the extension with InStr and Mid, the same text as the PC (core 0x1015fef0)"
+00029392,string,ours,*,"port: the times of the save's phases, for the log"
+00029bea,string,xbox,*,"port: the allocator's own commands, which have no allocator to ask; 8pE is code"
+0002a4c1,address,ours,*,a function the Xbox listing has as part of StaticExec
+0002ac13,string,ours,*,"in the function's catch handler, which the Xbox and the PC hold apart from it"
+0002ac13,string,xbox,*,as the PC (core 0x1015a370): only the voice packages are left out of the guid check
+0002b11b,string,ours,*,"in the function's catch handler, which the Xbox and the PC hold apart from it"
+0002b3a3,string,ours,*,"in the function's catch handler, which the Xbox and the PC hold apart from it"
 0002e7e1,callee,ours,FRotationTranslationMatrix,the Xbox builds the matrix inline
 0002f064,callee,ours,FRotationTranslationMatrix,the Xbox builds the matrix inline
 0002f064,callee,ours,FScaleMatrix,the Xbox builds the matrix inline
+00034f62,constant,ours,*,the room kept at the end; the Xbox compares with the address it gives
+00035121,constant,ours,*,"as the PC (core 0x10148a40), which adds 8 to 16 for it"
+00035191,constant,ours,*,the last byte's shift; the Xbox stores the bytes
+00035ad3,callee,xbox,*,ours returns its own buffer or an FString in place of the shared one
+00035b40,callee,xbox,*,ours returns its own buffer or an FString in place of the shared one
+00035c11,callee,xbox,*,three sums kept by a small function of the Xbox; ours adds in place
+00035d31,constant,ours,*,"two of MD5's constants, which the Xbox adds negated"
+00036cc9,callee,xbox,*,a string that does not own its text takes a copy first; ours always owns it
+00036e09,callee,xbox,*,the array set to the length read; ours empties it and adds
+00037ffb,callee,xbox,*,as the PC (core 0x1014f4a0): one format; the Xbox replaces its % marks one by one
+00037ffb,string,ours,*,as the PC (core 0x1014f4a0): one format; the Xbox replaces its % marks one by one
+00037ffb,string,xbox,*,as the PC (core 0x1014f4a0): one format; the Xbox replaces its % marks one by one
+0003add0,callee,xbox,*,"both builds ask Windows' C library for the date and the time (_strdate, _strtime); ours prints the same text"
+0003add0,constant,ours,*,"both builds ask Windows' C library for the date and the time (_strdate, _strtime); ours prints the same text"
+0003add0,string,ours,*,"both builds ask Windows' C library for the date and the time (_strdate, _strtime); ours prints the same text"
+0003ae29,constant,ours,*,"the bits of 1.0, which the PC (core 0x10110250) and the Xbox load as a float"
+0003b4da,constant,xbox,*,"the operating system's own call, written with the C library's in the port"
+0003b4da,constant,xbox,*,"the operating system's own call, written with the C library's in the port"
+0003b53a,constant,ours,*,"the operating system's own call, written with the C library's in the port"
+0003b53a,constant,xbox,*,"the operating system's own call, written with the C library's in the port"
+0003b552,constant,ours,*,"the operating system's own call, written with the C library's in the port"
+0003b5af,constant,ours,*,"the operating system's own call, written with the C library's in the port"
+0003de82,string,ours,*,the port names the system it runs on
+0003de82,string,xbox,*,the port names the system it runs on
+0003df75,callee,xbox,*,the port reports the processor and the memory its own way
+0003df75,string,ours,*,the port reports the processor and the memory its own way
+0003df75,string,xbox,*,the port reports the processor and the memory its own way
+0003e8a8,string,ours,*,"port: RELAUNCH through the host, the hang for the watchdog's test, and no Windows or Xbox memory commands"
+0003e8a8,string,xbox,*,"port: RELAUNCH through the host, the hang for the watchdog's test, and no Windows or Xbox memory commands"
+000545b8,callee,xbox,*,"the map's Find, folded by the linker with the actor channel map's; ours calls TMap::Find"
+000545b8,callee,xbox,*,"the map's Find, folded by the linker with the actor channel map's; ours calls TMap::Find"
 00070064,callee,xbox,StaticAllocateObject,"UObject's operator new, which our new-expression calls"
 0007a062,callee,xbox,FindItem,written as a loop
+00092950,callee,xbox,*,ours counts the names' memory in the function
+00092950,callee,xbox,*,ours counts the names' memory in the function
+000996ef,constant,ours,*,the array flag; the Xbox tests the same bit of the tag's info byte
+000998cb,constant,ours,*,the last size code; the PC (core 0x101204e0) works it out from 0x60
+0009a225,callee,xbox,*,"the loop over a struct's properties, written out in ours"
+0009b2e3,callee,xbox,*,"arrays grown by an insert or set to a size, inlined at some calls and not at others; ours calls Empty and AddZeroed"
+0009c04c,string,ours,*,port: the check of the C++ member offsets
 000a70a9,callee,xbox,*,the PC returns 0 (engine 0x10446360): it has no system link
 000a70a9,string,xbox,*,the PC returns 0 (engine 0x10446360): it has no system link
 000a860c,callee,xbox,Empty,the array's destructor
+000b493f,callee,xbox,*,"the array's insert or add, inlined at some calls and not at others; ours calls AddZeroed or AddItem"
+000b4b40,callee,xbox,*,"the array's insert or add, inlined at some calls and not at others; ours calls AddZeroed or AddItem"
+000b525b,callee,xbox,*,"the loop over a struct's properties, written out in ours"
+000b5a2d,callee,xbox,*,"the loop over a struct's properties, written out in ours"
+000b6cf5,string,ours,*,as the PC (core 0x1012ef90); the Xbox joins the parts
+000b7425,duplicate,ours,*,"three natives that store 0, folded by the linker"
+000b7eb8,constant,ours,*,"the processor's own mask on a shift count, written out"
+000b8138,constant,ours,*,"the processor's own mask on a shift count, written out"
+000b81a7,constant,ours,*,"the processor's own mask on a shift count, written out"
+000ba0f5,callee,ours,*,the matrix the Xbox builds in place; the same as the PC's natives to the last bits
+000ba9ed,callee,ours,*,the matrix the Xbox builds in place; the same as the PC's natives to the last bits
+000bdc87,callee,xbox,*,"the array's insert or add, inlined at some calls and not at others; ours calls AddZeroed or AddItem"
+000bea8a,callee,xbox,*,"ours sends the EndState event in place, as the PC's GotoState (core 0x1013a0c0) does through its own copy"
+000becb8,callee,xbox,*,"the array's insert or add, inlined at some calls and not at others; ours calls AddZeroed or AddItem"
+000c0215,constant,ours,*,"as the PC (core 0x1013c1c0), which counts the calls to 250; the Xbox has no such check"
+000c0215,string,ours,*,"as the PC (core 0x1013c1c0), which counts the calls to 250; the Xbox has no such check"
+000c0739,string,xbox,*,"ours has them as GTrue and GFalse, as the PC (core 0x1013ce90) takes them"
+000c28ee,callee,xbox,*,"the map's Find, folded by the linker with the actor channel map's; ours calls TMap::Find"
+000c3165,duplicate,ours,*,two operators of eight bytes the linker folded into one
+000c43c1,callee,xbox,*,ours has them all; the tool's reading of the constructor stops at its initialiser list
+000c43c1,string,xbox,*,ours has them all; the tool's reading of the constructor stops at its initialiser list
 000c84de,string,*,*,"as the PC (engine 0x1046ce60): Bink and MPEG names, no .xmv"
 000e82ac,constant,ours,*,trace flags: the Xbox builds them from the bits
 000eb84b,constant,ours,256,"the Xbox adds 8 before the later shifts, which make it 256"
@@ -25,10 +113,13 @@ address,kind,side,value,note
 000fcdb7,callee,xbox,ZeroBox,the box is cleared in place
 000fdb3f,duplicate,ours,*,one folded body: both read an object and make a virtual call
 00100891,constant,ours,*,the port's own aim code
-00103c02,callee,ours,*,"as the PC (engine 0x10423940), which calls the Checked form; the Xbox goes through a wrapper of it"
-00103cf2,callee,ours,*,"as the PC (engine 0x10423b20), which calls the Checked form; the Xbox goes through a wrapper of it"
 0010b7f5,string,ours,*,the PC's zero scale warning
 0012d08f,constant,ours,*,trace flags: the Xbox builds them from the bits
 00130522,callee,xbox,IsOrtho,the four view modes are tested in place
 001319f7,callee,xbox,FindActorChannel,the channel map is searched in place
+001337ef,constant,xbox,*,the sine table's step as the Xbox folds it; the table is the PC's bit for bit (core 0x10143480)
+00133a41,constant,ours,*,the parts of the factor the Xbox and the PC (core 0x10143790) have folded
+00133a41,constant,xbox,*,the parts of the factor the Xbox and the PC (core 0x10143790) have folded
+001354bc,constant,ours,*,the two parts of the factor the Xbox and the PC (core 0x10145ac0) have folded
+001354bc,constant,ours,*,one part of the factor the Xbox and the PC (core 0x10145ac0) have folded
 00240c94,duplicate,ours,*,the Xbox's shared empty native

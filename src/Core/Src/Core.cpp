@@ -371,7 +371,6 @@ void appSystemTime(INT& Year, INT& Month, INT& DayOfWeek, INT& Day, INT& Hour, I
     MSec = static_cast<INT>(std::chrono::duration_cast<std::chrono::milliseconds>(Now.time_since_epoch()).count() % 1000);
 }
 
-// 0x0003b4da. counts from the first call, as the xbox's millisecond tick sum does.
 // 0x0003b53a
 void appSleep(FLOAT Seconds)
 {
@@ -394,6 +393,7 @@ void appSleep(FLOAT Seconds)
     std::this_thread::sleep_for(std::chrono::microseconds(static_cast<long long>(Seconds * 1000000.f)));
 }
 
+// 0x0003b4da. counts from the first call, as the xbox's millisecond tick sum does.
 DOUBLE appSeconds()
 {
     static const std::chrono::steady_clock::time_point Start = std::chrono::steady_clock::now();
