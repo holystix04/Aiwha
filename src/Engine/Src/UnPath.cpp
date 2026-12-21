@@ -1,4 +1,7 @@
 #include <cmath>
+#include <cstdlib>
+#include <map>
+#include <string>
 
 #include "UnPath.h"
 #include "UnEngineGlobals.h"
@@ -274,6 +277,41 @@ void APawn::SetAnchor(ANavigationPoint* NewAnchor)
     }
 }
 
+// dev aid: AIWHA_ANCHOR_TRACE=<pawn class>[,...] logs each anchor GetAnchor gives such a pawn (or a subclass's) that
+// differs from the last it gave it: the branch that chose it, the node's flat distance and height against its cylinder,
+// and the nearest node that could have been the anchor
+static void PortTraceAnchor(APawn* P, const char* Why, ANavigationPoint* Node)
+{
+    static const char* Names = getenv("AIWHA_ANCHOR_TRACE");
+    if (!Names)
+        return;
+    const std::string List = std::string(",") + Names + ",";
+    bool bMatch = false;
+    for (UClass* Class = P->GetClass(); Class && !bMatch; Class = Class->GetSuperClass())
+        bMatch = List.find("," + std::string(Class->GetName()) + ",") != std::string::npos;
+    static std::map<APawn*, ANavigationPoint*> Last;
+    if (!bMatch || (Last.count(P) && Last[P] == Node))
+        return;
+    Last[P] = Node;
+    ANavigationPoint* Nearest = nullptr;
+    FLOAT NearestSq = 0.f;
+    for (ANavigationPoint* N = P->Level->NavigationPointList; N; N = N->nextNavigationPoint)
+        if (!N->bBlocked && N->CanBeValidAnchorFor(P) && (!Nearest || (N->Location - P->Location).SizeSquared() < NearestSq))
+            Nearest = N, NearestSq = (N->Location - P->Location).SizeSquared();
+    const auto Describe = [P](ANavigationPoint* N) {
+        if (!N)
+            return std::string("none");
+        char Text[256];
+        snprintf(Text, sizeof(Text), "%s (%s) flat %.0f of radius %.0f, height %.0f of %.0f, links %d", N->GetName(),
+                 N->GetClass()->GetName(), FVector(N->Location.X - P->Location.X, N->Location.Y - P->Location.Y, 0.f).Size(),
+                 N->CollisionRadius, std::fabs(N->Location.Z - P->Location.Z), N->CollisionHeight, N->PathList.Num());
+        return std::string(Text);
+    };
+    GLog->Logf(TEXT("ANC: %.2f %s (%s) at %.0f,%.0f,%.0f physics %d: %s -> %s; nearest %s"), P->Level->TimeSeconds, P->GetName(),
+               P->GetClass()->GetName(), P->Location.X, P->Location.Y, P->Location.Z, (INT)P->Physics, Why,
+               Describe(Node).c_str(), Describe(Nearest).c_str());
+}
+
 ANavigationPoint* APawn::GetAnchor()
 {
     if (Level->TimeSeconds - LastValidAnchorTime < 0.25f)
@@ -289,6 +327,7 @@ ANavigationPoint* APawn::GetAnchor()
         {
             GPathBuilder.Stats.InCurrentAnchor++;
             SetAnchor(Anchor);
+            PortTraceAnchor(this, "inside the anchor's cylinder", Anchor);
             return Anchor;
         }
         // still on a link out of the anchor, where the link's end may have taken over
@@ -303,6 +342,7 @@ ANavigationPoint* APawn::GetAnchor()
                 SetAnchor(LinkEnd);
             else
                 SetAnchor(Anchor);
+            PortTraceAnchor(this, Anchor == LinkEnd ? "on a link out of the anchor, inside its end" : "on a link out of the anchor", Anchor);
             return Anchor;
         }
     }
@@ -312,6 +352,7 @@ ANavigationPoint* APawn::GetAnchor()
         GPathBuilder.Stats.InCurrentLink++;
         ANavigationPoint* LinkStart = CurrentLink->Start;
         SetAnchor(LinkStart);
+        PortTraceAnchor(this, "on the link it is walking, its start", LinkStart);
         return CurrentLink->Start;
     }
 
@@ -332,12 +373,14 @@ ANavigationPoint* APawn::GetAnchor()
         {
             GPathBuilder.Stats.AnchorSearchHits++;
             SetAnchor(Node);
+            PortTraceAnchor(this, "the first node in the list whose cylinder it is inside", Node);
             return Node;
         }
         List.addPath(Node, static_cast<INT>(DistSq));
     }
     ANavigationPoint* Best = List.numPoints > 0 ? List.findStartAnchor(this) : nullptr;
     SetAnchor(Best);
+    PortTraceAnchor(this, "findStartAnchor's pick", Best);
     if (!Best)
     {
         GPathBuilder.Stats.AnchorFailures++;
