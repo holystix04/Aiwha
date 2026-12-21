@@ -1,0 +1,15 @@
+address,kind,side,value,note
+0003099f,callee,ours,AActor::ToWorld,the xbox inlines AActor::ToWorld here (no calls); ours calls it then adds PrePivot
+0009d490,callee,xbox,FPoly::Serialize,ours reaches it through FPoly's operator<< in Ar << Polys and Ar << Polys[i]
+000ac7b3,callee,xbox,TLazyArray::Serialize,ours calls Mips[0].Serialize and Mips[1].Serialize; Mips is TLazyArray<BYTE>[2]
+0012d08f,constant,ours,134,the trace flags 0x86 or 0x9f: the xbox and the pc (104440b0) pick one with neg/sbb/and/add so neither is an immediate
+0012d08f,constant,ours,159,the trace flags 0x86 or 0x9f: the xbox and the pc (104440b0) pick one with neg/sbb/and/add so neither is an immediate
+001680e8,constant,ours,512,TRACE_StopAtFirstHit (0x200): the xbox tests byte 1 of TraceFlags with 2
+0017bbf4,callee,xbox,TransposeAdjoint,"the xbox works the owner's transpose adjoint out in the leaf, ours once in the constructor (ToWorldTA): the same matrix"
+0017e9f5,callee,xbox,TransposeAdjoint,"the xbox works the owner's transpose adjoint out in the leaf, ours once in the constructor (ToWorldTA): the same matrix"
+00193328,constant,ours,227,"the xbox adds 0xe3 to the owner index shifted by 8 (0x00193388); the tool reads add reg, imm as pointer arithmetic"
+00193a26,callee,xbox,PlaneFromPoints,"the xbox builds the plane out of line as FPlane(V2, V1, V0) (0x000617ed): the normal of (V1 - V2) ^ (V0 - V2) made safe, W from V2; ours the same inline"
+00194a08,callee,xbox,Init,"the xbox fills the point test with an out-of-line constructor (0x00192958): Location, Extent, Best and Normal, as ours field by field"
+00194db7,callee,xbox,Init,"the xbox fills the box sweep with an out-of-line constructor (0x00192a2e): Start, End, Extent, a zero normal, MinTime -1, MaxTime the result's time and bHit 0, as ours field by field"
+001d1a75,constant,ours,30,port: the octree line check stats every 30 s
+001d1a75,string,ours,sha1:d1e725a480,port: the octree line check stats every 30 s

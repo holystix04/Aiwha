@@ -636,9 +636,9 @@ void ULinkerLoad::VerifyImport(INT Index)
                 if (Found && (Found->GetFlags() & RF_WasLoaded))
                     return;
 
-                // native classes with class flag 0x1000000 have nothing to load
+                // pc (core 0x10142820): a native class whose script loads with the others at engine start needs no linker
                 UClass* FoundClass = Found && Found->IsA(UClass::StaticClass()) ? static_cast<UClass*>(Found) : nullptr;
-                if (FoundClass && (FoundClass->GetFlags() & RF_Native) && (FoundClass->ClassFlags & 0x01000000))
+                if (FoundClass && (FoundClass->GetFlags() & RF_Native) && !(FoundClass->ClassFlags & CLASS_NoAutoLoad))
                     return;
                 break;
             }

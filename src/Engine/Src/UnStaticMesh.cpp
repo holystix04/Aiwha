@@ -508,17 +508,12 @@ void AFluidSurfaceOscillator::UpdateOscillation(FLOAT DeltaTime)
 
 UBOOL UFluidSurfacePrimitive::PointCheck(FCheckResult& Result, AActor* Owner, const FVector& Location, const FVector& Extent, DWORD ExtraNodeFlags)
 {
+    // the box is turned by ToLocal, the rotation and location only: no draw scale or prepivot, as the xbox and the pc
     FBox World;
     World.Min = Location - Extent;
     World.Max = Location + Extent;
     World.IsValid = 1;
-    const FMatrix ToLocal = Owner->WorldToLocal();
-    const FVector Corners[2] = { World.Min, World.Max };
-    FBox Local(nullptr, 0);
-    for (INT X = 0; X < 2; X++)
-        for (INT Y = 0; Y < 2; Y++)
-            for (INT Z = 0; Z < 2; Z++)
-                Local += ToLocal.TransformFVector(FVector(Corners[X].X, Corners[Y].Y, Corners[Z].Z));
+    const FBox Local = World.TransformBy(Owner->ToLocal());
     if (!Info->FluidBoundingBox.Intersect(Local))
         return 1;
     Result.Actor = Info;

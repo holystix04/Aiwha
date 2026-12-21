@@ -550,6 +550,10 @@ namespace
         // the xbox padded its saves to a fixed size; the argument is still honoured
         Check(UObject::SavePackage(Package, Note, 0, *Padded, GWarn, nullptr, 0, Size + 1000) && GFileManager->FileSize(*Padded) == Size + 1000,
             "a minimum size pads the file");
+        // a file that cannot be made, here inside another file, is a warning and no error for the game to end on
+        const FString Unwritable = First * TEXT("Save.cts");
+        Check(!UObject::SavePackage(Package, Note, 0, *Unwritable, GWarn, nullptr, 0, 0) && GFileManager->FileSize(*First) == Size,
+            "a save that fails returns 0");
 
         // the tables, read back through a loader on another package. names load for a client and server only.
         GIsClient = GIsServer = 1;
