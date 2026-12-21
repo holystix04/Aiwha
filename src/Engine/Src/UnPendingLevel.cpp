@@ -2184,6 +2184,16 @@ void UActorChannel::ReceivedBunch(FInBunch& Bunch)
     }
 }
 
+// 0x001051b9. the vectors and rotators of the replication lists are compared as three ints, so a float that changes
+// only its sign bit, 0 to -0, is sent too. the same as UnActorNet.cpp's.
+static UBOOL NetTripleChanged(const void* A, const void* B)
+{
+    const INT* X = static_cast<const INT*>(A);
+    const INT* Y = static_cast<const INT*>(B);
+    return X[0] != Y[0] || X[1] != Y[1] || X[2] != Y[2];
+}
+#define DOREP3(Cls, Name) if (NetTripleChanged(&Name, &((Cls*)Recent)->Name)) REP_PROP(Cls, Name, 0)
+
 // 0x001051d9. an object the client can't map counts as null and marks the channel.
 UBOOL NetObjectChanged(UObject* Obj, UObject* RecentObj, UPackageMap* Map, UActorChannel* Channel)
 {
@@ -2211,8 +2221,8 @@ INT* AActor::GetOptimizedRepList(BYTE* Recent, void* Retire, INT* Ptr, UPackageM
         {
             if (bNetInitial && (DrawType == 2 || DrawType == 8))
             {
-                DOREP(AActor, Rotation)
-                DOREP(AActor, DesiredRotation)
+                DOREP3(AActor, Rotation)
+                DOREP3(AActor, DesiredRotation)
             }
         }
         else
@@ -2230,36 +2240,36 @@ INT* AActor::GetOptimizedRepList(BYTE* Recent, void* Retire, INT* Ptr, UPackageM
                 if (!bCompressedPosition)
                 {
                     if ((RemoteRole < 2 || (!bNetInitial && bUpdateSimulatedPosition)) && !bNetInitial && !bLocationSent
-                        && Location != R->Location)
+                        && NetTripleChanged(&Location, &R->Location))
                         REP_PROP(AActor, Location, 0)
                     if ((RemoteRole < 2 || bNetInitial || bUpdateSimulatedPosition)
                         && (DrawType == 2 || DrawType == 8 || DrawType == 10) && (!bNetInitial || !bNetInitialRotation))
                     {
-                        DOREP(AActor, Rotation)
-                        DOREP(AActor, DesiredRotation)
+                        DOREP3(AActor, Rotation)
+                        DOREP3(AActor, DesiredRotation)
                     }
                 }
             }
             else
             {
-                DOREP(AActor, RelativeLocation)
-                DOREP(AActor, RelativeRotation)
+                DOREP3(AActor, RelativeLocation)
+                DOREP3(AActor, RelativeRotation)
                 DOREP(AActor, AttachmentBone)
-                if (!bCompressedPosition && !R->Base && Location != R->Location)
+                if (!bCompressedPosition && !R->Base && NetTripleChanged(&Location, &R->Location))
                     REP_PROP(AActor, Location, 0)
             }
             if (Physics == 5)
             {
                 DOREP(AActor, bFixedRotationDir)
                 DOREP(AActor, bRotateToDesired)
-                DOREP(AActor, RotationRate)
+                DOREP3(AActor, RotationRate)
             }
             if (RemoteRole == 2)
             {
                 if (!bCompressedPosition && (bNetInitial || bUpdateSimulatedPosition))
                 {
-                    DOREP(AActor, Velocity)
-                    DOREP(AActor, Acceleration)
+                    DOREP3(AActor, Velocity)
+                    DOREP3(AActor, Acceleration)
                     DOREP(AActor, Physics)
                 }
             }
@@ -2267,7 +2277,7 @@ INT* AActor::GetOptimizedRepList(BYTE* Recent, void* Retire, INT* Ptr, UPackageM
             {
                 DOREP(AActor, Physics)
                 if (Physics == 2)
-                    DOREP(AActor, Velocity)
+                    DOREP3(AActor, Velocity)
             }
         }
     }
@@ -2290,7 +2300,7 @@ INT* AActor::GetOptimizedRepList(BYTE* Recent, void* Retire, INT* Ptr, UPackageM
         DOREPO(AActor, RepSkin)
         DOREP(AActor, Style)
         if (DrawType == 2 || DrawType == 8)
-            DOREP(AActor, PrePivot)
+            DOREP3(AActor, PrePivot)
         if (bCollideActors || bCollideWorld)
         {
             DOREP(AActor, bProjTarget)
@@ -2405,7 +2415,7 @@ INT* APawn::GetOptimizedRepList(BYTE* Recent, void* Retire, INT* Ptr, UPackageMa
     Channel->Unknown80 = Level->TimeSeconds;
     if (bTearOff && NATIVE_REP(APawn) && Role == 4 && bNetDirty)
     {
-        DOREP(APawn, TearOffMomentum)
+        DOREP3(APawn, TearOffMomentum)
     }
     Ptr = AActor::GetOptimizedRepList(Recent, Retire, Ptr, Map, Channel);
     if (NATIVE_REP(APawn) && Role == 4 && bNetDirty)
@@ -2431,7 +2441,7 @@ INT* APawn::GetOptimizedRepList(BYTE* Recent, void* Retire, INT* Ptr, UPackageMa
         }
         DOREP(APawn, bDidDamageThisFrame)
         DOREPO(APawn, HitDamageType)
-        DOREP(APawn, TakeHitLocation)
+        DOREP3(APawn, TakeHitLocation)
         DOREP(APawn, AnimAction)
         DOREP(APawn, bSimulateGravity)
         DOREP(APawn, bIsCrouched)
@@ -2441,7 +2451,7 @@ INT* APawn::GetOptimizedRepList(BYTE* Recent, void* Retire, INT* Ptr, UPackageMa
         DOREP(APawn, bEnableAim)
         DOREP(APawn, HealthLevel)
         if (!bTearOff)
-            DOREP(APawn, TearOffMomentum)
+            DOREP3(APawn, TearOffMomentum)
     }
     return Ptr;
 }
@@ -2461,10 +2471,10 @@ INT* AController::GetOptimizedRepList(BYTE* Recent, void* Retire, INT* Ptr, UPac
         }
         if (bDemoRecording)
         {
-            DOREP(AActor, Rotation)
+            DOREP3(AActor, Rotation)
             DOREPO(AController, Pawn)
             if (RemoteRole == 3)
-                DOREP(AActor, Location)
+                DOREP3(AActor, Location)
         }
     }
     return Ptr;
@@ -2480,9 +2490,9 @@ INT* APlayerController::GetOptimizedRepList(BYTE* Recent, void* Retire, INT* Ptr
         // getviewtarget always leaves ViewTarget set
         if (GetViewTarget() != Pawn && ViewTarget->IsA(APawn::StaticClass()))
         {
-            DOREP(APlayerController, TargetViewRotation)
+            DOREP3(APlayerController, TargetViewRotation)
             DOREP(APlayerController, TargetEyeHeight)
-            DOREP(APlayerController, TargetWeaponViewOffset)
+            DOREP3(APlayerController, TargetWeaponViewOffset)
         }
     }
     return Ptr;
@@ -2496,18 +2506,18 @@ INT* APhysicsVolume::GetOptimizedRepList(BYTE* Recent, void* Retire, INT* Ptr, U
     {
         if (bSkipActorPropertyReplication && !bNetInitial)
         {
-            DOREP(AActor, Location)
-            DOREP(AActor, Rotation)
+            DOREP3(AActor, Location)
+            DOREP3(AActor, Rotation)
             DOREPO(AActor, Base)
             if (Base && !Base->bWorldGeometry)
             {
-                DOREP(AActor, RelativeLocation)
-                DOREP(AActor, RelativeRotation)
+                DOREP3(AActor, RelativeLocation)
+                DOREP3(AActor, RelativeRotation)
                 DOREP(AActor, AttachmentBone)
             }
         }
         if (Role == 4 && bNetDirty)
-            DOREP(APhysicsVolume, Gravity)
+            DOREP3(APhysicsVolume, Gravity)
     }
     return Ptr;
 }
@@ -2681,7 +2691,7 @@ INT* AGameReplicationInfo::GetOptimizedRepList(BYTE* Recent, void* Retire, INT* 
         DOREP(AGameReplicationInfo, bMatchEnded)
         DOREP(AGameReplicationInfo, bMatchHasBegun)
         DOREP(AGameReplicationInfo, bStopCountDown)
-        DOREP(AGameReplicationInfo, FlagPos)
+        DOREP3(AGameReplicationInfo, FlagPos)
         DOREP(AGameReplicationInfo, RemainingMinute)
         for (INT i = 0; i < 10; i++)
         {
@@ -4045,8 +4055,7 @@ UBOOL FCodecHuffman::Encode(FArchive& In, FArchive& Out)
 
     while (Nodes.Num() > 1 && Nodes.Last()->Count == 0)
     {
-        delete Nodes.Last();
-        Nodes.Remove(Nodes.Num() - 1);
+        delete Nodes.Pop();
     }
 
     INT BitCount = Nodes.Num() * 9;
@@ -4057,8 +4066,7 @@ UBOOL FCodecHuffman::Encode(FArchive& In, FArchive& Out)
         Node->Child[0] = Node->Child[1] = nullptr;
         for (INT i = 0; i < Node->Child.Num(); i++)
         {
-            Node->Child[i] = Nodes.Last();
-            Nodes.Remove(Nodes.Num() - 1);
+            Node->Child[i] = Nodes.Pop();
             Node->Child[i]->PrependBit((BYTE)i);
             Node->Count += Node->Child[i]->Count;
         }
@@ -4070,8 +4078,7 @@ UBOOL FCodecHuffman::Encode(FArchive& In, FArchive& Out)
         BitCount++;
     }
 
-    FHuffman* Root = Nodes.Last();
-    Nodes.Remove(Nodes.Num() - 1);
+    FHuffman* Root = Nodes.Pop();
     while (!In.AtEnd())
     {
         BYTE B;
@@ -4165,7 +4172,7 @@ private:
     TArray<FCodec*> Codecs;
 };
 
-// 0x0005be93's decode step: rle, bwt, mtf, rle, huffman
+// the decode step of UDownload::DownloadDone (0x0005be93), inline there: rle, bwt, mtf, rle, huffman
 static void DecodeCompressedPackage(FArchive* Reader, FArchive* Writer)
 {
     FCodecFull Codec;

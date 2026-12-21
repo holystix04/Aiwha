@@ -1,0 +1,39 @@
+address,kind,side,value,note
+00053937,callee,xbox,UObject::Destroy,ours calls it as Super::Destroy
+00054c61,callee,xbox,UObject::Serialize,ours calls it as Super::Serialize
+000552b7,callee,xbox,FindActorChannel,"the same lookup of the connection's actor channel map, written as ActorChannels.Find"
+00055359,string,xbox,*,"the xbox made a new net driver and connected again on RETRY_CONNECTION, failing to its menu; the pc (engine 0x10567fa0) has no retry, as ours"
+00057602,callee,ours,UObject::Serialize,"the xbox calls UPlayer's Serialize, which the linker folded into a jump to UObject::Serialize; Super::Serialize is ambiguous here, as FOutputDevice has one too"
+00057ae7,callee,xbox,FindActorChannel,"the same lookup of the connection's actor channel map, written as ActorChannels.Find"
+00057ae7,string,xbox,*,"the pc (engine 0x10571df0) sends no RETRY_CONNECTION after 15 seconds pending, as ours"
+0005a98f,string,xbox,*,"the pc (engine 0x105738b0) has no RETRY_CONNECTION, as ours"
+000af043,callee,xbox,UObject::Serialize,ours calls it as Super::Serialize
+00109249,callee,xbox,AActor::PreNetReceive,ours calls it as Super::PreNetReceive
+00109272,callee,xbox,AActor::PreNetReceive,ours calls it as Super::PreNetReceive
+0010fd2b,callee,xbox,AActor::PostNetReceive,ours calls it as Super::PostNetReceive
+0010fe3b,callee,xbox,AActor::PostNetReceive,ours calls it as Super::PostNetReceive
+00229ef3,callee,xbox,UDownload::Destroy,ours calls it as Super::Destroy
+0022a084,callee,xbox,UDownload::TrySkipFile,ours calls it as Super::TrySkipFile
+0022a1a0,callee,xbox,UDownload::Serialize,ours calls it as Super::Serialize
+0022a3d4,string,xbox,*,"the xbox's system link binding and its error text; the pc (ipdrv 0x107026b0) binds the address getlocalbindaddr gives, as ours does"
+0022ae80,callee,xbox,UDownload::ReceiveFile,ours calls it as Super::ReceiveFile
+0022b125,callee,xbox,UNetConnection::Destroy,ours calls it as Super::Destroy
+0022b6f7,string,ours,*,the pc (ipdrv 0x107116f0) logs an unreachable host and closes the connection; the xbox let it pass
+0022d6ef,callee,xbox,AActor::Destroy,ours calls it as Super::Destroy
+0022d870,string,xbox,*,"the pc (ipdrv 0x10709de0) starts its installer before it quits; the port has none and quits, with a port: comment"
+0022fde3,callee,xbox,AActor::Destroy,ours calls it as Super::Destroy
+0023029f,string,ours,*,the pc (ipdrv 0x1070e6a0) logs each key it releases; the xbox released none
+00230d7f,string,xbox,*,"the xbox's system link binding and its error text; the pc (ipdrv 0x10713570) binds the address getlocalbindaddr gives, as ours does"
+0023150a,callee,xbox,AInternetLink::Tick,ours calls it as Super::Tick
+0023150a,callee,xbox,BytesToString,"the xbox wrote its system link key into LocalXSessionID and the others; the pc (ipdrv 0x10713fe0) leaves them empty, as ours does"
+00231dd2,string,xbox,*,"the xbox's system link binding and its error text; the pc (ipdrv 0x1070f1a0) binds the address getlocalbindaddr gives, as ours does"
+002328e9,callee,xbox,AInternetLink::Tick,ours calls it as Super::Tick
+00232c3f,callee,xbox,AActor::Destroy,ours calls it as Super::Destroy
+002331c7,callee,xbox,AActor::Tick,ours calls it as Super::Tick
+00233487,string,xbox,*,"the xbox's system link address and its error text; the pc (ipdrv 0x107047a0) gives the machine's address, as ours does"
+002336df,string,xbox,*,"the xbox's system link binding and its error text; the pc (ipdrv 0x10704ab0) binds the address getlocalbindaddr gives, as ours does"
+00233a55,string,xbox,*,"the xbox's system link binding and its error text; the pc (ipdrv 0x10705200) binds the address getlocalbindaddr gives, as ours does"
+002340aa,string,xbox,*,"the xbox's system link binding and its error text; the pc (ipdrv 0x10705970) binds the address getlocalbindaddr gives, as ours does"
+00234a65,callee,ours,SocketError,the pc (ipdrv 0x10714900) names a failed start with SocketError
+00234a65,string,ours,*,the pc (ipdrv 0x10714900) starts the host's sockets and logs it; the xbox's network stack needed no start
+00234a6b,constant,ours,*,"the pc (ipdrv 0x107141d0) also names the start and name lookup errors, 11001 to 11004 among them"
