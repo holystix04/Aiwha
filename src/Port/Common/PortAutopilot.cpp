@@ -195,7 +195,9 @@ struct FAutopilot
 
     AActor* Enemy = nullptr;
     AActor* Mark = nullptr; // what the turret it mans shoots at
-    double TurretSince = 0.0, TurretIdle = 0.0;
+    double TurretSince = 0.0, TurretIdle = 0.0, MarkHarmedAt = 0.0;
+    AActor* HarmedMark = nullptr;
+    FLOAT MarkHealth = 0.f;
     double FightSince = 0.0, NextKillFallback = 0.0;
 
     // seconds of no headway before each fallback
@@ -282,7 +284,7 @@ struct FAutopilot
         CoverHas = 0.f;
         LainAt = 0.0;
         LookedAt = 0.0;
-        HarmAt = NextUnmet = StoodTime = DownSince = 0.0;
+        HarmAt = HarmNearAt = KillAt = NextUnmet = StoodTime = DownSince = 0.0;
         Tally = {};
         Tough.clear();
         Big.clear();
@@ -1214,14 +1216,23 @@ struct FAutopilot
     }
 
     // the nearest turret the player may take
-    AActor* FreeTurret()
+    AActor* FreeTurret(AActor* For)
     {
         AActor* Best = nullptr;
         for (INT i = 0; i < Level->Actors.Num(); i++)
         {
             ATurret* Turret = Cast<ATurret>(Level->Actors[i]);
-            if (Turret && !Turret->bDeleteMe && Turret->bPlayerUsable && !Turret->Gunner && Turret->Health > 0.f && !Given.count(KeyOf({FGoal::Use, Turret, NAME_None, ""})) &&
-                (!Best || (Turret->Location - Player->Location).SizeSquared() < (Best->Location - Player->Location).SizeSquared()))
+            if (!Turret || Turret->bDeleteMe || !Turret->bPlayerUsable || Turret->Gunner || Turret->Health <= 0.f || Given.count(KeyOf({FGoal::Use, Turret, NAME_None, ""})))
+                continue;
+            // one that cannot turn to it is no use for it (ATurret::IsTargetInYawRange): on RAS_03B the missile turret
+            // by the grate stops about ten degrees short of it, and the player sat in it, never firing, to the skip
+            if (For && !Turret->bUnlimitedYaw && !Turret->IsTargetInYawRange(For->Location))
+            {
+                if (NoSightSaid.insert(std::string(Turret->GetName()) + "/turns to " + For->GetName()).second)
+                    GLog->Logf(TEXT("AT: drive turret %s cannot turn to %s (yaw %d to %d)"), Turret->GetName(), For->GetName(), Turret->MinYaw, Turret->MaxYaw);
+                continue;
+            }
+            if (!Best || (Turret->Location - Player->Location).SizeSquared() < (Best->Location - Player->Location).SizeSquared())
                 Best = Turret;
         }
         return Best;
@@ -1292,7 +1303,7 @@ struct FAutopilot
             for (FGoal& G : Out)
             {
                 INT* Health = G.Kind == FGoal::Kill && Is(G.Target, "Prop") ? Field<INT>(G.Target, TEXT("Health")) : nullptr;
-                AActor* Turret = Health && *Health >= 5000 ? FreeTurret() : nullptr;
+                AActor* Turret = Health && *Health >= 5000 ? FreeTurret(G.Target) : nullptr;
                 if (Turret)
                 {
                     G.Why += std::string(" with ") + Turret->GetName();
@@ -1428,6 +1439,64 @@ struct FAutopilot
             if (D < BestOff)
             {
                 BestOff = D;
+                Best = Item.first;
+            }
+        }
+        return Best;
+    }
+
+    // where no path reaches a place: the reached node from which the map's own links lead nearest to it, counting the
+    // links into nodes that are blocked for now. On RAS_01B the way down to Trigger19 goes through Door1, whose trigger
+    // starts the scene that kicks over the crate blocking the links further on; the reached node nearest the place as
+    // the crow flies is a dead end behind the first door. Null when no chain of links leads there at all
+    ANavigationPoint* LinksLeadNear(const FVector& To)
+    {
+        Flood();
+        ANavigationPoint* Last = NodeNear(To);
+        if (!Last || Reached.empty())
+            return nullptr;
+        // backwards from the node by the place, over every link the player's pawn could take were nothing blocked
+        std::map<ANavigationPoint*, std::vector<UReachSpec*>> Into;
+        for (ANavigationPoint* Node = Level->GetLevelInfo()->NavigationPointList; Node; Node = Node->nextNavigationPoint)
+            for (INT i = 0; i < Node->PathList.Num(); i++)
+            {
+                UReachSpec* Spec = Node->PathList[i];
+                if (Spec && Spec->Start && Spec->End && Spec->CanPawnTravelLink(Player))
+                    Into[Spec->End].push_back(Spec);
+            }
+        std::map<ANavigationPoint*, FLOAT> Left;
+        std::multimap<FLOAT, ANavigationPoint*> Open;
+        Left[Last] = 0.f;
+        Open.insert({0.f, Last});
+        while (!Open.empty())
+        {
+            const FLOAT Cost = Open.begin()->first;
+            ANavigationPoint* Node = Open.begin()->second;
+            Open.erase(Open.begin());
+            if (Cost > Left[Node])
+                continue;
+            for (UReachSpec* Spec : Into[Node])
+            {
+                const FLOAT New = Cost + static_cast<FLOAT>(Spec->Distance);
+                auto Known = Left.find(Spec->Start);
+                if (Known == Left.end() || New < Known->second)
+                {
+                    Left[Spec->Start] = New;
+                    Open.insert({New, Spec->Start});
+                }
+            }
+        }
+        ANavigationPoint* Best = nullptr;
+        FLOAT BestLeft = 1e20f;
+        for (const auto& Item : Reached)
+        {
+            auto Known = Left.find(Item.first);
+            if (Known == Left.end())
+                continue;
+            const FLOAT D = Known->second + 0.02f * Item.second.Cost;
+            if (D < BestLeft)
+            {
+                BestLeft = D;
                 Best = Item.first;
             }
         }
@@ -1929,8 +1998,15 @@ struct FAutopilot
         // given up on a minute ago at most, as the scripts' goals are: on ras_04d the last terminal's marker was tried
         // while a script still held it Disabled, and the tracker never went back to it once it was on
         const auto GivenLately = [&](const std::string& Key) { auto It = Given.find(Key); return It != Given.end() && Now - It->second < 60.0; };
+        // nor when no path comes near the tracker's thing either, and what the scripts want is nearer: on RAS_01B the
+        // start corridor has no path node, the trigger the scripts want is straight down it, and the tracker's squad
+        // member is a floor below, through the corridor's wall
+        const auto TrackerNoNearer = [&]() {
+            return Best && (PlaceOf(Best->Target) - Player->Location).Size() < (PlaceOf(Marked) - Player->Location).Size() &&
+                   !ComesNear({FGoal::Near, Marked, NAME_None, "objective tracker"});
+        };
         if (!Close && bDest && Marked && (Direct > 400.f || bUse) && (!Best || BestCost > Direct * 1.5f) && !Done.count(Marked) &&
-            !GivenLately(std::string("near ") + Marked->GetName()) && !GivenLately(std::string("use ") + Marked->GetName()))
+            !GivenLately(std::string("near ") + Marked->GetName()) && !GivenLately(std::string("use ") + Marked->GetName()) && !TrackerNoNearer())
         {
             // already heading there: its timers go on, or no fallback would ever come
             if (Goal.Target == Marked && Goal.Why == "objective tracker")
@@ -2135,6 +2211,25 @@ struct FAutopilot
         NodeSince = Now;
         ReachedAt = -1.0;
         ANavigationPoint* End = (Dest - Player->Location).Size() < 200.f ? nullptr : ReachedNear(Dest);
+        // no path reaches the goal: as far as the links go towards it, which may open what blocks the rest on the way,
+        // and the goal is looked at again from there
+        if (End && bGoalNoPath)
+        {
+            if (ANavigationPoint* Along = LinksLeadNear(Dest))
+            {
+                if (Along != End && NoSightSaid.insert(GoalKey + "/links").second)
+                    GLog->Logf(TEXT("AT: drive no path to %s: as far as the links go, to %s rather than %s"), GoalKey.c_str(), Along->GetName(), End->GetName());
+                End = Along;
+            }
+            // and no chain of links leads there either: not back to a node that leaves the player further from the goal
+            // than it already is, but straight on (RAS_01B's start corridor, where the only node is the player start)
+            else if (Off(End, Dest) > Dist2D(Player->Location, Dest) + 3.f * fabsf(Player->Location.Z - Dest.Z))
+            {
+                if (NoSightSaid.insert(GoalKey + "/straight").second)
+                    GLog->Logf(TEXT("AT: drive no path to %s and no links towards it: straight on, not back to %s"), GoalKey.c_str(), End->GetName());
+                End = nullptr;
+            }
+        }
         // where the paths end short of an exit the game's own icon shows the way out: over crates that only a player
         // climbs (yyy_06b). from a node with a clear way at the height of a jump to a place before it, from where one more
         // jump is enough
@@ -2332,7 +2427,9 @@ struct FAutopilot
     }
 
     // into a trigger from above, since starting inside one never touches it: over floor that lies within the trigger's
-    // height, its middle first, then rings out to most of its radius. A wide trigger's middle can hang over a drop
+    // height, its middle first, then rings out to its edge. A wide trigger's middle can hang over a drop. The ring at the
+    // edge is geo_04d's: there the ring inside it puts the player against a thin wall at the back of the exit lift, and
+    // the lift goes up without it
     bool TeleportInto(AActor* Target)
     {
         const FLOAT Top = Target->CollisionHeight + Player->CollisionHeight + 20.f;
@@ -2340,7 +2437,7 @@ struct FAutopilot
         // a spot clear of the volumes that block players first, and one inside them only if there is no other (GEO_04D's
         // exit lift is set off from inside one)
         for (INT Pass = 0; Pass < 2; Pass++)
-            for (INT Ring = 0; Ring <= 3; Ring++)
+            for (INT Ring = 0; Ring <= 4; Ring++)
             {
                 const FLOAT Out = Target->CollisionRadius * 0.25f * Ring;
                 for (INT Angle = 0; Angle < (Ring ? 8 : 1); Angle++)
@@ -2870,7 +2967,7 @@ struct FAutopilot
         if (!TurretSince)
         {
             TurretSince = TurretIdle = Now;
-            Mark = nullptr;
+            Mark = HarmedMark = nullptr;
             GLog->Logf(TEXT("AT: drive mounted %s"), Turret->GetName());
             Goal = FGoal();
             GoalKey.clear();
@@ -2902,7 +2999,20 @@ struct FAutopilot
                 GLog->Logf(TEXT("AT: drive turret %s at %s"), Turret->GetName(), Describe(Next).c_str());
             Mark = Next;
         }
+        // a mark that takes no harm for a minute is nothing to shoot from here: the turret cannot hit it, or does it no
+        // harm (on RAS_04C the walker's cannon hit the regulator once, and then nothing more for five minutes)
         if (Mark)
+        {
+            INT* PropHealth = Is(Mark, "Prop") ? Field<INT>(Mark, TEXT("Health")) : nullptr;
+            const FLOAT Health = PropHealth ? static_cast<FLOAT>(*PropHealth) : Mark->IsA(APawn::StaticClass()) ? static_cast<APawn*>(Mark)->Health : 0.f;
+            if (Mark != HarmedMark || Health < MarkHealth)
+                MarkHarmedAt = Now;
+            HarmedMark = Mark;
+            MarkHealth = Health;
+            if (Now - MarkHarmedAt > 60.0 && NoSightSaid.insert(std::string("unharmed ") + Mark->GetName()).second)
+                GLog->Logf(TEXT("AT: drive turret %s does %s no harm in 60 s"), Turret->GetName(), Mark->GetName());
+        }
+        if (Mark && Now - MarkHarmedAt <= 60.0)
         {
             TurretIdle = Now;
             const FRotator Want = (SpotOn(Mark) - Eye()).Rotation();
@@ -2910,7 +3020,8 @@ struct FAutopilot
             const FLOAT Yaw = Off(Want.Yaw - PC->Rotation.Yaw), Pitch = Off(Want.Pitch - PC->Rotation.Pitch), Most = Turret->Speed * Delta;
             Turret->Yaw += (INT)Clamp(Yaw * 0.5f, -Most, Most);
             Turret->Pitch += (INT)Clamp(Pitch * 0.5f, -Most, Most);
-            Key(KEY_Fire, fabsf(Yaw) < 600.f && fabsf(Pitch) < 600.f);
+            // pressed again each second: some guns fire once a press, as the launcher does
+            Key(KEY_Fire, fabsf(Yaw) < 600.f && fabsf(Pitch) < 600.f && fmod(Now - TurretSince, 1.0) < 0.7);
             if (Now >= NextReport)
             {
                 NextReport = Now + 10.0;
@@ -2942,6 +3053,7 @@ struct FAutopilot
     double StoodTime = 0.0;
     INT Thinks = 0, AirThinks = 0; // looks at the level since the last status line, and those with the player in the air
     double HarmAt = 0.0; // when the player or its squad last hurt an enemy
+    double HarmNearAt = 0.0, KillAt = 0.0; // and one within 1500 units of the player, and last killed one
 
     void WatchFoes()
     {
@@ -2967,6 +3079,10 @@ struct FAutopilot
                 if (Hitter && (Hitter == Player || (Hitter->Squad && Hitter->Squad == Player->Squad)))
                 {
                     HarmAt = Now;
+                    if ((Foe->Location - Player->Location).Size() < 1500.f)
+                        HarmNearAt = Now;
+                    if (Foe->Health <= 0.f)
+                        KillAt = Now;
                     (Hitter == Player ? Tally.Dealt : Tally.Squad) += F.Health - Max(Foe->Health, 0.f);
                     if (Foe->Health <= 0.f)
                         (Hitter == Player ? Tally.Killed : Tally.SquadKilled)++;
@@ -3427,8 +3543,10 @@ struct FAutopilot
         }
         else if (Goal.Kind == FGoal::Use && UseSince && !(MarkerPressAt > 0.0 && Now - MarkerPressAt > 1.6))
             Aim = nullptr;
-        // a fight that goes well on the way is no lack of headway, for a while
-        if (HarmAt > 0.0 && Now - HarmAt < 5.0 && FoughtFor < 180.0)
+        // a fight that goes well on the way is no lack of headway, for a while. One at long range that kills nothing is
+        // not going well: on geo_01a the player stood 800 units short of the bacta's marker for four minutes, hitting
+        // droids 2000 to 2600 units off that the level kept sending, and on Tatooine's run 3300 to 4300 off
+        if (HarmAt > 0.0 && Now - HarmAt < 5.0 && FoughtFor < 180.0 && (Now - HarmNearAt < 5.0 || Now - KillAt < 30.0))
         {
             FoughtFor += Now - LastTick;
             GoalBestTime += Now - LastTick;
@@ -3733,7 +3851,10 @@ struct FAutopilot
                 MarkerUnderwayAt = Now;
             const bool bMarker = Is(Target, "SquadMarker") || bTargeted || bUnderway;
             const double Hold = Is(Target, "ActivateItem") ? 45.0 : 12.0;
-            if (MarkerPressAt > 0.0 && Aim)
+            // a fight after the order holds the goal for the minute and a half a marker is waited for (bWaiting), and no
+            // longer: on geo_01a the player, alone at the bacta's marker, ordered it and then shot droids 3000 units off
+            // for the rest of the map, each shot putting off the goal's end and its lack of headway
+            if (MarkerPressAt > 0.0 && Aim && Now - UseSince < 90.0)
                 MarkerFightAt = Now;
             if (bMarker)
             {
