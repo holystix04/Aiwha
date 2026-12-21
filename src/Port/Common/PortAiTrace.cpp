@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <vector>
 
 // UnPortClient.cpp: a key held for a dev aid, which the check for keys the keyboard has let go leaves alone
 void PortAutopilotKey(UEngine* Engine, UViewport* Viewport, INT Key, UBOOL bDown);
@@ -107,6 +108,15 @@ FLOAT PoseHeight(USkeletalMeshInstance* Skel)
 }
 
 // an object's properties that differ from its class defaults; the objects in an Actions array are dumped too
+// ExportText writes without a bound: a fluid surface's arrays alone are tens of thousands of characters, which a
+// buffer on the stack overran
+TCHAR* ExportBuffer()
+{
+    static std::vector<TCHAR> Buffer(1 << 20);
+    Buffer[0] = 0;
+    return Buffer.data();
+}
+
 void DumpProperties(UObject* O)
 {
     BYTE* Defaults = O->GetClass()->Defaults.GetData();
@@ -119,7 +129,7 @@ void DumpProperties(UObject* O)
         {
             for (INT Index = 0; Index < P->ArrayDim; Index++)
             {
-                TCHAR Value[2048] = TEXT("");
+                TCHAR* Value = ExportBuffer();
                 P->ExportText(Index, Value, reinterpret_cast<BYTE*>(O), nullptr, PPF_Localized);
                 GLog->Logf(TEXT("AID: %s.%s[%d] = %s"), O->GetName(), P->GetName(), Index, Value);
             }
@@ -127,7 +137,7 @@ void DumpProperties(UObject* O)
         }
         if (P->Matches(O, reinterpret_cast<UObject*>(Defaults), 0))
             continue;
-        TCHAR Value[2048] = TEXT("");
+        TCHAR* Value = ExportBuffer();
         P->ExportText(0, Value, reinterpret_cast<BYTE*>(O), Defaults, PPF_Localized);
         GLog->Logf(TEXT("AID: %s.%s = %s"), O->GetName(), P->GetName(), Value);
         UArrayProperty* Array = Cast<UArrayProperty>(P);
