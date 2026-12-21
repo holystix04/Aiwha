@@ -76,6 +76,11 @@ if(AIWHA_ASAN OR AIWHA_UBSAN)
     endif()
     if(AIWHA_UBSAN)
         add_compile_options(-fsanitize-recover=undefined)
+        # not the vptr check: objects are made in raw memory and get their virtual table after other code has used
+        # them (StaticAllocateObject, the class registration), so it reports every class and then crashes in its own
+        # dynamic_cast
+        add_compile_options(-fno-sanitize=vptr)
+        add_link_options(-fno-sanitize=vptr)
     endif()
 endif()
 
