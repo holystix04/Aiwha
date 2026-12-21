@@ -40,6 +40,8 @@
 #include <vector>
 
 void PortAutopilotKey(UEngine* Engine, UViewport* Viewport, INT Key, UBOOL bDown);
+// PortAiTrace.cpp: an ai pawn's states, script, goals and target on one line
+FString PortAiDescribe(APawn* Pawn, APawn* To);
 
 extern INT GPortLevelLoads;
 
@@ -247,6 +249,9 @@ struct FAutopilot
         Reached.clear();
         ReachedAt = -1.0;
         Unhurt.clear();
+        Missed.clear();
+        Foes.clear();
+        HarmAt = NextUnmet = StoodTime = 0.0;
         Tough.clear();
         Big.clear();
         Untargeted.clear();
@@ -497,7 +502,13 @@ struct FAutopilot
     }
 
     // a marker the squad can be ordered onto now
-    bool Orderable(AActor* Actor) { return Actor && !Actor->bDeleteMe && Is(Actor, "SquadMarker") && !strcmp(StateOf(Actor), "Enabled") && BoolOf(Actor, TEXT("bDisabledByAlternate")) != 1; }
+    bool Orderable(AActor* Actor)
+    {
+        if (!Actor || Actor->bDeleteMe || !Is(Actor, "SquadMarker") || strcmp(StateOf(Actor), "Enabled") || BoolOf(Actor, TEXT("bDisabledByAlternate")) == 1)
+            return false;
+        // a turret that somebody else sits at, or is on the way to, has no marker for the player to target
+        return !Is(Actor, "MarkerTurret") || static_cast<ASquadMarker*>(Actor)->eventCurrentMarkerAction() != 0;
+    }
 
     // what works a panel, a door or a charge: the squad, through its marker, or the player's own hands
     AActor* WorkedBy(AActor* Item)
@@ -601,6 +612,23 @@ struct FAutopilot
         return Best ? Best->Location : Target->Location;
     }
 
+    // a factory that is wanted for what it makes. One that is on may make more only with the player in range, so the
+    // player goes there. One that is off makes nothing for anybody who comes: on yyy_04b a barricade before it is only
+    // blown up when it starts. So what its tag waits for is wanted, and the place itself only if nothing is known of that
+    void FactoryGoal(AActor* Factory, FName Event, INT Depth, const std::string& Why, std::vector<FGoal>& Out, std::set<INT>& Seen)
+    {
+        const bool bOff = !strcmp(StateOf(Factory), "Offline");
+        if (!bOff)
+            Out.push_back({FGoal::Near, Factory, Event, Why});
+        const size_t First = Out.size();
+        Providers(Factory->Tag, Depth + 1, Why, Out, Seen);
+        if (bOff && Out.size() == First)
+        {
+            Out.push_back({FGoal::Near, Factory, Event, Why + " (off)"});
+            Out.back().bHolds = true;
+        }
+    }
+
     // the actors that make an event happen, followed back through what triggers them
     void Providers(FName Event, INT Depth, const std::string& Why, std::vector<FGoal>& Out, std::set<INT>& Seen)
     {
@@ -626,9 +654,10 @@ struct FAutopilot
                         bAny = true;
                     }
                 }
-                if (!bAny)
-                    Out.push_back({FGoal::Near, Actor, Event, Why + " <- factory " + Actor->GetName()});
-                Providers(Actor->Tag, Depth + 1, Why + " <- factory " + Actor->GetName(), Out, Seen);
+                if (bAny)
+                    Providers(Actor->Tag, Depth + 1, Why + " <- factory " + Actor->GetName(), Out, Seen);
+                else
+                    FactoryGoal(Actor, Event, Depth, Why + " <- factory " + Actor->GetName(), Out, Seen);
                 continue;
             }
             const std::string Field_ = FiresIn(Actor, Event);
@@ -664,8 +693,7 @@ struct FAutopilot
             }
             else if (Is(Actor, "Factory"))
             {
-                Out.push_back({FGoal::Near, Actor, Event, Here});
-                Providers(Actor->Tag, Depth + 1, Here, Out, Seen);
+                FactoryGoal(Actor, Event, Depth, Here, Out, Seen);
             }
             else if (Is(Actor, "SquadMarker"))
             {
@@ -877,6 +905,10 @@ struct FAutopilot
                 if (!Friend || Friend->bDeleteMe || Friend == Player || Friend->Event != *Event || !Alive(Friend) || IsEnemy(Friend) || Friend->Health > Friend->MaxHealth * 0.5f)
                     continue;
                 Friend->Health = Friend->MaxHealth;
+                AActor** By = Field<AActor*>(Friend, TEXT("LastHitBy"));
+                APawn* Hitter = By ? Cast<APawn>(*By) : nullptr;
+                if (Hitter && !Hitter->bDeleteMe)
+                    Explain(Hitter, "guards against", std::string("hit ") + Friend->GetName());
                 if (Guarded.insert(Friend).second)
                     Fallback("guard", std::string(Friend->GetName()) + ", whose death fails the mission");
             }
@@ -1323,7 +1355,15 @@ struct FAutopilot
         if (Wants != LastWants)
         {
             LastWants = Wants;
-            GLog->Logf(TEXT("AT: drive wants %d: %s"), (INT)Goals.size(), Wants.substr(0, 900).c_str());
+            // a log line holds only so much, and a map may name fifty factories: those last, and each once
+            std::string Said, Factories;
+            std::set<std::string> Named;
+            for (const FGoal& G : Goals)
+            {
+                if (Named.insert(KeyOf(G)).second)
+                    (Is(G.Target, "Factory") ? Factories : Said) += KeyOf(G) + (G.bLoops ? " (loops)" : G.bSpare ? " (spare)" : "") + ", ";
+            }
+            GLog->Logf(TEXT("AT: drive wants %d: %s"), (INT)Goals.size(), (Said + Factories).substr(0, 900).c_str());
         }
         // a trigger that fires each time and was touched before a script came to wait for it is touched again. Not for a
         // script that goes round in a circle, which would wait for it for ever
@@ -1416,7 +1456,7 @@ struct FAutopilot
                    fabsf(Marker->Location.Z - Player->Location.Z) < 400.f;
         };
         for (const FGoal& G : Goals)
-            if (!Close && G.Kind == FGoal::Use && IsClose(G.Target))
+            if (!Close && !G.bSpare && G.Kind == FGoal::Use && IsClose(G.Target))
                 Close = &G;
         if (!Close && Marked && IsClose(Marked))
         {
@@ -1669,6 +1709,13 @@ struct FAutopilot
         }
         // the keys move relative to where the player looks, which may be at an enemy
         const FLOAT Yaw = atan2f(Dir.Y, Dir.X) - View.Yaw * (3.14159265f / 32768.f);
+        // never over the edge of a chasm: what is wanted may be on the other side, or hang over it
+        const FVector Ahead = Player->Location + Dir.SafeNormal() * 90.f;
+        if (Player->Physics == 1 /* walking */ && !Grounded(Ahead, 3000.f) && Grounded(Player->Location, 200.f))
+        {
+            Stop();
+            return;
+        }
         const FLOAT Forward = cosf(Yaw), Right = sinf(Yaw);
         Key(KEY_Forward, Forward > 0.38f);
         Key(KEY_Back, Forward < -0.38f);
@@ -1866,6 +1913,7 @@ struct FAutopilot
     // an enemy that ten seconds of fire has not hurt stands behind something the sight check does not see, or out of
     // the weapon's reach: it is left alone for a while
     std::map<AActor*, double> Unhurt;
+    std::map<AActor*, INT> Missed;
     AActor* ShotAt = nullptr;
     FLOAT ShotHealth = 0.f;
     double ShotSince = 0.0, HurtAt = 0.0, FoughtFor = 0.0;
@@ -1881,6 +1929,7 @@ struct FAutopilot
             {
                 HurtAt = Now;
                 Unhurt.erase(Enemy);
+                Missed.erase(Enemy);
             }
             ShotAt = Enemy;
             ShotHealth = Health;
@@ -1888,7 +1937,9 @@ struct FAutopilot
         }
         else if (Now - ShotSince > 10.0)
         {
-            Unhurt[Enemy] = Now + 20.0;
+            // the longer the more often it was so: with several of them it would shoot at one after the other for ever
+            const INT Times = ++Missed[Enemy];
+            Unhurt[Enemy] = Now + 20.0 * (1 << Min(Times - 1, 4));
             Enemy = nullptr;
             ShotAt = nullptr;
         }
@@ -2045,23 +2096,141 @@ struct FAutopilot
         Key(KEY_Use, Now - TurretIdle > 20.0 && fmod(Now, 2.0) < 0.3);
     }
 
+    // what each enemy has been through, so that a fallback can say why it was still alive. A pawn's address may be
+    // another's later, and all that are spawned have one name: one that is dead or gone is forgotten at the next look
+    struct FFoe
+    {
+        INT Look = 0;
+        FLOAT First = 0.f, Health = 0.f;
+        double Since = 0.0, HurtAt = 0.0, MovedAt = 0.0, SeenAt = 0.0;
+        FVector At = FVector(0, 0, 0);
+    };
+    std::map<AActor*, FFoe> Foes;
+    INT FoeLook = 0;
+    double NextUnmet = 0.0;
+    FVector StoodAt = FVector(0, 0, 0); // the last ground under the player
+    double StoodTime = 0.0;
+    double HarmAt = 0.0; // when the player or its squad last hurt an enemy
+
+    void WatchFoes()
+    {
+        FoeLook++;
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            APawn* Foe = Cast<APawn>(Level->Actors[i]);
+            if (!Foe || Foe->bDeleteMe || (!Foes.count(Foe) && (Foe->Health <= 0.f || !IsEnemy(Foe))))
+                continue;
+            FFoe& F = Foes[Foe];
+            if (!F.Look)
+            {
+                F.First = F.Health = Foe->Health;
+                F.Since = F.MovedAt = Now;
+                F.At = Foe->Location;
+            }
+            F.Look = Foe->Health > 0.f ? FoeLook : -1;
+            if (Foe->Health < F.Health)
+            {
+                F.HurtAt = Now;
+                AActor** By = Field<AActor*>(Foe, TEXT("LastHitBy"));
+                APawn* Hitter = By ? Cast<APawn>(*By) : nullptr;
+                if (Hitter && (Hitter == Player || (Hitter->Squad && Hitter->Squad == Player->Squad)))
+                    HarmAt = Now;
+            }
+            F.Health = Foe->Health;
+            if ((Foe->Location - F.At).Size() > 60.f)
+            {
+                F.At = Foe->Location;
+                F.MovedAt = Now;
+            }
+            if (Foe->Health > 0.f && CanSee(Foe, Foe->Location))
+                F.SeenAt = Now;
+        }
+        for (auto It = Foes.begin(); It != Foes.end();)
+            It = It->second.Look == FoeLook ? std::next(It) : Foes.erase(It);
+    }
+
+    // who an enemy that a fallback deals with was, and what it was doing
+    void Explain(APawn* Foe, const char* Verb, const std::string& Why)
+    {
+        auto Known = Foes.find(Foe);
+        const FFoe F = Known != Foes.end() ? Known->second : FFoe();
+        auto Ago = [&](double At) { return At > 0.0 ? std::to_string((INT)(Now - At)) + "s" : std::string("never"); };
+        ANavigationPoint* End = ReachedNear(Foe->Location);
+        GLog->Logf(TEXT("AT: drive %s %s %s (%s) at %.0f,%.0f,%.0f dist=%.0f dz=%.0f health=%.0f/%.0f known=%s hurt=%s moved=%s seen=%s walk=%.0f short=%.0f | %s"), Verb, Foe->GetClass()->GetName(), Foe->GetName(),
+                   Why.c_str(), Foe->Location.X, Foe->Location.Y, Foe->Location.Z, (Foe->Location - Player->Location).Size(), Foe->Location.Z - Player->Location.Z, Foe->Health, F.First, Ago(F.Since).c_str(),
+                   Ago(F.HurtAt).c_str(), Ago(F.MovedAt).c_str(), Ago(F.SeenAt).c_str(), WalkCost(Foe->Location), End ? Off(End, Foe->Location) : -1.f, *PortAiDescribe(Foe, Player));
+    }
+
+    // why walking did not do: before a teleport
+    void ExplainTeleport(AActor* Target)
+    {
+        ANavigationPoint* End = ReachedNear(PlaceOf(Target));
+        const FVector Next = RouteAt < Route.size() ? Route[RouteAt] : PlaceOf(Target);
+        AActor* Block = BlockedBy(Next);
+        std::string Mates;
+        for (INT i = 0; Player->Squad && i < Player->Squad->SquadMembers.Num(); i++)
+        {
+            APawn* Member = Player->Squad->SquadMembers[i].Pawn;
+            if (Member && Member != Player && !Member->bDeleteMe)
+                Mates += std::string(" ") + Member->GetName() + (Member->IsIncapacitated() ? "/down/" : "/up/") + std::to_string((INT)(Member->Location - PlaceOf(Target)).Size());
+        }
+        GLog->Logf(TEXT("AT: drive halted %s in %s pos=%.0f,%.0f,%.0f goal at %.0f,%.0f,%.0f path=%d nodes=%d nearest=%s short=%.0f next=%.0f,%.0f,%.0f (%d of %d) block=%s enemy=%s since=%.0f squad%s"), GoalKey.c_str(), StateOf(Target),
+                   Player->Location.X, Player->Location.Y, Player->Location.Z, Target->Location.X, Target->Location.Y, Target->Location.Z, (INT)!bGoalNoPath, (INT)Reached.size(), End ? End->GetName() : "none",
+                   End ? Off(End, PlaceOf(Target)) : -1.f, Next.X, Next.Y, Next.Z, (INT)RouteAt, (INT)Route.size(), Block ? Block->GetName() : "none", Enemy ? Enemy->GetName() : "none", Now - GoalSince, Mates.c_str());
+        if (Goal.Kind == FGoal::Kill && Is(Target, "Pawn"))
+            Explain(static_cast<APawn*>(Target), "halted before", "seen " + std::to_string((INT)CanSee(Target, Target->Location)));
+    }
+
+    // what each squad member does while a marker waits for it, and who has the marker's turret
+    void ExplainMates(AActor* Target, const char* Why)
+    {
+        AActor** Anchor = Is(Target, "SquadMarker") ? Field<AActor*>(Target, TEXT("Anchor")) : nullptr;
+        ATurret* Turret = Anchor ? Cast<ATurret>(*Anchor) : nullptr;
+        GLog->Logf(TEXT("AT: drive unmet %s (%s) state=%s action=%d after %.0f s, ordered %d%s"), Target->GetName(), Why, StateOf(Target), Is(Target, "SquadMarker") ? (INT)static_cast<ASquadMarker*>(Target)->eventCurrentMarkerAction() : -1,
+                   Now - GoalSince, (INT)(MarkerPressAt > 0.0),
+                   !Turret ? "" : (std::string(" gunner=") + (Turret->Gunner ? Turret->Gunner->GetName() : "none") + " reserved by " + (Turret->ReservedBy ? std::string(Turret->ReservedBy->GetName()) + (Alive(Turret->ReservedBy) ? " alive" : " dead") : "none")).c_str());
+        for (INT i = 0; Player->Squad && i < Player->Squad->SquadMembers.Num(); i++)
+        {
+            APawn* Member = Player->Squad->SquadMembers[i].Pawn;
+            if (Member && Member != Player && !Member->bDeleteMe)
+                GLog->Logf(TEXT("AT: drive mate %s at %.0f,%.0f,%.0f, %.0f from it, health=%.0f down=%d | %s"), Member->GetName(), Member->Location.X, Member->Location.Y, Member->Location.Z, (Member->Location - Target->Location).Size(),
+                           Member->Health, (INT)Member->IsIncapacitated(), *PortAiDescribe(Member, Player));
+        }
+    }
+
+    // nothing moves: no wait of a script has ended for so long, and no enemy was hurt by the player or the squad for a
+    // while either. A fight that goes on is headway, but not for ever: a dispenser may go on making droids
+    bool NoHeadway(double After) { return Now - LastProgress > 3.0 * After || (Now - LastProgress > After && Now - HarmAt > 45.0); }
+
     void KillWaitedEnemies()
     {
         static UClass* Damage = Cast<UClass>(UObject::StaticFindObject(UClass::StaticClass(), ANY_PACKAGE, TEXT("DamageType"), 0));
         INT Count = 0;
+        auto Kill = [&](AActor* Target, const std::string& Why)
+        {
+            if (Is(Target, "Pawn"))
+                Explain(static_cast<APawn*>(Target), "killed", Why);
+            else
+                GLog->Logf(TEXT("AT: drive killed %s %s (%s) at %.0f,%.0f,%.0f dist=%.0f state=%s sight=%d walk=%.0f"), Target->GetClass()->GetName(), Target->GetName(), Why.c_str(), Target->Location.X, Target->Location.Y,
+                           Target->Location.Z, (Target->Location - Player->Location).Size(), StateOf(Target), (INT)CanSee(Target, SpotOn(Target)), WalkCost(PlaceOf(Target)));
+            Target->eventTakeDamage(1000000.f, Player, Target->Location, FVector(0, 0, 0), Damage, NAME_None);
+            Count++;
+            if (Alive(Target))
+            {
+                INT* PropHealth = Is(Target, "Prop") ? Field<INT>(Target, TEXT("Health")) : nullptr;
+                GLog->Logf(TEXT("AT: drive kill left %s whole: state %s health %d"), Target->GetName(), StateOf(Target), PropHealth ? *PropHealth : (Is(Target, "Pawn") ? (INT)static_cast<APawn*>(Target)->Health : -1));
+            }
+        };
+        // one the player has not met is left alone: it may sit behind a door that is still shut, waiting to be woken
+        auto Met = [&](AActor* Actor)
+        {
+            auto Known = Foes.find(Actor);
+            return !Is(Actor, "Pawn") || Actor == Goal.Target || Now - LastProgress > 3.0 * KillAfter || (Known != Foes.end() && Known->second.SeenAt > 0.0 && Now - Known->second.SeenAt < 60.0);
+        };
         for (const FGoal& G : Wanted())
         {
-            if (G.Kind == FGoal::Kill && Alive(G.Target))
-            {
-                G.Target->eventTakeDamage(1000000.f, Player, G.Target->Location, FVector(0, 0, 0), Damage, NAME_None);
-                Count++;
-                if (Alive(G.Target))
-                {
-                    INT* PropHealth = Is(G.Target, "Prop") ? Field<INT>(G.Target, TEXT("Health")) : nullptr;
-                    GLog->Logf(TEXT("AT: drive kill left %s whole: state %s health %d"), G.Target->GetName(), StateOf(G.Target),
-                               PropHealth ? *PropHealth : (Is(G.Target, "Pawn") ? (INT)static_cast<APawn*>(G.Target)->Health : -1));
-                }
-            }
+            if (G.Kind == FGoal::Kill && Alive(G.Target) && Met(G.Target))
+                Kill(G.Target, G.Why);
         }
         // a squad that is shot at breaks off a marker again and again: what is around it goes too
         if (Goal.Kind == FGoal::Use && (Is(Goal.Target, "SquadMarker") || Is(Goal.Target, "ActivateItem")))
@@ -2069,14 +2238,13 @@ struct FAutopilot
             for (INT i = 0; i < Level->Actors.Num(); i++)
             {
                 AActor* Actor = Level->Actors[i];
-                if (!Actor || Actor->bDeleteMe || Actor->bHidden || !Is(Actor, "Pawn") || !IsEnemy(static_cast<APawn*>(Actor)) || (Actor->Location - Goal.Target->Location).Size() > 2500.f)
+                if (!Actor || Actor->bDeleteMe || Actor->bHidden || !Is(Actor, "Pawn") || !IsEnemy(static_cast<APawn*>(Actor)) || (Actor->Location - Goal.Target->Location).Size() > 2500.f || !Met(Actor))
                     continue;
-                Actor->eventTakeDamage(1000000.f, Player, Actor->Location, FVector(0, 0, 0), Damage, NAME_None);
-                Count++;
+                Kill(Actor, "round " + GoalKey + "/" + StateOf(Goal.Target));
             }
         }
         if (Count)
-            Fallback("kill", std::to_string(Count) + " enemies");
+            Fallback("kill", std::to_string(Count) + " enemies, goal " + (GoalKey.empty() ? "none" : GoalKey));
     }
 
     // ---- each frame
@@ -2188,6 +2356,19 @@ struct FAutopilot
                 }
             }
         }
+        // with god mode on a fall into a chasm does not end: back to where it last stood. Without it the fall kills
+        if (Player->Physics == 1 /* walking */ && Grounded(Player->Location, 200.f))
+        {
+            StoodAt = Player->Location;
+            StoodTime = Now;
+        }
+        else if (PC->bGodMode && StoodTime > 0.0 && Now - StoodTime > 3.0 && Player->Location.Z < StoodAt.Z - 2000.f && (Player->Physics == 2 /* falling */ || Player->Physics == 3 /* swimming */))
+        {
+            Fallback("teleport", "back from a fall");
+            Teleport(StoodAt);
+            StoodTime = Now;
+            Route.clear();
+        }
         // what it holds on to may have been destroyed and freed since the last frame: only an actor still in the
         // level's list may be looked at
         if (Enemy && !Present(Enemy))
@@ -2229,10 +2410,12 @@ struct FAutopilot
             if ((bLost || !((Goal.Kind == FGoal::Use || Goal.Kind == FGoal::Revive) && UseSince)) && Player->Physics != 2 /* falling */)
                 ChooseGoal();
             Guard();
+            WatchFoes();
             WatchFire();
             Enemy = PickEnemy();
             // what the scripts want destroyed is in sight: enemies further off can wait
-            if (Enemy && PropShot && Goal.Kind == FGoal::Kill && Goal.Target == PropShot && (Enemy->Location - Player->Location).Size() > 500.f)
+            if (Enemy && Goal.Kind == FGoal::Kill && Is(Goal.Target, "Prop") && (Enemy->Location - Player->Location).Size() > 500.f &&
+                (Goal.Target == PropShot || ((Goal.Target->Location - Player->Location).Size() < 900.f && CanSee(Goal.Target, SpotOn(Goal.Target)))))
                 Enemy = nullptr;
             WatchAmmo();
             if (Enemy)
@@ -2249,12 +2432,12 @@ struct FAutopilot
         }
 
         // fallbacks for when the scripts stop moving
-        if (Stalled > KillAfter && Now >= NextKillFallback)
+        if (NoHeadway(KillAfter) && Now >= NextKillFallback)
         {
             NextKillFallback = Now + 30.0;
             KillWaitedEnemies();
         }
-        if (Stalled > EventAfter && Goal.Kind != FGoal::None && Goal.Event != NAME_None)
+        if (NoHeadway(EventAfter) && Goal.Kind != FGoal::None && Goal.Event != NAME_None)
         {
             double& Last = EventsCaused[*Goal.Event];
             if (Now - Last > 60.0)
@@ -2566,6 +2749,12 @@ struct FAutopilot
             const bool bWorked = !bMarker && Is(Target, "ActivateItem") && UseSince < Now - 1.0 && BoolOf(Target, TEXT("bIsUsable")) == 0;
             if (!strcmp(StateOf(PC), "UsingItem"))
                 GoalBestTime = Now;
+            // the squad takes its time over an order, but not half a minute to come
+            if (Is(Target, "SquadMarker") && MarkerPressAt > 0.0 && Now - MarkerPressAt > 25.0 && Now - NextUnmet > 30.0 && (!strcmp(StateOf(Target), "Setup") || !strcmp(StateOf(Target), "Enabled")))
+            {
+                NextUnmet = Now;
+                ExplainMates(Target, "waiting");
+            }
             // done, or shut off by the level: nothing to wait for, whatever fight goes on
             const bool bOver = Is(Target, "SquadMarker") && Now - UseSince > 1.0 && (!strcmp(StateOf(Target), "Completed") || !strcmp(StateOf(Target), "Disabled"));
             // a marker under way is waited for, up to a minute and a half, while the squad does it, and so is a fight
@@ -2586,6 +2775,7 @@ struct FAutopilot
                 // before it was worked. tried again, from closer
                 if ((Orderable(Target) || (Is(Target, "ActivateItem") && WorkedBy(Target))) && ++Untargeted[Target] < 4)
                 {
+                    ExplainMates(Target, "again");
                     GLog->Logf(TEXT("AT: drive again %s try %d dist=%.0f icon=%.0f,%.0f,%.0f seen=%d ordered=%d"), Target->GetName(), Untargeted[Target] + 1, Dist, IconOf(Target).X, IconOf(Target).Y,
                                IconOf(Target).Z, (INT)SeesIcon(Target), (INT)(MarkerPressAt > 0.0));
                     UseSince = MarkerPressAt = MarkerUnderwayAt = MarkerFightAt = FightFirst = HandsAt = 0.0;
@@ -2796,6 +2986,7 @@ struct FAutopilot
                     bOnlyExits = bOnlyExits && (G.Kind == FGoal::Exit || G.bLoops || G.bSpare);
             if (GoalTeleports++ < 2 && (Goal.Kind != FGoal::Exit || bOnlyExits || Dist < 2000.f || ClosedExits.count(Target)))
             {
+                ExplainTeleport(Target);
                 Fallback("teleport", GoalKey + " from " + std::to_string((INT)Player->Location.X) + "," + std::to_string((INT)Player->Location.Y) + "," +
                                          std::to_string((INT)Player->Location.Z) + " dist " + std::to_string((INT)Dist));
                 const bool bMoved = Goal.Kind == FGoal::Touch || Goal.Kind == FGoal::Exit ? TeleportInto(Target) : TeleportNear(Target);
