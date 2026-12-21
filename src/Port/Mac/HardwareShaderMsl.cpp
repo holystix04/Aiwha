@@ -379,7 +379,7 @@ bool TranslatePixel(const std::string& Text, unsigned CubeStages, std::string& B
             if (CubeStages & (1u << Stage))
                 Body += "    t[" + N + "] = tex" + N + ".sample(s" + N + ", i.t" + N + ".xyz);\n";
             else
-                // render targets are linear textures on the xbox, addressed in texels
+                // linear textures (format 13, movie frames) are addressed in texels, as on the xbox; render targets from 0 to 1
                 Body += "    t[" + N + "] = tex" + N + ".sample(s" + N + ", linear[" + N + "] ? i.t" + N + ".xy / float2(tex" + N + ".get_width(), tex" + N + ".get_height()) : i.t" + N + ".xy);\n";
             continue;
         }

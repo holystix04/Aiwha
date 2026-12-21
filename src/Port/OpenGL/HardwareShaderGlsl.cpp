@@ -379,7 +379,8 @@ int TextureStage(const std::string& Text)
     return Text.size() == 2 && Text[0] == 't' && Text[1] >= '0' && Text[1] <= '3' ? Text[1] - '0' : -1;
 }
 
-// a 2d sample of stage N; render targets are linear textures on the xbox, addressed in texels, which u_ts scales
+// a 2d sample of stage N; u_ts scales the coordinates of a linear texture (format 13, a movie frame), addressed in
+// texels as on the xbox. render targets are addressed from 0 to 1, as on the pc
 std::string Sample2D(const std::string& N, const std::string& Coord)
 {
     return "texture2D(s" + N + ", (" + Coord + ") * u_ts[" + N + "].xy)";

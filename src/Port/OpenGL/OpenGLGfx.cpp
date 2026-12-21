@@ -79,7 +79,7 @@ const char* const GFixedVertex = R"(#version 450 core
 // reflection, coordinate split.
 layout(std140, binding = 0) uniform VU { mat4 m; vec4 tint; vec4 uvs[20]; ivec4 vflags; };
 layout(std140, binding = 1) uniform WU { mat4 l2w; mat4 l2c; mat4 c2w; vec4 eye; vec4 gcolor; vec4 amb; ivec4 flags0; ivec4 flags1;
-    ivec4 flags2; ivec4 flags3; vec4 terrain[2]; vec4 proj[6]; vec4 gen[16]; vec4 envuv[2]; vec4 lights[80]; };
+    ivec4 flags2; ivec4 flags3; vec4 terrain[6]; vec4 proj[6]; vec4 gen[16]; vec4 envuv[2]; vec4 lights[80]; };
 layout(location = 0) in vec4 a_pos;
 layout(location = 1) in vec4 a_normal;
 layout(location = 2) in vec4 a_diffuse;
@@ -88,7 +88,7 @@ layout(location = 4) in vec4 a_uv;
 layout(location = 5) in vec4 a_uv2;
 layout(location = 6) in vec4 a_proj;
 out V { vec4 color; vec2 uv; vec2 uv2; vec2 uvB; vec2 uvM; vec2 uvE; vec2 uvEM; vec2 uvCM; vec3 refl; float viewW; vec3 proj; vec2 grad;
-    float atten; vec2 uvD; vec2 uvO; vec3 env; vec2 uvBump; vec3 senv; vec2 uvSM; } o;
+    float atten; vec2 uvD; vec2 uvO; vec3 env; vec2 uvBump; vec3 senv; vec2 uvSM; vec2 uvT1; vec2 uvT2; } o;
 bool has(int i) { return (vflags.x & (1 << i)) != 0; }
 vec3 safeNormal(vec3 v) { float l = dot(v, v); return l < 1e-8 ? vec3(0.0) : v * inversesqrt(l); }
 // a generated env vector: flags (normal, world, sphere), then the matrix's columns
@@ -148,10 +148,14 @@ void main()
 
     vec2 uv = has(4) ? a_uv.xy : vec2(0.0);
     vec2 uv2 = has(5) ? a_uv2.xy : vec2(0.0);
+    o.uvT1 = vec2(0.0);
+    o.uvT2 = vec2(0.0);
     if (flags1.x != 0)
     {
         uv2 = uv;
         uv = vec2(dot(local, terrain[0]), dot(local, terrain[1]));
+        o.uvT1 = vec2(dot(local, terrain[2]), dot(local, terrain[3]));
+        o.uvT2 = vec2(dot(local, terrain[4]), dot(local, terrain[5]));
     }
     vec3 pj = vec3(0.0);
     vec2 grad = vec2(0.0);
@@ -252,8 +256,12 @@ layout(binding = 14) uniform sampler2D bt;
 layout(binding = 15) uniform sampler2D sst;
 layout(binding = 16) uniform samplerCube sct;
 layout(binding = 17) uniform sampler2D smt;
+layout(binding = 18) uniform sampler2D tl1;
+layout(binding = 19) uniform sampler2D tl2;
+layout(binding = 20) uniform sampler2D tm1;
+layout(binding = 21) uniform sampler2D tm2;
 in V { vec4 color; vec2 uv; vec2 uv2; vec2 uvB; vec2 uvM; vec2 uvE; vec2 uvEM; vec2 uvCM; vec3 refl; float viewW; vec3 proj; vec2 grad;
-    float atten; vec2 uvD; vec2 uvO; vec3 env; vec2 uvBump; vec3 senv; vec2 uvSM; } v;
+    float atten; vec2 uvD; vec2 uvO; vec3 env; vec2 uvBump; vec3 senv; vec2 uvSM; vec2 uvT1; vec2 uvT2; } v;
 out vec4 o_color;
 vec3 fog(vec3 c)
 {
@@ -369,7 +377,26 @@ void main()
             a.a = 1.0;
         c *= a;
     }
-    if (terrainWeight != 0 && hasMask != 0)
+    if (terrainWeight == 3 || (terrainWeight == 1 && terrainLayers > 0))
+    {
+        // up to three terrain layers a pass, each times its weight, summed under the vertex colour. as the passes of
+        // one layer each, which add up the same sum
+        // a layer's texture is read only where its weight is not zero, with the gradients taken outside the branch
+        vec4 m = hasMask != 0 ? texture(mt, v.uv2) : vec4(1.0);
+        float w0 = terrainWeight == 3 ? m.r : m.a;
+        float w1 = terrainLayers > 0 ? (terrainWeight == 3 ? m.g : texture(tm1, v.uv2).a) : 0.0;
+        float w2 = terrainLayers > 1 ? (terrainWeight == 3 ? m.b : texture(tm2, v.uv2).a) : 0.0;
+        vec2 g0x = dFdx(v.uv), g0y = dFdy(v.uv), g1x = dFdx(v.uvT1), g1y = dFdy(v.uvT1), g2x = dFdx(v.uvT2), g2y = dFdy(v.uvT2);
+        vec3 sum = vec3(0.0);
+        if (w0 > 0.0)
+            sum += textureGrad(t, v.uv, g0x, g0y).rgb * w0;
+        if (w1 > 0.0)
+            sum += textureGrad(tl1, v.uvT1, g1x, g1y).rgb * w1;
+        if (w2 > 0.0)
+            sum += textureGrad(tl2, v.uvT2, g2x, g2y).rgb * w2;
+        c.rgb = v.color.rgb * sum;
+    }
+    else if (terrainWeight != 0 && hasMask != 0)
     {
         float w = texture(mt, v.uv2).a;
         if (terrainWeight == 1)
@@ -468,6 +495,7 @@ const FFixedFlag GFixedFlags[] = {
     {"sMaskFromBase", 8, 0},
     {"hasEmissiveColor", 8, 1},
     {"maskEmission", 8, 2},
+    {"terrainLayers", 8, 3},
 };
 constexpr int FixedFlagCount = sizeof(GFixedFlags) / sizeof(GFixedFlags[0]);
 
@@ -484,7 +512,7 @@ struct WorkUniforms
     float L2W[16], L2C[16], C2W[16];
     float Eye[4], GlobalColor[4], Ambient[4];
     int Flags0[4], Flags1[4], Flags2[4], Flags3[4];
-    float Terrain[8], Proj[24], Gen[64], EnvUV[8], Lights[80 * 4];
+    float Terrain[24], Proj[24], Gen[64], EnvUV[8], Lights[80 * 4];
 };
 struct FragmentUniforms
 {
@@ -499,7 +527,8 @@ enum { UVBase, UVSecond, UVMask, UVEmissive, UVEmissiveMask, UVCubeMask, UVDetai
 enum
 {
     UnitBase, UnitLightmap, UnitSecond, UnitMask, UnitEmissive, UnitEmissiveMask, UnitCube, UnitCubeMask, UnitGradient, UnitEnv,
-    UnitDetail, UnitOpacity, UnitDiffuseEnv, UnitDiffuseEnvCube, UnitBump, UnitSpecEnv, UnitSpecEnvCube, UnitSpecMask, UnitCount
+    UnitDetail, UnitOpacity, UnitDiffuseEnv, UnitDiffuseEnvCube, UnitBump, UnitSpecEnv, UnitSpecEnvCube, UnitSpecMask,
+    UnitTerrain1, UnitTerrain2, UnitTerrainMask1, UnitTerrainMask2, UnitCount
 };
 
 struct FTexture
@@ -1372,6 +1401,11 @@ bool FramesAheadAvailable() { return true; }
 void SetFramesAhead(int frames) { GFramesAhead = frames < 1 ? 1 : frames; }
 void ReleaseFreed() {}
 
+int MaxTerrainLayers()
+{
+    return 3;
+}
+
 bool SupportsSamples(int samples)
 {
     return std::find(GSampleCounts.begin(), GSampleCounts.end(), samples) != GSampleCounts.end();
@@ -1643,6 +1677,37 @@ void Draw(const DrawState& state, const Geometry& geometry)
     if (!GReady || Count <= 0)
         return;
 
+    // a check of the terrain's layers a pass, AIWHA_TERRAIN_AB=1: odd frames draw each layer of a pass that sums
+    // several as a pass of its own, the first as the pass is and the others added and fogged to black, as the passes
+    // of one layer each add up. the other layers' textures are left unbound, which sample as black
+    static const bool TerrainAB = getenv("AIWHA_TERRAIN_AB") != nullptr;
+    if (TerrainAB && (GFrameNumber & 1) && (state.TerrainWeight == 3 || (state.TerrainWeight == 1 && state.TerrainLayers > 0)))
+    {
+        const int Layers = std::clamp(state.TerrainLayers, 0, 2) + 1;
+        void* const Textures[3] = {state.Texture, state.TerrainTexture[0], state.TerrainTexture[1]};
+        for (int l = 0; l < Layers; l++)
+        {
+            DrawState One = state;
+            One.TerrainLayers = 2;
+            One.Texture = l == 0 ? Textures[0] : nullptr;
+            One.TerrainTexture[0] = l == 1 ? Textures[1] : nullptr;
+            One.TerrainTexture[1] = l == 2 ? Textures[2] : nullptr;
+            if (state.TerrainWeight == 1 && state.TerrainLayers < 2)
+                One.TerrainMask[1] = nullptr;
+            if (l > 0)
+            {
+                One.BlendMode = Blend::Add;
+                One.DepthWrite = false;
+                One.FogColor[0] = One.FogColor[1] = One.FogColor[2] = 0.f;
+            }
+            const int Saved = GFrameNumber;
+            GFrameNumber = 0;
+            Draw(One, geometry);
+            GFrameNumber = Saved;
+        }
+        return;
+    }
+
     ApplyDepthState(state);
     ApplyBlend(state.BlendMode);
     MarkDrawn();
@@ -1707,7 +1772,8 @@ void Draw(const DrawState& state, const Geometry& geometry)
             {state.IgnoreTextureAlpha, state.MaskSource, state.ParticleMode, state.DiffuseEnv != nullptr},
             {state.DiffuseEnvCube, state.DiffuseEnvOp, state.Bump != nullptr, state.BumpLuma},
             {state.SpecEnv != nullptr, state.SpecEnvCube, state.SpecOp, state.SpecMask != nullptr},
-            {state.SpecMaskFromBase, state.EmissiveColorEnable, state.MaskEmission, 0},
+            {state.SpecMaskFromBase, state.EmissiveColorEnable, state.MaskEmission,
+                state.TerrainWeight == 1 || state.TerrainWeight == 3 ? std::clamp(state.TerrainLayers, 0, 2) : 0},
         },
         {state.AlphaRef, state.CombineScale, state.FogStart, state.FogEnd},
         {state.FogColor[0], state.FogColor[1], state.FogColor[2], 1.f},
@@ -1743,6 +1809,11 @@ void Draw(const DrawState& state, const Geometry& geometry)
     WU.Flags3[1] = W.UVSplit;
     memcpy(WU.Terrain, W.TerrainU, 16);
     memcpy(WU.Terrain + 4, W.TerrainV, 16);
+    for (int l = 0; l < 2; l++)
+    {
+        memcpy(WU.Terrain + 8 + l * 8, W.TerrainU2[l], 16);
+        memcpy(WU.Terrain + 12 + l * 8, W.TerrainV2[l], 16);
+    }
     memcpy(WU.Proj + 0, W.ProjS, 16);
     memcpy(WU.Proj + 4, W.ProjT, 16);
     memcpy(WU.Proj + 8, W.ProjQ, 16);
@@ -1817,6 +1888,12 @@ void Draw(const DrawState& state, const Geometry& geometry)
     Textures[state.SpecEnvCube ? UnitSpecEnvCube : UnitSpecEnv] = TextureName(state.SpecEnv);
     Samplers[UnitSpecEnv] = Samplers[UnitSpecEnvCube] = GSamplers[3];
     Textures[UnitSpecMask] = TextureName(state.SpecMask);
+    for (int l = 0; l < 2; l++)
+    {
+        Textures[UnitTerrain1 + l] = TextureName(state.TerrainTexture[l]);
+        Textures[UnitTerrainMask1 + l] = TextureName(state.TerrainMask[l]);
+        Samplers[UnitTerrainMask1 + l] = GSamplers[3];
+    }
     glBindTextures(0, UnitCount, Textures);
     glBindSamplers(0, UnitCount, Samplers);
 
@@ -1958,7 +2035,7 @@ void DrawHw(const HwDrawState& state, Prim prim, const float* inputs, int vertex
         glProgramUniform1f(Hw->Program, Hw->ARef, state.Base.AlphaRef);
     if (Hw->Bump >= 0)
         glProgramUniform4fv(Hw->Program, Hw->Bump, 1, state.BumpScale);
-    // render targets are addressed in texels, as the xbox's linear textures are
+    // linear textures (format 13, movie frames) are addressed in texels, as on the xbox; render targets from 0 to 1, as on the pc
     float Scales[16];
     GLuint Textures[4], Samplers[4];
     for (int i = 0; i < 4; i++)

@@ -697,6 +697,8 @@ void port::gfx::ReleaseFreed() {}
 // port: the unsupported mac backend has no multisampling, screenshots or cube render targets (stubs, not built or run
 // with them)
 bool port::gfx::SupportsSamples(int) { return false; }
+// one terrain layer a draw, as before
+int port::gfx::MaxTerrainLayers() { return 1; }
 void port::gfx::SetSamples(int) {}
 void port::gfx::SetAntiAliasing(bool) {}
 void port::gfx::CopyBackBuffer(void*) {}

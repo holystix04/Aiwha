@@ -41,7 +41,7 @@ material and collects them (`0x100099f0` and its nine siblings):
 | `Shader` | `SetShaderMaterial` (`0x100114e0`): diffuse, opacity, specular (cubemap or 2D), specularity mask, self illumination and its mask, detail, and the bump mapped env passes. Falls back to more passes when the card has too few stages ("multipass specular", "multipass SelfIllumination") | `Flatten` and `FlattenShaderEnv`: the same inputs in one pass of the fixed function shader |
 | `Combiner` | `SetSimpleMaterial` (`0x10013360`) with `HandleCombinedMaterial` (`0x1000a310`): the combiner's colour and alpha operations, its mask (a bitmap, the vertex colour, a constant, or either input's alpha), `Modulate2X`/`4X`, `InvertMask` | One pass: `CombineOp`, `AlphaOp`, `MaskSource` |
 | `ConstantMaterial`, `BitmapMaterial` | `SetSimpleMaterial` | `Flatten` |
-| `TerrainMaterial` | `SetTerrainMaterial` (`0x10013bc0`), by the render method the engine picks. Method 1, with pixel shaders and three layers: a ps.1.1 shader with the weights in one map's red, green and blue. Method 0, one or two opaque layers: one pass of texture stages, each layer times its own weight map. Both sum the layers, multiply 2X by the vertex lighting, and replace on the first pass and add after it, fogged to black. (The shader for four layers exists, but `GetRenderCaps` never reports more than three.) Method 2, a transparent layer: blended by its alpha map | One layer a pass, weighted by its map: the first pass replaces, the others add, or blend for render method 2. The same sum, see the gaps |
+| `TerrainMaterial` | `SetTerrainMaterial` (`0x10013bc0`), by the render method the engine picks. Method 1, with pixel shaders and three layers: a ps.1.1 shader with the weights in one map's red, green and blue. Method 0, one or two opaque layers: one pass of texture stages, each layer times its own weight map. Both sum the layers, multiply 2X by the vertex lighting, and replace on the first pass and add after it, fogged to black. (The shader for four layers exists, but `GetRenderCaps` never reports more than three.) Method 2, a transparent layer: blended by its alpha map | Up to three layers a pass, as the PC, summed by the fixed function shader: method 0 each by its own map's alpha, method 1 by the first map's red, green and blue. Method 2 blends one layer by its alpha map. The port reports pixel shader version 0, so the engine picks method 0, see the gaps |
 | `ParticleMaterial` | `SetParticleMaterial` (`0x10006020`) | `Flatten`, the same blend table |
 | `ProjectorMultiMaterial` | `SetProjectorMultiMaterial` (`0x1000c3d0`): several projectors in the passes the stages allow | One entry each time the material is set |
 | `ProjectorMaterial` | `SetProjectorMaterial` (`0x1000df70`): the projected texture, the base material's blending, the gradient, the directional attenuation, backface projection | `ProjectorFB`, `ProjectorBase`, `Gradient`, generated coordinates |
@@ -90,9 +90,9 @@ The PC's one plain modulate pass is the second pass of a shader whose light map 
 white is never used. `ApplyFinalBlend`'s other colours are the port's: black for modes 3 to 8 (alpha modulate,
 translucent, darken, brighten, invisible and mode 8), the scene's for opaque and alpha blend.
 
-Two cases of `SetProjectorMultiMaterial` (`0x1000c3d0`) differ from the port's: frame buffer blending 4 modulates 2X
-with grey fog there, as 1 does, where the port blends it premultiplied, and an alpha blended projector (2) fades to
-black in fog, where the port uses the scene's fog colour. A single `ProjectorMaterial` is as the port's.
+`SetProjectorMultiMaterial` (`0x1000c3d0`) differs from a single `ProjectorMaterial` in two cases, and the port's
+`Flatten` follows it: frame buffer blending 4 modulates 2X with grey fog, as 1 does, where a single projector blends
+it premultiplied, and an alpha blended entry (2) fades to black in fog, where a single one takes the scene's colour.
 
 ## Textures
 
@@ -172,8 +172,8 @@ Pixel shaders 1.1 to 1.4 (`texbem`, `texbeml`, `texm3x3*`, `texreg2*`, `texkill`
 D3DX 8 assembles), vertex shaders 1.1. The device's pixel shader version is held to `MaxPixelShaderVersion`
 (`Init`, `0x10017c60`). `GetRenderCaps` (`0x10017330`) reports that version to the engine, three simultaneous
 terrain layers on any card with pixel shaders (fewer by texture stages without them), and `UseHardwareTL`.
-The port reports pixel shader version 0 and one terrain layer. On a modern card the PC reports 14 (Direct3D 8 knows
-nothing above ps.1.4) and three layers. `engine.dll` asks for the caps in two places only: `GenerateTriangles`
+The port reports three terrain layers, as the PC, and pixel shader version 0, where on a modern card the PC reports 14
+(Direct3D 8 knows nothing above ps.1.4); see the gaps, item 3. `engine.dll` asks for the caps in two places only: `GenerateTriangles`
 (`0x10541250`), for the layers a pass and the method that goes with them, and `ATerrainInfo::Render`, for
 `HardwareTL`. No material, script or other engine code branches on the version, so terrain is all that depends on it.
 
@@ -261,12 +261,18 @@ in the sections above.
    The light map scene nodes are the editor's and need nothing.
 2. Closed: **multisampling** for the FSAA option and `CopyBackBufferToTarget` (see "The device and the display" and
    "Render targets"). The port takes the level in a window as well as in full screen.
-3. **Terrain in one layer a pass**, where the PC puts up to three in one (see "Hardware shaders"). Nothing to see: the
-   weights of the opaque layers add up to one, so the port's sum of passes is the PC's to within the rounding of
-   each pass, and fog and lights come out the same. It costs the port up to three times the terrain passes. The
-   engine's side is ready: when `Flatten` takes every entry of `UTerrainMaterial::Layers` (method 0, each layer's own
-   `AlphaWeight`; method 1, the red, green and blue of the first layer's), `GetRenderCaps` can report 14 and three
-   layers. Until then it must go on reporting one, since `Flatten` draws only the first.
+3. **Terrain layers and the pixel shader version.** `Flatten` takes up to three entries of `UTerrainMaterial::Layers`
+   and the fixed function shader sums them in one pass, so `GetRenderCaps` reports three layers, as the PC, and the
+   port draws up to a third of the terrain passes it did. It reports pixel shader version 0, not the PC's 14: with 14
+   the engine weighs three layers by one map the heightmap's size (`CombineLayerWeights`), filled from the layers'
+   smaller weight maps by the nearest texel (64 by 64 from 16 by 16 on `yyy_01b`), so the edges between layers are
+   filtered from a blockier map than in the one layer a pass the port drew. With 0 the engine keeps each layer's own
+   map (method 0), and the summed pass matches the same layers drawn a pass each to within 3 of 255 on `yyy_01b`.
+   The summed pass reads a layer's texture only where its weight is above zero; reading all three everywhere made
+   `yyy_06c` about a tenth slower than one layer a pass on the UHD 630 (48.8 and 53.0 frames a second, three runs
+   each). With the test the two are the same within the spread of runs with other games sharing the card: `yyy_06c`
+   46.7 and 47.3, `yyy_01b` 52.5 and 52.9, three runs each (38 to 67). Method 1 is drawn as the PC draws it and can be chosen
+   with `AIWHA_TERRAIN_PS=14`; `AIWHA_TERRAIN_LAYERS=1` goes back to one layer a pass.
 4. Closed: **`OpacityModifier`** is used by nothing in the game (see "Materials").
 5. Closed: **fog colour of plain modulate passes**: there are none (see "Fog").
 6. Closed: **screenshots**. `shot` writes a PNG into the user's folder, where the PC wrote a BMP beside the game.
@@ -281,16 +287,18 @@ in the sections above.
 10. Closed: **mesh push buffers.** As on the PC, none are compiled: skeletal sections (`1050eaa0`), mesh particles
     (`10458410`), the occlusion query's cube, beams and the canvas are drawn with `SetIndexBuffer` and `DrawPrimitive`,
     in triangle lists or strips and never in quads. The engine no longer calls `SetupPushPasses`, `BeginPush`,
-    `EndPush`, `DrawPrimitiveUP` or `SetUserStream`, so the renderer's code for them, and `UnPushBuffer`, can go.
+    `EndPush`, `DrawPrimitiveUP` or `SetUserStream`, so the renderer's code for them and `UnPushBuffer` are gone;
+    the interface keeps their declarations, as the shadow bitmap's interface passes them on.
     Skeletal meshes are skinned from the mesh file's own 16-bit weights (`ComputeSkinVerts`,
     `1050bc00`); the Xbox's repacking to bytes was at most 1/255 off.
 11. Closed: **lazy mips.** As on the PC, `SerializeMips` (`engine.dll` `10550400`) leaves every mip in its package until
     something reads it, and `UGameEngine::Draw` (`0x1041b6e1`) keeps the loaders, resetting once only the package
     `LoadMap` noted (`0x1041eab1`). A map loads in about half the time (`yyy_01b` 8.5 to 4.1 seconds, `geo_03a` 6.8 to
     4.1, one run each), and precaching its textures takes about 0.3 seconds more. The texture detail setting is
-    followed as a texture is uploaded, and no longer decides which mips can be read later. The port's `Flush` keeps the
-    uploaded textures, where the PC's (`d3ddrv.dll` `0x100168f0`) frees every resource it holds, so in the port a new
-    setting shows only on the textures uploaded after it.
+    followed as a texture is uploaded, and no longer decides which mips can be read later. `Flush` drops the uploaded
+    textures, as the PC's (`d3ddrv.dll` `0x100168f0`) frees every resource it holds, so a new setting shows at the next
+    `flush` or level change. The menu's texture quality only sets the levels (`SetTextureDetail`) and says it needs a
+    restart, as on the PC.
 12. Settings that do not apply to OpenGL or that the release leaves off, in the table above.
 
 ## Checked
