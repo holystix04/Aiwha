@@ -1,0 +1,34 @@
+address,kind,side,value,note
+0002e7e1,callee,ours,FRotationTranslationMatrix,the Xbox builds the matrix inline
+0002f064,callee,ours,FRotationTranslationMatrix,the Xbox builds the matrix inline
+0002f064,callee,ours,FScaleMatrix,the Xbox builds the matrix inline
+00070064,callee,xbox,StaticAllocateObject,"UObject's operator new, which our new-expression calls"
+0007a062,callee,xbox,FindItem,written as a loop
+000a70a9,callee,xbox,*,the PC returns 0 (engine 0x10446360): it has no system link
+000a70a9,string,xbox,*,the PC returns 0 (engine 0x10446360): it has no system link
+000a860c,callee,xbox,Empty,the array's destructor
+000c84de,string,*,*,"as the PC (engine 0x1046ce60): Bink and MPEG names, no .xmv"
+000e82ac,constant,ours,*,trace flags: the Xbox builds them from the bits
+000eb84b,constant,ours,256,"the Xbox adds 8 before the later shifts, which make it 256"
+000f016e,string,xbox,*,two static names both builds make and never use
+000f2179,callee,xbox,GetAnimRotationSpeed,written out in place
+000f2179,callee,xbox,GetAnimTranslationSpeed,written out in place
+000f2179,callee,xbox,Replace,written out in place
+000f3015,callee,xbox,GetHudDescription,the event is called by name
+000f3015,callee,xbox,InTacticalVisionMode,our PortInTacticalVisionMode
+000f432e,callee,xbox,Clear,FPathHeap::Clear: our Start empties the array in place
+000f8319,string,ours,*,the Xbox pushes both strings; the tool does not see them
+000fb430,callee,xbox,RandVector,"written out in place, the draws in the same order"
+000fb7aa,string,ours,*,the Xbox uses the hardcoded name's index
+000fb7c0,string,ours,*,the Xbox uses the hardcoded name's index
+000fcdb7,callee,xbox,RandVector,"written out in place, the draws in the same order"
+000fcdb7,callee,xbox,ZeroBox,the box is cleared in place
+000fdb3f,duplicate,ours,*,one folded body: both read an object and make a virtual call
+00100891,constant,ours,*,the port's own aim code
+00103c02,callee,ours,*,"as the PC (engine 0x10423940), which calls the Checked form; the Xbox goes through a wrapper of it"
+00103cf2,callee,ours,*,"as the PC (engine 0x10423b20), which calls the Checked form; the Xbox goes through a wrapper of it"
+0010b7f5,string,ours,*,the PC's zero scale warning
+0012d08f,constant,ours,*,trace flags: the Xbox builds them from the bits
+00130522,callee,xbox,IsOrtho,the four view modes are tested in place
+001319f7,callee,xbox,FindActorChannel,the channel map is searched in place
+00240c94,duplicate,ours,*,the Xbox's shared empty native

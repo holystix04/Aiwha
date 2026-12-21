@@ -1429,25 +1429,25 @@ void AActor::execTraceActors(FFrame& Stack, RESULT_DECL)
     PRE_ITERATOR;
     for (;;)
     {
-        *OutActor = nullptr;
-        while (Link && !*OutActor)
-        {
-            AActor* Test = Link->Actor;
-            if (Test && !Test->bDeleteMe && Test->IsA(BaseClass))
-            {
-                *OutActor = Test;
-                *HitLoc = Link->Location;
-                *HitNorm = Link->Normal;
-                *MaterialType = Link->TypeOfMaterial;
-                TraceHitBone(*Link, *BoneName, 1);
-            }
-            Link = Link->GetNext();
-        }
-        if (!*OutActor)
+        if (!Link)
         {
             END_ITERATOR;
+            *OutActor = nullptr;
             break;
         }
+        // pc (engine 0x104f4a00): the class only decides whether the out values change. the loop body runs for every hit,
+        // and one of another class (or already deleted) leaves the values of the hit before. the xbox does the same; this
+        // skipped those hits.
+        AActor* Test = Link->Actor;
+        if (Test && !Test->bDeleteMe && Test->IsA(BaseClass))
+        {
+            *OutActor = Test;
+            *HitLoc = Link->Location;
+            *HitNorm = Link->Normal;
+            *MaterialType = Link->TypeOfMaterial;
+            TraceHitBone(*Link, *BoneName, 1);
+        }
+        Link = Link->GetNext();
         // POST_ITERATOR without its return, so the mark is popped after a break too
         BYTE IterToken;
         while ((IterToken = *Stack.Code) != EX_IteratorPop && IterToken != EX_IteratorNext)
