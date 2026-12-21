@@ -7,7 +7,12 @@ FStatRecord::FStatRecord(const TCHAR* InTag, FStatRecord* InParent)
     : DWORD0(0), Count(0), Pad1(0), Pad2(0), Tag(InTag), DWORD20(0), Parent(nullptr), Children(nullptr), NextChild(nullptr)
 {
     if (InParent)
+    {
+        // pc (core 0x10169830): a parent folded under another of the same tag has an empty tag; the child goes to that one
+        if (!*InParent->Tag)
+            InParent = InParent->Parent;
         InParent->AddChild(this);
+    }
 }
 
 FStatRecord::FStatRecord(const TCHAR* InTag, const TCHAR* ParentTag)
