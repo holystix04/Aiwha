@@ -100,8 +100,9 @@ def supported_games(data):
 
 
 def strip_kills(line):
-    """A server score line as a client sees it: the clients are not sent the kills."""
-    return re.sub(r" kills=\d+", "", line).strip()
+    """A server score line as a client sees it (the clients are not sent the kills), its players in any order."""
+    line = re.sub(r" kills=\d+", "", line).strip().lower()
+    return frozenset(re.findall(r"\[[^]]*\]", line)), " ".join(re.findall(r"teams=\S+", line))
 
 
 def local_lan_only(system):
@@ -255,8 +256,8 @@ def run_pair(job, args, slots, lock):
             scores.append(seen[-1] if seen else "")
             # the client's last scoreboard on the first map is one the server had
             first_map = text.lower().split("state=gameended")[0]
-            seen_first = [line.strip() for line in re.findall(r"nt: client scores (.*)", first_map)]
-            matched.append(bool(seen_first) and seen_first[-1] in [line.lower() for line in server_scores])
+            seen_first = [strip_kills(line) for line in re.findall(r"nt: client scores (.*)", first_map)]
+            matched.append(bool(seen_first) and seen_first[-1] in server_scores)
             counts = [int(n) for n in re.findall(r"NT: client pings own=\S+ adjusts=(\d+)", text)]
             adjusts.append(counts)
         # a map with too few player starts for its players: the game's script logs this when every start is taken

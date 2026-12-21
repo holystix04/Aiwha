@@ -166,14 +166,14 @@ std::string Load(ULevel* Level, INT& Frames, double& Since, double Now)
 {
     INT Actors = 0;
     for (INT i = 0; i < Level->Actors.Num(); i++)
-        Actors += Level->Actors(i) != nullptr;
+        Actors += Level->Actors[i] != nullptr;
     INT Channels = 0, Connections = 0;
     if (UNetDriver* Driver = Level->NetDriver)
     {
         if (Driver->ServerConnection)
             Channels += Driver->ServerConnection->OpenChannels.Num(), Connections++;
         for (INT i = 0; i < Driver->ClientConnections.Num(); i++)
-            Channels += Driver->ClientConnections(i)->OpenChannels.Num(), Connections++;
+            Channels += Driver->ClientConnections[i]->OpenChannels.Num(), Connections++;
     }
     char Text[160];
     snprintf(Text, sizeof(Text), "frame=%.1fms actors=%d connections=%d channels=%d",
