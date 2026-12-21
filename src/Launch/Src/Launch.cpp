@@ -214,6 +214,9 @@ static UBOOL Relaunch(const TCHAR* Parms)
 #endif
 }
 
+// dev aid for multiplayer tests on a dedicated server, in src/Port/Common/PortNetTest.cpp
+void RunServerTest(UEngine* Engine);
+
 // port: an error that stops the port before the game starts. on windows, with no console, a message box shows it.
 static int StartError(const std::string& Text)
 {
@@ -508,6 +511,9 @@ static int GameMain(int argc, char** argv)
             DeltaTime = 1.f / FixedFps;
         GEngine->Tick(FixedStep > 0.f ? FixedStep : DeltaTime);
         OldTime = NewTime;
+        // port: dev aid, AIWHA_SERVERTEST (src/Port/Common/PortNetTest.cpp)
+        if (!GIsClient)
+            RunServerTest(GEngine);
         // pc: sleeps out the rest of the frame when the engine limits its rate, for a server or a client
         // capping its frame rate. the xbox never sleeps here.
         const FLOAT MaxTickRate = GEngine->GetMaxTickRate();

@@ -31,7 +31,7 @@ This part is for players; the rest of this README is for developers.
 ./aiwha "dm_canyon.ctm?Game=MPGame.DMGame" -SERVER
 ```
 
-(`aiwha.exe` on Windows). The game types are `MPGame.DMGame` (deathmatch), `MPGame.TDGame` (team deathmatch), `MPGame.CTFGame` (capture the flag) and `MPGame.ASGame` (assault), and `?MaxPlayers=`, `?GoalScore=` and `?TimeLimit=` set the limits, as the host menu does. Its other settings are in `Aiwha.ini` in that folder: `ServerName` in `[Engine.GameReplicationInfo]`, the port in `[URL]` (`Port=7777`, or `PORT=` on the command line), `AdvertiseServer` in `[IpDrv.MasterServerUplink]` (0 keeps it out of LAN lists), the map lists in `[MPGame.MapListDeathMatch]` and the others, and `GamePassword` and `AdminPassword` in `[Engine.AccessControl]`. Two servers on one machine each need their own `PORT=`. Passwords, the admin and kick commands and the map rotation have not been tried in the port yet.
+(`aiwha.exe` on Windows). The game types are `MPGame.DMGame` (deathmatch), `MPGame.TDGame` (team deathmatch), `MPGame.CTFGame` (capture the flag) and `MPGame.ASGame` (assault), and `?MaxPlayers=`, `?GoalScore=` and `?TimeLimit=` set the limits, as the host menu does. Its other settings are in `Aiwha.ini` in that folder: `ServerName` in `[Engine.GameReplicationInfo]`, the port in `[URL]` (`Port=7777`, or `PORT=` on the command line), `AdvertiseServer` in `[IpDrv.MasterServerUplink]` (0 keeps it out of LAN lists), the map lists in `[MPGame.MapListDeathMatch]` and the others, and `GamePassword` and `AdminPassword` in `[Engine.AccessControl]`. Two servers on one machine each need their own `PORT=`. A server with a `GamePassword` lets in only a player whose address carries it, such as `192.168.1.20?Password=secret`; the PC version had no prompt for it either, and a player without it is sent back to the menus. The map rotation follows the map list, written one `Maps+=` line per map as the game writes it; a plain `Maps=` line replaces the list with that one map. The PC version's scripts give no way to log in as the admin or to kick a player, so neither can be done in the port either.
 
 **Uninstall** with `./install.py uninstall`, or `uninstall.cmd` on Windows. It removes exactly what was installed; your saves stay until you delete their folder.
 
@@ -217,7 +217,9 @@ How to host and join is under [Playing](#playing). For development:
 - `LanBroadcastAddress` in `[IpDrv.GameSpyMgr]` makes the LAN list search one address instead of broadcasting, such as `127.0.0.1` to find only the games on this machine; tests use it to keep their packets off the network.
 - `MasterServer` in `[IpDrv.GameSpyMgr]` is empty and not used yet: the Internet list comes back empty without contacting anything.
 - CD keys: a port server lets every player in without a key check, and a port client answers a server's key challenge with an empty answer.
-- A dedicated server also runs from a normal development build, as `aiwha BASEDIR=<copy>/GameData/System/ "dm_canyon.ctm?Game=MPGame.DMGame" -SERVER`. A build made with `-DAIWHA_HEADLESS=ON` is meant for servers too but has not been run as one yet.
+- A dedicated server also runs from a normal development build, as `aiwha BASEDIR=<copy>/GameData/System/ "dm_canyon.ctm?Game=MPGame.DMGame" -SERVER`. A build made with `-DAIWHA_HEADLESS=ON`, which needs neither SDL3 nor OpenAL Soft, runs as one too: clients of a normal build join it and play.
+- `LOG=<name>` on the command line writes the log to that file in the user's `Out` folder, as the dedicated server the host menu starts does with `-log=server.log`; `ABSLOG=<path>` names a whole path.
+- `AIWHA_SERVERTEST=<seconds>` on a server logs its players' scores and pings, kills one player by another every `AIWHA_SERVERTEST_KILLEVERY` seconds once two have pawns, carries the flags in capture the flag and assault, runs the console commands in `AIWHA_SERVER_EXEC` at the seconds given (such as `KICK Smoke2@30,SERVERTRAVEL dm_hangar@60`) and quits after the given time. `AIWHA_AUTOTEST=<seconds>` with `AIWHA_AUTOTEST_MODE=mpclient` on a client that joins it logs what reaches the client, restarts its dead player and picks a team. Both are in `src/Port/Common/PortNetTest.cpp`.
 - `AIWHA_AUTOTEST_MODE=teamhost` on a listen server and `teamclient` on a client that joins it play a team match between them: kills both ways, and in capture the flag the captures, a dropped flag and its return, until the goal score ends the match and the server travels on.
 
 ### Smoke runs
@@ -251,6 +253,17 @@ tools/smoke_maps.py --drive --save-check 120 geo_03a
 - `--campaign` plays every map in one run, each from the travel the map before it ended with, so the player's health, items and squad come along as they would for a player, until the menus' map (Entry) is reached after the epilogue. The report has one row per map.
 - `--save-check <s>` quick-saves each map `s` seconds after it starts, loads that save 20 seconds later and compares the player's state before and after.
 - The report also lists the saves each map wrote, such as its checkpoints.
+
+`tools/smoke_mp.py` does the same for the multiplayer maps, each on a dedicated server that two clients join:
+
+```
+tools/smoke_mp.py                        # every multiplayer map, 60 s each, one at a time
+tools/smoke_mp.py dm_canyon ctf_hangar   # only these
+```
+
+- The server runs `AIWHA_SERVERTEST` and the clients `mpclient`, so each map has kills each way, and the flags carried on the capture the flag maps. Deathmatch is played on the `dm_` maps and the others, capture the flag on the `ctf_` maps; `--game` picks another type for all of them.
+- Each process has its own run copy in `~/.cache/aiwha/run-smoke-mp` and an empty user folder, the servers of maps played at the same time (`-j`) have their own ports, and the copies search only `127.0.0.1` for LAN games, so nothing reaches the network.
+- The results go to `build/smoke-mp`: for each map whether both clients got in, the kills each way, the scores the clients saw, how each process ended and the script warnings of each, grouped. The exit status is 0 when every map was played.
 
 The frames are pictures of the game. Look at them, and never commit them.
 

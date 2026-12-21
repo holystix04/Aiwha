@@ -1441,11 +1441,20 @@ void PortSaveStateCommand(UEngine* Engine, const char* Command)
         PC->Level->TimeSeconds, Actors, Items.c_str(), Squad.c_str());
 }
 
+// AIWHA_AUTOTEST_MODE=mpclient: PortNetTest.cpp
+void RunNetClientTest(UEngine* Engine, UViewport* Viewport, double Seconds);
+
 void RunAutoTest(UEngine* Engine, UViewport* Viewport)
 {
     static const char* Text = getenv("AIWHA_AUTOTEST");
     if (!Text || !Viewport)
         return;
+    static const bool bNetClient = getenv("AIWHA_AUTOTEST_MODE") && !strcmp(getenv("AIWHA_AUTOTEST_MODE"), "mpclient");
+    if (bNetClient)
+    {
+        RunNetClientTest(Engine, Viewport, atof(Text));
+        return;
+    }
     static FAutoTest Test = [] {
         FAutoTest Out;
         Out.LevelSeconds = atof(Text);

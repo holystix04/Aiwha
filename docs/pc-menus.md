@@ -166,7 +166,8 @@ Walked in the port with scripted input on loopback; each of these opens and draw
 - `CTMultiplayerPausePCMenu`, opened with Escape in a game: RETURN TO GAME, ENTER SPECTATOR MODE, OPTIONS
   (`CTGameOptionsPCMenu`), DISCONNECT and QUIT PROGRAM, the last two asking first with `MenuQuestionYesNo`. DISCONNECT
   goes back to `CTMultiplayerPCMenu`; a host's uplink stops answering then. Closing the menu with Escape logs an
-  `Accessed None` for `CurMenu` in `Console.Menuing.KeyEvent`, which does no harm.
+  `Accessed None` for `CurMenu` in `Console.Menuing.KeyEvent`, which does no harm: the game's own script reads the
+  menu it has just closed, so the PC version logged it too.
 - The scoreboard shows both teams' scores and each player's score and ping, with "You've won the match" or
   "You've lost the match" at the end.
 
