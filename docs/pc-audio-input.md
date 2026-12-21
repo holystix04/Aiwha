@@ -95,7 +95,7 @@ sound, and neither does the port.
 
 The PC keeps them in `[WinDrv.WindowsClient]`, the port in `[PortDrv.PortClient]` (`StaticConstructor` `0x11101280`):
 `UseJoystick` (off in the game's ini), `StartupFullscreen`, `MouseXMultiplier` and `MouseYMultiplier` (0 is taken
-as 1). The port reads all four; `UseJoystick` is new to it.
+as 1). The port reads all four, and `XboxController`, its own (see [Controllers](#controllers)).
 
 ## Mouse
 
@@ -141,15 +141,38 @@ first one (`0x11105880`), with every axis from 0 to 65535 and no dead zone (`0x1
   reads 0 and is sent as -0.5.
 - **The PC's name for these keys on screen.** `GetLocalizedKeyName` (`0x11106f40`) asks Windows, which has no name for
   them, and then takes the engine's: `JOY1` for key 200, `JOY13` for key 212. The port gives the same.
-- **A controller does nothing by default,** as on the PC. The game's ini has `UseJoystick` off and its bindings have no
-  joystick keys, only examples commented out. The port used to read a controller the Xbox's way, with that version's
-  stick curves and button dead zones, always on; that is gone.
 
 The port gives an SDL controller the numbers an Xbox controller has in DirectInput: A, B, X, Y, the shoulders, Back,
 Start and the stick presses as buttons 1 to 10, the pad as the hat, both triggers together on Z. This was traced with
-scripted input (`AIWHA_PAD_SEQ`) for everything but the two stick presses. **No real controller was tried,** and the
-numbering is what DirectInput is known to give an Xbox controller; another make had its own order on the PC and gets the
-Xbox one here.
+scripted input (`AIWHA_PAD_SEQ`). **No real controller was tried,** and the numbering is what DirectInput is known to
+give an Xbox controller; another make had its own order on the PC and gets the Xbox one here.
+
+## Controllers
+
+**A controller does nothing by default,** as on the PC. Two settings in `[PortDrv.PortClient]` turn it on, both off:
+
+| Setting | Reads the first controller | Keys |
+|---|---|---|
+| `UseJoystick` | As the PC read a joystick, described above | A PC joystick's: Start is `GameRTrig`, the pad's up is `GameStart` |
+| `XboxController`, the port's own | As the Xbox read its pad (Xbox `0x2384b7`) | The Xbox's: each button is the key with its own name, White and Black the left and right shoulders. The sticks are `JoyX`, `JoyY`, `JoyU` and `JoyV` |
+
+- **With both on, `XboxController` wins.** Both send the keys 200 to 215, but from different buttons, so together every
+  press would be two.
+- With `XboxController` the player input's dead zones apply to buttons and triggers, and the sticks go through its
+  response curves (Xbox `0x23830d`). These settings are still in the PC's `engine.u`, with values of its own; the Xbox's
+  `User.ini` set others.
+- **The menus work with it as they are.** The PC's console script still moves its menus by the Xbox's keys and the left
+  stick.
+- **Playing needs bindings.** The PC's `user.ini` and `defaultctrl.ini` bind none of these keys. They only have examples
+  for a joystick, commented out, under names (`Joy1` to `Joy16`) that the engine no longer has. The README has a layout
+  to add to a profile's `User.ini`. The commands it uses are all in the PC's scripts.
+- That layout turns with `aBaseX` and `aLookUp`, so the mouse's sensitivity, smoothing and acceleration leave the stick
+  alone. The Xbox's went through the mouse's axes, with those turned off.
+- Saving the bindings from the game keeps the added lines, and so does RESTORE DEFAULTS.
+
+Traced with scripted input: every button and both sticks. In `geo_01a` with the README's layout the player moved,
+turned, looked, fired, jumped and crouched, and the commands for the weapons and the squad's orders reached the game.
+The start menu and the pause menu answered too. No real controller was tried.
 
 ## Window and mouse capture
 

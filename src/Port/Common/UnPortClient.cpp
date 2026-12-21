@@ -122,6 +122,8 @@ public:
     UBOOL StartupFullscreen = 0;
     // the windows client's UseJoystick (0xf8 of its client, off in the game's ini): the first controller is read
     UBOOL UseJoystick = 0;
+    // port: XboxController, off unless the user turns it on: the first controller is read as the xbox read its pads
+    UBOOL XboxController = 0;
     // whether the game has the frame full screen (the windows viewport's BLIT_Fullscreen), and the size the frame is
     // drawn at. port: the frame keeps this size and the window shows it scaled to fit, in a window or full screen.
     UBOOL bFullscreen = 0;
@@ -159,6 +161,7 @@ public:
             MouseYMultiplier = 1.f;
         GConfig->GetBool(Section, TEXT("StartupFullscreen"), StartupFullscreen);
         GConfig->GetBool(Section, TEXT("UseJoystick"), UseJoystick);
+        GConfig->GetBool(Section, TEXT("XboxController"), XboxController);
         // the windows client's Init (0x11101ce0) makes its GameSpy manager here
         GameSpy = new GameSpyMgr(InEngine, 0);
         // as the windows client's Init (0x11101ce0): -defaultres puts both sizes at 640x480
@@ -220,6 +223,10 @@ public:
     INT bHostWasFullscreen = -1;
     // the key the joystick's hat holds down, 0xd4 to 0xd7 (the windows viewport's 0x1e8), or 0
     INT JoyPovKey = 0;
+    // port: for XboxController, the pad's buttons as last sent, and whether each stick sent a nonzero value last frame
+    BYTE XboxButtons[16] = {};
+    UBOOL bLeftStickSent = 0;
+    UBOOL bRightStickSent = 0;
 
     UPortViewport() {}
     UBOOL Exec(const TCHAR* Cmd, FOutputDevice& Ar) override;
@@ -242,6 +249,7 @@ public:
     void PumpPCMessages();
     void UpdatePCInput(UBOOL Reset, FLOAT DeltaSeconds);
     void UpdatePCJoystick(FLOAT DeltaSeconds);
+    void UpdateXboxController(FLOAT DeltaSeconds);
 };
 
 static void CopyHostName(TCHAR* Result, const char* HostName)
@@ -957,14 +965,150 @@ void UPortClient::GetPadState(BYTE Pad, TArray<BYTE>& Buttons, FVector& LeftStic
 }
 
 // as the pc's windows viewport (0x11107340): the keyboard and mouse, then the joystick when the client's UseJoystick
-// is set. the xbox's pads, its stick curves and its split screen are not the pc's.
+// is set. port: XboxController reads the controller the xbox's way in the joystick's place. it wins over UseJoystick:
+// both send the keys 200 to 215, the same key from different buttons, so together each press would be two.
 void UPortViewport::UpdateInput(UBOOL Reset, FLOAT DeltaSeconds)
 {
     if (!Input->Viewport || !Actor || !Actor->PlayerInput)
         return;
     UpdatePCInput(Reset, DeltaSeconds);
-    if (static_cast<UPortClient*>(GetOuter())->UseJoystick && GamePadIndex == 0 && !bIgnoreInput)
+    if (GamePadIndex != 0)
+        return;
+    if (static_cast<UPortClient*>(GetOuter())->XboxController)
+        UpdateXboxController(DeltaSeconds);
+    else if (static_cast<UPortClient*>(GetOuter())->UseJoystick && !bIgnoreInput)
         UpdatePCJoystick(DeltaSeconds);
+}
+
+// port: for XboxController, the xbox stick response at 0x23830d: dead zone, then eight (x, y) pairs, then exponent
+// and scale
+static void ApplyStickCurve(FLOAT& Value, FLOAT Direction, const FLOAT* Points, FLOAT DeadZone, FLOAT Ramp, FLOAT* Timer, FLOAT Exponent, FLOAT Scale)
+{
+    const FLOAT Sign = Value >= 0.f ? 1.f : -1.f;
+    FLOAT Magnitude = Value * Sign;
+    FLOAT Dir = fabsf(Direction);
+    if (Dir != 0.f)
+        Magnitude /= Dir;
+    if (!(DeadZone < Magnitude))
+    {
+        Value = 0.f;
+        return;
+    }
+    FLOAT PrevX = 0.f, PrevY = 0.f;
+    for (INT i = 0; i < 8; i++)
+    {
+        const FLOAT X = Points[i * 2];
+        FLOAT Y = Points[i * 2 + 1];
+        if (Magnitude <= X || 1.f <= X)
+        {
+            if (1.f <= X && X < Magnitude)
+                Magnitude = X;
+            if (X != PrevX)
+            {
+                if (Dir == 0.f)
+                    Dir = 1.f;
+                const FLOAT T = (Magnitude - PrevX) / (X - PrevX);
+                Y = (1.f - T) * PrevY + T * Y;
+                if (X < 1.f || Ramp <= 0.f)
+                {
+                    if (Timer)
+                        *Timer = 0.f;
+                }
+                else if (Timer && *Timer < Ramp)
+                {
+                    Y = *Timer / Ramp * (Y - PrevY) + PrevY;
+                }
+                if (Exponent != 1.f)
+                    Y = powf(Y, Exponent);
+                Value = Y * Sign * Dir * Scale;
+                return;
+            }
+        }
+        PrevX = X;
+        PrevY = Y;
+    }
+    if (Exponent != 1.f)
+        Magnitude = powf(Magnitude, Exponent);
+    Value = Magnitude * Sign * Dir * Scale;
+}
+
+// port: the controller as the xbox's viewport read its pad at 0x2384b7: the buttons past the player input's dead zones
+// as the keys 200 to 215, GameA to GameRStick, and the sticks through its response curves as JoyX, JoyY, JoyU and JoyV.
+// the pc has none of this. its console still moves its menus by these keys, but its user.ini binds none of them.
+void UPortViewport::UpdateXboxController(FLOAT DeltaSeconds)
+{
+    UPortClient* Client = static_cast<UPortClient*>(GetOuter());
+    UPlayerInput* Player = Actor->PlayerInput;
+
+    port::PadState Pad;
+    port::ReadPad(0, &Pad);
+
+    for (INT Key = 0; Key < 16; Key++)
+    {
+        UBOOL bDown;
+        if (Key < 8)
+        {
+            const FLOAT DeadZone = Key < 6 ? Player->ButtonDeadZone : Player->TriggerDeadZone;
+            bDown = static_cast<FLOAT>(Pad.Analog[Key]) > DeadZone * 255.f;
+        }
+        else
+        {
+            bDown = (Pad.Digital & (1 << (Key - 8))) != 0;
+        }
+
+        BYTE& Previous = XboxButtons[Key];
+        if (!Previous)
+        {
+            if (!bDown)
+                continue;
+            // only one dpad direction at a time
+            if (Key >= 8 && Key < 12 && (XboxButtons[8] || XboxButtons[9] || XboxButtons[10] || XboxButtons[11]))
+                continue;
+            if (!bIgnoreInput)
+                Client->Engine->InputEvent(this, 200 + Key, 1, DeltaSeconds);
+            Previous = 1;
+        }
+        else if (!bDown)
+        {
+            if (!bIgnoreInput)
+                Client->Engine->InputEvent(this, 200 + Key, 5, DeltaSeconds);
+            Previous = 0;
+        }
+    }
+
+    const FLOAT Scale = 1.f / 32768.f;
+    Player->JoyMaxTimerX += DeltaSeconds;
+    Player->JoyMaxTimerY += DeltaSeconds;
+    Player->JoyMaxTimerU += DeltaSeconds;
+    Player->JoyMaxTimerV += DeltaSeconds;
+
+    const FVector Left(Pad.LeftX * Scale, Pad.LeftY * Scale, 0.f);
+    FVector Direction = FVector(Left.X, Left.Y, 0.f).SafeNormal();
+    FLOAT X = Left.X, Y = Left.Y;
+    ApplyStickCurve(X, Direction.X, Player->JoyResponseCurveX, Player->JoyDeadZone, Player->JoyTimeToMaxX, &Player->JoyMaxTimerX, Player->JoyAccelX, Player->JoySensitivityXY);
+    ApplyStickCurve(Y, Direction.Y, Player->JoyResponseCurveY, Player->JoyDeadZone, Player->JoyTimeToMaxY, &Player->JoyMaxTimerY, Player->JoyAccelY, Player->JoySensitivityXY);
+    // port: a key drops the stick from full to zero in one frame, where a real stick passes through small values on
+    // its way back; the menus need one of those to see the release, so a release sends one zero
+    const UBOOL bLeftMoved = X != 0.f || Y != 0.f;
+    if ((bLeftMoved || bLeftStickSent) && !bIgnoreInput)
+    {
+        Client->Engine->InputEvent(this, 0xf0, 8, X);
+        Client->Engine->InputEvent(this, 0xf1, 8, Y);
+    }
+    bLeftStickSent = bLeftMoved;
+
+    const FVector Right(Pad.RightX * Scale, Pad.RightY * Scale, 0.f);
+    Direction = FVector(Right.X, Right.Y, 0.f).SafeNormal();
+    FLOAT U = Right.X, V = Right.Y;
+    ApplyStickCurve(U, Direction.X, Player->JoyResponseCurveU, Player->JoyDeadZone, Player->JoyTimeToMaxU, &Player->JoyMaxTimerU, Player->JoyAccelU, Player->JoySensitivityUV);
+    ApplyStickCurve(V, Direction.Y, Player->JoyResponseCurveV, Player->JoyDeadZone, Player->JoyTimeToMaxV, &Player->JoyMaxTimerV, Player->JoyAccelV, Player->JoySensitivityUV);
+    const UBOOL bRightMoved = U != 0.f || V != 0.f;
+    if ((bRightMoved || bRightStickSent) && !bIgnoreInput)
+    {
+        Client->Engine->InputEvent(this, 0xe8, 8, U);
+        Client->Engine->InputEvent(this, 0xe9, 8, V);
+    }
+    bRightStickSent = bRightMoved;
 }
 
 // the pc read the first game controller directinput found, as a DIJOYSTATE2 with every axis ranged 0 to 65535 and no
