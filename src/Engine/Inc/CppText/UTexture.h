@@ -31,8 +31,9 @@
     virtual void Clear(DWORD Color);
     // slot 0xb8
     virtual void ClearMips(DWORD Flags);
-    // 0x0005fa2e. makes one blank mip.
+    // 0x0005ed3a
     BYTE ConvertDXT(INT MipIndex, UBOOL bNoReduce, UBOOL bKeepCompressed, DWORD** Out);
+    // 0x0005fa2e. makes one blank mip.
     virtual void Init(INT InUSize, INT InVSize);
     // 0x0005cb07. combines Source into this rgba texture by Op.
     virtual void ArithOp(UTexture* Source, INT Op);

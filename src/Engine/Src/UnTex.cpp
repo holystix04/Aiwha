@@ -1033,7 +1033,7 @@ public:
     // 0x0005c4ee
     BYTE GetVClamp() override { return Texture->VClampMode; }
 
-    // 0x0005d47a
+    // calls 0x0005d47a
     void* GetRawTextureData(INT MipIndex) override { return GetStaticTextureRawData(Texture, MipIndex); }
 
     // 0x0005ee34

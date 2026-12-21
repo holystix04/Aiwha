@@ -5240,7 +5240,7 @@ namespace
         Viewport->RI->EndOcclusionQuery(Index);
     }
 
-    // 0x001a50b3 and 0x001a5ec9 with a one node list
+    // as 0x001a50b3 and 0x001a5ec9, with a one node list
     void RenderTranslucentNode(FLevelRenderState* State, FTranslucentDraw* Draw, FLevelSceneNode* SceneNode, FRenderInterface* RI)
     {
         FBspSectionDrawList List(State->Model);
@@ -5795,8 +5795,8 @@ namespace
         RI->SetTransform(TT_LocalToWorld, FMatrix::Identity);
     }
 
-    // 0x00431128 and 0x0043112c held the sort signs on the xbox; here they are captured by the sort calls
-    // 0x00461670, 0x0046166c
+    // 0x00461670, 0x0046166c. the xbox also held the sort signs in globals (0x00431128 and 0x0043112c); here the sort
+    // calls capture them.
     UColorModifier* GDecoModifier = nullptr;
     // pc (engine 0x108b8db4)
     UShader* GDecoWireShader = nullptr;

@@ -1,0 +1,162 @@
+address,kind,side,value,note
+0003a111,callee,xbox,FindLightingActor,inlined: ours follows the base in place while bUseLightingFromBase is set
+0003fbee,callee,ours,FScaleMatrix,inlined on the xbox
+00040811,string,ours,sha1:1b8aaec5b8,the pc's warning (engine 0x10451100); the xbox returns in silence
+00040b00,string,xbox,sha1:24f131de3a,the name of an xbox profiler counter
+00041ad0,callee,xbox,ConditionalDestroy,the xbox address also covers the destructors; ours destroys through the parent class
+00041b41,string,ours,sha1:4ae6036a53,the pc's log line; the retail xbox drops the text
+00047dfd,callee,ours,SerializeStreamData,a template with one xbox copy for each element type; 00044d09 is this one's
+000483bb,string,xbox,sha1:8055ee081c,the name of an xbox profiler counter
+000495d0,callee,xbox,FindFunctionGlobal,"ours calls FindFunction, which searches the same way"
+0004adcb,string,xbox,sha1:628471f559,the name of an xbox profiler counter
+0004d6d3,callee,xbox,AddColors,inlined: ours adds and clamps the four bytes in place
+0004d6d3,callee,xbox,FindLightingActor,inlined: ours follows the base in place while bUseLightingFromBase is set
+0004d6d3,callee,xbox,IsOrtho,inlined: ours tests the four orthographic RendMaps before drawing the debug normals
+0004d6d3,callee,xbox,KDrawModelDebug,"called by KDrawModelShape with the same flag, 1"
+0004d6d3,constant,ours,3.35,from the pc (engine 0x1050eaa0): the length of the debug normals
+0004d6d3,string,ours,sha1:2a0b20065d,the pc's lighting overlay (engine 0x1050eaa0)
+0004d6d3,string,ours,sha1:4f5fed3ede,the pc's lighting overlay (engine 0x1050eaa0)
+0004d6d3,string,ours,sha1:7b82233731,the pc's lighting overlay (engine 0x1050eaa0)
+0004d6d3,string,ours,sha1:d549a54cf5,the pc's lighting overlay (engine 0x1050eaa0)
+0004d6d3,string,xbox,sha1:6efb79ddd3,the name of an xbox profiler counter
+0004d6d3,string,xbox,sha1:775a1a063b,the name of an xbox profiler counter
+0004d6d3,string,xbox,sha1:ce85a2f154,the name of an xbox profiler counter
+0004d6d3,string,xbox,sha1:e8e70703d1,the name of an xbox profiler counter
+0005cb07,constant,ours,24,the alpha byte; the xbox reads and writes it directly
+0005df08,callee,xbox,Clear,inlined: memset clears each mip
+0005fa2e,callee,xbox,Clear,inlined: AddZeroed clears the mip
+000617ed,duplicate,ours,"PlaneFromPoints (src/Engine/Src/UnRenderLevel.cpp:224), TriangleNormal (src/Engine/Src/UnTerrain.cpp:230)",three helpers over the same formula
+00061ce7,string,xbox,sha1:30ed478fbd,bit masks of the packing read as string addresses
+00061ce7,string,xbox,sha1:c0dfa9e430,bit masks of the packing read as string addresses
+00067c32,callee,xbox,AddColors,inlined: ours adds and clamps the four bytes in place
+0006a7d9,callee,xbox,GetRand,ours is called GetSRand
+0006ce7d,callee,xbox,Intersect,"inlined, with its address in a comment"
+0006dfc3,callee,xbox,GetMax,"inlined, with its address in a comment"
+00071818,callee,xbox,Set,the pc (engine 0x103d30a0) only pauses and resumes; the xbox fades back in over 3 seconds
+0007221a,string,ours,sha1:6f5b01580c,the port's log of voice lines; not in either build
+0007221a,string,ours,sha1:71f8e7976e,the port's log of voice lines; not in either build
+0007221a,string,ours,sha1:b8f15dea9a,the port's log of voice lines; not in either build
+000739b8,constant,xbox,340,the second step of the loop that puts the four lines 20 pixels apart
+00074d57,callee,xbox,TLazyArray::Serialize,"ours reads FSoundData through its own Serialize, which is TLazyArray's"
+00075b00,constant,ours,1.88,from the pc (engine 0x103d9160): its drop of impact sounds below this priority
+00075b00,constant,ours,2878,from the pc (engine 0x103d9160): its drop of impact sounds below this priority
+00075b00,string,ours,sha1:5863973edc,"from the pc (engine 0x103d9160), which drops impact sounds with no free voice; the rest is the port's log of voice lines"
+00075b00,string,ours,sha1:6461fecc48,"from the pc (engine 0x103d9160), which drops impact sounds with no free voice; the rest is the port's log of voice lines"
+00075b00,string,ours,sha1:ad3f9aa5e8,"from the pc (engine 0x103d9160), which drops impact sounds with no free voice; the rest is the port's log of voice lines"
+00075b00,string,ours,sha1:b0c7d9c0b8,"from the pc (engine 0x103d9160), which drops impact sounds with no free voice; the rest is the port's log of voice lines"
+00075b00,string,ours,sha1:f9f0cce260,"from the pc (engine 0x103d9160), which drops impact sounds with no free voice; the rest is the port's log of voice lines"
+000960a3,callee,xbox,AddColors,inlined: ours adds and clamps the four bytes in place
+000974c4,constant,xbox,1e-06,"in IntersectPlanes, written there as a hexadecimal float"
+0009869b,string,xbox,sha1:5e707538b6,a constant read as a string address
+00098799,callee,ours,SerializeStreamData,a template with one xbox copy for each element type; 00097f43 is this one's
+00098e34,callee,ours,SerializeStreamData,a template with one xbox copy for each element type; 0009833a is this one's
+0009dcff,constant,xbox,1.03079e+11,the number added to round down (appFloor)
+0009de2f,constant,xbox,1.03079e+11,the number added to round down (appFloor)
+000a0056,callee,xbox,FRenderResource::Serialize,called on the vertex and pixel shader objects
+000a03e9,callee,ours,UObject::StaticFindObject,"called through a small template wrapper (0009f753, 0009f769)"
+000a03e9,string,ours,sha1:ceb9babefc,"the last %s is always empty, so the name is the same"
+000a03e9,string,xbox,sha1:0dbc59bc6b,"the last %s is always empty, so the name is the same"
+000a220b,callee,xbox,TransformBy,inlined: ours moves the eight corners in place
+000a24dd,callee,xbox,FillGrid,"inlined, with its address in a comment"
+000a24dd,callee,xbox,FillQuad,"inlined, with its address in a comment"
+000a346c,callee,xbox,FindLightingActor,inlined: ours follows the base in place while bUseLightingFromBase is set
+000c88e2,string,ours,sha1:57fe506738,the pc plays .avi and .mpg from ..\Movies; .xmv is the xbox's format
+000c88e2,string,ours,sha1:604fa88817,the pc plays .avi and .mpg from ..\Movies; .xmv is the xbox's format
+000c88e2,string,ours,sha1:939a9e454e,the pc plays .avi and .mpg from ..\Movies; .xmv is the xbox's format
+000c88e2,string,xbox,sha1:dc65ee6c43,the pc plays .avi and .mpg from ..\Movies; .xmv is the xbox's format
+000cb70f,constant,ours,40,"the icon cell's size, multiplied in before the conversion to float"
+000cbd2a,constant,ours,24,a colour's alpha shifted into place; the xbox stores the byte
+000cbd2a,constant,ours,8856355,a colour the compiler builds byte by byte
+000cbeda,constant,xbox,0.8,the xbox's second line about not turning off the console; the pc (engine 0x1042bcd0) has one line
+000cbeda,constant,xbox,370,the xbox's second line about not turning off the console; the pc (engine 0x1042bcd0) has one line
+000cc30f,constant,xbox,-7700,"in the static tables GScopeOuter and GScopeInner, which the xbox fills on first use"
+000cc30f,constant,xbox,1550,"in the static tables GScopeOuter and GScopeInner, which the xbox fills on first use"
+000cc30f,constant,xbox,25100,"in the static tables GScopeOuter and GScopeInner, which the xbox fills on first use"
+000cc30f,constant,xbox,2750,"in the static tables GScopeOuter and GScopeInner, which the xbox fills on first use"
+000cc30f,constant,xbox,40400,"in the static tables GScopeOuter and GScopeInner, which the xbox fills on first use"
+000cc30f,constant,xbox,5250,"in the static tables GScopeOuter and GScopeInner, which the xbox fills on first use"
+000cc30f,constant,xbox,7700,"in the static tables GScopeOuter and GScopeInner, which the xbox fills on first use"
+000cd620,constant,ours,1e-06,from the pc (engine 0x1042a910): the panner's smallest offset
+000cdb91,constant,ours,10799312,a colour the compiler builds byte by byte
+000ce659,constant,ours,10799312,a colour the compiler builds byte by byte
+000ce659,constant,ours,24,a colour's alpha shifted into place; the xbox stores the byte
+000ce659,string,xbox,sha1:4425babf86,a language code compared and dropped; every branch but INT does the same in both builds
+000ce659,string,xbox,sha1:ce8eb9c250,a language code compared and dropped; every branch but INT does the same in both builds
+000ce659,string,xbox,sha1:e56d6e9c1a,a language code compared and dropped; every branch but INT does the same in both builds
+000ce659,string,xbox,sha1:f97ae3eb8c,a language code compared and dropped; every branch but INT does the same in both builds
+000ce8be,string,xbox,sha1:4425babf86,a language code compared and dropped; every branch but INT does the same in both builds
+000ce8be,string,xbox,sha1:ce8eb9c250,a language code compared and dropped; every branch but INT does the same in both builds
+000ce8be,string,xbox,sha1:e56d6e9c1a,a language code compared and dropped; every branch but INT does the same in both builds
+000cf05f,string,xbox,sha1:dcf2b3afa0,both builds read this key and never use it
+000d033e,constant,ours,10799312,a colour the compiler builds byte by byte
+000d033e,constant,ours,24,a colour's alpha shifted into place; the xbox stores the byte
+000d0467,string,xbox,sha1:4425babf86,a language code compared and dropped; every branch but INT does the same in both builds
+000d0467,string,xbox,sha1:ce8eb9c250,a language code compared and dropped; every branch but INT does the same in both builds
+000d0467,string,xbox,sha1:e56d6e9c1a,a language code compared and dropped; every branch but INT does the same in both builds
+000d0467,string,xbox,sha1:f97ae3eb8c,a language code compared and dropped; every branch but INT does the same in both builds
+000d1672,constant,ours,10799312,a colour the compiler builds byte by byte
+000d1672,constant,ours,16157471,a colour the compiler builds byte by byte
+000d1672,constant,ours,16730411,a colour the compiler builds byte by byte
+000d1672,constant,ours,16744576,a colour the compiler builds byte by byte
+000d1672,constant,ours,16775980,a colour the compiler builds byte by byte
+000d1672,constant,ours,5363011,a colour the compiler builds byte by byte
+000d1672,constant,ours,6579300,a colour the compiler builds byte by byte
+000d660e,callee,xbox,PlayerCalcView,ours looks the event up by name and calls it in place
+000dab2b,constant,ours,36,"RendMap 0x24 or 1, picked by the xbox with an and and an add"
+000fcfbc,callee,xbox,ZeroBox,inlined: ours sets the empty box field by field
+0010c3d5,callee,xbox,FindLightingActor,inlined: ours follows the base in place while bUseLightingFromBase is set
+0011bf59,callee,xbox,ClearShadowTarget,the pc (engine 0x104fbb90) clears the target; the xbox draws a black tile
+0011c35d,callee,xbox,PlayerCalcView,ours looks the event up by name and calls it in place
+0011d49c,constant,xbox,0.7,"the pc (engine 0x105617f0) ends a locked target at full red, not 0.7"
+0013a460,constant,ours,32768,a show flag tested as the sign of its second byte
+0013a64a,constant,xbox,480,the xbox's 640x480 scaling behind a client flag; the pc (engine 0x104a64a0) has no such step
+001409a7,constant,ours,0.866025,"the port's floor on the shadow light's height, marked in the source"
+00141186,callee,xbox,IsRendMap8,folded with other rendmap-8 tests; ours compares the actor's RendMap with 8 where it clears or sets the stencil
+0014188d,callee,xbox,IsRendMap8,folded with other rendmap-8 tests; ours compares the actor's RendMap with 8 where it clears or sets the stencil
+00141d7f,callee,xbox,IsRendMap8,folded with other rendmap-8 tests; ours compares the actor's RendMap with 8 where it clears or sets the stencil
+001427e6,callee,xbox,IsRendMap8,folded with other rendmap-8 tests; ours compares the actor's RendMap with 8 where it clears or sets the stencil
+001427e6,string,ours,sha1:562f7f7a0b,the port's profile zones
+001427e6,string,ours,sha1:b00ed07f0c,the port's profile zones
+001427e6,string,ours,sha1:caa0daba54,the port's profile zones
+001436a2,constant,ours,2147483648,the pc's push flags; the port's PushState ignores them
+001442ef,string,xbox,sha1:5fce80aa12,the xbox's alpha reference for the split view's glass; the pc (engine 0x104129e0) has none
+001459f5,callee,xbox,DrawTile_TriHack,the pc (engine 0x10413e50) draws one tile where the xbox draws an oversized triangle
+001459f5,constant,ours,24,a colour's alpha shifted into place; the xbox stores the byte
+00145e73,callee,xbox,InTacticalVisionMode,"ours calls the port's copy, PortInTacticalVisionMode"
+001467f1,callee,xbox,RandVector,"inlined: three GetRand calls in the same order, Z, Y, X"
+00147a9d,string,ours,sha1:d3f06a581b,"the event's name, looked up here where the xbox keeps a table of names"
+001488f4,callee,ours,FRotationTranslationMatrix,"from the pc (engine 0x103dad90), which moves the view into the emitter's space once for all its sheets"
+0014fba2,callee,xbox,FTranslationMatrix,the xbox multiplies a rotation by a translation; ours builds the product at once
+001543c2,callee,xbox,Deproject,"the xbox builds camera axes and never reads them; left out, as the source says"
+001568be,constant,ours,4278190335,the colour 0xff0000ff and a loop count; the xbox writes every vertex in line
+001568be,constant,ours,48,the colour 0xff0000ff and a loop count; the xbox writes every vertex in line
+001607d7,callee,xbox,AddColors,inlined: ours adds and clamps the four bytes in place
+001680e8,constant,ours,512,a trace flag tested in the second byte
+0016bdc4,constant,xbox,2.38221e-44,the integers 17 and 36 read as floats
+0016bdc4,constant,xbox,5.04467e-44,the integers 17 and 36 read as floats
+0016ff99,constant,ours,19,"LightEffect 19, compared with a byte in hexadecimal form"
+001721df,string,xbox,sha1:7d9ff4f0de,the name of an xbox profiler counter
+001721df,string,xbox,sha1:c3d83c7ea0,the name of an xbox profiler counter
+0017578d,callee,xbox,OrthoMatrix,the xbox's bake of a terrain's layers behind a flag nothing sets; on the pc it is for the Pixomatic software renderer
+0017959b,string,ours,sha1:27a5a05c01,the port's own trace line
+001799a1,address,ours,001799a1,"a callback only reached by its pointer, missing from the xbox function table; the pc's pair is engine 0x103ac040"
+00179a93,string,ours,sha1:03ce5657f8,the port's own trace line
+00179f92,string,ours,sha1:872e69c38e,the port's own trace line
+0017a09e,string,ours,sha1:239f5ac627,the port's own trace line
+0017a4a7,string,ours,sha1:ef62a194c7,the port's own trace line
+0017a5f7,string,ours,sha1:43dd0a05f9,the port's own trace line
+0017a5f7,string,ours,sha1:b605d71762,the port's own trace line
+00193328,constant,ours,227,"the cache id's type byte, folded into a 64-bit sum"
+00193a26,callee,xbox,PlaneFromPoints,inlined: the normalised cross product is written out here
+00194a08,callee,xbox,Init,the test struct's fields are set in place
+00194db7,callee,xbox,Init,the test struct's fields are set in place
+0019a902,constant,ours,28,"the stride, folded into an address computation"
+0019c120,string,xbox,sha1:60df1abd19,"an error text for wprintf, which prints nowhere in the game; ours has no print"
+0019c120,string,xbox,sha1:7457a8b31d,"an error text for wprintf, which prints nowhere in the game; ours has no print"
+0019fe7c,callee,xbox,AddColors,inlined: ours adds and clamps the four bytes in place
+0019fe7c,callee,xbox,FindLightingActor,inlined: ours follows the base in place while bUseLightingFromBase is set
+001a50b3,constant,ours,19,LightEffect 19 is compared in a helper
+001a5cb1,callee,xbox,IsRendMap8,folded with other rendmap-8 tests; ours compares the actor's RendMap with 8 where it clears or sets the stencil
+001a6b8b,string,ours,sha1:01ba7992f8,the port's own trace line
+0025f022,constant,xbox,1.75,"in the shader (OpenGLGfx.cpp and MetalGfx.mm), where the directional light is worked out"
+0027256f,string,xbox,sha1:8e3d7af3fa,the xbox's limit of texture stages; the port's shader has none
