@@ -355,8 +355,8 @@ void FMasterServerClientLink::OnDataReceived()
                         Close(0);
                         return;
                     }
-                    FString GameKey;
-                    FromMaster << GameKey;
+                    // pc (ipdrv 0x1070abf0): the code is read into the line, so one that is not listed below stays there
+                    FromMaster << Line.GameType;
                     BYTE Current = 0;
                     BYTE Max = 0;
                     FromMaster.Serialize(&Current, 1);
@@ -364,31 +364,31 @@ void FMasterServerClientLink::OnDataReceived()
 
                     const INT Dash = Line.MapName.InStr(TEXT("-"));
                     const UBOOL bPrefixed = Dash == 2 || Dash == 3;
-                    if (GameKey == TEXT("0"))
+                    if (Line.GameType == TEXT("0"))
                     {
                         Line.GameType = TEXT("xDeathMatch");
                         if (!bPrefixed)
                             Line.MapName = FString(TEXT("DM-")) + Line.MapName;
                     }
-                    else if (GameKey == TEXT("1"))
+                    else if (Line.GameType == TEXT("1"))
                     {
                         Line.GameType = TEXT("xCTFGame");
                         if (!bPrefixed)
                             Line.MapName = FString(TEXT("CTF-")) + Line.MapName;
                     }
-                    else if (GameKey == TEXT("2"))
+                    else if (Line.GameType == TEXT("2"))
                     {
                         Line.GameType = TEXT("xBombingRun");
                         if (!bPrefixed)
                             Line.MapName = FString(TEXT("BR-")) + Line.MapName;
                     }
-                    else if (GameKey == TEXT("3"))
+                    else if (Line.GameType == TEXT("3"))
                     {
                         Line.GameType = TEXT("xTeamGame");
                         if (!bPrefixed)
                             Line.MapName = FString(TEXT("DM-")) + Line.MapName;
                     }
-                    else if (GameKey == TEXT("4"))
+                    else if (Line.GameType == TEXT("4"))
                     {
                         Line.GameType = TEXT("xDoubleDom");
                         if (!bPrefixed)
