@@ -81,14 +81,15 @@ the PC to compare with. What the port had otherwise is under "Checked".
 - **Opacity** replaces the alpha, whatever it was, and a shader with one draws no detail texture.
 - **Env maps** (`0x100105b0`) are the only way a shader's `Specular` is drawn, and only with bump mapping on: with
   `BumpmappingQuality` 0 the engine turns the cubemap manager off (`engine.dll` `0x104b213e`), the driver takes the shader
-  as done and nothing reflects. Every quality preset of the release's `System.ini` has 0; only the sections for three
-  named cards have 1 or 2, and the menu sets it. The static diffuse pass takes the shader's `DiffuseEnvMap` and the static
+  as done and nothing reflects. See "Turning reflections on" below. The static diffuse pass takes the shader's `DiffuseEnvMap` and the static
   specular pass its `Specular`; every other pass, and any without its map, takes the manager's. The combined types do
   the static diffuse and then the static specular pass, the second at quality 2 only. The real time diffuse type's env map
   stands for the lighting.
 - **A specular mask is inverted by the bump stage** before it: the stage's alpha is one less the bump map's (which has
   none, so 1) plus one less the mask's. A shader with an opacity keeps the alpha as it is. With no mask the reflection is
-  added times the vertex lighting, doubled under `SpecularBumpX2`, or plainly under `SpecularInTheDark`.
+  added times the vertex lighting, doubled under `SpecularBumpX2`, or plainly under `SpecularInTheDark`. The
+  inversion was read twice from the code (both of the stage's arguments are complemented and added) and is not confirmed
+  by a picture of the PC. The arena floor of `geo_01c` at bump mapping quality HIGH is where it would show.
 - **`ColorModifier` and `FinalBlend`**: of several colour modifiers the innermost's colour counts, and the two-sided flag
   of any; of several final blends the outermost.
 - **Projectors** (`0x1000df70`): each fade is a stage that takes one alpha: the vertices' for a static projector, the
@@ -97,6 +98,17 @@ the PC to compare with. What the port had otherwise is under "Checked".
   flagged as transparent, and not the vertices'.
 - A material that cannot be set up is drawn as one pass of the default texture. None of the game's shaders is one:
   no opacity or mask in the packages is of a kind the driver refuses.
+
+### Turning reflections on
+
+- The menu's "Bumpmapping quality" has three choices, LOW, MEDIUM and HIGH, which write `BumpmappingQuality` 0, 1 and 2
+  (`GetBumpmappingQuality` and `SetBumpmappingQuality`) and nothing else. The ini's `Bumpmapping` key is not a property of
+  the engine: only the game's exe copies it from one section to another.
+- A fresh install shows LOW. All five quality presets have 0, so picking a preset, or the recommended settings, sets it
+  back to 0. Only the sections for three named cards differ: `Ven8086_Card2582` and `Ven8086_Card2782` have 1, and
+  `Ven1002_Card4A49` has 2.
+- Nothing else raises it: besides the menu's native and the loading of the ini, only the console command `BUMP <n>`
+  writes it. `windrv.dll` does not.
 
 The final blend of every path is `ApplyFinalBlend` (`0x100045d0`), and the pass list is sent by
 `SetMaterialBlending` (`0x1001ed70`). Particle blending, by `ParticleBlending`: none is one/zero, regular is source

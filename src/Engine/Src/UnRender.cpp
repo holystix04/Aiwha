@@ -648,10 +648,10 @@ FPlane FGetHSV(BYTE Hue, BYTE Saturation, BYTE Brightness)
     return FPlane(((1.f - R) * Sat + R) * Bright, ((1.f - G) * Sat + G) * Bright, ((1.f - B) * Sat + B) * Bright, 1.f);
 }
 
-// 0x001606b3
+// 0x001606b3, pc (engine 0x10338480): green counts three times, red twice and blue once
 FLOAT PaletteBrightness(FColor C)
 {
-    return (C.G * 1.5f + C.R + C.R + C.B) * 0.00065104169f;
+    return (C.G * 3.f + C.R + C.R + C.B) * 0.00065104169f;
 }
 
 static FPlane NormalizedRGB(FColor C)
@@ -740,7 +740,7 @@ void FDynamicLight::Update()
         {
             const FLOAT DefaultSize = static_cast<AActor*>(Actor->GetClass()->GetDefaultObject())->LifeSpan;
             const FLOAT Ratio = DefaultSize > 0.f ? Actor->LifeSpan / DefaultSize : 1.f;
-            const FColor C = Texture->Palette->Colors[appRound(Ratio * 255.f)];
+            const FColor C = Texture->Palette->Colors[appFloor(Ratio * 255.f)]; // pc (engine 0x104bebf2): rounds down
             Base = NormalizedRGB(C);
             Scale = PaletteBrightness(C) * 2.8f;
         }
@@ -1822,10 +1822,10 @@ namespace
         const FLOAT Y1 = Viewport->Unknown8C;
         const FLOAT X2 = Dest->Width + Viewport->Unknown88;
         const FLOAT Y2 = Dest->Height + Viewport->Unknown8C;
-        FLOAT U1 = 0.f;
-        FLOAT V1 = 0.f;
-        FLOAT U2 = Source->Width;
-        FLOAT V2 = Source->Height;
+        const FLOAT U1 = 0.f;
+        const FLOAT V1 = 0.f;
+        const FLOAT U2 = Source->Width;
+        const FLOAT V2 = Source->Height;
 
         MakeFrameObject(SourceProxy);
         SourceProxy->SetTextureInterface(Source);
@@ -1837,10 +1837,7 @@ namespace
         {
             const FLOAT WorkW = GFrameWork->Width;
             const FLOAT WorkH = GFrameWork->Height;
-            U1 = WorkW * 0.f;
-            V1 = WorkH * 0.f;
-            U2 = WorkW * Source->Width;
-            V2 = WorkH * Source->Height;
+            // pc (engine 0x10413260): the coordinates are the source's size. the xbox multiplied them by the work target's.
             MakeFrameObject(FallbackAlpha);
             if (!Fallback)
             {
@@ -6291,7 +6288,8 @@ namespace
         }
     }
 
-    // 0x001621cf. one light's brightness over a rectangle of a light map.
+    // 0x001621cf, pc engine 0x104bb6f0. one light's brightness over a rectangle of a light map. both builds take the
+    // nearest entry of the falloff table and round every finished byte down.
     BYTE* LightMapBrightness(const BYTE* Mask, const FBspSurf& Surf, const FLightMap& LightMap, const FModelUnknown30* Entry,
         INT MinX, INT MinY, INT MaxX, INT MaxY, const FDynamicLight& Light)
     {
@@ -6315,7 +6313,7 @@ namespace
             for (INT Y = 0; Y < Height; Y++)
             {
                 for (INT X = 0; X < Width; X++)
-                    *Out++ = static_cast<BYTE>(appRound(Source[X] * Intensity));
+                    *Out++ = static_cast<BYTE>(appFloor(Source[X] * Intensity));
                 Source += MaskStride;
             }
             return Result;
@@ -6337,7 +6335,7 @@ namespace
             return GLightFalloff[appRound(Clamp((DistSquared - InnerSquared) * Scale, 0.f, 4095.f))];
         };
         const auto Incidence = [&](const FVector& V, FLOAT InvDist) { return Abs((Normal | V) * InvDist); };
-        const auto ToByte = [](FLOAT F) { return static_cast<BYTE>(appRound(F)); };
+        const auto ToByte = [](FLOAT F) { return static_cast<BYTE>(appFloor(F)); };
         const auto Walk = [&](auto Effect) { WalkTexels(Result, Mask, Width, Height, MaskSkip, Start, XAxis, YAxis, Effect); };
         const auto LinearFade = [&](FLOAT DistSquared)
         {
@@ -6434,7 +6432,7 @@ namespace
         case 0x11:
             Walk([&](const FVector& V, BYTE M) -> BYTE
             {
-                const INT Value = appRound(M * (1.0 - (V.X * V.X + V.Y * V.Y) * InvRadius * InvRadius));
+                const INT Value = appFloor(M * (1.0 - (V.X * V.X + V.Y * V.Y) * InvRadius * InvRadius));
                 return static_cast<BYTE>(Max(Value, 0));
             });
             return Result;
@@ -6470,7 +6468,7 @@ namespace
                     const FLOAT Fade = LinearFade(V.SizeSquared());
                     if (M >= 0xfe)
                         return ToByte(M * Fade);
-                    const INT Top = appRound(Fade * 254.f) & 0xff;
+                    const INT Top = appFloor(Fade * 254.f) & 0xff;
                     const INT Floor = Min(M + Ambient, Top);
                     return static_cast<BYTE>(static_cast<INT>((Top - Floor) * (1.f - Clamp(Fade, 0.f, 1.f)) + Floor));
                 });
@@ -6531,7 +6529,8 @@ namespace
         return Result;
     }
 
-    // 0x001607d7. adds a light's color over a rectangle of texels, scaled by the brightness bytes.
+    // 0x001607d7, pc engine 0x104bb240. adds a light's color over a rectangle of texels, scaled by the brightness
+    // bytes. the steps round down in both builds.
     void AddLightColor(const BYTE* Brightness, INT MinX, INT MinY, INT MaxX, INT MaxY, const FDynamicLight& Light,
         FColor* Dest, INT DestStride)
     {
@@ -6540,9 +6539,9 @@ namespace
         const INT ShiftR = Shift(Light.Color.X);
         const INT ShiftG = Shift(Light.Color.Y);
         const INT ShiftB = Shift(Light.Color.Z);
-        const INT StepR = appRound(static_cast<FLOAT>(1 << ShiftR) * Light.Color.X);
-        const INT StepG = appRound(static_cast<FLOAT>(1 << ShiftG) * Light.Color.Y);
-        const INT StepB = appRound(static_cast<FLOAT>(1 << ShiftB) * Light.Color.Z);
+        const INT StepR = appFloor(static_cast<FLOAT>(1 << ShiftR) * Light.Color.X);
+        const INT StepG = appFloor(static_cast<FLOAT>(1 << ShiftG) * Light.Color.Y);
+        const INT StepB = appFloor(static_cast<FLOAT>(1 << ShiftB) * Light.Color.Z);
 
         FColor Table[256];
         DWORD R = 0, G = 0, B = 0;

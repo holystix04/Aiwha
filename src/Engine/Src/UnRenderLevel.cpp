@@ -1272,9 +1272,10 @@ static FLOAT ProjectorFade(const FProjectorRenderInfo* Info)
     return Fade >= 1.0 ? 1.f : static_cast<FLOAT>(Fade);
 }
 
+// both builds round down (pc engine 0x104b54a1, 0x104b5954)
 static DWORD ProjectorColor(FLOAT Alpha)
 {
-    INT Value = appRound(Alpha * 255.f);
+    INT Value = appFloor(Alpha * 255.f);
     if (Value < 0)
         Value = 0;
     else if (Value > 254)
@@ -1699,10 +1700,10 @@ static void UpdateStaticMeshInstanceLighting(UStaticMeshInstance* Instance, AAct
                 Length = 1.f;
             if (Length > 0.f)
             {
-                OutTangentLight->B = static_cast<BYTE>(appRound((TangentLight.Z + 1.f) * 127.f));
-                OutTangentLight->G = static_cast<BYTE>(appRound((TangentLight.Y + 1.f) * 127.f));
-                OutTangentLight->R = static_cast<BYTE>(appRound((TangentLight.X + 1.f) * 127.f));
-                OutTangentLight->A = static_cast<BYTE>(appRound(Length * 255.f));
+                OutTangentLight->B = static_cast<BYTE>(static_cast<INT>((TangentLight.Z + 1.f) * 127.f));
+                OutTangentLight->G = static_cast<BYTE>(static_cast<INT>((TangentLight.Y + 1.f) * 127.f));
+                OutTangentLight->R = static_cast<BYTE>(static_cast<INT>((TangentLight.X + 1.f) * 127.f));
+                OutTangentLight->A = static_cast<BYTE>(static_cast<INT>(Length * 255.f));
             }
             OutTangentLight++;
         }
@@ -2593,19 +2594,19 @@ namespace
             if (Mode != 1 && Mode != 3)
                 return 1;
             RI->EnableLighting(1, 1, 0, nullptr, SceneNode->Viewport->Actor->RendMap == 7, Data->BoundingSphere, 0);
-            // a pulse that rises and falls over two seconds
-            const DWORD Tick = static_cast<DWORD>(appRound(Actor->Level->TimeSeconds * 2000.f)) % 2000;
+            // a pulse that rises and falls every second
+            const DWORD Tick = static_cast<DWORD>(static_cast<INT>(Actor->Level->TimeSeconds * 2000.f)) % 2000;
             FLOAT Pulse = static_cast<FLOAT>(Tick) * 0.001f;
             if (Pulse > 1.f)
                 Pulse = 2.f - Pulse;
             Pulse = Pulse * 0.2f + 0.4f;
             const FColor Base = Marker->CurrentColor;
             const FLOAT Grey = PaletteBrightness(Base) * 255.f * 0.7f;
-            const BYTE B = static_cast<BYTE>(appRound(Base.B * 0.3f + Grey));
-            const BYTE G = static_cast<BYTE>(appRound(Base.G * 0.3f + Grey));
-            const BYTE R = static_cast<BYTE>(appRound(Base.R * 0.3f + Grey));
-            RI->SetAmbientLight(FColor(static_cast<BYTE>(appRound(B * Pulse)), static_cast<BYTE>(appRound(G * Pulse)),
-                static_cast<BYTE>(appRound(R * Pulse)), Base.A));
+            const BYTE B = static_cast<BYTE>(static_cast<INT>(Base.B * 0.3f + Grey));
+            const BYTE G = static_cast<BYTE>(static_cast<INT>(Base.G * 0.3f + Grey));
+            const BYTE R = static_cast<BYTE>(static_cast<INT>(Base.R * 0.3f + Grey));
+            RI->SetAmbientLight(FColor(static_cast<BYTE>(static_cast<INT>(B * Pulse)), static_cast<BYTE>(static_cast<INT>(G * Pulse)),
+                static_cast<BYTE>(static_cast<INT>(R * Pulse)), Base.A));
             return 2;
         }
 
@@ -5596,10 +5597,11 @@ namespace
                 if (!Info->Projector->bProjectTerrain)
                     continue;
                 const FBox Box = Info->Projector->Box.TransformBy(ToHeightmap);
-                const INT MinX = appRound(Box.Min.X);
-                const INT MaxX = appRound(Box.Max.X);
-                const INT MinY = appRound(Box.Min.Y);
-                const INT MaxY = appRound(Box.Max.Y);
+                // the corners round down in both builds (pc engine 0x10543a09)
+                const INT MinX = appFloor(Box.Min.X);
+                const INT MaxX = appFloor(Box.Max.X);
+                const INT MinY = appFloor(Box.Min.Y);
+                const INT MaxY = appFloor(Box.Max.Y);
                 const auto Clamp = [](INT V, INT High) { return V < 0 ? 0 : (V >= High ? High : V); };
                 for (INT sy = MinY / SectorSize; sy <= MaxY / SectorSize; sy++)
                 {
@@ -7219,17 +7221,9 @@ void USkeletalMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* Scen
         if (NumLODs > 1)
         {
             INT PickedLOD = 0;
-            if (Cast<UClient>(Viewport->GetOuter())->Viewports.Num() < 2)
-            {
-                while (PickedLOD < NumLODs && SkelMesh->LODModels[PickedLOD].UnknownC8 > ScreenSize)
-                    PickedLOD++;
-            }
-            else
-                {
-                // the xbox tests this bit on any actor; it only means this on a pawn
-                APawn* Pawn = Cast<APawn>(Owner);
-                PickedLOD = (Pawn && Pawn->bIsTrandoshan) ? 1 : 2;
-            }
+            // pc (engine 0x1050f1f0): by size alone, for each view of a split screen too
+            while (PickedLOD < NumLODs && SkelMesh->LODModels[PickedLOD].UnknownC8 > ScreenSize)
+                PickedLOD++;
             const FStaticLODModel& Current = SkelMesh->LODModels[CurrentLOD];
             if (CurrentLOD < PickedLOD && Current.UnknownC8 <= Current.UnknownCC + ScreenSize)
                 PickedLOD = CurrentLOD;
@@ -7270,7 +7264,8 @@ void USkeletalMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* Scen
     // pc (engine 0x1050eaa0): UViewport::IsWire. the xbox's always returns 0.
     const UBOOL bWireframe = ViewportIsWire(Viewport) || Unknown6C[0] != 0;
     const UBOOL bDrawBones = Viewport->Unknown12C && SpaceBases.Num();
-    const UBOOL bDrawSkin = !Viewport->Unknown130 && !Viewport->Unknown18C;
+    // pc (engine 0x1050f3d8): drawn in the precache views too, which loads the skins. the xbox leaves them out.
+    const UBOOL bDrawSkin = !Viewport->Unknown130;
     RI->SetTransform(TT_LocalToWorld, LocalMeshToWorld);
 
     INT NumLights = 0;
