@@ -543,6 +543,18 @@ Found while looking for why the squad on `GEO_01C` never left where the map star
 
 Three things can make a ledger row read "same" while the port differs, as it compares the PC with the Xbox and not with the port's source: an override the Xbox linker folded into another class's copy, source that was misread from both, and a hand check that was itself wrong. `CanSeeOrHear`'s row was one of the last kind.
 
+## The engine's navigation, controller and perception compared with the PC's
+
+240 functions of `engine.dll` were read line by line against the port: path finding and the navigation graph (94), the controller's latent movement and state (73), and sight, hearing, stimuli and the pawn's state and team tests (73). Seven were wrong. In each the PC and the Xbox agree and the port's source had been misread, so the ledger's "same" could not show it. `progress/pc/reviewed.csv` names them.
+
+- **Jumping over a wall.** `PickWallAdjust` lets a stuck pawn try a jump when it has `bCanLedgeFall`. The port asked for `bCanJump`, which commandos, Trandoshans, Geonosian drones and Wookiees do not have.
+- **Waiting for a door or lift.** `SetupMoveToward` leaves `bPreparingMove` alone. The port cleared it, so a bot stopped waiting at its next move.
+- **An idle gunner.** `GetFocusLocation` follows the pawn's rotation when the controller is focused on its own pawn. The port followed the controller's desired rotation, which may be old. Turrets ask for this point.
+- **Flashes and view shake.** `PlayerCanSeeMe` tests the view cone along the player controller's rotation; the port used the pawn's, whose pitch the game limits. In a standalone game most actors only ask when they were last drawn, but every actor starts with `bJustTeleported` set, so an emitter with a bloom or shake makes the full test as it appears (`Emitter.PostNetBeginPlay`).
+- **Nothing to see in play:** `FinishAnim` in a controller's state (no script uses it), and `FinishRotation` at exactly half a turn.
+
+This engine has no `FindPathToward`, `FindPathTo`, `FindRandomDest`, `MoveTo`, `StrafeTo`, `SeePawn`, `ShowSelf` or `MakeNoise`. Routes come from `APawn::FindPath` over the levels' region matrices, `MoveToward` only waits for the goals in `ctgame.dll`, and bots hear stimuli.
+
 ## Music on Geo_01a
 
 Geo_01a has no music on the PC either, whether it is reached from PRO and the briefing or loaded on its own:

@@ -11529,7 +11529,7 @@ address,size,status,xbox,how,name
 10481560,178,same,000f059e,name,virtual APawn::NotifyAnimEnd(int)
 10481612,20,library,,,Catch@10481612
 10481626,30,library,,,Catch@10481626
-10481650,443,same,000ebe5b,name,AActor::TestCanSeeMe(class APlayerController *)
+10481650,443,same,000ebe5b,name; reviewed: misread source: both builds test the view cone along the player controller's own rotation (+0x144); ours took the view target's. corrected,AActor::TestCanSeeMe(class APlayerController *)
 1048180b,20,library,,,Catch@1048180b
 1048181f,29,library,,,Catch@1048181f
 10481840,214,same,000ebfd4,name,APawn::setMoveTimer(float)

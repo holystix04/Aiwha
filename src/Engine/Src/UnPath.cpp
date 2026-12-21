@@ -1523,7 +1523,8 @@ UBOOL AActor::TestCanSeeMe(APlayerController* Player)
         return 0;
     if (!Player->bBehindView)
     {
-        const FLOAT Dot = View->Rotation.Vector() | Delta;
+        // pc (engine 0x10481650): the player's rotation, as on the xbox; this took the view target's
+        const FLOAT Dot = Player->Rotation.Vector() | Delta;
         if (Dot * Dot < DistSq * 0.25f)
             return 0;
     }
