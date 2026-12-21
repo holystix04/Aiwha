@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -592,6 +593,24 @@ void RunAiTrace(UViewport* Viewport)
                 UProperty* P = *It;
                 UArrayProperty* Array = Cast<UArrayProperty>(P);
                 UProperty* Kind = Array ? Array->Inner : P;
+                // a struct, or an array of them (a patrol route's steps, a terminal's stages), is searched as its text
+                if (Cast<UStructProperty>(Kind))
+                {
+                    for (INT Index = 0; Index < (Array ? 1 : P->ArrayDim); Index++)
+                    {
+                        TCHAR* Text = ExportBuffer();
+                        P->ExportText(Index, Text, reinterpret_cast<BYTE*>(O), nullptr, PPF_Localized);
+                        const FString Value(Text);
+                        bool bHit = false;
+                        for (const FString& Wanted : Names)
+                            bHit = bHit || Value.Caps().InStr(*Wanted) >= 0;
+                        if (!bHit)
+                            continue;
+                        Found++;
+                        GLog->Logf(TEXT("AIN: %s (%s): %s[%d] = %s"), O->GetName(), O->GetClass()->GetName(), P->GetName(), Index, *Value.Left(400));
+                    }
+                    continue;
+                }
                 if (!Cast<UNameProperty>(Kind) && !Cast<UStrProperty>(Kind))
                     continue;
                 const INT Count = Array ? reinterpret_cast<FArray*>(reinterpret_cast<BYTE*>(O) + P->Offset)->Num() : P->ArrayDim;
@@ -621,6 +640,47 @@ void RunAiTrace(UViewport* Viewport)
             }
         }
         GLog->Logf(TEXT("AIN: %d references to %s"), Found, RefName);
+    }
+    // AIWHA_AI_TRACE_WATCH=<actor>[,<actor>...]: each second, the state of each named actor and every property that
+    // changed since the last look (the first look gives those that differ from the class defaults): when a factory
+    // starts and how many it has left, when a trigger or a way out is turned on, a counter's count
+    static const char* WatchNames = getenv("AIWHA_AI_TRACE_WATCH");
+    static FLOAT NextWatchAt = 0.f;
+    if (WatchNames && Now > 2.f && Now >= NextWatchAt)
+    {
+        NextWatchAt = Now + 1.f;
+        static const std::vector<FString> Watched = Split(WatchNames);
+        static std::map<std::pair<AActor*, UProperty*>, FString> Seen;
+        static std::map<AActor*, FString> States;
+        ULevel* Level = Viewport->Actor->XLevel;
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            AActor* A = Level->Actors[i];
+            if (!A || std::find(Watched.begin(), Watched.end(), FString(A->GetName()).Caps()) == Watched.end())
+                continue;
+            const FStateFrame* Frame = A->GetStateFrame();
+            const FString State = Frame && Frame->StateNode ? Frame->StateNode->GetName() : TEXT("none");
+            if (!States.count(A) || States[A] != State)
+                GLog->Logf(TEXT("AIW: %.1f %s state %s"), Now, A->GetName(), *State);
+            States[A] = State;
+            BYTE* Defaults = A->GetClass()->Defaults.GetData();
+            for (TFieldIterator<UProperty> It(A->GetClass()); It; ++It)
+            {
+                UProperty* P = *It;
+                // what moves every frame says nothing here
+                if (!appStricmp(P->GetName(), TEXT("Location")) || !appStricmp(P->GetName(), TEXT("Rotation")) || !appStricmp(P->GetName(), TEXT("Velocity")) ||
+                    !appStricmp(P->GetName(), TEXT("LastRenderTime")) || !appStricmp(P->GetName(), TEXT("TimerCounter")))
+                    continue;
+                TCHAR* Value = ExportBuffer();
+                P->ExportText(0, Value, reinterpret_cast<BYTE*>(A), nullptr, PPF_Localized);
+                const auto Key = std::make_pair(A, P);
+                auto Old = Seen.find(Key);
+                const bool bFirst = Old == Seen.end();
+                if ((bFirst && !P->Matches(A, reinterpret_cast<UObject*>(Defaults), 0)) || (!bFirst && Old->second != FString(Value)))
+                    GLog->Logf(TEXT("AIW: %.1f %s.%s = %s"), Now, A->GetName(), P->GetName(), Value);
+                Seen[Key] = Value;
+            }
+        }
     }
     // AIWHA_AI_TRACE_SCRIPT=<scripted sequence or action class>[,...]: once, the actions of those sequences, or of every
     // sequence with such an action, in order with their properties; then, every ten
