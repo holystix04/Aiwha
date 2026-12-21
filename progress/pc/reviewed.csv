@@ -4789,3 +4789,5 @@ core.dll,1015d4d0,same,"read against our source: UObject::LoadLocalized takes a 
 core.dll,10169ac0,changed,"ported: a cycle clock runs on the frame's record from tick to tick; the retail xbox build has it compiled out"
 core.dll,10124310,same,"our-source fix: the parameter loop ends at the first child that is no property; ours went on past it"
 core.dll,1011f4d0,same,"our-source fix: read against our RangeScale: X and Y scale by themselves, but Z is made from Y's range (0x1011f4d9), in both builds. ours scaled Z's. UParticleEmitter::UpdateParticles calls it for the moving start location (0x10476fe3)"
+engine.dll,104440b0,same,"read against our source, port: the pc walks 64 zone slots, ours the level's zones. the slots past them only name the level info again, whose own terrain list UpdateTerrainArrays (0x10449720) leaves empty, so nothing is missed"
+engine.dll,10444580,same,"read against our source, port: the pc walks 64 zone slots, ours the level's zones. the slots past them only name the level info again, whose own terrain list UpdateTerrainArrays (0x10449720) leaves empty, so nothing is missed"
