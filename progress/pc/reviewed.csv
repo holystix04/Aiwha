@@ -2512,6 +2512,8 @@ core.dll,1016b380,same,port: part of the pc's pooled allocator; the port allocat
 core.dll,1016b390,same,port: part of the pc's pooled allocator; the port allocates through the host
 core.dll,1016b3c0,same,port: part of the pc's pooled allocator; the port allocates through the host
 core.dll,1016cd90,same,port: part of the pc's pooled allocator; the port allocates through the host
+core.dll,1016c630,same,port: part of the pc's pooled allocator; the port allocates through the host
+core.dll,1016c9a0,same,port: part of the pc's pooled allocator; the port allocates through the host
 core.dll,1016d0f0,same,port: part of the pc's pooled allocator; the port allocates through the host
 core.dll,1016eff0,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
 core.dll,1016f040,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files

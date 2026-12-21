@@ -170,6 +170,57 @@ folder in `GGlobalSettingsPath`, or `GCurrProfilePath` for `User.ini`. `FConfigF
 (`10907a80`) writes only to those folders, and does not write `User.ini` when there is no
 profile. Our source does the same, with the Xbox build's `GSystemIniDir` and `GUserIniDir`.
 
+## The two builds of the DLLs
+
+The Steam release ships the game's DLLs twice: in `GameData/System`, beside the exe, and in
+`GameData/System-Scalar`. The second folder holds the same 14 DLLs, from `core.dll` to `xinterface.dll`,
+and no exe or ini. Each of them differs from its namesake in `System`. Their debug-info paths name a
+release build made without SSE, and `System`'s name the plain release build.
+
+**Which one runs.** The game always starts `System/SWRepublicCommando.exe`: Steam's install script and
+the launcher's `Launcher.xml` both name that path. Windows loads a program's DLLs from its own folder
+first, so the `System` build is what runs.
+- **No setting loads the scalar folder.** Nothing in the exe, the launcher's files or the ini files names
+  it, and no switch or ini key loads it.
+- **`-NOSSE` does not either.** `core.dll`'s `-NOSSE` only leaves SSE out of the processor features it
+  logs.
+- **The only way:** the scalar DLLs run only if someone copies them over `System`'s.
+- **Who chose it once, probably:** the launcher's hardware plugin (`HardwareEx.lpg`), `LecSetup2.dll`
+  and `syscheck.exe` each have an SSE check, but the Steam `Launcher.xml` does not ask for it. Most
+  likely the retail installer used it to choose which folder to install. Its `Setup.exe` is not in the
+  Steam copy, so that is not confirmed.
+
+A PC of today, installed from Steam, runs the `System` build.
+
+**The ledger's addresses are the `System` build's.** `tools/pc_functions.sh` and `tools/pc_ledger.py`
+read `GameData/System`, and so does every address in `progress/pc/` and in the docs. The same
+function sits elsewhere in the scalar DLLs. Karma's GJK test is at `105ce400` in `System/engine.dll`
+and at `105aab90` in `System-Scalar/engine.dll`. In the `System` build, `105aab90` falls inside an
+unrelated function.
+
+**How they differ, where it has been seen.**
+- **Float arithmetic:** the `System` build does its float arithmetic with SSE instructions in single
+  precision (about 77,000 of them in `engine.dll`). The scalar build does all of it on the x87 unit
+  (two SSE scalar instructions in all). The x87 unit keeps intermediate results in wider registers, so
+  the same function can round differently in the two builds.
+- **Karma's solver:** both builds carry Karma's packed SSE solver beside its plain one, and choose
+  between them the same way (below).
+
+**Karma's own choice.** Separately from the build, Karma picks its solver when a level's Karma world
+is made (`engine` `105991b0`, by `1059b530`), from its own `cpuid` test. It takes the SSE solver
+when all three hold:
+- the vendor is `GenuineIntel` or `AuthenticAMD`;
+- `cpuid` reports SSE;
+- a test that the system supports SSE passes.
+
+Otherwise it takes the plain x86 one, even in the `System` build. Intel and AMD processors of today
+get the SSE solver. A processor that reports another vendor gets the plain one, for example Hygon,
+VIA or Zhaoxin, or an emulator or virtual machine that reports its own vendor.
+
+So "what the PC does" has one answer for a PC of today: the `System` build, with Karma's SSE solver
+on Intel and AMD. There are two other answers, in the float rounding of any function and in Karma's
+solver, only for scalar DLLs copied in by hand or for a processor of another vendor.
+
 ## How functions are matched
 
 The two builds came from the same source with the same compiler (Visual C++ 7.1, build
