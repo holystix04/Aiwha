@@ -2179,6 +2179,9 @@ struct FAutopilot
             Guard();
             WatchFire();
             Enemy = PickEnemy();
+            // what the scripts want destroyed is in sight: enemies further off can wait
+            if (Enemy && PropShot && Goal.Kind == FGoal::Kill && Goal.Target == PropShot && (Enemy->Location - Player->Location).Size() > 500.f)
+                Enemy = nullptr;
             WatchAmmo();
             if (Enemy)
                 LastEnemy = Now;
