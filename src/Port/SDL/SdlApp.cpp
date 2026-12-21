@@ -39,8 +39,11 @@ bool NoPresent()
     return Value;
 }
 
-// keys held, by scancode, written by the main thread
-std::atomic<bool> GKeys[SDL_SCANCODE_COUNT];
+// the virtual key each held scancode went down as, 0 when up, written by the main thread. a key goes up as what it
+// went down as.
+std::atomic<int> GHeldKey[SDL_SCANCODE_COUNT];
+// the keyboard layout's virtual key for a scancode where windows' layouts give one by its character, else 0
+std::atomic<int> GLayoutKey[SDL_SCANCODE_COUNT];
 
 std::mutex GInputLock;
 MouseState GMouse;
@@ -92,6 +95,9 @@ int VirtualKey(SDL_Scancode Code)
     case SDL_SCANCODE_PRINTSCREEN: return 0x2c;
     case SDL_SCANCODE_INSERT: return 0x2d;
     case SDL_SCANCODE_DELETE: return 0x2e;
+    case SDL_SCANCODE_LGUI: return 0x5b;
+    case SDL_SCANCODE_RGUI: return 0x5c;
+    case SDL_SCANCODE_APPLICATION: return 0x5d;
     case SDL_SCANCODE_KP_0: return 0x60;
     case SDL_SCANCODE_KP_MULTIPLY: return 0x6a;
     case SDL_SCANCODE_KP_PLUS: return 0x6b;
@@ -108,19 +114,86 @@ int VirtualKey(SDL_Scancode Code)
     case SDL_SCANCODE_SLASH: return 0xbf;
     case SDL_SCANCODE_GRAVE: return 0xc0;
     case SDL_SCANCODE_LEFTBRACKET: return 0xdb;
-    case SDL_SCANCODE_BACKSLASH: return 0xdc;
+    case SDL_SCANCODE_BACKSLASH: case SDL_SCANCODE_NONUSHASH: return 0xdc;
     case SDL_SCANCODE_RIGHTBRACKET: return 0xdd;
     case SDL_SCANCODE_APOSTROPHE: return 0xde;
+    case SDL_SCANCODE_NONUSBACKSLASH: return 0xe2;
     default: return 0;
     }
 }
 
-// whether another scancode for the same virtual key is still down
+// as windows' keyboard layouts: a key that types a letter is that letter's virtual key wherever it sits (azerty's a
+// is VK_A), as are the four keys windows names for any layout: plus, comma, minus and period. the rest keep their us
+// places. main thread, from the layout sdl reports.
+int CharacterKey(SDL_Scancode Code)
+{
+    const int Place = VirtualKey(Code);
+    // only the keys that type something: letters, the number row's neighbours and the punctuation
+    if (!(Place >= 'A' && Place <= 'Z') && !(Place >= 0xba && Place <= 0xde) && Place != 0xe2)
+        return 0;
+    const SDL_Keycode Typed = SDL_GetKeyFromScancode(Code, SDL_KMOD_NONE, false);
+    if (Typed >= 'a' && Typed <= 'z')
+        return static_cast<int>(Typed - 'a' + 'A');
+    switch (Typed)
+    {
+    case '+': return 0xbb;
+    case ',': return 0xbc;
+    case '-': return 0xbd;
+    case '.': return 0xbe;
+    default: break;
+    }
+    if (!(Place >= 'A' && Place <= 'Z'))
+        return 0;
+    // a letter's place that types no letter is not that letter on windows either: dvorak's punctuation is where a us
+    // keyboard has it, and a key windows would give a key of the layout's own is left out
+    switch (Typed)
+    {
+    case ';': return 0xba;
+    case '=': return 0xbb;
+    case '/': return 0xbf;
+    case '`': return 0xc0;
+    case '[': return 0xdb;
+    case '\\': return 0xdc;
+    case ']': return 0xdd;
+    case '\'': return 0xde;
+    default: return -1;
+    }
+}
+
+// the virtual key a scancode goes down as now: the layout's, else its us place. a numpad key with num lock off is the
+// key printed under its digit, as windows reports it, and the numpad's 5 is VK_CLEAR.
+int PressedKey(SDL_Scancode Code, SDL_Keymod Mod)
+{
+    if (!(Mod & SDL_KMOD_NUM))
+    {
+        switch (Code)
+        {
+        case SDL_SCANCODE_KP_0: return 0x2d;
+        case SDL_SCANCODE_KP_1: return 0x23;
+        case SDL_SCANCODE_KP_2: return 0x28;
+        case SDL_SCANCODE_KP_3: return 0x22;
+        case SDL_SCANCODE_KP_4: return 0x25;
+        case SDL_SCANCODE_KP_5: return 0x0c;
+        case SDL_SCANCODE_KP_6: return 0x27;
+        case SDL_SCANCODE_KP_7: return 0x24;
+        case SDL_SCANCODE_KP_8: return 0x26;
+        case SDL_SCANCODE_KP_9: return 0x21;
+        case SDL_SCANCODE_KP_PERIOD: return 0x2e;
+        default: break;
+        }
+    }
+    const int Layout = GLayoutKey[Code];
+    if (Layout)
+        return Layout < 0 ? 0 : Layout;
+    return VirtualKey(Code);
+}
+
+// whether another scancode went down as the same virtual key and is still down
 bool OtherHeld(SDL_Scancode Code, int Key)
 {
     for (int i = 0; i < SDL_SCANCODE_COUNT; i++)
     {
-        if (i != Code && GKeys[i] && VirtualKey(static_cast<SDL_Scancode>(i)) == Key)
+        if (i != Code && GHeldKey[i] == Key)
             return true;
     }
     return false;
@@ -138,29 +211,54 @@ void QueueKey(KeyEventType Type, int Code, bool Alt = false)
 // as windows' WM_KEYDOWN, WM_KEYUP and the WM_CHAR its TranslateMessage makes for keys that type a control character
 void OnKey(const SDL_KeyboardEvent& Event)
 {
-    const int Key = VirtualKey(Event.scancode);
-    if (!Key)
-        return;
     if (Event.down)
     {
+        // a held key's repeats stay the key it went down as
+        int Key = GHeldKey[Event.scancode];
+        if (!Key)
+            Key = PressedKey(Event.scancode, Event.mod);
+        if (!Key)
+            return;
+        GHeldKey[Event.scancode] = Key;
         QueueKey(KEY_Down, Key, (Event.mod & SDL_KMOD_ALT) != 0);
         if (Key == 0x08 || Key == 0x09 || Key == 0x1b)
             QueueKey(KEY_Char, Key);
     }
-    else if (!OtherHeld(Event.scancode, Key))
+    else
     {
-        QueueKey(KEY_Up, Key);
+        const int Key = GHeldKey[Event.scancode].exchange(0);
+        if (Key && !OtherHeld(Event.scancode, Key))
+            QueueKey(KEY_Up, Key);
     }
 }
 
-// typed text as Latin-1 characters; the game's text is 8-bit
+// a character in windows-1252, the code page of the pc's window (an ansi one, 0x11108760), or 0 for none
+int AnsiCharacter(Uint32 Code)
+{
+    if (Code < 0x80)
+        return Code >= 0x20 && Code != 0x7f ? static_cast<int>(Code) : 0;
+    if (Code >= 0xa0 && Code < 0x100)
+        return static_cast<int>(Code);
+    static const Uint16 High[32] = {
+        0x20ac, 0, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021, 0x02c6, 0x2030, 0x0160, 0x2039, 0x0152, 0, 0x017d, 0,
+        0, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014, 0x02dc, 0x2122, 0x0161, 0x203a, 0x0153, 0, 0x017e, 0x0178,
+    };
+    for (int i = 0; i < 32; i++)
+    {
+        if (High[i] && High[i] == Code)
+            return 0x80 + i;
+    }
+    return 0;
+}
+
+// typed text as the pc's WM_CHAR gave it: one byte of windows-1252 a character, and none for what it cannot hold
 void OnText(const char* Text)
 {
     while (*Text)
     {
-        const Uint32 Code = SDL_StepUTF8(&Text, nullptr);
-        if (Code >= 0x20 && Code < 0x100 && Code != 0x7f)
-            QueueKey(KEY_Char, static_cast<int>(Code));
+        const int Char = AnsiCharacter(SDL_StepUTF8(&Text, nullptr));
+        if (Char)
+            QueueKey(KEY_Char, Char);
     }
 }
 
@@ -169,9 +267,11 @@ void ReadKeyNames()
 {
     char Names[256][32] = {};
     for (int i = 0; i < SDL_SCANCODE_COUNT; i++)
+        GLayoutKey[i] = CharacterKey(static_cast<SDL_Scancode>(i));
+    for (int i = 0; i < SDL_SCANCODE_COUNT; i++)
     {
         const SDL_Scancode Code = static_cast<SDL_Scancode>(i);
-        const int Key = VirtualKey(Code);
+        const int Key = PressedKey(Code, SDL_KMOD_NUM);
         if (!Key || Names[Key][0])
             continue;
         const char* Name = SDL_GetKeyName(SDL_GetKeyFromScancode(Code, SDL_KMOD_NONE, false));
@@ -312,7 +412,6 @@ void OnEvent(const SDL_Event& Event)
     case SDL_EVENT_KEY_UP:
         if (Event.key.scancode < SDL_SCANCODE_COUNT)
         {
-            GKeys[Event.key.scancode] = Event.type == SDL_EVENT_KEY_DOWN;
             OnKey(Event.key);
         }
         break;
@@ -329,8 +428,8 @@ void OnEvent(const SDL_Event& Event)
         break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:
         // a key let go in another window never arrives here; the game's sweep of held keys sends the releases
-        for (auto& Key : GKeys)
-            Key = false;
+        for (auto& Key : GHeldKey)
+            Key = 0;
         GFocus = false;
         GFocusChanges++;
         break;
@@ -733,11 +832,11 @@ int port::KeyHeld(int key)
     int Result = -1;
     for (int i = 0; i < SDL_SCANCODE_COUNT; i++)
     {
-        if (VirtualKey(static_cast<SDL_Scancode>(i)) != key)
-            continue;
-        if (GKeys[i])
+        // 0 is a scancode that is up, not a key
+        if (key && GHeldKey[i] == key)
             return 1;
-        Result = 0;
+        if (PressedKey(static_cast<SDL_Scancode>(i), SDL_KMOD_NUM) == key || PressedKey(static_cast<SDL_Scancode>(i), SDL_KMOD_NONE) == key)
+            Result = 0;
     }
     return Result;
 }
@@ -901,8 +1000,11 @@ std::string port::ClipboardText()
 
 bool port::PadConnected(int index)
 {
-    if (index == 0)
-        return true;
+    return index == 0 || port::PadPresent(index);
+}
+
+bool port::PadPresent(int index)
+{
     if (index < 0 || index >= 4)
         return false;
     {

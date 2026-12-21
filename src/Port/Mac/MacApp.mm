@@ -375,8 +375,11 @@ void port::ReadMouse(MouseState* State)
 
 bool port::PadConnected(int Index)
 {
-    if (Index == 0)
-        return true;
+    return Index == 0 || port::PadPresent(Index);
+}
+
+bool port::PadPresent(int Index)
+{
     if (Index < 0 || Index >= 4)
         return false;
     if (Index < static_cast<int>(GCController.controllers.count))

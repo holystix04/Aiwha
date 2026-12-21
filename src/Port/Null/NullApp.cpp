@@ -43,6 +43,7 @@ bool port::QuitRequested() { return GQuit; }
 
 void port::ReadPad(int, PadState* state) { memset(state, 0, sizeof(*state)); }
 bool port::PadConnected(int index) { return index == 0; }
+bool port::PadPresent(int) { return false; }
 void port::ReadMouse(MouseState* state) { *state = MouseState{}; }
 bool port::ReadKeyEvent(KeyEvent*) { return false; }
 int port::KeyHeld(int) { return -1; }

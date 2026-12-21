@@ -478,11 +478,15 @@ public:
 
     // the gain, place, reach and occlusion, as PlaySource and Update set them
     void SetGain();
-    void SetPlace();
+    void SetPlace(bool bStart);
     void SetOcclusion(FLOAT Ratio);
     void Refill();
     void DetachBuffers();
 };
+
+// the subsystem the periodic callback updates
+static class UALAudioSubsystem* GALAudio;
+static void UpdateVoicesWhileBusy();
 
 class UALAudioSubsystem : public UAudioSubsystem
 {
@@ -495,6 +499,10 @@ public:
     UBOOL LowQualitySound;
     INT SelectedEAXVersion;
     FLOAT DopplerFactor;
+    // as the pc's: the first start on a device without eax 3 turns 3d sound and eax off, and sets it once it has
+    UBOOL NotFirstAudioRun;
+    // as the pc's: no sound at all
+    UBOOL DisableGameSound;
 
     FListener PortListeners[4];
     std::vector<FALSource*> Voices;
@@ -503,8 +511,12 @@ public:
     std::vector<INT> FreeHandles;
     ALCdevice* Device = nullptr;
     ALCcontext* Context = nullptr;
-    // the eax version the pc would have used: 3 when efx gives the reverb, else 0
+    // the eax version the pc would have used (its 0x284): 3 or 2 as SelectedEAXVersion asks, when efx gives the
+    // reverb, else 0
     INT EAXVersion = 0;
+    // the pc's GetAudioCaps (0x100056d0) asked the device for the highest eax it had (its 0x288). port: efx stands in
+    // for eax 3, so a device with efx has 3 and one without has none.
+    INT CapsEAXVersion = 0;
     ALuint Effect = 0;
     ALuint EffectSlot = 0;
     FALStreamThread StreamThread;
@@ -529,6 +541,9 @@ public:
         {
             new(Class, Name, RF_Public) UBoolProperty(Offset(&Member), TEXT("ALAudio"), CPF_Config);
         };
+        Bool(TEXT("NotFirstAudioRun"), NotFirstAudioRun);
+        Bool(TEXT("DisableGameSound"), DisableGameSound);
+        Bool(TEXT("DisablePlaySound"), bDisablePlaySound);
         Float(TEXT("MusicVolume"), MusicVolume);
         Float(TEXT("SoundVolume"), SoundVolume);
         Float(TEXT("VoiceVolume"), VoiceVolume);
@@ -548,9 +563,17 @@ public:
         Float(TEXT("ForceClampVoiceRadius"), MaxRadius[2]);
     }
 
-    // as the pc's 0x10007560, without its driver choices: openal soft picks the output
+    // as the pc's 0x10007560, without its driver choices (UseDefaultDriver, CompatibilityMode and Use3DSound picked
+    // between openal32.dll's DirectSound3D, DirectSound and MMSYSTEM devices): openal soft picks the output
     UBOOL Init() override
     {
+        if (DisableGameSound)
+        {
+            GLog->Logf(TEXT("-------------------------------"));
+            GLog->Logf(TEXT("DisableGameSound = TRUE"));
+            GLog->Logf(TEXT("Game will have no sound!!!"));
+            return 0;
+        }
         Device = alcOpenDevice(nullptr);
         if (!Device)
         {
@@ -558,6 +581,23 @@ public:
             return 0;
         }
         const bool bEfx = alcIsExtensionPresent(Device, "ALC_EXT_EFX") == ALC_TRUE;
+        CapsEAXVersion = bEfx ? 3 : 0;
+        // as the pc: eax needs 3d sound. on the first start with a device short of eax 3 both go off, the channels go
+        // down to 16, and the four are kept in the ini.
+        if (UseEAX)
+            Use3DSound = 1;
+        if (!NotFirstAudioRun && CapsEAXVersion < 3)
+        {
+            Use3DSound = 0;
+            UseEAX = 0;
+            NotFirstAudioRun = 1;
+            Channels = 16;
+            const TCHAR* Section = GetClass()->GetPathName();
+            GConfig->SetBool(Section, TEXT("NotFirstAudioRun"), 1);
+            GConfig->SetBool(Section, TEXT("Use3DSound"), Use3DSound);
+            GConfig->SetBool(Section, TEXT("UseEAX"), UseEAX);
+            GConfig->SetInt(Section, TEXT("Channels"), Channels);
+        }
         const ALCint Attributes[] = { ALC_MAX_AUXILIARY_SENDS, 1, 0 };
         Context = alcCreateContext(Device, bEfx ? Attributes : nullptr);
         if (!Context || !alcMakeContextCurrent(Context))
@@ -595,12 +635,19 @@ public:
         }
         GLog->Logf(TEXT("ALAudio: %i sources"), static_cast<INT>(Voices.size()));
         alDistanceModel(AL_INVERSE_DISTANCE_CLAMPED);
-        alDopplerFactor(DopplerFactor > 0.f ? DopplerFactor : 1.f);
+        // as the pc, the ini's factor as it is. neither the pc nor the port gives sources a velocity, so it changes
+        // nothing that is heard. a negative factor was an error the pc's openal ignored.
+        if (DopplerFactor >= 0.f)
+            alDopplerFactor(DopplerFactor);
 
-        // port: efx stands in for eax 3. its reverb takes the zone's i3dl2 settings and its filters the occlusion.
+        // as the pc: eax 3 when the device has it and SelectedEAXVersion is over 2, else eax 2 when it is over 1, and
+        // UseEAX goes off without either. port: efx stands in for both. its reverb takes the zone's i3dl2 settings
+        // (eax 2's share of them under eax 2) and its filters the occlusion.
         EAXVersion = 0;
-        if (bEfx && SelectedEAXVersion > 1 && LoadEfx())
-            EAXVersion = 3;
+        if (CapsEAXVersion >= 3 && LoadEfx())
+            EAXVersion = SelectedEAXVersion > 2 ? 3 : SelectedEAXVersion > 1 ? 2 : 0;
+        if (EAXVersion < 2)
+            UseEAX = 0;
         if (EAXVersion && UseEAX)
             CreateReverb();
         if (EffectSlot)
@@ -616,6 +663,12 @@ public:
         MovieSound.Init();
         GPortMovieSound = &MovieSound;
         GAudioSubsystem = this;
+        // as the pc (FEngineSystemsUpdate::Add of 0x10004320, every 0.02 s): while packages load or a game saves,
+        // which can take seconds without a tick, the voices are updated with no time passing, so music and other
+        // streams go on being fed
+        GALAudio = this;
+        GPeriodicCallbacks.Callbacks.AddUniqueItem(&UpdateVoicesWhileBusy);
+        GPeriodicCallbacks.Interval = 0.02;
         return 1;
     }
 
@@ -643,6 +696,11 @@ public:
 
     void Shutdown()
     {
+        if (GALAudio == this)
+        {
+            GPeriodicCallbacks.Callbacks.RemoveItem(&UpdateVoicesWhileBusy);
+            GALAudio = nullptr;
+        }
         if (GPortMovieSound == &MovieSound)
             GPortMovieSound = nullptr;
         StreamThread.Stop();
@@ -860,9 +918,7 @@ public:
         alSourcef(AL, AL_PITCH, std::clamp(Spare->Pitch, 0.7f, 1.2f));
         alSourcei(AL, AL_LOOPING, (Spare->Flags & 2) ? AL_TRUE : AL_FALSE);
         alSourcef(AL, AL_ROLLOFF_FACTOR, 1.f);
-        // port: the pc took the occlusion here from the radius against its base, and in Update against the reach,
-        // which made eax refuse it; the port takes it against the base each time
-        Spare->SetPlace();
+        Spare->SetPlace(true);
         // as the pc's eax room of -10000 for music: no reverb
         if (EffectSlot)
             alSource3i(AL, AL_AUXILIARY_SEND_FILTER, (Spare->Flags & 0x18) ? AL_EFFECTSLOT_NULL : static_cast<ALint>(EffectSlot), 0,
@@ -929,8 +985,9 @@ public:
     void SetVoiceNetRate(INT Rate) override {}
     INT GetVoiceNetRate() override { return 0; }
 
-    // as the pc's SetAudioEnvReverb (0x10005d20): the zone's i3dl2 settings as eax 3's listener, here efx's eax
-    // reverb. with eax off or no settings the room is at -10000, silent.
+    // as the pc's SetAudioEnvReverb (0x10005d20): the zone's i3dl2 settings as eax 3's listener (or eax 2's), here efx's
+    // eax reverb. with eax off or no settings the room is at -10000, silent. the pc's eax flags that scale times with
+    // the environment's size only act when the size changes later, which neither does.
     void SetEnvironmentEffect(UI3DL2Listener* Listener, UI3DL2Listener* ListenerXBox) override
     {
         if (Listener == CurrentEffect)
@@ -973,6 +1030,22 @@ public:
             palEffectfv(Effect, AL_EAXREVERB_REFLECTIONS_PAN, ReflectionsPan);
             palEffectfv(Effect, AL_EAXREVERB_LATE_REVERB_PAN, ReverbPan);
             palEffecti(Effect, AL_EAXREVERB_DECAY_HFLIMIT, Listener->bDecayHFLimit ? AL_TRUE : AL_FALSE);
+            // as the pc under eax 2: its listener has no low band, pans, echo, modulation or reference frequencies,
+            // so those stay at eax's defaults (its high band reference was fixed at 5 kHz)
+            if (EAXVersion < 3)
+            {
+                const ALfloat Centre[3] = { 0.f, 0.f, 0.f };
+                palEffectf(Effect, AL_EAXREVERB_GAINLF, AL_EAXREVERB_DEFAULT_GAINLF);
+                palEffectf(Effect, AL_EAXREVERB_DECAY_LFRATIO, AL_EAXREVERB_DEFAULT_DECAY_LFRATIO);
+                palEffectfv(Effect, AL_EAXREVERB_REFLECTIONS_PAN, Centre);
+                palEffectfv(Effect, AL_EAXREVERB_LATE_REVERB_PAN, Centre);
+                palEffectf(Effect, AL_EAXREVERB_ECHO_TIME, AL_EAXREVERB_DEFAULT_ECHO_TIME);
+                palEffectf(Effect, AL_EAXREVERB_ECHO_DEPTH, AL_EAXREVERB_DEFAULT_ECHO_DEPTH);
+                palEffectf(Effect, AL_EAXREVERB_MODULATION_TIME, AL_EAXREVERB_DEFAULT_MODULATION_TIME);
+                palEffectf(Effect, AL_EAXREVERB_MODULATION_DEPTH, AL_EAXREVERB_DEFAULT_MODULATION_DEPTH);
+                palEffectf(Effect, AL_EAXREVERB_HFREFERENCE, AL_EAXREVERB_DEFAULT_HFREFERENCE);
+                palEffectf(Effect, AL_EAXREVERB_LFREFERENCE, AL_EAXREVERB_DEFAULT_LFREFERENCE);
+            }
         }
         // a slot takes a copy of the effect, so it is given again
         palAuxiliaryEffectSloti(EffectSlot, AL_EFFECTSLOT_EFFECT, static_cast<ALint>(Effect));
@@ -982,15 +1055,20 @@ public:
 
     FListener* GetListener(INT ViewportIndex) override { return &PortListeners[Clamp(ViewportIndex, 0, 3)]; }
 
+    // as the pc: the version in use, and the device's highest, which the sound menu offers up to
     INT GetMaxSupportedEAXVersion() override { return EAXVersion; }
-    INT GetCapsMaxEAXVersion() override { return EAXVersion; }
+    INT GetCapsMaxEAXVersion() override { return CapsEAXVersion; }
     UBOOL GetCapsHasDirectSound3D() override { return 1; }
+    // as the pc's 0x10001470: a version past the device's is refused. kept for the next start.
     INT SetUseEAXVersion(INT Version) override
     {
+        if (CapsEAXVersion < Version)
+            return 0;
         SelectedEAXVersion = Version;
         return 1;
     }
     INT GetUseEAXVersion() override { return SelectedEAXVersion; }
+    // the engine asks as it loads a sound's data, and makes the data low quality itself
     UBOOL GetUseLowQualitySound() override { return LowQualitySound; }
     void SetUseLowQualitySound(UBOOL bLowQuality) override { LowQualitySound = bLowQuality; }
     UBOOL GetUse3DSound() override { return Use3DSound; }
@@ -1005,6 +1083,13 @@ public:
 IMPLEMENT_CLASS(UALAudioSubsystem, PortDrv)
 
 static_assert(!std::is_abstract_v<UALAudioSubsystem>);
+
+static void UpdateVoicesWhileBusy()
+{
+    if (GALAudio)
+        for (FALSource* Voice : GALAudio->Voices)
+            Voice->Update(0.f);
+}
 
 UALAudioSubsystem* FALSource::Subsystem() const
 {
@@ -1083,7 +1168,11 @@ void FALSource::SetGain()
 
 // as the pc: a sound with a place is at its location in metres and full volume out to its radius, or to the listener
 // with flag 0x1000; one without sits on the listener. the pc's editor put every sound on the listener.
-void FALSource::SetPlace()
+// the occlusion: PlaySource (0x10008800) takes it from the smoothed radius against the base radius. Update
+// (0x10006270) takes the smoothed radius against the reach in metres, which is 100 times smaller than the radius
+// itself, or the distance with flag 0x1000. that makes a positive level, past the 0 eax allows, which eax refused, so
+// the level from the start stays, except for a sound with flag 0x1000 farther away than 100 times its radius.
+void FALSource::SetPlace(bool bStart)
 {
     if (Flags & 0x100)
     {
@@ -1099,7 +1188,16 @@ void FALSource::SetPlace()
     alSourcefv(Source, AL_POSITION, Position);
     const FLOAT Reach = (Flags & 0x1000) ? (Location - Audio->GetListener(ViewportIndex)->Location).Size() * UnitScale : SmoothedRadius * UnitScale;
     alSourcef(Source, AL_REFERENCE_DISTANCE, Reach);
-    SetOcclusion((Flags & 0x800) || BaseRadius <= 0.f ? 1.f : SmoothedRadius / BaseRadius);
+    if (Flags & 0x800)
+    {
+        if (bStart)
+            SetOcclusion(1.f);
+        return;
+    }
+    if (bStart)
+        SetOcclusion(BaseRadius > 0.f ? SmoothedRadius / BaseRadius : 1.f);
+    else if (Reach > 0.f && SmoothedRadius / Reach <= 1.f)
+        SetOcclusion(SmoothedRadius / Reach);
 }
 
 // as the pc's eax occlusion: the radius occlusion left against its base, 2000 log10 of it in millibels. port: efx has
@@ -1155,7 +1253,7 @@ UBOOL FALSource::Update(FLOAT DeltaTime)
         return 0;
     SetGain();
     if (!(Flags & 0x100))
-        SetPlace();
+        SetPlace(false);
     if (Stream)
     {
         Refill();

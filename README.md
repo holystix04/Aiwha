@@ -35,7 +35,7 @@ This part is for players; the rest of this README is for developers.
 
 **Uninstall** with `./install.py uninstall`, or `uninstall.cmd` on Windows. It removes exactly what was installed; your saves stay until you delete their folder.
 
-**Not there yet:** a play-through of the whole campaign, Internet multiplayer, controllers (read, but none tried), and any run on Windows itself or from the Steam client. Each archive's `README.txt` says the same at more length.
+**Not there yet:** a play-through of the whole campaign, Internet multiplayer, controllers (read as the PC did once turned on, but none tried), and any run on Windows itself or from the Steam client. Each archive's `README.txt` says the same at more length.
 
 ## Status
 
@@ -44,7 +44,7 @@ This part is for players; the rest of this README is for developers.
 - The whole game builds with GCC and Clang on Linux, and with MSVC and clang-cl on Windows. The Windows build has played the menus, the first level, its sound, music and movies, and saves, but only under Wine so far, not on Windows itself.
 - On Linux it loads the Steam release's packages, opens a window with SDL3 and draws with OpenGL 4.5. It reaches the PC start menu and the profile menu, and it plays the first level.
 - A campaign starts from the PC menus with a new profile and goes through the prologue and briefing to the first level. Checkpoints, quick saves and saves from the pause menu are written, listed in the load menu and load back, also after a restart. Going on to the next map keeps the player's health and weapons and the squad's health, within Geonosis and from Geonosis to the assault ship. Profiles keep their own settings and key bindings, and deleting one deletes its saves.
-- The PC version plays with its own keyboard and mouse controls and its own menus, which have a mouse pointer and take typing. A controller can play as well.
+- The PC version plays with its own keyboard and mouse controls and its own menus, which have a mouse pointer and take typing. A controller is read as the PC read a joystick: only with `UseJoystick=True` in `[PortDrv.PortClient]` of `Aiwha.ini`, and with keys bound to it, which the game does not come with. [docs/pc-audio-input.md](docs/pc-audio-input.md) compares the sound and the input with the PC's.
 - The PC's option screens work and keep their settings where the PC kept them: the screen size (with a dialog to keep or undo it), brightness, the graphics quality options, VSync, the volumes and sound options, mouse sensitivity and inversion, key bindings with their defaults, subtitles, difficulty and the other game options. The first run picks the highest graphics settings at the desktop's size. FSAA offers the multisampling levels the graphics driver takes. [docs/pc-menus.md](docs/pc-menus.md) lists every screen and setting.
 - The renderer takes the PC's texture filtering settings (trilinear, anisotropy and the mip biases), its limit of one frame ahead and its FSAA levels, and the `shot` command (Print Screen) saves a PNG in `ScreenShots` in the user's folder. [docs/pc-renderer.md](docs/pc-renderer.md) compares what the PC's `d3ddrv.dll` does with what the port does, and lists the gaps.
 - The PC version's sound plays through OpenAL Soft, as the PC's `ALAudio.dll` played it. Its music streams from the `Music` folder through libvorbis, and the zones' reverb and the occlusion the PC asked of EAX come from OpenAL's effects extension instead.
