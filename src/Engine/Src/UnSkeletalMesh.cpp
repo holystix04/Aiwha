@@ -1,7 +1,6 @@
 #include <cfloat>
 
 #include "EngineClasses.h"
-#include "UnPushBuffer.h"
 #include "UnRender.h"
 #include "Karma.h"
 #include "UnEngineGlobals.h"
@@ -55,215 +54,6 @@ namespace
             return Ar << L.Name << L.Unknown4 << L.Unknown10;
         }
     };
-
-    // influence dwords of a skin entry, at most 3
-    DWORD SkinInfluenceCount(DWORD Tag)
-    {
-        const DWORD Num = (Tag & 7) + 1;
-        return Num > 3 ? 3 : Num;
-    }
-
-    // a group of skin entries with the same number of influences in PackSkinData
-    struct FSkinGroup
-    {
-        INT Count;
-        INT Start;
-        INT Next;
-        INT NextOrder;
-        INT Size;
-    };
-
-    // the entries that refer back to one weighted entry in PackSkinData
-    struct FSkinLink
-    {
-        SWORD        Count;
-        SWORD        Indices[15];
-        const DWORD* Entries[15];
-    };
-
-    // 0x00050be9. rewrites a lod model's skin data into groups by influence count, each group headed by its
-    // count, and puts the points in the order of the new entries. an entry is a header dword with the
-    // influence count in bits 28 to 30, more influence dwords, and two dwords of data. a top nibble of 15
-    // marks a link to an earlier entry instead, by its position in the data divided by 6.
-    // port: the xbox's two counting passes step over at most 3 influences of an entry while its writing pass steps
-    // over all of them, so an entry with more made them count entries that are not there. that wrote past the end of
-    // the points. every pass here steps over all of them.
-    void PackSkinData(TArray<DWORD>& SkinData, TArray<FSkinPoint>* Points)
-    {
-        FSkinGroup Groups[10];
-        memset(Groups, 0, sizeof(Groups));
-        for (INT g = 0; g < 10; g++)
-            Groups[g].Next = -1;
-
-        TArray<FSkinLink> Links;
-        Links.AddZeroed(3000);
-
-        // count the entries in each group and gather the links
-        const DWORD* Data = SkinData.GetData();
-        const DWORD* P = Data;
-        INT Entry = 0;
-        INT MaxLinks = 0;
-        while (*P != 0xffffffff)
-        {
-            const DWORD Tag = *P >> 28;
-            if (Tag == 15)
-            {
-                FSkinLink& Link = Links[(*P & 0x0fffffff) / 6];
-                Link.Indices[Link.Count] = static_cast<SWORD>(Entry);
-                Link.Entries[Link.Count] = P;
-                Link.Count++;
-                if (MaxLinks < Link.Count)
-                    MaxLinks = Link.Count;
-                P += 1;
-            }
-            else
-            {
-                const DWORD Num = SkinInfluenceCount(Tag);
-                Groups[Num].Count++;
-                P += (Tag & 7) + 1;
-            }
-            P += 2;
-            Entry++;
-        }
-
-        // the size of each group
-        INT NumOut = 0;
-        const FSkinLink* Link = Links.GetData();
-        for (P = Data; *P != 0xffffffff; P += 2)
-        {
-            const DWORD Value = *P;
-            const DWORD Tag = Value >> 28;
-            INT Group;
-            INT Size;
-            if (Tag == 15)
-            {
-                Group = 9;
-                Size = 0;
-                P += 1;
-            }
-            else
-            {
-                const DWORD Num = SkinInfluenceCount(Tag);
-                Size = (Num >> 1) * 4 + 4;
-                if (static_cast<INT>(Value) < 0)
-                {
-                    Size += Link->Count * 12 + 4;
-                    Link++;
-                }
-                Size += 8;
-                NumOut++;
-                P += (Tag & 7) + 1;
-                Group = Num;
-            }
-            Groups[Group].Size += Size;
-        }
-
-        // place the groups after the two header dwords
-        DWORD Offset = 8;
-        INT First = 0;
-        for (INT g = 0; g < 10; g++)
-        {
-            if (Groups[g].Count)
-            {
-                Groups[g].Size += 4;
-                Groups[g].NextOrder = First;
-                First += Groups[g].Count;
-                Groups[g].Start = Offset >> 2;
-                Groups[g].Next = Offset >> 2;
-                Offset += Groups[g].Size;
-            }
-        }
-        const DWORD TotalBytes = Offset + 4;
-        const INT TotalDwords = TotalBytes >> 2;
-        TArray<DWORD> Out;
-        Out.AddZeroed(TotalDwords);
-
-        for (INT g = 0; g < 10; g++)
-        {
-            if (Groups[g].Count)
-            {
-                const DWORD Header = g == 9 ? (Groups[9].Count & 0xffff) : ((Groups[g].Count & 0xffff) | (g << 16));
-                Out[Groups[g].Next++] = Header;
-            }
-        }
-
-        // write each entry into its group
-        TArray<INT> Order;
-        Order.AddZeroed(NumOut);
-        INT OutIndex = 0;
-        Entry = 0;
-        Link = Links.GetData();
-        P = Data;
-        while (*P != 0xffffffff)
-        {
-            DWORD Value = *P;
-            const DWORD Tag = Value >> 28;
-            if (Tag == 15)
-            {
-                P += 1;
-                Entry++;
-            }
-            else
-            {
-                const DWORD FullNum = (Tag & 7) + 1;
-                const DWORD Num = SkinInfluenceCount(Tag);
-                FSkinGroup& Group = Groups[Num];
-                BYTE* Dest = reinterpret_cast<BYTE*>(&Out[Group.Next]);
-                const UBOOL Linked = static_cast<INT>(Value) < 0;
-                *reinterpret_cast<_WORD*>(Dest) = static_cast<_WORD>(Entry) | (Linked ? 0x8000 : 0);
-                Order[Group.NextOrder++] = OutIndex;
-
-                // each influence becomes a byte of its bits 20 and up and a byte of its low 12 bits over 6
-                _WORD* W = reinterpret_cast<_WORD*>(Dest + 2);
-                for (DWORD i = 0; i < Num; i++)
-                {
-                    P++;
-                    *W++ = static_cast<_WORD>((((Value & 0xfff) / 6) << 8) | ((Value >> 20) & 0xff));
-                    Value = *P;
-                }
-                P += FullNum - Num;
-                if (!(Num & 1))
-                    *W++ = 0;
-
-                DWORD* D = reinterpret_cast<DWORD*>(W);
-                D[0] = P[0];
-                D[1] = P[1];
-                D += 2;
-                if (Linked)
-                {
-                    *D++ = Link->Count;
-                    for (INT i = 0; i < Link->Count; i++)
-                    {
-                        D[0] = Link->Indices[i];
-                        D[1] = Link->Entries[i][1];
-                        D[2] = Link->Entries[i][2];
-                        D += 3;
-                    }
-                    Link++;
-                }
-                Group.Next += static_cast<INT>((reinterpret_cast<BYTE*>(D) - Dest) >> 2);
-                Entry++;
-                OutIndex++;
-            }
-            P += 2;
-        }
-
-        if (Points)
-        {
-            TArray<FSkinPoint> Sorted;
-            Sorted.AddZeroed(NumOut);
-            for (INT i = 0; i < NumOut; i++)
-                Sorted[i] = (*Points)[Order[i]];
-            memcpy(Points->GetData(), Sorted.GetData(), NumOut * sizeof(FSkinPoint));
-        }
-
-        Out[0] = TotalBytes;
-        Out[1] = Entry;
-        Out[Out.Num() - 1] = 0x12345678;
-        SkinData.Empty();
-        SkinData.AddZeroed(TotalDwords);
-        memcpy(SkinData.GetData(), Out.GetData(), Out.Num() * sizeof(DWORD));
-    }
 }
 
 // ---------------------------------------------------------------------------------------------- mesh data
@@ -346,8 +136,6 @@ FArchive& operator<<(FArchive& Ar, FSkelMeshSection& S)
 {
     Ar << S.MaterialIndex << S.Unknown2 << S.Unknown4 << S.Unknown6 << S.Unknown8;
     Ar << S.UnknownC << S.UnknownE << S.Unknown10 << S.Unknown12;
-    if (S.Unknown1C)
-        static_cast<FCompiledPushBuffer*>(S.Unknown1C)->Serialize(Ar);
     return Ar;
 }
 
@@ -368,7 +156,7 @@ FArchive& operator<<(FArchive& Ar, FSkinVertexStream& S)
     return Ar;
 }
 
-// 0x0005132d
+// 0x0005132d, pc 0x1050b910. the pc keeps the skin stream as it is stored; the xbox repacks it here for its skinning.
 FArchive& operator<<(FArchive& Ar, FStaticLODModel& M)
 {
     if (Ar.IsSaving())
@@ -409,11 +197,6 @@ FArchive& operator<<(FArchive& Ar, FStaticLODModel& M)
     if (!Ar.IsPersistent())
         Ar << M.Unknown70;
 
-    if (Ar.IsLoading() && !Ar.ArUnknown16 && M.SkinData.Num())
-    {
-        PackSkinData(M.SkinData, &M.SkinPoints);
-        M.Unknown0 = 1;
-    }
     return Ar;
 }
 
@@ -602,31 +385,6 @@ void USkeletalMesh::PostLoad()
         if (Drop > 0)
             LODModels.Remove(0, Drop);
         Unknown1C4 += Drop;
-    }
-    // both section lists of each lod model. 5 is the xbox triangle list
-    for (INT Pass = 0; Pass < 2; Pass++)
-    {
-        for (INT i = 0; i < LODModels.Num(); i++)
-        {
-            FStaticLODModel& Model = LODModels[i];
-            TArray<FSkelMeshSection>& List = Pass == 0 ? Model.Sections : Model.Sections2;
-            FRawIndexBuffer& Buffer = Pass == 0 ? Model.IndexBuffer : Model.IndexBuffer2;
-            INT First = 0;
-            for (INT j = 0; j < List.Num(); j++)
-            {
-                FSkelMeshSection& Section = List[j];
-                if (Section.Unknown12)
-                {
-                    // port: the pc (engine 0x10512860) compiles no push buffer here. the port's is its own copy of
-                    // the section's indices, which its renderer reads back, so it draws the same triangles. it can
-                    // go once the pc's USkeletalMeshInstance::Render (0x1050eaa0) is ported.
-                    Section.Unknown1C = CompilePushBuffer(5, Section.Unknown12 * 3, &Buffer.Indices[First], 0);
-                    First += Section.Unknown12 * 3;
-                }
-                else
-                    Section.Unknown1C = nullptr;
-            }
-        }
     }
 }
 
@@ -3014,18 +2772,7 @@ void USkeletalMesh::GenerateLodModel(INT Index, FLOAT Rate, FLOAT ScreenSize, IN
 // 0x00042fa6
 void USkeletalMesh::Destroy()
 {
-    for (INT Pass = 0; Pass < 2; Pass++)
-    {
-        for (INT i = 0; i < LODModels.Num(); i++)
-        {
-            TArray<FSkelMeshSection>& List = Pass == 0 ? LODModels[i].Sections : LODModels[i].Sections2;
-            for (INT j = 0; j < List.Num(); j++)
-            {
-                delete static_cast<FCompiledPushBuffer*>(List[j].Unknown1C);
-                List[j].Unknown1C = nullptr;
-            }
-        }
-    }
+    // the pc (engine 0x104fde20) has no push buffers to free here
     if (!GIsGarbageCollecting && KarmaProps)
     {
         delete KarmaProps;

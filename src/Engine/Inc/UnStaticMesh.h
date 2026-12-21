@@ -10,7 +10,7 @@ struct FStaticMeshSection
     // 0x00095034
     FStaticMeshSection()
         : Unknown0(0), IsStrip(0), FirstIndex(0), MinVertexIndex(0xffff), MaxVertexIndex(0xffff)
-        , NumTriangles(0), NumPrimitives(0), Unknown14(nullptr)
+        , NumTriangles(0), NumPrimitives(0)
     {}
 
     friend FArchive& operator<<(FArchive& Ar, FStaticMeshSection& S);
@@ -22,8 +22,6 @@ struct FStaticMeshSection
     _WORD MaxVertexIndex;
     _WORD NumTriangles;
     _WORD NumPrimitives;
-    // an object with a vtable that serializes itself; null after loading
-    void* Unknown14;
 };
 
 struct FStaticMeshVertex

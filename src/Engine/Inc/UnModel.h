@@ -159,17 +159,19 @@ struct FPoly
 
 // ---------------------------------------------------------------------------------------------- render data
 
+// as the pc's, 0x28 bytes (engine 0x10377090)
 struct FBspVertex
 {
-    FVector       Position;
-    FPackedNormal Normal;
+    FVector Position;
+    // the node's plane. the xbox packs it into 32 bits.
+    FVector Normal;
     // texture and light map coordinates
-    FLOAT         U;
-    FLOAT         V;
-    FLOAT         U2;
-    FLOAT         V2;
+    FLOAT   U;
+    FLOAT   V;
+    FLOAT   U2;
+    FLOAT   V2;
 
-    // 0x000ab555. the normal is stored from version 109 on.
+    // 0x000ab555, pc 0x103631d0. the normal is stored from version 109 on.
     friend FArchive& operator<<(FArchive& Ar, FBspVertex& V)
     {
         Ar << V.Position << V.U << V.V << V.U2 << V.V2;

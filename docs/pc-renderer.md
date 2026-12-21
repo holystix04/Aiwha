@@ -233,12 +233,18 @@ where this document says so.
 | `UFrameFX::SetPannerInfo` (`104116b0`) | 2,607 | The panners set up in `UpdateFrameFX` (`UnRender.cpp`) |
 | `UFrameFX::CreateRenderTarget` (`104122e0`), `UFrameFX::SetWorkingTarget` (`10412100`) | 301 | The Xbox's `UpdateFrameTarget` and `SetFrameTarget` (`UnRender.cpp`). They differ: see the gaps |
 | `FFrameGrid::FillVertexBuffer` (`103a7d30`), `FillIndexBuffer` (`103a7630`) | 3,258 | The Xbox's distortion grid, `FDistortionGrid` (`UnRender.cpp`) |
-| `FBspDrawList::Render` (`104b7ca0`), `FBspLightVertexStream::GetStreamData` (`104b60e0`) | 3,331 | The Xbox's BSP drawing in `UnRenderLevel.cpp`, with its own BSP vertex (see the gaps). Compared: the same |
+| `FBspDrawList::Render` (`104b7ca0`), `FBspLightVertexStream::GetStreamData` (`104b60e0`) | 3,331 | The Xbox's BSP drawing in `UnRenderLevel.cpp`. Compared: the same, and the vertex is the PC's |
 | The filing of an actor's sections into the static mesh batches (`104c1b10`), and the batches' drawing (`104b2f50`, with the sorted indices of `104b28c0`) | 4,213 | The Xbox's `AddStaticMeshToBatches`, `RenderStaticMeshBatches` and `FSortedBatchIndices` (`UnRenderLevel.cpp`). Compared: the same |
 | `UCubemapManager::GetEnvLightmap` (`1032f3a0`), `AActor::GetActorRenderData` (`1032eb30`) | 1,527 | `UCubemapManager::GetEnvmap` (`UnCubemap.cpp`) |
-| `FVertexPool` (`1032ef20` and its stream functions `1032d300` to `1032d360`) | 179 | The port's render interface keeps dynamic vertices in its own buffers (`SetDynamicStream`) |
+| `FVertexPool` (`1032ef20` and its stream functions `1032d300` to `1032d360`) | 179 | The port's render interface keeps dynamic vertices in its own buffers (`SetDynamicStream`). Pooling skinned vertices only saves buffer changes: speed, not looks |
 | Vertex stream classes the PC's driver reads directly: `TVertexStream<FStaticMeshUV>` and `<FStaticMeshUVRaw>`, `FStaticMeshUVRawStream`, `TVertexStream<FLineVertex>`, `FAnimMeshVertexStream`, `FStaticMeshBatchVertexStream::GetRawStreamData` (`1032d7c0` to `1032fad0`, `10358bc0`, `1035a390` to `10363b00`, `103b0600` to `103b42f0`) | 400 | Our source's streams (`FStaticMeshUVStream`, `FSkinVertexStream` and the others), which the port's render interface reads through `GetStreamData` and `GetRawStreamData` |
 | `FRenderInterface::SetTransform`, `GetTransform`, `ShowAlpa` (`10356330` to `10356370`), `URenderDevice::TakeScreenshot` (`103565d0`), `UNullRenderDevice::StaticConstructor` and `Exec` (`103ad020`, `103ad0d0`), `FMovie::RenderToNative` (`1046bed0`) | 218 | `FPortRenderInterface` and `UPortRenderDevice`; our `UNullRenderDevice` (`UnNullDrv.cpp`); the port's movie player. `TakeScreenshot` is empty in the port (see the gaps) |
+| The canvas (`FCanvasUtil::Flush`, `104c77a0`, `DrawTile`, `104c8a90`), beams (`UBeamEmitter::RenderParticles`, `103dd3f0`) and mesh particles (`10458410`) | 16,030 | Ported: vertices through `SetDynamicStream` and triangle lists through `DrawPrimitive`, where the Xbox writes quads and push buffers |
+| The ribbon emitter's stream (`104e1300` to `104e1380`) | 124 | `FRibbonVertexStream` (`UnParticleRender.cpp`). Compared with `104e2740`: the same vertices and draw |
+| Scripted portals (`104fa2a0` to `104fa390`, drawn by `UScriptedTexture::execDrawPortal`, `104faeb0`) | 175 | `FScriptedTextureSceneNode` and `FScriptedTextureTarget` (`UnPendingLevel.cpp`). Compared: the same |
+| The render interface that passes its calls on (`104fb970` to `104fbb70`) | 260 | It is the shadow bitmap's: `FShadowRenderInterface` (`UnShadowBitmap.cpp`) |
+| `FDynamicCubemap` and `FSpecularCubeMapFace` (`1054f950` to `1054fa30`) | 255 | `FDynamicCubemap` and `FDynamicCubemapFace` (`UnTex.cpp`), with the specular and the diffuse face. Only `engine.u` names the class, so the game makes none |
+| `FRaw32BitIndexBuffer` (`104c6d90` to `104c7580`) | 88 | Nothing, and nothing is needed: no code of the PC's calls its constructors, so no mesh has 32-bit indices |
 
 Every function of `d3ddrv.dll` is replaced by `UPortRenderDevice` and `FPortRenderInterface`
 (`src/Port/Common/UnPortRenderDevice.cpp`) and the OpenGL backend (`src/Port/OpenGL`), compared feature by feature
@@ -274,16 +280,14 @@ in the sections above.
    coordinates together, and the shadow blur's adaptation should go; addressing targets from 0 to 1 before then
    would only move the adaptation (see "Render targets"). Motion blur's targets already follow the PC (the
    viewport's size, PR #25).
-9. **The BSP vertex.** The PC's is `0x28` bytes and keeps the surface's plane normal as a float vector, where ours
-   keeps a packed normal (`UModel::BuildRenderData`, `104605e0`, PR #25). The light map coordinates match. Only
-   lighting that reads the BSP's normals would differ, which is not known to happen in the game's materials.
-10. **Mesh push buffers.** The PC compiles no push buffers for skeletal and static meshes (`engine.dll`
-    `10512860` and `105260a0` for the compiles, `104fde20` and `105216d0` for the frees, recorded as `changed` by
-    the `engine.dll` review). The port's push buffer is its own copy of a section's indices, made at load from the
-    same index buffer and read back by its renderer (`FPortRenderInterface::SetupPushPasses`), so it draws the same
-    triangles on the PC's data. It stays, marked `port:` where it is compiled, until the PC's mesh drawing
-    (`USkeletalMeshInstance::Render`, `1050eaa0`, and `RenderStaticMesh`, `104c3510`, both `review` rows) is ported
-    and the renderer draws sections from their index buffers.
+9. Closed: **the BSP vertex** is the PC's: `0x28` bytes with the surface's normal as a float vector
+   (`UModel::BuildRenderData`, `engine.dll` `104605e0`). Nothing in the game's pictures depends on it.
+10. Closed: **mesh push buffers.** As on the PC, none are compiled: skeletal sections (`1050eaa0`), mesh particles
+    (`10458410`), the occlusion query's cube, beams and the canvas are drawn with `SetIndexBuffer` and `DrawPrimitive`,
+    in triangle lists or strips and never in quads. The engine no longer calls `SetupPushPasses`, `BeginPush`,
+    `EndPush`, `DrawPrimitiveUP` or `SetUserStream`, so the renderer's code for them, and `UnPushBuffer`, can go.
+    Skeletal meshes are skinned from the mesh file's own 16-bit weights (`ComputeSkinVerts`,
+    `1050bc00`); the Xbox's repacking to bytes was at most 1/255 off.
 11. Closed: **lazy mips.** As on the PC, `SerializeMips` (`engine.dll` `10550400`) leaves every mip in its package until
     something reads it, and `UGameEngine::Draw` (`0x1041b6e1`) keeps the loaders, resetting once only the package
     `LoadMap` noted (`0x1041eab1`). A map loads in about half the time (`yyy_01b` 8.5 to 4.1 seconds, `geo_03a` 6.8 to
@@ -313,7 +317,13 @@ in the sections above.
   second before and 39.2, 38.3 and 43.2 after, and `ras_02a` at 29.0 and 33.0 before and 68.3 and 48.3 after (70 s
   of game time from the map's start, `ReduceMouseLag` on).
 - Lazy mips: `geo_03a` with every texture detail at `UltraLow` from the start draws coarse textures, and at the default
-  the sharp ones, as before. Thirteen maps of the three campaigns, driven to their ends, logged no mip that could not be
-  read.
+  the sharp ones, as before. Thirteen maps of the three campaigns, each driven for 45 seconds and on into the
+  next map, logged no mip that could not be read.
 - The wire view (`rmode 1`) on `yyy_01b`: brushes, terrain, static meshes,
   pawns and weapons in their own colours, and no projectors. By eye; the PC's own picture could not be compared.
+- Drawing without push buffers: `geo_03a` before and after at a fixed time step differs only in a few dozen pixels where
+  three bones blend at a character's waist. Two of the three effects with beam emitters (`BactaRays` and
+  `Holo_Glow_V1_Red`), summoned there, look alike before and after, though the beams cannot be told from the glow around
+  them. The thirteen maps, each driven for 45 seconds and on into the next map, draw their characters, turrets, weapons,
+  menus and HUD. In six maps no mesh has more than three bones to a vertex. By eye; the PC's own picture could not be
+  compared.

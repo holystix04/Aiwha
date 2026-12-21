@@ -1920,7 +1920,7 @@ void FOcclusionTracker::IssueQueries(FSceneNode* SceneNode)
     }
     RI->SetMaterial(GQueryMaterial, nullptr, nullptr, nullptr);
 
-    void* SectionData = GetQueryMesh(*this)->Sections[0].Unknown14;
+    const FStaticMeshSection& CubeSection = Cube->Sections[0];
     TArray<FOcclusionQuery*> ProjectorQueries;
     for (FOcclusionQuery* Query = Pending[Slot]; Query; Query = Query->Next)
     {
@@ -1937,7 +1937,8 @@ void FOcclusionTracker::IssueQueries(FSceneNode* SceneNode)
         if (RI->BeginOcclusionQuery())
         {
             RI->SetTransform(TT_LocalToWorld, FScaleMatrix(Extent) * FTranslationMatrix(Center));
-            RI->SetupPushPasses(reinterpret_cast<INT*>(SectionData), 1);
+            RI->DrawPrimitive(CubeSection.IsStrip ? PT_TriangleStrip : PT_TriangleList, CubeSection.FirstIndex, CubeSection.NumPrimitives,
+                CubeSection.MinVertexIndex, CubeSection.MaxVertexIndex);
             const _WORD Index = static_cast<_WORD>(GNextQueryIndex);
             GNextQueryIndex = (GNextQueryIndex + 1) % 0x1000;
             Query->Index = Index;
@@ -6687,80 +6688,60 @@ void (*GPortSkinRun)(void (*Fn)(void*), void* Arg) = nullptr;
 
 namespace {
 
-// port: the vertex loop of SkinVertices, apart so it can run on another core. reads only the lod's packed runs and
-// the bones given.
-void SkinPoses(const FBone34* Bones, const FSkinPoint* Point, const DWORD* SkinData, FUntransformedVertex* Dest)
+// a posed vertex that later wedges share
+struct FSharedPose
 {
-    const DWORD* Data = SkinData + 3;
-    DWORD Header = SkinData[2];
+    FVector Position;
+    FVector Normal;
+};
 
-    // writes one pose to its vertex and to the copies that share it
-    const auto WritePose = [&](const FPlane Pose[2], DWORD Entry, const DWORD* UV, INT ExtraOffset)
+// port: the vertex loop of SkinVertices, apart so it can run on another core. reads only the lod's skin stream and the
+// bones given.
+// pc (engine 0x1050bc00): the skin stream as the mesh file stores it. an entry's first dword has the influence count
+// less one in bits 28 to 30, and the top bit when later wedges share the pose. each influence is a weight in bits 12 to
+// 27 over the bone times 6, and the pc keeps the bone's bits in the weight. a top nibble of 15 marks a wedge with an
+// earlier pose, numbered by its position in the pc's array of vectors: twice the pose, times 3. two dwords of texture
+// coordinates end every entry. the xbox (0x000483bb) skins from runs it packs at load, with 8 bit weights.
+void SkinPoses(const FBone34* Bones, const FSkinPoint* Point, const DWORD* Data, FSharedPose* Shared, FUntransformedVertex* Dest)
+{
+    const auto Weight = [](DWORD Influence) { return static_cast<FLOAT>(Influence & 0x0fffffff) * (1.f / 268435456.f); };
+    const auto Bone = [&](DWORD Influence) -> const FBone34& { return Bones[(Influence & 0xfff) / 6]; };
+    INT NumShared = 0;
+    for (; *Data != 0xffffffff; Data += 2, Dest++)
     {
-        const FVector Position(Pose[0].X, Pose[0].Y, Pose[0].Z);
-        const FVector Normal(Pose[1].X, Pose[1].Y, Pose[1].Z);
-        const INT NumCopies = (Entry & 0x8000) ? Data[ExtraOffset] : 0;
-        FUntransformedVertex& Vertex = Dest[Entry & 0x7fff];
-        Vertex.Position = Position;
-        Vertex.Normal = Normal;
-        Vertex.U = reinterpret_cast<const FLOAT*>(UV)[0];
-        Vertex.V = reinterpret_cast<const FLOAT*>(UV)[1];
-        Data += ExtraOffset;
-        if (NumCopies)
+        const DWORD First = *Data;
+        if (First >> 28 == 15)
         {
+            const FSharedPose& Pose = Shared[(First & 0x0fffffff) / 6];
+            Dest->Position = Pose.Position;
+            Dest->Normal = Pose.Normal;
             Data++;
-            for (INT c = 0; c < NumCopies; c++, Data += 3)
+        }
+        else
+        {
+            const INT Count = static_cast<INT>((First >> 28) & 7) + 1;
+            FPlane Pose[2];
+            const FVector Normal = UnpackSkinNormal(Point->Unknown0C);
+            if (Count == 1)
+                SkinPose34(Pose, Point->Point, Normal, Bone(First));
+            else
             {
-                FUntransformedVertex& Copy = Dest[Data[0]];
-                Copy.Position = Position;
-                Copy.Normal = Normal;
-                Copy.U = reinterpret_cast<const FLOAT*>(Data + 1)[0];
-                Copy.V = reinterpret_cast<const FLOAT*>(Data + 1)[1];
+                FBone34 Blend;
+                BlendBones34(Blend, Bone(First), Weight(First));
+                for (INT i = 1; i < Count; i++)
+                    AddBone34(Blend, Bone(Data[i]), Weight(Data[i]));
+                SkinPose34(Pose, Point->Point, Normal, Blend);
             }
+            const FSharedPose Posed = { FVector(Pose[0].X, Pose[0].Y, Pose[0].Z), FVector(Pose[1].X, Pose[1].Y, Pose[1].Z) };
+            Dest->Position = Posed.Position;
+            Dest->Normal = Posed.Normal;
+            if (First & 0x80000000)
+                Shared[NumShared++] = Posed;
+            Point++;
+            Data += Count;
         }
-        Point++;
-    };
-
-    if ((Header & 0xff0000) == 0x10000)
-    {
-        for (DWORD n = Header & 0xffff; n; n--)
-        {
-            const DWORD Entry = Data[0];
-            FPlane Pose[2];
-            SkinPose34(Pose, Point->Point, UnpackSkinNormal(Point->Unknown0C), Bones[Entry >> 24]);
-            WritePose(Pose, Entry, Data + 1, 3);
-        }
-        Header = *Data++;
-    }
-    if ((Header & 0xff0000) == 0x20000)
-    {
-        for (DWORD n = Header & 0xffff; n; n--)
-        {
-            const DWORD Entry = Data[0];
-            const DWORD BoneBytes = Data[1];
-            FBone34 Blend;
-            BlendBones34(Blend, Bones[Entry >> 24], ((Entry >> 16) & 0xff) / 255.f);
-            AddBone34(Blend, Bones[(BoneBytes >> 8) & 0xff], (BoneBytes & 0xff) / 255.f);
-            FPlane Pose[2];
-            SkinPose34(Pose, Point->Point, UnpackSkinNormal(Point->Unknown0C), Blend);
-            WritePose(Pose, Entry, Data + 2, 4);
-        }
-        Header = *Data++;
-    }
-    if ((Header & 0xff0000) == 0x30000)
-    {
-        for (DWORD n = Header & 0xffff; n; n--)
-        {
-            const DWORD Entry = Data[0];
-            const DWORD BoneBytes = Data[1];
-            FBone34 Blend;
-            BlendBones34(Blend, Bones[Entry >> 24], ((Entry >> 16) & 0xff) / 255.f);
-            AddBone34(Blend, Bones[(BoneBytes >> 8) & 0xff], (BoneBytes & 0xff) / 255.f);
-            AddBone34(Blend, Bones[BoneBytes >> 24], ((BoneBytes >> 16) & 0xff) / 255.f);
-            FPlane Pose[2];
-            SkinPose34(Pose, Point->Point, UnpackSkinNormal(Point->Unknown0C), Blend);
-            WritePose(Pose, Entry, Data + 2, 4);
-        }
+        memcpy(&Dest->U, &Data[0], sizeof(FLOAT));
+        memcpy(&Dest->V, &Data[1], sizeof(FLOAT));
     }
 }
 
@@ -6779,7 +6760,7 @@ void MakeSkinBones(FBone34* Bones, const FMatrix* RefBasesInverse, const FMatrix
     }
 }
 
-// port: a vertex loop left to GPortSkinRun, with its own copy of the posed bones; the mesh's reference pose and runs
+// port: a vertex loop left to GPortSkinRun, with its own copy of the posed bones; the mesh's reference pose and stream
 // do not change while it runs
 struct FSkinJob
 {
@@ -6789,6 +6770,7 @@ struct FSkinJob
     const FMatrix* RefBasesInverse;
     INT NumBones;
     FBone34* Bones;       // NumBones, after the posed bones
+    FSharedPose* Shared;  // the lod's UnknownD0, after those
     FMatrix SpaceBases[1]; // NumBones of them
 };
 
@@ -6797,12 +6779,12 @@ void RunSkinJob(void* Arg)
     FPortZone PortZone(PZ_Skinning);
     FSkinJob* Job = static_cast<FSkinJob*>(Arg);
     MakeSkinBones(Job->Bones, Job->RefBasesInverse, Job->SpaceBases, Job->NumBones);
-    SkinPoses(Job->Bones, Job->Points, Job->SkinData, Job->Dest);
+    SkinPoses(Job->Bones, Job->Points, Job->SkinData, Job->Shared, Job->Dest);
 }
 
 }
 
-// 0x000483bb. poses the current lod's vertices into Dest, the packed runs by bone count.
+// 0x000483bb. poses the current lod's vertices into Dest.
 void USkeletalMeshInstance::SkinVertices(FUntransformedVertex* Dest)
 {
     FPortZone PortZone(PZ_Skinning);
@@ -6810,11 +6792,12 @@ void USkeletalMeshInstance::SkinVertices(FUntransformedVertex* Dest)
     FStaticLODModel& LOD = SkelMesh->LODModels[CurrentLOD];
     const INT NumBones = Min(SpaceBases.Num(), 256);
     // port: the bones and the loop go to another core when the renderer allows it and nothing reads the result here
-    if (GPortSkinRun && GPortSkinAlloc && !bDebugNormals && NumBones > 0)
+    if (GPortSkinRun && GPortSkinAlloc && !bDebugNormals && NumBones > 0 && LOD.SkinData.Num())
     {
         const INT PosedBytes = static_cast<INT>(sizeof(FSkinJob) + sizeof(FMatrix) * (NumBones - 1));
         const INT BonesAt = (PosedBytes + 15) & ~15;
-        if (BYTE* Memory = static_cast<BYTE*>(GPortSkinAlloc(BonesAt + static_cast<INT>(sizeof(FBone34)) * NumBones)))
+        const INT SharedAt = BonesAt + static_cast<INT>(sizeof(FBone34)) * NumBones;
+        if (BYTE* Memory = static_cast<BYTE*>(GPortSkinAlloc(SharedAt + static_cast<INT>(sizeof(FSharedPose)) * LOD.UnknownD0)))
         {
             FSkinJob* Job = reinterpret_cast<FSkinJob*>(Memory);
             Job->Dest = Dest;
@@ -6823,13 +6806,18 @@ void USkeletalMeshInstance::SkinVertices(FUntransformedVertex* Dest)
             Job->RefBasesInverse = SkelMesh->RefBasesInverse.GetData();
             Job->NumBones = NumBones;
             Job->Bones = reinterpret_cast<FBone34*>(Memory + BonesAt);
+            Job->Shared = reinterpret_cast<FSharedPose*>(Memory + SharedAt);
             memcpy(Job->SpaceBases, SpaceBases.GetData(), sizeof(FMatrix) * NumBones);
             GPortSkinRun(RunSkinJob, Job);
             return;
         }
     }
     MakeSkinBones(GSkinBones34, SkelMesh->RefBasesInverse.GetData(), SpaceBases.GetData(), NumBones);
-    SkinPoses(GSkinBones34, LOD.SkinPoints.GetData(), LOD.SkinData.GetData(), Dest);
+    static TArray<FSharedPose> SharedPoses;
+    if (SharedPoses.Num() < LOD.UnknownD0)
+        SharedPoses.Add(LOD.UnknownD0 - SharedPoses.Num());
+    if (LOD.SkinData.Num())
+        SkinPoses(GSkinBones34, LOD.SkinPoints.GetData(), LOD.SkinData.GetData(), SharedPoses.GetData(), Dest);
 
     if (!bDebugNormals)
         return;
@@ -7159,9 +7147,15 @@ static FColor SkelNormalColor(INT Kind)
     return Kind > 4 ? FColor(FPlane(0.9f, 0.9f, 0.9f, 0.f)) : FColor(0, 0, 0, 0);
 }
 
+// pc (engine 0x1050eaa0): a section's triangles from the bound index buffer. the xbox replays a push buffer.
+static void DrawSkelSection(FRenderInterface* RI, const FSkelMeshSection& Section, INT FirstIndex)
+{
+    RI->DrawPrimitive(PT_TriangleList, FirstIndex, Section.Unknown12, Section.Unknown4, Section.Unknown6);
+}
+
 // projectors over a section, on one bound pose
 static void DrawSkelSectionProjectors(FActorRenderData* Data, AActor* ProjectorBase, TMemLink<FProjectorRenderInfo*>* Projectors, FRenderInterface* RI,
-    UMaterial* Base, const void* Passes, DWORD PushFlags, UBOOL bFence)
+    UMaterial* Base, const FSkelMeshSection& Section, INT FirstIndex, DWORD PushFlags)
 {
     const FLOAT TimeSeconds = Data->Actor->Level->TimeSeconds;
     RI->PushState(PushFlags);
@@ -7180,9 +7174,7 @@ static void DrawSkelSectionProjectors(FActorRenderData* Data, AActor* ProjectorB
         }
         Info->Unknown8 = TimeSeconds;
         RI->SetMaterial(Info->GetMaterial(Base), nullptr, nullptr, nullptr);
-        RI->SetupPushPasses(const_cast<INT*>(static_cast<const INT*>(Passes)), 0);
-        if (bFence)
-            RI->InsertFence();
+        DrawSkelSection(RI, Section, FirstIndex);
     }
     for (TMemLink<FProjectorRenderInfo*>* Link = Projectors; Link; Link = Link->Next)
     {
@@ -7195,9 +7187,7 @@ static void DrawSkelSectionProjectors(FActorRenderData* Data, AActor* ProjectorB
         }
         Info->Unknown8 = TimeSeconds;
         RI->SetMaterial(Info->GetMaterial(Base), nullptr, nullptr, nullptr);
-        RI->SetupPushPasses(const_cast<INT*>(static_cast<const INT*>(Passes)), 0);
-        if (bFence)
-            RI->InsertFence();
+        DrawSkelSection(RI, Section, FirstIndex);
     }
     RI->PopState(0);
 }
@@ -7377,6 +7367,7 @@ void USkeletalMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* Scen
                 RI->SetNPatchTesselation(SkelMesh->Unknown120);
             if (LOD.IndexBuffer.Revision < 1)
                 LOD.IndexBuffer.Revision = 1;
+            RI->SetIndexBuffer(&LOD.IndexBuffer, 0);
 
             const INT NumPasses = (FrameFX ? FrameFX->ActorShaderFX.Num() : 0) + 2;
             for (INT Pass = 0; Pass < NumPasses; Pass++)
@@ -7390,9 +7381,13 @@ void USkeletalMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* Scen
                 else
                     FXMaterial = FrameFX->ActorShaderFX[Pass - 2];
 
+                // the sections lie one after another in the index buffer
+                INT NextIndex = 0;
                 for (INT s = 0; s < LOD.Sections.Num(); s++)
                 {
                     const FSkelMeshSection& Section = LOD.Sections[s];
+                    const INT FirstIndex = NextIndex;
+                    NextIndex += Section.Unknown12 * 3;
                     if (!Section.Unknown12)
                         continue;
                     UMaterial* Skin = nullptr;
@@ -7406,10 +7401,9 @@ void USkeletalMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* Scen
                     }
                     else
                         RI->SetMaterial(FXMaterial, nullptr, nullptr, nullptr);
-                    RI->SetupPushPasses(static_cast<INT*>(Section.Unknown1C), 0);
-                    RI->InsertFence();
+                    DrawSkelSection(RI, Section, FirstIndex);
                     if (bProjected)
-                        DrawSkelSectionProjectors(Data, ProjectorBase, Projectors, RI, Skin, Section.Unknown1C, 0x50000, 1);
+                        DrawSkelSectionProjectors(Data, ProjectorBase, Projectors, RI, Skin, Section, FirstIndex, 0x50000);
                 }
             }
         }
@@ -7424,6 +7418,7 @@ void USkeletalMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* Scen
                 else
                     RI->SetAmbientLight(FColor(FPlane(Engine->C_BrushWire.R / 255.f, Engine->C_BrushWire.G / 255.f, Engine->C_BrushWire.B / 255.f, Engine->C_BrushWire.A / 255.f)));
             }
+            RI->SetIndexBuffer(&LOD.IndexBuffer2, 0);
             FVertexStream* Stream = &LOD.VertexStream;
             RI->SetVertexStreams(VS_FixedFunction, &Stream, 1);
             INT LastBone = INDEX_NONE;
@@ -7446,20 +7441,20 @@ void USkeletalMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* Scen
                     Skin = GetMaterial(SkelMesh->MeshMaterials[LastMaterial].TextureIndex, Owner);
                     RI->SetMaterial(bWireframe ? GetSkelWireframeShader() : Skin, nullptr, nullptr, nullptr);
                 }
-                RI->SetupPushPasses(static_cast<INT*>(Section.Unknown1C), 0);
+                DrawSkelSection(RI, Section, Section.Unknown2);
                 if (FrameFX && FrameFX->ActorShaderFX.Num() > 0)
                 {
                     LastMaterial = INDEX_NONE;
                     for (INT f = 0; f < FrameFX->ActorShaderFX.Num(); f++)
                     {
                         RI->SetMaterial(FrameFX->ActorShaderFX[f], nullptr, nullptr, nullptr);
-                        RI->SetupPushPasses(static_cast<INT*>(Section.Unknown1C), 0);
+                        DrawSkelSection(RI, Section, Section.Unknown2);
                     }
                 }
                 if (bProjected)
                 {
                     LastMaterial = INDEX_NONE;
-                    DrawSkelSectionProjectors(Data, ProjectorBase, Projectors, RI, Skin, Section.Unknown1C, 0x8000000e, 0);
+                    DrawSkelSectionProjectors(Data, ProjectorBase, Projectors, RI, Skin, Section, Section.Unknown2, 0x8000000e);
                 }
             }
         }

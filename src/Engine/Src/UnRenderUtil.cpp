@@ -457,13 +457,18 @@ void FCanvasUtil::Flush()
             P.Y = (Y - Y * Bend + 1.f) * InvY;
         }
     }
-    RI->SetUserStream(VS_FixedFunction, this);
+    // pc (engine 0x104c77a0): the vertices as a dynamic stream. the xbox copies them into the push buffer
+    // (DrawPrimitiveUP), and always the flat ones, even for a cubemap's cross.
+    const INT FirstVertex = RI->SetDynamicStream(VS_FixedFunction, this);
     RI->EnableLighting(0, 1, 0, NULL, 0, FSphere(FVector(0.f, 0.f, 0.f), 0.f), 0);
     RI->SetMaterial(Material, NULL, NULL, NULL);
     RI->SetIndexBuffer(NULL, 0);
     RI->SetCullMode(CM_None);
-    RI->DrawPrimitiveUP(NumPrimitives, GetStride(), Vertices.GetData(), PrimitiveType);
+    // port: a flat tile with a cubemap has no vertices in the array the pc draws, so nothing is drawn
+    if (const INT NumVertices = bCubemap ? CubeVertices.Num() : Vertices.Num())
+        RI->DrawPrimitive(PrimitiveType, FirstVertex, NumPrimitives, 0, NumVertices - 1);
     RI->PopState(0);
+    CubeVertices.Empty();
     Vertices.Empty();
     NumPrimitives = 0;
     PortDrawStart = 0;
@@ -484,6 +489,8 @@ void FCanvasUtil::BeginPrimitive(EPrimitiveType InType, UMaterial* InMaterial)
     }
 }
 
+static void AddTileVertices(FCanvasUtil* Util, const FCanvasVertex* Corners);
+
 // 0x00158d2b. texture coordinates are in texels.
 void FCanvasUtil::DrawTile(FLOAT X1, FLOAT Y1, FLOAT X2, FLOAT Y2, FLOAT U1, FLOAT V1, FLOAT U2, FLOAT V2, FLOAT Z, UMaterial* InMaterial,
     FColor Color)
@@ -491,9 +498,7 @@ void FCanvasUtil::DrawTile(FLOAT X1, FLOAT Y1, FLOAT X2, FLOAT Y2, FLOAT U1, FLO
     const FColor C = RenderColor(Color);
     DWORD Diffuse;
     memcpy(&Diffuse, &C, sizeof(Diffuse));
-    BeginPrimitive(PT_QuadList, InMaterial);
-    const INT First = Vertices.Num();
-    Vertices.AddZeroed(4);
+    BeginPrimitive(PT_TriangleList, InMaterial);
     INT USize = 1, VSize = 1;
     if (InMaterial)
     {
@@ -502,7 +507,7 @@ void FCanvasUtil::DrawTile(FLOAT X1, FLOAT Y1, FLOAT X2, FLOAT Y2, FLOAT U1, FLO
     }
     const FLOAT InvU = 1.f / static_cast<FLOAT>(USize);
     const FLOAT InvV = 1.f / static_cast<FLOAT>(VSize);
-    FCanvasVertex* V = &Vertices[First];
+    FCanvasVertex V[4];
     V[0].Position = FVector(X1, Y1, Z);
     V[0].Diffuse = Diffuse;
     V[0].U = InvU * U1;
@@ -519,7 +524,7 @@ void FCanvasUtil::DrawTile(FLOAT X1, FLOAT Y1, FLOAT X2, FLOAT Y2, FLOAT U1, FLO
     V[3].Diffuse = Diffuse;
     V[3].U = InvU * U1;
     V[3].V = InvV * V2;
-    NumPrimitives++;
+    AddTileVertices(this, V);
 }
 
 // whether the material is of the class, or is a modifier chain whose last material is
@@ -559,15 +564,22 @@ static FVector RotateAboutAxis(const FVector& P, const FVector& A, INT Angle)
         (T * A.X * A.Z - S * A.Y) * P.X + (T * A.Y * A.Z + S * A.X) * P.Y + (T * A.Z * A.Z + C) * P.Z);
 }
 
+// pc (engine 0x104c8a90): two triangles, corners 0 1 2 and 0 2 3. the xbox draws quads, which direct3d lacks.
+static void AddTileVertices(FCanvasUtil* Util, const FCanvasVertex* Corners)
+{
+    static const INT Order[6] = { 0, 1, 2, 0, 2, 3 };
+    for (INT Corner : Order)
+        Util->Vertices.AddItem(Corners[Corner]);
+    Util->NumPrimitives += 2;
+}
+
 // adds a quad from four canvas positions, with texture coordinates in texels
 static void AddQuad(FCanvasUtil* Util, const FVector* P, FLOAT U1, FLOAT V1, FLOAT U2, FLOAT V2, UMaterial* InMaterial, FColor Color)
 {
     const FColor C = RenderColor(Color);
     DWORD Diffuse;
     memcpy(&Diffuse, &C, sizeof(Diffuse));
-    Util->BeginPrimitive(PT_QuadList, InMaterial);
-    const INT First = Util->Vertices.Num();
-    Util->Vertices.AddZeroed(4);
+    Util->BeginPrimitive(PT_TriangleList, InMaterial);
     INT USize = 1, VSize = 1;
     if (InMaterial)
     {
@@ -576,7 +588,7 @@ static void AddQuad(FCanvasUtil* Util, const FVector* P, FLOAT U1, FLOAT V1, FLO
     }
     const FLOAT InvU = 1.f / static_cast<FLOAT>(USize);
     const FLOAT InvV = 1.f / static_cast<FLOAT>(VSize);
-    FCanvasVertex* V = &Util->Vertices[First];
+    FCanvasVertex V[4];
     V[0].Position = P[0];
     V[0].Diffuse = Diffuse;
     V[0].U = InvU * U1;
@@ -593,7 +605,7 @@ static void AddQuad(FCanvasUtil* Util, const FVector* P, FLOAT U1, FLOAT V1, FLO
     V[3].Diffuse = Diffuse;
     V[3].U = InvU * U1;
     V[3].V = InvV * V2;
-    Util->NumPrimitives++;
+    AddTileVertices(Util, V);
 }
 
 // 0x00159046. turns the tile in the screen plane.

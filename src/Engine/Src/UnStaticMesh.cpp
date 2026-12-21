@@ -1,7 +1,6 @@
 #include <cmath>
 #include "EngineClasses.h"
 #include "PortProfile.h"
-#include "UnPushBuffer.h"
 #include "UnEngineGlobals.h"
 #include "Karma.h"
 
@@ -939,26 +938,12 @@ void UStaticMesh::PostLoad()
 
     // InternalVersion < 9 called an empty function here (0x00052bf0)
 
-    // 5 is the xbox triangle list. port: the pc (engine 0x105260a0) compiles no push buffer here. the port's is its
-    // own copy of the section's indices, which its renderer reads back (FPortRenderInterface::SetupPushPasses), so it
-    // draws the same triangles as the index buffer. it can go once the pc's mesh drawing (RenderStaticMesh,
-    // 0x104c3510) is ported and the renderer draws from the index buffer.
-    for (INT i = 0; i < Sections.Num(); i++)
-    {
-        FStaticMeshSection& Section = Sections[i];
-        Section.Unknown14 = Section.NumPrimitives
-            ? CompilePushBuffer(5, Section.NumPrimitives * 3, &IndexBuffer.Indices[Section.FirstIndex], 0)
-            : nullptr;
-    }
-
     KCacheDefaultStaticMeshGeometry(this);
 }
 
 FArchive& operator<<(FArchive& Ar, FStaticMeshSection& S)
 {
     Ar << S.IsStrip << S.FirstIndex << S.MinVertexIndex << S.MaxVertexIndex << S.NumTriangles << S.NumPrimitives;
-    if (S.Unknown14)
-        static_cast<FCompiledPushBuffer*>(S.Unknown14)->Serialize(Ar);
     return Ar;
 }
 
@@ -1146,11 +1131,6 @@ void UStaticMesh::Destroy()
     {
         delete KarmaProps;
         KarmaProps = nullptr;
-    }
-    for (INT i = 0; i < Sections.Num(); i++)
-    {
-        delete static_cast<FCompiledPushBuffer*>(Sections[i].Unknown14);
-        Sections[i].Unknown14 = nullptr;
     }
     UObject::Destroy();
 }
