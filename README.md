@@ -156,6 +156,8 @@ ctest --test-dir build
 
 On Windows, use `cmake -S . -B build -A x64`, with `-T ClangCL` for clang-cl.
 
+For finding faults, `-DAIWHA_ASAN=ON` builds with AddressSanitizer and `-DAIWHA_UBSAN=ON` with UndefinedBehaviorSanitizer (GCC and Clang, best each in its own build folder). Run it with `ASAN_OPTIONS=detect_leaks=0`, since the engine leaves much of its memory to the end of the process. It stops at the first fault it finds; add `halt_on_error=0` to go on past one. UndefinedBehaviorSanitizer logs each fault and goes on; `UBSAN_OPTIONS=print_stacktrace=1` adds the stack. A sanitized game runs several times slower.
+
 If SDL3, OpenAL Soft or libvorbis is not installed, add `-DAIWHA_FETCH_DEPS=ON` to download and build them. Without SDL3, or with `-DAIWHA_HEADLESS=ON`, the game builds with no window or sound, which is enough for a server. Without OpenAL Soft or libvorbis, the PC version is silent.
 
 On Windows, `-DAIWHA_FETCH_DEPS=ON` also downloads FFmpeg: the LGPL build of FFmpeg 8.1 made by [BtbN's FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) on 2026-11-30, checked against its hash. Its DLLs and OpenAL Soft's are copied beside `aiwha.exe`, and their licences go into the release folder's `licenses`. Both libraries are under the LGPL, which allows giving them out as separate DLLs beside the port; their source is at [ffmpeg.org](https://ffmpeg.org) (the build names its commit) and [openal-soft.org](https://openal-soft.org). That build holds every codec FFmpeg has. `-DAIWHA_FFMPEG_DIR=<folder>` takes the one `tools/release/build_ffmpeg.sh --windows <folder>` builds on Linux instead, as the release does. The MSVC and clang-cl builds link the C and C++ runtimes in, so the release needs no Visual C++ Redistributable, only Windows 10 or later.
