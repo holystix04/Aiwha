@@ -195,7 +195,9 @@ struct FAutopilot
 
     AActor* Enemy = nullptr;
     AActor* Mark = nullptr; // what the turret it mans shoots at
-    double TurretSince = 0.0, TurretIdle = 0.0;
+    double TurretSince = 0.0, TurretIdle = 0.0, MarkHarmedAt = 0.0;
+    AActor* HarmedMark = nullptr;
+    FLOAT MarkHealth = 0.f;
     double FightSince = 0.0, NextKillFallback = 0.0;
 
     // seconds of no headway before each fallback
@@ -1202,14 +1204,23 @@ struct FAutopilot
     }
 
     // the nearest turret the player may take
-    AActor* FreeTurret()
+    AActor* FreeTurret(AActor* For)
     {
         AActor* Best = nullptr;
         for (INT i = 0; i < Level->Actors.Num(); i++)
         {
             ATurret* Turret = Cast<ATurret>(Level->Actors[i]);
-            if (Turret && !Turret->bDeleteMe && Turret->bPlayerUsable && !Turret->Gunner && Turret->Health > 0.f && !Given.count(KeyOf({FGoal::Use, Turret, NAME_None, ""})) &&
-                (!Best || (Turret->Location - Player->Location).SizeSquared() < (Best->Location - Player->Location).SizeSquared()))
+            if (!Turret || Turret->bDeleteMe || !Turret->bPlayerUsable || Turret->Gunner || Turret->Health <= 0.f || Given.count(KeyOf({FGoal::Use, Turret, NAME_None, ""})))
+                continue;
+            // one that cannot turn to it is no use for it (ATurret::IsTargetInYawRange): on RAS_03B the missile turret
+            // by the grate stops about ten degrees short of it, and the player sat in it, never firing, to the skip
+            if (For && !Turret->bUnlimitedYaw && !Turret->IsTargetInYawRange(For->Location))
+            {
+                if (NoSightSaid.insert(std::string(Turret->GetName()) + "/turns to " + For->GetName()).second)
+                    GLog->Logf(TEXT("AT: drive turret %s cannot turn to %s (yaw %d to %d)"), Turret->GetName(), For->GetName(), Turret->MinYaw, Turret->MaxYaw);
+                continue;
+            }
+            if (!Best || (Turret->Location - Player->Location).SizeSquared() < (Best->Location - Player->Location).SizeSquared())
                 Best = Turret;
         }
         return Best;
@@ -1280,7 +1291,7 @@ struct FAutopilot
             for (FGoal& G : Out)
             {
                 INT* Health = G.Kind == FGoal::Kill && Is(G.Target, "Prop") ? Field<INT>(G.Target, TEXT("Health")) : nullptr;
-                AActor* Turret = Health && *Health >= 5000 ? FreeTurret() : nullptr;
+                AActor* Turret = Health && *Health >= 5000 ? FreeTurret(G.Target) : nullptr;
                 if (Turret)
                 {
                     G.Why += std::string(" with ") + Turret->GetName();
@@ -2846,7 +2857,7 @@ struct FAutopilot
         if (!TurretSince)
         {
             TurretSince = TurretIdle = Now;
-            Mark = nullptr;
+            Mark = HarmedMark = nullptr;
             GLog->Logf(TEXT("AT: drive mounted %s"), Turret->GetName());
             Goal = FGoal();
             GoalKey.clear();
@@ -2878,7 +2889,20 @@ struct FAutopilot
                 GLog->Logf(TEXT("AT: drive turret %s at %s"), Turret->GetName(), Describe(Next).c_str());
             Mark = Next;
         }
+        // a mark that takes no harm for a minute is nothing to shoot from here: the turret cannot hit it, or does it no
+        // harm (on RAS_04C the walker's cannon hit the regulator once, and then nothing more for five minutes)
         if (Mark)
+        {
+            INT* PropHealth = Is(Mark, "Prop") ? Field<INT>(Mark, TEXT("Health")) : nullptr;
+            const FLOAT Health = PropHealth ? static_cast<FLOAT>(*PropHealth) : Mark->IsA(APawn::StaticClass()) ? static_cast<APawn*>(Mark)->Health : 0.f;
+            if (Mark != HarmedMark || Health < MarkHealth)
+                MarkHarmedAt = Now;
+            HarmedMark = Mark;
+            MarkHealth = Health;
+            if (Now - MarkHarmedAt > 60.0 && NoSightSaid.insert(std::string("unharmed ") + Mark->GetName()).second)
+                GLog->Logf(TEXT("AT: drive turret %s does %s no harm in 60 s"), Turret->GetName(), Mark->GetName());
+        }
+        if (Mark && Now - MarkHarmedAt <= 60.0)
         {
             TurretIdle = Now;
             const FRotator Want = (SpotOn(Mark) - Eye()).Rotation();
@@ -2886,7 +2910,8 @@ struct FAutopilot
             const FLOAT Yaw = Off(Want.Yaw - PC->Rotation.Yaw), Pitch = Off(Want.Pitch - PC->Rotation.Pitch), Most = Turret->Speed * Delta;
             Turret->Yaw += (INT)Clamp(Yaw * 0.5f, -Most, Most);
             Turret->Pitch += (INT)Clamp(Pitch * 0.5f, -Most, Most);
-            Key(KEY_Fire, fabsf(Yaw) < 600.f && fabsf(Pitch) < 600.f);
+            // pressed again each second: some guns fire once a press, as the launcher does
+            Key(KEY_Fire, fabsf(Yaw) < 600.f && fabsf(Pitch) < 600.f && fmod(Now - TurretSince, 1.0) < 0.7);
             if (Now >= NextReport)
             {
                 NextReport = Now + 10.0;
