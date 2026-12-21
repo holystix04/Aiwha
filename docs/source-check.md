@@ -49,6 +49,8 @@ It allows for what the compiler and the inliner do:
 - **Inlining, one way.** A name, string or constant the Xbox has counts as present when a function our body calls has it, up to three calls deep. Only names defined at most four times are followed.
 - **Inlining, the other way.** What ours has counts as present when an Xbox callee has it, up to two calls deep.
 - **Macros** are expanded, so `P_GET_INT` names `Step`.
+- **Calls through `Super`.** `Super::N` is the parent class's `N`. A call on a class matches the Xbox's call to the nearest class above it that has `N`, so `Super::PostLoad` in an `AFluidSurfaceInfo` matches the Xbox's `AActor::PostLoad`. A definition's own qualified name in its head is not a call.
+- **Helpers spelled another way.** The Xbox's `ZeroBox` is our `FBox(0)`.
 - **Names made into strings.** A string that is an identifier in our body counts as present, as the replication lists and `UnNames.h` make strings of names. A header included inside a body is read.
 - **Rewritten constants.** A constant matches its compiler forms:
   - n−1 and n+1 for a compare;
