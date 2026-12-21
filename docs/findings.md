@@ -598,6 +598,19 @@ A shot waits for the first frame after its delay, so a held automatic fires a li
 - **Grenades** leave the hand 0.52 seconds into a throw of 0.97 seconds, at 2,209 units a second: 2,200 along the view and 200 up, as in `GrenadeProj`.
 - **Melee** with the `DC17mBlaster` takes 1.13 seconds, its animation's length.
 
+## The rest of the engine's classes, N to Z, compared with the PC's
+
+330 functions of `engine.dll` were read against the port: the ones outside any class, the archive operators, `UViewport`, and every class from N to Z that no other reading had. Two differed:
+
+- **The length based texture of a ribbon** (`URibbonEmitter::RenderParticles`, `0x104e2740`). The PC divides each segment's length by the whole; the Xbox multiplies by one over it, which rounds differently in the last digit.
+- **The least number of vertices of a generated level of detail** (`USkeletalMesh::GenerateLodModel`, `0x10518f70`). It is `ULodMesh`'s own field (`0xc4`), the one a vertex mesh reads; ours took a field of `USkeletalMesh`. Only a mesh saved without its levels of detail, from an old package, is generated.
+
+These stay as they are, on purpose:
+
+- **The old renderer's resource classes**: `UVertexBuffer`, `UVertexStreamBase` and its four streams, `USkinVertexBuffer`, `UTexCoordMaterial`, and the operators of `FPosNormTexData` and `FSkinVertex`. Nothing in the game makes one. The port keeps the classes, so that a package naming them loads, without their data.
+- **The vertex pools** (`FVertexPool::Serialize`, `UpdateVertexPools`): see `docs/pc-renderer.md`.
+- **Functions no call was found to**, in any of the game's binaries: `USkeletalMeshInstance::ActiveVertStreamSize` (virtual, so this is less certain) and the exported event callers `AStationaryWeapons::Activated` and `Deactivated` and `AWeaponAttachment::ThirdPersonEffects`. `AProjector::PostEditLoad` is the editor's.
+
 ## Music on Geo_01a
 
 Geo_01a has no music on the PC either, whether it is reached from PRO and the briefing or loaded on its own:
