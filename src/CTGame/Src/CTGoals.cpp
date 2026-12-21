@@ -1000,8 +1000,8 @@ static void PortTracePlanFailure(AController* Bot, const FVector& Destination, A
     if (P == LastPawn && Anchor == LastAnchor && Goal == LastGoal && Bot->Level->TimeSeconds - LastAt < 5.f && Bot->Level->TimeSeconds >= LastAt)
         return;
     LastPawn = P, LastAnchor = Anchor, LastGoal = Goal, LastAt = Bot->Level->TimeSeconds;
-    GLog->Logf(TEXT("PLAN: %.2f %s failed: pawn %s at %.0f,%.0f,%.0f physics %d, to %.0f,%.0f,%.0f (%.0f away), anchor %s, end %s, path %.0f"), Bot->Level->TimeSeconds,
-               Bot->GetName(), P->GetName(), P->Location.X, P->Location.Y, P->Location.Z, (INT)P->Physics, Destination.X, Destination.Y, Destination.Z,
+    GLog->Logf(TEXT("PLAN: %.2f %s (%s) failed: pawn %s (%s) at %.0f,%.0f,%.0f physics %d, to %.0f,%.0f,%.0f (%.0f away), anchor %s, end %s, path %.0f"), Bot->Level->TimeSeconds,
+               Bot->GetName(), Bot->GetClass()->GetName(), P->GetName(), P->GetClass()->GetName(), P->Location.X, P->Location.Y, P->Location.Z, (INT)P->Physics, Destination.X, Destination.Y, Destination.Z,
                (Destination - P->Location).Size(), Anchor ? Anchor->GetName() : TEXT("none"), Goal ? Goal->GetName() : TEXT("none"), PathLength);
     const FVector Around = Anchor ? Destination : P->Location;
     TArray<ANavigationPoint*> Near;
