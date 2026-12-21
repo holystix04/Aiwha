@@ -37,7 +37,7 @@ address,size,status,xbox,how,name
 101013c0,4,same,0003af1f,name,virtual FMalloc::DecrementWatermark(void)
 101013d0,3,inline,,reviewed: an empty or trivial default virtual from the pc's headers; ours declares only what the game calls,virtual FMalloc::SetAuxMalloc(class FMalloc *)
 101013e0,3,inline,,reviewed: an empty or trivial default virtual from the pc's headers; ours declares only what the game calls,"virtual FMalloc::LockMem(void *, unsigned long, bool)"
-101013f0,64,new,,"reviewed: not written: ours has no FMalloc (port: the system allocator), so there is no class to hang it on. on the pc karma's memory hooks (engine KMemCreate 0x105779e0, KMemDestroy, KMemResize, KInitGameKarma) count their bytes through it","FMalloc::AddStat(struct FMemCount &, void *, unsigned long, int)"
+101013f0,64,same,,"reviewed: written as FKarmaMemStat::Add in UnKarma.cpp: its only callers are karma's memory hooks (engine KMemCreate 0x105779e0, KMemDestroy, KMemResize, KInitGameKarma), which pass no size, so it counts the block's own size into both byte counts as ours does","FMalloc::AddStat(struct FMemCount &, void *, unsigned long, int)"
 10101430,1,inline,,reviewed: an empty or trivial default virtual from the pc's headers; ours declares only what the game calls,virtual FMalloc::Tick(void)
 10101440,27,inline,,compiler-generated,FMalloc::FMalloc(class FMalloc const &)
 10101460,21,inline,,compiler-generated,FMalloc::operator=(class FMalloc const &)
@@ -1102,7 +1102,7 @@ address,size,status,xbox,how,name
 10111cb0,67,unused,,nothing reaches it,FClock::Stop(struct FStatRecord &)
 10111d00,67,unused,,nothing reaches it,FClock::Restart(unsigned long &)
 10111d50,83,unused,,nothing reaches it,"FClock::Restart(struct FStatRecord &, int)"
-10111db0,65,new,,"compiler-generated; reviewed: not written: FClock, the scoped cycle timer some core functions hold while they run (its only callers are their unwind funclets); ours times those stats elsewhere or not at all, and which functions hold one still needs finding",FClock::~FClock(void)
+10111db0,65,inline,,"compiler-generated; reviewed: FClock's destructor: a scoped cycle timer that stops the clock running, adds its cycles and starts the one it interrupted again. only unwinding calls it, as each function that holds one inlines it on the normal path; the timings feed the pc's stats, which ours keeps without it",FClock::~FClock(void)
 10111e00,76,unused,,nothing reaches it,FClock::Start(unsigned long &)
 10111e50,171,same,000a493e,name,"FMemCache::Get(unsigned __int64, class FMemCache::FCacheItem *&, int)"
 10111f00,331,same,0018375c,name,"FMemCache::Init(int, int, void *, int)"
@@ -3082,8 +3082,8 @@ address,size,status,xbox,how,name
 1015cf70,45,inline,,compiler-generated,UBitArray2D::operator=(class UBitArray2D const &)
 1015cfa0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1015cfa0
 1015cfd0,90,inline,,"a vector deleting destructor, made by the compiler",FUN_1015cfd0
-1015d030,185,new,,,FUN_1015d030
-1015d0f0,18,new,,,FUN_1015d0f0
+1015d030,185,same,000271ad,by hand: code 0.16; reviewed: checked by hand: ULinkerSave's constructor as the xbox's; the pc inlines FArchive's constructor and its flags,ULinkerSave::ULinkerSave (ghidra text)
+1015d0f0,18,same,000272fb,by hand,UTextBufferFactory::UTextBufferFactory
 1015d110,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1015d110
 1015d140,79,inline,,"reviewed: an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it",FUN_1015d140
 1015d190,780,same,0002621e,string: calls 8/8; reviewed: same calls and fields up to inlining; the builds compile it differently,LoadLocalizedStruct
@@ -3108,8 +3108,8 @@ address,size,status,xbox,how,name
 1015dad0,33,inline,,compiler-generated,UBitMatrix::UBitMatrix(class UBitMatrix const &)
 1015db00,10,same,00027ad7,name,static UBitArray2D::InternalConstructor(void *)
 1015db10,33,inline,,in our headers,UBitArray2D::UBitArray2D(class UBitArray2D const &)
-1015db40,10,new,,,FUN_1015db40
-1015db50,10,review,0007068a,name: strings +0 -1; calls 1/1; code 0.08,UObject::PostLoad
+1015db40,10,same,00027af5,by hand,ULinkerSave::InternalConstructor (ghidra text)
+1015db50,10,same,00027aff,by hand,UObject::PostLoad
 1015db60,149,same,00027387,name,virtual UObject::PostLoad(void)
 1015dbf5,20,library,,,Catch@1015dbf5
 1015dc09,53,library,,,Catch@1015dc09
@@ -3537,7 +3537,7 @@ address,size,status,xbox,how,name
 1016b4b0,186,same,0003b4c9,"calls: strings +0 -1; code 0.00; reviewed: port: windows' text for an error code; only the windows launcher calls it, which src/Launch replaces",appGetSystemErrorMessage(int)
 1016b56a,20,library,,,Catch@1016b56a
 1016b57e,29,library,,,Catch@1016b57e
-1016b5a0,168,new,,,virtual USystem::GetMemory(void) const
+1016b5a0,168,same,,"in our source, but no Xbox function matched; reviewed: USystem::GetMemory, written from the pc's code in UnSystem.cpp: the process's committed bytes from psapi, else the physical memory in use. port: linux reads the anonymous resident memory",virtual USystem::GetMemory(void) const
 1016b650,177,same,,"in our source, but no Xbox function matched; reviewed: in our source (Core.cpp): the text goes to the host clipboard through the hook the SDL client fills",appClipboardCopy(char const *)
 1016b701,20,library,,,Catch@1016b701
 1016b715,28,library,,,Catch@1016b715
@@ -3574,7 +3574,7 @@ address,size,status,xbox,how,name
 1016bf70,10,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: FCriticalSection::Unlock (port: a standard mutex)",FCriticalSection::Unlock(void)
 1016bf80,24,inline,,in our headers,FScopeCriticalSection::FScopeCriticalSection(class FCriticalSection *)
 1016bfa0,12,inline,,in our headers; reviewed: in our headers now: FScopeCriticalSection's destructor,FScopeCriticalSection::~FScopeCriticalSection(void)
-1016bfb0,124,new,,,"FFileStream::Read(int, int)"
+1016bfb0,124,replaced,,"reviewed: FFileStream::Read, which the file streaming thread runs for each queued stream; only ALAudio streams through it, and the port replaces ALAudio","FFileStream::Read(int, int)"
 1016c030,97,unused,,nothing reaches it,"FFileStream::Create(int, char const *)"
 1016c0a0,94,unused,,nothing reaches it,FFileStream::Destroy(int)
 1016c100,71,changed,,"in our source, but no Xbox function matched; reviewed: appCreateGuid, the pc's only (CoCreateGuid); written in Core.cpp from 128 random bits",appCreateGuid(void)
@@ -3587,7 +3587,7 @@ address,size,status,xbox,how,name
 1016c441,20,library,,,Catch@1016c441
 1016c455,28,library,,,Catch@1016c455
 1016c480,83,same,,reviewed: port: cpuid for appPlatformInit's cpu detection; the port asks the host,FUN_1016c480
-1016c4e0,57,new,,,FUN_1016c4e0
+1016c4e0,57,replaced,,"reviewed: the console's ctrl-c handler appPlatformInit sets: the first ctrl-c posts a quit, later ones log Aborted!. the port's hosts quit on their own signals and events (NullApp's SIGINT and SIGTERM, SDL's quit event)",FUN_1016c4e0
 1016c520,1,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_1016c520
 1016c530,1,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_1016c530
 1016c540,3,unused,,nothing reaches it,"appContiguousMalloc(unsigned long, unsigned long)"
@@ -3624,11 +3624,11 @@ address,size,status,xbox,how,name
 1016d420,371,same,000121e6,"string: arguments; reviewed: port: FFileManagerGeneric::IsDrive, windows drive letters and shares; the port's paths have none",FFileManagerGeneric::IsDrive
 1016d593,20,library,,,Catch@1016d593
 1016d5a7,29,library,,,Catch@1016d5a7
-1016d5d0,59,new,,,FUN_1016d5d0
+1016d5d0,59,same,,"reviewed: the DIR command's comparator, case-blind on the names through the pointer array; written as the lambda in USystem::Exec",FUN_1016d5d0
 1016d610,926,same,0003c3b6,name,USystem::StaticConstructor(void)
 1016d9ae,20,library,,,Catch@1016d9ae
 1016d9c2,29,library,,,Catch@1016d9c2
-1016d9e0,281,new,,,FUN_1016d9e0
+1016d9e0,281,replaced,,"reviewed: the file streaming thread appPlatformInit starts: it reads the streams FFileStream queues. only ALAudio streams through it, and the port replaces ALAudio",FUN_1016d9e0
 1016db00,233,unused,,nothing reaches it,FUN_1016db00
 1016db6b,6,library,,,Catch@1016db6b
 1016dbf0,69,same,,reviewed: port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host,FUN_1016dbf0
@@ -3804,7 +3804,7 @@ address,size,status,xbox,how,name
 10177f30,495,same,000219c1,calls,_tr_align
 10178120,476,same,00021b86,alike,_tr_flush_block
 10178330,18,library,,reviewed: zlib 1.1.3: zcalloc,FUN_10178330
-10178350,9,new,,,FUN_10178350
+10178350,9,library,,"reviewed: zlib 1.1.3: zcfree, the free deflateInit2_ and inflateInit2_ install when the caller gives none",FUN_10178350
 10178360,110,same,0001fce8,alike,inflate_blocks_reset
 101783d0,146,same,0001fd4d,calls,inflate_blocks_new
 10178470,2803,same,0001fdd3,string: calls 21/10; reviewed: checked by hand: zlib 1.1.3 inflate_blocks in both; the pc calls inflate_flush where the xbox inlined it,inflate_blocks
@@ -5279,7 +5279,7 @@ address,size,status,xbox,how,name
 10183580,10,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10183580
 10183590,10,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10183590
 101835a0,10,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_101835a0
-101835b0,47,new,,,FUN_101835b0
+101835b0,47,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_101835b0
 101835e0,47,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_101835e0
 10183610,47,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10183610
 10183640,10,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10183640

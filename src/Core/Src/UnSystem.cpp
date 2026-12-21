@@ -1,5 +1,11 @@
 #include "Core.h"
 #include "UnSystem.h"
+#include "WindowsApi.h"
+
+#include <cstdio>
+#if defined(__linux__)
+#include <sys/sysinfo.h>
+#endif
 
 USystem* GSys;
 
@@ -108,3 +114,36 @@ UBOOL USystem::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
 IMPLEMENT_CLASS(USubsystem, Core)
 IMPLEMENT_CLASS(ULanguage, Core)
 IMPLEMENT_CLASS(USystem, Core)
+
+// pc (core 0x1016b5a0): the bytes the process has committed (psapi's PagefileUsage), or when psapi is missing the
+// physical memory in use. port: on linux, the process's anonymous resident memory, else the physical memory in use.
+DWORD USystem::GetMemory() const
+{
+#if defined(_WIN32)
+    PROCESS_MEMORY_COUNTERS Counters;
+    if (GetProcessMemoryInfo(GetCurrentProcess(), &Counters, sizeof(Counters)))
+        return static_cast<DWORD>(Counters.PagefileUsage);
+    MEMORYSTATUSEX Status;
+    Status.dwLength = sizeof(Status);
+    GlobalMemoryStatusEx(&Status);
+    return static_cast<DWORD>(Status.ullTotalPhys - Status.ullAvailPhys);
+#elif defined(__linux__)
+    if (FILE* Status = fopen("/proc/self/status", "r"))
+    {
+        char Line[256];
+        unsigned long Kb = 0;
+        UBOOL Found = 0;
+        while (!Found && fgets(Line, sizeof(Line), Status))
+            Found = sscanf(Line, "RssAnon: %lu kB", &Kb) == 1;
+        fclose(Status);
+        if (Found)
+            return static_cast<DWORD>(Kb * 1024);
+    }
+    struct sysinfo Info;
+    if (sysinfo(&Info) != 0)
+        return 0;
+    return static_cast<DWORD>((Info.totalram - Info.freeram) * static_cast<unsigned long long>(Info.mem_unit));
+#else
+    return 0;
+#endif
+}

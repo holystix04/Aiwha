@@ -7,6 +7,24 @@ static const TCHAR* TokenOrNull(const FString& Token)
     return Token.Len() ? *Token : nullptr;
 }
 
+// 0x00060a95. the xbox folds the four commandlets' static constructors into this one; the pc keeps a copy for
+// each (0x10701000, 0x10701200, 0x10701430, 0x10701610). each runs as a server, client and editor, without
+// logging to stdout, lazy loading or the error count.
+static void SetDumpFlags(UCommandlet* Commandlet)
+{
+    Commandlet->LogToStdout = 0;
+    Commandlet->IsServer = 1;
+    Commandlet->IsClient = 1;
+    Commandlet->IsEditor = 1;
+    Commandlet->LazyLoad = 0;
+    Commandlet->ShowErrorCount = 0;
+}
+
+void UDumpGameListCommandlet::StaticConstructor() { SetDumpFlags(this); }
+void UDumpMapListCommandlet::StaticConstructor() { SetDumpFlags(this); }
+void UDumpMutatorListCommandlet::StaticConstructor() { SetDumpFlags(this); }
+void UDumpWeaponListCommandlet::StaticConstructor() { SetDumpFlags(this); }
+
 // 0x000a46d1, the pc's 0x10701630
 INT UDumpWeaponListCommandlet::Main(const TCHAR* Parms)
 {

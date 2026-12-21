@@ -43,7 +43,9 @@ void KSetActorListed(AActor* Actor, UBOOL bListed);
 
 namespace
 {
-    // memory counted against karma: blocks and bytes. the xbox adds each size to both size fields.
+    // memory counted against karma: blocks and bytes. the xbox adds each size to both size fields; the pc does it
+    // through FMalloc::AddStat (core 0x101013f0), which counts the requested size into the first, or the block's own
+    // when none is given, as karma's hooks never do.
     struct FKarmaMemStat
     {
         INT Count;

@@ -20,6 +20,11 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <windows.h>
+// psapi's functions from kernel32, as K32GetProcessMemoryInfo, with no psapi.lib to link
+#ifndef PSAPI_VERSION
+#define PSAPI_VERSION 2
+#endif
+#include <psapi.h>
 #undef DWORD
 #undef TEXT
 #define TEXT(s) s

@@ -296,9 +296,9 @@ address,size,status,xbox,how,name
 1070c58f,20,library,,,Catch@1070c58f
 1070c5a3,30,library,,,Catch@1070c5a3
 1070c5d0,406,same,0023fc0d,by hand,AMenuBase::NextLeft
-1070c770,406,new,,,FUN_1070c770
+1070c770,406,same,0023fcd3,by hand,AMenuBase::NextRight
 1070c910,406,same,0023fd99,by hand,AMenuBase::NextUp
-1070cab0,406,new,,,FUN_1070cab0
+1070cab0,406,same,0023fe5f,by hand,AMenuBase::NextDown
 1070cc50,126,same,00240363,name,"AMenuBase::SelectWidget(struct FMenuButtonEnum *, class FName)"
 1070ccce,20,library,,,Catch@1070ccce
 1070cce2,30,library,,,Catch@1070cce2

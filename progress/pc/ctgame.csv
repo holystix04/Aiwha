@@ -18,7 +18,7 @@ address,size,status,xbox,how,name
 10001860,69,same,0020241f,name,virtual ACTMarker::FinishMarker(void)
 100018b0,6,library,,,virtual ACTSquadNative::Spawned(void)
 10001970,38,same,002024e8,name,virtual ACTSquadNative::AssignStanceIcon(class APawn *)
-100019c0,29,new,,,FUN_100019c0
+100019c0,29,same,00202509,by hand,ACTSquadNative::AssignMovementRoles
 100019e0,29,inline,,"nothing reaches it; reviewed: copies array elements, from our headers' templates",FUN_100019e0
 10001a40,13,same,00202524,name,ACTSquadNative::SetCommandedEnemy(class APawn *)
 10001a50,46,same,00202531,"name; reviewed: checked by hand: the pc ends in a jump to CancelMarker, which the comparison did not count as a virtual call",virtual ACTSquadNative::IncapMaintainOrders(class APawn *)

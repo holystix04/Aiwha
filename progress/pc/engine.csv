@@ -4592,7 +4592,7 @@ address,size,status,xbox,how,name
 1035a060,25,inline,,an instance of our TArray template,TArray<unsigned char>::SetNoShrink(bool)
 1035a080,33,inline,,an instance of our TArray template,TArray<unsigned char>::GetMaxSize(void) const
 1035a0b0,33,inline,,an instance of our TArray template,TArray<unsigned char>::Capacity(void) const
-1035a2f0,16,new,,,FUN_1035a2f0
+1035a2f0,16,inline,,"reviewed: an empty TArray's constructor, from our headers; UModel::Illuminate makes one",FUN_1035a2f0
 1035a390,6,replaced,,"reviewed: the PC renderer's: the port draws with its own renderer, which does this its own way (see docs/pc-renderer.md)",virtual TVertexStream<class FLineVertex>::GetStride(void)
 1035a3a0,27,same,0015687b,alike,virtual TVertexStream<class FLineVertex>::GetComponents(struct FVertexComponent *)
 1035a9d0,50,inline,,reviewed: destroys a run of 0xa4-byte elements through their virtual destructors; TArray::Remove's element loop from our template,FUN_1035a9d0
@@ -6779,7 +6779,7 @@ address,size,status,xbox,how,name
 103ab440,52,same,001792f7,calls,FindPlayerPawn
 103ab480,32,same,00179328,calls,IMuseSetOverlaySound
 103ab4a0,98,same,00179348,alike,UpdatePlayerDownLoop
-103ab5e0,201,same,0017943c,alike,ScheduleOverlay
+103ab5e0,201,same,0017943c,calls,ScheduleOverlay
 103ab6f0,129,same,00179523,calls,BaddiesAllDead
 103ab870,120,same,0017959b,calls,IMuseSetRoom
 103ab8f0,187,same,00179611,calls,StartOverlay
@@ -6794,7 +6794,7 @@ address,size,status,xbox,how,name
 103abef0,104,inline,,inlined into ClearMusicUsedUp on the Xbox,FUN_103abef0
 103abf60,104,inline,,inlined into ClearMusicUsedUp on the Xbox,FUN_103abf60
 103abfd0,104,inline,,inlined into ClearMusicUsedUp on the Xbox,FUN_103abfd0
-103ac040,69,new,,,FUN_103ac040
+103ac040,69,same,001799a1,by hand,FUN_103ac040
 103ac090,247,changed,001799e3,"calls: calls 7/5; reviewed: our-source fix: both builds set the next battle update to (int)(appSeconds() + 1.0) (fadd qword 1.0 at 0x103ac0ae; xbox 0x00179503); ours left out the second. the episode, overlay, room and battle restart are as ours",ResetMusic
 103ac190,42,same,00179a6c,"calls; reviewed: checked by hand: stop music, shut down, clear paths, mark stopped, then clear the level, as ours",IMuseStop
 103ac1c0,10,same,00179f8a,calls,IMuseEndBattleToRoom
@@ -8188,7 +8188,7 @@ address,size,status,xbox,how,name
 103ddaa0,7,unused,,nothing reaches it,UInput::GetInputAction(void)
 103ddab0,7,unused,,nothing reaches it,UInput::GetInputDelta(void)
 103ddac0,7,unused,,nothing reaches it,UInput::GetInputTime(void)
-103ddad0,9,new,,,FUN_103ddad0
+103ddad0,9,inline,,"reviewed: compiler-generated: the destructor of UInput's alias entries (an FString at 4), which its constructor's and destructor's array iterators call",FUN_103ddad0
 103ddae0,30,unused,,nothing reaches it,FUN_103ddae0
 103ddb20,739,same,000af264,"name: calls 20/30; reviewed: checked by hand: the same ten config properties (nine bools at 0x38..0x6c, TerrainLOD int at 0x34), category Client, CPF_Config, then 0x2c = 0; the pc's property constructors are imports",URenderDevice::StaticConstructor(void)
 103dde03,20,library,,,Catch@103dde03
@@ -9001,13 +9001,13 @@ address,size,status,xbox,how,name
 103f7167,30,library,,,Catch@103f7167
 103f71a0,104,same,000a3b68,name,"virtual UEngine::InputEvent(class UViewport *, enum EInputKey, enum EInputAction, float)"
 103f7210,5,inline,,reviewed: trivial: the base UEngine::ChallengeResponse returns 0; UGameEngine::ChallengeResponse (UnLevel.cpp) overrides it,virtual UEngine::ChallengeResponse(int)
-103f7220,19,new,,,FUN_103f7220
+103f7220,19,same,000a3bca,by hand,FUN_103f7220
 103f73f0,9,inline,,reviewed: compiler-made destructor of a TMap pair whose value is an FString at +4,FUN_103f73f0
 103f7400,9,inline,,reviewed: compiler-made destructor of a TMap pair whose value is an FString at +4,FUN_103f7400
 103f7490,32,unused,,nothing reaches it,FUN_103f7490
 103f74b0,17,unused,,nothing reaches it,FUN_103f74b0
 103f74d0,32,unused,,nothing reaches it,FUN_103f74d0
-103f7650,19,new,,,FUN_103f7650
+103f7650,19,inline,00026782,"calls; reviewed: UServerCommandlet's constructor, which the xbox inlines into its InternalConstructor (0x000a41e1)",UCommandlet::UCommandlet
 103f7670,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_103f7670
 103f76a0,81,inline,,"reviewed: compiler-made destructor of a commandlet (ConditionalDestroy, ~UCommandlet); only its scalar deleting destructor calls it",FUN_103f76a0
 103f77a0,64,same,000a3cd7,"calls: strings +0 -1; reviewed: compiler-generated constructor (USubsystem, vtables)",UEngine::UEngine(void)
@@ -9045,7 +9045,7 @@ address,size,status,xbox,how,name
 103f84e0,137,inline,,in our headers,TArray::Remove
 103f8569,20,library,,,Catch@103f8569
 103f857d,30,library,,,Catch@103f857d
-103f8620,10,new,,,FUN_103f8620
+103f8620,10,same,000a41e1,by hand,UServerCommandlet::InternalConstructor (compiler generated)
 103f8630,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_103f8630
 103f8670,114,inline,,compiler-generated,FStatGraphLine::~FStatGraphLine(void)
 103f86f0,78,unused,,nothing reaches it,FUN_103f86f0
@@ -9057,7 +9057,7 @@ address,size,status,xbox,how,name
 103f89a0,171,inline,,in our headers,TArray::Remove
 103f8a4b,20,library,,,Catch@103f8a4b
 103f8a5f,30,library,,,Catch@103f8a5f
-103f8a80,84,inline,,"reviewed: UGlobalTempObjects' constructor (vtable 0x1066e440, empty array, AddToRoot), the inline one in CppText/UGlobalTempObjects.h; UEngine::Init makes it",FUN_103f8a80
+103f8a80,84,inline,000a3f0b,"calls; reviewed: UGlobalTempObjects' constructor (vtable 0x1066e440, empty array, AddToRoot), the inline one in CppText/UGlobalTempObjects.h; UEngine::Init makes it",UGlobalTempObjects::UGlobalTempObjects
 103f8ae0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_103f8ae0
 103f8b10,134,inline,,"reviewed: UGlobalTempObjects' compiler-made destructor (ConditionalDestroy, its array, ~UObject)",FUN_103f8b10
 103f8ba0,387,same,000a3fe2,"name: calls 10/12; reviewed: checked by hand: FURL::StaticInit, GEngineMem 64 KB, GCache CacheSizeMegs MB with 4 KB, GStatGraph and GTempLineBatcher made once, the Cylinder primitive rooted, GGlobalTempObjects, the init log; as ours",virtual UEngine::Init(void)
@@ -9073,7 +9073,7 @@ address,size,status,xbox,how,name
 103f90e5,20,library,,,Catch@103f90e5
 103f90f9,29,library,,,Catch@103f90f9
 103f9120,106,unused,,nothing reaches it,FUN_103f9120
-103f9190,10,review,,"in our source, but no Xbox function matched",UGlobalTempObjects::Destroy
+103f9190,10,same,000a4133,by hand,UGlobalTempObjects::Destroy
 103f91a0,72,same,000a413d,name,UGlobalTempObjects::Destroy
 103f91e8,20,library,,,Catch@103f91e8
 103f91fc,30,library,,,Catch@103f91fc
@@ -9616,7 +9616,7 @@ address,size,status,xbox,how,name
 104155f0,400,unused,,nothing reaches it,UGameEngine::InitSpecial(char const *)
 10415780,20,library,,,Catch@10415780
 10415794,30,library,,,Catch@10415794
-10415a10,7,new,,,FUN_10415a10
+10415a10,7,same,0011e220,by hand,TTransArray::SerializeItem
 10415a20,1,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10415a20
 10415a30,81,unused,,nothing reaches it,FUN_10415a30
 10415a90,89,inline,,"reviewed: a TMap<FString,FString> pair's constructor from two strings; our TMap template",FUN_10415a90
@@ -10221,7 +10221,7 @@ address,size,status,xbox,how,name
 1043de10,49,same,00128721,vtable,virtual AActor::PostLoadBeginPlayEx(void)
 1043de50,1,same,00052bf0,vtable,virtual AVolume::SetVolumes(void)
 1043de60,1,same,00052bf0,vtable,virtual ALevelInfo::SetVolumes(void)
-1043df00,43,new,,,FUN_1043df00
+1043df00,43,same,001283c7,by hand,CompareHits
 1043e000,154,same,00128849,name,virtual ULevel::SpawnBrush(void)
 1043e09a,20,library,,,Catch@1043e09a
 1043e0ae,30,library,,,Catch@1043e0ae
@@ -10560,7 +10560,7 @@ address,size,status,xbox,how,name
 10450804,20,library,,,Catch@10450804
 10450818,29,library,,,Catch@10450818
 10450840,73,unused,,nothing reaches it,FUN_10450840
-10450890,138,new,,,FUN_10450890
+10450890,138,inline,,"reviewed: compiler-generated: the destructor of a struct of two arrays, which its thunk calls",FUN_10450890
 10450940,15,unused,,nothing reaches it,FUN_10450940
 10450950,15,unused,,nothing reaches it,FUN_10450950
 10450960,15,unused,,nothing reaches it,FUN_10450960
@@ -10786,7 +10786,7 @@ address,size,status,xbox,how,name
 1045c340,55,unused,,"reviewed: HBrushVertex::IsA, a hit proxy's type test from DECLARE_HIT_PROXY; brush vertex hit proxies are only pushed while hit testing, which only the editor does",FUN_1045c340
 1045c390,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_1045c390
 1045c3d0,91,same,000aec1c,"calls: calls 0/7; arguments; vcalls +0x0 -0x20 -0x24 -0x4 +1 more; code 0.23; reviewed: pair wrong: the PC function is the destructor of a TArray of 0x18-byte render resources (virtual destructor per element, then free), not the serializer; generic, as ours","operator<<(FArchive&, TArray<FBspSection>&)"
-1045c430,10,new,,,FUN_1045c430
+1045c430,10,inline,,"reviewed: TTransArray<FVector>::SerializeItem, from our headers: the item serializer UModel::EmptyModel's vector and point lists pass to their transactions",FUN_1045c430
 1045c4d0,332,same,000aabe5,calls,TArray::Realloc
 1045c5f1,20,library,,,Catch@1045c5f1
 1045c605,30,library,,,Catch@1045c605
@@ -11422,7 +11422,7 @@ address,size,status,xbox,how,name
 1047b36c,20,library,,,Catch@1047b36c
 1047b380,30,library,,,Catch@1047b380
 1047b3a0,309,unused,,"reviewed: editor only: the editor's viewport input, camera or display",APathNode::UpdateNodeTexture(void)
-1047b4e0,53,new,,,FUN_1047b4e0
+1047b4e0,53,inline,,"reviewed: an array's destructor, from our headers: frees the data unless the array does not own it; a global's atexit destructor calls it",FUN_1047b4e0
 1047b5a0,64,inline,,inlined into FPathHeap::Add on the Xbox,FUN_1047b5a0
 1047b5e0,1485,unused,,nothing reaches it,FPathBuilder::ReviewPaths(class ULevel *)
 1047bbb3,20,library,,,Catch@1047bbb3
@@ -12040,7 +12040,7 @@ address,size,status,xbox,how,name
 104b28c0,1580,same,0019b531,alike,FSortedStaticMeshBatchIndexBuffer::GetContents
 104b2e40,23,library,,,Catch@104b2e40
 104b2e57,30,library,,,Catch@104b2e57
-104b2f30,13,same,,"reviewed: checked by hand: the comparison that sorts a static mesh batch's triangles back to front, given to qsort by 104b28c0; our CompareSortedTriangles (UnRenderLevel.cpp, xbox 0019ba1b)",FUN_104b2f30
+104b2f30,13,same,0019ba1b,"by hand; reviewed: checked by hand: the comparison that sorts a static mesh batch's triangles back to front, given to qsort by 104b28c0; our CompareSortedTriangles (UnRenderLevel.cpp, xbox 0019ba1b)",CompareSortedTriangles
 104b2f40,7,inline,,"reviewed: a render resource's destructor, which only restores FRenderResource's vtable; from our headers",FUN_104b2f40
 104b2f50,1239,same,0019abd5,string,FStaticMeshBatchList::Render
 104b3427,20,library,,,Catch@104b3427
@@ -12407,7 +12407,7 @@ address,size,status,xbox,how,name
 104d3cd0,75,same,0016fa91,calls,FUN_104d3cd0
 104d3d20,74,replaced,,"reviewed: renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port",FUN_104d3d20
 104d3ec0,51,same,0016facc,alike,NewBspFrame
-104d3f00,17,new,,,FUN_104d3f00
+104d3f00,17,replaced,,"reviewed: renderer: the constructor of the object whose methods (104d3f20, 104d3ff0) are the PC's RenderLevel pieces #40 settled as replaced",FUN_104d3f00
 104d3f20,188,replaced,,"reviewed: renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port",FUN_104d3f20
 104d3ff0,106,replaced,,"reviewed: renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port",FUN_104d3ff0
 104d4060,7,replaced,,"reviewed: renderer: part of the PC's RenderLevel (bsp frames, world distortion pass, light priorities and their sort, its memory count); UnRenderLevel.cpp's RenderLevel (the xbox's) covers this for the port",FUN_104d4060
@@ -13373,7 +13373,7 @@ address,size,status,xbox,how,name
 10514ec0,177,same,0016834b,name,virtual USkeletalMesh::GetCollisionBoundingBox(class AActor const *) const
 10514f71,20,library,,,Catch@10514f71
 10514f85,30,library,,,Catch@10514f85
-10514ff0,71,new,,,FUN_10514ff0
+10514ff0,71,same,0016619b,by hand,CompareInfluences
 10515040,3,unused,,nothing reaches it,USkeletalMesh::NormalizeInfluences(int)
 10515050,6,unused,,nothing reaches it,USkeletalMesh::RenderPreProcess(void)
 105151f0,32,unused,,nothing reaches it,FUN_105151f0
@@ -14748,7 +14748,7 @@ address,size,status,xbox,how,name
 105684a0,73,inline,,"reviewed: a struct's constructor (two FStrings), which the xbox inlines into UNetConnection::Serialize's TArray serialiser",FUN_105684a0
 10568610,17,unused,,nothing reaches it,FUN_10568610
 105686a0,31,unused,,nothing reaches it,FUN_105686a0
-105686c0,5,new,,,FUN_105686c0
+105686c0,5,same,00052f98,by hand,FUN_105686c0
 10568700,13,inline,,reviewed: an empty or trivial default virtual from the pc's headers (a network or demo class's vtable),FUN_10568700
 10568710,34,inline,,reviewed: compiler-generated deleting destructor,FUN_10568710
 10568740,339,unused,,nothing reaches it,FUN_10568740
@@ -15015,7 +15015,7 @@ address,size,status,xbox,how,name
 10570540,509,same,00055b83,"name; reviewed: checked by hand: blocks of 0x40000 bytes sorted with appQsort, as ours",FCodecBWT::Encode
 1057074b,20,library,,,Catch@1057074b
 1057075f,30,library,,,Catch@1057075f
-10570780,90,new,,,FUN_10570780
+10570780,90,same,00055ce0,by hand,FCodecBWT::CompareCompressPosition
 105707e0,539,same,00055d57,name: code 0.57; reviewed: checked by hand: the same 257 counts and 0x40001 buffers as ours,FCodecBWT::Decode
 105709fe,20,library,,,Catch@105709fe
 10570a12,30,library,,,Catch@10570a12
@@ -15035,7 +15035,7 @@ address,size,status,xbox,how,name
 105711a0,83,same,00056179,name,FCodecFull::Encode
 105711f3,20,library,,,Catch@105711f3
 10571207,30,library,,,Catch@10571207
-10571230,4,review,,"in our source, but no Xbox function matched",FCodecFull::Decode
+10571230,4,same,00056194,by hand,FCodecFull::Decode
 10571240,95,same,00056198,name,FCodecFull::Decode
 1057129f,20,library,,,Catch@1057129f
 105712b3,29,library,,,Catch@105712b3
@@ -15082,9 +15082,9 @@ address,size,status,xbox,how,name
 10572e60,38,inline,,inlined into FCodecHuffman::Encode on the Xbox,FUN_10572e60
 10572e90,92,inline,,"reviewed: TArray::operator=, from our headers' templates",FUN_10572e90
 10572ef0,78,inline,,"reviewed: a TArray taking over another's memory, from our headers' templates",FUN_10572ef0
-10572f40,102,new,,,FUN_10572f40
-10572fb0,25,new,,,FUN_10572fb0
-10572fd0,25,new,,,FUN_10572fd0
+10572f40,102,same,00058fc6,by hand: calls 1/2; code 0.33; reviewed: checked by hand: UPendingLevel's constructor as the xbox's: its two strings start empty; the pc's FString constructor is an import,FUN_10572f40
+10572fb0,25,same,00058ff7,by hand,UNetPendingLevel::UNetPendingLevel (ghidra text)
+10572fd0,25,same,00059010,by hand,UDemoPlayPendingLevel::UDemoPlayPendingLevel (ghidra text)
 10572ff0,726,same,0005b47f,name,"UNetConnection::UNetConnection(class UNetDriver *, class FURL const &)"
 105732c6,20,library,,,Catch@105732c6
 105732da,30,library,,,Catch@105732da
@@ -15098,8 +15098,8 @@ address,size,status,xbox,how,name
 105738b0,2793,changed,0005a98f,"name: strings +0 -2; calls 56/95; code 0.50; reviewed: has no RETRY_CONNECTION; the other commands, MAPFILE checked earlier, are the xbox's",UNetPendingLevel::NotifyReceivedText
 10574399,20,library,,,Catch@10574399
 105743ad,30,library,,,Catch@105743ad
-105743d0,10,new,,,FUN_105743d0
-105743e0,10,review,,"in our source, but no Xbox function matched",UDownload::DownloadDone
+105743d0,10,same,0005b417,by hand,UNetPendingLevel::InternalConstructor
+105743e0,10,same,0005b421,by hand,UDownload::DownloadDone
 105743f0,1370,same,0005be93,name: calls 26/31; code 0.47; reviewed: checked by hand: as ours,virtual UDownload::DownloadDone(void)
 1057494a,20,library,,,Catch@1057494a
 1057495e,30,library,,,Catch@1057495e
@@ -15201,13 +15201,13 @@ address,size,status,xbox,how,name
 10577b90,253,same,0007e781,"by hand: code 0.50; reviewed: checked by hand: KMemResize (xbox 0007e781): a null block is created, else uncounted, reallocated and counted again; the pc, as the xbox, counts the new size from the old block, where ours asks the new one (a port difference already marked)",KMemResize
 10577c8d,20,library,,,Catch@10577c8d
 10577ca1,30,library,,,Catch@10577ca1
-10577cc0,23,new,,,FUN_10577cc0
-10577ce0,41,new,,,FUN_10577ce0
-10577d10,30,new,,,FUN_10577d10
+10577cc0,23,same,0007e812,by hand,KPoolReset
+10577ce0,41,same,0007e829,by hand,KPoolInit
+10577d10,30,same,0007e84f,by hand,KPoolDestroy
 10577d30,50,same,0007e86d,"by hand; reviewed: checked by hand: KPoolGetStruct (xbox 0007e86d): each struct allocated on its own, aligned when the pool asks, the used count raised when it worked, as ours",KPoolGetStruct
 10577d70,79,same,0007e899,string,KPoolPutStruct
-10577dc0,10,new,,,FUN_10577dc0
-10577dd0,13,new,,,KDebugShow
+10577dc0,10,same,0007e8e7,by hand,KPoolGetUsed
+10577dd0,13,same,0007e8f1,by hand,KDebugShow
 10577de0,81,same,0007e8fe,"by hand; reviewed: checked by hand: KMessageOutput (xbox 0007e8fe), karma's four outputs: the text to the log, as ours",KDebugShow
 10577e31,20,library,,,Catch@10577e31
 10577e45,30,library,,,Catch@10577e45
@@ -15294,8 +15294,8 @@ address,size,status,xbox,how,name
 1057ca93,8,library,,,Catch@1057ca93
 1057ca9b,23,library,,,Catch@1057ca9b
 1057cab2,30,library,,,Catch@1057cab2
-1057caf0,276,same,00081dec,alike,KBodyIsAwake
-1057cc10,281,new,,,FUN_1057cc10
+1057caf0,276,same,00081dec,calls,KBodyIsAwake
+1057cc10,281,same,00081efa,by hand,KAutoDisableLastPartition
 1057cd30,1407,same,0008201f,calls: arguments; code 0.50; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,KIntegrateTransforms
 1057d2c0,755,same,00082535,alike,KPredictComTransform
 1057d5c0,213,same,000827f8,calls,GetModels
@@ -15358,7 +15358,7 @@ address,size,status,xbox,how,name
 1057f4d0,968,inline,,inlined into KBuildTriList on the Xbox,KAddBSPTriangles
 1057f898,20,library,,,Catch@1057f898
 1057f8ac,29,library,,,Catch@1057f8ac
-1057f8d0,26,new,,,FUN_1057f8d0
+1057f8d0,26,same,00084136,by hand,KMemCreateAligned
 1057f8f0,516,same,00084150,calls,KFindNearestActorBody
 1057faf7,20,library,,,Catch@1057faf7
 1057fb0b,30,library,,,Catch@1057fb0b
@@ -15746,7 +15746,7 @@ address,size,status,xbox,how,name
 10592cf0,97,inline,,inlined into MdtConstraintCreateFromMeFJoint on the Xbox,FUN_10592cf0
 10592d60,103,same,00165bf0,calls,MdtConstraintBodySetPositionRel
 10592e10,38,unused,,nothing reaches it,FUN_10592e10
-10592e40,575,new,,,FUN_10592e40
+10592e40,575,library,,"reviewed: the karma physics library (MathEngine): a helper MdtConstraintCreateFromMeFJoint calls, which the xbox's (00196f30) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10592e40
 10593080,623,same,00165e00,calls,MdtConstraintBodySetAxesRel
 10593340,24,same,00165fc0,calls,MdtConstraintSetSortKey
 105933c0,77,same,00184590,calls,MdtBSJointCreate
@@ -15797,13 +15797,13 @@ address,size,status,xbox,how,name
 105941d0,9,inline,,inlined into KDrawConstraint on the Xbox,FUN_105941d0
 105941e0,10,inline,,inlined into MdtLimitDriveToPosition on the Xbox,FUN_105941e0
 105941f0,10,same,00184d00,calls,MdtLimitGetLowerLimit
-10594200,10,same,00184d10,calls,MdtLimitGetUpperLimit
+10594200,10,same,00184d10,by hand,MdtLimitGetUpperLimit
 10594210,13,same,00184d20,calls,MdtLimitGetPosition
 105943a0,47,same,00184d30,calls,MdtLimitSetLimited
 105943d0,50,same,00184d60,alike,MdtLimitActivate
 10594440,53,same,00184da0,alike,MdtLimitActivateMotor
 10594480,86,same,00184de0,alike,MdtLimitSetLimitedForceMotor
-105945a0,26,new,,,FUN_105945a0
+105945a0,26,same,00184e90,by hand,MeDictCompareKeys
 105945c0,283,same,00184eb0,alike,MdtConvertVector
 105946e0,573,same,00184fd0,calls: code 0.12; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MdtConvertPoint
 10594920,5,same,00185060,calls,thunk_FUN_00184eb0 (ghidra text)
@@ -15826,7 +15826,7 @@ address,size,status,xbox,how,name
 10595180,12,same,001859d0,calls,MdtBodyGetTransformPtr
 10595190,154,same,001859e0,calls: code 0.50; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MdtBodyGetTransform
 10595240,13,same,00185a00,calls,MdtBodyGetMass
-10595250,49,review,00185a10,calls: code 0.38,MdtBodyGetInertiaTensor
+10595250,49,same,00185a10,calls: code 0.38; reviewed: checked by hand: the karma library as the xbox's: MdtBodyGetInertiaTensor: copies the 3x3 tensor; the builds lay the copy out differently,MdtBodyGetInertiaTensor
 10595290,37,inline,,inlined into KGetRigidBodyState on the Xbox,FUN_10595290
 105952c0,46,same,00185a60,calls,MdtBodyGetQuaternion
 10595350,37,same,00185a90,calls,MdtBodyGetLinearVelocity
@@ -15847,12 +15847,12 @@ address,size,status,xbox,how,name
 10595c30,397,same,00185f60,calls,MdtBodySetInertiaTensor
 10595dc0,250,same,00185e70,alike,MdtBodyUpdateInvInertia
 10595f40,128,same,00186110,calls,MdtBodySetCenterOfMassRelativePosition
-10595fc0,148,unused,,nothing reaches it,FUN_10595fc0
+10595fc0,148,unused,002119ab,"alike: floats -0.25; calls 1/1; arguments; code 0.24; reviewed: nothing calls it or takes its address; the similarity pass pairs it with the xbox's 002119ab, which is ctgame's GetFollowLocation (pc 1002c940)",UGOAL_Follow::GetFollowLocation
 10596120,108,same,00186190,calls,MdtBodyDisable
 10596190,120,same,00186200,calls,MdtBodyEnable
 10596210,16,same,00186280,calls,MdtBodyIsEnabled
-10596220,33,same,00186290,alike,MdtBodyResetForces
-10596250,57,same,001862c0,alike,MdtBodyResetImpulses
+10596220,33,same,00186290,calls,MdtBodyResetForces
+10596250,57,same,001862c0,calls,MdtBodyResetImpulses
 10596290,66,same,00186300,calls,MdtBodyForAllConstraints
 10596420,37,same,00186350,calls,MdtBodyAddForce
 105964f0,37,same,00186380,calls,MdtBodyAddTorque
@@ -15907,7 +15907,7 @@ address,size,status,xbox,how,name
 10597e20,324,same,0018b830,alike,MdtSplitConstraintPriority
 10597f70,70,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10597f70
 10597fc0,65,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10597fc0
-10598010,36,new,,,FUN_10598010
+10598010,36,same,0018b980,by hand,MdtSplitHigherPriority
 10598040,386,same,0018ba00,alike,MdtSplitTrimContactGroup
 105981d0,246,same,0018bb90,alike,MdtSplitMergeGroups
 105982d0,171,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105982d0
@@ -16031,9 +16031,9 @@ address,size,status,xbox,how,name
 105a2070,20,same,001a72d0,calls,MdtKeaConstraintsReset
 105a2090,192,inline,,inlined into MdtPackPartition on the Xbox,FUN_105a2090
 105a2150,43,inline,,inlined into MdtPackPartition on the Xbox,FUN_105a2150
-105a21f0,508,same,001a73e0,alike,MdtKeaEndConstraint
+105a21f0,508,same,001a73e0,calls,MdtKeaEndConstraint
 105a23f0,1193,same,001a7ba0,alike,MdtKeaAddBallRows
-105a28a0,546,new,,,FUN_105a28a0
+105a28a0,546,same,001a8050,"by hand: code 0.20; reviewed: checked by hand: the karma library as the xbox's: MdtBSJointAddRows: the pc inlines the matrix helpers (0x001a70f0, 0x0018d050) the xbox calls",MdtBSJointAddRows
 105a2ad0,3144,library,001a8330,"calls: calls 5/9; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",MdtContactAddRows
 105a3720,59,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105a3720
 105a3760,196,same,001a8b60,alike,MdtContactGroupAddRows
@@ -16041,24 +16041,24 @@ address,size,status,xbox,how,name
 105a4280,92,inline,,inlined into MdtHingeAddRows on the Xbox,FUN_105a4280
 105a42e0,194,same,001a76e0,alike,MdtKeaAddStopRow
 105a43b0,295,same,001a75e0,alike,MdtKeaSetStopRow
-105a44e0,381,new,,,FUN_105a44e0
-105a4660,261,new,,,FUN_105a4660
+105a44e0,381,library,,"reviewed: the karma physics library (MathEngine): a helper 105a4280 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105a44e0
+105a4660,261,library,,"reviewed: the karma physics library (MathEngine): a helper 105a44e0 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105a4660
 105a4770,255,same,001a7ac0,alike,MdtLimitUpdatePosition
-105a4870,3369,new,,,FUN_105a4870
-105a55a0,105,inline,,inlined into MdtFixedPathAddRows on the Xbox,FUN_105a55a0
-105a5610,92,new,,,FUN_105a5610
-105a5670,3549,review,001ae5c0,alike: floats +0.0001; calls 3/3,MdtSpring6AddRows
+105a4870,3369,same,001a98f0,"by hand: code 0.50; reviewed: checked by hand: the karma library as the xbox's: MdtPrismaticAddRows: the builds call and inline different row helpers (0x001a76e0, 0x001a7870)",MdtPrismaticAddRows
+105a55a0,105,inline,,inlined into MdtCarWheelAddRows on the Xbox,FUN_105a55a0
+105a5610,92,same,001a70f0,calls: arguments; code 0.44; reviewed: checked by hand: the karma library as the xbox's: MeMatrix4MultiplyMatrix; the xbox build passes arguments in registers,MeMatrix4MultiplyMatrix
+105a5670,3549,same,001aa9f0,by hand,MdtCarWheelAddRows
 105a6450,1302,same,001abbd0,alike,MdtFixedPathAddRows
-105a6970,1342,new,,,FUN_105a6970
-105a6eb0,4509,same,001ac5d0,alike,MdtSkeletalAddRows
+105a6970,1342,same,001ac070,by hand,MdtUniversalAddRows
+105a6eb0,4509,same,001ac5d0,by hand,MdtSkeletalAddRows
 105a8a40,3025,same,001ad970,alike,MdtAngular3AddRows
-105a9620,2980,new,,,FUN_105a9620
+105a9620,2980,same,001ae5c0,by hand,MdtSpring6AddRows
 105aa890,2054,same,001af280,alike,MdtConeLimitAddRows
 105ab0a0,1359,same,001af9f0,alike,MdtKeaAddBallRowsLocal
-105ab5f0,3790,new,,,FUN_105ab5f0
-105ac4c0,76,new,,,FUN_105ac4c0
-105ac510,82,new,,,FUN_105ac510
-105ac570,156,new,,,FUN_105ac570
+105ab5f0,3790,same,001aff60,by hand: floats +0.5; calls 10/0; arguments; code 0.32; reviewed: checked by hand: the karma library as the xbox's: MdtRPROJointAddRows: ghidra splits the xbox's at 0x001b001b; the pc calls ten helpers the xbox inlines,MdtRPROJointAddRows
+105ac4c0,76,library,,"reviewed: the karma physics library (MathEngine): a helper MdtRPROJointAddRows calls, which the xbox's (001aff60) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ac4c0
+105ac510,82,library,,"reviewed: the karma physics library (MathEngine): a helper MdtRPROJointAddRows calls, which the xbox's (001aff60) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ac510
+105ac570,156,library,,"reviewed: the karma physics library (MathEngine): a helper MdtRPROJointAddRows calls, which the xbox's (001aff60) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ac570
 105ac610,304,same,00188820,calls,McdModelSetBody
 105ac740,269,same,00188710,string,McdModelMoveConstraint
 105ac8c0,10,same,00188700,calls,McdModelGetBody
@@ -16098,7 +16098,7 @@ address,size,status,xbox,how,name
 105addf0,16,same,001881f0,calls,McdModelGetMaterial
 105ade60,11,same,00188200,calls,McdModelGetSortKey
 105adea0,70,same,00189090,calls,McdGeometryInit
-105adef0,60,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105adef0
+105adef0,60,library,001890e0,"calls; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",McdGeometryDestroyDefault
 105adf50,12,inline,,inlined into KGMDestroyGeometry on the Xbox,FUN_105adf50
 105adf60,13,same,00189130,calls,McdGeometryIncrementReferenceCount
 105adf70,13,same,00189140,calls,McdGeometryDecrementReferenceCount
@@ -16107,7 +16107,7 @@ address,size,status,xbox,how,name
 105adfe0,27,same,00189190,calls,McdGeometryGetLineSegIntersect
 105ae030,40,same,001891b0,calls,McdGeometryGetBSphere
 105ae0a0,30,same,001891e0,calls,McdGeometryGetMassProperties
-105ae0c0,40,new,,,FUN_105ae0c0
+105ae0c0,40,library,,"reviewed: the karma physics library (MathEngine): a helper McdAggregateDebugDraw calls, which the xbox's (0018a810) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ae0c0
 105ae0f0,258,same,0018ca50,alike,McdInit
 105ae290,138,same,0018cb60,calls,McdTerm
 105ae320,30,same,0018cbf0,calls,McdFrameworkAddHook
@@ -16119,7 +16119,7 @@ address,size,status,xbox,how,name
 105ae5c0,26,same,0018cd60,calls,McdFrameworkGetInteraction
 105ae5e0,28,same,0018cd80,calls,McdFrameworkGetInteractionWarned
 105ae600,32,same,0018cda0,calls,McdFrameworkSetInteractionWarned
-105ae620,25,inline,,inlined into McdSphylSetLineSegIntersect on the Xbox,FUN_105ae620
+105ae620,25,same,0018cdc0,by hand,McdFrameworkSetLineSegIntersect
 105ae660,826,same,00188980,calls,McdBatchAddAggregate
 105ae9a0,779,unused,,nothing reaches it,FUN_105ae9a0
 105aecb0,566,unused,,nothing reaches it,FUN_105aecb0
@@ -16133,29 +16133,29 @@ address,size,status,xbox,how,name
 105af5f0,96,same,00189750,alike,McdAggregateCreate
 105af650,187,same,001897c0,calls,McdAggregateAddElement
 105af710,45,same,00189880,alike,McdAggregateRemoveElement
-105af740,10,same,001b3690,calls,McdModelGetAngularVelocityPtr
+105af740,10,same,001b3690,by hand,McdModelGetAngularVelocityPtr
 105af750,10,inline,,inlined into McdGeometryInstanceSetGeometry on the Xbox,FUN_105af750
 105af760,31,same,001898c0,calls,McdAggregateGetElementGeometry
 105af780,29,library,001898e0,"calls; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",McdAggregateGetElementTransformPtr
 105af7a0,72,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105af7a0
-105af7f0,550,new,,,FUN_105af7f0
+105af7f0,550,same,00189950,by hand,McdAggregateGetAABB
 105afa20,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_105afa20
 105afa30,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_105afa30
-105afa40,891,new,,,FUN_105afa40
-105afdc0,1058,new,,,FUN_105afdc0
-105b01f0,39,new,,,FUN_105b01f0
-105b0220,63,new,,,FUN_105b0220
-105b0260,93,new,,,FUN_105b0260
-105b02c0,93,new,,,FUN_105b02c0
+105afa40,891,same,0018a040,by hand,McdAggregateGetMassProperties
+105afdc0,1058,same,00189b90,by hand: calls 8/4; arguments; reviewed: checked by hand: the karma library as the xbox's: McdCombineMassProperties: the pc calls eight helpers where the xbox calls four,McdCombineMassProperties
+105b01f0,39,library,,"reviewed: the karma physics library (MathEngine): a helper McdCombineMassProperties calls, which the xbox's (00189b90) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b01f0
+105b0220,63,library,,"reviewed: the karma physics library (MathEngine): a helper McdCombineMassProperties calls, which the xbox's (00189b90) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b0220
+105b0260,93,library,,"reviewed: the karma physics library (MathEngine): a helper McdCombineMassProperties calls, which the xbox's (00189b90) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b0260
+105b02c0,93,library,,"reviewed: the karma physics library (MathEngine): a helper McdCombineMassProperties calls, which the xbox's (00189b90) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b02c0
 105b0320,233,same,00189670,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MultiplyMatrix3
-105b0410,95,new,,,FUN_105b0410
-105b0470,61,new,,,FUN_105b0470
-105b04b0,571,new,,,FUN_105b04b0
-105b06f0,819,new,,,FUN_105b06f0
-105b0a30,441,new,,,FUN_105b0a30
+105b0410,95,library,,"reviewed: the karma physics library (MathEngine): a helper McdCombineMassProperties calls, which the xbox's (00189b90) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b0410
+105b0470,61,library,,"reviewed: the karma physics library (MathEngine): a helper McdCombineMassProperties calls, which the xbox's (00189b90) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b0470
+105b04b0,571,library,,"reviewed: the karma physics library (MathEngine): a helper McdCombineMassProperties calls, which the xbox's (00189b90) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b04b0
+105b06f0,819,same,0018a350,by hand,McdAggregateIntersect
+105b0a30,441,same,0018a640,by hand,McdAggregateLineSegIntersect
 105b0bf0,82,same,0018a7b0,calls,McdAggregateRegisterAllInteractions
-105b0c50,184,new,,,FUN_105b0c50
-105b0d10,20,same,0018cdc0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdFrameworkSetLineSegIntersect
+105b0c50,184,same,0018a810,by hand: code 0.41; reviewed: checked by hand: the karma library as the xbox's: McdAggregateDebugDraw: the pc inlines MeMatrix4MultiplyMatrix,McdAggregateDebugDraw
+105b0d10,20,inline,,"inlined into McdAggregateRegisterInteractions on the Xbox; reviewed: checked by hand: registers the aggregate's line segment test (105b0a30) for geometry type 8, which the xbox's McdAggregateRegisterInteractions (0018a890) does in place; it had been paired with the setter it calls",FUN_105b0d10
 105b0d30,21,same,0018a890,calls,McdAggregateRegisterInteractions
 105b0d50,45,same,0018aa00,calls,McdModelPairContainerCreate
 105b0d80,26,inline,,inlined into McdModelPairContainerCreate on the Xbox,FUN_105b0d80
@@ -16172,7 +16172,7 @@ address,size,status,xbox,how,name
 105b10e0,96,same,0018e5b0,alike,McdHello
 105b1140,54,same,0018e610,calls,McdGoodbye
 105b1180,264,same,0018e650,alike,McdIntersect
-105b13e0,63,new,,,FUN_105b13e0
+105b13e0,63,inline,,inlined into McdAggregateLineSegIntersect on the Xbox,FUN_105b13e0
 105b1470,40,same,0018e7a0,calls,McdGoodbyeEach
 105b1560,50,same,0018dee0,string,McdNullRegisterType
 105b15a0,40,same,0018ddf0,calls,McdNullCreate
@@ -16193,7 +16193,7 @@ address,size,status,xbox,how,name
 105b1950,10,inline,,inlined into McdModelDestroy on the Xbox,FUN_105b1950
 105b1960,14,same,001b1420,calls,McdGeometryInstanceSetTransformPtr
 105b1980,10,inline,,inlined into McdModelGetMaterial on the Xbox,FUN_105b1980
-105b19c0,83,new,,,FUN_105b19c0
+105b19c0,83,inline,,inlined into McdAggregateIntersect on the Xbox,FUN_105b19c0
 105b1a20,16,same,001b14b0,calls,FUN_105b1a20
 105b1a30,256,same,001b3400,string,McdError
 105b1b30,40,inline,,inlined into McdError on the Xbox,FUN_105b1b30
@@ -16226,7 +16226,7 @@ address,size,status,xbox,how,name
 105b3260,127,same,001d2e90,calls,McdSweepSpaceSetActive
 105b32e0,41,unused,,nothing reaches it,FUN_105b32e0
 105b3330,43,inline,,inlined into McdSweepSpaceSetActive on the Xbox,FUN_105b3330
-105b3360,108,new,,,FUN_105b3360
+105b3360,108,library,,"reviewed: the karma physics library (MathEngine): a helper 105b2250 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b3360
 105b33d0,309,unused,,nothing reaches it,FUN_105b33d0
 105b3510,16,same,001d2e20,calls,McdSweepSpaceGetPairs
 105b3e50,74,same,001d2e30,calls,McdSweepSpaceBeginChanges
@@ -16244,7 +16244,7 @@ address,size,status,xbox,how,name
 105b4790,25,library,,"inlined into McdCylinderMaximumPoint on the Xbox; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b4790
 105b47b0,27,inline,,inlined into McdCylinderMaximumPoint on the Xbox,FUN_105b47b0
 105b4860,153,same,001871d0,alike,McdCylinderGetMassProperties
-105b4900,307,new,,,FUN_105b4900
+105b4900,307,same,00187270,by hand: strings +0 -1; floats +0.5; reviewed: checked by hand: the karma library as the xbox's: McdCylinderDebugDraw: debug drawing; the xbox's string is constant bytes read as text,McdCylinderDebugDraw
 105b4a40,5,inline,,inlined into McdBoxCreate on the Xbox,FUN_105b4a40
 105b4a50,50,same,00187be0,string,McdBoxRegisterType
 105b4a90,65,same,00187c20,calls,McdBoxCreate
@@ -16257,17 +16257,17 @@ address,size,status,xbox,how,name
 105b4e40,55,library,,"inlined into McdBoxMaximumPoint on the Xbox; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b4e40
 105b4e80,237,library,00187860,"calls; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",McdBoxMaximumPoint
 105b4f70,166,same,001879d0,alike,McdBoxGetMassProperties
-105b50e0,340,new,,,FUN_105b50e0
+105b50e0,340,same,00187a80,by hand,McdBoxDebugDraw
 105b5250,50,same,00188010,string,McdSphereRegisterType
 105b5290,47,same,00188050,calls,McdSphereCreate
 105b52c0,14,inline,,inlined into McdSphereCreate on the Xbox,FUN_105b52c0
 105b52d0,10,inline,,inlined into KGeometryInnerRadius on the Xbox,FUN_105b52d0
 105b52e0,5,inline,,a jump to FUN_105adef0: a thunk the linker or compiler makes,FUN_105b52e0
 105b52f0,286,same,00187c90,alike,McdSphereGetAABB
-105b5410,30,new,,,FUN_105b5410
+105b5410,30,same,00187db0,by hand,McdSphereGetBSphere
 105b5430,91,same,00187dd0,alike,McdSphereMaximumPoint
 105b5490,164,same,00187e30,alike,McdSphereGetMassProperties
-105b5540,291,new,,,FUN_105b5540
+105b5540,291,same,00187ee0,by hand,McdSphereDebugDraw
 105b5680,50,same,0018b0c0,string,McdSphylRegisterType
 105b56c0,58,same,0018b100,calls,McdSphylCreate
 105b5700,47,inline,,inlined into McdSphylCreate on the Xbox,FUN_105b5700
@@ -16276,7 +16276,7 @@ address,size,status,xbox,how,name
 105b5770,12,same,00186e80,calls,McdCylinderGetHeight
 105b5780,5,inline,,a jump to FUN_105adef0: a thunk the linker or compiler makes,FUN_105b5780
 105b5790,376,same,0018adb0,alike,McdSphylGetAABB
-105b5910,33,new,,,FUN_105b5910
+105b5910,33,same,0018af30,by hand,McdSphylGetBSphere
 105b5940,171,same,0018af60,alike,McdSphylMaximumPoint
 105b59f0,162,same,0018b010,alike,McdSphylGetMassProperties
 105b5aa0,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_105b5aa0
@@ -16285,7 +16285,7 @@ address,size,status,xbox,how,name
 105b5b70,50,same,00196e00,string,McdTriangleListRegisterType
 105b5bb0,74,same,00196e40,calls,McdTriangleListCreate
 105b5c00,137,same,00196990,alike,McdTriangleListSetBox
-105b5d20,20,new,,,FUN_105b5d20
+105b5d20,20,same,00196a20,by hand,McdTriangleListDestroy
 105b5d40,698,same,00196a40,alike,McdTriangleListGetAABB
 105b6080,67,same,00196d00,alike,McdTriangleListGetBSphere
 105b60d0,37,same,00196d50,string,McdTriangleListMaximumPoint
@@ -16296,11 +16296,11 @@ address,size,status,xbox,how,name
 105b6180,528,library,001b6dc0,"calls; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",McdResultAddContact
 105b6390,803,same,001b7e00,alike,McdSphylPlaneIntersect
 105b66c0,67,same,001b8130,calls,McdSphylPlaneRegisterInteraction
-105b6710,893,new,,,FUN_105b6710
-105b6a90,31,new,,,FUN_105b6a90
-105b6ab0,51,new,,,FUN_105b6ab0
+105b6710,893,same,001b8180,by hand,McdSphylSphereIntersect
+105b6a90,31,inline,,inlined into McdSphylSphereIntersect on the Xbox,FUN_105b6a90
+105b6ab0,51,inline,,inlined into McdSphylSphereIntersect on the Xbox,FUN_105b6ab0
 105b6af0,67,same,001b83d0,calls,McdSphylSphereRegisterInteraction
-105b6b40,909,new,,,FUN_105b6b40
+105b6b40,909,same,001b8420,by hand,McdSphylSphylIntersect
 105b6ed0,67,same,001b8700,calls,McdSphylSphylRegisterInteraction
 105b6f20,2883,same,001b8750,alike,McdSphylBoxIntersect
 105b7a70,67,same,001b9290,calls,McdSphylBoxRegisterInteraction
@@ -16310,17 +16310,17 @@ address,size,status,xbox,how,name
 105b8e50,3760,same,001b6f90,calls,McdSphylTriangleIntersect
 105b9d00,67,same,001ba500,calls,McdSphylTriangleListRegisterInteraction
 105b9d50,357,same,001ba550,alike,McdSphereRayIntersect
-105b9ec0,1457,new,,,FUN_105b9ec0
+105b9ec0,1457,same,001ba6b0,by hand,McdSphylLineSegIntersect
 105ba480,20,same,001bab80,calls,McdSphylSetLineSegIntersect
 105ba4a0,1233,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ba4a0
 105ba980,39,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ba980
 105ba9b0,102,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ba9b0
-105baa20,25,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105baa20
+105baa20,25,library,,"inlined into McdSphereLineSegIntersect on the Xbox; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105baa20
 105baa40,33,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105baa40
 105baa70,33,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105baa70
-105baaa0,35,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105baaa0
+105baaa0,35,library,,"inlined into McdCylinderLineSegIntersect on the Xbox; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105baaa0
 105baad0,90,same,00187590,calls,McdTransformPoint
-105bab30,81,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105bab30
+105bab30,81,library,,"inlined into McdConvexMeshLineSegIntersect on the Xbox; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105bab30
 105bab90,2490,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105bab90
 105bb550,25,library,,"inlined into McdCylinderPlaneTest on the Xbox; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105bb550
 105bb570,35,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105bb570
@@ -16347,71 +16347,71 @@ address,size,status,xbox,how,name
 105be2b0,29,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105be2b0
 105be2d0,235,same,001bde60,alike,McdClosestPointOnSegment
 105be3c0,67,same,001be7b0,calls,McdSphereTriangleListRegisterInteraction
-105be410,1350,new,,,FUN_105be410
+105be410,1350,same,001be800,by hand,McdCylinderLineSegIntersect
 105be960,20,same,001bec30,calls,McdCylinderSetLineSegIntersect
-105be980,1800,new,,,FUN_105be980
+105be980,1800,library,,"reviewed: the karma physics library (MathEngine): a helper McdCylinderCylinderSeparatingAxis calls, which the xbox's (001bfc20) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105be980
 105bf090,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_105bf090
-105bf0a0,870,new,,,FUN_105bf0a0
-105bf410,1090,new,,,FUN_105bf410
-105bf860,1057,new,,,FUN_105bf860
-105bfc90,141,new,,,FUN_105bfc90
-105bfd20,206,new,,,FUN_105bfd20
-105bfdf0,9173,review,001bfc20,calls: floats +0.5; calls 10/17,McdCylinderCylinderSeparatingAxis
+105bf0a0,870,library,,"reviewed: the karma physics library (MathEngine): a helper 105be980 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105bf0a0
+105bf410,1090,library,,"reviewed: the karma physics library (MathEngine): a helper 105be980 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105bf410
+105bf860,1057,library,,"reviewed: the karma physics library (MathEngine): a helper 105be980 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105bf860
+105bfc90,141,same,001bf190,by hand,McdRimDistance
+105bfd20,206,same,001bf220,by hand,McdRimDistanceGradient
+105bfdf0,9173,same,001bfc20,"calls: floats +0.5; calls 10/17; reviewed: checked by hand: the karma library as the xbox's: McdCylinderCylinderSeparatingAxis: the pc calls its separating axis helpers (105c2250, 105c22b0, 10624c10 and others) where the xbox inlines some; its floats are theirs",McdCylinderCylinderSeparatingAxis
 105c21d0,64,same,001b5710,alike,McdVector3NormalizeLength
-105c2210,59,new,,,FUN_105c2210
-105c2250,89,new,,,FUN_105c2250
-105c22b0,89,new,,,FUN_105c22b0
-105c2310,419,new,,,FUN_105c2310
+105c2210,59,library,,"reviewed: the karma physics library (MathEngine): a helper McdCylinderCylinderSeparatingAxis calls, which the xbox's (001bfc20) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c2210
+105c2250,89,same,001bb770,by hand,McdVectorCrossAxis
+105c22b0,89,same,001bb7d0,by hand,McdAxisCrossVector
+105c2310,419,library,,"reviewed: the karma physics library (MathEngine): a helper McdCylinderCylinderSeparatingAxis calls, which the xbox's (001bfc20) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c2310
 105c24c0,620,same,001c1960,alike,McdCylinderCylinderIntersect
-105c2730,310,same,001baba0,alike,McdMatrix4RelativeTransform
+105c2730,310,same,001baba0,calls,McdMatrix4RelativeTransform
 105c2870,292,same,001bf2f0,alike,McdCylinderCylinderSafeTime
 105c29a0,71,same,001c1bd0,calls,McdCylinderCylinderRegisterInteraction
 105c29f0,667,same,001c1c20,alike,McdCylinderSphereContact
-105c2c90,475,new,,,FUN_105c2c90
+105c2c90,475,same,001c1fa0,by hand,McdCylinderSphereIntersect
 105c2e70,282,same,001c1e80,alike,McdCylinderSphereSafeTime
 105c2f90,67,same,001c20f0,calls,McdCylinderSphereRegisterInteraction
 105c2fe0,500,same,001c2810,alike,McdCylinderPlaneIntersect
 105c31e0,349,same,001c26b0,calls,McdCylinderPlaneTest
 105c3340,1178,inline,,inlined into McdCylinderPlaneTest on the Xbox,FUN_105c3340
-105c37e0,33,new,,,FUN_105c37e0
-105c3810,141,new,,,FUN_105c3810
-105c38a0,351,new,,,FUN_105c38a0
-105c3a00,317,new,,,FUN_105c3a00
+105c37e0,33,library,,"reviewed: the karma physics library (MathEngine): a helper 105c3340 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c37e0
+105c3810,141,library,,"reviewed: the karma physics library (MathEngine): a helper 105c3340 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c3810
+105c38a0,351,library,,"reviewed: the karma physics library (MathEngine): a helper 105c3340 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c38a0
+105c3a00,317,library,,"reviewed: the karma physics library (MathEngine): a helper 105c3340 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c3a00
 105c3b40,67,same,001c2a10,calls,McdCylinderPlaneRegisterInteraction
-105c3b90,2770,new,,,FUN_105c3b90
+105c3b90,2770,library,,"reviewed: the karma physics library (MathEngine): a helper McdBoxCylinderSeparatingAxis calls, which the xbox's (001c3b30) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c3b90
 105c4670,23,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c4670
-105c4690,169,new,,,FUN_105c4690
-105c4740,378,new,,,FUN_105c4740
-105c48c0,250,new,,,FUN_105c48c0
-105c49c0,870,new,,,FUN_105c49c0
-105c4d30,220,new,,,FUN_105c4d30
-105c4e10,2219,review,001c3b30,calls: calls 1/0,McdBoxCylinderSeparatingAxis
+105c4690,169,library,,"reviewed: the karma physics library (MathEngine): a helper 105c3b90 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c4690
+105c4740,378,library,,"reviewed: the karma physics library (MathEngine): a helper 105c3b90 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c4740
+105c48c0,250,library,,"reviewed: the karma physics library (MathEngine): a helper 105c3b90 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c48c0
+105c49c0,870,library,,"reviewed: the karma physics library (MathEngine): a helper 105c4d30 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c49c0
+105c4d30,220,library,,"reviewed: the karma physics library (MathEngine): a helper 105c3b90 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c4d30
+105c4e10,2219,same,001c3b30,"calls: calls 1/0; reviewed: checked by hand: the karma library as the xbox's: McdBoxCylinderSeparatingAxis: the pc moves the closest point search into 105c3b90, which the xbox does in place",McdBoxCylinderSeparatingAxis
 105c56c0,763,same,001c4410,alike,McdBoxCylinderIntersect
-105c59c0,246,new,,,FUN_105c59c0
+105c59c0,246,same,001c3090,by hand,McdBoxCylinderSafeTime
 105c5ac0,71,same,001c4720,calls,McdBoxCylinderRegisterInteraction
-105c5b10,630,new,,,FUN_105c5b10
-105c5d90,479,new,,,FUN_105c5d90
-105c5f70,583,new,,,FUN_105c5f70
-105c61c0,589,new,,,FUN_105c61c0
+105c5b10,630,same,001c4e30,by hand,McdBoxLineSegIntersect
+105c5d90,479,library,,"reviewed: the karma physics library (MathEngine): a helper McdBoxLineSegIntersect calls, which the xbox's (001c4e30) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c5d90
+105c5f70,583,same,001c4990,by hand,McdSphereLineSegIntersect
+105c61c0,589,same,001c4bd0,by hand,McdPlaneLineSegIntersect
 105c6410,20,same,001c5090,calls,McdBoxSetLineSegIntersect
 105c6430,20,same,001c4df0,calls,McdSphereSetLineSegIntersect
 105c6450,20,same,001c4e10,calls,McdPlaneSetLineSegIntersect
 105c6470,39,same,001c50b0,calls,McdSphereBoxPlaneRegisterInteractions
 105c64a0,27,same,001c50e0,calls,McdSphereBoxPlaneRegisterTypes
-105c64c0,1265,new,,,FUN_105c64c0
-105c69f0,4601,same,001e7510,alike,McdBoxBoxSweep
+105c64c0,1265,library,,"reviewed: the karma physics library (MathEngine): a helper McdSphylCylinderIntersect calls, which the xbox's (001b92e0) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c64c0
+105c69f0,4601,same,001e7510,calls,McdBoxBoxSweep
 105c7bf0,378,same,001e9330,alike,McdSpherePlaneIntersect
 105c7d70,377,same,001e91b0,alike,McdSpherePlaneSafeTime
 105c7ef0,67,same,001e94b0,calls,McdSpherePlaneRegisterInteraction
-105c7f40,746,new,,,FUN_105c7f40
-105c8230,35,new,,,FUN_105c8230
+105c7f40,746,same,001e9890,by hand: floats +1.0 +3.40282e+38 +-1.0; calls 8/9; reviewed: checked by hand: the karma library as the xbox's: McdBoxSphereIntersect: the pc inlines the xbox's 0x001e9500 and its floats; the rest calls the same helpers,McdBoxSphereIntersect
+105c8230,35,library,,"reviewed: the karma physics library (MathEngine): a helper McdBoxSphereIntersect calls, which the xbox's (001e9890) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c8230
 105c8260,234,same,001e97a0,alike,McdBoxSphereSafeTime
 105c8350,67,same,001e99c0,calls,McdBoxSphereRegisterInteraction
-105c83a0,563,new,,,FUN_105c83a0
-105c85e0,1545,new,,,FUN_105c85e0
-105c8bf0,141,new,,,FUN_105c8bf0
-105c8c80,351,new,,,FUN_105c8c80
-105c8de0,317,new,,,FUN_105c8de0
+105c83a0,563,same,001ea200,by hand: floats +0.0001; reviewed: checked by hand: the karma library as the xbox's: McdBoxPlaneIntersect: the 0.0001 tolerance sits here on the pc and in the helper (0x001ea000) on the xbox,McdBoxPlaneIntersect
+105c85e0,1545,same,001ea000,"by hand: floats +1.0 +-1.0 -0.0001; calls 12/1; code 0.50; reviewed: checked by hand: the karma library as the xbox's: McdBoxPlaneTest: as the xbox's helper, with the tolerance moved to its caller and its own helpers called rather than inlined",McdBoxPlaneTest
+105c8bf0,141,library,,"reviewed: the karma physics library (MathEngine): a helper McdBoxPlaneTest calls, which the xbox's (001ea000) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c8bf0
+105c8c80,351,library,,"reviewed: the karma physics library (MathEngine): a helper McdBoxPlaneTest calls, which the xbox's (001ea000) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c8c80
+105c8de0,317,library,,"reviewed: the karma physics library (MathEngine): a helper McdBoxPlaneTest calls, which the xbox's (001ea000) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c8de0
 105c8f20,312,same,001ea0c0,alike,McdBoxPlaneSafeTime
 105c9060,71,same,001ea370,calls,McdBoxPlaneRegisterInteraction
 105c90b0,46,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c90b0
@@ -16430,17 +16430,17 @@ address,size,status,xbox,how,name
 105c9cf0,3669,same,001ea7a0,calls: floats +-1.0 +1e-06; code 0.25; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,McdBoxBoxPoints
 105cab50,169,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105cab50
 105cac00,310,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105cac00
-105cad40,1695,new,,,FUN_105cad40
-105cb3e0,226,new,,,FUN_105cb3e0
+105cad40,1695,same,001eada0,by hand,McdBoxBoxSafeTime
+105cb3e0,226,inline,,inlined into McdBoxBoxSafeTime on the Xbox,FUN_105cb3e0
 105cb4d0,71,same,001ebc50,calls,McdBoxBoxRegisterInteraction
-105cb520,559,new,,,FUN_105cb520
-105cb750,455,new,,,FUN_105cb750
+105cb520,559,same,001ebca0,by hand,McdSphereSphereIntersect
+105cb750,455,same,001ebee0,by hand,McdSphereSphereSafeTime
 105cb920,67,same,001ec080,calls,McdSphereSphereRegisterInteraction
 105cb980,50,same,001b3c50,string,McdPlaneRegisterType
 105cb9c0,36,same,001b3810,calls,McdPlaneCreate
 105cb9f0,5,inline,,a jump to FUN_105adef0: a thunk the linker or compiler makes,FUN_105cb9f0
 105cba00,553,same,001b3840,alike,McdPlaneGetAABB
-105cbc30,27,new,,,FUN_105cbc30
+105cbc30,27,same,001b3a70,by hand,McdPlaneGetBSphere
 105cbc50,113,same,001b3a90,alike,McdPlaneMaximumPoint
 105cbcd0,94,same,001b3b10,alike,McdPlaneGetMassProperties
 105cbd30,59,same,001b3b70,alike,McdPlaneGetNormal
@@ -16454,9 +16454,9 @@ address,size,status,xbox,how,name
 105cc140,243,same,0018b660,alike,McdConvexMeshGetAABB
 105cc240,275,same,0018b550,alike,McdConvexMeshTransformBox
 105cc360,37,same,0018b760,alike,McdConvexMeshGetBSphere
-105cc390,25,new,,,FUN_105cc390
+105cc390,25,same,0018b790,by hand,McdConvexMeshMaximumPoint
 105cc3d0,24,unused,,nothing reaches it,FUN_105cc3d0
-105cc3f0,10,new,,,FUN_105cc3f0
+105cc3f0,10,inline,,inlined into McdConvexMeshLineSegIntersect on the Xbox,FUN_105cc3f0
 105cc440,29,unused,,nothing reaches it,FUN_105cc440
 105cc4a0,10,unused,,nothing reaches it,FUN_105cc4a0
 105cc4b0,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_105cc4b0
@@ -16472,32 +16472,32 @@ address,size,status,xbox,how,name
 105ccf90,41,same,001b2570,calls,McdConvexCoreRadius
 105ccfc0,290,same,001b25a0,alike,McdBoxSupportPoint
 105cd0f0,320,same,001b26d0,alike,McdConvexMeshSupport
-105cd230,234,same,001b2820,alike,McdConvexMeshSupportPoint
+105cd230,234,same,001b2820,calls,McdConvexMeshSupportPoint
 105cd320,183,same,001b2910,alike,McdConvexSupport
 105cd4c0,95,same,001b3d20,alike,McdConvexCacheInit
 105cd520,67,same,001b3d80,alike,McdConvexHello
 105cd570,38,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105cd570
-105cd5a0,657,same,001b3e00,alike,McdGJKIsDuplicate
-105cd840,282,same,001b40a0,alike,McdGJKComputePoint
-105cd960,92,new,,,FUN_105cd960
+105cd5a0,657,same,001b3e00,by hand,McdGJKIsDuplicate
+105cd840,282,same,001b40a0,by hand,McdGJKComputePoint
+105cd960,92,inline,,inlined into McdGJK on the Xbox,FUN_105cd960
 105cd9c0,67,same,001b41c0,calls,McdGJKFreeSlot
 105cda10,486,same,001b4230,calls: calls 3/1; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,McdGJKTriangleNormal
-105cdc00,102,new,,,FUN_105cdc00
-105cdc70,580,new,,,FUN_105cdc70
+105cdc00,102,library,,"reviewed: the karma physics library (MathEngine): a helper McdGJKTriangleNormal calls, which the xbox's (001b4230) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105cdc00
+105cdc70,580,library,,"reviewed: the karma physics library (MathEngine): a helper 105cdf90 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105cdc70
 105cdec0,205,same,001b44d0,alike,McdGJKSupport
-105cdf90,82,new,,,FUN_105cdf90
-105cdff0,127,same,001b45a0,alike,McdGJKUpdateDots
-105ce070,912,same,001b4620,alike,McdGJKDeterminants
-105ce400,860,new,,,FUN_105ce400
-105ce760,924,same,001b4cc0,calls: floats +1.0; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,McdConvexDistance
+105cdf90,82,inline,,inlined into McdGJK on the Xbox,FUN_105cdf90
+105cdff0,127,same,001b45a0,by hand,McdGJKUpdateDots
+105ce070,912,same,001b4620,by hand,McdGJKDeterminants
+105ce400,860,same,001b49b0,by hand,McdGJK
+105ce760,924,same,001b4cc0,calls; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,McdConvexDistance
 105ceb00,31,same,00165520,calls: floats -1.0; arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MeVector3Normalize
-105ceb20,98,new,,,FUN_105ceb20
+105ceb20,98,inline,,"inlined into McdConvexDistance on the Xbox; reviewed: the karma library: the second helper the pc's McdConvexDistance calls, which the xbox's (001b4cc0) inlines",FUN_105ceb20
 105ceb90,247,same,001b5040,calls,McdConvexWarmStart
 105cec90,518,same,001b50f0,alike,McdConvexContacts
-105ceea0,316,same,001b5300,alike,McdConvexTest
-105cefe0,21,new,,,FUN_105cefe0
+105ceea0,316,same,001b5300,calls,McdConvexTest
+105cefe0,21,same,001b5440,by hand,McdConvexIntersect
 105cf000,679,same,001b5460,alike,McdSphylConvexMeshIntersect
-105cf2b0,901,new,,,FUN_105cf2b0
+105cf2b0,901,same,001b5810,by hand,McdConvexMeshLineSegIntersect
 105cf640,20,same,001b5ba0,calls,McdConvexMeshSetLineSegIntersect
 105cf660,776,library,001b5bc0,"calls; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",McdConvexHullSlice
 105cf970,309,library,001e5250,"calls; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",McdConvexHullSupport
@@ -16508,7 +16508,7 @@ address,size,status,xbox,how,name
 105d0770,1,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_105d0770
 105d0780,101,same,001e2ad0,alike,McdClipNear
 105d07f0,41,inline,,inlined into McdClipPolygons on the Xbox,FUN_105d07f0
-105d0820,41,new,,,FUN_105d0820
+105d0820,41,library,,"reviewed: the karma physics library (MathEngine): a helper 105d09a0 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105d0820
 105d0850,33,inline,,inlined into McdClipPolygons on the Xbox,FUN_105d0850
 105d0880,55,same,001e2b40,alike,McdClipCompareX
 105d08c0,57,same,001e2b80,alike,McdClipCompareY
@@ -16518,15 +16518,15 @@ address,size,status,xbox,how,name
 105d0ac0,133,inline,,inlined into McdClipPolygons on the Xbox,FUN_105d0ac0
 105d0b50,196,inline,,inlined into McdClipPolygons on the Xbox,FUN_105d0b50
 105d0c20,1789,same,001e2fd0,calls,McdClipPolygons
-105d1320,54,new,,,FUN_105d1320
-105d1360,30,new,,,FUN_105d1360
-105d1380,209,new,,,FUN_105d1380
-105d1460,22,new,,,FUN_105d1460
-105d1480,283,same,001e3740,alike,McdEPARestore
+105d1320,54,library,,"reviewed: the karma physics library (MathEngine): a helper McdEPAInit calls, which the xbox's (001e3960) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105d1320
+105d1360,30,same,001e36a0,by hand,McdEPATriangleLess
+105d1380,209,same,001e36c0,calls,McdEPAAddTriangle
+105d1460,22,same,001b3330,calls,McdHeapPop
+105d1480,283,same,001e3740,calls,McdEPARestore
 105d15a0,255,same,001e3860,alike,McdEPASupport
-105d16a0,314,new,,,FUN_105d16a0
-105d17e0,549,new,,,FUN_105d17e0
-105d1a10,794,new,,,FUN_105d1a10
+105d16a0,314,same,001e3960,calls: code 0.18; reviewed: checked by hand: the karma library as the xbox's: McdEPAInit: the same calls; the builds inline different helpers,McdEPAInit
+105d17e0,549,same,001e3b10,calls,McdEPAValidate
+105d1a10,794,same,001e3cd0,by hand: vcalls -0xc; reviewed: checked by hand: the karma library as the xbox's: McdEPARun: eighteen calls on both; the pc calls through one more vtable slot,McdEPARun
 105d1d30,762,same,001e4070,calls,McdBoxFeatures
 105d2030,940,same,001e4370,calls,McdConvexMeshSlice
 105d23e0,244,same,001e4730,alike,McdConvexMeshFeatures
@@ -16556,7 +16556,7 @@ address,size,status,xbox,how,name
 105d4ff0,47,same,001b2480,calls,McdConvexHullBuild
 105d5170,24,same,001b24b0,calls,McdConvexHullGetFaceEdgeCount
 105d5190,32,same,001b24d0,calls,McdConvexHullGetFaceEdge
-105d51b0,27,new,,,FUN_105d51b0
+105d51b0,27,library,,"reviewed: the karma physics library (MathEngine): a helper 105d51d0 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105d51b0
 105d51d0,33,inline,,inlined into McdConvexHullGetFaceVertex on the Xbox,FUN_105d51d0
 105d5200,5,same,001b24f0,calls,McdConvexHullGetFaceVertex
 105d5210,23,same,001b2520,calls,McdConvexHullGetVertexEdgeCount
@@ -16585,7 +16585,7 @@ address,size,status,xbox,how,name
 105d5bd0,35,same,001d34c0,calls,qh_setlast
 105d5c00,156,same,001d34f0,alike,qh_setnew
 105d5ca0,319,same,001d3c20,alike,qh_setnew_delnthsorted
-105d5de0,48,new,,,FUN_105d5de0
+105d5de0,48,library,,"reviewed: the karma physics library (MathEngine): a helper qh_setnew_delnthsorted calls, which the xbox's (001d3c20) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105d5de0
 105d5e10,137,same,001d3590,string,qh_setprint
 105d5ea0,115,same,001d3620,string,qh_setreplace
 105d5f20,91,same,001d36a0,string,qh_setsize
@@ -16623,7 +16623,7 @@ address,size,status,xbox,how,name
 105da750,26,same,001d86d0,calls,qh_meminit
 105da770,197,same,001d86f0,string,qh_meminitbuffers
 105da840,242,same,001d87c0,string,qh_memsetup
-105da940,13,new,,,FUN_105da940
+105da940,13,same,001d8410,by hand,qh_intcompare
 105da950,143,same,001d88c0,string,qh_memsize
 105da9e0,314,same,001d8950,string,qh_memstatistics
 105dab20,77,same,001d8a90,calls,qh_addhash
@@ -16680,14 +16680,14 @@ address,size,status,xbox,how,name
 105dfe70,290,same,001dd670,string: floats -2.0; calls 3/6; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_degen_redundant_facet
 105dffa0,430,same,001dd880,string: floats -2.0; calls 5/10; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_degen_redundant_neighbors
 105e0150,907,same,001e0930,string,qh_find_newvertex
-105e04e0,23,new,,,FUN_105e04e0
+105e04e0,23,same,001dd5d0,by hand,qh_comparevisit
 105e0500,168,same,001ddbb0,alike,qh_findbest_test
 105e05b0,414,same,001ddc70,string,qh_findbestneighbor
 105e0750,551,same,001e24b0,string: calls 10/11; reviewed: checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing,qh_flippedmerges
 105e0980,732,same,001e1600,string,qh_forcedmerges
 105e0c60,455,same,001dffd0,string,qh_getmergeset
-105e0e30,33,new,,,FUN_105e0e30
-105e0e60,23,new,,,FUN_105e0e60
+105e0e30,33,same,001dd580,by hand,qh_compareangle
+105e0e60,23,same,001dd5b0,by hand,qh_comparemerge
 105e0e80,363,same,001e01a0,string,qh_getmergeset_initial
 105e0ff0,76,same,001dde10,calls,qh_hashridge
 105e1040,181,same,001dde60,alike,qh_hashridge_find
@@ -16813,15 +16813,15 @@ address,size,status,xbox,how,name
 105ec380,416,same,001f5cd0,alike,qh_countfacets
 105ec520,1482,same,001f3ce0,string,qh_detvnorm
 105ecaf0,146,same,001f4460,alike,qh_detvridge
-105ecb90,39,new,,,FUN_105ecb90
+105ecb90,39,same,001f3cb0,by hand,qh_compare_facetvisit
 105ecbc0,413,same,001f4500,string,qh_detvridge3
 105ecd60,555,same,001f46a0,string,qh_eachvoronoi
 105ed090,163,same,001f48d0,alike,qh_facet2point
 105ed140,347,same,001f5e70,alike,qh_facetvertices
 105ed2a0,186,same,001f4980,alike,qh_geomplanes
 105ed360,467,same,001f4a40,string,qh_markkeep
-105ed540,79,new,,,FUN_105ed540
-105ed590,32,new,,,FUN_105ed590
+105ed540,79,same,001f3c40,by hand,qh_compare_facetarea
+105ed590,32,same,001f3c90,by hand,qh_compare_facetmerge
 105ed5b0,475,same,001f5fe0,string,qh_markvoronoi
 105ed790,286,same,001f4c20,string,qh_order_vertexneighbors
 105ed8b0,1814,same,001f9db0,string,qh_printafacet
@@ -16922,8 +16922,8 @@ address,size,status,xbox,how,name
 105f8ec0,35,same,00185670,calls,MeDictFirst
 105f8f20,62,same,0007d8e9,calls,KNextUnpartitionedBody
 105f8fa0,12,same,001856e0,calls,MeDictAllowDupes
-105f9050,9,new,,,FUN_105f9050
-105f9060,12,new,,,FUN_105f9060
+105f9050,9,same,001856f0,by hand,MeDictAllocNode
+105f9060,12,same,00185700,by hand,MeDictFreeNode
 105f9090,22,same,00185710,calls,MeDictNodeInit
 105f9430,47,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105f9430
 105f9460,3,library,,"trivial (empty, or returns a constant): a body from a class declaration; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105f9460
@@ -16943,10 +16943,10 @@ address,size,status,xbox,how,name
 105f9840,22,same,00186de0,calls,MeInfo
 105f9880,22,same,00186e00,"by hand; reviewed: checked by hand: MeWarning, the same 22 bytes as the xbox's 0x00186e00: its arguments passed on to the warning handler. it had been paired with KDrawSphere",MeWarning
 105f98a0,22,same,00186e20,calls,MeFatalError
-105f9930,43,new,,,FUN_105f9930
-105f9960,14,new,,,FUN_105f9960
-105f9970,69,new,,,FUN_105f9970
-105f99c0,18,new,,,FUN_105f99c0
+105f9930,43,same,00189230,by hand,HashString
+105f9960,14,same,00189260,by hand,HashInt
+105f9970,69,same,00189270,by hand,CompareStrings
+105f99c0,18,same,001892c0,by hand,ComparePointers
 105f99e0,107,same,001892e0,alike,MeHashCreate
 105f9a50,32,same,00189650,calls,MeHashDestroy
 105f9a70,101,same,00189350,calls,MeHashEmpty
@@ -16988,9 +16988,9 @@ address,size,status,xbox,how,name
 105fc590,10,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105fc590
 105fc5a0,13,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105fc5a0
 105fc5b0,44,same,001b3290,calls,McdHeapInit
-105fc5e0,13,new,,,FUN_105fc5e0
-105fc5f0,101,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105fc5f0
-105fc660,179,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105fc660
+105fc5e0,13,same,001d8410,by hand,qh_intcompare
+105fc5f0,101,library,,"inlined into McdEPAAddTriangle on the Xbox; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105fc5f0
+105fc660,179,library,,"inlined into McdHeapPop on the Xbox; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105fc660
 105fc780,6,same,001b33f0,string,McdGetVersion
 105fc790,27,same,001b1660,string,McdDefaultDebugDrawLine
 105fc7b0,92,same,001ec0d0,string,MeOpen
@@ -17002,16 +17002,16 @@ address,size,status,xbox,how,name
 105fd440,2157,unused,,nothing reaches it,FUN_105fd440
 105fdce0,2636,unused,,nothing reaches it,FUN_105fdce0
 105fe730,80,same,001e6980,alike,McdVertexSetInit
-105fe780,9,new,,,FUN_105fe780
+105fe780,9,same,001e6970,by hand,McdVertexSetCompare
 105fe7a0,25,same,00185450,calls,MeDictLookup
 105fe7c0,102,same,001e69d0,alike,McdVertexSetAdd
 105fe8c0,24,same,001e6a40,calls,McdVertexSetPop
 105fe950,44,same,001ff500,alike,McdBlockPoolInit
-105fe980,63,new,,,FUN_105fe980
-105fea00,30,new,,,FUN_105fea00
+105fe980,63,inline,,inlined into McdEPAAddTriangle on the Xbox,FUN_105fe980
+105fea00,30,same,001ff570,by hand,McdBlockPoolPut
 105fea20,29,same,001ff5b0,calls,McdBlockPoolSetDictAllocator
 105fea40,5,inline,,a jump to FUN_105fe980: a thunk the linker or compiler makes,FUN_105fea40
-105fea50,19,new,,,FUN_105fea50
+105fea50,19,same,001ff590,by hand,McdBlockPoolFreeNode
 105fea70,7,unused,,nothing reaches it,FUN_105fea70
 105fea80,25,unused,,nothing reaches it,FUN_105fea80
 105feaa0,31,unused,,nothing reaches it,FUN_105feaa0
@@ -17029,7 +17029,7 @@ address,size,status,xbox,how,name
 105ff6f0,21,same,001921e0,calls,MeFAssetLookupModel
 105ff710,21,same,00192200,calls,MeAssetInstanceGetGeometryIterator
 105ff730,5,same,00189120,calls: arguments; code 0.50; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdGeometryGetReferenceCount
-105ff7e0,800,new,,,FUN_105ff7e0
+105ff7e0,800,library,,"reviewed: the karma physics library (MathEngine): a helper 105ff080 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ff7e0
 105ffb00,3508,same,00196f30,string,MdtConstraintCreateFromMeFJoint
 106008d0,41,same,0018cde0,calls,MeFModelCreate
 10600900,85,inline,,inlined into MeFModelCreate on the Xbox,FUN_10600900
@@ -17132,13 +17132,13 @@ address,size,status,xbox,how,name
 106032f0,21,inline,,inlined into MeFPartGetModel on the Xbox,FUN_106032f0
 10603330,21,same,00190d20,calls,MeFAssetLookupPart
 10603350,84,same,00190d90,calls,MeFAssetGetGeometriesSortedByName
-106033b0,67,new,,,FUN_106033b0
+106033b0,67,same,00190d40,by hand,MeFAssetComparePartNames
 10603400,84,same,00190de0,calls,MeFAssetGetModelsSortedByName
-10603460,67,new,,,FUN_10603460
+10603460,67,same,00190d40,by hand,MeFAssetComparePartNames
 106034b0,84,same,00190e30,calls,MeFAssetGetPartsSortedByName
-10603510,67,new,,,FUN_10603510
+10603510,67,same,00190d40,by hand,MeFAssetComparePartNames
 10603560,84,same,00190e80,calls,MeFAssetGetJointsSortedByName
-106035c0,67,new,,,FUN_106035c0
+106035c0,67,same,00190d40,by hand,MeFAssetComparePartNames
 10603890,10,same,0018d1d0,calls,MeFPartGetScale
 106038a0,10,same,00190ed0,calls,MeFAssetGetLengthScale
 106038d0,16,same,00190ee0,calls,MeFAssetSetRefPart
@@ -17651,13 +17651,13 @@ address,size,status,xbox,how,name
 10623860,282,inline,,inlined into McdSweepSpaceRemove on the Xbox,FUN_10623860
 10623980,166,same,001d2d00,calls,McdPairManagerFlush
 10623b50,935,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10623b50
-10623f00,859,new,,,FUN_10623f00
-10624260,104,new,,,FUN_10624260
-106242d0,161,new,,,FUN_106242d0
-10624380,612,same,001e8750,alike,McdBracketMinimum
+10623f00,859,library,,"reviewed: the karma physics library (MathEngine): a helper McdSphylSphylIntersect calls, which the xbox's (001b8420) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10623f00
+10624260,104,same,001e8630,by hand,McdLineSearchValue
+106242d0,161,same,001e86a0,by hand,McdLineSearchSlope
+10624380,612,same,001e8750,calls,McdBracketMinimum
 106245f0,1196,same,001e89c0,alike,McdBrentMinimum
-10624aa0,255,new,,,FUN_10624aa0
-10624c10,625,new,,,FUN_10624c10
+10624aa0,255,same,001e8e70,calls: code 0.50; reviewed: checked by hand: the karma library as the xbox's: McdLineMinimize: the same; the builds inline different helpers,McdLineMinimize
+10624c10,625,same,001e8f60,"by hand: floats -1.0; reviewed: checked by hand: the karma library as the xbox's: the support-function search McdCylinderCylinderSeparatingAxis calls: the same, with -1.0 a constant on the pc",McdConjugateGradientMinimize
 10624e90,58,same,001ca330,calls,MeIDPoolCreate
 10624ed0,26,inline,,inlined into MeIDPoolCreate on the Xbox,FUN_10624ed0
 10624ef0,8,inline,,inlined into MeIDPoolCreate on the Xbox,FUN_10624ef0

@@ -48,6 +48,7 @@ xbox,xbox_name,pc_name
 0002687d,,FRegistryObjectInfo::~FRegistryObjectInfo(void)
 0002755f,UObject::FindRootPath,FArchiveTraceRoute::FindShortestRootPath
 000279ec,,FRegistryObjectInfo::FRegistryObjectInfo(class FRegistryObjectInfo const &)
+00027aff,UTextBufferFactory::InternalConstructor (ghidra text),UObject::PostLoad
 00027f27,UClass::ResetConfig,UObject::ResetConfig(class UClass *)
 0002ac13,GetPackageLinker,"UObject::GetPackageLinker(class UObject *, char const *, unsigned long, class UPackageMap *, class FGuid *)"
 0002b65d,,FRotator::FRotator(void)
@@ -213,6 +214,7 @@ xbox,xbox_name,pc_name
 00054730,,UChannelDownload::UChannelDownload(void)
 00054897,thunk_FUN_000547cc (ghidra text),UActorChannel::Tick(void)
 000555fb,,FBitWriter::operator=(struct FBitWriter const &)
+00056194,,FCodecFull::Decode
 0005635b,,TArray::Remove
 000563b8,APlayerController::eventClientMessage,"APlayerController::ClientMessage(class FString const &, class FName)"
 0005641b,ClientSetMissingContent,"APlayerController::ClientSetMissingContent(int, class FString const &)"
@@ -223,6 +225,7 @@ xbox,xbox_name,pc_name
 00058b2f,,FInBunch::FInBunch(class FInBunch const &)
 00058b80,,FOutBunch::FOutBunch(class FOutBunch const &)
 0005a1d0,,FURL::FURL(class FURL const &)
+0005b421,UDemoPlayPendingLevel::InternalConstructor,UDownload::DownloadDone
 0005c674,Pack565,FColor::HiColor565(void) const
 0005ca8b,UTexture::LoadMips,UTexture::Load(void)
 0005df08,UTexture::ClearMips,UTexture::Clear(unsigned long)
@@ -271,6 +274,7 @@ xbox,xbox_name,pc_name
 0007dd91,KShouldCollide,ActorsShouldCollide
 0007dfab,McdBatchBuild,KBatchFlatten
 0007e28b,KGetRigidBodyState,AActor::KGetRigidBodyState(struct FKRigidBodyState *)
+0007e8f1,KPoolGetUnused,KDebugShow
 0007e8fe,KMessageOutput,KDebugShow
 0007e99e,KFatalHandler,KMessageHandler
 0007ebd9,KExec,KExecCommand
@@ -379,6 +383,7 @@ xbox,xbox_name,pc_name
 000a3c35,,UEngine::StaticConstructor(void)
 000a3c77,,FStatGraph::~FStatGraph(void)
 000a40e4,,FTempLineBatcher::~FTempLineBatcher(void)
+000a4133,UGlobalTempObjects::InternalConstructor (compiler generated),UGlobalTempObjects::Destroy
 000a4215,,FStats::operator=(class FStats const &)
 000a5df1,ALevelInfo::DestroyRegionConnections,ALevelInfo::CleanupRegions(void)
 000a5f02,AGameInfo::eventDetailChange,AGameInfo::DetailChange(void)
