@@ -1398,7 +1398,7 @@ namespace
             P[Axis] = static_cast<FLOAT>(atan2(static_cast<double>(P[V] - Center[V]), static_cast<double>(P[U] - Center[U])));
         }
         int (*const Compare[3])(const void*, const void*) = { McdClipCompare<0>, McdClipCompare<1>, McdClipCompare<2> };
-        qsort(Points, Count, 3 * sizeof(FLOAT), Compare[Axis]);
+        MeSort(Points, Count, 3 * sizeof(FLOAT), Compare[Axis]);
     }
 
     // 0x001e2e60. adds a point to the clipped polygon unless it repeats the last one. 1 when it lands on the first

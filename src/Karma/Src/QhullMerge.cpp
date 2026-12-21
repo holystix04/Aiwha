@@ -499,7 +499,7 @@ vertexT* qh_find_newvertex(vertexT* oldvertex, setT* vertices, setT* ridges)
             fprintf(qh_qh.ferr, "qh_find_newvertex: vertices not in ridges for v%d\n", oldvertex->id);
         return nullptr;
     }
-    qsort(reinterpret_cast<vertexT**>(&(vertices)->e[0].p), qh_setsize(vertices), sizeof(vertexT*), qh_comparevisit);
+    MeSort(reinterpret_cast<vertexT**>(&(vertices)->e[0].p), qh_setsize(vertices), sizeof(vertexT*), qh_comparevisit);
     if (qh_qh.PRINTstatistics)
     {
         size = qh_setsize(vertices);
@@ -789,9 +789,9 @@ void qh_getmergeset(facetT* facetlist)
     }
     nummerges = qh_setsize(qh_qh.facet_mergeset);
     if (qh_qh.ANGLEmerge)
-        qsort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_compareangle);
+        MeSort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_compareangle);
     else
-        qsort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_comparemerge);
+        MeSort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_comparemerge);
     if (qh_qh.POSTmerging)
     {
         zadd_(Zmergesettot2, nummerges);
@@ -838,9 +838,9 @@ void qh_getmergeset_initial(facetT* facetlist)
     }
     nummerges = qh_setsize(qh_qh.facet_mergeset);
     if (qh_qh.ANGLEmerge)
-        qsort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_compareangle);
+        MeSort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_compareangle);
     else
-        qsort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_comparemerge);
+        MeSort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_comparemerge);
     if (qh_qh.POSTmerging)
     {
         zadd_(Zmergeinittot2, nummerges);

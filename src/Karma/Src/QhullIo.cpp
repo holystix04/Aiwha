@@ -306,7 +306,7 @@ setT* qh_detvridge(vertexT* vertex)
             }
         }
     }
-    qsort(reinterpret_cast<facetT**>(&(centers)->e[0].p), qh_setsize(centers), sizeof(facetT*), qh_compare_facetvisit);
+    MeSort(reinterpret_cast<facetT**>(&(centers)->e[0].p), qh_setsize(centers), sizeof(facetT*), qh_compare_facetvisit);
     return centers;
 }
 
@@ -563,7 +563,7 @@ void qh_markkeep(facetT* facetlist)
     size = qh_setsize(facets);
     if (qh_qh.KEEParea)
     {
-        qsort(reinterpret_cast<facetT**>(&(facets)->e[0].p), size, sizeof(facetT*), qh_compare_facetarea);
+        MeSort(reinterpret_cast<facetT**>(&(facets)->e[0].p), size, sizeof(facetT*), qh_compare_facetarea);
         if ((count = size - qh_qh.KEEParea) > 0)
         {
             for (facetp = qh_setelems<facetT>(facets); (facet = *facetp++);)
@@ -576,7 +576,7 @@ void qh_markkeep(facetT* facetlist)
     }
     if (qh_qh.KEEPmerge)
     {
-        qsort(reinterpret_cast<facetT**>(&(facets)->e[0].p), size, sizeof(facetT*), qh_compare_facetmerge);
+        MeSort(reinterpret_cast<facetT**>(&(facets)->e[0].p), size, sizeof(facetT*), qh_compare_facetmerge);
         if ((count = size - qh_qh.KEEPmerge) > 0)
         {
             for (facetp = qh_setelems<facetT>(facets); (facet = *facetp++);)
@@ -2683,7 +2683,7 @@ void qh_printvneighbors(FILE* fp, facetT* facetlist, setT* facets, boolT printal
                 if (qh_qh.hull_dim == 3)
                     qh_order_vertexneighbors(vertex);
                 else if (qh_qh.hull_dim >= 4)
-                    qsort(reinterpret_cast<facetT**>(&(vertex->neighbors)->e[0].p), numneighbors, sizeof(facetT*), qh_compare_facetvisit);
+                    MeSort(reinterpret_cast<facetT**>(&(vertex->neighbors)->e[0].p), numneighbors, sizeof(facetT*), qh_compare_facetvisit);
                 for (neighborp = qh_setelems<facetT>(vertex->neighbors); (neighbor = *neighborp++);)
                     fprintf(fp, " %d", neighbor->visitid ? neighbor->visitid - 1 : -neighbor->id);
                 fprintf(fp, "\n");
@@ -2775,7 +2775,7 @@ void qh_printvoronoi(FILE* fp, int format, facetT* facetlist, setT* facets, bool
                 if (qh_qh.hull_dim == 3)
                     qh_order_vertexneighbors(vertex);
                 else if (qh_qh.hull_dim >= 4)
-                    qsort(reinterpret_cast<vertexT**>(&(vertex->neighbors)->e[0].p), qh_setsize(vertex->neighbors), sizeof(facetT*),
+                    MeSort(reinterpret_cast<vertexT**>(&(vertex->neighbors)->e[0].p), qh_setsize(vertex->neighbors), sizeof(facetT*),
                           qh_compare_facetvisit);
                 for (neighborp = qh_setelems<facetT>(vertex->neighbors); (neighbor = *neighborp++);)
                 {
