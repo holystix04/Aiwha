@@ -67,6 +67,18 @@ namespace
         return static_cast<DOUBLE>(A[2]) * B[2] + static_cast<DOUBLE>(A[1]) * B[1] + static_cast<DOUBLE>(A[0]) * B[0];
     }
 
+    // the same sum with the second component's product added last, and from the first to the third. the PC adds them in
+    // one of these three orders, which moves the last bit
+    DOUBLE McdVector3DotSecondLast(const FLOAT* A, const FLOAT* B)
+    {
+        return static_cast<DOUBLE>(A[0]) * B[0] + static_cast<DOUBLE>(A[2]) * B[2] + static_cast<DOUBLE>(A[1]) * B[1];
+    }
+
+    DOUBLE McdVector3DotUp(const FLOAT* A, const FLOAT* B)
+    {
+        return static_cast<DOUBLE>(A[0]) * B[0] + static_cast<DOUBLE>(A[1]) * B[1] + static_cast<DOUBLE>(A[2]) * B[2];
+    }
+
     // 0x001bdf40
     void McdMatrix4Copy(FLOAT* Out, const FLOAT* In)
     {
@@ -1355,9 +1367,9 @@ namespace
     }
 
     // the polynomial P[0] + P[1] x + ... + P[Degree] x^Degree at X (inlined on the xbox)
-    FLOAT McdPolynomialValue(const FLOAT* P, INT Degree, FLOAT X)
+    DOUBLE McdPolynomialValue(const FLOAT* P, INT Degree, FLOAT X)
     {
-        FLOAT Value = P[Degree];
+        DOUBLE Value = P[Degree];
         for (INT k = Degree; k != 0;)
             Value = Value * X + P[--k];
         return Value;
@@ -1365,36 +1377,38 @@ namespace
 
     // 0x001e7160. name invented. a root of P between X0 and X1, where it has values F0 and F1 of opposite signs.
     // Newton steps on its derivative while they stay inside the bracket, secant steps otherwise; at most 23.
-    FLOAT McdPolynomialRefineRoot(FLOAT X0, FLOAT X1, FLOAT F0, FLOAT F1, INT Degree, const FLOAT* P,
+    // pc (engine 0x105c64c0, where it is inlined): F1 is rounded only once the first step is taken
+    FLOAT McdPolynomialRefineRoot(FLOAT X0, FLOAT X1, FLOAT F0, DOUBLE FirstF1, INT Degree, const FLOAT* P,
         const FLOAT* Derivative)
     {
-        FLOAT X = (X0 * F1 - X1 * F0) / (F1 - F0);
+        FLOAT X = static_cast<FLOAT>((X0 * FirstF1 - McdMul(X1, F0)) / (FirstF1 - F0));
+        FLOAT F1 = static_cast<FLOAT>(FirstF1);
         for (INT Steps = 23;;)
         {
-            const FLOAT F = McdPolynomialValue(P, Degree, X);
-            if (F0 * F < 0.f)
+            const DOUBLE F = McdPolynomialValue(P, Degree, X);
+            if (F0 * F < 0.)
             {
                 X1 = X;
-                F1 = F;
+                F1 = static_cast<FLOAT>(F);
             }
-            else if (F1 * F < 0.f)
+            else if (F1 * F < 0.)
             {
                 X0 = X;
-                F0 = F;
+                F0 = static_cast<FLOAT>(F);
             }
             else
                 return X;
-            const FLOAT G = McdPolynomialValue(Derivative, Degree - 1, X);
-            const UBOOL Rising = G > 0.f;
-            FLOAT Next;
-            if (((X - X0) * G - F > 0.f) == Rising && ((X1 - X) * G + F > 0.f) == Rising)
+            const DOUBLE G = McdPolynomialValue(Derivative, Degree - 1, X);
+            const UBOOL Rising = G > 0.;
+            DOUBLE Next;
+            if (((static_cast<DOUBLE>(X) - X0) * G - F > 0.) == Rising && ((static_cast<DOUBLE>(X1) - X) * G + F > 0.) == Rising)
                 Next = X - F / G;
             else
-                Next = (X0 * F1 - X1 * F0) / (F1 - F0);
-            const FLOAT Step = Next - X;
+                Next = (McdMul(X0, F1) - McdMul(X1, F0)) / (static_cast<DOUBLE>(F1) - F0);
+            const DOUBLE Step = Next - X;
+            X = static_cast<FLOAT>(Next);
             if (Next * Next * 1.44e-14f > Step * Step || --Steps == 0)
-                return Next;
-            X = Next;
+                return X;
         }
     }
 
@@ -1417,10 +1431,10 @@ namespace
             P = Next;
         }
         INT Count = 0;
-        const FLOAT Linear = (-1.f / P[1]) * P[0];
+        const DOUBLE Linear = -(static_cast<DOUBLE>(P[0]) / P[1]);
         if (Linear >= Lo && Linear <= Hi)
         {
-            Roots[0] = Linear;
+            Roots[0] = static_cast<FLOAT>(Linear);
             Count = 1;
         }
         for (INT d = 2; d <= Degree; d++)
@@ -1428,21 +1442,21 @@ namespace
             const FLOAT* Derivative = P;
             P -= Degree + 1;
             FLOAT PrevX = Lo;
-            FLOAT PrevF = McdPolynomialValue(P, d, Lo);
+            FLOAT PrevF = static_cast<FLOAT>(McdPolynomialValue(P, d, Lo));
             INT NewCount = 0;
             for (INT c = 0; c < Count; c++)
             {
                 const FLOAT X = Roots[c];
-                const FLOAT F = McdPolynomialValue(P, d, X);
-                if (F == 0.f)
+                const DOUBLE F = McdPolynomialValue(P, d, X);
+                if (F == 0.)
                     Roots[NewCount++] = X;
-                else if (PrevF * F < 0.f)
+                else if (PrevF * F < 0.)
                     Roots[NewCount++] = McdPolynomialRefineRoot(PrevX, X, PrevF, F, d, P, Derivative);
                 PrevX = X;
-                PrevF = F;
+                PrevF = static_cast<FLOAT>(F);
             }
-            const FLOAT F = McdPolynomialValue(P, d, Hi);
-            if (PrevF * F < 0.f)
+            const DOUBLE F = McdPolynomialValue(P, d, Hi);
+            if (PrevF * F < 0.)
                 Roots[NewCount++] = McdPolynomialRefineRoot(PrevX, Hi, PrevF, F, d, P, Derivative);
             Count = NewCount;
         }
@@ -1468,27 +1482,28 @@ namespace
         FLOAT A[3];
         FLOAT C[3];
         for (INT i = 0; i < 3; i++)
-            A[i] = Axis[0] * TM2[i * 4] + Axis[2] * TM2[i * 4 + 2] + Axis[1] * TM2[i * 4 + 1];
-        const FLOAT D[3] = { TM1[12] - TM2[12], TM1[13] - TM2[13], TM1[14] - TM2[14] };
-        for (INT i = 0; i < 3; i++)
-            C[i] = D[0] * TM2[i * 4] + D[2] * TM2[i * 4 + 2] + D[1] * TM2[i * 4 + 1];
+            A[i] = static_cast<FLOAT>(i == 0 ? McdVector3DotSecondLast(Axis, TM2) : McdVector3Dot(Axis, TM2 + i * 4));
+        const DOUBLE D[3] = { static_cast<DOUBLE>(TM1[12]) - TM2[12], static_cast<DOUBLE>(TM1[13]) - TM2[13],
+            static_cast<DOUBLE>(TM1[14]) - TM2[14] };
+        C[0] = static_cast<FLOAT>(D[2] * TM2[2] + D[1] * TM2[1] + D[0] * TM2[0]);
+        C[1] = static_cast<FLOAT>(D[0] * TM2[4] + D[2] * TM2[6] + D[1] * TM2[5]);
+        C[2] = static_cast<FLOAT>(D[0] * TM2[8] + D[2] * TM2[10] + D[1] * TM2[9]);
         const INT Sign = A[2] < 0.f ? -1 : 1;
         const FLOAT H = Sphyl->HalfHeight;
         const FLOAT R = Cylinder->Radius;
         // the lower end
         FLOAT P[3];
-        P[0] = A[0] * -H + C[0];
-        P[1] = A[1] * -H + C[1];
-        P[2] = -H * A[2] + C[2];
+        for (INT i = 0; i < 3; i++)
+            P[i] = static_cast<FLOAT>(McdMul(A[i], -H) + C[i]);
         // where the axis enters and leaves the slab, enters and leaves the tube, and never
         FLOAT T[5];
         const FLOAT AbsZ = fabsf(A[2]);
         if (AbsZ > 0.00025f)
         {
-            const FLOAT Inverse = 1.f / A[2];
-            const FLOAT S = static_cast<FLOAT>(Sign) * Cylinder->HalfHeight;
-            T[0] = (-S - C[2]) * Inverse;
-            T[1] = (S - C[2]) * Inverse;
+            const DOUBLE Inverse = 1. / A[2];
+            const DOUBLE S = static_cast<DOUBLE>(Sign) * Cylinder->HalfHeight;
+            T[0] = static_cast<FLOAT>((-S - C[2]) * Inverse);
+            T[1] = static_cast<FLOAT>((S - C[2]) * Inverse);
         }
         else
         {
@@ -1508,22 +1523,24 @@ namespace
             Flags = 1;
         }
         const FLOAT AySquared = A[1] * A[1];
-        const FLOAT L2 = A[0] * A[0] + AySquared;
+        const FLOAT L2 = static_cast<FLOAT>(McdMul(A[0], A[0]) + AySquared);
+        const DOUBLE R2 = McdMul(R, R);
+        // the axis against the centre, across the cylinder
+        const DOUBLE B = McdMul(C[1], A[1]) + McdMul(C[0], A[0]);
         T[2] = FLT_MAX;
         T[3] = FLT_MAX;
         if (L2 > 6.25e-8f)
         {
-            const FLOAT B = C[1] * A[1] + C[0] * A[0];
-            const FLOAT Disc = B * B - ((C[1] * C[1] + C[0] * C[0]) - R * R) * L2;
-            if (Disc >= 0.f)
+            const DOUBLE Disc = B * B - ((McdMul(C[1], C[1]) + McdMul(C[0], C[0])) - R2) * L2;
+            if (Disc >= 0.)
             {
-                const FLOAT Root = sqrtf(Disc);
-                const FLOAT Inverse = 1.f / L2;
-                T[2] = -((Root + B) * Inverse);
-                T[3] = -((B - Root) * Inverse);
+                const DOUBLE Root = sqrt(Disc);
+                const DOUBLE Inverse = 1. / L2;
+                T[2] = static_cast<FLOAT>(-((Root + B) * Inverse));
+                T[3] = static_cast<FLOAT>(-((B - Root) * Inverse));
             }
         }
-        if (R * R >= P[1] * P[1] + P[0] * P[0])
+        if (R2 >= McdMul(P[1], P[1]) + McdMul(P[0], P[0]))
             Flags |= 2;
         // the four events in order, each pair already in order
         INT Order[5];
@@ -1548,23 +1565,35 @@ namespace
                 break;
         }
         FLOAT N[3] = { 0.f, 0.f, 0.f };
-        const auto Clamp = [H](FLOAT X) {
-            FLOAT Z = X < H ? X : H;
+        const auto Clamp = [H](DOUBLE X) -> DOUBLE {
+            const DOUBLE Z = X < H ? X : H;
             return Z < -H ? -H : Z;
         };
-        // the point at X along the axis, its nearest point on the tube's side as P and the gap as N
-        const auto SidePoint = [&](FLOAT X) {
-            N[0] = A[0] * X + C[0];
-            N[1] = A[1] * X + C[1];
-            N[2] = X * A[2] + C[2];
-            P[0] = N[0];
-            P[1] = N[1];
-            P[2] = 0.f;
-            MeVector3Normalize(P);
-            P[0] = R * P[0];
-            P[1] = R * P[1];
-            N[0] -= P[0];
-            N[1] -= P[1];
+        // pc (engine 0x105b7ac0): the point on the tube's side out from X, Y as P, and the gap from it as N. the length's
+        // inverse is a float for the second component only.
+        const auto OutToSide = [&](DOUBLE X, DOUBLE Y) {
+            const FLOAT Kept[2] = { static_cast<FLOAT>(X), static_cast<FLOAT>(Y) };
+            const DOUBLE Squared = McdMul(Kept[0], Kept[0]) + McdMul(Kept[1], Kept[1]);
+            DOUBLE Dx = 1.;
+            DOUBLE Dy = 0.;
+            if (Squared > 0.)
+            {
+                const DOUBLE Inverse = 1. / sqrt(Squared);
+                Dx = Inverse * X;
+                Dy = static_cast<FLOAT>(Inverse) * Y;
+            }
+            P[0] = static_cast<FLOAT>(R * Dx);
+            P[1] = static_cast<FLOAT>(R * Dy);
+            N[0] = static_cast<FLOAT>(X - P[0]);
+            N[1] = static_cast<FLOAT>(Y - P[1]);
+        };
+        // the same for the point at X along the axis, whose third component is returned
+        const auto SidePoint = [&](DOUBLE X) -> DOUBLE {
+            OutToSide(static_cast<FLOAT>(A[0] * X + C[0]), static_cast<FLOAT>(A[1] * X + C[1]));
+            return X * A[2] + C[2];
+        };
+        const auto AxisAt = [&](FLOAT X, INT k) {
+            return McdMul(X, A[k]) + C[k];
         };
         INT Dims2 = 0;
         FLOAT Length = 0.f;
@@ -1578,9 +1607,8 @@ namespace
                 if (Flags & 1)
                 {
                     // inside both: the axis itself
-                    P[0] = Current * A[0] + C[0];
-                    P[1] = Current * A[1] + C[1];
-                    P[2] = Current * A[2] + C[2];
+                    for (INT k = 0; k < 3; k++)
+                        P[k] = static_cast<FLOAT>(AxisAt(Current, k));
                     Length = (TE < H ? TE : H) - Current;
                     goto Found;
                 }
@@ -1590,38 +1618,38 @@ namespace
                     N[0] = 0.f;
                     N[1] = 0.f;
                     N[2] = C[2] - Zc;
-                    P[0] = Current * A[0] + C[0];
-                    P[1] = Current * A[1] + C[1];
-                    P[2] = (Current * A[2] + C[2]) - N[2];
+                    P[0] = static_cast<FLOAT>(AxisAt(Current, 0));
+                    P[1] = static_cast<FLOAT>(AxisAt(Current, 1));
+                    P[2] = static_cast<FLOAT>(AxisAt(Current, 2)) - N[2];
                     Length = (TE < H ? TE : H) - Current;
                     Dims2 = 2;
                     goto Found;
                 }
-                if (Zc * A[2] > 0.f || H < TE)
+                const UBOOL Leaving = McdMul(Zc, A[2]) > 0.;
+                if (Leaving || H < TE)
                 {
-                    const FLOAT X = Zc * A[2] > 0.f ? Current : H;
+                    const FLOAT X = Leaving ? Current : H;
                     P[2] = Zc;
                     N[0] = 0.f;
                     N[1] = 0.f;
                     Dims2 = 2;
-                    P[0] = X * A[0] + C[0];
-                    P[1] = X * A[1] + C[1];
-                    N[2] = (X * A[2] + C[2]) - Zc;
+                    P[0] = static_cast<FLOAT>(AxisAt(X, 0));
+                    P[1] = static_cast<FLOAT>(AxisAt(X, 1));
+                    N[2] = static_cast<FLOAT>(AxisAt(X, 2)) - Zc;
                     goto Found;
                 }
             }
             else if (Flags != 0)
             {
                 // in the slab outside the tube: the side
-                const FLOAT S = 1.f - A[2] * A[2];
+                const DOUBLE S = 1. - McdMul(A[2], A[2]);
                 if (S > 0.00025f)
                 {
-                    const FLOAT CzAz = C[2] * A[2];
-                    const FLOAT Z = Clamp((CzAz - ((C[1] * A[1] + C[0] * A[0]) + CzAz)) * (1.f / S));
-                    if (Z < TE - 0.00025f)
+                    const DOUBLE CzAz = McdMul(C[2], A[2]);
+                    const DOUBLE Z = Clamp((CzAz - (B + CzAz)) * (1. / S));
+                    if (Z < static_cast<DOUBLE>(TE) - 0.00025f)
                     {
-                        SidePoint(Z);
-                        P[2] = N[2];
+                        P[2] = static_cast<FLOAT>(SidePoint(Z));
                         N[2] = 0.f;
                         Dims2 = 3;
                         goto Found;
@@ -1629,22 +1657,9 @@ namespace
                 }
                 else
                 {
-                    const FLOAT Q[3] = { Current * A[0] + C[0], Current * A[1] + C[1], Current * A[2] + C[2] };
-                    const FLOAT S2 = Q[0] * Q[0] + Q[1] * Q[1];
-                    FLOAT Dx = 1.f;
-                    FLOAT Dy = 0.f;
-                    if (S2 > 0.f)
-                    {
-                        const FLOAT Inverse = 1.f / sqrtf(S2);
-                        Dx = Inverse * Q[0];
-                        Dy = Inverse * Q[1];
-                    }
+                    OutToSide(AxisAt(Current, 0), AxisAt(Current, 1));
                     N[2] = 0.f;
-                    P[0] = R * Dx;
-                    P[1] = R * Dy;
-                    P[2] = Q[2];
-                    N[0] = Q[0] - P[0];
-                    N[1] = Q[1] - P[1];
+                    P[2] = static_cast<FLOAT>(AxisAt(Current, 2));
                     Length = (TE < H ? TE : H) - Current;
                     Dims2 = 3;
                     goto Found;
@@ -1653,29 +1668,27 @@ namespace
             else
             {
                 // outside both: the rim
-                FLOAT Z;
+                DOUBLE Z;
                 if (AbsZ <= 0.00025f)
                 {
-                    FLOAT X = -((C[1] * A[1] + C[0] * A[0]) + C[2] * A[2]);
+                    DOUBLE X = -(B + McdMul(C[2], A[2]));
                     if (!(X < TE))
                         X = TE;
                     Z = Clamp(X);
                 }
                 else if (L2 <= 6.25e-8f)
-                    Z = Clamp((Cylinder->HalfHeight - C[2]) * A[2]);
+                    Z = Clamp((static_cast<DOUBLE>(Cylinder->HalfHeight) - C[2]) * A[2]);
                 else
                 {
                     // the axis points whose squared distance to the rim circle is stationary
-                    const FLOAT R2 = R * R;
-                    const FLOAT B = C[1] * A[1] + C[0] * A[0];
-                    const FLOAT Q = (C[2] - Zc) * A[2] + B;
-                    const FLOAT Cxy = C[1] * C[1] + C[0] * C[0];
-                    const FLOAT QL2 = Q * L2;
+                    const DOUBLE Q = (static_cast<DOUBLE>(C[2]) - Zc) * A[2] + B;
+                    const DOUBLE Cxy = McdMul(C[1], C[1]) + McdMul(C[0], C[0]);
+                    const FLOAT QL2 = static_cast<FLOAT>(Q * L2);
                     FLOAT Coeffs[20];
-                    Coeffs[0] = Cxy * Q * Q - B * B * R2;
-                    Coeffs[1] = ((Q * B + Cxy) * Q - B * R2 * L2) * 2.f;
-                    Coeffs[2] = ((B * 4.f + QL2) * Q + Cxy) - R2 * L2 * L2;
-                    Coeffs[3] = (QL2 + B) * 2.f;
+                    Coeffs[0] = static_cast<FLOAT>(Cxy * Q * Q - B * B * R2);
+                    Coeffs[1] = static_cast<FLOAT>(((Q * B + Cxy) * Q - B * R2 * L2) * 2.);
+                    Coeffs[2] = static_cast<FLOAT>(((B * 4. + QL2) * Q + Cxy) - R2 * L2 * L2);
+                    Coeffs[3] = static_cast<FLOAT>((QL2 + B) * 2.);
                     Coeffs[4] = L2;
                     const FLOAT End = TE < H ? TE : H;
                     FLOAT Roots[6];
@@ -1688,24 +1701,22 @@ namespace
                     for (INT j = 0; j < Count; j++)
                     {
                         const FLOAT X = Roots[j];
-                        const FLOAT Px = A[0] * X + C[0];
-                        const FLOAT Py = X * A[1] + C[1];
-                        P[2] = X * A[2] + C[2];
-                        const FLOAT Across = sqrtf(Py * Py + Px * Px) - R;
-                        const FLOAT Up = P[2] - Zc;
-                        const FLOAT Distance = Across * Across + Up * Up;
+                        const DOUBLE Px = AxisAt(X, 0);
+                        const DOUBLE Py = AxisAt(X, 1);
+                        const DOUBLE Across = sqrt(Py * Py + Px * Px) - R;
+                        const DOUBLE Up = static_cast<DOUBLE>(static_cast<FLOAT>(AxisAt(X, 2))) - Zc;
+                        const DOUBLE Distance = Across * Across + Up * Up;
                         if (Distance < BestDistance)
                         {
-                            BestDistance = Distance;
+                            BestDistance = static_cast<FLOAT>(Distance);
                             Best = j;
                         }
                     }
                     Z = Clamp(Roots[Best]);
                 }
-                if (Z < TE - 0.00025f)
+                if (Z < static_cast<DOUBLE>(TE) - 0.00025f)
                 {
-                    SidePoint(Z);
-                    N[2] -= Zc;
+                    N[2] = static_cast<FLOAT>(SidePoint(Z) - Zc);
                     P[2] = Zc;
                     Dims2 = 1;
                     goto Found;
@@ -1729,14 +1740,13 @@ namespace
         }
         return Result->Touch;
     Found:
-        FLOAT Distance;
-        const FLOAT LengthSquared = N[2] * N[2] + N[1] * N[1] + N[0] * N[0];
+        DOUBLE Distance;
+        const DOUBLE LengthSquared = McdVector3Dot(N, N);
         if (LengthSquared > 6.25e-8f)
         {
-            const FLOAT Inverse = 1.f / sqrtf(LengthSquared);
-            N[0] *= Inverse;
-            N[1] *= Inverse;
-            N[2] *= Inverse;
+            const DOUBLE Inverse = 1. / sqrt(LengthSquared);
+            for (INT k = 0; k < 3; k++)
+                N[k] = static_cast<FLOAT>(N[k] * Inverse);
             Distance = LengthSquared * Inverse;
         }
         else
@@ -1744,37 +1754,37 @@ namespace
             // the axis is inside: out through the nearer end, or through the side across the axis (or towards the
             // centre, or along x) when that is shallower
             N[2] = 1.f;
-            Distance = fabsf(C[2]) - (AbsZ * H + Cylinder->HalfHeight);
+            Distance = fabsf(C[2]) - (McdMul(AbsZ, H) + Cylinder->HalfHeight);
             if (!(C[2] > 0.f))
                 N[2] = -1.f;
             FLOAT Ux = A[1];
             FLOAT Uy = -A[0];
-            FLOAT S = Uy * Uy + AySquared;
+            DOUBLE S = McdMul(Uy, Uy) + AySquared;
             if (!(S >= 6.25e-8f))
             {
                 Ux = C[0];
                 Uy = C[1];
-                S = C[1] * C[1] + C[0] * C[0];
+                S = McdMul(C[1], C[1]) + McdMul(C[0], C[0]);
                 if (!(S >= 6.25e-8f))
                 {
                     Ux = 1.f;
                     Uy = 0.f;
-                    S = 1.f;
+                    S = 1.;
                 }
             }
-            const FLOAT Inverse = 1.f / sqrtf(S);
-            Ux = Inverse * Ux;
-            Uy = Inverse * Uy;
-            const FLOAT Uz = Inverse * 0.f;
-            const FLOAT F = Uy * C[1] + Ux * C[0] + Uz * C[2];
-            const FLOAT Side = fabsf(F) - R;
+            const DOUBLE Inverse = 1. / sqrt(S);
+            Ux = static_cast<FLOAT>(Inverse * Ux);
+            Uy = static_cast<FLOAT>(Inverse) * Uy;
+            const FLOAT Uz = static_cast<FLOAT>(Inverse) * 0.f;
+            const DOUBLE F = McdMul(Uy, C[1]) + McdMul(Ux, C[0]) + McdMul(Uz, C[2]);
+            const DOUBLE Side = fabs(F) - R;
             if (Side > Distance)
             {
-                Distance = Side;
+                Distance = static_cast<FLOAT>(Side);
                 N[0] = Ux;
                 N[1] = Uy;
                 N[2] = Uz;
-                if (F < 0.f)
+                if (F < 0.)
                 {
                     N[0] = Ux * -1.f;
                     N[1] = Uy * -1.f;
@@ -1782,11 +1792,11 @@ namespace
                 }
             }
         }
-        const FLOAT Separation = Distance - Sphyl->Radius;
+        const DOUBLE Separation = Distance - Sphyl->Radius;
         if (Separation < Padding)
         {
             Result->Normal[0] = Result->Normal[1] = Result->Normal[2] = 0.f;
-            McdResultAddContact(P, N, Separation, 3, Dims2, Axis, Length, TM2, Result);
+            McdResultAddContact(P, N, static_cast<FLOAT>(Separation), 3, Dims2, Axis, Length, TM2, Result);
         }
         return Result->Touch;
     }
@@ -2218,12 +2228,14 @@ namespace
 
         // the capsule's axis and centre in the box's frame
         FLOAT A[3], C[3];
-        const FLOAT Delta[3] = { TM1[12] - TM2[12], TM1[13] - TM2[13], TM1[14] - TM2[14] };
+        const DOUBLE Delta[3] = { static_cast<DOUBLE>(TM1[12]) - TM2[12], static_cast<DOUBLE>(TM1[13]) - TM2[13],
+            static_cast<DOUBLE>(TM1[14]) - TM2[14] };
         for (INT i = 0; i < 3; i++)
         {
             const FLOAT* Row = TM2 + i * 4;
-            A[i] = WorldAxis[2] * Row[2] + Row[0] * WorldAxis[0] + WorldAxis[1] * Row[1];
-            C[i] = Delta[1] * Row[1] + Delta[2] * Row[2] + Delta[0] * Row[0];
+            A[i] = static_cast<FLOAT>(i == 1 ? McdVector3DotSecondLast(WorldAxis, Row) : McdVector3Dot(WorldAxis, Row));
+            C[i] = static_cast<FLOAT>(i == 0 ? Delta[2] * Row[2] + Delta[1] * Row[1] + Delta[0] * Row[0]
+                                             : Delta[0] * Row[0] + Delta[2] * Row[2] + Delta[1] * Row[1]);
         }
 
         // each axis's slab as a range of t on the segment, and the feature nearest its start: coordinates outside a
@@ -2236,7 +2248,7 @@ namespace
         INT   NegativeAxes = 0;
         for (INT i = 0; i < 3; i++)
         {
-            const FLOAT Start = A[i] * -HalfHeight + C[i];
+            const FLOAT Start = static_cast<FLOAT>(McdMul(A[i], -HalfHeight) + C[i]);
             if (fabsf(A[i]) <= 0.00025f)
             {
                 Slab[i * 2] = -FLT_MAX;
@@ -2244,9 +2256,9 @@ namespace
             }
             else
             {
-                const FLOAT Inverse = 1.f / A[i];
-                Slab[i * 2] = (-R[i] - C[i]) * Inverse;
-                Slab[i * 2 + 1] = (R[i] - C[i]) * Inverse;
+                const DOUBLE Inverse = 1. / A[i];
+                Slab[i * 2] = static_cast<FLOAT>((-static_cast<DOUBLE>(R[i]) - C[i]) * Inverse);
+                Slab[i * 2 + 1] = static_cast<FLOAT>((static_cast<DOUBLE>(R[i]) - C[i]) * Inverse);
                 if (A[i] < 0.f)
                     NegativeAxes |= 1 << i;
             }
@@ -2298,67 +2310,73 @@ namespace
         FLOAT Normal[3] = { 0.f, 0.f, 0.f };
         INT   Dims = 0;
         FLOAT Length = 0.f;
-        const auto PointAt = [&](FLOAT At, FLOAT* Out) {
+        // pc (engine 0x105b6f20): the point on the segment is not rounded before a coordinate of the feature is taken from
+        // it, but for some of the coordinates. what that leaves is part of the normal, so it is kept as it is there.
+        const auto PointAt = [&](DOUBLE At, DOUBLE* Out) {
             Out[0] = A[0] * At + C[0];
             Out[1] = A[1] * At + C[1];
             Out[2] = A[2] * At + C[2];
         };
-        const auto ClampT = [HalfHeight](FLOAT X) {
-            const FLOAT Low = X < HalfHeight ? X : HalfHeight;
+        const auto ClampT = [HalfHeight](DOUBLE X) -> DOUBLE {
+            const DOUBLE Low = X < HalfHeight ? X : HalfHeight;
             if (Low < -HalfHeight)
                 return -HalfHeight;
-            return X < HalfHeight ? X : HalfHeight;
+            return Low;
+        };
+        // the edge's nearest point to Normal, a point on the segment, and what is left between them
+        const auto FromEdge = [&] {
+            Feature[FeatureAxis] = Normal[FeatureAxis];
+            Normal[0] -= Feature[0];
+            Normal[1] -= Feature[1];
+            Normal[2] -= Feature[2];
+            Normal[FeatureAxis] = 0.f;
+            Dims = 1;
         };
         UBOOL bFound = 0;
         for (INT k = First; k < 7; k++)
         {
             const INT Event = Events[k];
             const FLOAT Diff[3] = { C[0] - Feature[0], C[1] - Feature[1], C[2] - Feature[2] };
+            DOUBLE Point[3];
             if (!(FreeCount & 2))
             {
-                const FLOAT Along = Diff[0] * A[0] + Diff[2] * A[2] + Diff[1] * A[1];
+                const DOUBLE Along = McdVector3DotSecondLast(Diff, A);
                 if (FreeCount == 0)
                 {
                     // a vertex: the nearest point of the line to it
-                    const FLOAT At = ClampT(-Along);
-                    if (At < Slab[Event] - 0.00025f)
+                    const DOUBLE At = ClampT(-Along);
+                    if (At < static_cast<DOUBLE>(Slab[Event]) - 0.00025f)
                     {
                         Dims = 0;
-                        PointAt(At, Normal);
-                        Normal[0] -= Feature[0];
-                        Normal[1] -= Feature[1];
-                        Normal[2] -= Feature[2];
+                        PointAt(At, Point);
+                        Normal[0] = static_cast<FLOAT>(Point[0]) - Feature[0];
+                        Normal[1] = static_cast<FLOAT>(Point[1]) - Feature[1];
+                        Normal[2] = static_cast<FLOAT>(Point[2] - Feature[2]);
                         bFound = 1;
                     }
                 }
                 else
                 {
                     // an edge: the nearest points of the two lines, or the whole piece when they are parallel
-                    const FLOAT Det = 1.f - A[FeatureAxis] * A[FeatureAxis];
+                    const DOUBLE Det = 1. - McdMul(A[FeatureAxis], A[FeatureAxis]);
                     if (Det <= 0.00025f)
                     {
-                        PointAt(T, Normal);
-                        Feature[FeatureAxis] = Normal[FeatureAxis];
-                        Normal[0] -= Feature[0];
-                        Normal[1] -= Feature[1];
-                        Normal[2] -= Feature[2];
-                        Normal[FeatureAxis] = 0.f;
-                        Dims = 1;
+                        PointAt(T, Point);
+                        for (INT i = 0; i < 3; i++)
+                            Normal[i] = static_cast<FLOAT>(Point[i]);
+                        FromEdge();
                         Length = (Slab[Event] < HalfHeight ? Slab[Event] : HalfHeight) - T;
                         bFound = 1;
                     }
                     else
                     {
-                        const FLOAT At = ClampT((Diff[FeatureAxis] * A[FeatureAxis] - Along) * (1.f / Det));
-                        if (At < Slab[Event] - 0.00025f)
+                        const DOUBLE At = ClampT((McdMul(Diff[FeatureAxis], A[FeatureAxis]) - Along) * (1. / Det));
+                        if (At < static_cast<DOUBLE>(Slab[Event]) - 0.00025f)
                         {
-                            Dims = 1;
-                            PointAt(At, Normal);
-                            Feature[FeatureAxis] = Normal[FeatureAxis];
-                            Normal[0] -= Feature[0];
-                            Normal[1] -= Feature[1];
-                            Normal[2] -= Feature[2];
-                            Normal[FeatureAxis] = 0.f;
+                            PointAt(At, Point);
+                            for (INT i = 0; i < 3; i++)
+                                Normal[i] = static_cast<FLOAT>(Point[i]);
+                            FromEdge();
                             bFound = 1;
                         }
                     }
@@ -2368,32 +2386,33 @@ namespace
             {
                 // a face: parallel, moving away (nearest here), or moving closer (nearest at the end of the segment
                 // when it ends before the next plane)
-                const FLOAT Toward = Feature[FeatureAxis] * A[FeatureAxis];
-                if (fabsf(Toward) < 0.00025f)
+                const DOUBLE Toward = McdMul(Feature[FeatureAxis], A[FeatureAxis]);
+                if (fabs(Toward) < 0.00025f)
                 {
                     Normal[0] = Normal[1] = Normal[2] = 0.f;
                     Normal[FeatureAxis] = C[FeatureAxis] - Feature[FeatureAxis];
-                    FLOAT P[3];
-                    PointAt(T, P);
-                    Feature[0] = P[0] - Normal[0];
-                    Feature[1] = P[1] - Normal[1];
-                    Feature[2] = P[2] - Normal[2];
+                    PointAt(T, Point);
+                    Feature[0] = static_cast<FLOAT>(Point[0] - Normal[0]);
+                    Feature[1] = static_cast<FLOAT>(Point[1] - Normal[1]);
+                    Feature[2] = static_cast<FLOAT>(Point[2]) - Normal[2];
                     Dims = 2;
                     Length = (Slab[Event] < HalfHeight ? Slab[Event] : HalfHeight) - T;
                     bFound = 1;
                 }
-                else if (Toward > 0.f || HalfHeight < Slab[Event])
+                else if (Toward > 0. || HalfHeight < Slab[Event])
                 {
-                    FLOAT P[3];
-                    PointAt(Toward > 0.f ? T : HalfHeight, P);
+                    PointAt(Toward > 0. ? T : HalfHeight, Point);
                     const FLOAT Fixed = Feature[FeatureAxis];
-                    Feature[0] = P[0];
-                    Feature[1] = P[1];
-                    Feature[2] = P[2];
+                    for (INT i = 0; i < 3; i++)
+                    {
+                        Feature[i] = static_cast<FLOAT>(Point[i]);
+                        // the third is rounded for the one end, the others for the other
+                        if ((i == 2) == (Toward > 0.))
+                            Point[i] = Feature[i];
+                    }
                     Feature[FeatureAxis] = Fixed;
-                    Normal[0] = P[0] - Feature[0];
-                    Normal[1] = P[1] - Feature[1];
-                    Normal[2] = P[2] - Feature[2];
+                    for (INT i = 0; i < 3; i++)
+                        Normal[i] = static_cast<FLOAT>(Point[i] - Feature[i]);
                     Dims = 2;
                     bFound = 1;
                 }
@@ -2401,7 +2420,9 @@ namespace
             else
             {
                 // inside the box
-                PointAt(T, Feature);
+                PointAt(T, Point);
+                for (INT i = 0; i < 3; i++)
+                    Feature[i] = static_cast<FLOAT>(Point[i]);
                 Length = (Slab[Event] < HalfHeight ? Slab[Event] : HalfHeight) - T;
                 bFound = 1;
             }
@@ -2434,14 +2455,13 @@ namespace
         if (!bFound)
             return 0;
 
-        FLOAT Separation;
-        const FLOAT DistSquared = Normal[2] * Normal[2] + Normal[1] * Normal[1] + Normal[0] * Normal[0];
+        DOUBLE Separation;
+        const DOUBLE DistSquared = McdVector3Dot(Normal, Normal);
         if (DistSquared > 6.25e-8f)
         {
-            const FLOAT Inverse = 1.f / sqrtf(DistSquared);
-            Normal[0] *= Inverse;
-            Normal[1] *= Inverse;
-            Normal[2] *= Inverse;
+            const DOUBLE Inverse = 1. / sqrt(DistSquared);
+            for (INT i = 0; i < 3; i++)
+                Normal[i] = static_cast<FLOAT>(Normal[i] * Inverse);
             Separation = Inverse * DistSquared - Sphyl->Radius;
         }
         else
@@ -2452,10 +2472,10 @@ namespace
             FLOAT Sign = 1.f;
             for (INT i = 0; i < 3; i++)
             {
-                const FLOAT Gap = fabsf(C[i]) - (fabsf(A[i]) * HalfHeight + R[i]);
+                const DOUBLE Gap = fabsf(C[i]) - (McdMul(fabsf(A[i]), HalfHeight) + R[i]);
                 if (Gap > Best)
                 {
-                    Best = Gap;
+                    Best = static_cast<FLOAT>(Gap);
                     BestAxis = i;
                     Sign = C[i] > 0.f ? 1.f : -1.f;
                 }
@@ -2468,23 +2488,21 @@ namespace
                 Cross[i] = 0.f;
                 Cross[J] = A[K];
                 Cross[K] = -A[J];
-                const FLOAT CrossSquared = Cross[2] * Cross[2] + Cross[1] * Cross[1] + Cross[0] * Cross[0];
+                const DOUBLE CrossSquared = McdVector3Dot(Cross, Cross);
                 if (CrossSquared <= 6.25e-8f)
                     continue;
-                const FLOAT Inverse = 1.f / sqrtf(CrossSquared);
-                Cross[0] *= Inverse;
-                Cross[1] *= Inverse;
-                Cross[2] *= Inverse;
-                const FLOAT Dist = C[1] * Cross[1] + C[0] * Cross[0] + C[2] * Cross[2];
-                const FLOAT Gap = fabsf(Dist) - (fabsf(Cross[2]) * R[2] + fabsf(Cross[1]) * R[1] + fabsf(Cross[0]) * R[0]);
+                McdVector3Unit(Cross, sqrt(CrossSquared));
+                const DOUBLE Dist = McdVector3DotUp(C, Cross);
+                const DOUBLE Gap = fabs(Dist)
+                    - (McdMul(fabsf(Cross[2]), R[2]) + McdMul(fabsf(Cross[1]), R[1]) + McdMul(fabsf(Cross[0]), R[0]));
                 if (Gap > Best)
                 {
-                    Best = Gap;
+                    Best = static_cast<FLOAT>(Gap);
                     BestAxis = i + 3;
                     Normal[0] = Cross[0];
                     Normal[1] = Cross[1];
                     Normal[2] = Cross[2];
-                    if (Dist < 0.f)
+                    if (Dist < 0.)
                     {
                         Normal[0] = Cross[0] * -1.f;
                         Normal[1] = Cross[1] * -1.f;
@@ -2495,14 +2513,14 @@ namespace
             // a face only sets its own component
             if (BestAxis < 3)
                 Normal[BestAxis] = Sign;
-            Separation = Best - Sphyl->Radius;
+            Separation = static_cast<DOUBLE>(Best) - Sphyl->Radius;
         }
         if (Separation < Padding)
         {
             Result->Normal[0] = 0.f;
             Result->Normal[1] = 0.f;
             Result->Normal[2] = 0.f;
-            McdResultAddContact(Feature, Normal, Separation, 3, Dims, WorldAxis, Length, TM2, Result);
+            McdResultAddContact(Feature, Normal, static_cast<FLOAT>(Separation), 3, Dims, WorldAxis, Length, TM2, Result);
         }
         return Result->Touch;
     }
