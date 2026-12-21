@@ -452,6 +452,42 @@ action that takes no time, a panner without a rate, a throw without speed. The w
 was `ASquadMarker::GetMarkerSpotLocation`, which asks the actor the marker is anchored to;
 ours asked the marker itself.
 
+## What was read
+
+The ledger compares the PC with the Xbox, not with our source: where both do the same and ours was
+misread, the row still says `same`. `progress/pc/read.csv` lists the PC functions our own source was
+read against, with the pull requests that did it and the verdict:
+
+| Verdict | Meaning |
+|---|---|
+| `as ours` | Ours does what the PC does. |
+| `fixed` | Ours differed, and was written the PC's way. |
+| `port:` | Ours differs on purpose. The row in `reviewed.csv` or `docs/findings.md` says why. |
+| `not compared` | Opened and left undecided. It does not count as read. |
+
+```
+python3 tools/pc_read.py                          # read and unread, and the largest unread classes
+python3 tools/pc_read.py --top 40 engine          # more classes, of one binary
+python3 tools/pc_read.py --unread AActor engine   # the unread functions of a class
+python3 tools/pc_read.py --add 104 "as ours" engine:1043fb30 engine:10562040-10563740
+python3 tools/pc_read.py --check                  # the file is sorted and agrees with the ledger
+```
+
+- **Every pull request that reads our source against the PC adds its functions**, with `--add`. A range
+  takes every row of the ledger inside it. A row that is there already keeps its old numbers and gets
+  the new one too, and stays `fixed` if it was.
+- "Code of the game" in the report is the `same` and `changed` rows, and the `inline` ones our source
+  has a body for. Left out are what the compiler or a macro makes: constructors, destructors,
+  `StaticClass`, class registration, event wrappers, instances of the container templates. A
+  constructor with code of its own is therefore not counted, and neither is Karma's library, which is
+  given by itself.
+- The file was filled on 2026-12-21 from the descriptions of #60 to #102 and the notes in
+  `reviewed.csv` that say ours was compared. Functions only named in an older description, without an
+  address, are missing, so some that count as unread have been read once. A name in a list is no
+  proof of a careful reading either: second readings found faults the first ones had passed.
+- What the lists of one kind of fault cover (#102) is not in it. They look at one instruction pattern
+  in every function, not at the function.
+
 ## Other output
 
 `progress/pc/xbox-names.csv` lists Xbox functions whose PC counterpart has a different
