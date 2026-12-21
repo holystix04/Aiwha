@@ -625,10 +625,11 @@ INT ATerrainInfo::GetRenderCombination(TArray<INT>& InLayers, INT RenderMethod)
     return Index;
 }
 
-// a texture's pixel at a heightmap point, or 0 when it is not rgba
+// pc (engine 0x105331f0): GetTextureColor. a texture's pixel at a heightmap point, or 0 when it is not rgba. read
+// through the texture's raw data, which loads a mip still left in the file.
 static DWORD SampleTexturePixel(ATerrainInfo* Info, UTexture* Texture, INT X, INT Y)
 {
-    const DWORD* Data = reinterpret_cast<const DWORD*>(Texture->Mips[0].DataArray.GetData());
+    const DWORD* Data = static_cast<const DWORD*>(GetStaticTextureRawData(Texture, 0));
     if (!Data || Texture->Format != 5)
         return 0;
     return Data[Texture->USize * (Texture->VSize * Y / Info->HeightmapY) + Texture->USize * X / Info->HeightmapX];

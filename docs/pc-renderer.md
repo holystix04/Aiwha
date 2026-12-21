@@ -41,7 +41,7 @@ material and collects them (`0x100099f0` and its nine siblings):
 | `Shader` | `SetShaderMaterial` (`0x100114e0`): diffuse, opacity, specular (cubemap or 2D), specularity mask, self illumination and its mask, detail, and the bump mapped env passes. Falls back to more passes when the card has too few stages ("multipass specular", "multipass SelfIllumination") | `Flatten` and `FlattenShaderEnv`: the same inputs in one pass of the fixed function shader |
 | `Combiner` | `SetSimpleMaterial` (`0x10013360`) with `HandleCombinedMaterial` (`0x1000a310`): the combiner's colour and alpha operations, its mask (a bitmap, the vertex colour, a constant, or either input's alpha), `Modulate2X`/`4X`, `InvertMask` | One pass: `CombineOp`, `AlphaOp`, `MaskSource` |
 | `ConstantMaterial`, `BitmapMaterial` | `SetSimpleMaterial` | `Flatten` |
-| `TerrainMaterial` | `SetTerrainMaterial` (`0x10013bc0`): with pixel shaders, three layers a pass (ps.1.1, weights in a map's red, green and blue) or four (ps.1.4, red to alpha), each layer times its weight, summed and multiplied 2X by the vertex lighting. Otherwise one layer a pass | One layer a pass, weighted by its alpha map: the first pass replaces, the others add, or blend for render method 2 |
+| `TerrainMaterial` | `SetTerrainMaterial` (`0x10013bc0`), by the render method the engine picks. Method 1, with pixel shaders and three layers: a ps.1.1 shader with the weights in one map's red, green and blue. Method 0, one or two opaque layers: one pass of texture stages, each layer times its own weight map. Both sum the layers, multiply 2X by the vertex lighting, and replace on the first pass and add after it, fogged to black. (The shader for four layers exists, but `GetRenderCaps` never reports more than three.) Method 2, a transparent layer: blended by its alpha map | One layer a pass, weighted by its map: the first pass replaces, the others add, or blend for render method 2. The same sum, see the gaps |
 | `ParticleMaterial` | `SetParticleMaterial` (`0x10006020`) | `Flatten`, the same blend table |
 | `ProjectorMultiMaterial` | `SetProjectorMultiMaterial` (`0x1000c3d0`): several projectors in the passes the stages allow | One entry each time the material is set |
 | `ProjectorMaterial` | `SetProjectorMaterial` (`0x1000df70`): the projected texture, the base material's blending, the gradient, the directional attenuation, backface projection | `ProjectorFB`, `ProjectorBase`, `Gradient`, generated coordinates |
@@ -55,8 +55,11 @@ alpha, modulated is destination colour times source colour (2X), translucent is 
 one/inverse source alpha, darken is zero/inverse source colour, brighten is one/inverse source colour. The port's
 table is the same.
 
-`OpacityModifier` sets the opacity of what it wraps (its `Opacity` material, and `bOverrideTexModifier`). The port's
-`Flatten` has no case for it and draws the inner material without that opacity.
+`OpacityModifier` sets the opacity of what it wraps (its `Opacity` material, and `bOverrideTexModifier`). Nothing in
+the game uses it: the name tables of the packages are plain text, and the only package that names the class is
+`engine.u`, which declares it. The driver makes one for itself, to blend a terrain layer that is a `Shader` by its
+alpha map (method 2 above); the port gives such a layer its alpha map directly. The port's `Flatten` has no case for
+the class and needs none.
 
 ## Lighting
 
@@ -80,8 +83,16 @@ clipping plane for z-fog. The card's caps pick vertex, z, w or range fog. Each p
 (`0x10010360`) and projectors, so fog does not brighten or darken what is under them.
 
 The port fogs in its fragment shader by distance, black for additive blends, grey for modulate 2X, and white for a
-plain modulate. The PC has no white override that was found; where a plain modulate pass gets its fog colour on
-the PC has not been checked.
+plain modulate. No material asks for a plain modulate: every "modulate" of the materials (`ApplyFinalBlend`,
+`0x100045d0`, the shaders' `OutputBlending`, particles, projectors) is destination times source twice, grey on both.
+The PC's one plain modulate pass is the second pass of a shader whose light map did not fit its stages
+(`SetShaderMaterial`, `0x100114e0`), which keeps the scene's own fog colour; the port draws those in one pass. So the
+white is never used. `ApplyFinalBlend`'s other colours are the port's: black for modes 3 to 8 (alpha modulate,
+translucent, darken, brighten, invisible and mode 8), the scene's for opaque and alpha blend.
+
+Two cases of `SetProjectorMultiMaterial` (`0x1000c3d0`) differ from the port's: frame buffer blending 4 modulates 2X
+with grey fog there, as 1 does, where the port blends it premultiplied, and an alpha blended projector (2) fades to
+black in fog, where the port uses the scene's fog colour. A single `ProjectorMaterial` is as the port's.
 
 ## Textures
 
@@ -160,8 +171,10 @@ Pixel shaders 1.1 to 1.4 (`texbem`, `texbeml`, `texm3x3*`, `texreg2*`, `texkill`
 D3DX 8 assembles), vertex shaders 1.1. The device's pixel shader version is held to `MaxPixelShaderVersion`
 (`Init`, `0x10017c60`). `GetRenderCaps` (`0x10017330`) reports that version to the engine, three simultaneous
 terrain layers on any card with pixel shaders (fewer by texture stages without them), and `UseHardwareTL`.
-The port reports pixel shader version 0 and one terrain layer, so the engine builds its terrain for one layer a
-pass and takes no pixel shader path for it.
+The port reports pixel shader version 0 and one terrain layer. On a modern card the PC reports 14 (Direct3D 8 knows
+nothing above ps.1.4) and three layers. `engine.dll` asks for the caps in two places only: `GenerateTriangles`
+(`0x10541250`), for the layers a pass and the method that goes with them, and `ATerrainInfo::Render`, for
+`HardwareTL`. No material, script or other engine code branches on the version, so terrain is all that depends on it.
 
 ## The device and the display
 
@@ -215,13 +228,13 @@ where this document says so.
 | Function (`engine.dll`) | Bytes | What the port uses instead |
 |---|---:|---|
 | `FPointLightMapSceneNode` (`10462b80`, `GetViewFrustum` `10464f80`), `FDirectionalLightMapSceneNode` (`10465580`, `104679d0`), `FLightMapSceneNode` (`10462290`, `FilterActor` `104629a0`, `Render` `104629d0`), `CalculateLeafLights` (`10469090`), `CalculateSurfaceLights` (`10469160`), `CalculateNodeLights` (`10469450`), `CreateLightMapTexture` (`10469a80`), `SetupSurfaceLightMap` (`10469bb0`) | 25,000 | Nothing, and the game needs nothing: they are the editor's BSP lighting build, reached only from `UModel::Illuminate` (`1046a960`, editor-only, PR #25). The game draws the light maps built into its maps |
-| `ATerrainInfo::Render` (`10543500`), `ATerrainInfo::UpdateDecorations` (`1053fd10`) | 10,813 | The Xbox's `RenderTerrain` and `RenderTerrainDecoLayers` (`src/Engine/Src/UnRenderLevel.cpp`), `ATerrainInfo::GenerateDecorations` (`UnTerrain.cpp`) |
-| `AFluidSurfaceInfo::Render` (`1040bdd0`), `FillVertexBuffer` (`10408d10`), `SimpleFillVertexBuffer` (`10408b30`), `FillIndexBuffer` (`10407fe0`), `SimpleFillIndexBuffer` (`10407fa0`), `RebuildClampedBitmap` (`10409d20`) | 7,309 | The Xbox's `RenderFluidSurfaceActor` and `FFluidSurfaceVertexStream` (`UnRenderLevel.cpp`) |
+| `ATerrainInfo::Render` (`10543500`), `ATerrainInfo::UpdateDecorations` (`1053fd10`) | 10,813 | The Xbox's `RenderTerrain` and `RenderTerrainDecoLayers` (`src/Engine/Src/UnRenderLevel.cpp`), `ATerrainInfo::GenerateDecorations` (`UnTerrain.cpp`). Compared: the same but for wire views, now ported |
+| `AFluidSurfaceInfo::Render` (`1040bdd0`), `FillVertexBuffer` (`10408d10`), `SimpleFillVertexBuffer` (`10408b30`), `FillIndexBuffer` (`10407fe0`), `SimpleFillIndexBuffer` (`10407fa0`), `RebuildClampedBitmap` (`10409d20`) | 7,309 | The Xbox's `RenderFluidSurfaceActor` and `FFluidSurfaceVertexStream` (`UnRenderLevel.cpp`). Compared: the same but for wire views, now ported; `RebuildClampedBitmap` is the editor's |
 | `UFrameFX::SetPannerInfo` (`104116b0`) | 2,607 | The panners set up in `UpdateFrameFX` (`UnRender.cpp`) |
 | `UFrameFX::CreateRenderTarget` (`104122e0`), `UFrameFX::SetWorkingTarget` (`10412100`) | 301 | The Xbox's `UpdateFrameTarget` and `SetFrameTarget` (`UnRender.cpp`). They differ: see the gaps |
 | `FFrameGrid::FillVertexBuffer` (`103a7d30`), `FillIndexBuffer` (`103a7630`) | 3,258 | The Xbox's distortion grid, `FDistortionGrid` (`UnRender.cpp`) |
-| `FBspDrawList::Render` (`104b7ca0`), `FBspLightVertexStream::GetStreamData` (`104b60e0`) | 3,331 | The Xbox's BSP drawing in `UnRenderLevel.cpp`, with its own BSP vertex (see the gaps) |
-| `RenderBatchedStaticMesh` (`104c1b10`) | 1,394 | The Xbox's `RenderStaticMeshBatches` (`UnRenderLevel.cpp`) |
+| `FBspDrawList::Render` (`104b7ca0`), `FBspLightVertexStream::GetStreamData` (`104b60e0`) | 3,331 | The Xbox's BSP drawing in `UnRenderLevel.cpp`, with its own BSP vertex (see the gaps). Compared: the same |
+| The filing of an actor's sections into the static mesh batches (`104c1b10`), and the batches' drawing (`104b2f50`, with the sorted indices of `104b28c0`) | 4,213 | The Xbox's `AddStaticMeshToBatches`, `RenderStaticMeshBatches` and `FSortedBatchIndices` (`UnRenderLevel.cpp`). Compared: the same |
 | `UCubemapManager::GetEnvLightmap` (`1032f3a0`), `AActor::GetActorRenderData` (`1032eb30`) | 1,527 | `UCubemapManager::GetEnvmap` (`UnCubemap.cpp`) |
 | `FVertexPool` (`1032ef20` and its stream functions `1032d300` to `1032d360`) | 179 | The port's render interface keeps dynamic vertices in its own buffers (`SetDynamicStream`) |
 | Vertex stream classes the PC's driver reads directly: `TVertexStream<FStaticMeshUV>` and `<FStaticMeshUVRaw>`, `FStaticMeshUVRawStream`, `TVertexStream<FLineVertex>`, `FAnimMeshVertexStream`, `FStaticMeshBatchVertexStream::GetRawStreamData` (`1032d7c0` to `1032fad0`, `10358bc0`, `1035a390` to `10363b00`, `103b0600` to `103b42f0`) | 400 | Our source's streams (`FStaticMeshUVStream`, `FSkinVertexStream` and the others), which the port's render interface reads through `GetStreamData` and `GetRawStreamData` |
@@ -233,17 +246,22 @@ in the sections above.
 
 ## Gaps, most visible first
 
-1. **PC-only engine render code** (the table above): not read yet. The terrain, fluid surface, BSP and batched
-   static mesh drawing may change what those surfaces look like on the PC. The light map scene nodes are the
-   editor's and need nothing.
+1. Closed: **PC-only engine render code** (the table above). The terrain, fluid surface, BSP and batched static mesh
+   drawing were compared function by function and draw what the Xbox's do. The one difference is in wire views
+   (`UViewport::IsWire`, which is real on the PC and always false on the Xbox): projectors, mesh lighting and brushes
+   follow it now, and static meshes draw their edges in the colour of the actor's kind (`DrawWireStaticMesh`). The PC
+   calls `SetFillMode(0)` for that last one; the port sets `Wireframe` on the material, as the other wire views do.
+   The light map scene nodes are the editor's and need nothing.
 2. Closed: **multisampling** for the FSAA option and `CopyBackBufferToTarget` (see "The device and the display" and
    "Render targets"). The port takes the level in a window as well as in full screen.
-3. **Terrain in one layer a pass**, and render caps of pixel shader version 0 and one terrain layer where the PC
-   reports its card's version and three layers. The sum is the same up to rounding, but the PC's engine and
-   `SetTerrainMaterial` take a different path, and the port draws up to three times the terrain passes.
-4. **`OpacityModifier`** is ignored. No campaign package was found to name the class by a plain text search, but
-   compressed packages would not show it.
-5. **Fog colour of plain modulate passes**: white in the port; not confirmed on the PC.
+3. **Terrain in one layer a pass**, where the PC puts up to three in one (see "Hardware shaders"). Nothing to see: the
+   weights of the opaque layers add up to one, so the port's sum of passes is the PC's to within the rounding of
+   each pass, and fog and lights come out the same. It costs the port up to three times the terrain passes. The
+   engine's side is ready: when `Flatten` takes every entry of `UTerrainMaterial::Layers` (method 0, each layer's own
+   `AlphaWeight`; method 1, the red, green and blue of the first layer's), `GetRenderCaps` can report 14 and three
+   layers. Until then it must go on reporting one, since `Flatten` draws only the first.
+4. Closed: **`OpacityModifier`** is used by nothing in the game (see "Materials").
+5. Closed: **fog colour of plain modulate passes**: there are none (see "Fog").
 6. Closed: **screenshots**. `shot` writes a PNG into the user's folder, where the PC wrote a BMP beside the game.
 7. Closed: **`SetCubeRenderTarget`** draws into a cube render target's face. Nothing in the port's engine calls it,
    so it has only been checked in the backend.
@@ -266,15 +284,13 @@ in the sections above.
     triangles on the PC's data. It stays, marked `port:` where it is compiled, until the PC's mesh drawing
     (`USkeletalMeshInstance::Render`, `1050eaa0`, and `RenderStaticMesh`, `104c3510`, both `review` rows) is ported
     and the renderer draws sections from their index buffers.
-11. **Lazy mips.** The PC's `SerializeMips` (`engine.dll` `10550400`) leaves every mip lazy, so a mip is read from
-    its package when it is first used, and that needs the package's loader. The PC's `UGameEngine::Draw` keeps the
-    loaders: at the end of a frame (`0x1041b6e1`) it resets only the package that `LoadMap` noted (`0x1041eab1`,
-    a level saved inside another package, the same condition as in our `LoadMap`), once, and forgets it. Ours
-    resets every loader after every frame, as the Xbox does. The right port is both together: `Draw` resetting only
-    that package, then `SerializeMips` as the PC's. Not done here, because `UGameEngine::Draw` is a `review` row the
-    `engine.dll` reviewer has yet to read; the texture detail setting should be checked after it. Fonts already
-    leave their textures' mips as the textures' own `Serialize` loads them, as on the PC (PR #25); while that is the
-    Xbox's `SerializeMips` they are loaded at once, so the two agree, but the per-frame reset has to go first.
+11. Closed: **lazy mips.** As on the PC, `SerializeMips` (`engine.dll` `10550400`) leaves every mip in its package until
+    something reads it, and `UGameEngine::Draw` (`0x1041b6e1`) keeps the loaders, resetting once only the package
+    `LoadMap` noted (`0x1041eab1`). A map loads in about half the time (`yyy_01b` 8.5 to 4.1 seconds, `geo_03a` 6.8 to
+    4.1, one run each), and precaching its textures takes about 0.3 seconds more. The texture detail setting is
+    followed as a texture is uploaded, and no longer decides which mips can be read later. The port's `Flush` keeps the
+    uploaded textures, where the PC's (`d3ddrv.dll` `0x100168f0`) frees every resource it holds, so in the port a new
+    setting shows only on the textures uploaded after it.
 12. Settings that do not apply to OpenGL or that the release leaves off, in the table above.
 
 ## Checked
@@ -296,3 +312,8 @@ in the sections above.
   programs". On an Intel UHD 630, with two other games sharing the GPU, `yyy_06c` ran at 17.2, 23.7 and 24.3 frames a
   second before and 39.2, 38.3 and 43.2 after, and `ras_02a` at 29.0 and 33.0 before and 68.3 and 48.3 after (70 s
   of game time from the map's start, `ReduceMouseLag` on).
+- Lazy mips: `geo_03a` with every texture detail at `UltraLow` from the start draws coarse textures, and at the default
+  the sharp ones, as before. Thirteen maps of the three campaigns, driven to their ends, logged no mip that could not be
+  read.
+- The wire view (`rmode 1`) on `yyy_01b`: brushes, terrain, static meshes,
+  pawns and weapons in their own colours, and no projectors. By eye; the PC's own picture could not be compared.

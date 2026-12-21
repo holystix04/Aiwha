@@ -3045,6 +3045,64 @@ namespace
         Found->Count = 0;
     }
 
+    // pc (engine 0x104c3510, its wire view branch): the mesh's edges in the colour of the actor's kind, at half strength
+    // unless it is selected. the xbox has no wire views.
+    void DrawWireStaticMesh(FActorRenderData* Data, FLevelSceneNode* SceneNode, FRenderInterface* RI)
+    {
+        AActor* Actor = Data->Actor;
+        UStaticMesh* Mesh = Actor->StaticMesh;
+        UViewport* Viewport = SceneNode->Viewport;
+        RI->SetTransform(TT_LocalToWorld, Data->LocalToWorld);
+        UEngine* Engine = Cast<UClient>(Viewport->GetOuter())->Engine;
+        FColor Color = Engine->C_StaticMesh;
+        if (Cast<AMover>(Actor))
+            Color = Engine->C_Mover;
+        else if (Cast<APickup>(Actor))
+            Color = Engine->C_Pickup;
+        else if (Cast<AKActor>(Actor))
+            Color = Engine->C_KActor;
+        else if (Cast<AKarmaProp>(Actor))
+            Color = Engine->C_KarmaProp;
+        else if (Cast<AProp>(Actor))
+            Color = Engine->C_Prop;
+        RI->EnableLighting(1, 0, 0, nullptr, 0, Data->BoundingSphere, 0);
+        if (!Actor->bSelected || !(Viewport->Actor->ShowFlags & 0x20000))
+            Color = FColor(FPlane(Color.R / 255.f * 0.5f, Color.G / 255.f * 0.5f, Color.B / 255.f * 0.5f, Color.A / 255.f * 0.5f));
+        RI->SetAmbientLight(Color);
+
+        static FSolidColorTexture White(FColor(0xff, 0xff, 0xff, 0xff));
+        static UProxyBitmapMaterial* Proxy = nullptr;
+        static UFinalBlend* Blend = nullptr;
+        if (!Proxy)
+        {
+            Proxy = static_cast<UProxyBitmapMaterial*>(UObject::StaticConstructObject(UProxyBitmapMaterial::StaticClass()));
+            GGlobalTempObjects->AddGlobalObject(reinterpret_cast<UObject**>(&Proxy));
+            Proxy->SetTextureInterface(&White);
+        }
+        if (!Blend)
+        {
+            Blend = static_cast<UFinalBlend*>(UObject::StaticConstructObject(UFinalBlend::StaticClass()));
+            GGlobalTempObjects->AddGlobalObject(reinterpret_cast<UObject**>(&Blend));
+            // port: the pc calls SetFillMode(0) after SetMaterial. our renderer takes the fill from the material, as for the
+            // other wire views
+            UShader* WireShader = static_cast<UShader*>(UObject::StaticConstructObject(UShader::StaticClass()));
+            WireShader->Diffuse = Proxy;
+            WireShader->Wireframe = 1;
+            Blend->Material = WireShader;
+        }
+        RI->SetMaterial(Blend);
+        FVertexStream* Stream = &Mesh->VertexStream;
+        RI->SetVertexStreams(VS_FixedFunction, &Stream, 1);
+        RI->SetIndexBuffer(&Mesh->IndexBuffer, 0);
+        RI->SetCullMode(CM_None);
+        for (INT i = 0; i < Mesh->Sections.Num(); i++)
+        {
+            const FStaticMeshSection& Section = Mesh->Sections[i];
+            RI->DrawPrimitive(Section.IsStrip ? PT_TriangleStrip : PT_TriangleList, Section.FirstIndex, Section.NumPrimitives,
+                Section.MinVertexIndex, Section.MaxVertexIndex);
+        }
+    }
+
     // 0x0019fe7c
     void RenderStaticMeshActor(FActorRenderData* Data, FLevelSceneNode* SceneNode, TMemLink<FDynamicLight*>* Lighting, TMemLink<FProjectorRenderInfo*>* Projectors, FRenderInterface* RI)
     {
@@ -3131,7 +3189,9 @@ namespace
             }
         }
 
-        if (bBatched)
+        if (ViewportIsWire(Viewport))
+            DrawWireStaticMesh(Data, SceneNode, RI);
+        else if (bBatched)
             DrawBatchedStaticMesh(Data, SceneNode, Projectors, RI);
         else
             DrawUnbatchedStaticMesh(Data, SceneNode, Projectors, RI, Instance, bHardwareShader, bTangents);
@@ -5674,7 +5734,8 @@ namespace
                 RI->DrawPrimitive(PT_TriangleList, FirstIndex, Indices.NumTriangles, Indices.MinIndex, Indices.MaxIndex);
             }
 
-            if (Viewport->Actor->ShowFlags & 0x20000000)
+            // pc (engine 0x10543500): no projectors in a wire view, as with the meshes'
+            if (!ViewportIsWire(Viewport) && (Viewport->Actor->ShowFlags & 0x20000000))
             {
                 for (INT v = 0; v < NumVisible; v++)
                 {
