@@ -197,7 +197,7 @@ Ghidra's first pass missed about 15% of the code (functions reached only through
   - **What the split fixed:** two driven runs each of RAS_04D and GEO_01C at about 30 fps. With the game's value, 7 parts fell out of the world; with the split, 1 did.
   - **What it costs:** Karma took 0.23 to 0.27% of the frame before, and 0.57 to 0.75% after. In the busiest 5 second windows it took 1.4 to 1.6% before and 2.2 to 3.0% after: about 0.5 ms more a frame at 30 fps.
   - **The normals that push down are the PC's own.** The PC's Karma code was run on the same shapes and floors as ours: boxes, cylinders, capsules and hulls sunk to several depths into flat and gridded triangle floors. A hull sunk past its middle gets normals 15 to 30 degrees off straight down on the PC as well. So the shorter step stays the port's answer, and the tests are left as the PC has them.
-  - **What it does and does not do.** Above 40 fps and below 15 fps the port steps Karma as the PC does; in between it takes steps half as long, so it loses fewer parts there than the PC. Setting `ME_DO_DOUBLETICK_TIMESTEP` to 0.067 in `Aiwha.ini` gives the PC's own stepping. The PC loses the same parts from the same state: see [Parts that fall through floors](#parts-that-fall-through-floors).
+  - **What it does and does not do.** Above 40 fps and below 15 fps the port steps Karma as the PC does; in between it takes steps half as long, so it loses fewer parts there than the PC. Setting `ME_DO_DOUBLETICK_TIMESTEP` to 0.067 in `Aiwha.ini` gives the PC's own stepping. The PC loses the same parts from the same state: see [Parts that fall through floors](#parts-that-fall-through-floors). Over 90 runs at fixed frame rates, 0.067 lost 4 to 6 times as many parts at 30 fps and the same as 0.025 at 60 and 144 fps, with no difference in how parts come to rest: see [In the game, by step and double-tick](#in-the-game-by-step-and-double-tick).
   - **What it does not fix:** a part that has just become solid gets no level contacts on its first step. It starts with null geometry and gets its real one in `KSetActorCollision`, with no box update until `physKarma` moves it. The PC does the same (engine `0x1058b5c0`).
 
 ## Generated native classes
@@ -745,7 +745,7 @@ Of the 139 lost at 1/30 s, 89 were pushed up too little, 38 were pushed up at fi
 
 A thin box the size of a droid's knee (0.45 by 0.35 by 0.3 m), thrown down at 1,150 units a second in a frame of 1/30 s, is lost 197 times of 300 when the frame is one step, and 102 times when it is two. The first is what the game's own setting does on the PC, the second is the port's.
 
-**In the game**, one run each at 30 fps, driven by the autopilot. One run is far too few to compare the two settings by:
+**In the game**, one run each at 30 fps, driven by the autopilot. One run is far too few to compare the two settings by ([more runs below](#in-the-game-by-step-and-double-tick)):
 
 | Map | `ME_DO_DOUBLETICK_TIMESTEP` | Parts made | Parts lost |
 |---|---|---|---|
@@ -760,6 +760,55 @@ A thin box the size of a droid's knee (0.45 by 0.35 by 0.3 m), thrown down at 1,
 - Six of the 13 lost parts settle nothing by themselves. For four the record holds no floor crossing. A fifth touches another object in the step after it crosses the floor, so its free run ends there. The sixth is the hull above.
 - Steps in which a part shares its solve with another body, or touches something other than the level's triangles, were not replayed. Nor were 14 steps that follow such steps, since the friction's history was missing.
 - The PC's own gathering of triangles was read against ours, but not run on these states. For the seven parts above the floor's triangle was in the list, so a missing one is not the cause.
+
+### In the game, by step and double-tick
+
+Karma takes one step a frame, or two half steps when the frame lasts at least `ME_DO_DOUBLETICK_TIMESTEP`. The game's `system.ini` sets 0.067 and the port's `Aiwha.ini` 0.025. Both maps were played with each value at a fixed frame of 1/30, 1/60 and 1/144 s (`AIWHA_FIXED_STEP`). At 1/60 and 1/144 s neither value halves the step, so there the two columns are the same configuration twice.
+
+**How it was run**, on 2026-12-21:
+
+- **Builds:** main at f30b7fd (#154) with a local trace aid for the count rounds; the same with the rest measurement added for three more runs in each 1/30 s cell, pooled with the rest; and main at eed5a76 (#160) with the aid for one more row.
+- **Runs:** each is the autopilot playing the map for up to 360 s of game time (234 to 360; a run ends early when the map does). A lost part is a "fell out of the world" line from `KFellOutOfWorld`; the kill height is -10000 on both maps. There were no `SimError`s and no `BADCHOL`s in any of the 90 runs.
+- **The aid** is a patch to `UnKarma.cpp` that is not in the repository. For each Karma actor (physics 13) it keeps the position every 0.04 s, up to 200 samples (8 s). When one falls out of the world it logs the last sample with the world within 150 units beneath it, what that world was (the level's BSP or a static mesh), the height of the floor, the speed there, and whether the floor is still beneath the next sample. Ragdolls are not tracked.
+
+**Lost parts per run**, with each run in brackets:
+
+| Map | Step | 0.025 (the port's) | 0.067 (the game's) |
+|---|---|---|---|
+| RAS_04D | 1/30 s | 1.8 (2, 2, 4, 2, 2, 2, 0, 0, 2) | 10.3 (9, 15, 9, 15, 10, 11, 7, 5, 12) |
+| RAS_04D | 1/60 s | 1.0 (0, 0, 2, 1, 0, 3) | 1.7 (2, 1, 4, 0, 0, 3) |
+| RAS_04D | 1/144 s | 0.3 (1, 0, 0, 0, 1, 0) | 0.2 (0, 0, 0, 0, 1, 0) |
+| geo_05c | 1/30 s | 1.1 (1, 1, 0, 1, 0, 2, 2, 1, 2) | 4.7 (2, 9, 3, 4, 12, 5, 3, 3, 1) |
+| geo_05c | 1/60 s | 0.5 (0, 0, 0, 2, 1, 0) | 0.5 (0, 0, 0, 0, 0, 3) |
+| geo_05c | 1/144 s | 0 (0, 0, 0, 0, 0, 0) | 0 (0, 0, 0, 0, 0, 0) |
+
+With eed5a76, at 1/30 s and 0.025: RAS_04D 1.3 (1, 1, 2), geo_05c 1.3 (0, 3, 1).
+
+**What it shows:** the losses follow the length of the step. At 1/60 and 1/144 s the two columns differ only by chance, which shows how large the chance is. At 1/30 s the port's 0.025 takes two steps of 1/60 s and lands near the 1/60 s row; the game's 0.067 takes one step of 1/30 s and loses about 5.7 times as many parts on RAS_04D and 4.3 times as many on geo_05c. #160 did not move the counts by more than chance.
+
+**Where the lost parts went**, for the 119 lost in the runs made after the aid's classification was corrected (runs 4 onwards of each cell):
+
+| What happened | Parts |
+|---|---|
+| Went through a floor it was landing on | 90 |
+| Went through a floor it was lying on (under 50 units a second at the last sample above it) | 21 |
+| Went off an edge (the floor no longer beneath the next sample) | 2 |
+| Had no world within 150 units beneath it in its whole kept history (a chasm, or thrown high) | 6 |
+
+- **Speed:** the parts landing on a floor were moving at about 1,100 units a second at the last sample above it (median; 56 to 3,400). Some of those lying on a floor may have been parts just broken off at rest.
+- **The floor:** of the 113 with a floor, it was the level's BSP 105 times and a static mesh 8 times. Most went through one floor on each map: 57 of RAS_04D's 77 at a height of -335, 33 of geo_05c's 42 at 992.
+- **The classes:** on RAS_04D, the ceiling turrets' retract parts 31, super battle droid parts 30 and battle droid parts 16; on geo_05c, super battle droid parts 35, battle droid parts 4 and `K_GEO5_WallPanelA` 3.
+
+**Rest and creep**, at 1/30 s, three runs a cell, with the aid also logging when a part comes to rest (its positions within 1 unit on every axis over 1 s), when it moves again after resting, and every 10 s how far each tracked part moved over the last second:
+
+| Measure | RAS_04D, 0.025 | RAS_04D, 0.067 | geo_05c, 0.025 | geo_05c, 0.067 |
+|---|---|---|---|---|
+| Time to rest, median | 3.1 s | 3.4 s | 2.5 s | 2.3 s |
+| Time to rest, 90th percentile | 16 s | 21 s | 58 s | 69 s |
+| Moved again after resting, per part at rest | 17% | 20% | 27% | 29% |
+| Still (under 0.1 unit) at the 10 s samples | 91% | 92% | 99% | 99% |
+
+Creeping parts (0.1 to 5 units) were 0 to 1% of the samples in every cell, and moved 1.4 to 1.8 units on average. No difference in settling or jitter shows between the two values; the only one is the parts lost through floors, four to six times as many at 30 fps with the game's value. So the port's 0.025 stays.
 
 ## The engine's Karma code to the last digit
 
