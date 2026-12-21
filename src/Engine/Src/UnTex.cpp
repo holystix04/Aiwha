@@ -1917,7 +1917,7 @@ FColor UFadeColor::GetColor(FLOAT TimeSeconds)
         Blend = static_cast<FLOAT>((cos(T * 1.5707963705062866f) + 1.0) * 0.5);
     else if (ColorFadeType == 0)
     {
-        const INT Whole = static_cast<INT>(T);
+        const INT Whole = appFloor(T); // pc (engine 0x10454b80): down, so a negative phase fades too
         Blend = T - static_cast<FLOAT>(Whole);
         if (Whole % 2 == 0)
             Blend = 1.f - Blend;

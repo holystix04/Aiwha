@@ -1819,10 +1819,10 @@ namespace
         const FLOAT Y1 = Viewport->Unknown8C;
         const FLOAT X2 = Dest->Width + Viewport->Unknown88;
         const FLOAT Y2 = Dest->Height + Viewport->Unknown8C;
-        FLOAT U1 = 0.f;
-        FLOAT V1 = 0.f;
-        FLOAT U2 = Source->Width;
-        FLOAT V2 = Source->Height;
+        const FLOAT U1 = 0.f;
+        const FLOAT V1 = 0.f;
+        const FLOAT U2 = Source->Width;
+        const FLOAT V2 = Source->Height;
 
         MakeFrameObject(SourceProxy);
         SourceProxy->SetTextureInterface(Source);
@@ -1834,10 +1834,7 @@ namespace
         {
             const FLOAT WorkW = GFrameWork->Width;
             const FLOAT WorkH = GFrameWork->Height;
-            U1 = WorkW * 0.f;
-            V1 = WorkH * 0.f;
-            U2 = WorkW * Source->Width;
-            V2 = WorkH * Source->Height;
+            // pc (engine 0x10413260): the coordinates are the source's size. the xbox multiplied them by the work target's.
             MakeFrameObject(FallbackAlpha);
             if (!Fallback)
             {
