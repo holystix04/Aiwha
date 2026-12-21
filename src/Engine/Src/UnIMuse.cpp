@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 #include "EngineClasses.h"
@@ -117,6 +118,15 @@ void IMuseClearPaths()
 static void IMuseLog(const TCHAR* Message)
 {
     GLog->Logf(TEXT("%s"), Message);
+}
+
+// port: a dev aid, AIWHA_IMUSE_TRACE=1 logs what the music is switched to and why, with the game time
+static void IMuseTrace(const TCHAR* What, UObject* Object, INT Value = 0)
+{
+    static const char* Trace = getenv("AIWHA_IMUSE_TRACE");
+    if (!Trace || !*Trace || *Trace == '0')
+        return;
+    GLog->Logf(TEXT("IMT: %.1f %s %s %d"), GIMuseLevelInfo ? GIMuseLevelInfo->TimeSeconds : -1.f, What, Object ? Object->GetPathName() : TEXT("none"), Value);
 }
 
 // 0x001a66d4. each path ends in a backslash.
@@ -324,6 +334,7 @@ static void IMuseFadeOthers(USound* Sound)
 // 0x001a6b8b. the sound takes over from everything else.
 UBOOL IMuseSwitchTo(USound* Sound, UBOOL bStartSilent)
 {
+    IMuseTrace(TEXT("switch"), Sound, bStartSilent);
     if (!GIMuseLibrary)
         return 0;
     IMuseFadeOthers(Sound);
@@ -576,6 +587,7 @@ static UBOOL BaddiesAllDead()
 // 0x0017959b
 void IMuseSetRoom(USound* Room, UBOOL bStartSilent)
 {
+    IMuseTrace(TEXT("room"), Room, bStartSilent);
     UIMuseStateInfo* State = MusicState();
     if (!State)
         return;
@@ -731,6 +743,7 @@ void IMuseStop()
 // 0x00179a93. Result 0 back to the room, 1 won, 2 lost.
 static void EndBattle(INT Result)
 {
+    IMuseTrace(TEXT("endbattle"), nullptr, Result);
     UIMuseStateInfo* State = MusicState();
     if (!State || !State->CurrentBattleTrio || State->mCurrentEpisode)
         return;
@@ -829,6 +842,7 @@ void IMuseEndBattleToRoom()
 // 0x00179f92
 void IMuseEnableBattleEngine(UBOOL bEnable)
 {
+    IMuseTrace(TEXT("battleengine"), GIMuseLevelInfo ? GIMuseLevelInfo->BattleMusic : nullptr, bEnable);
     UIMuseStateInfo* State = MusicState();
     if (!State)
         return;
@@ -881,6 +895,7 @@ static void ClearMusicUsedUp()
 // 0x0017a09e
 void IMuseStartLevel(ALevelInfo* Level)
 {
+    IMuseTrace(TEXT("startlevel"), Level, GIMuseBlockStart);
     if (GIMuseBlockStart)
         return;
     if (GIMuseStarted)
@@ -1012,6 +1027,7 @@ static void StartBattle(UBOOL bForce)
         }
     }
     State->CurrentBattleTrio = GIMuseLevelInfo->BattleMusic->SelectSound(0, 0);
+    IMuseTrace(TEXT("startbattle"), State->CurrentBattleTrio, bForce);
     if (State->CurrentBattleTrio)
     {
         State->mActiveBattleCueID = State->CurrentBattleTrio->SelectSound(0, 0);
@@ -1062,6 +1078,12 @@ static void UpdateBattle()
     if (bInBattle)
         PruneBaddies();
     const UBOOL bCriteria = CheckBattle(0);
+    static INT LastBaddies = -1;
+    if (State->mBattleBaddies.Num() != LastBaddies)
+    {
+        LastBaddies = State->mBattleBaddies.Num();
+        IMuseTrace(bCriteria ? TEXT("baddies, battle") : TEXT("baddies"), GIMuseLevelInfo->BattleMusic, LastBaddies);
+    }
     if (!bInBattle)
     {
         if (bCriteria)
