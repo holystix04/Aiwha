@@ -1735,6 +1735,17 @@ UBOOL UObject::ScriptConsoleExec(const TCHAR* Str, FOutputDevice& Ar, UObject* E
             break;
         }
         Str = It->ImportText(Str, Parms + It->Offset, 1);
+        // port: an argument that does not parse ends the parsing, as a missing one does. the pc (0x10156e90) goes
+        // on to the next parameter with a null text and crashes in ParseNext (viewclass Pawn maybe).
+        if (!Str)
+        {
+            if (!(It->PropertyFlags & CPF_OptionalParm))
+            {
+                Ar.Logf(LocalizeError(TEXT("BadProperty"), TEXT("Core")), *Message, It->GetName());
+                Call = 0;
+            }
+            break;
+        }
     }
 
     if (Call)
