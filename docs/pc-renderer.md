@@ -288,3 +288,11 @@ in the sections above.
   with the adaptation above they are back, a little sharper than with the Xbox's taps. Checked by eye on frames.
 - Low-light vision on `ras_03c` and `yyy_04c`, the briefing holograms of `geo_01briefing`: draw, nothing plainly
   wrong.
+- FSAA: `AA 4` on `geo_03a` multisamples the frame with 4 samples and smooths its edges; in the graphics menu with
+  VSync on, the FSAA list is offered and changing it makes the frame again with 2, 4 or 8 samples. By eye on frames.
+- `shot` and the Print Screen key write PNGs into `ScreenShots` in the user's folder. `rmode 1` draws the skeletal
+  meshes as wire where the engine sets `Wireframe`.
+- The fixed function programs for each set of flags, against the general program: see "The port's fixed function
+  programs". On an Intel UHD 630, with two other games sharing the GPU, `yyy_06c` ran at 17.2, 23.7 and 24.3 frames a
+  second before and 39.2, 38.3 and 43.2 after, and `ras_02a` at 29.0 and 33.0 before and 68.3 and 48.3 after (70 s
+  of game time from the map's start, `ReduceMouseLag` on).
