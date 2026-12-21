@@ -1885,8 +1885,8 @@ const TCHAR* UObject::GetLanguage()
 void UObject::PostLoad()
 {
     ObjectFlags |= RF_DebugPostLoad;
-    // swrc localizes every loaded object by its own name, except scripted prompt actions
-    if (Class && appStricmp(Class->GetName(), TEXT("ACTION_ShowPrompt")))
+    // both builds (pc core 0x1015dbca): of the loaded objects only scripted prompt actions get their text by their own name
+    if (Class && !appStricmp(Class->GetName(), TEXT("ACTION_ShowPrompt")))
         ObjectFlags |= RF_PerObjectLocalized;
     if (ObjectFlags & RF_PerObjectLocalized)
         LoadLocalized();

@@ -83,7 +83,7 @@ public:
     // empties them.
     void SaveHistoryToFile(const FString& MapName, const FString& Note);
 
-    // 0x000606cb. adds a row to <map>_time_<build>.csv; Position is the csv's first five columns.
+    // 0x000606cb. adds a row to <map>_time_<build>.csv in the out directory; Position is the csv's first five columns.
     void SaveStatsToFile(const FString& MapName, const FString& Note, const FString& Position);
     // 0x00060409
     void SaveStatsHeader(FArchive& Ar);

@@ -193,7 +193,7 @@ void FStats::SaveStatsRow(FArchive& Ar)
 
 void FStats::SaveStatsToFile(const FString& MapName, const FString& Note, const FString& Position)
 {
-    const FString Filename = MapName + TEXT("_time_") + FString::Printf(TEXT("%d"), ENGINE_BUILD) + TEXT(".csv");
+    const FString Filename = (GOutDir * *MapName) + TEXT("_time_") + FString::Printf(TEXT("%d"), ENGINE_BUILD) + TEXT(".csv");
     const UBOOL bExists = GFileManager->FileSize(*Filename) > 0;
     // 0x10 appends
     FArchive* Ar = GFileManager->CreateFileWriter(*Filename, 0x10, GLogDetail);
@@ -250,9 +250,12 @@ void FStats::Tick()
         Unknown8 = 1e-6f;
     }
 
+    // pc (core 0x10169ac0): a cycle clock runs on the frame's record from the end of one tick to the start of the next.
+    // the retail xbox build has it compiled out, so there no frame is ever counted.
     FStatRecord& Frame = FStatRecord::Main();
     if (Unknown0 && Frame.DWORD0)
     {
+        Frame.DWORD0 += appCycles();
         // the frame's own cycles, outside any child
         static FStatRecord Misc(TEXT("Misc"), &Frame);
         const DWORD OwnCycles = Frame.DWORD0;
@@ -301,4 +304,5 @@ void FStats::Tick()
         It->Count = 0;
         It->DWORD0 = 0;
     }
+    Frame.DWORD0 -= appCycles();
 }
