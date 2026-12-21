@@ -213,7 +213,7 @@ core,101100b0,appAtof(char const *),#90,as ours
 core,101100c0,"appStrtoi(char const *, char **, int)",#119,as ours
 core,101100e0,"appStrncmp(char const *, char const *, int)",#27,fixed
 core,10110100,"appStrnicmp(char const *, char const *, int)",#119,as ours
-core,10110120,"appQsort(void *, int, int, int (__cdecl *)(void const *, void const *))",#119,as ours
+core,10110120,"appQsort(void *, int, int, int (__cdecl *)(void const *, void const *))",#119 #146,fixed
 core,101101d0,"appTimestamp(bool, bool)",#90,as ours
 core,10110250,appSRand(void),#90,as ours
 core,101102c0,appCeil(float),#90,as ours
@@ -1018,7 +1018,7 @@ core,10162521,FUN_10162521,#125,as ours
 core,101626b0,"static UObject::StaticFindObject(class UClass *, class UObject *, char const *, int)",#90 #145,as ours
 core,10162790,"static UObject::StaticFindObjectChecked(class UClass *, class UObject *, char const *, int)",#90,as ours
 core,10162880,virtual UObject::Register(void),#119,as ours
-core,10162b90,"static UObject::StaticExec(char const *, class FOutputDevice &)",#90 #145,as ours
+core,10162b90,"static UObject::StaticExec(char const *, class FOutputDevice &)",#90 #146 #145,fixed
 core,10163d80,HexDigit,#119,as ours
 core,10163db0,ReadToken,#119,as ours
 core,101640c0,virtual UProperty::Serialize(class FArchive &),#90,as ours
@@ -1213,7 +1213,7 @@ core,1016d210,FFileManagerGeneric::Move,#22,port:
 core,1016d2d0,FUN_1016d2d0,#22,port:
 core,1016d310,FFileManagerGeneric::MakeDirectory,#22,port:
 core,1016d420,FFileManagerGeneric::IsDrive,#22,port:
-core,1016d5d0,FUN_1016d5d0,#125,as ours
+core,1016d5d0,FUN_1016d5d0,#125 #146,as ours
 core,1016d610,USystem::StaticConstructor(void),#119,as ours
 core,1016dbf0,FUN_1016dbf0,#22,port:
 core,1016dc40,FUN_1016dc40,#22,port:
@@ -1272,7 +1272,7 @@ core,10172b80,appGetDllHandle(char const *),#22,port:
 core,10172e30,FFileManagerGeneric::DeleteDirectory,#22,port:
 core,10173470,FFileManagerWindows::DeleteDirectory,#22,port:
 core,101735e0,FFileManagerWindows::FindFiles,#22,port:
-core,101737d0,"virtual USystem::Exec(char const *, class FOutputDevice &)",#90 #145,as ours
+core,101737d0,"virtual USystem::Exec(char const *, class FOutputDevice &)",#90 #146 #145,fixed
 core,10173d30,appCleanFileCache(void),#27,fixed
 core,101745a0,compress2,#128,as ours
 core,10174660,uncompress,#128,as ours
@@ -1377,7 +1377,7 @@ ctgame,10001720,"ACTMarker::SnapActorToNavPt(class AActor *, class ANavigationPo
 ctgame,10001790,"virtual ACTMarker::MemberKilled(class APawn *, class AController *, class UClass *)",#87 #145,as ours
 ctgame,10001860,virtual ACTMarker::FinishMarker(void),#87 #145,as ours
 ctgame,10001970,virtual ACTSquadNative::AssignStanceIcon(class APawn *),#87,as ours
-ctgame,100019c0,ACTSquadNative::AssignMovementRoles,#87,as ours
+ctgame,100019c0,ACTSquadNative::AssignMovementRoles,#87 #146,as ours
 ctgame,10001a40,ACTSquadNative::SetCommandedEnemy(class APawn *),#87,as ours
 ctgame,10001a50,virtual ACTSquadNative::IncapMaintainOrders(class APawn *),#87,as ours
 ctgame,10001a80,virtual ACTSquadNative::IncapReviveSquadLeader(class APawn *),#87 #145,as ours
@@ -1443,7 +1443,7 @@ ctgame,10005980,ACTSquadNative::PrepareObjective(void),#87 #134,as ours
 ctgame,10005b60,ACTSquadNative::PostMarkerCleanup(class ASquadMarker *),#87,as ours
 ctgame,10005b70,"virtual ACTSquadNative::InitiateMarker(class ASquadMarker *, class APawn *)",#87 #145,as ours
 ctgame,10005c40,"ACTSquadNative::execSetStance(struct FFrame &, void *)",#87 #145,as ours
-ctgame,10005e10,virtual ACTSquadNative::AssignMovementRoles(bool),#87 #145,as ours
+ctgame,10005e10,virtual ACTSquadNative::AssignMovementRoles(bool),#87 #146 #145,fixed
 ctgame,100060d0,ACTSquadNative::Recall(class APawn *),#87 #145,as ours
 ctgame,10006120,ACTSquadNative::EngageTarget(class AActor *),#87,as ours
 ctgame,10006140,ACTSquadNative::EngageLocation(class FVector const &),#87 #145,as ours
@@ -3954,7 +3954,7 @@ engine,1043de00,virtual AActor::PostBeginPlayEx(void),#108,as ours
 engine,1043de10,virtual AActor::PostLoadBeginPlayEx(void),#95 #142,as ours
 engine,1043de50,virtual AVolume::SetVolumes(void),#108,as ours
 engine,1043de60,virtual ALevelInfo::SetVolumes(void),#108,as ours
-engine,1043df00,CompareHits,#123,as ours
+engine,1043df00,CompareHits,#123 #146,as ours
 engine,1043e000,virtual ULevel::SpawnBrush(void),#128 #129,as ours
 engine,1043e0d0,virtual ULevel::CleanupDestroyed(int),#81 #124,as ours
 engine,1043e280,virtual AActor::NotifyBumpEx(class AActor *),#108,as ours
@@ -3979,7 +3979,7 @@ engine,10443820,virtual ULevel::CompactActors(void),#128 #129,port:
 engine,10443a20,"virtual ULevel::SpawnActor(class UClass *, class FName, class FVector const &, class FRotator, class AActor *, int, int, class AActor *, class APawn *)",#81 #140,as ours
 engine,10443f00,virtual AActor::SetVolumes(void),#81 #141,as ours
 engine,104440b0,"virtual ULevel::MultiPointCheck(class FMemStack &, class FVector const &, class FVector const &, unsigned long, class ALevelInfo *, int, int, int)",#84 #140,port:
-engine,10444580,"virtual ULevel::MultiLineCheck(class FMemStack &, class FVector const &, class FVector const &, class FVector const &, class ALevelInfo *, unsigned long, class AActor *)",#84 #140,port:
+engine,10444580,"virtual ULevel::MultiLineCheck(class FMemStack &, class FVector const &, class FVector const &, class FVector const &, class ALevelInfo *, unsigned long, class AActor *)",#84 #140 #146,fixed
 engine,10444f50,"virtual ULevel::SpawnPlayActor(class UPlayer *, enum ENetRole, class FURL const &, class FString &)",#95 #140,as ours
 engine,10445b20,virtual ULevelBase::Destroy(void),#127,as ours
 engine,10445bc0,"virtual ULevelBase::NotifyProgress(char const *, char const *, float)",#127,as ours
@@ -4549,8 +4549,8 @@ engine,104b0d20,virtual FActorSceneNode::Render(class FRenderInterface *),#112,a
 engine,104b14a0,virtual FPlayerSceneNode::Render(class FRenderInterface *),#30,fixed
 engine,104b2270,virtual FStaticMeshBatchVertexStream::GetComponents(struct FVertexComponent *),#123,as ours
 engine,104b2620,virtual FStaticMeshBatchIndexBuffer::GetContents(void *),#123,as ours
-engine,104b28c0,FSortedStaticMeshBatchIndexBuffer::GetContents,#112,as ours
-engine,104b2f30,CompareSortedTriangles,#123,as ours
+engine,104b28c0,FSortedStaticMeshBatchIndexBuffer::GetContents,#112 #146,fixed
+engine,104b2f30,CompareSortedTriangles,#123 #146,as ours
 engine,104b2f50,FStaticMeshBatchList::Render,#112,as ours
 engine,104b3610,virtual FStaticMeshBatchVertexStream::GetStreamData(void *),#123,as ours
 engine,104b3cd0,FProjectorRenderBatch::Render,#112,as ours
@@ -4600,7 +4600,7 @@ engine,104c11a0,virtual USkinVertexBuffer::Serialize(class FArchive &),#123,port
 engine,104c1300,DrawStaticMeshSection,#112,as ours
 engine,104c1390,FUN_104c1390,#112,as ours
 engine,104c14b0,FStaticMeshSectionSortedIndices::FStaticMeshSectionSortedIndices,#112,as ours
-engine,104c1540,FSortedIndexBuffer::GetContents,#112,as ours
+engine,104c1540,FSortedIndexBuffer::GetContents,#112 #146,fixed
 engine,104c1b10,RenderBatchedStaticMesh,#112,as ours
 engine,104c2110,SetupMarkerDraw,#112,fixed
 engine,104c3510,RenderStaticMesh,#40 #48 #112,fixed
@@ -5032,7 +5032,7 @@ engine,105165d0,LODModelErase,#123,as ours
 engine,105167d0,UnSkeletalTools_CalculateNormals,#29 #140,as ours
 engine,105176c0,virtual USkeletalMeshInstance::MeshBuildBounds(void),#104 #140,as ours
 engine,10517970,CoherenceFaceSort,#123,as ours
-engine,10517e00,ModelDataReSort,#35 #140,as ours
+engine,10517e00,ModelDataReSort,#35 #140 #146,fixed
 engine,10518580,CreateSkinningStream,#123,as ours
 engine,10518e80,FinalizeLodModel,#123,as ours
 engine,10518f70,"USkeletalMesh::GenerateLodModel(int, float, float, int, int)",#123,fixed
@@ -5422,7 +5422,7 @@ engine,1056dcb0,virtual UActorChannel::ReceivedBunch(class FInBunch &),#99 #140,
 engine,1056ec00,UActorChannel::ReplicateActor(void),#21 #99 #140,fixed
 engine,1056fa40,UNetConnection::ReceivedPacket(struct FBitReader &),#21 #99 #140,fixed
 engine,105702d0,"virtual UNetConnection::SendAck(int, int)",#99 #141,as ours
-engine,10570540,FCodecBWT::Encode,#21 #99 #140,as ours
+engine,10570540,FCodecBWT::Encode,#21 #99 #140 #146,fixed
 engine,10570780,FCodecBWT::CompareCompressPosition,#99 #132,as ours
 engine,105707e0,FCodecBWT::Decode,#21 #99 #134,fixed
 engine,10570a40,FCodecHuffman::Decode,#21 #99 #134,fixed

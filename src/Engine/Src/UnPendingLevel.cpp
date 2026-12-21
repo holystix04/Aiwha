@@ -3824,7 +3824,8 @@ UBOOL FCodecBWT::Encode(FArchive& In, FArchive& Out)
         In.Serialize(GCompressBuffer, GCompressLength);
         for (INT i = 0; i < GCompressLength + 1; i++)
             Position[i] = i;
-        qsort(Position.GetData(), GCompressLength + 1, sizeof(INT), CompareCompressPosition);
+        // pc (engine 0x10570540): appQsort
+        appQsort(Position.GetData(), GCompressLength + 1, sizeof(INT), CompareCompressPosition);
         for (INT i = 0; i < GCompressLength + 1; i++)
         {
             if (Position[i] == 1)

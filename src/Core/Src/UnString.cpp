@@ -12,6 +12,7 @@
 #endif
 
 #include "Core.h"
+#include "PCSort.h"
 
 DWORD GCRCTable[256];
 
@@ -114,6 +115,12 @@ INT appStrnicmp(const TCHAR* A, const TCHAR* B, INT Count)
 INT appStrncmp(const TCHAR* A, const TCHAR* B, INT Count)
 {
     return strncmp(A, B, Count);
+}
+
+// 0x0003adbb, pc (core 0x10110120)
+void appQsort(void* Base, INT Num, INT Width, QSORT_COMPARE Compare)
+{
+    PCQsort(Base, Num, Width, Compare);
 }
 
 // pc (core 0x10110350)

@@ -2515,7 +2515,8 @@ void FStaticLODModel::TrimUnused()
 
     for (INT Index = 0; Index < Influences.Num(); Index++)
         Influences[Index].PointIndex = static_cast<_WORD>(PointRemap[Influences[Index].PointIndex] - 1);
-    qsort(&Influences[0], Influences.Num(), sizeof(FVertInfluence), CompareInfluences);
+    // pc (engine 0x10517e00): appQsort
+    appQsort(&Influences[0], Influences.Num(), sizeof(FVertInfluence), CompareInfluences);
 
     INT LastPoint = -1;
     INT InPoint = 0;
