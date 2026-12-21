@@ -609,23 +609,23 @@ namespace
     }
 
     // 0x00189ae0. Out = M * Inertia * M^T.
+    // pc (engine 0x105b04b0): the first column and the first row of the product in between stay unrounded, but for the
+    // corner in the third row.
     void McdRotateInertia(const FLOAT* M, const FLOAT* Inertia, FLOAT* Out)
     {
-        FLOAT Transpose[9], Temp[9];
+        DOUBLE Temp[9];
+        for (INT i = 0; i < 3; i++)
+        {
+            for (INT j = 0; j < 3; j++)
+            {
+                const FLOAT* Row = &M[j * 3];
+                const DOUBLE Sum = McdMul(Inertia[i * 3], Row[0]) + McdMul(Inertia[i * 3 + 1], Row[1]) + McdMul(Inertia[i * 3 + 2], Row[2]);
+                Temp[i * 3 + j] = j == 0 || i * 3 + j == 1 ? Sum : static_cast<FLOAT>(Sum);
+            }
+        }
         for (INT i = 0; i < 3; i++)
             for (INT j = 0; j < 3; j++)
-                Transpose[i * 3 + j] = M[j * 3 + i];
-        MultiplyMatrix3(Inertia, Transpose, Temp);
-        MultiplyMatrix3(M, Temp, Out);
-    }
-
-    // the square of D's cross product matrix, scaled by Mass
-    void McdOffsetInertia(const FLOAT* D, FLOAT Mass, FLOAT* Out)
-    {
-        const FLOAT Skew[9] = { 0.f, D[2], -D[1], -D[2], 0.f, D[0], D[1], -D[0], 0.f };
-        MultiplyMatrix3(Skew, Skew, Out);
-        for (INT i = 0; i < 9; i++)
-            Out[i] *= Mass;
+                Out[i * 3 + j] = static_cast<FLOAT>(Temp[j] * M[i * 3] + Temp[3 + j] * M[i * 3 + 1] + Temp[6 + j] * M[i * 3 + 2]);
     }
 
     // 0x00189b90. two sets of mass properties as one about their common centre of mass, which becomes OutTM's
@@ -633,12 +633,13 @@ namespace
     void McdCombineMassProperties(FLOAT* OutMass, const FLOAT* TM1, const FLOAT* Inertia1, FLOAT Mass1, const FLOAT* TM2,
         const FLOAT* Inertia2, FLOAT Mass2, FLOAT* OutTM, FLOAT* OutInertia)
     {
-        const FLOAT Mass = Mass1 + Mass2;
+        // pc (engine 0x105afdc0): x is divided by the mass unrounded, y and z by the rounded one
+        const DOUBLE Mass = static_cast<DOUBLE>(Mass1) + Mass2;
         for (INT i = 0; i < 16; i++)
             OutTM[i] = (i % 5) == 0 ? 1.f : 0.f;
-        *OutMass = Mass;
+        *OutMass = static_cast<FLOAT>(Mass);
         for (INT i = 12; i < 15; i++)
-            OutTM[i] = (Mass1 * TM1[i] + Mass2 * TM2[i]) / Mass;
+            OutTM[i] = static_cast<FLOAT>((McdMul(Mass1, TM1[i]) + McdMul(Mass2, TM2[i])) / (i == 12 ? Mass : *OutMass));
 
         // each inertia turned by its transform's rotation
         FLOAT Rotation[9], Rotated1[9], Rotated2[9];
@@ -651,15 +652,34 @@ namespace
                 Rotation[i * 3 + j] = TM2[j * 4 + i];
         McdRotateInertia(Rotation, Inertia2, Rotated2);
 
-        FLOAT D[3], Offset1[9], Offset2[9];
-        for (INT i = 0; i < 3; i++)
-            D[i] = OutTM[12 + i] - TM1[12 + i];
-        McdOffsetInertia(D, Mass1, Offset1);
-        for (INT i = 0; i < 3; i++)
-            D[i] = OutTM[12 + i] - TM2[12 + i];
-        McdOffsetInertia(D, Mass2, Offset2);
+        // the square of each offset's cross product matrix, scaled by the mass. the pc has the first one inlined, and
+        // there x's square goes through a float.
+        const auto Offset = [OutTM](const FLOAT* TM, FLOAT ElementMass, UBOOL RoundX, FLOAT* Out)
+        {
+            FLOAT D[3];
+            for (INT i = 0; i < 3; i++)
+                D[i] = OutTM[12 + i] - TM[12 + i];
+            const DOUBLE XX = RoundX ? static_cast<FLOAT>(McdMul(D[0], D[0])) : McdMul(D[0], D[0]);
+            const DOUBLE YY = McdMul(D[1], D[1]), ZZ = McdMul(D[2], D[2]);
+            Out[0] = static_cast<FLOAT>(-ZZ - YY);
+            Out[4] = static_cast<FLOAT>(-XX - ZZ);
+            Out[8] = static_cast<FLOAT>(-XX - YY);
+            Out[1] = Out[3] = D[0] * D[1];
+            Out[2] = Out[6] = D[0] * D[2];
+            Out[5] = Out[7] = D[1] * D[2];
+            for (INT i = 0; i < 9; i++)
+                Out[i] *= ElementMass;
+        };
+        FLOAT Offset1[9], Offset2[9];
+        Offset(TM1, Mass1, 1, Offset1);
+        Offset(TM2, Mass2, 0, Offset2);
+        // rounded at each step
         for (INT i = 0; i < 9; i++)
-            OutInertia[i] = Rotated2[i] + Rotated1[i] - Offset1[i] - Offset2[i];
+        {
+            const FLOAT Sum = Rotated2[i] + Rotated1[i];
+            const FLOAT Less = Sum - Offset1[i];
+            OutInertia[i] = Less - Offset2[i];
+        }
     }
 
     // 0x0018a040. each element's mass is its share of the total, so the result is for a unit mass.
@@ -940,19 +960,22 @@ namespace
         FLOAT Moments[3], Second[3], Products[3];
         const FLOAT Volume = McdConvexHullVolumeIntegrals(&static_cast<McdConvexMesh*>(GeometryPtr)->Hull, Moments, Second, Products);
         *static_cast<FLOAT*>(MassPtr) = Volume;
-        const FLOAT Inv = 1.f / Volume;
+        // pc (engine 0x105cc6e0): the inverse and xx's sum stay unrounded
+        const DOUBLE Inv = 1. / Volume;
         for (INT i = 0; i < 16; i++)
             TM[i] = i % 5 == 0 ? 1.f : 0.f;
-        TM[12] = Moments[0] * Inv;
-        TM[13] = Moments[1] * Inv;
-        TM[14] = Moments[2] * Inv;
+        for (INT i = 0; i < 3; i++)
+            TM[12 + i] = static_cast<FLOAT>(Moments[i] * Inv);
         const FLOAT* R = &TM[12];
-        J[0] = (Second[2] + Second[1]) * Inv - (R[2] * R[2] + R[1] * R[1]);
-        J[4] = (Second[0] + Second[2]) * Inv - (R[2] * R[2] + R[0] * R[0]);
-        J[8] = (Second[0] + Second[1]) * Inv - (R[1] * R[1] + R[0] * R[0]);
-        J[1] = J[3] = R[0] * R[1] + -(Products[0] * Inv);
-        J[5] = J[7] = R[1] * R[2] + -(Products[1] * Inv);
-        J[2] = J[6] = R[0] * R[2] + -(Products[2] * Inv);
+        const DOUBLE Sum0 = (static_cast<DOUBLE>(Second[2]) + Second[1]) * Inv;
+        const FLOAT Sum1 = static_cast<FLOAT>((static_cast<DOUBLE>(Second[0]) + Second[2]) * Inv);
+        const FLOAT Sum2 = static_cast<FLOAT>((static_cast<DOUBLE>(Second[0]) + Second[1]) * Inv);
+        J[0] = static_cast<FLOAT>(Sum0 - (McdMul(R[1], R[1]) + McdMul(R[2], R[2])));
+        J[4] = static_cast<FLOAT>(Sum1 - (McdMul(R[0], R[0]) + McdMul(R[2], R[2])));
+        J[8] = static_cast<FLOAT>(Sum2 - (McdMul(R[0], R[0]) + McdMul(R[1], R[1])));
+        J[1] = J[3] = static_cast<FLOAT>(McdMul(R[0], R[1]) + static_cast<FLOAT>(-(Products[0] * Inv)));
+        J[5] = J[7] = static_cast<FLOAT>(McdMul(R[1], R[2]) + static_cast<FLOAT>(-(Products[1] * Inv)));
+        J[2] = J[6] = static_cast<FLOAT>(McdMul(R[0], R[2]) + static_cast<FLOAT>(-(Products[2] * Inv)));
         return 0;
     }
 

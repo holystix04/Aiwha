@@ -46,13 +46,12 @@ namespace
             McdConvexHullEdge& Edge = Hull->Edges[i];
             const FLOAT* A = Hull->Vertices[Edge.Tail].Position;
             const FLOAT* B = Hull->Vertices[Edge.Head].Position;
-            const FLOAT X = A[0] - B[0];
-            const FLOAT Y = A[1] - B[1];
-            const FLOAT Z = A[2] - B[2];
-            const FLOAT Length = sqrtf(X * X + Y * Y + Z * Z);
-            Edge.InvLength = Length;
-            if (Length != 0.f)
-                Edge.InvLength = 1.f / Length;
+            // pc (engine 0x105d4f60): unrounded up to the inverse
+            const DOUBLE X = static_cast<DOUBLE>(A[0]) - B[0];
+            const DOUBLE Y = static_cast<DOUBLE>(A[1]) - B[1];
+            const DOUBLE Z = static_cast<DOUBLE>(A[2]) - B[2];
+            const DOUBLE Length = sqrt(X * X + Y * Y + Z * Z);
+            Edge.InvLength = static_cast<FLOAT>(Length != 0. ? 1. / Length : Length);
         }
     }
 
@@ -222,33 +221,34 @@ namespace
             const FLOAT* Lo = Points[MinIndex[k]].Position;
             const FLOAT* Hi = Points[MaxIndex[k]].Position;
             const FLOAT D[3] = { Hi[0] - Lo[0], Hi[1] - Lo[1], Hi[2] - Lo[2] };
-            const FLOAT Span = D[0] * D[0] + D[1] * D[1] + D[2] * D[2];
+            const DOUBLE Span = static_cast<DOUBLE>(D[0]) * D[0] + static_cast<DOUBLE>(D[1]) * D[1] + static_cast<DOUBLE>(D[2]) * D[2];
             if (Span > Best)
             {
-                Center[0] = D[0] * 0.5f + Lo[0];
-                Center[1] = D[1] * 0.5f + Lo[1];
-                Center[2] = D[2] * 0.5f + Lo[2];
-                Best = Span;
+                Center[0] = static_cast<FLOAT>(D[0] * 0.5 + Lo[0]);
+                Center[1] = static_cast<FLOAT>(D[1] * 0.5 + Lo[1]);
+                Center[2] = static_cast<FLOAT>(D[2] * 0.5 + Lo[2]);
+                Best = static_cast<FLOAT>(Span);
             }
         }
-        FLOAT R = sqrtf(Best) * 0.5f;
-        FLOAT R2 = R * R;
+        // the radius stays unrounded to the end, only its square and the y offset are rounded
+        DOUBLE R = sqrt(static_cast<DOUBLE>(Best)) * 0.5;
+        FLOAT R2 = static_cast<FLOAT>(R * R);
         for (INT i = 0; i < Count; i++)
         {
-            const FLOAT D[3] = { Points[i].Position[0] - Center[0], Points[i].Position[1] - Center[1], Points[i].Position[2] - Center[2] };
-            const FLOAT Dist2 = D[0] * D[0] + D[1] * D[1] + D[2] * D[2];
+            const FLOAT* P = Points[i].Position;
+            const DOUBLE D[3] = { static_cast<DOUBLE>(P[0]) - Center[0], static_cast<FLOAT>(P[1] - Center[1]), static_cast<DOUBLE>(P[2]) - Center[2] };
+            const DOUBLE Dist2 = D[0] * D[0] + D[1] * D[1] + D[2] * D[2];
             if (Dist2 > R2)
             {
-                const FLOAT Dist = sqrtf(Dist2);
-                R = (R + Dist) * 0.5f;
-                R2 = R * R;
-                const FLOAT Move = (Dist - R) / Dist;
-                Center[0] += Move * D[0];
-                Center[1] += D[1] * Move;
-                Center[2] += D[2] * Move;
+                const DOUBLE Dist = sqrt(Dist2);
+                R = (R + Dist) * 0.5;
+                R2 = static_cast<FLOAT>(R * R);
+                const DOUBLE Move = (Dist - R) / Dist;
+                for (INT k = 0; k < 3; k++)
+                    Center[k] = static_cast<FLOAT>(Move * D[k] + Center[k]);
             }
         }
-        *Radius = R;
+        *Radius = static_cast<FLOAT>(R);
     }
 
     // 0x0018b490. takes the hull over.
@@ -356,17 +356,20 @@ FLOAT McdConvexMeshSupport(const McdConvexMesh* Mesh, const FLOAT* Dir, INT Star
 
 // 0x001b29e0. Mirtich's polyhedral mass properties: each face's integrals come from its projection onto the plane it
 // is widest in (axes A and B, with C its normal's longest axis).
+// pc (engine 0x105cc860): worked out in doubles, with the values below in Rounded going through a float.
 FLOAT McdConvexHullVolumeIntegrals(const McdConvexHull* Hull, FLOAT* Moments, FLOAT* SecondMoments, FLOAT* Products)
 {
     for (INT i = 0; i < 3; i++)
         Products[i] = SecondMoments[i] = Moments[i] = 0.f;
+    const auto Rounded = [](DOUBLE Value) { return static_cast<DOUBLE>(static_cast<FLOAT>(Value)); };
+    const auto Add = [](FLOAT& Sum, DOUBLE Value) { Sum = static_cast<FLOAT>(Value + Sum); };
     FLOAT Volume = 0.f;
     for (INT Face = 0; Face < Hull->NumFaces; Face++)
     {
         const INT Count = McdConvexHullGetFaceEdgeCount(Hull, Face);
         const FLOAT* N = Hull->Faces[Face].Normal;
         const FLOAT* V0 = McdConvexHullGetFaceVertex(Hull, Face, 0);
-        const FLOAT W = -(V0[0] * N[0] + V0[1] * N[1] + V0[2] * N[2]);
+        const DOUBLE W = Rounded(-(static_cast<DOUBLE>(V0[2]) * N[2] + static_cast<DOUBLE>(V0[1]) * N[1] + static_cast<DOUBLE>(V0[0]) * N[0]));
         const INT C = MeVector3MaxAbsAxis(N);
         const INT A = (C + 1) % 3;
         const INT B = (A + 1) % 3;
@@ -378,79 +381,80 @@ FLOAT McdConvexHullVolumeIntegrals(const McdConvexHull* Hull, FLOAT* Moments, FL
             const McdConvexHullEdge* Edge = McdConvexHullGetFaceEdge(Hull, Face, i);
             const FLOAT* T = Hull->Vertices[Edge->Tail].Position;
             const FLOAT* H = Hull->Vertices[Edge->Head].Position;
-            const FLOAT a0 = T[A], b0 = T[B], a1 = H[A], b1 = H[B];
-            const FLOAT da = a1 - a0, db = b1 - b0;
-            const FLOAT a0_2 = a0 * a0, a0_3 = a0_2 * a0;
-            const FLOAT b0_2 = b0 * b0, b0_3 = b0_2 * b0;
-            const FLOAT a1_2 = a1 * a1, b1_3 = b1 * b1 * b1;
-            const FLOAT Ca = a1 * (a1 + a0) + a0_2;
-            const FLOAT Caa = Ca * a1 + a0_3;
-            const FLOAT Cb = (b1 + b0) * b1 + b0_2;
-            const FLOAT Cbb = Cb * b1 + b0_3;
-            const FLOAT Cab = a1_2 * 3.f + (a1 * a0 + a1 * a0) + a0_2;
-            const FLOAT Kab = a0_2 * 3.f + (a1 * a0 + a1 * a0) + a1_2;
-            const FLOAT b1_2b0 = b1 * b1 * b0;
-            const FLOAT b1b0_2 = b0_2 * b1;
-            P1 += (a1 + a0) * db;
-            Pa += Ca * db;
-            Paa += Caa * db;
-            Paaa += (Caa * a1 + a0_3 * a0) * db;
-            Pb += Cb * da;
-            Pbb += Cbb * da;
-            Pbbb += (Cbb * b1 + b0_3 * b0) * da;
-            Pab += (Kab * b0 + Cab * b1) * db;
-            Paab += ((a0_3 * 4.f + Kab * a1) * b0 + (Cab * a0 + a1_2 * a1 * 4.f) * b1) * db;
-            Pabb += ((b1_3 * 4.f + b1_2b0 * 3.f + b1b0_2 + b1b0_2 + b0_3) * a1 + (b0_3 * 4.f + b1_2b0 + b1_2b0 + b1b0_2 * 3.f + b1_3) * a0) *
-                    da;
+            const DOUBLE a0 = T[A], b0 = T[B], a1 = H[A], b1 = H[B];
+            const DOUBLE da = Rounded(a1 - a0), db = b1 - b0;
+            const DOUBLE a0_2 = a0 * a0, a0_3 = Rounded(a0_2 * a0);
+            const DOUBLE b0_2 = Rounded(b0 * b0), b0_3 = Rounded(b0 * b0 * b0);
+            const DOUBLE a1_2 = Rounded(a1 * a1);
+            const DOUBLE b1_2 = Rounded(b1 * b1), b1_3 = Rounded(b1 * b1 * b1);
+            const DOUBLE Ca = (a1 + a0) * a1 + a0_2;
+            const DOUBLE Caa = Rounded(Ca * a1 + a0_3);
+            const DOUBLE Cb = (b1 + b0) * b1 + b0_2;
+            const DOUBLE Cbb = Rounded(Cb * b1 + b0_3);
+            const DOUBLE Cross = a1 * a0 + a1 * a0;
+            const DOUBLE Cab = Rounded(a1_2 * 3. + Cross + a0_2);
+            const DOUBLE Kab = Rounded(a0_2 * 3. + Cross + a1_2);
+            const DOUBLE b1_2b0 = Rounded(b1_2 * b0);
+            const DOUBLE b1b0_2 = b0_2 * b1;
+            Add(P1, (a1 + a0) * db);
+            Add(Pa, Rounded(Ca) * db);
+            Add(Paa, Caa * db);
+            Add(Paaa, (a0_3 * a0 + Caa * a1) * db);
+            Add(Pb, Rounded(Cb) * da);
+            Add(Pbb, Cbb * da);
+            Add(Pbbb, (b0_3 * b0 + Cbb * b1) * da);
+            Add(Pab, (Cab * b1 + Kab * b0) * db);
+            Add(Paab, ((a1_2 * a1 * 4. + Cab * a0) * b1 + (Kab * a1 + a0_3 * 4.) * b0) * db);
+            Add(Pabb, ((b1b0_2 * 3. + (b1_2b0 + b1_2b0) + b0_3 * 4. + b1_3) * a0 + (b1b0_2 + b1b0_2 + b1_2b0 * 3. + b1_3 * 4. + b0_3) * a1) * da);
         }
-        // P1, Pb and Pab are scaled where they are used
-        Pa *= static_cast<FLOAT>(1.0 / 6.0);
-        Paa *= static_cast<FLOAT>(1.0 / 12.0);
-        Paaa *= static_cast<FLOAT>(1.0 / 20.0);
-        Pbb *= static_cast<FLOAT>(-1.0 / 12.0);
-        Pbbb *= static_cast<FLOAT>(-1.0 / 20.0);
-        Paab *= static_cast<FLOAT>(1.0 / 60.0);
-        Pabb *= static_cast<FLOAT>(-1.0 / 60.0);
-        const FLOAT ScaledP1 = P1 * 0.5f;
-        const FLOAT ScaledPb = Pb * static_cast<FLOAT>(-1.0 / 6.0);
-        const FLOAT ScaledPab = Pab * static_cast<FLOAT>(1.0 / 24.0);
+        const DOUBLE SP1 = P1 * 0.5;
+        const DOUBLE SPa = Rounded(Pa * (1. / 6.));
+        const DOUBLE SPaa = Paa * (1. / 12.);
+        const DOUBLE SPaaa = Paaa * (1. / 20.);
+        const DOUBLE SPb = Rounded(Pb * (-1. / 6.));
+        const DOUBLE SPbb = Pbb * (-1. / 12.);
+        const DOUBLE SPbbb = Pbbb * (-1. / 20.);
+        const DOUBLE SPab = Rounded(Pab * (1. / 24.));
+        const DOUBLE SPaab = Rounded(Paab * (1. / 60.));
+        const DOUBLE SPabb = Rounded(Pabb * (-1. / 60.));
 
         // the face integrals, weighted by the normal and added up
-        const FLOAT k1 = 1.f / N[C];
-        const FLOAT k2 = k1 * k1;
-        const FLOAT k3 = k2 * k1;
-        const FLOAT nA = N[A], nB = N[B], nC = N[C];
-        const FLOAT nA2 = nA * nA, nB2 = nB * nB;
-        const FLOAT Along = Pa * nA + ScaledPb * nB;
-        const FLOAT WP1 = ScaledP1 * W;
-        const FLOAT Cross = nB * nA * ScaledPab + nB * nA * ScaledPab;
-        FLOAT Fx;
+        const DOUBLE nA = N[A], nB = N[B], nC = N[C];
+        const DOUBLE k1 = Rounded(1. / nC);
+        const DOUBLE k2 = Rounded(1. / nC * k1);
+        const DOUBLE k3 = Rounded(1. / nC * k1 * k1);
+        const DOUBLE nA2 = Rounded(nA * nA), nB2 = Rounded(nB * nB);
+        const DOUBLE Along = Rounded(SPb * nB + SPa * nA);
+        const DOUBLE WP1 = Rounded(SP1 * W);
+        const DOUBLE BB = Rounded(nB2 * SPbb), AA = Rounded(nA2 * SPaa);
+        const DOUBLE Cross = Rounded(nB * nA * SPab + nB * nA * SPab);
+        DOUBLE Fx;
         if (A == 0)
-            Fx = k1 * Pa;
+            Fx = k1 * SPa;
         else if (B == 0)
-            Fx = k1 * ScaledPb;
+            Fx = k1 * SPb;
         else
             Fx = -((WP1 + Along) * k2);
-        Volume += Fx * N[0];
-        Moments[A] += k1 * Paa * nA;
-        Moments[B] += k1 * Pbb * nB;
-        Moments[C] += ((Along + Along + WP1) * W + Cross + nA2 * Paa + nB2 * Pbb) * k3 * nC;
-        SecondMoments[A] += k1 * Paaa * nA;
-        SecondMoments[B] += k1 * Pbbb * nB;
-        const FLOAT Cubes = (nB2 * Pabb * nA + nA2 * nB * Paab) * 3.f;
-        const FLOAT Squares = (Cross + nA2 * Paa + nB2 * Pbb) * 3.f;
-        SecondMoments[C] += -(k3 * k1 * (nA2 * nA * Paaa + nB2 * nB * Pbbb + Cubes + (Squares + (Along * 3.f + WP1) * W) * W)) * nC;
-        Products[A] += k1 * Paab * nA;
-        Products[B] += -((Pabb * nA + Pbb * W + Pbbb * nB) * k2) * nB;
-        const FLOAT PaaPab = Paa * nA + ScaledPab * nB;
-        const FLOAT AB = nB * nA * Paab;
-        Products[C] += (nB2 * Pabb + nA2 * Paaa + AB + AB + (Pa * W + PaaPab + PaaPab) * W) * k3 * nC;
+        Add(Volume, Fx * N[0]);
+        Add(Moments[A], Rounded(k1 * SPaa) * nA);
+        Add(Moments[B], Rounded(k1 * SPbb) * nB);
+        Add(Moments[C], Rounded(((Along + Along + WP1) * W + Cross + AA + BB) * k3) * nC);
+        Add(SecondMoments[A], Rounded(k1 * SPaaa) * nA);
+        Add(SecondMoments[B], Rounded(k1 * SPbbb) * nB);
+        const DOUBLE Squares = (Cross + AA + BB) * 3.;
+        const DOUBLE Cubes = (nA2 * nB * SPaab + nB2 * SPabb * nA) * 3.;
+        Add(SecondMoments[C], Rounded(-((((Along * 3. + WP1) * W + Squares) * W + Cubes + nB * nB2 * SPbbb + nA * nA2 * SPaaa) * (k3 * k1))) * nC);
+        Add(Products[A], Rounded(k1 * SPaab) * nA);
+        Add(Products[B], Rounded(-((SPbbb * nB + SPbb * W + SPabb * nA) * k2)) * nB);
+        const DOUBLE PaaPab = SPab * nB + SPaa * nA;
+        const DOUBLE AB = Rounded(nB * nA) * SPaab;
+        Add(Products[C], ((PaaPab + PaaPab + SPa * W) * W + (AB + AB) + nA2 * SPaaa + nB2 * SPabb) * k3 * nC);
     }
     for (INT i = 0; i < 3; i++)
     {
-        Moments[i] *= 0.5f;
-        SecondMoments[i] *= 1.f / 3.f;
-        Products[i] *= 0.5f;
+        Moments[i] = Moments[i] * 0.5f;
+        SecondMoments[i] = SecondMoments[i] * (1.f / 3.f);
+        Products[i] = Products[i] * 0.5f;
     }
     return Volume;
 }
