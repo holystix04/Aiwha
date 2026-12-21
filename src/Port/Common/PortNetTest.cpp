@@ -15,7 +15,8 @@
 //
 // AIWHA_AUTOTEST_MODE=mpclient with AIWHA_AUTOTEST=<seconds> on a client runs it for that long, then exits. it logs
 // what the client sees: its level, its state, the open menu, each player's name, team, score and deaths (kills are
-// not replicated) and the teams' scores whenever they change, and its own ping every 10 seconds. a dead or waiting
+// not replicated) and the teams' scores whenever they change, and its own ping every 10 seconds with the position
+// corrections the server has sent it so far (adjusts=). a dead or waiting
 // player presses fire to restart, and the team menu gets Enter, which chooses a team by itself. AIWHA_EXEC_SEQ drives
 // the rest.
 //
@@ -29,6 +30,8 @@
 
 // the levels LoadMap has loaded (UnGame.cpp)
 extern INT GPortLevelLoads;
+// the position corrections this client has received (UnPendingLevel.cpp)
+extern INT GPortPositionAdjusts;
 
 #include <cstdio>
 #include <cstdlib>
@@ -158,6 +161,35 @@ void Say(std::string& Last, const std::string& Line)
     GLog->Logf(TEXT("NT: %s"), Line.c_str());
 }
 
+// a pawn's player's name; a pawn can be left with no controller or player info (a telefrag, a player who is leaving)
+const TCHAR* PlayerNameOf(APawn* Pawn)
+{
+    UObject** Pri = Pawn && Pawn->Controller ? NetField<UObject*>(Pawn->Controller, TEXT("PlayerReplicationInfo")) : nullptr;
+    return Pri && *Pri ? **NetField<FString>(*Pri, TEXT("PlayerName")) : TEXT("none");
+}
+
+// for a long run: the mean frame time since the last call, the level's actors and the open channels of its connections
+std::string Load(ULevel* Level, INT& Frames, double& Since, double Now)
+{
+    INT Actors = 0;
+    for (INT i = 0; i < Level->Actors.Num(); i++)
+        Actors += Level->Actors[i] != nullptr;
+    INT Channels = 0, Connections = 0;
+    if (UNetDriver* Driver = Level->NetDriver)
+    {
+        if (Driver->ServerConnection)
+            Channels += Driver->ServerConnection->OpenChannels.Num(), Connections++;
+        for (INT i = 0; i < Driver->ClientConnections.Num(); i++)
+            Channels += Driver->ClientConnections[i]->OpenChannels.Num(), Connections++;
+    }
+    char Text[160];
+    snprintf(Text, sizeof(Text), "frame=%.1fms actors=%d connections=%d channels=%d",
+             Frames && Since > 0.0 ? (Now - Since) * 1000.0 / Frames : 0.0, Actors, Connections, Channels);
+    Frames = 0;
+    Since = Now;
+    return Text;
+}
+
 // commands at seconds after start, "COMMAND@seconds,..."
 std::vector<std::pair<double, std::string>> ParseTimed(const char* Text)
 {
@@ -178,6 +210,8 @@ std::vector<std::pair<double, std::string>> ParseTimed(const char* Text)
 struct FServerTest
 {
     double Seconds = 0.0, Start = 0.0, KillEvery = 4.0, NextKill = 0.0, NextPing = 0.0, LevelStart = 0.0, MeetEvery = 0.0;
+    INT Frames = 0;
+    double FramesSince = 0.0;
     std::vector<std::pair<double, std::string>> Commands;
     size_t NextCommand = 0;
     ULevel* Level = nullptr;
@@ -189,8 +223,7 @@ struct FServerTest
     void Kill(APawn* Victim, APawn* Killer)
     {
         static UClass* Damage = Cast<UClass>(UObject::StaticFindObject(UClass::StaticClass(), ANY_PACKAGE, TEXT("DamageType"), 0));
-        GLog->Logf(TEXT("NT: kill %s by %s"), **NetField<FString>(*NetField<UObject*>(Victim->Controller, TEXT("PlayerReplicationInfo")), TEXT("PlayerName")),
-                   **NetField<FString>(*NetField<UObject*>(Killer->Controller, TEXT("PlayerReplicationInfo")), TEXT("PlayerName")));
+        GLog->Logf(TEXT("NT: kill %s by %s"), PlayerNameOf(Victim), PlayerNameOf(Killer));
         Victim->eventTakeDamage(1000000.f, Killer, Victim->Location, FVector(0, 0, 0), Damage, NAME_None);
     }
 
@@ -203,8 +236,7 @@ struct FServerTest
             UBOOL ReturnValue;
         } Params = {Where->Location + FVector(0, 0, 60.f), 0, 0};
         Pawn->ProcessEvent(Pawn->FindFunctionChecked(FName(TEXT("SetLocation"), FNAME_Intrinsic)), &Params);
-        GLog->Logf(TEXT("NT: move %s to %s (%s) ok=%d"), **NetField<FString>(*NetField<UObject*>(Pawn->Controller, TEXT("PlayerReplicationInfo")), TEXT("PlayerName")),
-                   Where->GetName(), NetState(Where), Params.ReturnValue);
+        GLog->Logf(TEXT("NT: move %s to %s (%s) ok=%d"), PlayerNameOf(Pawn), Where->GetName(), NetState(Where), Params.ReturnValue);
     }
 
     // puts Mover's pawn in front of Other's, facing it, at the first spot it fits
@@ -236,8 +268,7 @@ struct FServerTest
                 // the client keeps its own view; the server's is put the same way until the client's next move
                 Mover->Controller->SetRotation(FRotator(0, Facing.Yaw, 0));
             }
-            GLog->Logf(TEXT("NT: meet %s at %s"), **NetField<FString>(*NetField<UObject*>(Mover->Controller, TEXT("PlayerReplicationInfo")), TEXT("PlayerName")),
-                       **NetField<FString>(*NetField<UObject*>(Other->Controller, TEXT("PlayerReplicationInfo")), TEXT("PlayerName")));
+            GLog->Logf(TEXT("NT: meet %s at %s"), PlayerNameOf(Mover), PlayerNameOf(Other));
             return;
         }
         GLog->Logf(TEXT("NT: meet found no spot"));
@@ -379,11 +410,13 @@ struct FServerTest
         snprintf(Text, sizeof(Text), "server map=%s game=%s %s", LevelName.c_str(), Scene.Game ? Scene.Game->GetClass()->GetName() : "none", Scene.Game ? NetState(Scene.Game) : "");
         Say(LastLine, Text);
         Say(LastScores, "server scores " + Scene.Scores());
+        Frames++;
         if (Now >= NextPing)
         {
             NextPing = Now + 10.0;
             LastPings.clear();
             Say(LastPings, "server pings " + Scene.Pings());
+            GLog->Logf(TEXT("NT: server load %s"), Load(Level, Frames, FramesSince, Now).c_str());
         }
         Act(Scene, Now);
     }
@@ -505,6 +538,8 @@ struct FClientFight
 struct FClientTest
 {
     double Seconds = 0.0, Start = 0.0, NextPress = 0.0, NextPing = 0.0, LevelStart = 0.0;
+    INT Frames = 0;
+    double FramesSince = 0.0;
     ULevel* Level = nullptr;
     INT LevelLoad = 0;
     std::string LevelName, LastLine, LastScores, LastPings, LastMenu;
@@ -547,6 +582,7 @@ struct FClientTest
         if (!PC)
             return;
         FNetScene Scene(Level);
+        Frames++;
         char Text[200];
         snprintf(Text, sizeof(Text), "client map=%s state=%s pawn=%d net=%d", LevelName.c_str(), NetState(PC), PC->Pawn != nullptr, Level->GetLevelInfo()->NetMode);
         Say(LastLine, Text);
@@ -555,9 +591,11 @@ struct FClientTest
         {
             NextPing = Now + 10.0;
             UObject* Own = *NetField<UObject*>(PC, TEXT("PlayerReplicationInfo"));
-            snprintf(Text, sizeof(Text), "client pings own=%d all: ", Own ? *NetField<BYTE>(Own, TEXT("Ping")) : -1);
+            snprintf(Text, sizeof(Text), "client pings own=%d adjusts=%d all: ", Own ? *NetField<BYTE>(Own, TEXT("Ping")) : -1,
+                     GPortPositionAdjusts);
             LastPings.clear();
             Say(LastPings, Text + Scene.Pings());
+            GLog->Logf(TEXT("NT: client load %s"), Load(Level, Frames, FramesSince, Now).c_str());
         }
         // a client (NM_Client), or the player of a listen server (NM_ListenServer), who plays as a client does
         const bool bClient = Level->GetLevelInfo()->NetMode == 3 || Level->GetLevelInfo()->NetMode == 2;

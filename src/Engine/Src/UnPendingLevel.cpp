@@ -5,6 +5,9 @@
 #include "UnNetBunch.h"
 #include "FConfigCacheIni.h"
 
+// port: the position corrections a client has received, for the test aids (PortNetTest.cpp)
+INT GPortPositionAdjusts = 0;
+
 static const DWORD MAX_NET_CHANNELS = 1023;
 
 // 0x000c1c37
@@ -2161,6 +2164,17 @@ void UActorChannel::ReceivedBunch(FInBunch& Bunch)
         if (!bIgnore)
         {
             Actor->bClientDemoNetFunc = 1;
+            // port: the test aids count the server's corrections of this client's position, and with AIWHA_NET_SOUNDLOG
+            // log the sounds a server sends (PlayOwnedSound reaches the other players this way)
+            if (appStrstr(*Function->GetFName(), TEXT("AdjustPosition")))
+                GPortPositionAdjusts++;
+            static const UBOOL bSoundLog = getenv("AIWHA_NET_SOUNDLOG") != nullptr;
+            if (bSoundLog)
+                for (TFieldIterator<UProperty> Itr(Function); Itr && (Itr->PropertyFlags & CPF_Parm); ++Itr)
+                    if (UObjectProperty* Object = Cast<UObjectProperty>(*Itr))
+                        if (Object->PropertyClass && Object->PropertyClass->IsChildOf(USound::StaticClass()))
+                            if (UObject* Sound = *reinterpret_cast<UObject**>(Parms + Object->Offset))
+                                GLog->Logf(TEXT("NT: net sound %s %s from %s"), *Function->GetFName(), Sound->GetPathName(), Actor->GetName());
             Actor->ProcessEvent(Function, Parms, nullptr);
         }
         for (UProperty* P = Function->PropertyLink; P; P = (UProperty*)P->Next)
