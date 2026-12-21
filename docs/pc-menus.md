@@ -32,6 +32,12 @@ did not name the card in the machine, it measured the card's memory and speed, p
 `GraphicsQualityLowest` to `GraphicsQualityHighest` sections, copied its values into the client's section, and kept the
 section's name in `DefaultConfig`. A section named after the card, if it had `BloomQuality`, came first.
 
+So the PC never chose a size from the display. The game's `System.ini` has 800x600 for the window and full screen,
+`StartupFullscreen=True`, `VideoCard=NotSet` and `DefaultConfig=Generic_64MB` (a section it does not have). The quality
+sections have 640x480 (`Lowest`, `Low`, and the two Intel 915G sections), 800x600 (`Medium`, `High`) or 1024x768
+(`Highest`, and `Ven1002_Card4A49`, an ATI card). The first start was therefore full screen at 640x480 to 1024x768, by the
+card's memory and speed, with the display's mode changed to it. SET RECOMMENDED copies the same section again.
+
 The port does the same in `PortSetInitialConfiguration` (`src/Port/Common/PortVideo.cpp`), with the card named
 `Aiwha`: every card that runs OpenGL 4.5 is far past what the highest section needs, so it takes
 `GraphicsQualityHighest`, and there is no card test. The full screen size is the desktop's instead of the section's
@@ -106,7 +112,7 @@ back, and leaves the options that need a restart.
 |---|---|---|---|
 | Graphics quality | `UsePreset`, from the five sections | | Checked |
 | Brightness | `SetNormalizedGamma` (`Gamma`) | A display gamma ramp of 256 steps, `(i / 255) ^ (1 / Gamma)` (`UpdateGamma`, `10016ac0`) | Checked: the same curve applied to the finished frame when it is shown, and to frame dumps. The display's own ramp is left alone. `Brightness` and `Contrast` in the client's section are not read by either |
-| Video resolution | `SetWindowedViewport`, `SetFullscreenViewport`, then APPLY | A fixed list from 640x480 to 1600x1200 | Checked: apply, YES and NO. The list also has the desktop's size, the wide sizes that fit it and the current sizes, in order of area |
+| Video resolution | `SetWindowedViewport`, `SetFullscreenViewport`, then APPLY | A fixed list from 640x480 to 1600x1200, in the menu's defaults (`Options[2]`), all 4:3 or 5:4. APPLY sets both sizes and runs `setres WxH` in the mode the game is in; full screen, d3ddrv changed the display's mode to it | Checked: apply, YES, NO and the countdown, in a window and full screen. The list keeps the PC's sizes and adds, in order of area, in a window the desktop's size, the wide sizes that fit it and the current sizes; full screen the desktop's size, the usual smaller sizes of its shape and the full screen size. It is made again when the mode or the sizes change, so the menu shows the list of the mode it opens in |
 | Texture quality | `SetTextureDetail` (restart) | | Saved. Takes effect on the next start, as on the PC |
 | Character detail | `SetCharacterLODLevel` (`DropLODBy`) | | Applied by the engine |
 | Bump mapping quality | `SetBumpmappingQuality` | | Applied by the engine |
@@ -155,9 +161,13 @@ port's viewport answers the same ones.
 | `SETRES`, `TEMPSETRES` | `WxH`, then an optional depth after a second `x`, and after it `w` for a window or `f` for full screen. `SETRES` keeps the size as the client's, `TEMPSETRES` does not |
 | `SETMOUSE x y` | Put the pointer on a widget |
 
-Full screen in the port is a borderless window over the desktop, not a change of the display's mode, and a view
-smaller than the desktop is scaled to it. The game starts full screen when the client's `StartupFullscreen` is set
-(it is, in the game's ini) and `-windowed` is not given.
+Full screen in the port is a borderless window over the desktop, not a change of the display's mode. The game draws
+at the full screen size into its own frame, and the frame is scaled to the screen with its shape kept, filtered
+linearly, with black bars where the shapes differ: a 4:3 size on a 16:9 desktop has bars at the sides. The view, the
+frame effects' targets, the camera's wide view and the 2D layout follow the size drawn, and a screenshot is that size.
+In a window the pointer is mapped through the same scale and bars; full screen the menus draw their own pointer and
+move it by the mouse's motion, as the PC's did. The game starts full screen when the client's `StartupFullscreen` is
+set (it is, in the game's ini) and `-windowed` is not given.
 
 ## Multiplayer screens
 

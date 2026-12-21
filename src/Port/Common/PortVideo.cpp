@@ -88,13 +88,14 @@ void PortAddMenuResolutions(TArray<FString>& Items, const TArray<FString>& Extra
     }
 }
 
+// the wide sizes of the port's earlier video menu
+static const INT Wide[][2] = {
+    {1280, 720}, {1280, 800}, {1366, 768}, {1440, 900}, {1600, 900}, {1680, 1050}, {1920, 1080}, {1920, 1200},
+    {2560, 1080}, {2560, 1440}, {2560, 1600}, {3440, 1440}, {3840, 2160},
+};
+
 TArray<FString> PortExtraResolutions(INT DesktopX, INT DesktopY, INT WindowedX, INT WindowedY, INT FullscreenX, INT FullscreenY)
 {
-    // the wide sizes of the port's earlier video menu
-    static const INT Wide[][2] = {
-        {1280, 720}, {1280, 800}, {1366, 768}, {1440, 900}, {1600, 900}, {1680, 1050}, {1920, 1080}, {1920, 1200},
-        {2560, 1080}, {2560, 1440}, {2560, 1600}, {3440, 1440}, {3840, 2160},
-    };
     TArray<FString> Extra;
     if (DesktopX > 0 && DesktopY > 0)
     {
@@ -107,6 +108,26 @@ TArray<FString> PortExtraResolutions(INT DesktopX, INT DesktopY, INT WindowedX, 
     }
     if (WindowedX > 0 && WindowedY > 0)
         Extra.AddItem(PortResolutionText(WindowedX, WindowedY));
+    if (FullscreenX > 0 && FullscreenY > 0)
+        Extra.AddItem(PortResolutionText(FullscreenX, FullscreenY));
+    return Extra;
+}
+
+TArray<FString> PortFullscreenResolutions(INT DesktopX, INT DesktopY, INT FullscreenX, INT FullscreenY)
+{
+    TArray<FString> Extra;
+    if (DesktopX > 0 && DesktopY > 0)
+    {
+        Extra.AddItem(PortResolutionText(DesktopX, DesktopY));
+        // of the desktop's shape: width over height within a hundredth of the desktop's (1366x768 is 16:9, and
+        // 2560x1080 is 3440x1440's)
+        for (const auto& Size : Wide)
+        {
+            const double Shape = static_cast<double>(Size[0]) * DesktopY / (static_cast<double>(DesktopX) * Size[1]);
+            if (Size[0] <= DesktopX && Size[1] <= DesktopY && std::fabs(Shape - 1.0) <= 0.01)
+                Extra.AddItem(PortResolutionText(Size[0], Size[1]));
+        }
+    }
     if (FullscreenX > 0 && FullscreenY > 0)
         Extra.AddItem(PortResolutionText(FullscreenX, FullscreenY));
     return Extra;

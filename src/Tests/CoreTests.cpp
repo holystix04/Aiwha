@@ -784,6 +784,16 @@ namespace
             "the desktop's and the wide sizes that fit");
         Check(!Wide.FindItem(FString(TEXT("2560x1440")), At), "no wide size larger than the desktop");
 
+        const TArray<FString> Full = PortFullscreenResolutions(2560, 1440, 1024, 768);
+        FString FullJoined;
+        for (INT i = 0; i < Full.Num(); i++)
+            FullJoined += Full[i] + TEXT(" ");
+        Check(FullJoined == TEXT("2560x1440 1280x720 1366x768 1600x900 1920x1080 2560x1440 1024x768 "),
+            "full screen: the desktop's, the sizes of its shape that fit it, and the client's");
+        const TArray<FString> Ultra = PortFullscreenResolutions(3440, 1440, 0, 0);
+        Check(Ultra.FindItem(FString(TEXT("2560x1080")), At) && !Ultra.FindItem(FString(TEXT("1920x1080")), At),
+            "a very wide desktop's shape");
+
         // the first run, on an ini with the game's sections
         const std::string Dir = MakeTestFolder();
         const FString Ini = FString(Dir.c_str()) * TEXT("Video.ini");

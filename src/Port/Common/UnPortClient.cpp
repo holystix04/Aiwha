@@ -129,8 +129,11 @@ public:
     UBOOL bFullscreen = 0;
     INT ImageX = 640;
     INT ImageY = 480;
-    // port: the graphics menu's sizes get the host's own once the menu's class is loaded
-    UBOOL bMenuResolutionsAdded = 0;
+    // port: the graphics menu's sizes get the host's own once the menu's class is loaded, and again when the mode or
+    // the client's sizes change: the pc's own list, and what they were made for (full screen, then the four sizes)
+    TArray<FString> PCMenuResolutions;
+    UBOOL bPCMenuResolutionsRead = 0;
+    INT MenuResolutionsFor[5] = {-1, 0, 0, 0, 0};
 
     // the windows client's GameSpy manager (windrv.dll, 0x13c of its client), for the server browsers' GAMESPY
     // commands
@@ -672,12 +675,18 @@ void UPortClient::OpenNewViewport(const FURL& URL)
     }
 }
 
-// port: the graphics menu's sizes (CTGraphicsOptionsPCMenu's Options[2] in its defaults) get the desktop's own, the
-// wide sizes that fit it and the client's two, so the menu shows the size the game runs at and can set it. the pc's
-// list is fixed and stops at 1600x1200.
+// port: the graphics menu's sizes (CTGraphicsOptionsPCMenu's Options[2] in its defaults) get the host's, so the menu
+// shows the size the game runs at and can set it. the pc's list is fixed and stops at 1600x1200. the menu reads the
+// list when it opens and sets the window's and full screen sizes from it alike, so it is made for the mode the game is
+// in: in a window the desktop's size, the wide sizes that fit it and the client's two; full screen the desktop's size,
+// the smaller sizes of its shape and the client's full screen size. the pc's own sizes stay in both.
 void UPortClient::AddMenuResolutions()
 {
-    bMenuResolutionsAdded = 1;
+    MenuResolutionsFor[0] = bFullscreen ? 1 : 0;
+    MenuResolutionsFor[1] = WindowedViewportX;
+    MenuResolutionsFor[2] = WindowedViewportY;
+    MenuResolutionsFor[3] = FullscreenViewportX;
+    MenuResolutionsFor[4] = FullscreenViewportY;
     UClass* MenuClass = UObject::StaticLoadClass(AActor::StaticClass(), nullptr, TEXT("XInterfaceCTMenus.CTGraphicsOptionsPCMenu"), nullptr,
         LOAD_Quiet, nullptr);
     if (!MenuClass)
@@ -688,13 +697,20 @@ void UPortClient::AddMenuResolutions()
         return;
     BYTE* Defaults = reinterpret_cast<BYTE*>(MenuClass->GetDefaultObject());
     TArray<FString>* Items = reinterpret_cast<TArray<FString>*>(Defaults + Options->Offset + 2 * Options->GetElementSize() + ItemsProperty->Offset);
+    if (!bPCMenuResolutionsRead)
+    {
+        PCMenuResolutions = *Items;
+        bPCMenuResolutionsRead = 1;
+    }
+    *Items = PCMenuResolutions;
     int DesktopX, DesktopY;
     port::DesktopResolution(DesktopX, DesktopY);
-    PortAddMenuResolutions(*Items, PortExtraResolutions(DesktopX, DesktopY, WindowedViewportX, WindowedViewportY, FullscreenViewportX, FullscreenViewportY));
+    PortAddMenuResolutions(*Items, bFullscreen ? PortFullscreenResolutions(DesktopX, DesktopY, FullscreenViewportX, FullscreenViewportY)
+        : PortExtraResolutions(DesktopX, DesktopY, WindowedViewportX, WindowedViewportY, FullscreenViewportX, FullscreenViewportY));
     FString List;
     for (INT i = 0; i < Items->Num(); i++)
         List += (*Items)[i] + TEXT(" ");
-    GLog->Logf(NAME_Init, TEXT("Menu resolutions: %s"), *List);
+    GLog->Logf(NAME_Init, TEXT("Menu resolutions (%s): %s"), bFullscreen ? TEXT("full screen") : TEXT("window"), *List);
 }
 
 // the split screen commands of the xbox's 0x0023712e; the rest go to the base
@@ -766,7 +782,9 @@ void UPortClient::Tick()
     // the pc's window messages, which its main loop ran between frames
     if (Viewports.Num())
         static_cast<UPortViewport*>(Viewports[0])->PumpPCMessages();
-    if (!bMenuResolutionsAdded && GIsRunning)
+    if (GIsRunning && (MenuResolutionsFor[0] != (bFullscreen ? 1 : 0) || MenuResolutionsFor[1] != WindowedViewportX
+            || MenuResolutionsFor[2] != WindowedViewportY || MenuResolutionsFor[3] != FullscreenViewportX
+            || MenuResolutionsFor[4] != FullscreenViewportY))
         AddMenuResolutions();
 
     // port: every pad is read here for GetPadState; the view's own joystick is read again by UpdateInput

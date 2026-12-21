@@ -241,7 +241,7 @@ build/src/Launch/aiwha BASEDIR=<copy>/GameData/System/
 
 This starts at the PC version's start menu. Name a map, such as `GEO_01A.ctm`, to start there instead, and add `-SERVER` to run it with no window.
 
-The PC version's controls are its own: the keys bound in its `User.ini`, which its controls menu changes. While you play, the mouse is held by the window; in the menus it is let go. It starts full screen, as the PC version did, unless `StartupFullscreen` is off or `-windowed` is given, and full screen covers the desktop without changing the display's mode. Alt+Enter switches between a window and full screen. Controllers are read through SDL3 when a setting turns them on, but none has been tried yet.
+The PC version's controls are its own: the keys bound in its `User.ini`, which its controls menu changes. While you play, the mouse is held by the window; in the menus it is let go. It starts full screen, as the PC version did, unless `StartupFullscreen` is off or `-windowed` is given, and full screen covers the desktop without changing the display's mode: the game draws at the size the graphics menu sets, and the picture is scaled to the screen with its shape kept, with black bars when the shapes differ. Alt+Enter switches between a window and full screen. Controllers are read through SDL3 when a setting turns them on, but none has been tried yet.
 
 On Windows, `aiwha.exe` opens no console of its own. Its log goes to the console it was started from or to where it was redirected, and otherwise to `Aiwha.log` in the user's folder. An error before the game starts shows a message box. A crash writes its stack to the log, as offsets into `aiwha.exe` that the build's `aiwha.pdb` turns into functions, and a minidump, `Aiwha.dmp`, beside the log.
 

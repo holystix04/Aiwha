@@ -31,8 +31,13 @@ FString PortResolutionText(INT X, INT Y);
 // the graphics menu's sizes with these sizes added where they are missing, in order of area and then width.
 // port: the pc's list is fixed in the menu's defaults and stops at 1600x1200, all 4:3 or 5:4.
 void PortAddMenuResolutions(TArray<FString>& Items, const TArray<FString>& Extra);
-// the sizes the port adds to the menu: the desktop's, the client's own two, and the wide sizes that fit the desktop
+// the sizes the port adds to the menu in a window: the desktop's, the client's own two, and the wide sizes that fit
+// the desktop
 TArray<FString> PortExtraResolutions(INT DesktopX, INT DesktopY, INT WindowedX, INT WindowedY, INT FullscreenX, INT FullscreenY);
+// the sizes the port adds to the menu in full screen, where the frame is drawn at the size chosen and shown scaled to
+// the screen, as the pc changed the display's mode: the desktop's, the usual smaller sizes of the desktop's shape, and
+// the client's full screen size. the pc's own 4:3 and 5:4 sizes stay in the list.
+TArray<FString> PortFullscreenResolutions(INT DesktopX, INT DesktopY, INT FullscreenX, INT FullscreenY);
 
 // the first run's video settings, after the exe's SetInitialConfiguration (0x109040b0): when [VideoSettings] VideoCard
 // does not name this card, it is set to it and one quality section's values are copied into the client's section, and
