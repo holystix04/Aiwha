@@ -92,13 +92,26 @@ In practice, the check replaces hand reading for wrong constants, strings and ca
 
 ## Settling rows
 
-When a reader has settled a row, they add it to `progress/source/settled.csv`:
+When a reader has settled a row, they add it to their area's file in `progress/source/settled/`, for example `collision.csv` or `squad.csv`. Each reading area has its own file, so two readers' PRs never edit one file:
 
 ```
 address,kind,side,value,note
 0020f536,callee,xbox,AActor::Destroy,"read: ours calls it now"
 ```
 
-`value` is the row's value as `--list` prints it, a string's `key` from the report (`sha1:...`), or `*` for every row of that kind and side on the address. `side` may be `*` too. Settled rows are left out of the report. A settled row that no longer matches anything is printed so it can be removed.
+- `value` is one of:
+  - the row's value as `--list` prints it;
+  - for a string, its `key` from the report (`sha1:...`);
+  - `*`, for every row of that kind and side on the address.
+- `side` may be `*` too.
+- Each file's rows are sorted by address, kind, side and value. `--sort-settled` sorts every file, and a run reports a file that is out of order or has a malformed row.
+- Settled rows are left out of the report and the summary. A settled row that no longer matches anything is printed with its file, so it can be removed.
 
-The check only reports; it fails nothing. Once the first report is triaged, it can fail like the lost-override check in the PC ledger.
+## Merging
+
+- **`settled/<area>.csv`:** files of different areas never conflict. If two PRs of one area do conflict, keep both sides' rows and run `--sort-settled`.
+- **`progress/source/summary.md`:** this is generated and gives the same text for the same source and settled rows. When it conflicts, take main's copy, then run `tools/source_check.py --summary` on the merged tree.
+
+## Failing
+
+`--strict` exits 1 while anything is left: a row shown, a settled file's problem, or a stale settled row. With `--files`, `--kind` or `--functions`, only the rows shown count, plus the stale settled rows on addresses the chosen files claim. So once a reader's area is triaged, they can run, for example, `--strict --files Engine/Src/UnOctree.cpp Engine/Src/UnModel.cpp` before each PR, while other areas still have rows. CI cannot run it, because it needs the Xbox executable. A run with no filters becomes a required local check once the whole report is settled.

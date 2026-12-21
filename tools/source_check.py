@@ -37,10 +37,13 @@ It also reports:
 What it cannot see: branches, conditions, operators, field offsets, and the order of things.
 It is a pointer to where to read, not a verdict.
 
-A row a reader has settled goes in progress/source/settled.csv (address, kind, side, value,
-note), where value is the row's value as listed (a string's is its sha1:hash) or * for every
-row of that kind on that address. Settled rows are left out of the report; a settled row that
-matches nothing is listed so it can be removed.
+A row a reader has settled goes in progress/source/settled/<area>.csv, one file per reading
+area so that two readers never edit one file (address, kind, side, value, note), where value is
+the row's value as listed (a string's is its sha1:hash) or * for every row of that kind on that
+address. Rows are kept sorted by address, kind, side and value: --sort-settled sorts them, and a
+file out of order is reported. Settled rows are left out of the report; a settled row that
+matches nothing is listed so it can be removed. --strict exits 1 while any row shown (after
+--files, --kind and --functions) or any stale settled row is left.
 
 Output:
 - the rows on stdout with --list (filtered by --files and --kind), else counts --by file
@@ -73,7 +76,8 @@ import pc_ledger  # noqa: E402
 
 CACHE = Path(os.environ.get("AIWHA_CACHE", Path.home() / ".cache" / "aiwha"))
 OUT = ROOT / "progress" / "source"
-SETTLED = OUT / "settled.csv"
+SETTLED = OUT / "settled"
+SETTLED_FIELDS = ["address", "kind", "side", "value", "note"]
 SUMMARY = OUT / "summary.md"
 REPORT = CACHE / "source-check.csv"
 SKIP = ("TextRows",)
@@ -789,13 +793,41 @@ def value_key(row):
     return row["value"]
 
 
+def settled_order(r):
+    return (r["address"].lower(), r["kind"], r["side"], r["value"])
+
+
 def load_settled():
-    out = []
-    if SETTLED.exists():
-        with SETTLED.open() as f:
-            for r in csv.DictReader(f):
-                out.append(r)
-    return out
+    """every area's settled rows, each tagged with its file; also the files' problems"""
+    out, problems = [], []
+    for path in sorted(SETTLED.glob("*.csv")) if SETTLED.is_dir() else []:
+        with path.open(newline="") as f:
+            reader = csv.DictReader(f)
+            if reader.fieldnames != SETTLED_FIELDS:
+                problems.append(f"{path.relative_to(ROOT)}: the header must be {','.join(SETTLED_FIELDS)}")
+                continue
+            rows = list(reader)
+        for n, r in enumerate(rows, 2):
+            if r["kind"] not in KINDS or r["side"] not in ("xbox", "ours", "*") or \
+                    not re.fullmatch(r"[0-9a-fA-F]{8}", r["address"] or ""):
+                problems.append(f"{path.relative_to(ROOT)}:{n}: not a settled row: {','.join(r.values())}")
+            r["file"] = path
+        if [settled_order(r) for r in rows] != sorted(settled_order(r) for r in rows):
+            problems.append(f"{path.relative_to(ROOT)}: rows out of order (--sort-settled sorts them)")
+        out += rows
+    return out, problems
+
+
+def sort_settled():
+    for path in sorted(SETTLED.glob("*.csv")):
+        with path.open(newline="") as f:
+            rows = list(csv.DictReader(f))
+        rows.sort(key=settled_order)
+        with path.open("w", newline="") as f:
+            w = csv.DictWriter(f, SETTLED_FIELDS, lineterminator="\n")
+            w.writeheader()
+            for r in rows:
+                w.writerow({k: r.get(k, "") for k in SETTLED_FIELDS})
 
 
 def apply_settled(rows, settled):
@@ -841,11 +873,17 @@ def main():
     ap.add_argument("--all", action="store_true", help="settled rows too")
     ap.add_argument("--summary", action="store_true", help="write progress/source/summary.md")
     ap.add_argument("--report", type=Path, default=REPORT, help="where to write every row (default %(default)s)")
+    ap.add_argument("--sort-settled", action="store_true", help="sort the settled files' rows, then run")
+    ap.add_argument("--strict", action="store_true",
+                    help="exit 1 while a row shown, a stale settled row or a settled file's problem is left")
     args = ap.parse_args()
+
+    if args.sort_settled:
+        sort_settled()
 
     check = Check(args.src.resolve())
     rows = check.run()
-    settled = load_settled()
+    settled, problems = load_settled()
     if not args.all:
         rows, stale = apply_settled(rows, settled)
     else:
@@ -887,7 +925,10 @@ def main():
             c = counts[k]
             print(f"{sum(c.values()):6d}  {k}  " + " ".join(f"{x}={c[x]}" for x in KINDS if c[x]))
     for s in stale:
-        print(f"stale settled row: {s['address']} {s['kind']} {s['side']} {s['value']}", file=sys.stderr)
+        print(f"stale settled row: {s['file'].relative_to(ROOT)}: {s['address']} {s['kind']} {s['side']} {s['value']}",
+              file=sys.stderr)
+    for p in problems:
+        print(p, file=sys.stderr)
     if args.summary:
         OUT.mkdir(parents=True, exist_ok=True)
         text = ["# Our source against the Xbox functions its comments name", "",
@@ -898,6 +939,18 @@ def main():
         text += ["", "## By file", ""]
         text += summary_table(rows, lambda r: r["file"], "File")
         SUMMARY.write_text("\n".join(text) + "\n")
+    if args.strict:
+        # with --files, only the stale rows on addresses those files claim count against them
+        def mine(path):
+            return not args.files or any(path.startswith(p) or path.startswith("src/" + p) for p in args.files)
+        claimed = collections.defaultdict(set)
+        for c in claims:
+            claimed[f"{c[0]:08x}"].add(c[1])
+        left = len(shown) + len(problems) + sum(
+            1 for s in stale if not args.files or any(mine(f) for f in claimed[s["address"].lower()]))
+        if left:
+            print(f"--strict: {left} left", file=sys.stderr)
+            sys.exit(1)
 
 
 if __name__ == "__main__":
