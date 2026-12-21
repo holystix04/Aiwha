@@ -28,6 +28,13 @@ way and every process exited by itself. Everything is written under --out (build
     <map>/client<M>.txt        each client's whole log
     <map>/*.png                the first client's frames
 
+--listen makes the host a player too (a listen server, as the host menu's default is) with one client by default:
+the host runs the client test as well, and fights with --fight. --all-games plays each map with every game type its
+entry in the map list offers (SupportedGames), into <map>-<game>. --goal N and --time-limit M give the match a goal and
+a time limit, so it ends by itself; the report says whether the server then went on to another map and every client
+followed it. --rejoin S has the first client leave S seconds after it starts and join again 8 seconds later. --name
+gives the first client its player name. The report compares each client's last scoreboard with the server's.
+
 The frames are pictures of the game: look at them, never commit them.
 """
 
@@ -78,6 +85,25 @@ def game_for(name, forced):
     return GAMES["ctf"] if name.startswith("ctf_") else GAMES["dm"]
 
 
+def supported_games(data):
+    """Each map's game types as its map list entry offers them (SupportedGames="DM,TD"), by lower-case file name."""
+    games = {}
+    for path in sorted((data / "System").iterdir()):
+        if path.name.lower() != "xmaplist.int":
+            continue
+        for line in path.read_text(errors="replace").splitlines():
+            name = re.search(r'(?i)FileName="?([^",)]+)', line)
+            offered = re.search(r'(?i)SupportedGames="([^"]*)"', line)
+            if name and offered:
+                games[name.group(1).lower()] = [g.strip().lower() for g in offered.group(1).split(",") if g.strip().lower() in GAMES]
+    return games
+
+
+def strip_kills(line):
+    """A server score line as a client sees it: the clients are not sent the kills."""
+    return re.sub(r" kills=\d+", "", line).strip()
+
+
 def local_lan_only(system):
     """The client's LAN searches go to this machine alone (LanBroadcastAddress), never onto the network."""
     ini = system / "Aiwha.ini"
@@ -88,6 +114,28 @@ def local_lan_only(system):
     else:
         text += "\n[IpDrv.GameSpyMgr]\nLanBroadcastAddress=127.0.0.1\n"
     ini.write_text(text)
+
+
+MAP_LISTS = {"MPGame.DMGame": "MPGame.MapListDeathMatch", "MPGame.TDGame": "MPGame.MapListTeamDeathMatch",
+             "MPGame.CTFGame": "MPGame.MapListCaptureTheFlag", "MPGame.ASGame": "MPGame.MapListAssault"}
+
+
+def set_map_list(system, game, next_map):
+    """The server's map cycle for this game type holds one map, so the match's end travels to it. The game's own ini has
+    these sections commented out, and an empty list travels to the same map again."""
+    ini = system / "Aiwha.ini"
+    section = f"[{MAP_LISTS[game]}]"
+    text = ini.read_text(errors="replace")
+    text = re.sub(rf"(?ms)^\[{re.escape(MAP_LISTS[game])}\]\r?\n.*?(?=^\[|\Z)", "", text)
+    text = text.rstrip("\n") + f"\n\n{section}\nMapNum=0\nMaps={next_map}\nMaps={next_map}\n"
+    ini.write_text(text)
+
+
+def next_map_for(name, maps):
+    """Another map of the same kind (dm_ or ctf_), the one after this in the list."""
+    kind = [m for m in maps if m.split("_")[0] == name.split("_")[0] and m != name]
+    later = [m for m in kind if m > name]
+    return (later or kind or [name])[0]
 
 
 def start(exe, system, user, args, env_extra, log_path):
@@ -123,25 +171,36 @@ def ended(result, code, timed_out):
     return "exited" if code == 0 else f"exit {code}"
 
 
-def run_pair(name, args, slots, lock):
+def run_pair(job, args, slots, lock):
+    name, forced = job
     slot = slots.get()
     try:
         root = args.copies
-        out = args.out / name
+        label = f"{name}-{forced}" if forced and args.all_games else name
+        out = args.out / label
         if out.exists():
             shutil.rmtree(out)
         out.mkdir(parents=True)
         port = 7900 + 10 * slot
-        game = game_for(name, args.game)
-        url = f"{name}?Game={game}?GoalScore=0?TimeLimit=0"
+        game = game_for(name, forced or args.game)
+        url = f"{name}?Game={game}?GoalScore={args.goal}?TimeLimit={args.time_limit}"
         server_system = make_slot(root / f"server{slot}", args.data)
         local_lan_only(server_system)
+        if args.goal or args.time_limit:
+            set_map_list(server_system, game, next_map_for(name, args.all_maps))
         server_env = {"AIWHA_SERVERTEST": str(args.seconds + 40), "AIWHA_SERVERTEST_KILLEVERY": str(args.kill_every)}
         if args.fight:
             # no kills by the test: it only brings the players together, and the clients shoot each other
             server_env.update({"AIWHA_SERVERTEST_KILLEVERY": "0", "AIWHA_SERVERTEST_MEETEVERY": str(args.fight)})
-        server, server_log = start(args.exe, server_system, root / f"server{slot}-user", [url, "-server", f"PORT={port}"],
-                                   server_env, out / "server.txt")
+        if args.listen:
+            # the host plays as well: the client test drives its player, and the server test its game
+            server_env.update({"AIWHA_AUTOTEST": str(args.seconds + 30), "AIWHA_AUTOTEST_MODE": "mpclient"})
+            if args.fight:
+                server_env["AIWHA_MP_FIGHT"] = "1"
+            server_args = [f"{url}?Listen?Name=Host", f"PORT={port}", "-windowed"]
+        else:
+            server_args = [url, "-server", f"PORT={port}"]
+        server, server_log = start(args.exe, server_system, root / f"server{slot}-user", server_args, server_env, out / "server.txt")
         time.sleep(6)
         clients = []
         for index in range(1, args.clients + 1):
@@ -150,11 +209,14 @@ def run_pair(name, args, slots, lock):
             env = {"AIWHA_AUTOTEST": str(args.seconds + 20), "AIWHA_AUTOTEST_MODE": "mpclient"}
             if args.fight:
                 env["AIWHA_MP_FIGHT"] = "1"
+            player = args.name if index == 1 and args.name else f"Smoke{index}"
             if index == 1:
-                shots = ",".join(f"SHOT@{t}" for t in (args.seconds // 2, args.seconds))
-                env.update({"AIWHA_DUMP_DIR": str(out), "AIWHA_DUMP_EVERY": "100000000", "AIWHA_EXEC_SEQ": shots})
+                seq = [f"SHOT@{t}" for t in (args.seconds // 2, args.seconds)]
+                if args.rejoin:
+                    seq += [f"DISCONNECT@{args.rejoin}", f"OPEN 127.0.0.1:{port}?Name={player}@{args.rejoin + 8}"]
+                env.update({"AIWHA_DUMP_DIR": str(out), "AIWHA_DUMP_EVERY": "100000000", "AIWHA_EXEC_SEQ": ",".join(seq)})
             clients.append(start(args.exe, system, root / f"client{slot}-{index}-user",
-                                 [f"127.0.0.1:{port}?Name=Smoke{index}", "-windowed"], env, out / f"client{index}.txt"))
+                                 [f"127.0.0.1:{port}?Name={player}", "-windowed"], env, out / f"client{index}.txt"))
             time.sleep(2)
         began = time.monotonic()
         deadline = began + args.seconds + 90
@@ -174,15 +236,29 @@ def run_pair(name, args, slots, lock):
                     kills = Counter({("the others", name): int(count) for name, count in players if int(count)})
                     break
         sides = {"server": {"end": ended(server_result, server_code, server_hung), **pick(server_result)}}
-        joined, in_map, scores = [], [], []
+        joined, in_map, scores, followed, matched, adjusts = [], [], [], [], [], []
+        travel = re.search(r"ProcessServerTravel: ([^.?\s]+)", server_text)
+        later_map = travel.group(1).lower() if travel else None
+        server_scores = [strip_kills(line) for line in re.findall(r"NT: server scores (.*)", server_text)]
         for index, (code, hung) in enumerate(ends, 1):
             text = (out / f"client{index}.txt").read_text(errors="replace")
             parsed = parse_log(text, args.exe, hung)
             sides[f"client{index}"] = {"end": ended(parsed, code, hung), **pick(parsed)}
-            joined.append(f"Join succeeded: Smoke{index}" in server_text)
+            player = args.name if index == 1 and args.name else f"Smoke{index}"
+            joined.append(f"Join succeeded: {player}" in server_text)
             in_map.append(f"nt: client level {name}" in text.lower())
-            seen = re.findall(r"NT: client scores (.*)", text)
-            scores.append(seen[-1].strip() if seen else "")
+            if later_map:
+                # the client loads the server's next level (a client that left and came back loads the first one twice)
+                loads = re.findall(rf"(?i)LoadMap: 127\.0\.0\.1:{port}/(\S+?)[?\s]", text)
+                followed.append(len(loads) > (2 if args.rejoin and index == 1 else 1) and loads[-1].lower() == later_map)
+            seen = [line.strip() for line in re.findall(r"NT: client scores (.*)", text)]
+            scores.append(seen[-1] if seen else "")
+            # the client's last scoreboard on the first map is one the server had
+            first_map = text.lower().split("state=gameended")[0]
+            seen_first = [line.strip() for line in re.findall(r"nt: client scores (.*)", first_map)]
+            matched.append(bool(seen_first) and seen_first[-1] in [line.lower() for line in server_scores])
+            counts = [int(n) for n in re.findall(r"NT: client pings own=\S+ adjusts=(\d+)", text)]
+            adjusts.append(counts)
         # a map with too few player starts for its players: the game's script logs this when every start is taken
         spawn_failures = Counter(re.findall(r"Couldn't spawn player of type \S+ at (\S+)", server_text))
         pairs = set(kills)
@@ -191,7 +267,10 @@ def run_pair(name, args, slots, lock):
         else:
             each_way = any((killer, victim) in pairs for victim, killer in pairs) or args.clients < 2
         result = {
-            "map": name, "game": game, "port": port, "joined": all(joined), "in_map": all(in_map),
+            "map": name, "label": label, "game": game, "port": port, "joined": all(joined), "in_map": all(in_map),
+            "later_map": later_map, "followed": bool(followed) and all(followed), "scoreboard_matched": all(matched),
+            "rejoined": server_text.count("Join succeeded: ") > args.clients if args.rejoin else None,
+            "adjusts": adjusts, "listen": args.listen,
             "kills": {f"{killer} killed {victim}": count for (victim, killer), count in kills.items()},
             "each_way": each_way, "spawn_failures": dict(spawn_failures), "client_scores": scores, "sides": sides, "frames": convert_frames(out),
             "seconds": round(time.monotonic() - began),
@@ -200,8 +279,9 @@ def run_pair(name, args, slots, lock):
         result["verdict"] = "played" if result["joined"] and result["in_map"] and each_way and clean else "failed"
         with lock:
             ends_text = " ".join(f"{key}={side['end']}" for key, side in sides.items())
-            print(f"{name:20} {result['verdict']:7} joined={result['joined']} in_map={result['in_map']} "
-                  f"kills={sum(kills.values())} each_way={each_way} {ends_text}", flush=True)
+            print(f"{label:24} {result['verdict']:7} joined={result['joined']} in_map={result['in_map']} "
+                  f"kills={sum(kills.values())} each_way={each_way} board={result['scoreboard_matched']} "
+                  f"next={later_map or '-'} followed={result['followed']} rejoined={result['rejoined']} {ends_text}", flush=True)
         return result
     finally:
         slots.put(slot)
@@ -214,14 +294,18 @@ def pick(parsed):
 def write_reports(results, args):
     (args.out / "report.json").write_text(json.dumps(results, indent=1))
     lines = ["# Multiplayer smoke run", "",
-             f"{len(results)} maps, {args.seconds} s each, on a dedicated server with {args.clients} clients.", "",
-             "| Map | Game | Verdict | Joined | Kills | Ends | Script warnings |", "|---|---|---|---|---|---|---:|"]
+             f"{len(results)} runs, {args.seconds} s each, on a {'listen' if args.listen else 'dedicated'} server with "
+             f"{args.clients} clients, goal {args.goal}, time limit {args.time_limit} min.", "",
+             "| Map | Game | Verdict | Joined | Kills | Scoreboards | Next map | Clients followed | Rejoined | Ends | Script warnings |",
+             "|---|---|---|---|---|---|---|---|---|---|---:|"]
     for r in results:
         kills = ", ".join(f"{k}: {v}" for k, v in r["kills"].items()) or "none"
         ends = ", ".join(f"{key} {side['end']}" for key, side in r["sides"].items())
         warnings = sum(sum(side["script_warnings"].values()) for side in r["sides"].values())
+        rejoined = "-" if r["rejoined"] is None else ("yes" if r["rejoined"] else "no")
         lines.append(f"| {r['map']} | {r['game'].split('.')[-1]} | {r['verdict']} | {'yes' if r['joined'] else 'no'} | {kills} | "
-                     f"{ends} | {warnings} |")
+                     f"{'same' if r['scoreboard_matched'] else 'differ'} | {r['later_map'] or '-'} | "
+                     f"{('yes' if r['followed'] else 'no') if r['later_map'] else '-'} | {rejoined} | {ends} | {warnings} |")
     kinds = Counter()
     for r in results:
         for key, side in r["sides"].items():
@@ -239,7 +323,7 @@ def write_reports(results, args):
             problems += [f"- {key} warning ({count}): `{text}`" for text, count in list(side["warnings"].items())[:8]]
         if problems or r["verdict"] != "played":
             seen = "; ".join(f"client{i} `{s or 'nothing'}`" for i, s in enumerate(r["client_scores"], 1))
-            lines += ["", f"## {r['map']}", "", f"Scores the clients saw last: {seen}", ""]
+            lines += ["", f"## {r['label']}", "", f"Scores the clients saw last: {seen}", ""]
             if r["spawn_failures"]:
                 starts = ", ".join(f"{start} ({count} times)" for start, count in r["spawn_failures"].items())
                 lines += [f"The server could not spawn a player at {starts}: the map has too few free player starts.", ""]
@@ -256,7 +340,13 @@ def main():
                         help="no kills by the server test: it brings two players together every SECONDS (default 10) and "
                              "the clients shoot each other (AIWHA_MP_FIGHT), so the kills are the game's own")
     parser.add_argument("--game", choices=sorted(GAMES), help="one game type for every map (default: CTF on ctf_ maps, else DM)")
-    parser.add_argument("--clients", type=int, default=2, help="clients joining each server (default 2: a kill each way needs two players)")
+    parser.add_argument("--all-games", action="store_true", help="every game type each map's entry in the map list offers")
+    parser.add_argument("--listen", action="store_true", help="the host plays too (a listen server); one client unless --clients says")
+    parser.add_argument("--goal", type=int, default=0, help="the match's goal score (default 0, none)")
+    parser.add_argument("--time-limit", type=int, default=0, help="the match's time limit in minutes (default 0, none)")
+    parser.add_argument("--rejoin", type=int, default=0, metavar="SECONDS", help="the first client leaves this long after it starts and joins again 8 s later")
+    parser.add_argument("--name", help="the first client's player name (default Smoke1)")
+    parser.add_argument("--clients", type=int, default=0, help="clients joining each server (default 2, or 1 with --listen: a kill each way needs two players)")
     parser.add_argument("-j", "--jobs", type=int, default=1, help="maps at a time, each a server and its clients (default 1)")
     parser.add_argument("--exe", type=Path, default=REPO / "build" / "src" / "Launch" / "aiwha")
     parser.add_argument("--data", type=Path, default=CACHE / "steam" / "GameData")
@@ -264,14 +354,22 @@ def main():
     parser.add_argument("--copies", type=Path, default=CACHE / "run-smoke-mp", help="where the run copies go (default ~/.cache/aiwha/run-smoke-mp)")
     args = parser.parse_args()
     args.exe = args.exe.resolve()
-    maps = [name.lower() for name in args.maps] or multiplayer_maps(args.data)
+    if not args.clients:
+        args.clients = 1 if args.listen else 2
+    args.all_maps = multiplayer_maps(args.data)
+    maps = [name.lower() for name in args.maps] or args.all_maps
+    if args.all_games:
+        offered = supported_games(args.data)
+        jobs = [(name, game) for name in maps for game in offered.get(name, ["ctf" if name.startswith("ctf_") else "dm"])]
+    else:
+        jobs = [(name, None) for name in maps]
     args.out.mkdir(parents=True, exist_ok=True)
     slots = Queue()
     for slot in range(args.jobs):
         slots.put(slot)
     lock = threading.Lock()
     with ThreadPoolExecutor(args.jobs) as pool:
-        results = list(pool.map(lambda name: run_pair(name, args, slots, lock), maps))
+        results = list(pool.map(lambda job: run_pair(job, args, slots, lock), jobs))
     write_reports(results, args)
     print(f"report: {args.out / 'report.md'}")
     return 0 if all(r["verdict"] == "played" for r in results) else 1
