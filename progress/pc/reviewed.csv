@@ -1137,7 +1137,6 @@ ctgame.dll,1003fc10,same,"checked by hand: same choice of melee (0.8 chance), sh
 ctgame.dll,10040010,same,"checked by hand: same enemy pick, focus, idle 2, own anchor reserved, flashlight off and the scanner accessory found among the attachments; the xbox inlines SetPawnIdle and the TurnOff event"
 ctgame.dll,100406b0,same,"checked by hand: the xbox function is cut short at 804 bytes in the ledger, which is why the features differ; read against our source, written from the whole xbox function: the same mask (shot within the cone, rockets blocked or standing, steps at 0.05 chance, proximity defence by count), the same order of choice and the same goals"
 ctgame.dll,10041430,same,"checked by hand: paired by the xbox's guessed name with 00223255, which is the pc's SetupGoals; the pc's OnSetup is an empty virtual in every state class"
-ctgame.dll,10041570,same,"checked by hand: same enemy pick, flags, idle 2, gesture goals cleared, free agent, spotted cue with a turn and the emote at 0.7 chance, and the weapon change; the xbox inlines SetPawnIdle and Clear"
 ctgame.dll,100417b0,same,"checked by hand: same choice of weapon group 3 or 2 from the reserved node's anti-armor and sniper flags beyond 768 units, else 1, and the ChangeWeapon goal; ID_MESSAGE_TYPE is not a string of the function"
 ctgame.dll,100418d0,same,"checked by hand: same enemy change, grenade pick, reload, move mode choice every 3 s and StartShooting when no burst is being fired; the xbox inlines StopShooting. our source had 1 s and tested ExecutingCriticalGoal instead of bWantsToFire, against both builds; corrected"
 ctgame.dll,10042080,same,"checked by hand: same enemy pick, flags, idle 2 and the nearest cover point within 100 units reserved; the xbox inlines SetPawnIdle. the best distance starts at 1e20 in both; our source had 1e10, which the 10000 limit made the same, and now has 1e20"
@@ -4621,3 +4620,31 @@ engine.dll,105d1a10,same,"checked by hand: the karma library as the xbox's: McdE
 engine.dll,10624aa0,same,"checked by hand: the karma library as the xbox's: McdLineMinimize: the same; the builds inline different helpers"
 engine.dll,10624c10,same,"checked by hand: the karma library as the xbox's: the support-function search McdCylinderCylinderSeparatingAxis calls: the same, with -1.0 a constant on the pc"
 engine.dll,104d3f00,replaced,"renderer: the constructor of the object whose methods (104d3f20, 104d3ff0) are the PC's RenderLevel pieces #40 settled as replaced"
+ctgame.dll,10041570,same,"checked by hand: same enemy pick, flags, idle 2, gesture goals cleared (ours cleared the main goals, now fixed), free agent, spotted cue with a turn and the emote at 0.7 chance, and the weapon change; the xbox inlines SetPawnIdle and Clear"
+ctgame.dll,10041460,same,"UStateSquad's own OnShutdown (bot combat off, the goals suspended). the xbox linker shares it with UStateMarker's; ours lacked the override and now has it"
+ctgame.dll,10041480,same,"UStateSquad's own GoalDeletionCallback, passed on to the squad. the xbox linker shares it with UStateMarker's; ours lacked the override and now has it"
+ctgame.dll,1002f510,same,the xbox linker shares it with UGOAL_Goto's; ours lacked the override and now has it
+ctgame.dll,1002f2d0,same,"OnActivate plans the path from cover to cover. the xbox linker shares it with UGOAL_Goto's; ours lacked the override and now has it, without which no cover point was ever used"
+ctgame.dll,100307d0,same,the xbox linker shares it with UGOAL_GoThroughDoor's; ours lacked the override and now has it
+ctgame.dll,10034b90,same,the xbox linker shares it with UGOAL_GoThroughDoor's; ours lacked the override and now has it
+ctgame.dll,10033990,same,"UpdateSelf stays in progress, so only PreUpdate ends the attack. the xbox linker shares it with UGoalObject::PreUpdate; ours lacked the override and now has it"
+ctgame.dll,100225c0,same,red. the xbox linker shares it with UStateAbstractAttack's; ours lacked the override and now has it
+ctgame.dll,10023830,same,red. the xbox linker shares it with UStateAbstractAttack's; ours lacked the override and now has it
+ctgame.dll,1003c850,same,drops the goals on resume. the xbox linker shares it with the other states' (it only clears the goals); ours lacked the override and now has it
+ctgame.dll,100079f0,same,not latent. the xbox linker shares it with UGOAL_ChangeAimTurn's; ours lacked the override and now has it
+ctgame.dll,1000acc0,same,not latent. the xbox linker shares it with UGOAL_ChangeAimTurn's; ours lacked the override and now has it
+ctgame.dll,100044b0,same,"the xbox has the same 1e20 for a member with no enemy; ours had it as 1e10, now fixed"
+ctgame.dll,100069e0,same,"as the xbox, which also makes the ordered heal goal in the transient package; ours used the outer, now fixed"
+engine.dll,10329900,same,"as the xbox, which also sets the line's TimeMustPlayBy to 0; ours cleared its Sound, now fixed"
+ctgame.dll,10007c90,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
+ctgame.dll,1001b8e0,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
+ctgame.dll,1001c4a0,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
+ctgame.dll,1001c690,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
+ctgame.dll,1001c8d0,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
+ctgame.dll,1001cac0,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
+ctgame.dll,1001ce30,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
+ctgame.dll,1001e1d0,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
+ctgame.dll,1001e680,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
+ctgame.dll,1001eb00,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
+ctgame.dll,1002b400,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
+ctgame.dll,10034a70,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"

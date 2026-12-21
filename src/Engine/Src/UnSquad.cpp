@@ -251,11 +251,12 @@ void ASquad::AssignMemberIcon(APawn* Member, INT IconX, INT IconY)
     }
 }
 
+// the line's time to play has passed, so UpdateVoice drops it unplayed (pc: engine 0x10329900).
 void ASquad::RemoveVoiceLinesRegardingSubject(UObject* Subject)
 {
     for (INT i = 0; i < VoiceLines.Num(); i++)
         if (VoiceLines[i].Subject == Subject)
-            VoiceLines[i].Sound = nullptr;
+            VoiceLines[i].TimeMustPlayBy = 0.f;
 }
 
 FVector ASquad::GetFormationOffset(APawn* Member, APawn* Leader)

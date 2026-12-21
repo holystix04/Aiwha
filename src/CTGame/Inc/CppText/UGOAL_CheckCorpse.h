@@ -14,3 +14,5 @@
     void OnActivate() override;
     // 0x00210d22. a corpse that was only incapacitated bleeds out.
     BYTE UpdateSelf(FLOAT DeltaTime) override;
+    // 0x001ffbfb, one body for several goals there; pc (ctgame 0x1002b400).
+    AActor* GetSubject() const override { return Corpse; }

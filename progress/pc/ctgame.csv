@@ -117,7 +117,7 @@ address,size,status,xbox,how,name
 10004200,250,same,00202e91,by hand,ACTSquadNative::ClearanceToFire(void)
 10004300,158,same,00202f72,name,ACTSquadNative::ResetTethers(void)
 100043a0,266,same,002054a4,name: calls 6/6; reviewed: checked by hand: the xbox inlines AssignMemberIcon and the string assignment,virtual ACTSquadNative::UpdateSquadActionInfo(class APawn *)
-100044b0,440,same,00203017,name,virtual ACTSquadNative::AssignStackingRole(class APawn *)
+100044b0,440,same,00203017,"name; reviewed: the xbox has the same 1e20 for a member with no enemy; ours had it as 1e10, now fixed",virtual ACTSquadNative::AssignStackingRole(class APawn *)
 10004670,340,same,002050d1,name,ACTSquadNative::ToggleCautious(void)
 100047d0,276,same,0020325c,name,"ACTSquadNative::FindEngageLocation(class FVector const &, float)"
 100048f0,281,same,00203347,name; reviewed: checked by hand: the pc inlines SetPreventTether and ends in a jump to UpdateSquadActionInfo,"ACTSquadNative::SetupMemberTether(class APawn *, class USquadStance *)"
@@ -151,7 +151,7 @@ address,size,status,xbox,how,name
 100064b0,146,same,00204a2d,name,"ACTSquadNative::AddSquadGoal(class APawn *, float, class UGoalObject *, class UObject *, bool, bool)"
 10006550,993,same,0020569e,name; reviewed: checked by hand: the xbox inlines GetRelationTowards and the UGOAL_HealOther constructor,ACTSquadNative::Update(float)
 10006940,147,same,00204c4b,name,"ACTSquadNative::AddMarkerGoal(class APawn *, float, class UGoalObject *, class ASquadMarker *, bool)"
-100069e0,324,same,00204db5,name,ACTSquadNative::ReviveOrder(class APawn *)
+100069e0,324,same,00204db5,"name; reviewed: as the xbox, which also makes the ordered heal goal in the transient package; ours used the outer, now fixed",ACTSquadNative::ReviveOrder(class APawn *)
 10006b30,99,same,00205a59,name,"ACTSquadNative::execUpdate(struct FFrame &, void *)"
 10006ba0,182,same,00204f91,name,"ACTSquadNative::execMemberKilled(struct FFrame &, void *)"
 10006c70,41,same,00225239,name,"ACTMarker::AddMarkerGoal(class APawn *, float, class UGoalObject *)"
@@ -227,7 +227,7 @@ address,size,status,xbox,how,name
 10007930,38,inline,,inlined into UStateDroneAttack::UpdateSelf on the Xbox; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_ChangePhysics::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10007960,80,same,0020076a,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.10,virtual UGOAL_ChangePhysics::~UGOAL_ChangePhysics(void)
 100079b0,58,same,00208232,name,UGOAL_ChangePhysics::UGOAL_ChangePhysics(enum EIdleState)
-100079f0,3,same,000afd8f,vtable,virtual UGOAL_ChangePhysics::IsLatent(void) const
+100079f0,3,same,000afd8f,vtable; reviewed: not latent. the xbox linker shares it with UGOAL_ChangeAimTurn's; ours lacked the override and now has it,virtual UGOAL_ChangePhysics::IsLatent(void) const
 10007a00,93,same,0020076a,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_ChangePhysics::~UGOAL_ChangePhysics (compiler generated)
 10007a60,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_FinishingMove::StaticClass(void)
 10007a70,38,inline,,inlined into ACTBot::UpdateCombat on the Xbox; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_FinishingMove::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -238,7 +238,7 @@ address,size,status,xbox,how,name
 10007ba0,38,same,00207218,calls,"static UGOAL_Follow::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10007bd0,80,same,001ffc71,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.20,virtual UGOAL_Follow::~UGOAL_Follow(void)
 10007c20,98,same,00207238,name,"UGOAL_Follow::UGOAL_Follow(class AActor *, float, int)"
-10007c90,4,same,0007054e,vtable,virtual UGOAL_Follow::GetSubject(void) const
+10007c90,4,same,0007054e,"vtable; reviewed: the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it",virtual UGOAL_Follow::GetSubject(void) const
 10007ca0,93,same,001ffc71,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UGOAL_Follow::~UGOAL_Follow (compiler generated)
 10007d00,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_MeleeAttack::StaticClass(void)
 10007d10,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_MeleeAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -318,7 +318,7 @@ address,size,status,xbox,how,name
 1000abf0,38,inline,,inlined into AMarkerDisarmTrapNative::ParticipantResume on the Xbox; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_Crouch::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1000ac20,80,same,001ffbcd,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.10,virtual UGOAL_Crouch::~UGOAL_Crouch(void)
 1000ac70,68,inline,,inlined into AMarkerDisarmTrapNative::ParticipantResume on the Xbox; reviewed: UGOAL_Crouch's constructor in our header (xbox 002071ba),UGOAL_Crouch::UGOAL_Crouch(bool)
-1000acc0,3,same,000afd8f,vtable,virtual UGOAL_Crouch::IsLatent(void) const
+1000acc0,3,same,000afd8f,vtable; reviewed: not latent. the xbox linker shares it with UGOAL_ChangeAimTurn's; ours lacked the override and now has it,virtual UGOAL_Crouch::IsLatent(void) const
 1000acd0,93,same,001ffbcd,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_Crouch::~UGOAL_Crouch (compiler generated)
 1000ad30,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_FollowLink::StaticClass(void)
 1000ad40,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_FollowLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -762,7 +762,7 @@ address,size,status,xbox,how,name
 1001b850,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_ExecuteMarker::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1001b880,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_ExecuteMarker::operator new(unsigned int, enum EInternal *)"
 1001b890,80,same,001ffbff,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.10,virtual UGOAL_ExecuteMarker::~UGOAL_ExecuteMarker(void)
-1001b8e0,4,same,001ffbfb,vtable,virtual UGOAL_ExecuteMarker::GetSubject(void) const
+1001b8e0,4,same,001ffbfb,"vtable; reviewed: the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it",virtual UGOAL_ExecuteMarker::GetSubject(void) const
 1001b8f0,62,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; an ExecuteMarker goal with a time","UGOAL_ExecuteMarker::UGOAL_ExecuteMarker(class ASquadMarker *, float)"
 1001b930,42,inline,,inlined into UGOAL_ExecuteMarker::InternalConstructor (compiler generated) on the Xbox,UGOAL_ExecuteMarker::UGOAL_ExecuteMarker(void)
 1001b960,69,inline,,compiler-generated,UGOAL_ExecuteMarker::UGOAL_ExecuteMarker(class UGOAL_ExecuteMarker const &)
@@ -814,7 +814,7 @@ address,size,status,xbox,how,name
 1001c410,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_GoThroughDoor::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1001c440,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_GoThroughDoor::operator new(unsigned int, enum EInternal *)"
 1001c450,80,same,001ffd27,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.10,virtual UGOAL_GoThroughDoor::~UGOAL_GoThroughDoor(void)
-1001c4a0,4,same,001ffd23,vtable,virtual UGOAL_GoThroughDoor::GetSubject(void) const
+1001c4a0,4,same,001ffd23,"vtable; reviewed: the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it",virtual UGOAL_GoThroughDoor::GetSubject(void) const
 1001c4b0,51,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; a GoThroughDoor goal from a reach spec",UGOAL_GoThroughDoor::UGOAL_GoThroughDoor(class UReachSpec *)
 1001c4f0,3,same,00047d0a,vtable,virtual UGOAL_GoThroughDoor::IsLatent(void) const
 1001c500,42,inline,,inlined into UGOAL_GoThroughDoor::InternalConstructor (compiler generated) on the Xbox,UGOAL_GoThroughDoor::UGOAL_GoThroughDoor(void)
@@ -825,7 +825,7 @@ address,size,status,xbox,how,name
 1001c620,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_Goto::StaticPackageName(void)
 1001c630,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_Goto::operator new(unsigned int, enum EInternal *)"
 1001c640,80,same,001ffd55,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.10,virtual UGOAL_Goto::~UGOAL_Goto(void)
-1001c690,4,same,00070552,vtable,virtual UGOAL_Goto::GetSubject(void) const
+1001c690,4,same,00070552,"vtable; reviewed: the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it",virtual UGOAL_Goto::GetSubject(void) const
 1001c6a0,3,same,00047d0a,vtable,virtual UGOAL_Goto::IsLatent(void) const
 1001c6b0,42,inline,,inlined into UGOAL_Goto::InternalConstructor (compiler generated) on the Xbox,UGOAL_Goto::UGOAL_Goto(void)
 1001c6e0,128,inline,,in our headers,UGOAL_Goto::UGOAL_Goto(class UGOAL_Goto const &)
@@ -836,7 +836,7 @@ address,size,status,xbox,how,name
 1001c880,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_GotoCautious::StaticPackageName(void)
 1001c890,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_GotoCautious::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1001c8c0,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_GotoCautious::operator new(unsigned int, enum EInternal *)"
-1001c8d0,4,same,00070552,vtable,virtual UGOAL_GotoCautious::GetSubject(void) const
+1001c8d0,4,same,00070552,"vtable; reviewed: the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it",virtual UGOAL_GotoCautious::GetSubject(void) const
 1001c8e0,3,same,00047d0a,vtable,virtual UGOAL_GotoCautious::IsLatent(void) const
 1001c8f0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_GotoPointBlind::StaticPackageName(void)
 1001c900,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_GotoPointBlind::operator new(unsigned int, enum EInternal *)"
@@ -849,7 +849,7 @@ address,size,status,xbox,how,name
 1001ca30,38,inline,,inlined into UGOAL_GotoCautious::UpdateSelf on the Xbox,"static UGOAL_GotoSpecial::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1001ca60,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_GotoSpecial::operator new(unsigned int, enum EInternal *)"
 1001ca70,80,same,001ffdb1,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.10,virtual UGOAL_GotoSpecial::~UGOAL_GotoSpecial(void)
-1001cac0,4,same,001ffbfb,vtable,virtual UGOAL_GotoSpecial::GetSubject(void) const
+1001cac0,4,same,001ffbfb,"vtable; reviewed: the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it",virtual UGOAL_GotoSpecial::GetSubject(void) const
 1001cad0,3,same,00047d0a,vtable,virtual UGOAL_GotoSpecial::IsLatent(void) const
 1001cae0,42,inline,,inlined into UGOAL_GotoSpecial::InternalConstructor (compiler generated) on the Xbox,UGOAL_GotoSpecial::UGOAL_GotoSpecial(void)
 1001cb10,110,inline,,in our headers,UGOAL_GotoSpecial::UGOAL_GotoSpecial(class UGOAL_GotoSpecial const &)
@@ -867,7 +867,7 @@ address,size,status,xbox,how,name
 1001cda0,38,inline,,inlined into UGOAL_Follow::UpdateSelf on the Xbox; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_JumpTo::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 1001cdd0,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_JumpTo::operator new(unsigned int, enum EInternal *)"
 1001cde0,80,same,001ffe0d,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.10,virtual UGOAL_JumpTo::~UGOAL_JumpTo(void)
-1001ce30,4,same,001ffbfb,vtable,virtual UGOAL_JumpTo::GetSubject(void) const
+1001ce30,4,same,001ffbfb,"vtable; reviewed: the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it",virtual UGOAL_JumpTo::GetSubject(void) const
 1001ce40,51,same,0021178c,name,UGOAL_JumpTo::UGOAL_JumpTo(class AActor *)
 1001ce80,67,unused,,"in our headers; reviewed: not needed: exported, but nothing in the pc's files calls it; a JumpTo goal to a point; our header has the actor one, which is the one used",UGOAL_JumpTo::UGOAL_JumpTo(class FVector const &)
 1001ced0,3,same,00047d0a,vtable,virtual UGOAL_JumpTo::IsLatent(void) const
@@ -960,7 +960,7 @@ address,size,status,xbox,how,name
 1001e130,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_Trigger::operator new(unsigned int, enum EInternal *)"
 1001e140,80,same,001fffff,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.10,virtual UGOAL_Trigger::~UGOAL_Trigger(void)
 1001e190,51,inline,,in our headers; reviewed: UGOAL_Trigger's constructor in our header (xbox 00213e37),UGOAL_Trigger::UGOAL_Trigger(class AActor *)
-1001e1d0,4,same,001ffbfb,vtable,virtual UGOAL_Trigger::GetSubject(void) const
+1001e1d0,4,same,001ffbfb,"vtable; reviewed: the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it",virtual UGOAL_Trigger::GetSubject(void) const
 1001e1e0,42,inline,,inlined into UGOAL_Trigger::InternalConstructor (compiler generated) on the Xbox,UGOAL_Trigger::UGOAL_Trigger(void)
 1001e210,33,inline,00213e37,"name: calls 1/0; code 0.58; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_Trigger::UGOAL_Trigger(class UGOAL_Trigger const &)
 1001e240,27,inline,,compiler-generated,UGOAL_Trigger::operator=(class UGOAL_Trigger const &)
@@ -980,7 +980,7 @@ address,size,status,xbox,how,name
 1001e5e0,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_UseActor::operator new(unsigned int, enum EInternal *)"
 1001e5f0,80,same,0020005b,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.10,virtual UGOAL_UseActor::~UGOAL_UseActor(void)
 1001e640,51,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; a UseActor goal",UGOAL_UseActor::UGOAL_UseActor(class AActor *)
-1001e680,4,same,001ffbfb,vtable,virtual UGOAL_UseActor::GetSubject(void) const
+1001e680,4,same,001ffbfb,"vtable; reviewed: the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it",virtual UGOAL_UseActor::GetSubject(void) const
 1001e690,42,inline,,inlined into UGOAL_UseActor::InternalConstructor (compiler generated) on the Xbox,UGOAL_UseActor::UGOAL_UseActor(void)
 1001e6c0,33,inline,,compiler-generated,UGOAL_UseActor::UGOAL_UseActor(class UGOAL_UseActor const &)
 1001e6f0,27,inline,,compiler-generated,UGOAL_UseActor::operator=(class UGOAL_UseActor const &)
@@ -1008,7 +1008,7 @@ address,size,status,xbox,how,name
 1001ea70,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_WaitForScriptState::operator new(unsigned int, enum EInternal *)"
 1001ea80,80,same,002000e5,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.10,virtual UGOAL_WaitForScriptState::~UGOAL_WaitForScriptState(void)
 1001ead0,42,inline,,inlined into UGOAL_WaitForScriptState::InternalConstructor (compiler generated) on the Xbox,UGOAL_WaitForScriptState::UGOAL_WaitForScriptState(void)
-1001eb00,4,same,001ffbfb,vtable,virtual UGOAL_WaitForScriptState::GetSubject(void) const
+1001eb00,4,same,001ffbfb,"vtable; reviewed: the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it",virtual UGOAL_WaitForScriptState::GetSubject(void) const
 1001eb10,3,same,00047d0a,vtable,virtual UGOAL_WaitForScriptState::IsLatent(void) const
 1001eb20,39,inline,002174e3,"name: calls 1/0; arguments; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_WaitForScriptState::UGOAL_WaitForScriptState(class UGOAL_WaitForScriptState const &)
 1001eb50,33,inline,,compiler-generated,UGOAL_WaitForScriptState::operator=(class UGOAL_WaitForScriptState const &)
@@ -1322,7 +1322,7 @@ address,size,status,xbox,how,name
 10022530,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStateDispensing::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10022560,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStateDispensing::operator new(unsigned int, enum EInternal *)"
 10022570,80,same,0020048b,name: constructor or destructor: arguments; vcalls -0xc,virtual UStateDispensing::~UStateDispensing(void)
-100225c0,33,same,00226adb,vtable,virtual UStateDispensing::DebugColor(void) const
+100225c0,33,same,00226adb,vtable; reviewed: red. the xbox linker shares it with UStateAbstractAttack's; ours lacked the override and now has it,virtual UStateDispensing::DebugColor(void) const
 100225f0,19,inline,,inlined into UStateDispensing::InternalConstructor (compiler generated) on the Xbox,UStateDispensing::UStateDispensing(void)
 10022610,62,inline,,compiler-generated,UStateDispensing::UStateDispensing(class UStateDispensing const &)
 10022650,50,inline,,compiler-generated,UStateDispensing::operator=(class UStateDispensing const &)
@@ -1411,7 +1411,7 @@ address,size,status,xbox,how,name
 100237a0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStateShutdown::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 100237d0,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStateShutdown::operator new(unsigned int, enum EInternal *)"
 100237e0,80,same,0020061b,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.20,virtual UStateShutdown::~UStateShutdown(void)
-10023830,33,same,00226adb,vtable,virtual UStateShutdown::DebugColor(void) const
+10023830,33,same,00226adb,vtable; reviewed: red. the xbox linker shares it with UStateAbstractAttack's; ours lacked the override and now has it,virtual UStateShutdown::DebugColor(void) const
 10023860,19,inline,,inlined into UStateShutdown::InternalConstructor (compiler generated) on the Xbox,UStateShutdown::UStateShutdown(void)
 10023880,92,inline,,compiler-generated,UStateShutdown::UStateShutdown(class UStateShutdown const &)
 100238e0,80,inline,,compiler-generated,UStateShutdown::operator=(class UStateShutdown const &)
@@ -1741,7 +1741,7 @@ address,size,status,xbox,how,name
 1002b290,58,same,00210a15,name,virtual UGOAL_ChangeWeapon::UpdateSelf(float)
 1002b2d0,236,same,00210a4c,name,virtual UGOAL_ChangeWeapon::OnActivate(void)
 1002b3c0,49,same,00210af4,name,virtual UGOAL_CheckCorpse::Destroy(void)
-1002b400,4,same,001ffbfb,vtable,virtual UGOAL_CheckCorpse::GetSubject(void) const
+1002b400,4,same,001ffbfb,"vtable; reviewed: the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it",virtual UGOAL_CheckCorpse::GetSubject(void) const
 1002b410,31,same,00210d22,name,virtual UGOAL_CheckCorpse::UpdateSelf(float)
 1002b430,534,same,00210b8d,"name: calls 9/16; code 0.50; reviewed: checked by hand: same follow to 60 units, kick or shoot animation, sound 0x39 or 0x3a and 2 s sleep; the xbox inlines the goal constructors",virtual UGOAL_CheckCorpse::OnActivate(void)
 1002b650,53,same,00210b65,name,virtual UGOAL_CheckCorpse::Deactivate(void)
@@ -1788,11 +1788,11 @@ address,size,status,xbox,how,name
 1002ee10,155,same,002138f5,name,virtual UGOAL_Goto::PreUpdate(float)
 1002eeb0,737,same,00213980,name,virtual UGOAL_Goto::UpdateSelf(float)
 1002f1d0,202,same,00223fc8,alike,UGOAL_GotoCautious::CoverLinkCost
-1002f2d0,8,same,002137d0,vtable,virtual UGOAL_GotoCautious::OnActivate(void)
+1002f2d0,8,same,002137d0,"vtable; reviewed: OnActivate plans the path from cover to cover. the xbox linker shares it with UGOAL_Goto's; ours lacked the override and now has it, without which no cover point was ever used",virtual UGOAL_GotoCautious::OnActivate(void)
 1002f320,17,inline,,"nothing reaches it; reviewed: copies array elements, from our headers' templates",FUN_1002f320
 1002f380,198,inline,,"reviewed: FPathHeap's sift down, from the engine's header in our source (UnPath.h)",FUN_1002f380
 1002f450,162,inline,,"reviewed: FPathHeap's sift up, from the engine's header in our source (UnPath.h)",FUN_1002f450
-1002f510,43,same,00224064,vtable,virtual UGOAL_GotoCautious::Deactivate(void)
+1002f510,43,same,00224064,vtable; reviewed: the xbox linker shares it with UGOAL_Goto's; ours lacked the override and now has it,virtual UGOAL_GotoCautious::Deactivate(void)
 1002f540,300,inline,,"an instance of our TArray template; reviewed: TArray::Realloc, from our headers' templates",TArray::Realloc
 1002f640,20,library,,,Catch@1002f640
 1002f654,29,library,,,Catch@1002f654
@@ -1816,7 +1816,7 @@ address,size,status,xbox,how,name
 10030620,142,same,00213bd5,"name; reviewed: checked by hand: same move timer, moveToward and the stop on completion; only the order of the tests differs",virtual UGOAL_GotoPointBlind::UpdateSelf(float)
 100306b0,263,same,00213cbd,name,virtual UGOAL_GotoPointBlind::OnActivate(void)
 100307c0,11,same,00213daa,name,virtual UGOAL_GotoSpecial::Destroy(void)
-100307d0,17,same,0021738b,vtable,virtual UGOAL_GotoSpecial::PreUpdate(float)
+100307d0,17,same,0021738b,vtable; reviewed: the xbox linker shares it with UGOAL_GoThroughDoor's; ours lacked the override and now has it,virtual UGOAL_GotoSpecial::PreUpdate(float)
 100307f0,8,same,0021724e,vtable,virtual UGOAL_GotoSpecial::UpdateSelf(float)
 10030800,82,same,00213e72,name,"UGOAL_GotoSpecial::UGOAL_GotoSpecial(class ANavigationPoint *, float)"
 10030860,59,same,00213ea2,name,virtual UGOAL_GotoSpecial::Deactivate(void)
@@ -1840,7 +1840,7 @@ address,size,status,xbox,how,name
 10033480,175,same,00216164,name,virtual UGOAL_ManTurret::UpdateSelf(float)
 10033530,108,same,00216105,name,virtual UGOAL_ManTurret::Deactivate(void)
 100335a0,1000,same,002161ee,"name: calls 26/18; code 0.52; reviewed: checked by hand: same gunner test, wait for the turret's reset, the four dismount and two mount animations by SitToUse and bIncapacitatedOnTurret; the xbox inlines the goal constructors",virtual UGOAL_ManTurret::PreUpdate(float)
-10033990,8,same,002164d4,vtable,virtual UGOAL_MeleeAttack::UpdateSelf(float)
+10033990,8,same,002164d4,"vtable; reviewed: UpdateSelf stays in progress, so only PreUpdate ends the attack. the xbox linker shares it with UGoalObject::PreUpdate; ours lacked the override and now has it",virtual UGOAL_MeleeAttack::UpdateSelf(float)
 100339a0,176,same,00216514,name,virtual UGOAL_MeleeAttack::OnActivate(void)
 10033a50,20,same,0021650f,name,virtual UGOAL_MeleeAttack::Deactivate(void)
 10033a70,1057,same,002165ab,"name; reviewed: checked by hand: same reachability check each second, berserk or melee animation, swing only inside melee range and facing by 0.5, and the completion test; the pc calls GetAnchor through the vtable",virtual UGOAL_MeleeAttack::PreUpdate(float)
@@ -1866,11 +1866,11 @@ address,size,status,xbox,how,name
 100349d0,27,same,00217254,name,virtual UGOAL_Trigger::OnActivate(void)
 100349f0,8,same,0021724e,vtable,virtual UGOAL_Trigger::UpdateSelf(float)
 10034a00,100,same,0021726d,name,virtual UGOAL_TurnTo::OnActivate(void)
-10034a70,4,same,001ffbfb,vtable,virtual UGOAL_TurnTo::GetSubject(void) const
+10034a70,4,same,001ffbfb,"vtable; reviewed: the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it",virtual UGOAL_TurnTo::GetSubject(void) const
 10034a80,69,same,002172ca,name,virtual UGOAL_TurnTo::Deactivate(void)
 10034ad0,140,same,002172ff,"name: arguments; reviewed: checked by hand: same tolerance (1024, or MaxAimYaw in rotation units while aiming) and yaw comparison",virtual UGOAL_TurnTo::UpdateSelf(float)
 10034b60,40,same,00217438,name,"virtual UGOAL_UseActor::ModifySquadActionInfo(int &, int &, class FString &)"
-10034b90,17,same,0021738b,vtable,virtual UGOAL_UseActor::PreUpdate(float)
+10034b90,17,same,0021738b,vtable; reviewed: the xbox linker shares it with UGOAL_GoThroughDoor's; ours lacked the override and now has it,virtual UGOAL_UseActor::PreUpdate(float)
 10034bb0,27,same,0021739a,name,virtual UGOAL_UseActor::UpdateSelf(float)
 10034bd0,164,same,002173b1,name,virtual UGOAL_UseActor::OnActivate(void)
 10034c80,22,same,0021745f,name,virtual UGOAL_WaitForEvent::OnActivate(void)
@@ -1989,7 +1989,7 @@ address,size,status,xbox,how,name
 1003c5a0,553,same,00220791,"name: floats +1000.0; code 0.56; reviewed: checked by hand: same weighted pick among the idle info's animations and the same PlayAnim goal; the pc unrolls both loops four at a time, which is all of the code difference",virtual UStateIdle::UpdateSelf(float)
 1003c7d0,1,same,00052bf0,vtable,virtual UStateIdleSquad::OnSetup(void)
 1003c7e0,109,same,002208cb,alike,UStateIdleSquad::GetValidBacta(void)
-1003c850,5,same,00226dc7,vtable,virtual UStateIdleSquad::OnResume(void)
+1003c850,5,same,00226dc7,vtable; reviewed: drops the goals on resume. the xbox linker shares it with the other states' (it only clears the goals); ours lacked the override and now has it,virtual UStateIdleSquad::OnResume(void)
 1003c860,117,same,00220b4b,calls; reviewed: checked by hand: the xbox inlines the UGOAL_GetBacta constructor; our AddBactaGoal,UStateIdleSquad::LookForBacta(void)
 1003c8e0,63,same,002209cd,name,virtual UStateIdleSquad::OnShutdown(void)
 1003c920,274,same,002209e9,name,"virtual UStateIdleSquad::EstimateUtility(class ACTBot *, class ULocalSituation const *)"
@@ -2064,13 +2064,13 @@ address,size,status,xbox,how,name
 10041350,216,same,0021dbe2,name,virtual UStateSpiderDroidAttack::UpdatePre(float)
 10041430,1,same,00223255,"name: calls 0/1; code 0.00; reviewed: checked by hand: paired by the xbox's guessed name with 00223255, which is the pc's SetupGoals; the pc's OnSetup is an empty virtual in every state class",virtual UStateSquad::OnSetup(void)
 10041440,30,same,00223224,name,virtual UStateSquad::OnActivate(void)
-10041460,28,same,00221f2f,vtable,virtual UStateSquad::OnShutdown(void)
-10041480,27,same,00221f49,vtable,virtual UStateSquad::GoalDeletionCallback(class UGoalObject *)
+10041460,28,same,00221f2f,"vtable; reviewed: UStateSquad's own OnShutdown (bot combat off, the goals suspended). the xbox linker shares it with UStateMarker's; ours lacked the override and now has it",virtual UStateSquad::OnShutdown(void)
+10041480,27,same,00221f49,"vtable; reviewed: UStateSquad's own GoalDeletionCallback, passed on to the squad. the xbox linker shares it with UStateMarker's; ours lacked the override and now has it",virtual UStateSquad::GoalDeletionCallback(class UGoalObject *)
 100414a0,105,same,00223255,vtable,virtual UStateSquad::SetupGoals(void)
 10041510,22,same,00223240,name,"virtual UStateSquad::EstimateUtility(class ACTBot *, class ULocalSituation const *)"
 10041530,8,same,000c8eb5,vtable,virtual UStateSquadAttack::UpdatePre(float)
 10041540,34,same,002248d4,name,virtual UStateSquadAttack::OnResume(void)
-10041570,570,same,00224b45,"name: calls 14/17; reviewed: checked by hand: same enemy pick, flags, idle 2, gesture goals cleared, free agent, spotted cue with a turn and the emote at 0.7 chance, and the weapon change; the xbox inlines SetPawnIdle and Clear",virtual UStateSquadAttack::OnActivate(void)
+10041570,570,same,00224b45,"name: calls 14/17; reviewed: checked by hand: same enemy pick, flags, idle 2, gesture goals cleared (ours cleared the main goals, now fixed), free agent, spotted cue with a turn and the emote at 0.7 chance, and the weapon change; the xbox inlines SetPawnIdle and Clear",virtual UStateSquadAttack::OnActivate(void)
 100417b0,282,same,00224cfa,"name: strings +0 -1; reviewed: checked by hand: same choice of weapon group 3 or 2 from the reserved node's anti-armor and sniper flags beyond 768 units, else 1, and the ChangeWeapon goal; ID_MESSAGE_TYPE is not a string of the function",virtual UStateSquadAttack::SelectWeapon(void)
 100418d0,565,same,00224943,"name; reviewed: checked by hand: same enemy change, grenade pick, reload, move mode choice every 3 s and StartShooting when no burst is being fired; the xbox inlines StopShooting. our source had 1 s and tested ExecutingCriticalGoal instead of bWantsToFire, against both builds; corrected",virtual UStateSquadAttack::UpdateSelf(float)
 10041b10,1135,same,00224dd1,name,virtual UStateSquadAttack::ComputeMoveMode(int)

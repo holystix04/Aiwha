@@ -7,3 +7,5 @@
     BYTE PreUpdate(FLOAT DeltaTime) override;
     // 0x002150dd
     BYTE UpdateSelf(FLOAT DeltaTime) override { return CompletedJump ? GS_Success : GS_InProgress; }
+    // 0x001ffbfb, one body for several goals there; pc (ctgame 0x1001ce30).
+    AActor* GetSubject() const override { return Goal; }

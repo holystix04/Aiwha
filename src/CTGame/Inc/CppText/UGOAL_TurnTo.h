@@ -25,3 +25,5 @@
         Location = InLocation;
         bExact = bInExact;
     }
+    // 0x001ffbfb, one body for several goals there; pc (ctgame 0x10034a70).
+    AActor* GetSubject() const override { return Other; }

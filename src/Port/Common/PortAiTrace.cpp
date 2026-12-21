@@ -6,6 +6,9 @@
 #include <cstdlib>
 #include <cstring>
 
+// UnPortClient.cpp: a key held for a dev aid, which the check for keys the keyboard has let go leaves alone
+void PortAutopilotKey(UEngine* Engine, UViewport* Viewport, INT Key, UBOOL bDown);
+
 namespace
 {
 
@@ -354,6 +357,67 @@ void WatchIdleMates(ALevelInfo* Info)
     }
 }
 
+// AIWHA_DOWN_TEST=<marker>,<seconds>[,<keys>]: once, that long after the squad is first ordered onto that marker, or after
+// the level starts if no marker is named, the player is downed (the game's own Suicide command) with god mode off. From 2
+// seconds later the keys are pressed on the downed screen, one a second: u (up), d (down) and e (enter), so "de" recalls
+// the squad to revive and "deue" then has it wait where it is after all.
+void RunDownTest(UViewport* Viewport, ALevelInfo* Info)
+{
+    static const char* Test = getenv("AIWHA_DOWN_TEST");
+    static FString Marker, Rest, Seconds, Keys;
+    static bool bParsed = false, bDown = false;
+    static FLOAT At = 0.f;
+    static INT NextKey = 0, Held = 0;
+    if (!Test || !Viewport->Actor->Pawn)
+        return;
+    if (!bParsed)
+    {
+        bParsed = true;
+        FString(Test).Split(TEXT(","), &Marker, &Rest);
+        if (!Rest.Split(TEXT(","), &Seconds, &Keys))
+            Seconds = Rest;
+    }
+    const FLOAT Now = Info->TimeSeconds;
+    if (!bDown && At == 0.f)
+    {
+        ULevel* Level = Viewport->Actor->XLevel;
+        if (!Marker.Len())
+            At = static_cast<FLOAT>(appAtof(*Seconds));
+        for (INT i = 0; i < Level->Actors.Num() && At == 0.f; i++)
+        {
+            ASquadMarker* M = Cast<ASquadMarker>(Level->Actors[i]);
+            if (M && M->bMarkerActive && FString(M->GetName()) == Marker)
+                At = Now + static_cast<FLOAT>(appAtof(*Seconds));
+        }
+        return;
+    }
+    if (Now < At)
+        return;
+    if (!bDown)
+    {
+        bDown = true;
+        Viewport->Actor->bGodMode = 0;
+        GLog->Logf(TEXT("DOWNTEST: t %.1f the player goes down"), Now);
+        Viewport->Exec(TEXT("SUICIDE"), *GLog);
+        At = Now + 2.f;
+        return;
+    }
+    if (Held)
+    {
+        PortAutopilotKey(GEngine, Viewport, Held, 0);
+        Held = 0;
+        At = Now + 0.7f;
+    }
+    else if (NextKey < Keys.Len())
+    {
+        const TCHAR Key = (*Keys)[NextKey++];
+        Held = Key == 'u' ? 0x26 : Key == 'd' ? 0x28 : 0x0d;
+        GLog->Logf(TEXT("DOWNTEST: t %.1f key %c"), Now, Key);
+        PortAutopilotKey(GEngine, Viewport, Held, 1);
+        At = Now + 0.3f;
+    }
+}
+
 }
 
 void RunAiTrace(UViewport* Viewport)
@@ -365,6 +429,7 @@ void RunAiTrace(UViewport* Viewport)
         return;
     if (GPortProfileOn)
         WatchIdleMates(Info);
+    RunDownTest(Viewport, Info);
     static const char* Text = getenv("AIWHA_AI_TRACE");
     if (!Text)
         return;

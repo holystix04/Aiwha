@@ -36,3 +36,5 @@
     }
     // 0x00212427. with no path, both anchors.
     void DebugOutputSelf(FOutputDevice& Ar) override;
+    // 0x0007054e, one body for several goals there; pc (ctgame 0x10007c90).
+    AActor* GetSubject() const override { return FollowTarget; }
