@@ -1003,7 +1003,7 @@ struct FAutopilot
                 if (!Friend || Friend->bDeleteMe || Friend == Player || Friend->Event != *Event || !Alive(Friend) || IsEnemy(Friend))
                     continue;
                 Ward = Friend;
-                if (Friend->Health > Friend->MaxHealth * 0.5f)
+                if (Friend->Health > Friend->MaxHealth * 0.25f)
                     continue;
                 Friend->Health = Friend->MaxHealth;
                 AActor** By = Field<AActor*>(Friend, TEXT("LastHitBy"));
@@ -1296,6 +1296,10 @@ struct FAutopilot
     {
         const FVector To = PlaceOf(G.Target);
         const FLOAT Enough = 700.f + G.Target->CollisionRadius;
+        // a place to walk into may be close by behind a wall: a node nearer to it that cannot be reached tells (the
+        // trigger of a door on yyy_01d, taken for near from the room next to it)
+        if ((G.Kind == FGoal::Touch || G.Kind == FGoal::Near) && !PathLeads(To))
+            return false;
         if ((To - Player->Location).Size() < Enough || CanSee(G.Target, Is(G.Target, "Prop") ? SpotOn(G.Target) : To))
             return true;
         ANavigationPoint* End = ReachedNear(To);
@@ -2321,11 +2325,21 @@ struct FAutopilot
         const FLOAT Away = Enemy ? (Enemy->Location - Player->Location).Size() : 0.f;
         // a thing far off that the rifle has not broken in a few seconds takes the launcher too
         INT* Whole = !Enemy && PropShot && Goal.Target == PropShot && Goal.Kind == FGoal::Kill && Now - PropSince > 6.0 ? Field<INT>(PropShot, TEXT("Health")) : nullptr;
-        const bool bHeavy = ((Enemy && IsTough(Enemy) && static_cast<APawn*>(Enemy)->Health > 100.f && Away > 350.f) || (Whole && *Whole > 100)) && RoundsFor("DC17mAntiArmorAmmo") > 0;
+        const bool bHeavy = ((Enemy && IsTough(Enemy) && static_cast<APawn*>(Enemy)->Health > 100.f && Away > 350.f && !FriendBy(Enemy)) || (Whole && *Whole > 100)) && RoundsFor("DC17mAntiArmorAmmo") > 0;
         if (!strcmp(Has, bHeavy ? "DC17mAntiArmor" : "DC17mBlaster") || RoundsFor(bHeavy ? "DC17mAntiArmorAmmo" : "DC17mBlasterAmmo") < 0)
             return;
         NextWeapon = Now + 3.0;
         Key(bHeavy ? KEY_AntiArmor : KEY_Blaster, true);
+    }
+
+    // a friend in the blast of a rocket at an enemy
+    bool FriendBy(AActor* Foe)
+    {
+        auto In = [&](APawn* Friend) { return Friend && Friend != Player && Present(Friend) && (Friend->Location - Foe->Location).Size() < 350.f; };
+        for (INT i = 0; Player->Squad && i < Player->Squad->SquadMembers.Num(); i++)
+            if (In(Player->Squad->SquadMembers[i].Pawn))
+                return true;
+        return In(Ward);
     }
 
     AActor* PickEnemy()
