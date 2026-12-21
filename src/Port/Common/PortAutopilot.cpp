@@ -1837,7 +1837,10 @@ struct FAutopilot
         if (Enemy != ShotAt || Health != ShotHealth)
         {
             if (Enemy == ShotAt && Health < ShotHealth)
+            {
                 HurtAt = Now;
+                Unhurt.erase(Enemy);
+            }
             ShotAt = Enemy;
             ShotHealth = Health;
             ShotSince = Now;
@@ -2301,6 +2304,8 @@ struct FAutopilot
                           : Goal.Kind == FGoal::Use ? 110.f + Target->CollisionRadius
                           : Goal.Kind == FGoal::Revive ? 110.f + Target->CollisionRadius
                           : Goal.Kind == FGoal::Near ? 200.f
+                          // one its shots did not hurt from where it stood is walked up to
+                          : Goal.Kind == FGoal::Kill && Unhurt.count(Target) ? 250.f
                           // where no path leads any nearer it is shot from where it can be seen
                           : Goal.Kind == FGoal::Kill ? (bGoalNoPath || Is(Target, "Prop") ? PropRange : 900.f)
                           : 0.f;
