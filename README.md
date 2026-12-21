@@ -77,7 +77,7 @@ Every profile has its own `User.ini`. `XboxController` wins over `UseJoystick` w
 
 ## Status
 
-**On Linux the game plays the PC version's menus and first level, with sound, music and movies.** So far:
+**On Linux the game plays the PC version's menus and its campaign, with sound, music and movies. An autopilot has played the campaign through; a person has not yet.** So far:
 
 - The whole game builds with GCC and Clang on Linux, and with MSVC and clang-cl on Windows. The Windows build has played the menus, the campaign from the prologue to the end of GEO_01B, sound, music and movies, saves, and LAN games with the Linux build, but only under Wine so far, not on Windows itself. [docs/windows-testing.md](docs/windows-testing.md) has the recipe, what was seen and what only Windows can show.
 - On Linux it loads the Steam release's packages, opens a window with SDL3 and draws with OpenGL 4.5. It reaches the PC start menu and the profile menu, and it plays the first level.
@@ -91,7 +91,17 @@ Every profile has its own `User.ini`. `XboxController` wins over `UseJoystick` w
 - Multiplayer works on a LAN from the PC's own menus. The port answers and sends the LAN queries the PC's GameSpy library did, so its LAN list finds games again, and a game hosted from the menu or a dedicated server can be joined from it. The Internet list is empty: no master server is set or contacted.
 - An installer puts the port beside a Steam copy of the game and leaves the game's own files and saves as they are. It has only been run on a copy of an installation so far.
 
-Next are the rest of the PC version's differences from the Xbox version, found with the ledger, then the campaign and saves. The macOS backend in `src/Port/Mac` is kept as a working example of the renderer and is not supported.
+Every function of the game's PC binaries that the port has a body for has been read against our source ([docs/pc-ledger.md](docs/pc-ledger.md#what-was-read)), and where ours differed it was written the PC's way. Where the port differs from the PC on purpose, [docs/findings.md](docs/findings.md) says why.
+
+What is left needs a person, or a machine the project has not had:
+
+- a play-through of the campaign by hand, without god mode;
+- a run on Windows itself, not under Wine, and a start from the Steam client on either system;
+- a real controller;
+- a published release: none has been made, and the workflow only ever prepares a draft;
+- an Internet server list, which stays empty until someone decides on a master server.
+
+The macOS backend in `src/Port/Mac` is kept as a working example of the renderer and is not supported; no CI job builds it.
 
 ### The decompilation
 

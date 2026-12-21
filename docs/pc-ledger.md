@@ -677,23 +677,14 @@ renaming: matches found by calls or similarity can be wrong.
 
 ## Next
 
-- Work through `review`. `engine.dll` below `1047c050` is done; what is left above it is
-  mostly the projectors, the scene nodes, coronas, the Karma glue and the emitters' vertex
-  streams. `core.dll`, `ctgame.dll`, `ctmarkers.dll`, `gameplay.dll`, `xgame.dll` and
-  `xinterface.dll` are done.
-- `UProfileManager` and the save code were checked by hand with the saves work: 20 of
-  `UProfileManager`'s rows are `same`, and four are still `new`.
-- Write the `new` gameplay functions. `engine.dll` has 1,839 `new` functions (about 220 KB)
-  against 2,550 `unused` ones (about 370 KB). The graph can't see that the port's renderer
-  replaces the PC's, because the engine calls the PC renderer's code itself, so that code
-  is sorted by hand into `replaced`; below `1047c050` that is done. What stays `new` there
-  is 765 functions (about 57 KB): 92 named ones (about 14 KB), the largest
-  `UHelmet::DrawPromptText` and `DrawTextInfo`, `FMemStats`, `FFrameGrid`, `FBezier::Evaluate`
-  and the `FWaveModInfo` and `FSoundData` sound helpers, and 673 unnamed helpers.
-- In the exe, the ini code is worth reviewing first, since it decides how settings are saved.
-  Most of its `new` rows are the launcher's Windows parts, which `src/Launch` and `src/Port`
-  replace. What the port's launcher may still want from them is the limit on the tick rate,
-  which matters most for a server. The choice of video settings on the first run is in
-  `PortSetInitialConfiguration` (`src/Port/Common/PortVideo.cpp`).
-- Most unnamed `new` code has no `guard()` block. That includes much of the Karma
-  physics library, and its PC build lines up less well with the Xbox one.
+The ledger's own work is done: no row is `review` or `new`, and every row that counts as code of the
+game has been read against our source (see [What was read](#what-was-read)). What is left of it:
+
+- **692 old rows rest on one reading**, all under 200 bytes. The table above gives them by binary, and
+  what the second reading of the others found.
+- **The last digit of a float outside Karma** was not searched for a place where it decides a branch
+  (see [The last digit of a float](#the-last-digit-of-a-float)).
+- **`same` is an automatic judgement.** A row the reading record does not hold, such as code the
+  compiler makes, rests on it alone ([How far `same` can be trusted](#how-far-same-can-be-trusted)).
+- **A new reading adds its rows** with `pc_read.py --add`, and a fix that changes what the port does on
+  purpose gets its `port:` note in `reviewed.csv`.
