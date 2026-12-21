@@ -4176,6 +4176,7 @@ engine,1046bb10,virtual AMover::SetBrushRaytraceKey(void),#81 #91 #141,as ours
 engine,1046bc70,virtual AMover::PostRaytrace(void),#81 #91 #140,as ours
 engine,1046bee0,virtual FMovie::Serialize(class FArchive &),#132,as ours
 engine,1046bf30,virtual UMovie::Destroy(void),#114 #119,as ours
+engine,1046bfb0,"FRoQMovie::FRoQMovie(class FString, int, int)",#153,as ours
 engine,1046c090,virtual FRoQMovie::Play(int),#119 #123,as ours
 engine,1046c110,virtual FRoQMovie::Pause(int),#119 #123,as ours
 engine,1046c150,virtual FRoQMovie::IsPaused(void),#119 #123,as ours
@@ -5666,6 +5667,7 @@ engine,10592cd0,MdtConstraintSetBodies,#137,as ours
 engine,10592ce0,MeFModelSetUseFastSpinAxis,#139,as ours
 engine,10592cf0,FUN_10592cf0,#137,as ours
 engine,10592d60,MdtConstraintBodySetPositionRel,#137,as ours
+engine,10592e10,FUN_10592e10,#153,as ours
 engine,10592e40,FUN_10592e40,#139,fixed
 engine,10593080,MdtConstraintBodySetAxesRel,#137,fixed
 engine,10593340,MdtConstraintSetSortKey,#137,as ours
@@ -5767,6 +5769,7 @@ engine,10595b50,MdtBodySetFastSpinAxis,#137,fixed
 engine,10595c30,MdtBodySetInertiaTensor,#137,fixed
 engine,10595dc0,MdtBodyUpdateInvInertia,#137,fixed
 engine,10595f40,MdtBodySetCenterOfMassRelativePosition,#137,as ours
+engine,10595fc0,UGOAL_Follow::GetFollowLocation,#153,port:
 engine,10596120,MdtBodyDisable,#137,as ours
 engine,10596190,MdtBodyEnable,#137,as ours
 engine,10596210,MdtBodyIsEnabled,#137,as ours
@@ -5782,9 +5785,11 @@ engine,10596740,MdtBodySetFlag4,#137,as ours
 engine,10596750,MdtBodyClearFlag4,#137,as ours
 engine,10596770,FUN_10596770,#139,as ours
 engine,10596780,MdtBodyClearFlag8,#137,as ours
+engine,105967a0,FUN_105967a0,#153,port:
 engine,105967d0,MdtPartitionOutputCreateInChunk,#137,as ours
 engine,10596840,MdtPartitionInfoReset,#137,as ours
 engine,10596860,MdtPartitionInfoAddConstraint,#137,as ours
+engine,105968b0,FUN_105968b0,#153,port:
 engine,10596c60,MdtContactCreate,#137,as ours
 engine,10596cc0,MdtContactReset,#137,as ours
 engine,10596d50,MdtAngular3QuaConstraint,#139,as ours
@@ -6187,7 +6192,10 @@ engine,105f85f0,MallocCreateAligned,#139,as ours
 engine,105f8660,FUN_105f8660,#139,as ours
 engine,105f86d0,MeDictSetAllocator,#139,as ours
 engine,105f8790,MeDictInit,#139,as ours
+engine,105f8890,FUN_105f8890,#153,port:
 engine,105f8a30,FUN_105f8a30,#139,as ours
+engine,105f8ab0,FUN_105f8ab0,#153,port:
+engine,105f8b00,FUN_105f8b00,#153,port:
 engine,105f8b50,MeDictInsert,#139,as ours
 engine,105f8c60,FUN_105f8c60,#139,as ours
 engine,105f8c90,FUN_105f8c90,#139,as ours
@@ -6234,6 +6242,7 @@ engine,105f9ce0,MeHashIteratorInit,#139,as ours
 engine,105f9d00,MeHashIteratorGetNext,#139,as ours
 engine,105f9e70,MeQuaternionFromTM,#137,fixed
 engine,105f9fb0,MeQuaternionFiniteRotation,#137,fixed
+engine,105fa4f0,FUN_105fa4f0,#153,port:
 engine,105fa740,IsIdentityMatrix3,#139,fixed
 engine,105fae30,IsValidOrientationMatrix3,#139,fixed
 engine,105fb2b0,IsValidTM,#139,as ours
@@ -6269,6 +6278,8 @@ engine,105fc8b0,MeClose,#137,as ours
 engine,105fc8d0,FUN_105fc8d0,#139,as ours
 engine,105fc8e0,MeOpenResource,#137,fixed
 engine,105fca50,MeOpenResourceFirst,#139,as ours
+engine,105fd440,FUN_105fd440,#153,port:
+engine,105fdce0,FUN_105fdce0,#153,port:
 engine,105fe7a0,MeDictLookup,#139,as ours
 engine,105feb60,MeAssetFactoryCreate,#139,as ours
 engine,105febc0,MeAssetFactoryDestroy,#139,as ours
@@ -6276,6 +6287,8 @@ engine,105febf0,FUN_105febf0,#139,as ours
 engine,105fec10,McdGMCreateGeometry,#139,as ours
 engine,105feff0,McdGMDestroyGeometry,#139,as ours
 engine,105ff080,FUN_105ff080,#139,as ours
+engine,105ff0f0,FUN_105ff0f0,#153,port:
+engine,105ff4a0,FUN_105ff4a0,#153,port:
 engine,105ff4d0,MeAssetInstanceDestroy,#139,as ours
 engine,105ff6d0,MeFAssetLookupGeometry,#139,as ours
 engine,105ff6f0,MeFAssetLookupModel,#139,as ours
@@ -6284,6 +6297,7 @@ engine,105ff7e0,FUN_105ff7e0,#139,as ours
 engine,105ffb00,MdtConstraintCreateFromMeFJoint,#139,fixed
 engine,106008d0,MeFModelCreate,#139,as ours
 engine,10600900,FUN_10600900,#139,as ours
+engine,10600960,FUN_10600960,#153,port:
 engine,10600a90,FUN_10600a90,#139,as ours
 engine,10600ac0,FUN_10600ac0,#139,as ours
 engine,10600ad0,MeAssetDBGetAssetCount,#139,as ours
@@ -6308,6 +6322,7 @@ engine,10600d60,MeFModelSetFastSpinAxis,#139,as ours
 engine,10600d80,FUN_10600d80,#139,as ours
 engine,10600e80,MeFPartCreate,#139,as ours
 engine,10600f30,MeFPartInit,#139,as ours
+engine,10600f90,FUN_10600f90,#153,port:
 engine,10601060,FUN_10601060,#139,as ours
 engine,106010a0,FUN_106010a0,#139,as ours
 engine,106010b0,FUN_106010b0,#139,as ours
@@ -6336,6 +6351,7 @@ engine,106017a0,FUN_106017a0,#139,as ours
 engine,10601850,FUN_10601850,#139,as ours
 engine,106018a0,MeStrSet,#139,as ours
 engine,106018f0,MeFJointCreate,#139,as ours
+engine,10601930,FUN_10601930,#153,port:
 engine,10601c90,FUN_10601c90,#139,as ours
 engine,10601cd0,FUN_10601cd0,#139,as ours
 engine,10601ce0,FUN_10601ce0,#139,as ours
@@ -6358,6 +6374,7 @@ engine,10602720,MeFJointSetInt,#139,as ours
 engine,10602770,MeFJointSetReal,#139,as ours
 engine,10602970,MeFAssetCreate,#139,as ours
 engine,10602a10,ResetAsset,#139,as ours
+engine,10602ac0,FUN_10602ac0,#153,port:
 engine,10602ce0,FUN_10602ce0,#139,as ours
 engine,10603180,FUN_10603180,#139,as ours
 engine,106031a0,FUN_106031a0,#139,as ours
@@ -6403,6 +6420,7 @@ engine,106040d0,MeFAssetSetMassScale,#139,as ours
 engine,106040e0,MeFAssetSetLengthScale,#139,as ours
 engine,106040f0,MeFGeometryCreate,#139,as ours
 engine,10604120,FUN_10604120,#139,as ours
+engine,10604160,FUN_10604160,#153,port:
 engine,10604210,FUN_10604210,#139,as ours
 engine,10604290,FUN_10604290,#139,as ours
 engine,106042a0,FUN_106042a0,#139,as ours
@@ -6416,6 +6434,7 @@ engine,10604470,MeFGeometryInsertPrimitive,#139,as ours
 engine,10604530,RemovePrimitive,#139,as ours
 engine,10604630,MeFPrimitiveCreate,#139,as ours
 engine,10604660,MeFPrimitiveInit,#139,as ours
+engine,106046d0,FUN_106046d0,#153,port:
 engine,106047b0,FUN_106047b0,#139,as ours
 engine,106047e0,FUN_106047e0,#139,as ours
 engine,106047f0,FUN_106047f0,#139,as ours
@@ -6498,12 +6517,201 @@ engine,1060aab0,MeXMLInputGetUserData,#139,as ours
 engine,1060aac0,FUN_1060aac0,#139,as ours
 engine,1060aaf0,FUN_1060aaf0,#139,as ours
 engine,1060ab60,MeXMLElementGetInput,#139,as ours
+engine,1060ab70,FUN_1060ab70,#153,port:
 engine,1060aca0,MeXMLOutputOpenElement,#139,as ours
 engine,1060ad60,MeXMLOutputWriteValue,#139,as ours
 engine,1060ae50,MeXMLOutputPushTag,#139,as ours
 engine,1060af00,MeXMLOutputPopTag,#139,as ours
 engine,1060af60,FUN_1060af60,#139,as ours
 engine,1060af90,MeXMLOutputIndent,#139,as ours
+engine,1060afd0,FUN_1060afd0,#153,port:
+engine,1060b150,FUN_1060b150,#153,port:
+engine,1060b170,FUN_1060b170,#153,port:
+engine,1060b2b0,FUN_1060b2b0,#153,port:
+engine,1060b2d0,FUN_1060b2d0,#153,port:
+engine,1060b330,FUN_1060b330,#153,port:
+engine,1060b370,FUN_1060b370,#153,port:
+engine,1060b3b0,FUN_1060b3b0,#153,port:
+engine,1060b430,FUN_1060b430,#153,port:
+engine,1060b4b0,FUN_1060b4b0,#153,port:
+engine,1060b530,FUN_1060b530,#153,port:
+engine,1060b890,FUN_1060b890,#153,port:
+engine,1060b9a0,FUN_1060b9a0,#153,port:
+engine,1060baa0,FUN_1060baa0,#153,port:
+engine,1060bc90,FUN_1060bc90,#153,port:
+engine,1060bd50,FUN_1060bd50,#153,port:
+engine,1060bf60,FUN_1060bf60,#153,port:
+engine,1060c210,FUN_1060c210,#153,port:
+engine,1060c560,FUN_1060c560,#153,port:
+engine,1060c740,FUN_1060c740,#153,port:
+engine,1060c910,FUN_1060c910,#153,port:
+engine,1060ce20,FUN_1060ce20,#153,port:
+engine,1060cfe0,FUN_1060cfe0,#153,port:
+engine,1060d070,FUN_1060d070,#153,port:
+engine,1060d090,FUN_1060d090,#153,port:
+engine,1060d0b0,FUN_1060d0b0,#153,port:
+engine,1060d180,FUN_1060d180,#153,port:
+engine,1060d260,FUN_1060d260,#153,port:
+engine,1060d2b0,FUN_1060d2b0,#153,port:
+engine,1060d390,FUN_1060d390,#153,port:
+engine,1060d470,FUN_1060d470,#153,port:
+engine,1060d480,FUN_1060d480,#153,port:
+engine,1060d500,FUN_1060d500,#153,port:
+engine,1060d610,FUN_1060d610,#153,port:
+engine,1060d630,FUN_1060d630,#153,port:
+engine,1060d930,FUN_1060d930,#153,port:
+engine,1060da20,FUN_1060da20,#153,port:
+engine,1060dba0,FUN_1060dba0,#153,port:
+engine,1060e310,FUN_1060e310,#153,port:
+engine,1060ea60,FUN_1060ea60,#153,port:
+engine,1060ea90,FUN_1060ea90,#153,port:
+engine,1060eb60,FUN_1060eb60,#153,port:
+engine,1060eb90,FUN_1060eb90,#153,port:
+engine,1060ebf0,FUN_1060ebf0,#153,port:
+engine,1060ed40,FUN_1060ed40,#153,port:
+engine,1060eec0,FUN_1060eec0,#153,port:
+engine,1060ef00,FUN_1060ef00,#153,port:
+engine,10610710,FUN_10610710,#153,port:
+engine,10610740,FUN_10610740,#153,port:
+engine,10610790,FUN_10610790,#153,port:
+engine,10611650,FUN_10611650,#153,port:
+engine,10611660,FUN_10611660,#153,port:
+engine,106117e0,FUN_106117e0,#153,port:
+engine,10611a30,FUN_10611a30,#153,port:
+engine,106121c0,FUN_106121c0,#153,port:
+engine,106124d0,FUN_106124d0,#153,port:
+engine,106126b0,FUN_106126b0,#153,port:
+engine,106127b0,FUN_106127b0,#153,port:
+engine,106129f0,FUN_106129f0,#153,port:
+engine,10612c30,FUN_10612c30,#153,port:
+engine,10612ce0,FUN_10612ce0,#153,port:
+engine,10612d90,FUN_10612d90,#153,port:
+engine,10612f80,FUN_10612f80,#153,port:
+engine,10612fe0,FUN_10612fe0,#153,port:
+engine,106130a0,FUN_106130a0,#153,port:
+engine,106130c0,FUN_106130c0,#153,port:
+engine,106132c0,FUN_106132c0,#153,port:
+engine,10613650,FUN_10613650,#153,port:
+engine,10613750,FUN_10613750,#153,port:
+engine,10613c10,FUN_10613c10,#153,port:
+engine,10613c40,FUN_10613c40,#153,port:
+engine,10613c60,FUN_10613c60,#153,port:
+engine,10613c90,FUN_10613c90,#153,port:
+engine,10613d00,FUN_10613d00,#153,port:
+engine,10613e20,FUN_10613e20,#153,port:
+engine,10613f40,FUN_10613f40,#153,port:
+engine,106141b0,FUN_106141b0,#153,port:
+engine,10614320,FUN_10614320,#153,port:
+engine,10614350,FUN_10614350,#153,port:
+engine,10614390,FUN_10614390,#153,port:
+engine,106143c0,FUN_106143c0,#153,port:
+engine,106143f0,FUN_106143f0,#153,port:
+engine,10614420,FUN_10614420,#153,port:
+engine,10614540,FUN_10614540,#153,port:
+engine,10614620,FUN_10614620,#153,port:
+engine,10614920,FUN_10614920,#153,port:
+engine,10614990,FUN_10614990,#153,port:
+engine,10614ab0,FUN_10614ab0,#153,port:
+engine,10614bd0,FUN_10614bd0,#153,port:
+engine,10614be0,FUN_10614be0,#153,port:
+engine,10614c00,FUN_10614c00,#153,port:
+engine,10614c80,FUN_10614c80,#153,port:
+engine,10614cb0,FUN_10614cb0,#153,port:
+engine,10614ce0,FUN_10614ce0,#153,port:
+engine,10615170,FUN_10615170,#153,port:
+engine,106151b0,FUN_106151b0,#153,port:
+engine,106154d0,FUN_106154d0,#153,port:
+engine,10615ac0,FUN_10615ac0,#153,port:
+engine,10615d10,FUN_10615d10,#153,port:
+engine,10616040,FUN_10616040,#153,port:
+engine,106160a0,FUN_106160a0,#153,port:
+engine,10616800,FUN_10616800,#153,port:
+engine,10617290,FUN_10617290,#153,port:
+engine,10618a70,FUN_10618a70,#153,port:
+engine,10619070,FUN_10619070,#153,port:
+engine,106192f0,FUN_106192f0,#153,port:
+engine,1061a0a0,FUN_1061a0a0,#153,port:
+engine,1061ae70,FUN_1061ae70,#153,port:
+engine,1061b290,FUN_1061b290,#153,port:
+engine,1061b2d0,FUN_1061b2d0,#153,port:
+engine,1061b2e0,FUN_1061b2e0,#153,port:
+engine,1061b330,FUN_1061b330,#153,port:
+engine,1061b370,FUN_1061b370,#153,port:
+engine,1061b380,FUN_1061b380,#153,port:
+engine,1061b4a0,FUN_1061b4a0,#153,port:
+engine,1061b4c0,FUN_1061b4c0,#153,port:
+engine,1061b580,FUN_1061b580,#153,port:
+engine,1061b810,FUN_1061b810,#153,port:
+engine,1061b8a0,FUN_1061b8a0,#153,port:
+engine,1061b910,FUN_1061b910,#153,port:
+engine,1061b950,FUN_1061b950,#153,port:
+engine,1061b990,FUN_1061b990,#153,port:
+engine,1061b9d0,FUN_1061b9d0,#153,port:
+engine,1061bbd0,FUN_1061bbd0,#153,port:
+engine,1061bc10,FUN_1061bc10,#153,port:
+engine,1061c410,FUN_1061c410,#153,port:
+engine,1061c450,FUN_1061c450,#153,port:
+engine,1061c4f0,FUN_1061c4f0,#153,port:
+engine,1061c880,FUN_1061c880,#153,port:
+engine,1061c8b0,FUN_1061c8b0,#153,port:
+engine,1061c8d0,FUN_1061c8d0,#153,port:
+engine,1061c900,FUN_1061c900,#153,port:
+engine,1061c960,FUN_1061c960,#153,port:
+engine,1061ca60,FUN_1061ca60,#153,port:
+engine,1061ca90,FUN_1061ca90,#153,port:
+engine,1061cac0,FUN_1061cac0,#153,port:
+engine,1061cdb0,FUN_1061cdb0,#153,port:
+engine,1061ce20,FUN_1061ce20,#153,port:
+engine,1061cfd0,FUN_1061cfd0,#153,port:
+engine,1061d060,FUN_1061d060,#153,port:
+engine,1061d130,FUN_1061d130,#153,port:
+engine,1061d4b0,FUN_1061d4b0,#153,port:
+engine,1061d4e0,FUN_1061d4e0,#153,port:
+engine,1061d560,FUN_1061d560,#153,port:
+engine,1061d5c0,FUN_1061d5c0,#153,port:
+engine,1061d620,FUN_1061d620,#153,port:
+engine,1061d670,FUN_1061d670,#153,port:
+engine,1061d6a0,FUN_1061d6a0,#153,port:
+engine,1061d6f0,FUN_1061d6f0,#153,port:
+engine,1061d700,FUN_1061d700,#153,port:
+engine,1061d7c0,FUN_1061d7c0,#153,port:
+engine,1061d850,FUN_1061d850,#153,port:
+engine,1061d8f0,FUN_1061d8f0,#153,port:
+engine,1061d980,FUN_1061d980,#153,port:
+engine,1061db20,FUN_1061db20,#153,port:
+engine,1061db80,FUN_1061db80,#153,port:
+engine,1061dc00,FUN_1061dc00,#153,port:
+engine,1061dd50,FUN_1061dd50,#153,port:
+engine,1061de30,FUN_1061de30,#153,port:
+engine,1061dff0,FUN_1061dff0,#153,port:
+engine,1061e0a0,FUN_1061e0a0,#153,port:
+engine,1061e110,FUN_1061e110,#153,port:
+engine,1061e200,FUN_1061e200,#153,port:
+engine,1061e250,FUN_1061e250,#153,port:
+engine,1061e2e0,FUN_1061e2e0,#153,port:
+engine,1061e900,FUN_1061e900,#153,port:
+engine,1061edd0,FUN_1061edd0,#153,port:
+engine,1061ee00,FUN_1061ee00,#153,port:
+engine,1061f3e0,FUN_1061f3e0,#153,port:
+engine,1061f420,FUN_1061f420,#153,port:
+engine,1061f450,FUN_1061f450,#153,port:
+engine,1061f4a0,FUN_1061f4a0,#153,port:
+engine,1061f4c0,FUN_1061f4c0,#153,port:
+engine,1061f520,FUN_1061f520,#153,port:
+engine,1061f550,FUN_1061f550,#153,port:
+engine,1061f570,FUN_1061f570,#153,port:
+engine,1061f590,FUN_1061f590,#153,port:
+engine,1061f5b0,FUN_1061f5b0,#153,port:
+engine,1061f640,FUN_1061f640,#153,port:
+engine,1061f690,FUN_1061f690,#153,port:
+engine,1061f6f0,FUN_1061f6f0,#153,port:
+engine,1061f8a0,FUN_1061f8a0,#153,port:
+engine,1061f8f0,FUN_1061f8f0,#153,port:
+engine,1061f9c0,FUN_1061f9c0,#153,port:
+engine,1061f9e0,FUN_1061f9e0,#153,port:
+engine,1061fa00,FUN_1061fa00,#153,port:
+engine,1061fa90,FRoQData::Open,#153,as ours
+engine,1061fc30,FRoQData::ReadHeader,#153,as ours
 engine,1061fdd0,FRoQData::ReadWord,#119 #123,as ours
 engine,1061fe00,FRoQData::ReadLong,#119 #123,as ours
 engine,1061fe50,FRoQData::Close,#119 #123,as ours
@@ -6529,13 +6737,17 @@ engine,10622c90,MdtCarWheelCreate,#137,as ours
 engine,10622ce0,MdtCarWheelReset,#137,as ours
 engine,10622db0,FUN_10622db0,#139,as ours
 engine,10622dc0,MdtConstraintDCastCarWheel,#137,as ours
+engine,10622e70,FUN_10622e70,#153,port:
 engine,10623240,MdtCarWheelSetSteeringLock,#137,as ours
 engine,10623280,MdtCarWheelSetSuspension,#137,as ours
 engine,106232d0,MdtUniversalCreate,#137,as ours
 engine,10623320,FUN_10623320,#137,as ours
 engine,10623360,FUN_10623360,#139,as ours
 engine,10623370,MdtConstraintDCastUniversal,#137,as ours
+engine,10623400,FUN_10623400,#153,port:
+engine,10623490,FUN_10623490,#153,port:
 engine,106235b0,McdPairManagerGetPairs,#150,as ours
+engine,10623730,FUN_10623730,#153,port:
 engine,10623860,FUN_10623860,#150,as ours
 engine,10623980,McdPairManagerFlush,#150,as ours
 engine,10624e90,MeIDPoolCreate,#139,as ours

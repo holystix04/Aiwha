@@ -221,3 +221,6 @@ engine.dll,10595b50,00185e30,"MdtBodySetFastSpinAxis; the xbox takes the argumen
 engine.dll,105ceb00,,"a dot product of two vectors, not MeVector3Normalize: only McdConvexDistance calls it"
 engine.dll,105eb380,001f1c60,"qh_srand: sets the seed of qh_rand (105eb350); the calls pass took 105da050, the emptied fprintf"
 engine.dll,105d5ab0,001d3440,"qh_setin: walks a set for an element; the calls pass took 105da050, the emptied fprintf"
+engine.dll,10592e10,00165c60,"MdtConstraintSetAxis (name invented): calls the constraint's own SetAxis. reached through the SetBodies of two joints (105984e0, 10622850), which this ledger does not list"
+engine.dll,1061fa90,0019bce0,"opens a RoQ movie; FRoQMovie's constructor calls it"
+engine.dll,1061fc30,0019be80,"reads a RoQ movie's header and finds its frames; 1061fa90 calls it"
