@@ -98,16 +98,20 @@ the PC has not been checked.
   -0.5 (sharper) and a detail bias of 0.8 (softer detail textures). The port does the same.
 - Cubemaps: the specular cubemaps of shaders, uploaded per face (`Uploading Cubemap`), and `FSpecularCubeMapFace`
   (`0x1000bba0`) for the cubemap manager's generated faces. `SetCubeRenderTarget` (`0x1001be90`) renders into a
-  cubemap's face. The port's render interface has no `SetCubeRenderTarget`, and the port's engine code never calls
-  it; whether the PC's `engine.dll` does has not been checked.
+  cubemap's face. The port's render interface has one too: it draws into a face of a cube render target of the
+  backend's (`CreateCubeRenderTarget`, `SetCubeRenderTargetFace`), with the cube map's own depth, and from then on the
+  cube map is sampled as drawn. The port's engine code never calls it; whether the PC's `engine.dll` does has not been
+  checked. A backend check (each face cleared to its own colour and read back) was its only test.
 
 ## Render targets and the frame effects
 
 - `SetRenderTarget` (`0x1001bb80`) draws into a texture with its own or the shared depth buffer, and
   `CopyBackBufferToTarget` (`0x1001a340`) copies the whole back buffer into a target. The frame effects use the
   copy when FSAA is on: the scene is drawn multisampled into the back buffer and copied into `GFrameSceneAA` for the
-  effects (`ResolveFrameSceneAA` in `src/Engine/Src/UnRender.cpp`). The port's render interface does not implement
-  the copy.
+  effects (`ResolveFrameSceneAA` in `src/Engine/Src/UnRender.cpp`). The port does the same: `CopyBackBufferToTarget`
+  resolves the multisampled frame and copies it into the target, scaled when the sizes differ, and
+  `SetAntiAliasing`, which the engine turns on for the world and off after the shadows, turns `GL_MULTISAMPLE` on
+  and off as the PC's multisample antialiasing render state did.
 - The frame effects themselves (bloom, blur, the glow extraction, the accumulation used for motion blur, the world
   and shield distortions, the vision modes with low-light vision, the scope and helmet glass) are `engine.dll`'s
   `UFrameFX` and `UHelmet`, with hardware shaders from `FrameFX.utx` and `HUDTextures`. In the PC ledger these are
@@ -121,6 +125,11 @@ the PC has not been checked.
   (`UShadowBitmapMaterial::BlurShadow`, `engine.dll` `104fc8a0`) takes its taps one source texel away in texture
   coordinates and writes no sizes, so the port writes the sizes and taps of one texel in texels, which samples the
   same places.
+- Addressing render targets from 0 to 1 in the backend would not remove that adaptation without changing frames:
+  every other hardware shader that reads a render target is the Xbox's frame effects and helmet code, which put
+  texel sizes in their constants and rely on the division. The renderer cannot tell the shadow blur's draws from
+  theirs except by a flag the blur would have to set, which is an adaptation of the same size in another place. The
+  switch belongs with the port of the PC's `UFrameFX` and `UHelmet` (gap 8), when every reader moves at once.
 - `Init` reads `CanDoDistortionEffects` from `[WinDrv.WindowsClient]`: 1 lets the vision modes use their full
   distortion shaders (`URenderDevice` `0x60`), -1 forbids them, anything else leaves what the card's caps decided.
   The port always allows them and does not read the key, which the release's ini does not set.
@@ -133,6 +142,17 @@ Static streams are cached once per revision; dynamic ones go into a growing dyna
 buffers' sizes; `AvoidHitches` changes how the resource manager frees memory when a buffer or texture cannot be made.
 `UseHardwareTL` and `UseHardwareVS` pick software or hardware vertex processing. The port keeps static streams in GL
 buffers by revision and copies dynamic ones into a persistently mapped ring of three frames.
+
+## The port's fixed function programs
+
+The PC's fixed function draws were Direct3D's own. The port draws them with one GLSL program that does every
+material's work (`GFixedFragment` in `src/Port/OpenGL/OpenGLGfx.cpp`), and compiles it once for each set of its
+flags that a draw uses, with the flags as constants. The compiler then leaves out what the draw does not use, and
+above all a draw without an alpha test has no `discard`, which on Intel's GPUs keeps every draw that has one from
+testing depth before it shades. The frames are the same: in a paused `geo_03a` with the two programs on alternate
+frames (`AIWHA_GL_UBER=ab`), the pixels that stay still differ in 7 of 786,432 places, by 1 in 255. A map makes a
+few dozen of these programs, each compiled the first time its draw is seen (Mesa keeps them on disk for the next
+run). `AIWHA_GL_UBER=1` draws with the general program alone.
 
 ## Hardware shaders
 
@@ -167,11 +187,23 @@ pass and takes no pixel shader path for it.
 
 `Use16bit`, `Use16bitTextures`, `UseStencil`, `UseCompressedLightmaps`, `DetailTextures`, `HighDetailActors`,
 `SuperHighDetailActors` and `TerrainLOD` are properties of the engine's `URenderDevice`, read by both from the same
-section. The FSAA level is the client's `FSAA`, which the PC applies only in full screen, as multisampling.
+section.
 
 Gamma: `UpdateGamma` (`0x10016ac0`) sets the display's ramp; the port applies the same curve to the shown frame
-(PR #19). `TakeScreenshot` and `ReadPixels` (`0x100157b0`) save the back buffer; the port's are empty, so the `shot`
-command saves nothing.
+(PR #19). `TakeScreenshot` and `ReadPixels` (`0x100157b0`) save the back buffer. The port's read the frame last drawn
+(resolved when it is multisampled, without the gamma it is shown with, as the PC's back buffer had none), and the
+`shot` command, which the release's `User.ini` binds to Print Screen, writes it as a PNG into the user's folder:
+`ScreenShots/Shot00000.png` and on, or the name given after `shot`. The PC wrote a BMP beside the game; the port
+writes nothing into the game's folders.
+
+The FSAA level is the client's `FSAA`, which the PC applies only in full screen, as multisampling. The port
+multisamples the frame the game draws with that many samples (`SetSamples`, at the next frame) when the driver takes
+the count for both the colour and the depth format, in a window as well, since the port's full screen is a window
+over the desktop. `DoesSupportFSAA` answers for the counts the driver takes, so the graphics menu's FSAA list (which
+asks for 1 to 16) offers those, typically 2X, 4X and 8X; `AA <n>` on the console sets it too.
+
+Fill mode: a shader's or particle material's `Wireframe`, which the engine's wire views set on their materials, draws
+the triangles' edges as lines, as Direct3D's wireframe fill mode did.
 
 ## PC-only engine code
 
@@ -204,24 +236,26 @@ in the sections above.
 1. **PC-only engine render code** (the table above): not read yet. The terrain, fluid surface, BSP and batched
    static mesh drawing may change what those surfaces look like on the PC. The light map scene nodes are the
    editor's and need nothing.
-2. **No multisampling** for the FSAA option, and no `CopyBackBufferToTarget`, which the frame effects use when FSAA
-   is on. The graphics menu offers only NONE (PR #19).
+2. Closed: **multisampling** for the FSAA option and `CopyBackBufferToTarget` (see "The device and the display" and
+   "Render targets"). The port takes the level in a window as well as in full screen.
 3. **Terrain in one layer a pass**, and render caps of pixel shader version 0 and one terrain layer where the PC
    reports its card's version and three layers. The sum is the same up to rounding, but the PC's engine and
    `SetTerrainMaterial` take a different path, and the port draws up to three times the terrain passes.
 4. **`OpacityModifier`** is ignored. No campaign package was found to name the class by a plain text search, but
    compressed packages would not show it.
 5. **Fog colour of plain modulate passes**: white in the port; not confirmed on the PC.
-6. **Screenshots**: `TakeScreenshot` and `ReadPixels` do nothing.
-7. **`SetCubeRenderTarget`** is missing; only matters if PC engine code renders cubemaps at run time.
+6. Closed: **screenshots**. `shot` writes a PNG into the user's folder, where the PC wrote a BMP beside the game.
+7. Closed: **`SetCubeRenderTarget`** draws into a cube render target's face. Nothing in the port's engine calls it,
+   so it has only been checked in the backend.
 8. **Texel addressing of render targets, and the frame effects' targets** (above). It works while the frame
    effects are the Xbox's. The PC's `UFrameFX::CreateRenderTarget` (`104122e0`) makes each target the viewport's
    size times the effect's scale, in format 5 with multisampling when the frame effects have FSAA, and pushes
    state `0x80000000` to clear it; the Xbox's, which the port runs, takes the client's windowed size, format `0xd`
    (a linear texture, which is what the renderer keys its texel addressing on) and `0x8000000e`. When the PC's
    `UFrameFX` and `UHelmet` are ported, the targets, the renderer and the effects should move to the PC's 0 to 1
-   coordinates together, and the shadow blur's adaptation should go. Motion blur's targets already follow the PC
-   (the viewport's size, PR #25); no frame with motion blur has been looked at yet.
+   coordinates together, and the shadow blur's adaptation should go; addressing targets from 0 to 1 before then
+   would only move the adaptation (see "Render targets"). Motion blur's targets already follow the PC (the
+   viewport's size, PR #25).
 9. **The BSP vertex.** The PC's is `0x28` bytes and keeps the surface's plane normal as a float vector, where ours
    keeps a packed normal (`UModel::BuildRenderData`, `104605e0`, PR #25). The light map coordinates match. Only
    lighting that reads the BSP's normals would differ, which is not known to happen in the game's materials.
@@ -254,3 +288,11 @@ in the sections above.
   with the adaptation above they are back, a little sharper than with the Xbox's taps. Checked by eye on frames.
 - Low-light vision on `ras_03c` and `yyy_04c`, the briefing holograms of `geo_01briefing`: draw, nothing plainly
   wrong.
+- FSAA: `AA 4` on `geo_03a` multisamples the frame with 4 samples and smooths its edges; in the graphics menu with
+  VSync on, the FSAA list is offered and changing it makes the frame again with 2, 4 or 8 samples. By eye on frames.
+- `shot` and the Print Screen key write PNGs into `ScreenShots` in the user's folder. `rmode 1` draws the skeletal
+  meshes as wire where the engine sets `Wireframe`.
+- The fixed function programs for each set of flags, against the general program: see "The port's fixed function
+  programs". On an Intel UHD 630, with two other games sharing the GPU, `yyy_06c` ran at 17.2, 23.7 and 24.3 frames a
+  second before and 39.2, 38.3 and 43.2 after, and `ras_02a` at 29.0 and 33.0 before and 68.3 and 48.3 after (70 s
+  of game time from the map's start, `ReduceMouseLag` on).

@@ -23,6 +23,7 @@
 #include <cstring>
 #include <set>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 // set by the auto test to dump the next frame
@@ -49,9 +50,10 @@ namespace {
     X(glCheckNamedFramebufferStatus) X(glBindFramebuffer) X(glBlitNamedFramebuffer) X(glCreateRenderbuffers) \
     X(glDeleteRenderbuffers) X(glNamedRenderbufferStorage) X(glCreateShader) X(glShaderSource) X(glCompileShader) \
     X(glGetShaderiv) X(glGetShaderInfoLog) X(glDeleteShader) X(glCreateProgram) X(glAttachShader) X(glBindAttribLocation) \
-    X(glLinkProgram) X(glGetProgramiv) X(glGetProgramInfoLog) X(glUseProgram) X(glGetUniformLocation) \
+    X(glLinkProgram) X(glDetachShader) X(glDeleteProgram) X(glGetProgramiv) X(glGetProgramInfoLog) X(glUseProgram) X(glGetUniformLocation) \
     X(glProgramUniform1i) X(glProgramUniform1f) X(glProgramUniform4fv) X(glCreateQueries) X(glBeginQuery) X(glEndQuery) \
-    X(glGetQueryObjectuiv) X(glFenceSync) X(glClientWaitSync) X(glDeleteSync) X(glDebugMessageCallback)
+    X(glGetQueryObjectuiv) X(glFenceSync) X(glClientWaitSync) X(glDeleteSync) X(glDebugMessageCallback) \
+    X(glNamedRenderbufferStorageMultisample) X(glNamedFramebufferTextureLayer) X(glGetInternalformativ) X(glPolygonMode)
 #define AIWHA_GL_DECLARE(Name) decltype(&::Name) Name = nullptr;
 AIWHA_GL_FUNCTIONS(AIWHA_GL_DECLARE)
 #undef AIWHA_GL_DECLARE
@@ -216,43 +218,11 @@ void main()
 }
 )";
 
-const char* const GFixedFragment = R"(#version 450 core
+// the fixed function fragment work. its flags (FixedFlags) are uniforms in the general program, and constants in the
+// programs made for each set of them (FixedVariant), where the compiler leaves out what a draw does not use: alpha
+// testing above all, whose discard would otherwise keep every draw from testing depth before shading
+const char* const GFixedFragment = R"(
 layout(std140, binding = 2) uniform FU { ivec4 f[9]; vec4 g0; vec4 fogColor; vec4 g1; vec4 g2; vec4 emissive; };
-#define hasTex f[0].x
-#define hasLightmap f[0].y
-#define modulate2x f[0].z
-#define combineOp f[0].w
-#define alphaOp f[1].x
-#define invertMask f[1].y
-#define hasMask f[1].z
-#define useFog f[1].w
-#define hasEmissive f[2].x
-#define hasEmissiveMask f[2].y
-#define hasCube f[2].z
-#define hasCubeMask f[2].w
-#define projFB f[3].x
-#define projBase f[3].y
-#define hasGradient f[3].z
-#define hasBase f[3].w
-#define hasEnv f[4].x
-#define terrainWeight f[4].y
-#define hasDetail f[4].z
-#define hasOpacity f[4].w
-#define ignoreTexAlpha f[5].x
-#define maskSource f[5].y
-#define particleMode f[5].z
-#define hasDEnv f[5].w
-#define dEnvCube f[6].x
-#define dEnvOp f[6].y
-#define hasBump f[6].z
-#define bumpLuma f[6].w
-#define hasSEnv f[7].x
-#define sEnvCube f[7].y
-#define sOp f[7].z
-#define hasSMask f[7].w
-#define sMaskFromBase f[8].x
-#define hasEmissiveColor f[8].y
-#define maskEmission f[8].z
 #define alphaRef g0.x
 #define combineScale g0.y
 #define fogStart g0.z
@@ -330,7 +300,7 @@ void main()
         vec4 result = vec4(rgb, alpha);
         if (useFog != 0)
             result.rgb = fog(result.rgb);
-        if (alphaRef >= 0.0 && result.a < alphaRef)
+        if (alphaTest && result.a < alphaRef)
             discard;
         o_color = result;
         return;
@@ -450,11 +420,56 @@ void main()
         c.rgb += texture(st, v.refl.xy).rgb * (hasCubeMask != 0 ? texture(cmt, v.uvCM).a : 1.0);
     if (useFog != 0)
         c.rgb = fog(c.rgb);
-    if (alphaRef >= 0.0 && c.a < alphaRef)
+    if (alphaTest && c.a < alphaRef)
         discard;
     o_color = c;
 }
 )";
+
+// the fragment program's flags: each one's name and where FragmentUniforms::F keeps it
+struct FFixedFlag
+{
+    const char* Name;
+    int Row, Column;
+};
+const FFixedFlag GFixedFlags[] = {
+    {"hasTex", 0, 0},
+    {"hasLightmap", 0, 1},
+    {"modulate2x", 0, 2},
+    {"combineOp", 0, 3},
+    {"alphaOp", 1, 0},
+    {"invertMask", 1, 1},
+    {"hasMask", 1, 2},
+    {"useFog", 1, 3},
+    {"hasEmissive", 2, 0},
+    {"hasEmissiveMask", 2, 1},
+    {"hasCube", 2, 2},
+    {"hasCubeMask", 2, 3},
+    {"projFB", 3, 0},
+    {"projBase", 3, 1},
+    {"hasGradient", 3, 2},
+    {"hasBase", 3, 3},
+    {"hasEnv", 4, 0},
+    {"terrainWeight", 4, 1},
+    {"hasDetail", 4, 2},
+    {"hasOpacity", 4, 3},
+    {"ignoreTexAlpha", 5, 0},
+    {"maskSource", 5, 1},
+    {"particleMode", 5, 2},
+    {"hasDEnv", 5, 3},
+    {"dEnvCube", 6, 0},
+    {"dEnvOp", 6, 1},
+    {"hasBump", 6, 2},
+    {"bumpLuma", 6, 3},
+    {"hasSEnv", 7, 0},
+    {"sEnvCube", 7, 1},
+    {"sOp", 7, 2},
+    {"hasSMask", 7, 3},
+    {"sMaskFromBase", 8, 0},
+    {"hasEmissiveColor", 8, 1},
+    {"maskEmission", 8, 2},
+};
+constexpr int FixedFlagCount = sizeof(GFixedFlags) / sizeof(GFixedFlags[0]);
 
 // mirror the shaders' uniform blocks, which use only 16 byte members so std140 adds no padding
 struct VertexUniforms
@@ -507,6 +522,12 @@ struct FTarget
     bool bSharedDepth = false; // the back buffer's depth, as d3d shares one depth surface between targets its size
     GLuint Framebuffer = 0;
     int Width = 0, Height = 0;
+    bool bCube = false;        // Color is a cube map, drawn a face at a time
+    // the back buffer when it is multisampled: Framebuffer draws into MsColor and Depth, which have Samples samples,
+    // and Resolve holds Color, which ResolveBack fills from them
+    GLuint MsColor = 0;
+    GLuint Resolve = 0;
+    int Samples = 1;
 };
 
 struct FHwProgram
@@ -520,7 +541,9 @@ bool GReady;
 SDL_Window* GWindow;
 SDL_GLContext GContext;
 
-GLuint GFixedProgram;
+GLuint GFixedProgram;          // the general fixed function program, whose fragment flags are uniforms
+GLuint GFixedVertexShader;     // kept to link the programs made for each set of flags
+std::unordered_map<std::string, GLuint> GFixedVariants;
 GLuint GFixedVao, GHwVao;
 GLuint GSamplers[8]; // bit 0 clamps u, bit 1 clamps v, bit 2 takes the detail texture bias
 constexpr int SamplerDetail = 4;
@@ -529,6 +552,12 @@ GLint GUniformAlign = 256;
 
 FTarget GBack;              // the frame the game draws, shown scaled in the window
 FTarget* GCurrentTarget;    // null for the back buffer
+// the depth that render targets of the back buffer's size share: the back buffer's own, or with multisampling one
+// of its size with one sample, since a multisampled depth cannot go with a target's colour
+GLuint GTargetDepth;
+int GSamplesWanted = 1;          // the client's FSAA level, from SetSamples
+std::vector<int> GSampleCounts;  // the counts above one that both the colour and the depth format take
+bool GBackResolved = true;       // Color holds what the multisampled frame has drawn so far
 std::set<FTarget*> GTargets;
 int GViewportX, GViewportY, GViewportW, GViewportH;
 FTexture GEmpty, GEmptyCube;
@@ -655,6 +684,81 @@ GLuint LinkProgram(GLuint Vertex, GLuint Fragment, const char* What, bool bHwInp
     return Program;
 }
 
+// the fixed function fragment program's text: with Flags null its flags read the uniforms, otherwise each is the
+// constant Flags gives (FragmentUniforms::F's values), and alpha testing is on when Flags[FixedFlagCount] is
+std::string FixedFragmentText(const int* Flags)
+{
+    std::string Text = "#version 450 core\n";
+    char Line[128];
+    for (int i = 0; i < FixedFlagCount; i++)
+    {
+        if (Flags)
+            snprintf(Line, sizeof(Line), "#define %s (%d)\n", GFixedFlags[i].Name, Flags[i]);
+        else
+            snprintf(Line, sizeof(Line), "#define %s f[%d].%c\n", GFixedFlags[i].Name, GFixedFlags[i].Row, "xyzw"[GFixedFlags[i].Column]);
+        Text += Line;
+    }
+    Text += Flags ? (Flags[FixedFlagCount] ? "#define alphaTest true\n" : "#define alphaTest false\n") : "#define alphaTest (alphaRef >= 0.0)\n";
+    return Text + GFixedFragment;
+}
+
+// a fixed function program from the kept vertex shader and this fragment text
+GLuint LinkFixed(const std::string& FragmentText, const char* What)
+{
+    const GLuint Fragment = CompileShader(GL_FRAGMENT_SHADER, FragmentText, What);
+    if (!GFixedVertexShader || !Fragment)
+        return 0;
+    const GLuint Program = glCreateProgram();
+    glAttachShader(Program, GFixedVertexShader);
+    glAttachShader(Program, Fragment);
+    glLinkProgram(Program);
+    glDetachShader(Program, GFixedVertexShader);
+    glDetachShader(Program, Fragment);
+    glDeleteShader(Fragment);
+    GLint Ok = 0;
+    glGetProgramiv(Program, GL_LINK_STATUS, &Ok);
+    if (!Ok)
+    {
+        char Log[4096];
+        glGetProgramInfoLog(Program, sizeof(Log), nullptr, Log);
+        SDL_Log("opengl: %s program failed:\n%s", What, Log);
+        glDeleteProgram(Program);
+        return 0;
+    }
+    return Program;
+}
+
+// the program for a draw's fragment flags, made the first time they are seen; the general program when it cannot
+// be made. dev aid: AIWHA_GL_UBER draws everything with the general program, and AIWHA_GL_UBER=ab with it every
+// other frame, so that frames of a paused game can be compared.
+int GFrameNumber;
+GLuint FixedProgramFor(const FragmentUniforms& FU)
+{
+    static const char* Uber = getenv("AIWHA_GL_UBER");
+    if (Uber && (strcmp(Uber, "ab") != 0 || (GFrameNumber & 1)))
+        return GFixedProgram;
+    int Flags[FixedFlagCount + 1];
+    char Key[FixedFlagCount + 1];
+    for (int i = 0; i < FixedFlagCount; i++)
+    {
+        Flags[i] = FU.F[GFixedFlags[i].Row][GFixedFlags[i].Column];
+        Key[i] = static_cast<char>(Flags[i]);
+    }
+    Flags[FixedFlagCount] = FU.G0[0] >= 0.f;
+    Key[FixedFlagCount] = static_cast<char>(Flags[FixedFlagCount]);
+    GLuint& Program = GFixedVariants[std::string(Key, sizeof(Key))];
+    if (!Program)
+    {
+        Program = LinkFixed(FixedFragmentText(Flags), "fixed function variant");
+        if (!Program)
+            Program = GFixedProgram;
+        const size_t Count = GFixedVariants.size();
+        if ((Count & (Count - 1)) == 0 && Count >= 64)
+            SDL_Log("opengl: %d fixed function programs", static_cast<int>(Count));
+    }
+    return Program;
+}
+
 void GLAPIENTRY DebugMessage(GLenum, GLenum Type, GLuint, GLenum Severity, GLsizei, const GLchar* Message, const void*)
 {
     if (Severity == GL_DEBUG_SEVERITY_NOTIFICATION)
@@ -695,9 +799,25 @@ void MakeTargetTextures(FTarget& Target, int Width, int Height)
 {
     Target.Width = Width;
     Target.Height = Height;
+    if (Target.bCube)
+    {
+        // a cube target's faces are square, and it keeps its own depth
+        glCreateTextures(GL_TEXTURE_CUBE_MAP, 1, &Target.Color.Name);
+        glTextureStorage2D(Target.Color.Name, 1, GL_RGBA8, Width, Width);
+        Target.Color.Target = GL_TEXTURE_CUBE_MAP;
+        Target.Color.Format = GL_RGBA8;
+        Target.Color.Width = Target.Color.Height = Width;
+        Target.bSharedDepth = false;
+        Target.Depth = MakeDepth(Width, Width);
+        if (!Target.Framebuffer)
+            glCreateFramebuffers(1, &Target.Framebuffer);
+        glNamedFramebufferTextureLayer(Target.Framebuffer, GL_COLOR_ATTACHMENT0, Target.Color.Name, 0, 0);
+        glNamedFramebufferRenderbuffer(Target.Framebuffer, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, Target.Depth);
+        return;
+    }
     MakeColor(Target.Color, Width, Height);
-    Target.bSharedDepth = &Target != &GBack && Width == GBack.Width && Height == GBack.Height && GBack.Depth;
-    Target.Depth = Target.bSharedDepth ? GBack.Depth : MakeDepth(Width, Height);
+    Target.bSharedDepth = &Target != &GBack && Width == GBack.Width && Height == GBack.Height && GTargetDepth;
+    Target.Depth = Target.bSharedDepth ? GTargetDepth : MakeDepth(Width, Height);
     AttachTarget(Target);
 }
 
@@ -710,10 +830,105 @@ void FreeTargetTextures(FTarget& Target)
     Target.Depth = 0;
 }
 
+int BackSamples()
+{
+    if (GSamplesWanted < 2)
+        return 1;
+    return std::find(GSampleCounts.begin(), GSampleCounts.end(), GSamplesWanted) != GSampleCounts.end() ? GSamplesWanted : 1;
+}
+
+// the back buffer at a size and GSamplesWanted's count: with one sample its framebuffer draws straight into Color,
+// otherwise into multisampled buffers that ResolveBack copies into Color
+void MakeBack(int Width, int Height)
+{
+    GBack.Width = Width;
+    GBack.Height = Height;
+    MakeColor(GBack.Color, Width, Height);
+    if (!GBack.Framebuffer)
+        glCreateFramebuffers(1, &GBack.Framebuffer);
+    GBack.Samples = BackSamples();
+    if (GBack.Samples > 1)
+    {
+        glCreateRenderbuffers(1, &GBack.MsColor);
+        glNamedRenderbufferStorageMultisample(GBack.MsColor, GBack.Samples, GL_RGBA8, Width, Height);
+        glCreateRenderbuffers(1, &GBack.Depth);
+        glNamedRenderbufferStorageMultisample(GBack.Depth, GBack.Samples, GL_DEPTH32F_STENCIL8, Width, Height);
+        glNamedFramebufferRenderbuffer(GBack.Framebuffer, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, GBack.MsColor);
+        glNamedFramebufferRenderbuffer(GBack.Framebuffer, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, GBack.Depth);
+        if (!GBack.Resolve)
+            glCreateFramebuffers(1, &GBack.Resolve);
+        glNamedFramebufferTexture(GBack.Resolve, GL_COLOR_ATTACHMENT0, GBack.Color.Name, 0);
+        GTargetDepth = MakeDepth(Width, Height);
+        const GLenum Status = glCheckNamedFramebufferStatus(GBack.Framebuffer, GL_FRAMEBUFFER);
+        if (Status != GL_FRAMEBUFFER_COMPLETE)
+            SDL_Log("opengl: the %dx%d frame with %d samples is incomplete (0x%x)", Width, Height, GBack.Samples, Status);
+        SDL_Log("opengl: the frame is %dx%d with %d samples", Width, Height, GBack.Samples);
+    }
+    else
+    {
+        GBack.Depth = MakeDepth(Width, Height);
+        GTargetDepth = GBack.Depth;
+        AttachTarget(GBack);
+    }
+    GBackResolved = true;
+}
+
+void FreeBack()
+{
+    glDeleteTextures(1, &GBack.Color.Name);
+    GBack.Color.Name = 0;
+    if (GTargetDepth != GBack.Depth)
+        glDeleteRenderbuffers(1, &GTargetDepth);
+    glDeleteRenderbuffers(1, &GBack.Depth);
+    glDeleteRenderbuffers(1, &GBack.MsColor);
+    GBack.Depth = GBack.MsColor = GTargetDepth = 0;
+}
+
+// the back buffer made again at a size and sample count. targets that shared its depth get the new one when they
+// are its size, or their own.
+void RemakeBack(int Width, int Height)
+{
+    FreeBack();
+    MakeBack(Width, Height);
+    for (FTarget* Target : GTargets)
+    {
+        if (Target->bCube || (!Target->bSharedDepth && !(Target->Width == Width && Target->Height == Height)))
+            continue;
+        if (!Target->bSharedDepth)
+            glDeleteRenderbuffers(1, &Target->Depth);
+        Target->bSharedDepth = Target->Width == Width && Target->Height == Height;
+        Target->Depth = Target->bSharedDepth ? GTargetDepth : MakeDepth(Target->Width, Target->Height);
+        AttachTarget(*Target);
+    }
+}
+
+// the framebuffer whose first colour attachment holds the back buffer's image once it is resolved
+GLuint BackImageFramebuffer()
+{
+    return GBack.Samples > 1 ? GBack.Resolve : GBack.Framebuffer;
+}
+
+// copies the multisampled frame into its colour texture, once for what was drawn since the last copy
+void ResolveBack()
+{
+    if (GBack.Samples <= 1 || GBackResolved)
+        return;
+    glBlitNamedFramebuffer(GBack.Framebuffer, GBack.Resolve, 0, 0, GBack.Width, GBack.Height, 0, 0, GBack.Width, GBack.Height, GL_COLOR_BUFFER_BIT,
+        GL_NEAREST);
+    GBackResolved = true;
+}
+
 void BindTarget(FTarget* Target)
 {
     GCurrentTarget = Target;
     glBindFramebuffer(GL_FRAMEBUFFER, Target ? Target->Framebuffer : GBack.Framebuffer);
+}
+
+// a draw or clear into the back buffer leaves its colour texture behind until the next resolve
+void MarkDrawn()
+{
+    if (!GCurrentTarget)
+        GBackResolved = false;
 }
 
 GLenum Primitive(Prim P)
@@ -776,6 +991,17 @@ GLenum HwBlendFactor(int Value)
     }
 }
 
+// d3d's fill mode: a shader's Wireframe draws the triangles' edges alone
+bool GWire;
+void SetFillMode(bool Wire)
+{
+    if (Wire != GWire)
+    {
+        GWire = Wire;
+        glPolygonMode(GL_FRONT_AND_BACK, Wire ? GL_LINE : GL_FILL);
+    }
+}
+
 // depth, stencil, cull and bias, which both kinds of draw set from a DrawState
 void ApplyDepthState(const DrawState& S)
 {
@@ -786,6 +1012,7 @@ void ApplyDepthState(const DrawState& S)
     glStencilFunc(StencilCompare(S.StencilTest), static_cast<GLint>(S.StencilRef & 0xff), S.StencilMask & 0xff);
     glStencilOp(StencilOperation(S.StencilFail), StencilOperation(S.StencilZFail), StencilOperation(S.StencilPass));
     glStencilMask(S.StencilWriteMask & 0xff);
+    SetFillMode(S.Wireframe);
     if (S.Cull == 0)
         glDisable(GL_CULL_FACE);
     else
@@ -893,7 +1120,7 @@ void Present()
     if (GGamma == 1.f || !GGammaProgram)
     {
         // the window's framebuffer has its first row at the bottom, so the image's top row goes to the rectangle's top
-        glBlitNamedFramebuffer(GBack.Framebuffer, 0, 0, 0, GBack.Width, GBack.Height, X, WindowH - Y, X + W, WindowH - Y - H,
+        glBlitNamedFramebuffer(BackImageFramebuffer(), 0, 0, 0, GBack.Width, GBack.Height, X, WindowH - Y, X + W, WindowH - Y - H,
             GL_COLOR_BUFFER_BIT, W == GBack.Width && H == GBack.Height ? GL_NEAREST : GL_LINEAR);
     }
     else
@@ -904,6 +1131,7 @@ void Present()
         glDisable(GL_STENCIL_TEST);
         glDisable(GL_BLEND);
         glDisable(GL_CULL_FACE);
+        SetFillMode(false);
         glUseProgram(GGammaProgram);
         glProgramUniform1f(GGammaProgram, glGetUniformLocation(GGammaProgram, "u_power"), 1.f / GGamma);
         glBindTextureUnit(0, GBack.Color.Name);
@@ -1059,8 +1287,8 @@ void Open(int width, int height)
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_STENCIL_TEST);
 
-    GFixedProgram = LinkProgram(CompileShader(GL_VERTEX_SHADER, GFixedVertex, "fixed function"),
-        CompileShader(GL_FRAGMENT_SHADER, GFixedFragment, "fixed function"), "fixed function", false);
+    GFixedVertexShader = CompileShader(GL_VERTEX_SHADER, GFixedVertex, "fixed function");
+    GFixedProgram = LinkFixed(FixedFragmentText(nullptr), "fixed function");
     if (!GFixedProgram)
         return;
     glCreateVertexArrays(1, &GFixedVao);
@@ -1088,7 +1316,23 @@ void Open(int width, int height)
     glCreateQueries(GL_SAMPLES_PASSED, MaxQueries, GQueries);
     MakeEmptyTextures();
 
-    MakeTargetTextures(GBack, width, height);
+    // the sample counts the frame can have: those the colour and the depth format both take as renderbuffers
+    {
+        std::vector<int> Lists[2];
+        const GLenum Formats[2] = {GL_RGBA8, GL_DEPTH32F_STENCIL8};
+        for (int f = 0; f < 2; f++)
+        {
+            GLint Count = 0;
+            glGetInternalformativ(GL_RENDERBUFFER, Formats[f], GL_NUM_SAMPLE_COUNTS, 1, &Count);
+            Lists[f].resize(static_cast<size_t>(std::max(Count, 0)));
+            if (Count > 0)
+                glGetInternalformativ(GL_RENDERBUFFER, Formats[f], GL_SAMPLES, Count, Lists[f].data());
+        }
+        for (int Samples : Lists[0])
+            if (Samples > 1 && std::find(Lists[1].begin(), Lists[1].end(), Samples) != Lists[1].end())
+                GSampleCounts.push_back(Samples);
+    }
+    MakeBack(width, height);
     BindTarget(nullptr);
     SetViewport(0, 0, width, height);
     GReady = true;
@@ -1098,23 +1342,7 @@ void Resize(int width, int height)
 {
     if (!GReady || (width == GBack.Width && height == GBack.Height))
         return;
-    const GLuint OldDepth = GBack.Depth;
-    glDeleteTextures(1, &GBack.Color.Name);
-    MakeColor(GBack.Color, width, height);
-    GBack.Width = width;
-    GBack.Height = height;
-    GBack.Depth = MakeDepth(width, height);
-    AttachTarget(GBack);
-    // targets that shared the old depth get their own, or share the new one when they are the new size
-    for (FTarget* Target : GTargets)
-    {
-        if (!Target->bSharedDepth)
-            continue;
-        Target->bSharedDepth = Target->Width == width && Target->Height == height;
-        Target->Depth = Target->bSharedDepth ? GBack.Depth : MakeDepth(Target->Width, Target->Height);
-        AttachTarget(*Target);
-    }
-    glDeleteRenderbuffers(1, &OldDepth);
+    RemakeBack(width, height);
     BindTarget(GCurrentTarget);
     sdl::SetImageSize(width, height);
 }
@@ -1144,10 +1372,60 @@ bool FramesAheadAvailable() { return true; }
 void SetFramesAhead(int frames) { GFramesAhead = frames < 1 ? 1 : frames; }
 void ReleaseFreed() {}
 
+bool SupportsSamples(int samples)
+{
+    return std::find(GSampleCounts.begin(), GSampleCounts.end(), samples) != GSampleCounts.end();
+}
+
+void SetSamples(int samples)
+{
+    GSamplesWanted = samples < 2 ? 1 : samples;
+}
+
+void SetAntiAliasing(bool on)
+{
+    if (!GReady)
+        return;
+    if (on)
+        glEnable(GL_MULTISAMPLE);
+    else
+        glDisable(GL_MULTISAMPLE);
+}
+
+void BackBufferSize(int& width, int& height)
+{
+    width = GReady ? GBack.Width : 0;
+    height = GReady ? GBack.Height : 0;
+}
+
+bool ReadBackBuffer(void* pixels, int width, int height)
+{
+    if (!GReady || !pixels || width != GBack.Width || height != GBack.Height)
+        return false;
+    ResolveBack();
+    glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    glGetTextureImage(GBack.Color.Name, 0, GL_BGRA, GL_UNSIGNED_BYTE, width * height * 4, pixels);
+    return true;
+}
+
+void CopyBackBuffer(void* target)
+{
+    FTarget* Target = static_cast<FTarget*>(target);
+    if (!GReady || !Target || Target->bCube)
+        return;
+    ResolveBack();
+    const bool bSame = Target->Width == GBack.Width && Target->Height == GBack.Height;
+    glBlitNamedFramebuffer(BackImageFramebuffer(), Target->Framebuffer, 0, 0, GBack.Width, GBack.Height, 0, 0, Target->Width, Target->Height,
+        GL_COLOR_BUFFER_BIT, bSame ? GL_NEAREST : GL_LINEAR);
+}
+
 void BeginFrame()
 {
     if (!GReady)
         return;
+    // a new FSAA level makes the frame again
+    if (BackSamples() != GBack.Samples)
+        RemakeBack(GBack.Width, GBack.Height);
     // the part of the ring this frame fills was last filled three frames ago
     if (GLsync Fence = GRingFences[GRingPart])
     {
@@ -1202,12 +1480,14 @@ void Clear(bool color, float r, float g, float b, float a, bool depth, float z, 
     }
     glClear(Bits);
     glDisable(GL_SCISSOR_TEST);
+    MarkDrawn();
 }
 
 void EndFrame(bool show)
 {
     if (!GReady)
         return;
+    ResolveBack();
     if (show)
     {
         DumpFrame();
@@ -1216,6 +1496,7 @@ void EndFrame(bool show)
     }
     GRingFences[GRingPart] = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
     GRingPart = (GRingPart + 1) % RingParts;
+    GFrameNumber++;
     glFlush();
 }
 
@@ -1293,6 +1574,30 @@ void* CreateRenderTarget(int width, int height)
     return Target;
 }
 
+void* CreateCubeRenderTarget(int size)
+{
+    if (!GReady || size <= 0)
+        return nullptr;
+    FTarget* Target = new FTarget;
+    Target->bCube = true;
+    MakeTargetTextures(*Target, size, size);
+    GTargets.insert(Target);
+    return Target;
+}
+
+void SetCubeRenderTargetFace(void* target, int face)
+{
+    FTarget* Target = static_cast<FTarget*>(target);
+    if (!GReady || !Target || !Target->bCube)
+        return;
+    glNamedFramebufferTextureLayer(Target->Framebuffer, GL_COLOR_ATTACHMENT0, Target->Color.Name, 0, std::clamp(face, 0, 5));
+    const GLenum Status = glCheckNamedFramebufferStatus(Target->Framebuffer, GL_FRAMEBUFFER);
+    if (Status != GL_FRAMEBUFFER_COMPLETE)
+        SDL_Log("opengl: cube render target %d face %d incomplete (0x%x)", Target->Width, face, Status);
+    BindTarget(Target);
+    SetViewport(0, 0, Target->Width, Target->Height);
+}
+
 void ResizeRenderTarget(void* target, int width, int height)
 {
     FTarget* Target = static_cast<FTarget*>(target);
@@ -1340,7 +1645,7 @@ void Draw(const DrawState& state, const Geometry& geometry)
 
     ApplyDepthState(state);
     ApplyBlend(state.BlendMode);
-    glUseProgram(GFixedProgram);
+    MarkDrawn();
     glBindVertexArray(GFixedVao);
 
     VertexUniforms VU = {};
@@ -1410,6 +1715,8 @@ void Draw(const DrawState& state, const Geometry& geometry)
         {state.SpecBumpScale, state.SpecLumaScale, state.SpecLumaOffset, 0.f},
         {state.EmissiveColor[0], state.EmissiveColor[1], state.EmissiveColor[2], 0.f},
     };
+
+    glUseProgram(FixedProgramFor(FU));
 
     // the fixed function vertex work
     const VertexWork& W = state.Work;
@@ -1608,6 +1915,7 @@ void DrawHw(const HwDrawState& state, Prim prim, const float* inputs, int vertex
     if (!GReady || vertexCount <= 0 || !Hw || inputsPerVertex <= 0)
         return;
     ApplyDepthState(state.Base);
+    MarkDrawn();
     if (state.BlendEnable)
     {
         glEnable(GL_BLEND);
