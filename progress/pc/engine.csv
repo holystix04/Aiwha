@@ -6503,7 +6503,7 @@ address,size,status,xbox,how,name
 10398130,78,inline,,in our headers,FSoundData::FSoundData(class FSoundData const &)
 10398180,256,inline,,compiler-generated,USound::USound(class USound const &)
 10398280,184,inline,,compiler-generated,USoundStreamed::USoundStreamed(class USoundStreamed const &)
-10398340,231,inline,,compiler-generated,USoundMultiple::USoundMultiple(class USoundMultiple const &)
+10398340,231,inline,,in our headers,USoundMultiple::USoundMultiple(class USoundMultiple const &)
 10398430,174,inline,,compiler-generated,USoundMultiple::operator=(class USoundMultiple const &)
 103984e0,105,unused,,nothing reaches it,FUN_103984e0
 10398550,102,unused,,nothing reaches it,FUN_10398550
@@ -10185,7 +10185,7 @@ address,size,status,xbox,how,name
 1043ca90,111,same,000ca738,name,"UInteraction::execInitialize(struct FFrame &, void *)"
 1043caff,20,library,,,Catch@1043caff
 1043cb13,76,library,,,Catch@1043cb13
-1043cb60,264,same,000cabea,name,"UInteraction::execConsoleCommand(struct FFrame &, void *)"
+1043cb60,264,same,000cabea,"name; reviewed: read against our source: UInteraction::execConsoleCommand, the warning about a missing master goes to GWarn in both builds (0x1043cbd8); ours wrote it to GLog","UInteraction::execConsoleCommand(struct FFrame &, void *)"
 1043cc70,587,same,000ca76c,name,"UInteraction::execWorldToScreen(struct FFrame &, void *)"
 1043cebb,20,library,,,Catch@1043cebb
 1043cecf,30,library,,,Catch@1043cecf

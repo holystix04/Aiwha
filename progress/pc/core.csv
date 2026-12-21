@@ -3089,7 +3089,7 @@ address,size,status,xbox,how,name
 1015d190,780,same,0002621e,string: calls 8/8; reviewed: same calls and fields up to inlining; the builds compile it differently,LoadLocalizedStruct
 1015d48c,20,library,,,Catch@1015d48c
 1015d4a0,29,library,,,Catch@1015d4a0
-1015d4d0,221,same,000263cf,name,UObject::LoadLocalized(void)
+1015d4d0,221,same,000263cf,"name; reviewed: read against our source: UObject::LoadLocalized takes a placed object's text from the file of the package that holds it (0x1015d577), in both builds; ours always took the class's package",UObject::LoadLocalized(void)
 1015d5ad,20,library,,,Catch@1015d5ad
 1015d5c1,52,library,,,Catch@1015d5c1
 1015d600,62,same,00026486,name,virtual UObject::LanguageChange(void)
@@ -3110,7 +3110,7 @@ address,size,status,xbox,how,name
 1015db10,33,inline,,in our headers,UBitArray2D::UBitArray2D(class UBitArray2D const &)
 1015db40,10,same,00027af5,by hand,ULinkerSave::InternalConstructor (ghidra text)
 1015db50,10,same,00027aff,by hand,UObject::PostLoad
-1015db60,149,same,00027387,name,virtual UObject::PostLoad(void)
+1015db60,149,same,00027387,"name; reviewed: read against our source: UObject::PostLoad marks only ACTION_ShowPrompt objects for text by their own name (0x1015dbca), in both builds; ours had the test inverted",virtual UObject::PostLoad(void)
 1015dbf5,20,library,,,Catch@1015dbf5
 1015dc09,53,library,,,Catch@1015dc09
 1015dc40,181,same,000273dc,name: calls 3/3; reviewed: same calls and fields up to inlining; the builds compile it differently,virtual UObject::GetDescription(void) const

@@ -2298,7 +2298,7 @@ core.dll,1016a4b0,same,same calls; the stats files differ only in inlined FStrin
 core.dll,1016a620,same,checked by hand: FString::ReplaceMark with a float for the stats files
 core.dll,1016a6b0,same,checked by hand: FString::ReplaceMark with a float for the stats files
 core.dll,1016a740,same,same calls; the stats files differ only in inlined FString code
-core.dll,1016aa20,same,same calls; the stats files differ only in inlined FString code
+core.dll,1016aa20,same,"our-source fix: the stats file goes to the output folder, which ours had left out"
 core.dll,1016acb0,same,same calls; the stats files differ only in inlined FString code
 core.dll,1016b340,same,"port: the pc's allocator start-up over a heap of its own; the port allocates through the host, as it does for the xbox's"
 core.dll,1016b4b0,same,"port: windows' text for an error code; only the windows launcher calls it, which src/Launch replaces"
@@ -4778,3 +4778,8 @@ engine.dll,10551c30,changed,"UEnvLightmap::UEnvLightmap: the pc makes it 256 tex
 engine.dll,104bb240,same,"MergeLightMap: the table of 256 colours by fixed point steps and the clamped add, as ours AddLightColor; the steps round down in both builds, ours rounded to nearest: corrected"
 engine.dll,104be710,same,"FDynamicLight::Update: every light type as ours; the texture palette's index rounds down in both builds (0x104bebf2), ours rounded to nearest: corrected"
 engine.dll,103a8df0,same,"FFrameGrid::UpdateSimulation: as ours, but the count of drops rounds down in both builds, ours rounded to nearest: corrected"
+engine.dll,1043cb60,same,"read against our source: UInteraction::execConsoleCommand, the warning about a missing master goes to GWarn in both builds (0x1043cbd8); ours wrote it to GLog"
+core.dll,1015db60,same,"read against our source: UObject::PostLoad marks only ACTION_ShowPrompt objects for text by their own name (0x1015dbca), in both builds; ours had the test inverted"
+core.dll,1015d4d0,same,"read against our source: UObject::LoadLocalized takes a placed object's text from the file of the package that holds it (0x1015d577), in both builds; ours always took the class's package"
+core.dll,10169ac0,changed,"ported: a cycle clock runs on the frame's record from tick to tick; the retail xbox build has it compiled out"
+core.dll,10124310,same,"our-source fix: the parameter loop ends at the first child that is no property; ours went on past it"
