@@ -5,7 +5,6 @@ address,kind,side,value,note
 00057ae7,callee,xbox,FindActorChannel,"the same lookup of the connection's actor channel map, written as ActorChannels.Find"
 00057ae7,string,xbox,*,"the pc (engine 0x10571df0) sends no RETRY_CONNECTION after 15 seconds pending, as ours"
 0005a98f,string,xbox,*,"the pc (engine 0x105738b0) has no RETRY_CONNECTION, as ours"
-000a3b24,address,ours,000a3b24,"the function starts here (it tests the client and jumps to its UpdateGamma); progress/functions.csv splits it 5 bytes in, at 0x000a3b29"
 000a417e,callee,xbox,RemoveItem,"0x00025f59 is RemoveFromRoot, which takes the object out of GObjRoot; ours calls RemoveFromRoot()"
 000a4da5,callee,xbox,StaticAllocateObject,"ours allocates the Alias struct and its properties with new(...), which is StaticAllocateObject"
 000a912f,callee,ours,UObject::StaticFindObject,"the xbox calls it through FindObject<UMesh> (0x000a9098), a 22-byte wrapper"
