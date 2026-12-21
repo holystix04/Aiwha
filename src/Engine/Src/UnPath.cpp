@@ -903,10 +903,10 @@ void AController::execPollFinishRotation(FFrame& Stack, RESULT_DECL)
 {
     if (Pawn)
     {
-        INT Diff = static_cast<_WORD>(Pawn->DesiredRotation.Yaw) - static_cast<_WORD>(Pawn->Rotation.Yaw);
-        Diff = static_cast<short>(Diff);
+        // pc (engine 0x103f2350): sixteen bits throughout, so exactly half a turn negates to itself and passes as done
+        short Diff = static_cast<short>(Pawn->DesiredRotation.Yaw - Pawn->Rotation.Yaw);
         if (Diff < 0)
-            Diff = -Diff;
+            Diff = static_cast<short>(-Diff);
         if (Diff > 1999)
             return;
     }
@@ -925,7 +925,8 @@ FVector AController::GetFocusLocation()
 {
     if (!bRotateToDesired && Focus != Pawn)
         return Focus ? Focus->Location : FocalPoint;
-    return Pawn->Location + DesiredRotation.Vector() * 1000.f;
+    // pc (engine 0x103f0480): focused on its own pawn, the pawn's rotation; this took the desired one in both cases
+    return Pawn->Location + (bRotateToDesired ? DesiredRotation : Pawn->Rotation).Vector() * 1000.f;
 }
 
 // 0x0002ba3c
@@ -2562,8 +2563,9 @@ void AController::MoveToActor(AActor* Target, FLOAT Offset, UBOOL bWalk)
     else
         Pawn->setMoveTimer(Dir.Size());
     Destination = MoveTarget->Location;
+    // pc (engine 0x103f5900): bAdvancedTactics, not bPreparingMove, so a pawn waiting for a door or lift keeps waiting
     bAdjusting = 0;
-    bPreparingMove = 0;
+    bAdvancedTactics = 0;
     AdjustLoc = Destination;
     if (ANavigationPoint* Nav = Cast<ANavigationPoint>(Target))
     {
