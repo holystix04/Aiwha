@@ -19,6 +19,7 @@ extern char** environ;
 #include "UnProfile.h"
 #include "PortApp.h"
 #include "PortVideo.h"
+#include "PortWatchdog.h"
 #include "WinHost.h"
 
 // port: the version and commit, from cmake
@@ -504,6 +505,8 @@ static int GameMain(int argc, char** argv)
     // -SECONDS= are not ported.
     FLOAT FixedFps = 0.f;
     Parse(appCmdLine(), TEXT("FIXEDFPS="), FixedFps);
+    // port: dev aid, AIWHA_WATCHDOG (src/Core/Src/PortWatchdog.cpp)
+    PortWatchdogStart();
     while (GIsRunning && !GIsRequestingExit)
     {
         if (MinFrame > 0.0 && appSeconds() - OldTime < MinFrame)
@@ -515,6 +518,7 @@ static int GameMain(int argc, char** argv)
             DeltaTime = 1.f / FixedFps;
         GEngine->Tick(FixedStep > 0.f ? FixedStep : DeltaTime);
         OldTime = NewTime;
+        PortWatchdogFrame();
         // port: dev aid, AIWHA_SERVERTEST (src/Port/Common/PortNetTest.cpp)
         if (!GIsClient)
             RunServerTest(GEngine);

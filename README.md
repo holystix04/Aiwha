@@ -247,6 +247,8 @@ On Windows, `aiwha.exe` opens no console of its own. Its log goes to the console
 
 `AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
 
+`AIWHA_WATCHDOG=<seconds>` (Linux) watches for a game thread that stops finishing frames. After that many seconds without one (four times as long, and at least two minutes, during a map load), it writes the thread's state and stack to stderr once, with an `addr2line` line for the program's own frames. With `AIWHA_WATCHDOG_ABORT=1` it then aborts, so a core is left. It stays quiet while a debugger is attached, and the console command `DEBUG HANG` stops the game thread to try it. The code is in `src/Core/Src/PortWatchdog.cpp`.
+
 Traps and aids in `AIWHA_EXEC_SEQ` (the console commands, clicks and keys a run is driven with, in `UnPortClient.cpp`):
 
 - Its items go to the engine, which answers few console commands itself. Those the viewport or the player answers, such as `SETRES`, `AA`, `QuickSave` or a cheat, need `PLAYER` before them (`PLAYER SETRES 1280x720w`). An item nobody answers logs an `ExecSeq` warning.
