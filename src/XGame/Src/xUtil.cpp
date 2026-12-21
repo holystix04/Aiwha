@@ -267,13 +267,8 @@ void UxUtil::execGetMapList(FFrame& Stack, RESULT_DECL)
         if (MapPrefix.Len())
         {
             TArray<FString> Games;
-            FString Remaining = Record.SupportedGames;
-            for (INT Comma = Remaining.InStr(TEXT(",")); Remaining.Len(); Comma = Remaining.InStr(TEXT(",")))
-            {
-                Games.AddItem(Comma >= 0 ? Remaining.Left(Comma) : Remaining);
-                Remaining = Comma >= 0 ? Remaining.Mid(Comma + 1) : FString();
-            }
-            const INT NumGames = Games.Num();
+            // a list with an empty part ends in the rest of it, comma and all (both builds call this, pc 0x10706f40)
+            const INT NumGames = Record.SupportedGames.ParseIntoArray(TEXT(","), &Games);
             INT Game = 0;
             for (; Game < NumGames; Game++)
             {
