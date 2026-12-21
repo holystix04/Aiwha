@@ -202,3 +202,5 @@ engine.dll,105cdff0,001b45a0,"McdGJKDeterminants as main had it (the same openin
 engine.dll,105ce070,001b4620,"McdGJKComputePoint as main had it (the same opening); the calls pass moves it once McdConvexDistance's helpers are paired"
 engine.dll,105fea00,001ff570,"the karma library: the same 30 bytes"
 engine.dll,10594200,00184d10,"as main had it; 105adb50 is the same ten bytes, inlined on the xbox"
+engine.dll,10412100,001436a2,"UFrameFX::SetWorkingTarget: both push a state and set the scene's target"
+engine.dll,104122e0,00143e3b,"UFrameFX::CreateRenderTarget: both make or resize a target at a scale of the screen and clear it"
