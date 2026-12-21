@@ -677,10 +677,10 @@ UBOOL ULodMeshInstance::PlayAnim(const FPlayAnim& Anim)
         if (!Anim.bLoop)
         {
             const FLOAT Half = (Seq->NumFrames / Seq->Rate) * 0.5f;
-            if (Half < 0.25f)
+            if (!(Half >= 0.25f))
                 TweenTime = Half;
         }
-        if (TweenTime < Seq->MinTweenTime)
+        if (!(TweenTime >= Seq->MinTweenTime))
             TweenTime = Seq->MinTweenTime;
     }
 

@@ -1679,7 +1679,7 @@ static void UpdateStaticMeshInstanceLighting(UStaticMeshInstance* Instance, AAct
                             ToLight = ToLight * (1.f / Distance);
                         }
                         FLOAT Falloff = 1.f - (Distance - Light->InnerRadius) / (Light->Radius - Light->InnerRadius);
-                        Falloff = Falloff < 0.0001f ? 0.0001f : (Falloff >= 1.f ? 1.f : Falloff);
+                        Falloff = Clamp(Falloff, 0.0001f, 1.f);
                         TangentLight = TangentLight + Data->WorldToLocal.TransformNormal(ToLight * Falloff);
                     }
                 }
@@ -2097,7 +2097,7 @@ namespace
         if (Dot <= 0.f || Dot <= Cone * Cone)
         {
             const FLOAT Spread = (Sphere.W / appSqrt(DistanceSquared) + Dot) * 1.4f;
-            if (Spread <= 0.f || Spread <= Cone * Cone)
+            if (!(Spread > 0.f) || !(Spread > Cone * Cone))
             {
                 Light->Priority = 0;
                 return;
@@ -2320,12 +2320,7 @@ namespace
                     Weight = 0.f;
                 else
                 {
-                    FLOAT Fall = 1.f - (Distance - Light->InnerRadius) / (Light->Radius - Light->InnerRadius);
-                    if (Fall < 0.f)
-                        Fall = 0.f;
-                    else if (Fall >= 1.f)
-                        Fall = 1.f;
-                    Weight = Fall * 2.f;
+                    Weight = Clamp(1.f - (Distance - Light->InnerRadius) / (Light->Radius - Light->InnerRadius), 0.f, 1.f) * 2.f;
                 }
                 if (Weight <= 0.f)
                     continue;

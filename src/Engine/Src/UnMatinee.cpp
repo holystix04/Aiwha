@@ -501,9 +501,10 @@ UBOOL UMatSubAction::IsRunning()
 static FLOAT SubActionAlpha(const UMatSubAction* Sub, FLOAT InScenePct)
 {
     FLOAT Alpha = (InScenePct - Sub->PctStarting) / Sub->PctDuration;
-    if (Alpha < 0.0001f)
+    // pc (engine 0x104e5523): the start as well for an action that takes no time, where the sum is not a number
+    if (!(Alpha >= 0.0001f))
         Alpha = 0.0001f;
-    if (Alpha > 1.f)
+    else if (Alpha > 1.f)
         Alpha = 1.f;
     if (Sub->Status == 2)
         Alpha = 1.f;
