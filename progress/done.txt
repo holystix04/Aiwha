@@ -3730,7 +3730,7 @@
 00179c01  PruneBaddies
 00179ced  GetActiveSounds
 00179e81  PlayerWentDown
-00179f8a  IMuseEndBattleToRoom
+00179f8a  IMuseEndBattleWon
 00179f92  IMuseEnableBattleEngine
 00179fd0  ClearMusicUsedUp
 0017a09e  IMuseStartLevel

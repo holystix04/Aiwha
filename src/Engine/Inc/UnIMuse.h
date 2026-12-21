@@ -69,4 +69,4 @@ void IMuseSetBattleCriteria(BYTE Criteria);
 void IMuseSetBattleRadiusInner(INT Radius);
 void IMuseSetBattleRadiusOuter(INT Radius);
 UBOOL IMuseStartBattleInZone();
-void IMuseEndBattleToRoom();
+void IMuseEndBattleWon();

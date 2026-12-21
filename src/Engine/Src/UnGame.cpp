@@ -2276,13 +2276,7 @@ void UGameEngine::UpdateProgress()
         const INT SavedY = Viewport->Unknown8C;
         Viewport->Unknown88 = 0;
         Viewport->Unknown8C = 0;
-        // port: a single view keeps its own size, the window's. the client's sizes are the ones the graphics menu
-        // has picked, which apply only when its apply sets the mode, and the full screen one can differ.
-        if (Client->Viewports.Num() > 1)
-        {
-            Viewport->SizeX = Client->WindowedViewportX;
-            Viewport->SizeY = Client->WindowedViewportY;
-        }
+        // pc (engine 0x10416ec0): the view keeps its own size. the xbox's sets it to the client's windowed size.
         Viewport->Canvas->PortWholeView([&] { Console->LoadingMenu->DrawMenu(Viewport->Canvas, 1); });
         Viewport->Canvas->Flush();
         Viewport->Unknown184 = 0;
@@ -2335,6 +2329,9 @@ void UGameEngine::PlayMovie(const TCHAR* Name, UBOOL bLoop, UBOOL bInterruptable
 {
     if (GLevel && GLevel->GetLevelInfo() && GLevel->GetLevelInfo()->LocalPlayerController)
         GLevel->GetLevelInfo()->Pauser = GLevel->GetLevelInfo()->LocalPlayerController->PlayerReplicationInfo;
+    // pc (engine 0x104170a0): what an earlier movie paused is forgotten.
+    bMoviePausedLevelMusic = 0;
+    bMoviePausedLevelSound = 0;
     bMovieDisassociatePads = bDisassociatePads;
     if (Audio)
     {
