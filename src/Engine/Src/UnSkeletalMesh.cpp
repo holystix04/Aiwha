@@ -1444,7 +1444,8 @@ void USkeletalMeshInstance::ApplyAnimation(const AActor* Owner, UBOOL bRootOnly)
     {
         const FMatrix& M = Data->LocalToWorld;
         const FVector Corners[2] = { BoundingBox.Min, BoundingBox.Max };
-        FBox WorldBox;
+        // both builds start from an empty box (pc engine 0x10509dc0)
+        FBox WorldBox(nullptr, 0);
         for (INT X = 0; X < 2; X++)
             for (INT Y = 0; Y < 2; Y++)
                 for (INT Z = 0; Z < 2; Z++)
