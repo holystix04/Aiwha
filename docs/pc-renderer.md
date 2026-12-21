@@ -340,3 +340,24 @@ in the sections above.
   them. The thirteen maps, each driven for 45 seconds and on into the next map, draw their characters, turrets, weapons,
   menus and HUD. In six maps no mesh has more than three bones to a vertex. By eye; the PC's own picture could not be
   compared.
+
+- Motion blur: the frame effect keeps `Blur` of the last frame (`FrameFX.Blur`, the player's `Blur` and the vision
+  mode's `MotionBlur`, see `UnRender.cpp`). In play the player's `Blur` comes from `AnimateBlur`: stun, electrocution,
+  the visor actions and the incapacitated view. With `set PlayerController Blur 200` on `geo_01b`, a fast turn smears
+  the door frames sideways and leaves trails behind the weapon; the same turn at 0 is sharp, and a still view at 200 is
+  sharp. By eye on frames; the PC's own picture could not be compared.
+- Water: the only fluid surface of `dm_detention` and `ctf_detention` is the trash pit's (`FluidSurfaceInfo2`, 55 by
+  64, `Trash_Shader`: a reflection cube map as the diffuse, `SwampWater`'s alpha as the opacity). It is drawn every
+  frame and its noise runs (heights up to about 5). Its `FluidColor` is not set, so its vertices are black, and their
+  alpha comes only from the wave height (`AlphaHeightScale` 10, `AlphaMax` 128; seen up to 47 of 255). In the port it
+  barely shows: `show fluid` changes about 0.4% of the pixels. With `AlphaHeightScale` raised to 400 by `set`, dark
+  moving ripples cover the pit's floor and stop at its walls. Shots and a player falling in did not reach it (the
+  heights did not jump), so the ripple from a hit was not seen. Whether the PC multiplies a shader's diffuse by the
+  vertex colour, which would show it as faintly as the port does, is not known. The wire view draws no grid for it.
+- The decoration layers of `yyy_35a`, `yyy_35b` and `yyy_35c` (palms, bushes, clusters, vines and plates): with
+  `set PortClient DecoLayers False` and back, they go and come back; they stand on the terrain, and the vines hang from
+  the inverted terrain above. Two runs of each map, at the start of `yyy_35a` and from one place over the terrain of
+  `yyy_35b` and `yyy_35c`, differ in 0.01% to 0.16% of the pixels: the HUD, the weapon, and on `yyy_35a` scattered
+  pixels along the edges of the hanging vines, which are in the same places in both. By eye and by count on frames.
+- Alt+Enter with Options open, from a window to a 1024x768 full screen on a 3840x2160 desktop: ten runs in a hidden
+  compositor all showed the bars at the sides. The one grab without bars seen before did not come back.
