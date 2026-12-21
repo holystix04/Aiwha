@@ -1742,6 +1742,24 @@ struct FAutopilot
         if (bPlaced)
             GLog->Logf(TEXT("AT: drive teleported to %.0f,%.0f,%.0f after %d refused, now at %.0f,%.0f,%.0f"), Where.X, Where.Y, Where.Z + 40.f, TeleportsRefused,
                        Player->Location.X, Player->Location.Y, Player->Location.Z);
+        if (!bPlaced)
+        {
+            // why FarMoveActor refused the spot: the world geometry FindSpot tests (and whether it could shift the box
+            // clear), or, if a test move passes, a pawn or mover it would encroach; and what the lines up and down hit
+            const FVector At = Where + FVector(0, 0, 40.f);
+            const FVector Extent(Player->CollisionRadius, Player->CollisionRadius, Player->CollisionHeight);
+            FCheckResult World(1.f), Up(1.f), Down(1.f);
+            const bool bWorld = Level->EncroachingWorldGeometry(World, At, Extent, 0, Level->GetLevelInfo()) != 0;
+            const FVector Was = Player->Location;
+            const bool bTestMove = Level->FarMoveActor(Player, At, 1, 0, 0) != 0;
+            if (Player->Location != Was)
+                Level->FarMoveActor(Player, Was, 0, 1, 0);
+            Level->SingleLineCheck(Up, Player, At + FVector(0, 0, 1000.f), At, 0x86, FVector(0.f, 0.f, 0.f));
+            Level->SingleLineCheck(Down, Player, At - FVector(0, 0, 1000.f), At, 0x86, FVector(0.f, 0.f, 0.f));
+            GLog->Logf(TEXT("AT: drive teleport refused at %.0f,%.0f,%.0f: world %s, test move %s, up %s %.0f, down %s %.0f (half height %.0f)"), At.X, At.Y, At.Z,
+                       bWorld ? (World.Actor ? World.Actor->GetName() : TEXT("BSP")) : TEXT("clear"), bTestMove ? TEXT("passes (a pawn or mover in the way)") : TEXT("fails"),
+                       Up.Actor ? Up.Actor->GetName() : TEXT("none"), Up.Time * 1000.f, Down.Actor ? Down.Actor->GetName() : TEXT("none"), Down.Time * 1000.f, Player->CollisionHeight);
+        }
         TeleportsRefused = bPlaced ? 0 : TeleportsRefused + 1;
         return bPlaced;
     }
