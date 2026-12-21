@@ -11619,7 +11619,7 @@ address,size,status,xbox,how,name
 10486d00,492,same,000ef3b4,name,APawn::FindBestJump(class FVector const &)
 10486eec,20,library,,,Catch@10486eec
 10486f00,29,library,,,Catch@10486f00
-10486f20,3534,same,000ef55a,"name: code 0.49; reviewed: checked by hand: every constant, trace and the jump branch",APawn::PickWallAdjust(class FVector const &)
+10486f20,3534,same,000ef55a,"name: code 0.49; reviewed: misread source: both builds jump over the wall only with bCanLedgeFall (flags 0x284 & 0x400000), ours asked bCanJump, so commandos and trandoshans, which can fall but not jump, never tried it; corrected. every constant, trace and the rest of the jump branch checked by hand",APawn::PickWallAdjust(class FVector const &)
 10487cd9,29,library,,,Catch@10487cd9
 10487cf6,30,library,,,Catch@10487cf6
 10487d90,95,unused,,nothing reaches it,FUN_10487d90
