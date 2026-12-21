@@ -39,6 +39,9 @@ as same while our class inherits its base's. For each exported PC vtable, a slot
 function is not the one in the same slot of the nearest ancestor with an exported vtable
 (the ancestors from our source's DECLARE_CLASS and base classes) is an override; our class,
 or one between it and that ancestor, must define the virtual. It writes nothing.
+A PC class our source has under another name is listed in progress/pc/classes.csv (pc, ours,
+note); each virtual the PC class itself defines must then be defined on ours, under the PC's
+name or with the Xbox address it pairs with noted on it.
 progress/pc/overrides.csv (binary, address, note) settles a PC override ours does not need,
 with the reason; every run of the ledger counts the rest in its summary (and so in README.md)
 and lists them on stderr, so a lost override cannot come back unnoticed.
@@ -71,6 +74,7 @@ OUT = ROOT / "progress" / "pc"
 REVIEWED = OUT / "reviewed.csv"
 PAIRS = OUT / "pairs.csv"
 SETTLED = OUT / "overrides.csv"
+CLASSES = OUT / "classes.csv"
 README = ROOT / "README.md"
 
 # the binaries the ledger covers, and whether the port carries their code or replaces it
@@ -1415,6 +1419,10 @@ def lost_overrides(ledger):
     if SETTLED.exists():
         with open(SETTLED) as f:
             settled = {(r["binary"], int(r["address"], 16)) for r in csv.DictReader(f)}
+    aliases = {}
+    if CLASSES.exists():
+        with open(CLASSES) as f:
+            aliases = {r["pc"]: r["ours"] for r in csv.DictReader(f)}
     bases = our_bases()
     idx = srcindex.index()
     paired, noted = _paired(), _noted()
@@ -1483,6 +1491,26 @@ def lost_overrides(ledger):
                     used.add(pc)
                     continue
                 out.append((b.name, cls, slot, pc, method or "?", anc))
+    # the PC classes ours has under another name: each virtual the PC class itself defines
+    for pcname, ours in aliases.items():
+        b = vt_of.get(pcname)
+        if not b:
+            continue
+        unknown.discard((b.name, pcname))
+        for slot, a in enumerate(b.vtable(pcname)):
+            pc = resolve(b, a)
+            pb, pa = ledger.bins[pc[0]], pc[1]
+            name = pb.name_of(pa)
+            if f"{pcname}::" not in name or _deleting_destructor(pb, pa):
+                continue
+            method = _method(name)
+            if not method or method.startswith("~") or f"{ours}::{method}" in idx or \
+                    ours in noted.get(paired.get(pc), ()):
+                continue
+            if pc in settled:
+                used.add(pc)
+                continue
+            out.append((b.name, pcname, slot, pc, method, f"our {ours}"))
     return out, unknown, sorted(settled - used)
 
 

@@ -334,6 +334,10 @@ ancestor, leaves the virtual undefined. It skips:
 - slots where both functions pair with one Xbox function and read alike;
 - methods our source defines under another name, found by the Xbox address noted on them.
 
+`progress/pc/classes.csv` maps a PC class to ours where the names differ. For each mapped
+class, every virtual the PC class defines itself must be on our class, under the PC's name
+or with its Xbox address noted there.
+
 `progress/pc/overrides.csv` settles the rest that the game does not need, with the reason.
 Every run of the ledger counts what is left in its summary, so the count also lands in
 README.md, and lists each one on stderr.
@@ -352,8 +356,8 @@ The first run found 76: 61 in `engine.dll`, 5 in `core.dll` and 10 in the game D
 - `core.dll`: `FArchiveCountMem::GetResourceObject` was written; OBJ MEM had been counting
   no render resources. The three `Link`s and `UPackage::Destroy` are settled.
 
-72 PC classes with a vtable are not checked, because our source declares no class of that
-name with a base it can compare against:
+72 PC classes with a vtable were left out at first, because our source declares no class
+of that name with a base the check could compare against:
 
 - **Roots and interfaces our source declares; nothing is inherited, so nothing can be
   lost (17).** `UObject`, `FArchive`, `FOutputDevice`, `FExec`, `FFileManager`,
@@ -379,8 +383,12 @@ name with a base it can compare against:
     `FPathStats`. `FFrameGrid` is the code of our `FDistortionGrid`. `UBitMatrix`,
     `FBezier` and `FFrustumQuery` are code without a class in ours.
 
-  Their functions are rows of the ledger like any other. `--overrides` cannot compare
-  their slots until a map from the PC's names to ours tells it which class to read.
+  Four of them are mapped in `classes.csv`: `UProfileManager`, `FPathingStatistics`,
+  `FFrameGrid` and `FFrustumQuery`. That check finds nine slots, all already matched by
+  hand: seven `UProfileManager` methods that ours names differently (`NewProfile` is our
+  `Create`, for example) or that are empty, `FFrameGrid::Tick` (our `Update`) and
+  `FPathingStatistics::DebugOutputSelf` (our `Dump`). They are settled in
+  `overrides.csv`, with the name ours uses.
 - **`FArchiveDummySave` (1).** Only its vtable is left in the PC; every row of it is
   inline.
 
