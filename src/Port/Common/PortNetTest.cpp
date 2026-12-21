@@ -161,6 +161,13 @@ void Say(std::string& Last, const std::string& Line)
     GLog->Logf(TEXT("NT: %s"), Line.c_str());
 }
 
+// a pawn's player's name; a pawn can be left with no controller or player info (a telefrag, a player who is leaving)
+const TCHAR* PlayerNameOf(APawn* Pawn)
+{
+    UObject** Pri = Pawn && Pawn->Controller ? NetField<UObject*>(Pawn->Controller, TEXT("PlayerReplicationInfo")) : nullptr;
+    return Pri && *Pri ? **NetField<FString>(*Pri, TEXT("PlayerName")) : TEXT("none");
+}
+
 // for a long run: the mean frame time since the last call, the level's actors and the open channels of its connections
 std::string Load(ULevel* Level, INT& Frames, double& Since, double Now)
 {
@@ -216,8 +223,7 @@ struct FServerTest
     void Kill(APawn* Victim, APawn* Killer)
     {
         static UClass* Damage = Cast<UClass>(UObject::StaticFindObject(UClass::StaticClass(), ANY_PACKAGE, TEXT("DamageType"), 0));
-        GLog->Logf(TEXT("NT: kill %s by %s"), **NetField<FString>(*NetField<UObject*>(Victim->Controller, TEXT("PlayerReplicationInfo")), TEXT("PlayerName")),
-                   **NetField<FString>(*NetField<UObject*>(Killer->Controller, TEXT("PlayerReplicationInfo")), TEXT("PlayerName")));
+        GLog->Logf(TEXT("NT: kill %s by %s"), PlayerNameOf(Victim), PlayerNameOf(Killer));
         Victim->eventTakeDamage(1000000.f, Killer, Victim->Location, FVector(0, 0, 0), Damage, NAME_None);
     }
 
@@ -230,8 +236,7 @@ struct FServerTest
             UBOOL ReturnValue;
         } Params = {Where->Location + FVector(0, 0, 60.f), 0, 0};
         Pawn->ProcessEvent(Pawn->FindFunctionChecked(FName(TEXT("SetLocation"), FNAME_Intrinsic)), &Params);
-        GLog->Logf(TEXT("NT: move %s to %s (%s) ok=%d"), **NetField<FString>(*NetField<UObject*>(Pawn->Controller, TEXT("PlayerReplicationInfo")), TEXT("PlayerName")),
-                   Where->GetName(), NetState(Where), Params.ReturnValue);
+        GLog->Logf(TEXT("NT: move %s to %s (%s) ok=%d"), PlayerNameOf(Pawn), Where->GetName(), NetState(Where), Params.ReturnValue);
     }
 
     // puts Mover's pawn in front of Other's, facing it, at the first spot it fits
@@ -263,8 +268,7 @@ struct FServerTest
                 // the client keeps its own view; the server's is put the same way until the client's next move
                 Mover->Controller->SetRotation(FRotator(0, Facing.Yaw, 0));
             }
-            GLog->Logf(TEXT("NT: meet %s at %s"), **NetField<FString>(*NetField<UObject*>(Mover->Controller, TEXT("PlayerReplicationInfo")), TEXT("PlayerName")),
-                       **NetField<FString>(*NetField<UObject*>(Other->Controller, TEXT("PlayerReplicationInfo")), TEXT("PlayerName")));
+            GLog->Logf(TEXT("NT: meet %s at %s"), PlayerNameOf(Mover), PlayerNameOf(Other));
             return;
         }
         GLog->Logf(TEXT("NT: meet found no spot"));
