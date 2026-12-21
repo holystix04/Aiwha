@@ -1,0 +1,90 @@
+address,kind,side,value,note
+00185350,constant,ours,3.14159,"the Xbox stores pi as the immediate 0x40490fdb, the same float"
+00186c00,string,xbox,sha1:50aa237c76,functions.csv runs this function on into DefaultDebug at 0x00186c70; the string is DefaultDebug's format
+00186c70,address,ours,00186c70,functions.csv folds DefaultDebug into FUN_00186c00; the function starts here after DefaultFatal's exit
+00187270,constant,ours,20,"the Xbox inlines the line loop and stops at the table's end pointer, 20 lines of 24 bytes past its start"
+00187270,string,xbox,sha1:7d44c33cf9,"the line table's end pointer, which lands on three printable bytes: not a string"
+00187ee0,constant,ours,24,"the Xbox inlines the line loop and stops at the table's end pointer, 24 lines of 24 bytes past its start"
+00188410,callee,xbox,MdtBodyGetCenterOfMassPosition,the Xbox works out an offset from the centre of mass it never uses (our comment says so); the helper has no side effects
+00189020,constant,ours,17,the Xbox steps a byte offset from 0 to 0xc0 inclusive by 12: 17 passes
+00189ad0,address,ours,00189ad0,"a three-byte ret 0xc the function table leaves out, between 0x00189ac7 and 0x00189ae0"
+0018ef80,constant,ours,640,the Xbox adds 0x280 as an lea displacement
+00190610,constant,ours,1184,the compiler spreads 0x4a0 over several terms; the Xbox function run in an emulator gives our sizes in 300 random cases
+001910b0,callee,xbox,McdModelPairContainerDestroy,"the Xbox frees the id pool with a function of the same code, as our comment at the top of the file says"
+00191490,constant,ours,26,the Xbox subtracts 26 and then 1
+00191490,constant,ours,27,the Xbox subtracts 26 and then 1
+001914e0,constant,ours,28,"the Xbox reaches 28 by subtracting 15, 1 and 12"
+00191540,constant,ours,17,the Xbox switches through a jump table over 0 to 25 that skips 15 and 16
+001918b0,constant,ours,26,the Xbox subtracts 26 and then 1
+001918b0,constant,ours,27,the Xbox subtracts 26 and then 1
+001918e0,constant,ours,28,"the Xbox reaches 28 by subtracting 15, 1 and 12"
+00191930,constant,ours,17,the Xbox switches through a jump table over 0 to 25 that skips 15 and 16
+00191b30,constant,ours,29,the Xbox unrolls the loop: 29 stores from 0x5c to 0xcc
+001a8330,callee,ours,MeVector3PlaneSpace,"the Xbox calls the per-file copy 0x001a6f50 named in our comment; it differs only in loading 1.0 as a float, not a double"
+001aa9f0,callee,ours,MeVector3PlaneSpace,"the Xbox calls the per-file copy 0x001a6f50 named in our comment; it differs only in loading 1.0 as a float, not a double"
+001aff60,callee,ours,MdtKeaAddBallRowsLocal,functions.csv cuts the function at 0x001b001b; that tail calls the same helpers
+001aff60,callee,ours,MdtKeaEndConstraint,functions.csv cuts the function at 0x001b001b; that tail calls the same helpers
+001aff60,callee,ours,MdtMatrixMultiplyTransposed,functions.csv cuts the function at 0x001b001b; that tail calls it four times as ours does
+001b1b60,constant,ours,65280,the Xbox masks with 0xffffff00 and compares the low 16 bits with 0x200: the same test on a 16-bit value
+001b5810,constant,ours,-1e+20,the Xbox stores -1e20f as the immediate 0xe0ad78ec
+001bf420,callee,ours,McdCylinderEdgeCrossings,the Xbox calls the per-file copy 0x001befb0; our Lines lambda is called twice where the Xbox doubles the calls
+001bf420,callee,ours,McdCylinderEdgeInside,the Xbox calls the per-file copy 0x001bf0b0; our Lines lambda is called twice where the Xbox doubles the calls
+001bfc20,callee,ours,McdCylinderCylinderPoints,functions.csv cuts the function at 0x001c10c0; that part calls 0x001bf420 once
+001bfc20,callee,ours,McdPerpendicularBasis,functions.csv cuts the function at 0x001c10c0; that part calls 0x001bfaa0 six times as ours does
+001bfc20,constant,ours,259,functions.csv cuts the function at 0x001c10c0; that part stores the Dims code 0x103
+001bfc20,constant,ours,769,functions.csv cuts the function at 0x001c10c0; that part stores the Dims code 0x301
+001bfc20,constant,ours,771,functions.csv cuts the function at 0x001c10c0; that part stores the Dims code 0x303
+001c2380,callee,ours,McdBoxEdgeBelow,the Xbox calls the per-file copy 0x001c22b0 (same code byte for byte) four times
+001c2380,callee,ours,McdBoxEdgeCrossings,the Xbox calls the per-file copy 0x001c21c0 (same code byte for byte) twice
+001c3190,callee,ours,McdBoxEdgeBoxCrossings,the Xbox calls the per-file copy 0x001c2b00 named in our comment; same constants
+001c3b30,callee,ours,McdBoxCylinderPoints,functions.csv cuts the function at 0x001c4184; the tail at 0x001c423b calls 0x001c3190
+001ca480,constant,ours,1073741823,our mask keeps the byte count to 32 bits as the Xbox's shl by 2 does
+001cab90,string,ours,*,"the XML writer: reached only from WriteAsset through MeAssetDBXML.WriteAsset, which nothing in the game calls (it only reads .ka files)"
+001cab90,string,xbox,*,"the XML writer: reached only from WriteAsset through MeAssetDBXML.WriteAsset, which nothing in the game calls (it only reads .ka files)"
+001cadb0,string,ours,*,"the XML writer: reached only from WriteAsset through MeAssetDBXML.WriteAsset, which nothing in the game calls (it only reads .ka files)"
+001cadb0,string,xbox,*,"the XML writer: reached only from WriteAsset through MeAssetDBXML.WriteAsset, which nothing in the game calls (it only reads .ka files)"
+001cb010,string,xbox,*,"the XML writer: reached only from WriteAsset through MeAssetDBXML.WriteAsset, which nothing in the game calls (it only reads .ka files)"
+001cbcc0,string,ours,*,"the XML writer: reached only from WriteAsset through MeAssetDBXML.WriteAsset, which nothing in the game calls (it only reads .ka files)"
+001cbcc0,string,xbox,*,"the XML writer: reached only from WriteAsset through MeAssetDBXML.WriteAsset, which nothing in the game calls (it only reads .ka files)"
+001cc090,string,xbox,*,"the XML writer: reached only from WriteAsset through MeAssetDBXML.WriteAsset, which nothing in the game calls (it only reads .ka files)"
+001cc160,string,xbox,*,"the XML writer: reached only from WriteAsset through MeAssetDBXML.WriteAsset, which nothing in the game calls (it only reads .ka files)"
+001cf260,string,xbox,*,the Xbox inlines strcpy as four 4-byte loads from the literal at 0x003e162c
+001cf9a0,string,ours,*,"the Xbox reads the same four directories through the pointer table at 0x003e1738, after two disc paths of its own"
+001d3700,address,ours,001d3700,functions.csv leaves the function out: it starts after padding at 0x001d36fb
+001d6ea0,constant,ours,1.1,"the qh_HASHfactor check compares two constants, so the Xbox compiler dropped it"
+001d6ea0,constant,ours,2e-08,"REALepsilon > 2e-8 compares two constants, so the Xbox compiler settles it"
+001d6ea0,constant,xbox,26,the double qh_RANDOMmax / 2.0 (2^30) pushed for the warning; its high word reads as 26.0f
+001d6ea0,string,ours,*,"the qh_HASHfactor check compares two constants, so the Xbox compiler dropped it and its message"
+001d7880,constant,xbox,-1.70141e+38,-REALmax / 2 folded by the compiler
+001d81d0,string,xbox,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001d8950,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001d9410,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001dc020,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001dc2e0,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001dcc10,constant,xbox,-1.70141e+38,-REALmax / 2 folded by the compiler
+001dcc10,string,xbox,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001dd670,callee,ours,qh_appendmergeset,the Xbox inlines qh_appendmergeset: its qh_memalloc_ (0x001d8420) and qh_setappend (0x001d3e40) calls appear here
+001dd880,callee,ours,qh_appendmergeset,the Xbox inlines qh_appendmergeset: its qh_memalloc_ (0x001d8420) and qh_setappend (0x001d3e40) calls appear here
+001de080,callee,ours,qh_appendmergeset,the Xbox inlines qh_appendmergeset: its qh_memalloc_ (0x001d8420) and qh_setappend (0x001d3e40) calls appear here
+001de240,callee,ours,qh_appendmergeset,the Xbox inlines qh_appendmergeset: its qh_memalloc_ (0x001d8420) and qh_setappend (0x001d3e40) calls appear here
+001e0ec0,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001e24b0,callee,ours,qh_appendmergeset,the Xbox inlines qh_appendmergeset: its qh_memalloc_ (0x001d8420) and qh_setappend (0x001d3e40) calls appear here
+001ec0d0,constant,ours,600,"our 0600 is octal; the Xbox passes 0x180, the same permissions"
+001edf30,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001f0580,constant,xbox,0.25,qh_printstatistics prints only under qhull's statistics options or at an error exit; it changes no hull
+001f0580,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001f0580,string,xbox,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001f0b40,constant,xbox,1.19209e-07,REALepsilon (FLT_EPSILON): our realT is float as the Xbox's
+001f1300,constant,xbox,-1.70141e+38,-REALmax / 2 folded by the compiler
+001f1f30,constant,xbox,-1.70141e+38,-REALmax / 2 folded by the compiler
+001f29e0,constant,xbox,0.00357628,qh_JOGGLEdefault * REALepsilon (30000 * FLT_EPSILON) folded by the compiler
+001f2b70,constant,xbox,1.20401e-07,1.01 * REALepsilon folded by the compiler
+001f2b70,constant,xbox,3.57628e-07,3 * REALepsilon folded by the compiler
+001f36d0,constant,ours,80,80 * REALepsilon folded by the compiler
+001f36d0,constant,xbox,9.53674e-06,80 * REALepsilon folded by the compiler
+001f5600,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001f71d0,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001f8e50,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001f9db0,string,xbox,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001fa530,string,xbox,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
+001fcb10,constant,ours,100,"the Xbox adds 0x64 after the divide; the tool reads add reg, imm as pointer arithmetic"

@@ -5320,14 +5320,14 @@ namespace
         const INT PointCount = static_cast<INT>((End - Points[0]) / 3);
         McdContact* Contact = Result->Contacts;
         Result->ContactCount = 0;
-        McdTransformVector(TM1, Normal, Result->Normal);
+        MeMatrix4TMRotate(Result->Normal, TM1, Normal);
         // the xbox never checks ContactMaxCount here
         for (INT i = 0; i < PointCount; i++)
         {
             const FLOAT D = McdVector3Dot(Points[i], Normal) - Separation;
             if (!(Depth * 0.01f > D))
                 continue;
-            McdTransformPoint(TM1, Points[i], Contact->Position);
+            MeMatrix4TMTransform(Contact->Position, TM1, Points[i]);
             Contact->Dims = Dims;
             Contact->Separation = D;
             McdVector3Copy(Contact->Normal, Result->Normal);
