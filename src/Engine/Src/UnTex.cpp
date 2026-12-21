@@ -1555,8 +1555,9 @@ UDynamicCubemap::UDynamicCubemap()
 
 UEnvLightmap::UEnvLightmap()
 {
-    VSize = 0x20;
-    USize = 0x20;
+    // pc (engine 0x10551c30): 256 square. the xbox makes it 32.
+    VSize = 0x100;
+    USize = 0x100;
     Format = 5;
     RenderTarget = new FAuxRenderTarget(USize, VSize, Format, 1, 0);
 }
@@ -1926,7 +1927,7 @@ FColor UFadeColor::GetColor(FLOAT TimeSeconds)
         Blend = static_cast<FLOAT>((cos(T * 1.5707963705062866f) + 1.0) * 0.5);
     else if (ColorFadeType == 0)
     {
-        const INT Whole = appFloor(T); // pc (engine 0x10454b80): down, so a negative phase fades too
+        const INT Whole = appFloor(T); // 0x0009f8d0, pc (engine 0x10454b80): rounds down, so a negative phase fades too
         Blend = T - static_cast<FLOAT>(Whole);
         if (Whole % 2 == 0)
             Blend = 1.f - Blend;

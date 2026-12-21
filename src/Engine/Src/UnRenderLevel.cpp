@@ -7219,17 +7219,9 @@ void USkeletalMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* Scen
         if (NumLODs > 1)
         {
             INT PickedLOD = 0;
-            if (Cast<UClient>(Viewport->GetOuter())->Viewports.Num() < 2)
-            {
-                while (PickedLOD < NumLODs && SkelMesh->LODModels[PickedLOD].UnknownC8 > ScreenSize)
-                    PickedLOD++;
-            }
-            else
-                {
-                // the xbox tests this bit on any actor; it only means this on a pawn
-                APawn* Pawn = Cast<APawn>(Owner);
-                PickedLOD = (Pawn && Pawn->bIsTrandoshan) ? 1 : 2;
-            }
+            // pc (engine 0x1050f1f0): by size alone, for each view of a split screen too
+            while (PickedLOD < NumLODs && SkelMesh->LODModels[PickedLOD].UnknownC8 > ScreenSize)
+                PickedLOD++;
             const FStaticLODModel& Current = SkelMesh->LODModels[CurrentLOD];
             if (CurrentLOD < PickedLOD && Current.UnknownC8 <= Current.UnknownCC + ScreenSize)
                 PickedLOD = CurrentLOD;
@@ -7270,7 +7262,8 @@ void USkeletalMeshInstance::Render(FActorRenderData* Data, FLevelSceneNode* Scen
     // pc (engine 0x1050eaa0): UViewport::IsWire. the xbox's always returns 0.
     const UBOOL bWireframe = ViewportIsWire(Viewport) || Unknown6C[0] != 0;
     const UBOOL bDrawBones = Viewport->Unknown12C && SpaceBases.Num();
-    const UBOOL bDrawSkin = !Viewport->Unknown130 && !Viewport->Unknown18C;
+    // pc (engine 0x1050f3d8): drawn in the precache views too, which loads the skins. the xbox leaves them out.
+    const UBOOL bDrawSkin = !Viewport->Unknown130;
     RI->SetTransform(TT_LocalToWorld, LocalMeshToWorld);
 
     INT NumLights = 0;
