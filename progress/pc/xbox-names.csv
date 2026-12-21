@@ -784,6 +784,7 @@ xbox,xbox_name,pc_name
 00192220,thunk_FUN_001895b0 (ghidra text),TArray::Realloc
 001983f6,TArray::FindItem,UClass::GetDefaultActor(void) const
 001985b7,,TArray::Realloc
+001987ff,FStatGraph::HideLine,FStatGraph::RemoveStat(class FString)
 00198ead,,FString::operator*(void) const
 00198fec,FStatGraph::AddAutoScaledLine,"FStatGraph::AddLineAutoRange(class FString, class FColor)"
 0019a2a8,UInput::FInputReplay::ReadEvent,FReplay::Stop(void)
