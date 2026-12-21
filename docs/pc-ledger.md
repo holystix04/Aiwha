@@ -41,6 +41,19 @@ with that environment's Python.
 | `replaced` | It is in a binary the port replaces with its own code: `d3ddrv.dll`, `windrv.dll`, `alaudio.dll` and `gamespymgr.dll`. Also set by hand on engine code only the PC's renderer needs, which the port's renderer does its own way: the light map scene nodes, the fluid surface's and frame grid's vertex fills, the vertex streams, `FRenderInterface` and the null render device (see `docs/pc-renderer.md`). |
 | `library` | Exception-handling funclets, import thunks, the C runtime's start-up code, and the D3DX library in the exe. |
 
+The code-shape rules can hide two kinds of real difference:
+
+- **A trivial body can be an override our class lacks.** The base's body may return
+  something else. Guarding against this, the rules only see functions left unmatched.
+  For the 427 classes whose vtables have as many slots as the Xbox's, every slot,
+  trivial or not, is paired with its Xbox counterpart first. That leaves the 8 classes
+  whose slot counts differ, and vtables that are not exported. Their trivial-bodied
+  slots need checking by hand against our classes.
+- **Only unwinding calls a function.** That is right for the destructors of locals our
+  headers have, and wrong for a class our source lacks altogether. Core's
+  `FClock::~FClock` is the known case. It is named, and the rules only look at
+  unnamed functions, so its `new` row stays.
+
 Whether our source has a function comes from `tools/srcindex.py`, a rough reader of our
 `.h` and `.cpp` files that lists what they define: members by `Class::Name`, free functions
 by their name and also by their parameter types, so that `Parse`'s dozen overloads are told
