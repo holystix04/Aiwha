@@ -92,6 +92,11 @@ NAME = re.compile(r"((?:[A-Za-z_]\w*(?:<[^<>;{}()]*>)?\s*::\s*)*(?:~\s*)?(?:oper
                   r"\s*\(")
 IDENT = re.compile(r"[A-Za-z_]\w*")
 CALL = re.compile(r"(->|\.|::)?\s*\b([A-Za-z_]\w*)\s*(?:<[^<>;{}()]*>)?\s*\(")
+# DECLARE_CLASS(Class, Super, ...) or class Class : public Super
+PARENT = re.compile(r"\bDECLARE_(?:ABSTRACT_)?CLASS\(\s*(\w+)\s*,\s*(\w+)|"
+                    r"\b(?:class|struct)\s+(?:\w+_API\s+)?(\w+)\s*:\s*(?:public\s+)?(\w+)")
+# helpers the Xbox calls by a name our source spells another way
+CALLEE_ALIASES = {"ZeroBox": {"FBox"}}
 QCALL = re.compile(r"(?<![\w:])((?:[A-Za-z_]\w*\s*::\s*)+[A-Za-z_]\w*)\s*\(")
 NUMBER = re.compile(r"(?<![\w.])(0[xX][0-9a-fA-F]+|\d+\.\d*(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?|\d+[eE][-+]?\d+|\d+)"
                     r"([uUlLfF]*)(?![\w.])")
@@ -263,6 +268,7 @@ class Source:
         self.claims = []  # [address, file, line, name, Body or None, parameter count, the comment's addresses]
         self.stray = []                             # (file, line, text) of address lines above another
         self.macros = {}
+        self.parent = {}                            # class -> the class it derives from
         self.headers = {}
         for path in src.rglob("*.h"):
             self.headers.setdefault(path.name, path)
@@ -277,6 +283,8 @@ class Source:
         text = path.read_text(errors="replace")
         code, keep = lex(text)
         rel = path.relative_to(self.src.parent).as_posix()
+        for m in PARENT.finditer(code):
+            self.parent.setdefault(m.group(1) or m.group(3), m.group(2) or m.group(4))
         for m in re.finditer(r"^[ \t]*#[ \t]*define[ \t]+(\w+)((?:[^\n]*\\\n)*[^\n]*)", code, re.M):
             self.macros[m.group(1)] = m.group(2)
         sc = scopes(code)
@@ -537,6 +545,14 @@ class Check:
             self.addrs_of[c[3].split("::")[-1]].add(c[0])
         self.classes = {n.split("::")[0] for c in self.source.claims for n in [c[3]] if "::" in n}
 
+    def lineage(self, cls):
+        """cls and the classes above it"""
+        out = []
+        while cls and cls not in out:
+            out.append(cls)
+            cls = self.source.parent.get(cls)
+        return out
+
     def xname(self, a):
         names = self.ours.get(a)
         if names:
@@ -650,7 +666,8 @@ class Check:
             below_floats |= f
         below_idents = src.expand(below_idents)
         xcalls = [c for c in x.calls if not isinstance(c, tuple)]
-        qualified = {re.sub(r"\s", "", m.group(1)) for m in QCALL.finditer(body.code)}
+        # the definition's own head is not a call
+        qualified = {re.sub(r"\s", "", m.group(1)) for m in QCALL.finditer(body.code)} - {body.name}
         unqualified = {m.group(2) for m in CALL.finditer(body.code) if m.group(1) != "::"} - \
             {q.split("::")[-1] for q in qualified}
         xbelow, xbelow_strings, xbelow_floats, xbelow_ints = set(), set(), set(), set()
@@ -695,13 +712,17 @@ class Check:
             if n not in src.by_simple and n not in self.addrs_of:
                 continue
             forms = {n, re.sub(r"^(event|exec|delegate)", "", n)}
-            quals = {q.split("::")[0] for q in qualified if q.split("::")[-1] in forms}
+            own = body.name.split("::")[0] if "::" in body.name else None
+            quals = {src.parent.get(own) if q.split("::")[0] == "Super" else q.split("::")[0]
+                     for q in qualified if q.split("::")[-1] in forms} - {None}
             mine = {o.split("::")[0] for o in self.ours.get(c, ()) if "::" in o}
-            if quals and mine and not quals & mine and not forms & unqualified:
+            # a call on a class reaches the function of the nearest class above it that has one
+            if quals and mine and not any(m in self.lineage(q) for q in quals for m in mine) and \
+                    not forms & unqualified:
                 # ours calls it by name, but on another class: AActor::Destroy against UObject::Destroy
                 out("callee", "xbox", sorted(mine)[0] + "::" + n, f"{c:08x}")
                 continue
-            if forms & (idents | below_idents):
+            if (forms | CALLEE_ALIASES.get(n, set())) & (idents | below_idents):
                 continue
             if any(simple(o) in idents for o in self.ours.get(c, ())):
                 continue
