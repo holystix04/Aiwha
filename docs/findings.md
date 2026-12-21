@@ -197,6 +197,7 @@ Ghidra's first pass missed about 15% of the code (functions reached only through
   - **What the split fixed:** two driven runs each of RAS_04D and GEO_01C at about 30 fps. With the game's value, 7 parts fell out of the world; with the split, 1 did.
   - **What it costs:** Karma took 0.23 to 0.27% of the frame before, and 0.57 to 0.75% after. In the busiest 5 second windows it took 1.4 to 1.6% before and 2.2 to 3.0% after: about 0.5 ms more a frame at 30 fps.
   - **The normals that push down are the PC's own.** The PC's Karma code was run on the same shapes and floors as ours: boxes, cylinders, capsules and hulls sunk to several depths into flat and gridded triangle floors. A hull sunk past its middle gets normals 15 to 30 degrees off straight down on the PC as well. So the shorter step stays the port's answer, and the tests are left as the PC has them.
+  - **What it does and does not do.** Above 40 fps and below 15 fps the port steps Karma as the PC does; in between it takes steps half as long, so it loses fewer parts there than the PC. Setting `ME_DO_DOUBLETICK_TIMESTEP` to 0.067 in `Aiwha.ini` gives the PC's own stepping. The PC loses the same parts from the same state: see [Parts that fall through floors](#parts-that-fall-through-floors).
   - **What it does not fix:** a part that has just become solid gets no level contacts on its first step. It starts with null geometry and gets its real one in `KSetActorCollision`, with no box update until `physKarma` moves it. The PC does the same (engine `0x1058b5c0`).
 
 ## Generated native classes
@@ -692,7 +693,7 @@ The PC's functions were run in an emulator and ours natively, on the same random
 
 - **The PC computes in double precision.** Karma's code on the PC uses the x87, which Direct3D is asked to leave at 53 bits (see `docs/pc-renderer.md`). A dot product, a length or a transformed point is rounded to a float only when it is stored. Ours rounded each product and sum. GJK works on differences of points at map coordinates, so the rounding decided when it stopped: of 1,500 pairs of hulls, 63 differed from the PC by more than rounding. With the sums in double, none does but where the search gives up, which differs on purpose (below).
 - **The order of sums.** With doubles in place the last bit still depends on the order in which three products are added, and the PC's compiler did not use one order throughout. A sum that is stored near zero, such as a contact at the origin, shows it in the digits that are left. Ours now adds in the PC's order everywhere, so results are the same bit for bit and not only close.
-- **No difference in logic.** In every pair test, with triangle lists and hulls against triangles included, ours took the PC's branches; only the rounding and the order differed. The parts of bodies that fall through floors are therefore not explained by this library.
+- **No difference in logic.** In every pair test, with triangle lists and hulls against triangles included, ours took the PC's branches; only the rounding and the order differed. The parts of bodies that fall through floors are therefore not explained by this library; the PC loses them too (see [Parts that fall through floors](#parts-that-fall-through-floors)).
 - **Unset results.** When a segment starts inside a shape, the PC leaves the normal as the caller's memory had it, and the capsule's test leaves the distance too. An aggregate then compares that distance. Port: ours gives zeros.
 - **The second round shape's safe time** (`0x105c2870`, `0x105c2e70`). A cylinder or sphere is swept as a box of 2 / (sqrt(2) + 1) times its radius. The first shape of a pair is scaled by the unrounded factor, the second by the factor as a float.
 - **qhull's building code.** Its distances, planes and normals are summed in double as well. Three small differences besides: `qh_detroundoff` (`0x105e90c0`) sets `MINdenom_1` (the list above gives the Xbox's start value), `qh_findgood_all` (`0x105dd200`) keeps the last facet good when no facet passes, and `qh_initialhull` (`0x105dda30`) prints the angle of a narrow hull with its own sign. Port: the functions that only other options reach (areas, joggled, scaled, rotated and projected input, Delaunay and Voronoi) keep single precision steps. Karma always asks for `qhull s`.
@@ -703,6 +704,125 @@ This one differs on purpose:
   - **What the port does:** it counts that search as one that did not settle, which leads to the PC's own answer for a pair it gives up on: one contact near the second hull's centre, with the normal along the line between the centres and a separation of 0. The port already stops at crashes and overruns of the original, and a result read from an empty search is of that kind.
   - **What it does not do:** the contact only stops the two from closing in along that line. In all 90 pairs the line ran nearly at right angles to the shortest way out, so it does not push a deeply sunk body out of a floor. It is the PC's own give-up contact, so it stays as it is.
   - **When it acts:** only when the result would count as touching once the push is taken back out. A pair that is really apart may also stop on the first step; that answer is right, and it stays untouched.
+
+## Parts that fall through floors
+
+Now and then a part of a destroyed droid falls through a floor and out of the world. The PC does this too. Parts that were lost in the port were put into the PC's own code in their recorded state, and that code lost them as well. Nothing in the physics was changed.
+
+**How it was tested**, on 2026-12-21, on main at f30b7fd:
+
+- **Recorded:** a scratch build noted every lost part's body state before each step, the triangles handed to Karma, the contacts found and the state after the step. It kept the first 12 steps of each part and up to 40 steps before and 8 after each of up to four times it crossed a surface.
+- **Replayed:** the state went into the PC's `engine.dll` in an emulator: its level set-up (`KInitLevelKarma`, `0x1058f8d0`), collision step (`0x1057d6d0`, with the contact callback at `0x1057fd90`) and world step (`0x10587d30`), in the double precision the game leaves the x87 at. The gathering of triangles (`0x1058ebd0`) was replaced by the recorded list.
+- **Step by step:** each step started from the port's recorded state. Only the contact pair was carried over, since friction uses the normal force of the step before. A step agrees when no number of the part's transform differs by more than a millionth (of a metre, for the position).
+- **Free run:** only the first state was given, and the PC's code went on by itself. It was handed the port's triangles for each step while the two were within a unit of each other, and all recorded triangles after that.
+
+**Lost by the PC's code from the same state**, with the floor's triangle in the list when the part first touched the floor. The game ran at 30 fps. Five runs start at the part's birth, two (marked \*) at the first later step from which it could be followed:
+
+| Map | Part | Karma step | Steps | Under the floor at the end | Distance from ours |
+|---|---|---|---|---|---|
+| RAS_04D | `SBDKnee_L` | 1/30 s | 27 | 403 units | 0.1 units |
+| RAS_04D | `droideka_hip_B` \* | 1/30 s | 52 | 94 | 0.02 |
+| geo_05c | `BattleDroidHead` | 1/30 s | 47 | 529 | 0.02 |
+| geo_05c | `SBDChest` \* | 1/30 s | 58 | 955 | 0.01 |
+| geo_05c | `SBDHead` | 1/30 s | 68 | 1,266 | 0.002 |
+| RAS_04D | `SBDKnee_L` | 1/60 s | 29 | 612 | 0.002 |
+| RAS_04D | `SBDKnee_L` | 1/60 s | 29 | 553 | 0.002 |
+
+**Step by step:** 1,093 steps of the 13 lost parts were replayed, 35 of them with contacts. 1,085 agree, 7 differ by at most 0.00003 m, and one differs by 0.16 m. In that one the hull rests on three of its corners, and the PC's code picked another corner than ours. The replay builds the hull again from its corners, and not in the order the game had them: with the corners shuffled, the PC's code picks exactly our three contacts in 22 of 80 orders.
+
+**The last digit:** in 38 steps without contacts that were compared bit for bit, the velocities were the same in all and the rotation in 12. The rotation is stepped by the engine's own `KIntegrateTransforms` (`0x1057cd30`). The PC keeps the inverse of the quaternion's length in double precision there, and ours rounded it. That has no part in the lost parts, and has since been corrected (see [The engine's Karma code to the last digit](#the-engines-karma-code-to-the-last-digit)).
+
+**What happens:** a part thrown at the floor moves its own thickness in one step. The contacts of the next step push it up too little, or push it up first and down later, once it has sunk past its middle. A fast part can also pass the floor without a contact at all. 500 random boxes (sides of 0.2 to 0.9 m, thrown at a flat floor at 6 to 24 m/s) in the PC's code:
+
+| Step | Lost of 500 | At 6 to 12 m/s | At 12 to 18 m/s | At 18 to 24 m/s |
+|---|---|---|---|---|
+| 1/30 s | 139 | 12 of 167 | 49 of 168 | 78 of 165 |
+| 1/60 s | 37 | 0 | 9 | 28 |
+| 1/90 s | 15 | 1 | 2 | 12 |
+| 1/144 s | 0 | 0 | 0 | 0 |
+
+Of the 139 lost at 1/30 s, 89 were pushed up too little, 38 were pushed up at first and down later, and 12 never touched the floor. Of the 37 at 1/60 s these are 20, 17 and 0.
+
+A thin box the size of a droid's knee (0.45 by 0.35 by 0.3 m), thrown down at 1,150 units a second in a frame of 1/30 s, is lost 197 times of 300 when the frame is one step, and 102 times when it is two. The first is what the game's own setting does on the PC, the second is the port's.
+
+**In the game**, one run each at 30 fps, driven by the autopilot. One run is far too few to compare the two settings by:
+
+| Map | `ME_DO_DOUBLETICK_TIMESTEP` | Parts made | Parts lost |
+|---|---|---|---|
+| RAS_04D | 0.067 (the game's) | 175 | 6 |
+| geo_05c | 0.067 | 144 | 4 |
+| RAS_04D | 0.025 (the port's) | 188 | 3 |
+| RAS_04C | 0.025 | 122 | 0 |
+| geo_05c | 0.025 | 182 | 0 |
+
+**What this does not cover:**
+
+- Six of the 13 lost parts settle nothing by themselves. For four the record holds no floor crossing. A fifth touches another object in the step after it crosses the floor, so its free run ends there. The sixth is the hull above.
+- Steps in which a part shares its solve with another body, or touches something other than the level's triangles, were not replayed. Nor were 14 steps that follow such steps, since the friction's history was missing.
+- The PC's own gathering of triangles was read against ours, but not run on these states. For the seven parts above the floor's triangle was in the list, so a missing one is not the cause.
+
+## The engine's Karma code to the last digit
+
+The code of `engine.dll` that runs around Karma's library in a physics step was compared with ours bit for bit, on 2026-12-21, on main at e133467. Before, it differed in the last digit in most places where the PC's code is x87 or adds three or more terms in an order of its own. Now it is the same, and so is the whole step.
+
+**Function by function:** the PC's function in an emulator, with its x87 at 53 bits, and ours compiled for the same emulator, each given the same 1,000 random inputs (500 or 600 for the four slowest). "Same" means every bit of every output:
+
+| Function | Address in engine.dll | Same before | Same now |
+|---|---|---|---|
+| `KIntegrateTransforms` | `0x1057cd30` | 273 of 1,000 | all |
+| `KPredictComTransform` | `0x1057d2c0` | 468 of 1,000 | all |
+| `KTriListQuery`: static mesh triangles, BSP, terrain | `0x1058d150` | 0 of 1,000 | all |
+| `KPerContactCB` | `0x1057fd90` | 919 of 1,000 | all |
+| `FindModelSafetime` | `0x105873e0` | 0 of 500 | all |
+| `KInitActorDynamics`: mass, inertia, centre, start velocities | `0x1058f0f0` | 10 of 500 | all |
+| `KInitConstraintKarma` | `0x105902c0` | 465 of 1,000 | all |
+| `AKConstraint::PostEditMove` | `0x105798d0` | 5 of 1,000 | all |
+| `AKHinge::preKarmaStep` | `0x10574c50` | 787 of 1,000 | all |
+| `AActor::postKarmaStep` | `0x10580af0` | 788 of 1,000 | all |
+| `AActor::physKarmaRagDoll`: the last velocity | `0x1058c9b0` | 723 of 1,000 | all |
+| `KFindNearestActorBody` | `0x1057f8f0` | 985 of 1,000 | all |
+| `FSphere(Points, Count)` | core `0x101475d0` | 665 of 1,000 | all |
+| `FInterpCurve::Eval` | core `0x10146de0` | 733 of 1,000 | all |
+
+These were the same already: `AActor::physKarma`, `preKarmaStep` and `preKarmaStep_skeletal` (gravity, buoyancy, damping), `KBodyIsAwake`, `KU2METransform`, `KME2UTransform` and `UKarmaParams::PostEditChange`. `postKarmaStep_skeletal` came out the same in all 600, but was brought into the PC's order as well.
+
+**Step by step:** the replay of [Parts that fall through floors](#parts-that-fall-through-floors), on lost parts recorded with the old and the new code. The PC's code was given this processor's own estimates of roots, as the game gets them:
+
+| Steps recorded with | Without contacts | Same to the last bit | With contacts | Same to the last bit |
+|---|---|---|---|---|
+| the old code | 1,058 | 306 | 35 | 11 |
+| the new code | 1,494 | 1,494 | 31 | 30 |
+
+Of the steps without contacts at a part's birth, the rotation was the same in 12 of 38 with the old code. It is now in all 174. The one step left has three contacts, which the replay found in another order than the game: it builds the hull again from its corners, and not in the order the game had them. With the corners shuffled, the PC's code gave our order in 29 of 80 tries, and all 29 were the same to the last bit.
+
+**What the differences were:**
+
+- **Order of the terms.** Most of the engine's code is SSE and rounds every operation to a float, as ours does. But the PC's compiler chose an order for each sum of three terms, down to different ones for X, Y and Z of the same corner.
+- **Double precision.** Where the code is x87, a length or its inverse stays a double until it is stored.
+- **Estimated roots.** Static mesh normals, the last velocity of a ragdoll and the direction of a shot use the processor's estimate of 1 / sqrt with one Newton step. Ours now does the same there (`appInvSqrtEst`).
+
+**Three were more than a last digit:**
+
+- **The last edge of a BSP polygon.** `KAddBSPTriangles` splits a polygon into a fan and marks which edges may collide. The edge back to the first corner was meant to be marked on the last triangle, but the PC tests for one triangle past it (`0x1057f7f5`), so that edge never collides as an edge. Ours marked it. Now it does as the PC does. The polygon's face is not affected. It does not cost more parts: 2,000 random boxes thrown at a tiled floor in the PC's code were lost 531 times with that edge and 509 times without it at 1/30 s, and 117 and 103 times of 1,500 at 1/60 s.
+- **The safe time code never ran.** It looks for bodies made of several shapes by the geometry's type, which is one byte with a reference count above it. Ours compared the whole word, so it never found one. No actor in the game's data sets `SafeTimeMode`, so nobody could have seen it.
+- **The contact normal's length.** Contacts with a normal shorter than 0.98 are refused. The PC tests the length before it is rounded, which can only matter right at the limit.
+
+**In the game**, driven by the autopilot at a fixed 30 fps:
+
+| Map | Code | Runs | Game time, from start to exit | SimErrors | Parts lost, by run |
+|---|---|---|---|---|---|
+| RAS_04D | old | 6 | 326 to 420 s | 0 | 0, 0, 1, 0, 1, 1 |
+| RAS_04D | new | 4 | 340 to 425 s | 0 | 3, 1, 1, 1 |
+| GEO_01C | old | 3 | 131 to 138 s | 0 | 0 |
+| GEO_01C | new | 3 | 125 to 139 s | 0 | 0 |
+
+One RAS_04D run of each was still there at 420 s and was sent on by the autopilot. In all others the squad left the map by itself. The runs are too few to compare the parts lost: a fight that throws one part at the floor often throws several. The logs of 6 more runs, 2 of each kind but RAS_04D's old one, were overwritten by later runs, so only their ends are known: they all left the map. The script warnings and the autopilot's fallbacks were as many with either code. The runs were not watched on a screen.
+
+**What this does not cover:**
+
+- The force of `AKConstraint::physKarma` and the direction of a ragdoll's shot were read against the PC's instructions, not run. So were the scaling of shapes and ragdoll limits, which are single products.
+- The hulls Karma makes of blocking volumes (`AddConvexPrim`) were read in #140 and not compared again.
+- The estimate of a root belongs to the processor. The same step can end in another last digit on another machine, on the PC as well.
 
 ## What the end of engine.dll holds that the game never runs
 
@@ -952,8 +1072,8 @@ Found on 2026-12-21 with the aids below, on our own build only. The autopilot ru
   - no other chain leads there;
   - `ALevelInfo::Reachable` agrees: of the nodes within 1200 units of the destination, only `SquadMarkerSpot15` is in a region reachable from `PathNode20`.
 
-  In the earlier run where `MarkerHackTerminal2` failed, the member sent there stood with its anchor on `PathNode30`, the far side of that gate from the marker. So these plans cross a gate the map keeps shut until its event, and failing is right. For a plan to succeed, `BlockedPath8` would have had to be open, or the member on the same side as its destination. In a traced 600-second run two members failed this way 1131 times, all towards `PathNode30`, while following the player. With no autopilot they stayed idle and nothing failed. How a member came to stand beyond the gate while it was shut has not been found.
-- **A squad member anchored on a teleporter, geo_03a.** In a run near the level's end (458 s) `Commando62Delta0` failed twice. Its anchor was `Teleporter0`, and `ALevelInfo::Reachable` from there gives 0 for every node near its destination: `PathNode65`, then `CoverPoint44`, which is 38 units from the pawn. So `GeneratePathingGoals` had no start that leads anywhere. For the plan to succeed the anchor would have had to be a walking node beside the pawn rather than the teleporter. The level ended by its own travel 26 s later, so it cost nothing. The other plan failures in the Geonosis runs are pawns spawned in play (`GeonosianWarrior`s, and pawns whose class the trace did not yet name), not the squad.
+  In the earlier run where `MarkerHackTerminal2` failed, the member sent there stood with its anchor on `PathNode30`, the far side of that gate from the marker. So these plans cross a gate the map keeps shut until its event, and failing is right. For a plan to succeed, `BlockedPath8` would have had to be open, or the member on the same side as its destination. In a traced 600-second run two members failed this way 1131 times, all towards `PathNode30`, while following the player. With no autopilot they stayed idle and nothing failed. A member comes to stand there by walking through once the gate is open, and the PC's squad asks for the same walks (second pass, below).
+- **A squad member anchored on a teleporter, geo_03a.** In a run near the level's end (458 s) `Commando62Delta0` failed twice. Its anchor was `Teleporter0`, and `ALevelInfo::Reachable` from there gives 0 for every node near its destination: `PathNode65`, then `CoverPoint44`, which is 38 units from the pawn. So `GeneratePathingGoals` had no start that leads anywhere. For the plan to succeed the anchor would have had to be a walking node beside the pawn rather than the teleporter; the PC takes the teleporter too (second pass, below). The level ended by its own travel 26 s later, so it cost nothing. The other plan failures in the Geonosis runs are pawns spawned in play (`GeonosianWarrior`s, and pawns whose class the trace did not yet name), not the squad.
 - **Squad orders that fail at planning, GEO_05C: not caught again.** Three of eleven earlier runs, untraced and on older autopilots, logged "Marker goal … failed" for `Commando07Delta5`. Since then, six runs with `AIWHA_PLAN_TRACE` caught none, and all six ended by their own travel: four in real time and two at a fixed step of 1/30 s, three of them on the autopilot after #86 (two of those after #122 too). A fixed step does not make it come every run; whether it makes it never come, six clean runs cannot tell apart from a fault that came in three of eleven before the autopilot's changes. The only GEO_05C plan failures traced were `SuperBattleDroid`s'.
 - **geo_03a: the player walks off an open edge; it does not pass through anything.** Since #86, two runs ended by their own travel (at 506 s and 484 s, one teleport each) with no deep fall, so geo_03a no longer needs the skip. To see the earlier fall, the player was put at the spot the autopilot last walked before it in an earlier run, and walked east:
   - its base was `StaticMeshActor68` (mesh `New_SpireBalcony`), the floor flat (normal 0.02, 0.01, 1.00);
@@ -1042,13 +1162,39 @@ Found on 2026-12-21 with the aids below, on our own build only.
     - `SetupMemberTether` gives each member `FormationFocus` as its `TetherTarget` (tether type 2).
     - `UStateTether::Plan` adds a top-level `UGOAL_Goto` to the anchor of that target for a member whose movement role is 3. Its `Replan` then fails at the shut gate every few seconds until the charge goes off.
 
-    So the squad's objective list points beyond the gate while the grid still stands. Question for a reader of the PC's `ACTSquadNative`: on GEO_03D, does the squad reach objective 2 (whose actor is `PathNode30`) before `EntranceGridDestroyed`? Our port does, by 11 s.
-  - One thing for a reader: `APawn::GetAnchor` hands over to a link's end ("on a link out of the anchor, inside its end") without testing that end's `bBlocked`, while its search over all nodes skips a blocked one. In this run that made `BlockedPath8` the anchor 0.6 s after it opened, so it did no harm. Question for the PC's `GetAnchor`: does that branch test `bBlocked`, or `CanBeValidAnchorFor` alone?
+    So the squad's objective list points beyond the gate while the grid still stands.
+  - **The PC's squad asks for the same walk, so this is the game's own behaviour.** Read again beside ours, all of it the same:
+    - The map gives the squad objective 0 `PathNode76`, 1 `PathNode20` and 2 `PathNode30` as plain go-to entries: no event to wait for, no radius, not optional. The first entry with an event is the one after them.
+    - `PrepareObjective` (ctgame 0x10005980) and `SetupNextGoto` (0x10003160) set up the next entry as soon as the one before is complete, with no test of the way there. `CheckGotoForCompletion` (0x10005030) completes a go-to entry when the squad's leader is within its radius, and an entry without one uses the squad's `DefaultSearchAndDestroyRadius`, 768 units here. `PathNode20` is on the near side of the gate, so walking up to the grid completes objective 1 and starts objective 2.
+    - `SetupMemberTether` (0x100048f0), `UStateTether::Plan` (0x10042d10) and `UGOAL_Goto::Replan` (0x1002eb20) then ask for the walk, and ask again after each failure.
+    - `APawn::SearchPath` (engine 0x1047fa40) passes over a link whose end is blocked, unless that end is the goal and the caller asked for blocked nodes to be ignored. A shut `BlockedPath` is a blocked node like any other.
+  - `APawn::GetAnchor` (0x104e43d0) hands over to a link's end only if `CanBeValidAnchorFor` says yes, and the base class's answer (0x10320510) is "not blocked"; `ABlockedPath` does not override it. `GetLinkTowards` (0x1046e410) has passed over a blocked end before that. So the branch does test `bBlocked`, on the PC and in ours, and a shut gate cannot become an anchor that way.
 - **geo_03a: a squad member anchored on a teleporter.** `Teleporter0`, the level's way out, has a collision radius of 600, a height of 100 and no links.
   - In a traced run, at 495 s `Commando07Delta0` stood 586 units (flat) and 64 units (height) from it. `APawn::GetAnchor`'s search over all nodes takes the first node, in `NavigationPointList` order, whose cylinder the pawn is inside, before it sorts the rest by distance (`findStartAnchor`). `Teleporter0` came first. `CoverPoint44`, the nearest node that could be an anchor, was 102 units away but outside its own 60-unit radius, so it was never weighed.
   - The next calls kept the teleporter through the "inside the anchor's cylinder" branch, and every plan from it failed: `ALevelInfo::Reachable` from a node with no links reaches nothing.
   - For the plan to succeed, the anchor would have had to be a walking node with links. Either a teleporter's wide cylinder would not count as being on it, or the node with links nearest the pawn would be taken first.
-  - Questions for a reader of the PC's `APawn::GetAnchor` and `ATeleporter`: does the search take the first node whose cylinder holds the pawn, in list order, and with which radius? And does a teleporter answer `CanBeValidAnchorFor` with true?
+  - **The PC gives the same anchor, so this is the game's own behaviour.**
+    - `APawn::GetAnchor` (engine 0x104e43d0) takes the first node in list order whose own cylinder (its radius, flat, and its height) holds the pawn. It passes over a node that is blocked, that answers `CanBeValidAnchorFor` with no, or that is 1200 units away or more. It does not ask whether a node has links. The sort by distance (0x104e42e0) and the line checks (0x104e3f60) come only when no cylinder holds the pawn.
+    - `ATeleporter` does not override `CanBeValidAnchorFor`, so it answers yes while it is not blocked. Only `AFlyPoint`, `APerch` and `AJumpDest` have their own (0x1046e2b0, 0x1046e2d0, 0x1046e290), which ask what the pawn can do.
+    - The list is the map's own. `LevelInfo.NavigationPointList` and each node's `nextNavigationPoint` are saved in the map, and neither the PC nor ours rebuilds them on loading. In play only a node spawned while paths are built on the fly is added (0x1046fe10). In both runs below the running level's list was the map file's, node for node.
+- **The anchor and the path search, checked by running as well as by reading.** The squad's objectives and tether above were compared by reading only. One driven run of each map with a local logger (not committed) wrote down the node list with its links, and every `GetAnchor` and `FindPath` call with what it was given, to the bit. Each call was then run in the PC's own `GetAnchor` and `SearchPath` in an emulator. An anchor counts as the same only with the same node, the same times written back and as many line checks asked for; a path only with the same cost and the same links in the same order. The line checks' answers were taken from our run, and the pawn had no controller, so the PC's own line checks and the reserving of nodes are not part of this.
+
+  | | `geo_03a` | `GEO_03D` |
+  |---|---|---|
+  | How the run ended | own travel, 380 s | own travel, 511 s |
+  | Nodes in the list | 317, in the map file's order | 260, in the map file's order |
+  | `GetAnchor` calls | 28,855 | 40,491 |
+  | - of them past the quarter second in which the last anchor is kept | 2,629 | 2,702 |
+  | - of them answered with the first node in the list whose cylinder holds the pawn | 268 | 224 |
+  | - of those, where that node is not the nearest that could be the anchor | 48 | 36 |
+  | **`GetAnchor` calls the PC's code answers otherwise** | **0** | **0** |
+  | `FindPath` calls | 2,187 | 1,358 |
+  | - of them refused | 1,504 | 156 |
+  | **`FindPath` calls the PC's code answers otherwise** | **0** | **0** |
+
+  Both symptoms came up in these runs:
+  - geo_03a: at 358.55 s `Commando40Delta0` stood 263 units (flat) from `Teleporter0`, and 64 units from `CoverPoint30`, whose radius is 60. It was given the teleporter in three calls, and its plan to `PathNode65` failed. The PC's code gives the teleporter in the same three calls.
+  - GEO_03D: the plan trace logged ten failures by the squad between 11 and 46 s, all to `PathNode30`, before the gate opened (after 50 s). There `ALevelInfo::Reachable` had already said no, so `FindPath` was not asked, and those plans are not among the calls above. So the PC's `SearchPath` was asked for the way to `PathNode30` over the recorded network, from the three nodes the failing members were anchored on (`PathNode20`, `SquadMarkerSpot15`, `CombatPoint19`). It finds none in the state just before the gate opened, and one through `BlockedPath8` from each of them just after. `Reachable` itself (0x104461f0) was compared by reading only.
 - **GEO_05C's intermittent marker failure: not caught, and no longer chased.** Six more traced real-time runs (12 traced in all, 2 of them at a fixed step) logged no squad marker failure, and no plan failure by a squad member. All six ended by their own travel, between 308 and 588 s. It came in three of eleven untraced runs on the autopilot before #76, and it has not come since.
 
 **Aids added for this:**

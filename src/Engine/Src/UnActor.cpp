@@ -2781,7 +2781,8 @@ void AKConstraint::physKarma(FLOAT DeltaTime)
         return;
     FLOAT Force[3];
     MdtConstraintGetForce(Constraint, 0, Force);
-    const FLOAT ForceMag = appSqrt(Force[0] * Force[0] + Force[1] * Force[1] + Force[2] * Force[2]);
+    // in double, rounded once (pc engine 0x10579700)
+    const FLOAT ForceMag = static_cast<FLOAT>(sqrt(static_cast<DOUBLE>(Force[0]) * Force[0] + static_cast<DOUBLE>(Force[1]) * Force[1] + static_cast<DOUBLE>(Force[2]) * Force[2]));
     if (ForceMag > KForceThreshold)
         eventKForceExceed(ForceMag);
 }
@@ -2809,6 +2810,8 @@ void AActor::PostEditMove()
     }
 }
 
+void KGetConstraintAxes(const FRotator& Rotation, FLOAT* Pri, FLOAT* Sec);
+
 // 0x0007f3d9. stores the constraint's position and axes in each actor's karma frame; with one actor the second
 // frame is the world.
 void AKConstraint::PostEditMove()
@@ -2829,17 +2832,16 @@ void AKConstraint::PostEditMove()
     else
         TM2 = FMatrix::Identity;
 
-    const FMatrix R = FRotationTranslationMatrix(Rotation, FVector(0.f, 0.f, 0.f));
-    const FVector PriAxis(R.M[0][0], R.M[0][1], R.M[0][2]);
-    const FVector SecAxis(R.M[1][0], R.M[1][1], R.M[1][2]);
+    FVector PriAxis, SecAxis;
+    KGetConstraintAxes(Rotation, &PriAxis.X, &SecAxis.X);
     const FVector Pos = Location * 0.02f;
 
-    // world to body frame: the rotation rows are the body's axes
+    // world to body frame: the rotation rows are the body's axes. the terms in the pc's order (engine 0x1057a3f0)
     auto ToBody = [](const FMatrix& TM, const FVector& V)
     {
-        return FVector(TM.M[0][0] * V.X + TM.M[0][1] * V.Y + TM.M[0][2] * V.Z,
-                       TM.M[1][0] * V.X + TM.M[1][1] * V.Y + TM.M[1][2] * V.Z,
-                       TM.M[2][0] * V.X + TM.M[2][1] * V.Y + TM.M[2][2] * V.Z);
+        return FVector(TM.M[0][2] * V.Z + TM.M[0][1] * V.Y + TM.M[0][0] * V.X,
+                       TM.M[1][2] * V.Z + TM.M[1][1] * V.Y + TM.M[1][0] * V.X,
+                       TM.M[2][2] * V.Z + TM.M[2][1] * V.Y + TM.M[2][0] * V.X);
     };
     KPos1 = ToBody(TM1, Pos - FVector(TM1.M[3][0], TM1.M[3][1], TM1.M[3][2]));
     KPriAxis1 = ToBody(TM1, PriAxis);

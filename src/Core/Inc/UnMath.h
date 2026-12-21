@@ -1,6 +1,9 @@
 #pragma once
 
 #include <cmath>
+#if defined(__SSE__) || defined(_M_X64)
+#include <xmmintrin.h>
+#endif
 
 #include "CoreTypes.h"
 #include "UnTemplate.h"
@@ -13,6 +16,19 @@ inline INT appCeil(FLOAT F) { return static_cast<INT>(ceilf(F)); }
 // the xbox inlines an sse reciprocal square root estimate with one newton step; exact here
 inline FLOAT appSqrt(FLOAT F) { return sqrtf(F); }
 inline FLOAT appInvSqrt(FLOAT F) { return 1.f / sqrtf(F); }
+// pc: the same estimate and newton step, as the engine's inlined FVector::Size and SafeNormal take them (engine 0x1058c83e,
+// 0x1058daa7, core 0x10147707), for the places that follow the pc to the last digit. the estimate is the cpu's own.
+// port: other processors get the exact root.
+inline FLOAT appInvSqrtEst(FLOAT F)
+{
+#if defined(__SSE__) || defined(_M_X64)
+    const FLOAT Y = _mm_cvtss_f32(_mm_rsqrt_ss(_mm_set_ss(F)));
+    return (3.f - Y * F * Y) * (Y * 0.5f);
+#else
+    return 1.f / sqrtf(F);
+#endif
+}
+inline FLOAT appSqrtEst(FLOAT F) { return F != 0.f ? appInvSqrtEst(F) * F : 0.f; }
 
 // angles are 16-bit fixed point: 65536 is a full turn
 enum { NUM_ANGLES = 16384, ANGLE_SHIFT = 2, ANGLE_MASK = NUM_ANGLES - 1, NUM_SQRTS = 16384 };
@@ -237,7 +253,8 @@ inline FSphere::FSphere(const FVector* Points, INT Count) : FPlane(0.f, 0.f, 0.f
         if (DistSquared > W)
             W = DistSquared;
     }
-    W = appSqrt(W) * 1.001f;
+    // pc: core 0x10147707
+    W = appSqrtEst(W) * 1.001f;
 }
 
 // the xbox copies vectors, planes and boxes as raw bytes

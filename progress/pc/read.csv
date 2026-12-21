@@ -801,7 +801,8 @@ core,10146990,FRotator::FRotator(class FMatrix const &),#90 #145,as ours
 core,10146a90,FQuat::AlignWith(class FQuat const &),#90 #145,as ours
 core,10146b80,FQuat::RotationAngle(void) const,#90,as ours
 core,10146d40,FQuat::operator^(float) const,#90,as ours
-core,10146de0,FInterpCurve::Eval(float),#90,as ours
+core,10146de0,FInterpCurve::Eval(float),#90 #160,fixed
+core,101475d0,"FSphere::FSphere(class FVector const *, int)",#160,fixed
 core,101477a0,FRotator::operator*(class FRotator const &) const,#125,as ours
 core,10148330,"FMalloc::Malloc(unsigned long, char const *)",#125,port:
 core,10148350,FMemStack::Init(int),#125,as ours
@@ -5466,7 +5467,7 @@ engine,105743f0,virtual UDownload::DownloadDone(void),#21 #99 #140,as ours
 engine,10574a40,KContactGroupDestroyCB,#155,as ours
 engine,10574a60,KBatchContextCreate,#128,as ours
 engine,10574bb0,KLogConstraintType,#128,as ours
-engine,10574c50,virtual AKHinge::preKarmaStep(float),#128,as ours
+engine,10574c50,virtual AKHinge::preKarmaStep(float),#128 #160,fixed
 engine,10574d70,virtual AKConstraint::getKModel(void) const,#128 #129,as ours
 engine,10574d80,virtual AKConstraint::getKConstraint(void) const,#128 #129,as ours
 engine,10574d90,virtual AKConstraint::KUpdateConstraintParams(void),#128 #129,as ours
@@ -5511,8 +5512,8 @@ engine,10577dd0,KDebugShow,#128,as ours
 engine,10577de0,KDebugShow,#35 #142,as ours
 engine,10577e70,KMessageHandler,#128,as ours
 engine,10577f80,KMessageHandler,#128,as ours
-engine,10578160,"KU2METransform(float (*const)[4], class FVector const &, class FRotator const &)",#128,as ours
-engine,105781d0,"KME2UTransform(class FVector *, class FRotator *, float const (*const)[4])",#128,as ours
+engine,10578160,"KU2METransform(float (*const)[4], class FVector const &, class FRotator const &)",#128 #160,as ours
+engine,105781d0,"KME2UTransform(class FVector *, class FRotator *, float const (*const)[4])",#128 #160,as ours
 engine,10578270,"KU2MEPosition(float *const, class FVector const &)",#128,as ours
 engine,105782b0,"KME2UPosition(class FVector *, float const *const)",#128,as ours
 engine,105783f0,KExecCommand,#128,as ours
@@ -5523,8 +5524,8 @@ engine,10578f10,KGMDestroyGeometry,#128,as ours
 engine,10579200,KBridgeCreate,#128,as ours
 engine,10579320,KCheckActor,#128,as ours
 engine,10579450,"virtual AKConstraint::Tick(float, enum ELevelTick)",#128 #129,as ours
-engine,105794e0,virtual AKConstraint::physKarma(float),#128 #129,as ours
-engine,105798d0,virtual AKConstraint::PostEditMove(void),#128 #129,as ours
+engine,105794e0,virtual AKConstraint::physKarma(float),#128 #129 #160,fixed
+engine,105798d0,virtual AKConstraint::PostEditMove(void),#128 #129 #160,fixed
 engine,1057a840,"AKConstraint::execKGetConstraintForce(struct FFrame &, void *)",#128 #129,as ours
 engine,1057a970,"AKConstraint::execKGetConstraintTorque(struct FFrame &, void *)",#128 #129,as ours
 engine,1057aaa0,KSphereDraw,#128,as ours
@@ -5537,10 +5538,10 @@ engine,1057bad0,KAggregateDraw,#128,as ours
 engine,1057bc00,KGeometryDraw,#128,as ours
 engine,1057bd60,KModelDraw,#128,as ours
 engine,1057bfe0,KConstraintDraw,#128,as ours
-engine,1057caf0,KBodyIsAwake,#117,as ours
+engine,1057caf0,KBodyIsAwake,#117 #160,as ours
 engine,1057cc10,KAutoDisableLastPartition,#128,as ours
-engine,1057cd30,KIntegrateTransforms,#128,as ours
-engine,1057d2c0,KPredictComTransform,#128,as ours
+engine,1057cd30,KIntegrateTransforms,#128 #160,fixed
+engine,1057d2c0,KPredictComTransform,#128 #160,fixed
 engine,1057d5c0,GetModels,#123,as ours
 engine,1057d6d0,KHandleCollisions,#117,as ours
 engine,1057da90,virtual AKActor::Spawned(void),#91 #141,as ours
@@ -5554,18 +5555,20 @@ engine,1057e160,"AActor::execKIsRagdollAvailable(struct FFrame &, void *)",#108,
 engine,1057e4f0,KUpdateSkeletonKarmaBounds,#128,as ours
 engine,1057e670,KUpdateSkeletonKarma,#128,as ours
 engine,1057e7f0,KSetSkelVel,#128,as ours
-engine,1057e960,AActor::postKarmaStep_skeletal(void),#108,as ours
+engine,1057e960,AActor::postKarmaStep_skeletal(void),#108 #160,fixed
 engine,1057eed0,KScaleRagdollLimits,#128,as ours
+engine,1057efd0,KAddHeightmapTriangles,#160,fixed
+engine,1057f4d0,KAddBSPTriangles,#160,fixed
 engine,1057f8d0,KMemCreateAligned,#128,as ours
-engine,1057f8f0,KFindNearestActorBody,#128,as ours
+engine,1057f8f0,KFindNearestActorBody,#128 #160,fixed
 engine,1057fb30,KBodyGetActor,#128,as ours
 engine,1057fc70,FUN_1057fc70,#108,as ours
-engine,1057fd90,KPerContactCB,#117,as ours
+engine,1057fd90,KPerContactCB,#117 #160,fixed
 engine,10580670,PartitionContainsRagdoll,#123,as ours
 engine,10580720,CallPreBodyStep,#123,as ours
-engine,105807e0,virtual UKarmaParams::PostEditChange(void),#128,as ours
-engine,10580af0,virtual AActor::postKarmaStep(void),#92 #140,as ours
-engine,10580dc0,virtual AActor::physKarma(float),#92 #140,as ours
+engine,105807e0,virtual UKarmaParams::PostEditChange(void),#128 #160,as ours
+engine,10580af0,virtual AActor::postKarmaStep(void),#92 #140 #160,fixed
+engine,10580dc0,virtual AActor::physKarma(float),#92 #140 #160,as ours
 engine,105813a0,virtual AActor::preContactUpdate(void),#108,as ours
 engine,10581470,"AActor::execKSetMass(struct FFrame &, void *)",#108,as ours
 engine,10581560,"AActor::execKGetMass(struct FFrame &, void *)",#108,as ours
@@ -5580,12 +5583,12 @@ engine,10581f50,"AActor::execKGetActorGravScale(struct FFrame &, void *)",#108,a
 engine,10582010,"AActor::execKSetSkelVel(struct FFrame &, void *)",#108,as ours
 engine,10582250,"AActor::execKSetStayUpright(struct FFrame &, void *)",#108,as ours
 engine,10582380,"AActor::execKSetStayUprightParams(struct FFrame &, void *)",#108,as ours
-engine,105824a0,AActor::preKarmaStep_skeletal(float),#92 #140,as ours
+engine,105824a0,AActor::preKarmaStep_skeletal(float),#92 #140 #160,as ours
 engine,10582740,KUpdateJoined,#128,as ours
 engine,10582b40,FUN_10582b40,#108,as ours
 engine,10582d20,KTermGameKarma(void),#128,as ours
 engine,10583000,KTermConstraintKarma,#128,as ours
-engine,10583100,virtual AActor::preKarmaStep(float),#92 #140,as ours
+engine,10583100,virtual AActor::preKarmaStep(float),#92 #140 #160,as ours
 engine,10583390,"AActor::execKAddBoneLifter(struct FFrame &, void *)",#108,as ours
 engine,10583620,KTermBodyConstraints,#128,as ours
 engine,10583940,FUN_10583940,#108,as ours
@@ -5606,11 +5609,11 @@ engine,10586f80,KActorContactGen,#117,as ours
 engine,10587080,KModelDestroy,#128,as ours
 engine,10587160,KTermActorDynamics,#128,as ours
 engine,105872d0,KTermActorCollision,#128,as ours
-engine,105873e0,FindModelSafetime,#117,as ours
+engine,105873e0,FindModelSafetime,#117 #160,fixed
 engine,10587850,CheckSim,#92 #140,as ours
 engine,10587b90,AddPostBodyStep,#35 #141,as ours
 engine,10587c50,AddPostConstraintStep,#35 #141,as ours
-engine,10587d30,KWorldStepSafeTime,#92 #140,as ours
+engine,10587d30,KWorldStepSafeTime,#92 #140 #160,fixed
 engine,105885e0,KMarkPairsStale,#117,as ours
 engine,10588660,KCloseStalePairs,#117,as ours
 engine,10588710,AActor::KFreezeRagdoll(void),#108,as ours
@@ -5639,16 +5642,16 @@ engine,1058b9b0,"AActor::execKSetBlockKarma(struct FFrame &, void *)",#108,as ou
 engine,1058bab0,"AActor::execKDisableCollision(struct FFrame &, void *)",#108,as ours
 engine,1058bba0,KAssetInstanceCreate,#128,as ours
 engine,1058c010,KInitSkeletonKarma,#128,as ours
-engine,1058c540,KActivateSkeletonKarma,#128,as ours
-engine,1058c9b0,AActor::physKarmaRagDoll(float),#108,as ours
-engine,1058d150,KTriListQuery,#117,as ours
+engine,1058c540,KActivateSkeletonKarma,#128 #160,fixed
+engine,1058c9b0,AActor::physKarmaRagDoll(float),#108 #160,fixed
+engine,1058d150,KTriListQuery,#117 #160,fixed
 engine,1058ebd0,KTriListGenerator,#117,port:
 engine,1058ee30,KCreateAssetDB,#21 #140,as ours
-engine,1058f0f0,KInitActorDynamics,#128,as ours
+engine,1058f0f0,KInitActorDynamics,#128 #160,fixed
 engine,1058f710,KInitActorKarma,#128,as ours
 engine,1058f8d0,KInitLevelKarma,#117,as ours
 engine,1058ffa0,KInitGameKarma,#21 #140,as ours
-engine,105902c0,KInitConstraintKarma,#128,as ours
+engine,105902c0,KInitConstraintKarma,#128 #160,fixed
 engine,10591370,UpdateModelPairs,#117,as ours
 engine,105914c0,KUpdateContacts,#117,as ours
 engine,105918f0,AActor::KWake(void),#108,as ours
@@ -5742,7 +5745,7 @@ engine,105945c0,MdtConvertVector,#137,fixed
 engine,105946e0,MdtConvertPoint,#137,fixed
 engine,10594920,thunk_FUN_00184eb0 (ghidra text),#139,as ours
 engine,10594930,MdtConvertPositionVector,#137,as ours
-engine,10594a50,MdtLimitDriveToPosition,#137,fixed
+engine,10594a50,MdtLimitDriveToPosition,#137 #160,fixed
 engine,10594ae0,MdtBodySetComTransform,#137,fixed
 engine,10594b90,MdtBodyUpdateComTM,#137,fixed
 engine,10594c60,MdtConeLimitCreate,#137,as ours
