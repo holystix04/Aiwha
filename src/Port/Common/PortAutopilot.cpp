@@ -236,7 +236,10 @@ struct FAutopilot
         LevelStart = LastProgress = Now;
         if (Tally.Since > 0.0)
             SayTally(LastClock - Tally.Since);
-        NextThink = NextReport = 0.0;
+        // every time here is by the map's clock, which starts again with each map: one left from a long map would come due
+        // only as late in the next
+        NextThink = NextReport = NextGodCheck = NextAmmoCheck = 0.0;
+        LastTick = Now;
         bGod = false;
         PossessedSince = 0.0;
         Waiting.clear();
