@@ -6535,6 +6535,9 @@ engine,106232d0,MdtUniversalCreate,#137,as ours
 engine,10623320,FUN_10623320,#137,as ours
 engine,10623360,FUN_10623360,#139,as ours
 engine,10623370,MdtConstraintDCastUniversal,#137,as ours
+engine,106235b0,McdPairManagerGetPairs,#150,as ours
+engine,10623860,FUN_10623860,#150,as ours
+engine,10623980,McdPairManagerFlush,#150,as ours
 engine,10624e90,MeIDPoolCreate,#139,as ours
 engine,10624ed0,FUN_10624ed0,#139,as ours
 engine,10624ef0,FUN_10624ef0,#139,as ours
