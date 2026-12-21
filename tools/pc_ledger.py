@@ -4,6 +4,7 @@ executable this project decompiled, and what that says about our source.
 
 usage: tools/pc_ledger.py [--readme] [--redundant] [--show MODULE:ADDRESS [MODULE:ADDRESS ...]]
        tools/pc_ledger.py --overrides
+       tools/pc_ledger.py --unlisted
 
 Needs the game set up with tools/setup_env.py and the PC function lists made by
 tools/pc_functions.sh. Writes progress/pc/<binary>.csv, one row per function:
@@ -47,6 +48,9 @@ with the reason. Every run of the ledger counts the rest in its summary (and so 
 lists them, and ends with an error while there are any, after writing its files, so a lost
 override cannot come back unnoticed; an overrides.csv row that no longer matches one is an
 error too.
+
+--unlisted counts, for each binary, the code that gets no row: functions Ghidra does not list and
+no listed function calls, jumps to or points at. It writes nothing.
 """
 
 import bisect
@@ -262,37 +266,140 @@ class Binary:
                     self.ranges[t] = []
                     self.gname[t] = f"FUN_{t:08x}"
         self.merged = self._merge_splits()
+        self._spans = sorted((lo, hi) for rs in self.ranges.values() for lo, hi in rs)
         # functions only pointers reach, such as the methods of classes whose vtables are not
         # exported (the move modes), or ones code pushes or stores as an address (xinterface's
         # AMenuBase::NextRight): a relocated pointer to code no function Ghidra found covers.
         # The builds start functions on 16 bytes; what is not aligned is an exception
         # handler's unwind code
-        spans = sorted((lo, hi) for rs in self.ranges.values() for lo, hi in rs)
-        los = [lo for lo, _ in spans]
         self.at_exit = set()
-        for site in self.reloc_sites():
+        self.found = {}  # functions Ghidra did not find: address -> what led to it
+        sites = self.reloc_sites()
+        for site in sites:
             t = self.image.u32(site)
             if not self.text[0] <= t < self.text[1] or t % 16:
                 continue
             # from code, only an instruction's operand counts: a switch's jump table also sits in .text
+            operand = "data"
             if self.text[0] <= site < self.text[1]:
                 operand = self._immediate_operand(site)
                 if not operand:
                     continue
                 if operand == "push" and self._registers_at_exit(site + 4):
                     self.at_exit.add(t)
-            if t in self.size:
-                continue
-            k = bisect.bisect_right(los, t) - 1
-            if k < 0 or not spans[k][0] <= t <= spans[k][1]:
-                self.size[t] = 0
-                self.ranges[t] = []
-                self.gname[t] = f"FUN_{t:08x}"
+            if not self._covered(t):
+                self._add(t, "a pointer in data" if operand == "data" else f"{operand} at {site:08x}")
+        self._follow(not sites)
         self.starts = set(self.size)
         self._sorted = sorted(self.starts)
         self._feat = {}
         self._guard = {}
+        self._extent = {}
         self.demangled = {}
+
+    def _covered(self, a):
+        """Whether address a is in a function Ghidra found, or is one added since."""
+        if a in self.size:
+            return True
+        k = bisect.bisect_right(self._spans, (a, 1 << 32)) - 1
+        return k >= 0 and self._spans[k][1] >= a
+
+    def _add(self, a, why):
+        self.size[a] = 0
+        self.ranges[a] = []
+        self.gname[a] = f"FUN_{a:08x}"
+        self.found[a] = why
+
+    def _follow(self, constants):
+        """Adds the functions only a tail jump leads to, which Ghidra takes for no function of
+        their own, and those the added ones call or jump to. With constants, for an image
+        without relocations, also those whose address code pushes or stores."""
+        uses = ("call", "jmp", "push", "mov") if constants else ("call", "jmp")
+
+        def look(instructions):
+            for i in instructions:
+                m = re.fullmatch(r"(?:.*, )?(0x[0-9a-f]+)", i.op_str)
+                t = int(m.group(1), 16) if m and i.mnemonic in uses else 0
+                if self._may_start(t) and self._starts_function(t):
+                    self._add(t, f"{i.mnemonic} at {i.address:08x}")
+                    todo.append(t)
+
+        todo = list(self.found)
+        for lo, hi in self._spans:
+            code = self.image.read(lo, hi + 1 - lo)
+            # the bytes first, since disassembling every function takes minutes
+            u32 = lambda k: int.from_bytes(code[k:k + 4], "little")
+            if any(code[k] in (0xE8, 0xE9) and self._may_start((lo + k + 5 + u32(k + 1)) & 0xFFFFFFFF)
+                   for k in range(len(code) - 4)) or \
+                    constants and any(self._may_start(u32(k)) for k in range(len(code) - 3)):
+                look(codefeat._md.disasm(code, lo))
+        while todo:
+            look(self._flow(todo.pop()))
+
+    def _decode(self, a):
+        """The instructions from a on, a few at a time: capstone decodes all it is given at once."""
+        while True:
+            some = list(codefeat._md.disasm(self.image.read(a, 0x40), a))
+            if not some:
+                return
+            yield from some
+            a = some[-1].address + some[-1].size
+
+    def _flow(self, a):
+        """The instructions of the function at a, found by following its jumps."""
+        seen, todo = {}, [a]
+        while todo:
+            at = todo.pop()
+            for i in self._decode(at):
+                if i.address in seen or i.address != a and i.address in self.size:
+                    break
+                seen[i.address] = i
+                if i.mnemonic.startswith("j") and i.op_str.startswith("0x"):
+                    t = int(i.op_str, 16)
+                    if i.mnemonic != "jmp" or 0 <= t - i.address < 0x80:  # a farther one may leave the function
+                        todo.append(t)
+                if i.mnemonic in ("ret", "jmp", "int3"):
+                    break
+        return [seen[k] for k in sorted(seen)]
+
+    def _may_start(self, a):
+        """Whether a function no listed one covers may start at a: on 16 bytes, after padding or
+        a return."""
+        if a % 16 or not self.text[0] < a < self.text[1] or self._covered(a):
+            return False
+        before = self.image.read(a - 3, 3)
+        return before[2] in (0xCC, 0x90, 0xC3) or before[0] == 0xC2
+
+    def _starts_function(self, a):
+        """Whether the code at a is a function and not a far block of one: a block ends with its
+        function's epilogue, uses its frame, or jumps back into it."""
+        head = self.image.read(a, 6)
+        if head[0] == 0xB8 and head[5] == 0xE9 or head[:2] == b"\xff\x25":
+            return False  # an exception handler's stub, an import thunk
+        for n, i in enumerate(self._decode(a)):
+            if n == 0 and (i.mnemonic in ("pop", "leave", "ret", "int3", "nop", "add") or _padding(i)):
+                return False
+            if i.op_str == "ebp, esp":
+                return True
+            if "[ebp" in i.op_str or i.op_str == "esp, ebp":
+                return False
+            if (i.mnemonic == "call" or i.mnemonic.startswith("j")) and i.op_str.startswith("0x"):
+                t = int(i.op_str, 16)
+                if i.mnemonic != "call" and self._covered(t) and t not in self.size:
+                    return False
+            if i.mnemonic in ("ret", "jmp"):
+                return True
+        return True
+
+    def unlisted(self):
+        """The functions no row covers and nothing found leads to: address -> size, up to the next
+        one, the next row or the padding before it."""
+        table = lambda a: self.text[0] <= self.image.u32(a) < self.text[1]  # a switch's, at no function's start
+        starts = [a for a in range((self.text[0] + 15) & ~15, self.text[1], 16)
+                  if self._may_start(a) and not table(a) and self._starts_function(a)]
+        ends = sorted(starts + [lo for lo, _ in self._spans] + list(self.found) + [self.text[1]])
+        code = lambda a: self.image.read(a, ends[bisect.bisect_right(ends, a)] - a)
+        return {a: len(code(a).rstrip(b"\xcc\x90")) for a in starts}
 
     def _immediate_operand(self, site):
         """"push" or "mov" when the four bytes at site are the immediate of a push or a mov
@@ -302,6 +409,10 @@ class Binary:
             return "push"
         if 0xB8 <= b(1) <= 0xBF or (b(6) == 0xC7 and b(5) == 0x05) or (b(3) == 0xC7 and b(2) & 0xC0 == 0x40) or \
                 (b(4) == 0xC7 and b(3) == 0x44 and b(2) == 0x24):
+            return "mov"
+        # to a field past the first 128 bytes, of a register's object or of the stack
+        if b(6) == 0xC7 and 0x80 <= b(5) <= 0x87 and b(5) != 0x84 or b(7) == 0xC7 and b(6) == 0x84 or \
+                b(2) == 0xC7 and b(1) <= 0x07 and b(1) not in (4, 5) or b(3) == 0xC7 and b(2) == 0x04:
             return "mov"
         return None
 
@@ -388,6 +499,21 @@ class Binary:
             return [self.pe.image_base + rva for rva in self.pe.base_relocs()]
         except (ValueError, IndexError, struct.error):
             return []
+
+    def holds(self, a, va):
+        """Whether address va belongs to the function at a, the last one listed before it: it is
+        in the function, or in code that runs on from it, such as what follows a catch block and
+        the jump tables. Code that starts anew, on 16 bytes after padding, is another function's."""
+        if a not in self._extent:
+            ranges = self.ranges.get(a)
+            self._extent[a] = max(hi for _, hi in ranges) + 1 if ranges else \
+                max((i.address + i.size for i in self._flow(a)), default=a)
+        end = self._extent[a]
+        if va < end or self.image.u32(va) in range(a, end):  # the second is a jump table's entry
+            return True
+        return not any(self.image.read(n - 1, 1)[0] in (0xCC, 0x90) or
+                       n == end and not self.gname.get(a, "").startswith("Catch")
+                       for n in range((end + 15) & ~15, va + 1, 16))
 
     def bounds(self, a):
         ranges = self.ranges.get(a)
@@ -766,7 +892,7 @@ class Ledger:
 
             def owner(va):
                 k = bisect.bisect_right(starts, va) - 1
-                return starts[k] if k >= 0 else None
+                return starts[k] if k >= 0 and b.holds(starts[k], va) else None
 
             editor_sites = set()
             for cls in b.vtables:
@@ -778,10 +904,11 @@ class Ledger:
                 if t not in b.starts:
                     continue
                 if b.text[0] <= site < b.text[1]:
+                    # a pointer in code no function has, which nothing reaches, leads nowhere
                     o = owner(site)
                     if o is not None and o != t:
                         edges[(b.name, o)].add((b.name, t))
-                        continue
+                    continue
                 editor = site in editor_sites or EDITOR_VIRTUAL.search(b.name_of(t) or "")
                 (editor_roots if editor else replaced_roots if b.role == "replaced" else roots).add((b.name, t))
             if b.pe.entry_rva:
@@ -807,9 +934,12 @@ class Ledger:
                         edges[(b.name, a)].add(r)
                 if not sites:
                     # no relocations (the unpacked exe): pointers in code show as constants
-                    for v in f.imms:
-                        if isinstance(v, int) and v in b.starts and v != a:
-                            edges[(b.name, a)].add((b.name, v))
+                    for lo, hi in b.ranges[a] or [(a, a + f.size - 1)]:
+                        code = b.image.read(lo, hi + 1 - lo)
+                        for k in range(len(code) - 3):
+                            v = int.from_bytes(code[k:k + 4], "little")
+                            if v in b.starts and v != a:
+                                edges[(b.name, a)].add((b.name, v))
             if not sites:
                 for sec in b.pe.sections:
                     if b.text[0] <= base + sec.va < b.text[1]:
@@ -1559,6 +1689,12 @@ def _noted():
 
 def main():
     args = sys.argv[1:]
+    if "--unlisted" in args:
+        for name, role in BINARIES.items():
+            b = Binary(name, role)
+            sizes = b.unlisted().values()
+            print(f"{name}: {len(b.found)} found besides Ghidra's; {len(sizes):,} unlisted, {sum(sizes):,} bytes")
+        return
     ledger = Ledger()
     if "--overrides" in args:
         misses, unknown, stale = lost_overrides(ledger)

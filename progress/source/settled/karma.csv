@@ -8,6 +8,8 @@ address,kind,side,value,note
 00188410,callee,xbox,MdtBodyGetCenterOfMassPosition,the Xbox works out an offset from the centre of mass it never uses (our comment says so); the helper has no side effects
 00189020,constant,ours,17,the Xbox steps a byte offset from 0 to 0xc0 inclusive by 12: 17 passes
 00189ad0,address,ours,00189ad0,"a three-byte ret 0xc the function table leaves out, between 0x00189ac7 and 0x00189ae0"
+00189ae0,callee,xbox,MultiplyMatrix3,"MultiplyMatrix3's sums are written out here in double precision, as the PC's copy of the function has them"
+00189b90,callee,xbox,MultiplyMatrix3,"MultiplyMatrix3's sums are written out here in double precision, as the PC's copy of the function has them"
 0018ef80,constant,ours,640,the Xbox adds 0x280 as an lea displacement
 00190610,constant,ours,1184,the compiler spreads 0x4a0 over several terms; the Xbox function run in an emulator gives our sizes in 300 random cases
 001910b0,callee,xbox,McdModelPairContainerDestroy,"the Xbox frees the id pool with a function of the same code, as our comment at the top of the file says"
@@ -28,11 +30,22 @@ address,kind,side,value,note
 001b4cc0,callee,xbox,MeVector3Normalize,the PC (engine.dll) normalizes in double precision; McdNormalize in McdConvex.cpp stands in for the shared float helper
 001b5040,callee,xbox,MeVector3Normalize,the PC (engine.dll) normalizes in double precision; McdNormalize in McdConvex.cpp stands in for the shared float helper
 001b5810,constant,ours,-1e+20,the Xbox stores -1e20f as the immediate 0xe0ad78ec
+001b6dc0,callee,xbox,MeMatrix4TMTransform,"MeMatrix4TMTransform's sums are written out here in double precision, as the PC's copy of the function has them"
+001b92e0,callee,xbox,MeVector3Normalize,"MeVector3Normalize's sums are written out here in double precision, as the PC's copy of the function has them"
+001ba6b0,callee,xbox,MeVector3Normalize,"MeVector3Normalize's sums are written out here in double precision, as the PC's copy of the function has them"
+001bc130,callee,xbox,McdMatrix4RelativeTransform,"McdMatrix4RelativeTransform's sums are written out here in double precision, as the PC's copy of the function has them"
+001bd930,callee,xbox,McdMatrix4RelativeTransform,"McdMatrix4RelativeTransform's sums are written out here in double precision, as the PC's copy of the function has them"
+001bd930,callee,xbox,MeVector3Normalize,"MeVector3Normalize's sums are written out here in double precision, as the PC's copy of the function has them"
+001be800,callee,xbox,McdTransformPoint,"McdTransformPoint's sums are written out here in double precision, as the PC's copy of the function has them"
+001be800,callee,xbox,McdTransformVector,"McdTransformVector's sums are written out here in double precision, as the PC's copy of the function has them"
 001bf420,callee,ours,McdCylinderEdgeCrossings,the Xbox calls the per-file copy 0x001befb0; our Lines lambda is called twice where the Xbox doubles the calls
 001bf420,callee,ours,McdCylinderEdgeInside,the Xbox calls the per-file copy 0x001bf0b0; our Lines lambda is called twice where the Xbox doubles the calls
 001c2380,callee,ours,McdBoxEdgeBelow,the Xbox calls the per-file copy 0x001c22b0 (same code byte for byte) four times
 001c2380,callee,ours,McdBoxEdgeCrossings,the Xbox calls the per-file copy 0x001c21c0 (same code byte for byte) twice
 001c3190,callee,ours,McdBoxEdgeBoxCrossings,the Xbox calls the per-file copy 0x001c2b00 named in our comment; same constants
+001c4990,callee,xbox,McdSafeReciprocal,"McdSafeReciprocal's sums are written out here in double precision, as the PC's copy of the function has them"
+001c4bd0,callee,xbox,McdTransformPoint,"McdTransformPoint's sums are written out here in double precision, as the PC's copy of the function has them"
+001c4e30,callee,xbox,McdTransformPoint,"McdTransformPoint's sums are written out here in double precision, as the PC's copy of the function has them"
 001ca480,constant,ours,1073741823,our mask keeps the byte count to 32 bits as the Xbox's shl by 2 does
 001cab90,string,ours,*,"the XML writer: reached only from WriteAsset through MeAssetDBXML.WriteAsset, which nothing in the game calls (it only reads .ka files)"
 001cab90,string,xbox,*,"the XML writer: reached only from WriteAsset through MeAssetDBXML.WriteAsset, which nothing in the game calls (it only reads .ka files)"
@@ -54,7 +67,6 @@ address,kind,side,value,note
 001d81d0,string,xbox,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
 001d8950,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
 001d9410,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
-001dc020,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
 001dc2e0,string,ours,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"
 001dcc10,constant,xbox,-1.70141e+38,-REALmax / 2 folded by the compiler
 001dcc10,string,xbox,*,"qhull's printed messages: written to its error file on errors, traces or print options only; they change no hull"

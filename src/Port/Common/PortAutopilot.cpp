@@ -235,7 +235,9 @@ struct FAutopilot
         Level = NewLevel;
         LevelLoad = GPortLevelLoads;
         MapName = Level->GetOuter()->GetName();
-        LevelStart = LastProgress = Now;
+        LevelStart = LastProgress = MetAt = Now;
+        LiftOn = RideLift = nullptr;
+        OrderedOnce.clear();
         if (Tally.Since > 0.0)
             SayTally(LastClock - Tally.Since);
         // every time here is by the map's clock, which starts again with each map: one left from a long map would come due
@@ -742,6 +744,16 @@ struct FAutopilot
     // node inside it that is nearest its middle
     std::map<AActor*, FVector> Insides;
     double LastClock = 0.0;
+    // the game time a goal was last met (reached, touched or a marker ordered for the first time on the map): a map
+    // still meeting goals is not stuck. a marker ordered over and over is the same goal not met
+    double MetAt = 0.0;
+    std::set<AActor*> OrderedOnce;
+    // the lift the player stands on, where it was and when it last moved
+    AMover* LiftOn = nullptr;
+    FVector LiftWas = FVector(0, 0, 0);
+    double LiftMovedAt = -1e9;
+    // the lift the way on is a ride on
+    AMover* RideLift = nullptr;
     double DoorAt = 0.0;                   // when a shut door last stood in the way
     std::set<std::string> LeftProps;       // things to shoot that were left once for want of a way in sight of them
     bool bFormedUp = false;
@@ -1567,6 +1579,50 @@ struct FAutopilot
 
     // what opens a way: a door to breach or slice, a barricade to blow up, a panel to work. the one the player can
     // walk to that costs least on the way to a place. with Range, only those that close to the player
+    // a lift to a place no path leads to: a mover standing where the player can step on it, with a key position
+    // elsewhere near the place. On geo_05a the way on from the second charge is a lift pod that rises 12,176 units,
+    // set off through a script by the trigger on it, and no path runs up the shaft
+    AMover* LiftTo(const FVector& To)
+    {
+        AMover* Best = nullptr;
+        FLOAT BestOff = 0.f;
+        const FLOAT Far = (To - Player->Location).Size();
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            AMover* Lift = Cast<AMover>(Level->Actors[i]);
+            if (!Lift || Lift->bDeleteMe || !Lift->bCollideActors || Lift->NumKeys < 2 ||
+                FVector(Lift->Location.X - Player->Location.X, Lift->Location.Y - Player->Location.Y, 0.f).Size() > 3000.f ||
+                std::fabs(Lift->Location.Z - Player->Location.Z) > 600.f)
+                continue;
+            for (INT Key = 0; Key < Lift->NumKeys && Key < 24; Key++)
+            {
+                const FVector At = Lift->BasePos + Lift->KeyPos[Key];
+                const FLOAT Off = (At - To).Size();
+                // a key that takes a rider somewhere else, and much nearer the place
+                if (std::fabs(At.Z - Lift->Location.Z) > 400.f && Off + 2000.f < Far && (!Best || Off < BestOff))
+                    Best = Lift, BestOff = Off;
+            }
+        }
+        return Best;
+    }
+
+    // what sets a lift going when the player steps on it: a trigger on it, or else the lift itself, to stand on
+    AActor* LiftStep(AMover* Lift)
+    {
+        if (!Lift->GetPrimitive())
+            return Lift;
+        const FBox Box = Lift->GetPrimitive()->GetCollisionBoundingBox(Lift).ExpandBy(64.f);
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            AActor* Actor = Level->Actors[i];
+            if (Actor && !Actor->bDeleteMe && Is(Actor, "Trigger") && Actor->bCollideActors && BoolOf(Actor, TEXT("bInitiallyActive")) != 0 &&
+                Actor->Location.X >= Box.Min.X && Actor->Location.X <= Box.Max.X && Actor->Location.Y >= Box.Min.Y && Actor->Location.Y <= Box.Max.Y &&
+                Actor->Location.Z >= Box.Min.Z && Actor->Location.Z <= Box.Max.Z)
+                return Actor;
+        }
+        return Lift;
+    }
+
     AActor* Opener(const FVector& To, FLOAT Range = 0.f)
     {
         AActor* Best = nullptr;
@@ -2001,6 +2057,20 @@ struct FAutopilot
                 SetGoal(Way, PathCost(By), "the way");
                 return;
             }
+            // a lift that goes there
+            if (AMover* Lift = LiftTo(PlaceOf(Best->Target)))
+            {
+                AActor* Step = LiftStep(Lift);
+                const FGoal Ride = {Step == Lift ? FGoal::Near : FGoal::Touch, Step, NAME_None, std::string("a lift towards ") + KeyOf(*Best)};
+                if (!Done.count(Step) && !Given.count(KeyOf(Ride)))
+                {
+                    GLog->Logf(TEXT("AT: drive lift %s from %.0f,%.0f,%.0f for %s"), Lift->GetName(), Lift->Location.X, Lift->Location.Y, Lift->Location.Z, KeyOf(*Best).c_str());
+                    Way = Ride;
+                    RideLift = Lift;
+                    SetGoal(Way, WalkCost(Lift->Location), "the lift");
+                    return;
+                }
+            }
             bGoalNoPath = true;
             // nothing left to open a way with: what was let go of before it was done is taken up again
             if (Now >= NextAgain)
@@ -2278,6 +2348,24 @@ struct FAutopilot
 
     void Stop() { Key(KEY_Forward, false), Key(KEY_Back, false), Key(KEY_Left, false), Key(KEY_Right, false); }
 
+    // a volume that blocks the player and overlaps its cylinder at a spot: FarMoveActor does not test volumes. On
+    // geo_05a three thin ones that block players make the cage of the last lift, and a player put at the centre of the
+    // trigger on its pod stood in the east one, so the pod, rising, could not carry it and went back down
+    // (Mover.EncroachingOn)
+    AActor* VolumeAt(const FVector& At)
+    {
+        const FVector Extent(Player->CollisionRadius, Player->CollisionRadius, Player->CollisionHeight);
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            AActor* Actor = Level->Actors[i];
+            FCheckResult Hit(1.f);
+            if (Actor && !Actor->bDeleteMe && Actor->IsAVolume() && Actor->bCollideActors && Actor->bBlockPlayers && Actor->GetPrimitive() &&
+                !Actor->GetPrimitive()->PointCheck(Hit, Actor, At, Extent, 0))
+                return Actor;
+        }
+        return nullptr;
+    }
+
     // a spot refused (SetLocation fails where the player would not fit) is only counted; the one taken is logged
     bool Teleport(const FVector& Where)
     {
@@ -2334,16 +2422,26 @@ struct FAutopilot
     {
         const FLOAT Top = Target->CollisionHeight + Player->CollisionHeight + 20.f;
         const FLOAT Depth = Top + Target->CollisionHeight;
-        for (INT Ring = 0; Ring <= 3; Ring++)
-        {
-            const FLOAT Out = Target->CollisionRadius * 0.25f * Ring;
-            for (INT Angle = 0; Angle < (Ring ? 8 : 1); Angle++)
+        // a spot clear of the volumes that block players first, and one inside them only if there is no other (GEO_04D's
+        // exit lift is set off from inside one)
+        for (INT Pass = 0; Pass < 2; Pass++)
+            for (INT Ring = 0; Ring <= 3; Ring++)
             {
-                const FVector Spot = Target->Location + FVector(cosf(Angle * 0.785398f) * Out, sinf(Angle * 0.785398f) * Out, Top);
-                if (Grounded(Spot, Depth) && Teleport(Spot))
-                    return true;
+                const FLOAT Out = Target->CollisionRadius * 0.25f * Ring;
+                for (INT Angle = 0; Angle < (Ring ? 8 : 1); Angle++)
+                {
+                    const FVector Spot = Target->Location + FVector(cosf(Angle * 0.785398f) * Out, sinf(Angle * 0.785398f) * Out, Top);
+                    if (!Grounded(Spot, Depth))
+                        continue;
+                    if (AActor* Volume = Pass == 0 ? VolumeAt(Spot + FVector(0, 0, 40.f)) : nullptr)
+                    {
+                        GLog->Logf(TEXT("AT: drive teleport spot %.0f,%.0f,%.0f put off: inside %s, which blocks players"), Spot.X, Spot.Y, Spot.Z + 40.f, Volume->GetName());
+                        continue;
+                    }
+                    if (Teleport(Spot))
+                        return true;
+                }
             }
-        }
         return TeleportNear(Target);
     }
 
@@ -3286,6 +3384,7 @@ struct FAutopilot
         if (Goal.Kind != FGoal::None && !Present(Goal.Target))
         {
             GLog->Logf(TEXT("AT: drive reached %s (gone)"), GoalKey.c_str());
+            MetAt = Now;
             Goal = FGoal();
             GoalKey.clear();
             Route.clear();
@@ -3295,6 +3394,35 @@ struct FAutopilot
         // or a briefing is waited out, not counted as a stall
         if (!strcmp(StateOf(PC), "Briefing"))
             LastProgress = GoalBestTime = Now;
+        // a lift that carries the player is ridden to its end, not walked off: while it has moved within the last
+        // second (its flags are no guide: geo_05a's first lift keeps one set at the top)
+        AMover* Lift = Cast<AMover>(Player->Base);
+        if (Lift != LiftOn || (Lift && (Lift->Location - LiftWas).SizeSquared() > 1.f))
+        {
+            LiftMovedAt = Lift == LiftOn ? Now : -1e9;
+            LiftOn = Lift;
+            LiftWas = Lift ? Lift->Location : FVector(0, 0, 0);
+        }
+        if (Lift && Now - LiftMovedAt < 1.0)
+        {
+            // riding the lift the way on was: that step is done, whoever set it going (on geo_05a a squad member may
+            // touch the trigger on the pod first)
+            if (Lift == RideLift && Way.Kind != FGoal::None)
+            {
+                GLog->Logf(TEXT("AT: drive rides %s"), Lift->GetName());
+                Done.insert(Way.Target);
+                if (KeyOf(Way) == GoalKey)
+                {
+                    Goal = FGoal();
+                    GoalKey.clear();
+                }
+                Way = FGoal();
+                RideLift = nullptr;
+            }
+            ReleaseAll();
+            LastProgress = GoalBestTime = Now;
+            return;
+        }
         const double Stalled = Now - LastProgress;
 
         if (!strcmp(StateOf(PC), "PlayerManningTurret"))
@@ -3312,6 +3440,7 @@ struct FAutopilot
             if (Goal.Kind != FGoal::None && (!Present(Goal.Target) || (Goal.Kind != FGoal::Revive && !Alive(Goal.Target))))
             {
                 GLog->Logf(TEXT("AT: drive reached %s"), GoalKey.c_str());
+                MetAt = Now;
                 Goal = FGoal();
                 GoalKey.clear();
             }
@@ -3716,6 +3845,8 @@ struct FAutopilot
                 {
                     MarkerPressAt = Now;
                     GLog->Logf(TEXT("AT: drive order %s targettype=%d"), Target->GetName(), (INT)PC->TargetType);
+                    if (OrderedOnce.insert(Target).second)
+                        MetAt = Now;
                 }
                 // close by, what is targeted may be the thing itself (8, a panel): then the player's own hands do it
                 const bool bHands = PC->TargetType == 8 && !MarkerPressAt;
@@ -3970,6 +4101,7 @@ struct FAutopilot
                 Key(KEY_FormUp, false);
                 Key(KEY_Recall, false);
                 GLog->Logf(TEXT("AT: drive touched %s"), Target->GetName());
+                MetAt = Now;
                 Done.insert(Target);
                 Touched[Target].At = Now;
                 Touched[Target].Times++;
@@ -4063,6 +4195,12 @@ void PortAutopilotSkip(UEngine* Engine, UViewport* Viewport)
     GAutopilot.Fallback("skip", "Darman");
     GAutopilot.ReleaseAll();
     Viewport->Exec(TEXT("Darman"), *GLog);
+}
+
+// game seconds since the autopilot last met a goal on the map it plays
+double PortAutopilotSinceMet()
+{
+    return GAutopilot.Now - GAutopilot.MetAt;
 }
 
 void PortAutopilotRelease()

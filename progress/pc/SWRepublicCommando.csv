@@ -6,6 +6,7 @@ address,size,status,xbox,how,name
 10901240,84,replaced,,reviewed: the windows class name of the game's window; src/Port/SDL makes the port's window with SDL,MakeWindowClassName
 10901294,20,library,,,Catch@10901294
 109012a8,30,library,,,Catch@109012a8
+109012d0,5,replaced,,"reviewed: the dialog procedure of the windows splash screen, which leaves every message to windows; the port shows none",InitSplash
 109012e0,320,replaced,,"reviewed: the windows splash screen; the port shows none, and the game does not need one",InitSplash
 10901420,20,library,,,Catch@10901420
 10901434,30,library,,,Catch@10901434
@@ -17,12 +18,14 @@ address,size,status,xbox,how,name
 109016ff,20,library,,,Catch@109016ff
 10901713,29,library,,,Catch@10901713
 10901740,34,replaced,,reviewed: the start-up wizard's deleting destructor; the port has no wizard,FUN_10901740
-10901770,301,unused,,nothing reaches it,FUN_10901770
+10901770,301,replaced,,reviewed: the constructor of the safe mode wizard's page of options; the port has no wizard,FUN_10901770
 109018d0,136,replaced,,reviewed: a windows dialog of the safe mode wizard; the port has none,FUN_109018d0
 10901980,453,replaced,,"reviewed: the safe mode dialog, which starts the exe again with -nosound, -defaultres, -nommx and -nojoy; the port has no dialog, and takes -nosound and -defaultres on its own command line",FUN_10901980
 10901b50,34,replaced,,reviewed: the safe mode page's deleting destructor; the port has no wizard,FUN_10901b50
 10901b80,163,replaced,,reviewed: the safe mode page's destructor; the port has no wizard,FUN_10901b80
-10901c40,109,unused,,nothing reaches it,FUN_10901c40
+10901c30,12,replaced,,reviewed: a button of the safe mode wizard's page: closes it to start the game; the port has no wizard,FUN_10901c30
+10901c40,109,replaced,,reviewed: a button of the safe mode wizard's page: goes on to the page of options; the port has no wizard,FUN_10901c40
+10901cb0,69,replaced,,reviewed: a button of the safe mode wizard's page: opens the game's web page and closes the wizard; the port has no wizard,FUN_10901cb0
 10901d00,45,unused,,nothing reaches it,FUN_10901d00
 10901d70,16,inline,,"compiler-generated; reviewed: compiler-generated default constructor of GameSpyMgr, from gamespymgr.dll's header; nothing calls it",GameSpyMgr::GameSpyMgr(void)
 10901d80,123,inline,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: GameSpyMgr's constructor, from gamespymgr.dll's header; nothing in the exe calls it. our stand-in in IpDrv has it","GameSpyMgr::GameSpyMgr(class UEngine *, int)"
@@ -148,7 +151,7 @@ address,size,status,xbox,how,name
 10907150,88,inline,,"reviewed: TArray::Remove for a TMap's pairs, an instance of our template",FUN_10907150
 109071b0,73,unused,,nothing reaches it,FUN_109071b0
 10907200,99,inline,,"reviewed: TArray::Empty for a TMap's pairs, an instance of our template",FUN_10907200
-10907270,127,unused,,nothing reaches it,FUN_10907270
+10907270,127,same,00014102,"calls; reviewed: FConfigCacheIni's constructor, which CreateConfigCacheIni calls; the compiler writes ours from the members",FConfigCacheIni::FConfigCacheIni
 109072f0,68,same,00014834,name,FConfigCacheIni::Exit
 10907334,20,library,,,Catch@10907334
 10907348,29,library,,,Catch@10907348
@@ -204,7 +207,7 @@ address,size,status,xbox,how,name
 10908510,238,same,0001678d,calls: code 0.50; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,TArray::Remove
 109085fe,20,library,,,Catch@109085fe
 10908612,29,library,,,Catch@10908612
-10908630,90,unused,,nothing reaches it,FUN_10908630
+10908630,90,same,00014acd,by hand,CreateConfigCacheIni
 10908690,2257,changed,,"reviewed: WinMain; written in the port: src/Launch/Src/Launch.cpp now picks the language from the system's locale before appInit, sets GLazyLoad (servers and -LAZY), saves -320x240 to -1600x1200 as the full screen size, runs -EXEC='s command on the first viewport and stops the sound after the main loop, as the pc's does. replaced with the windows parts: a second instance handing its command line to the first, the splash, the log window and its title lines. -BENCHMARK is not ported",FUN_10908690
 10908f61,20,library,,,Catch@10908f61
 10908fc0,35,replaced,,reviewed: the log window's (WLog) deleting destructor; the port has no log window,FUN_10908fc0
@@ -386,6 +389,7 @@ address,size,status,xbox,how,name
 10910440,624,library,,,FUN_10910440
 109106b0,1191,library,,,FUN_109106b0
 10910b57,646,library,,,FUN_10910b57
+10910e20,12,library,,,FUN_10910e20
 10910e2d,1430,library,,,FUN_10910e2d
 109113c3,833,library,,,FUN_109113c3
 10911704,680,library,,,FUN_10911704
@@ -394,6 +398,7 @@ address,size,status,xbox,how,name
 10911ca5,469,library,,,FUN_10911ca5
 10911e7a,10,library,,,FUN_10911e7a
 10911e84,30,library,,,FUN_10911e84
+10911ec0,9,library,,,FUN_10911ec0
 10911ec9,701,library,,,FUN_10911ec9
 10912186,76,library,,,FUN_10912186
 109121d2,1140,library,,,FUN_109121d2
@@ -750,6 +755,7 @@ address,size,status,xbox,how,name
 10922390,42,library,,,FUN_10922390
 109223ba,125,library,,,FUN_109223ba
 10922437,26,library,,,FUN_10922437
+109224a0,151,library,,,FUN_109224a0
 10922548,76,library,,,FUN_10922548
 10922594,135,library,,,FUN_10922594
 10922628,26,library,,,FUN_10922628
@@ -830,6 +836,7 @@ address,size,status,xbox,how,name
 10926a76,316,library,,,FUN_10926a76
 10926bca,276,library,,,FUN_10926bca
 10926cde,1106,library,,,FUN_10926cde
+10927130,35,library,,,FUN_10927130
 10927176,52,library,,,FUN_10927176
 109271aa,52,library,,,FUN_109271aa
 109271de,16,library,,,FUN_109271de
@@ -925,6 +932,7 @@ address,size,status,xbox,how,name
 1092b394,211,library,,,FUN_1092b394
 1092b467,63,library,,,FUN_1092b467
 1092b4b6,474,library,,,FUN_1092b4b6
+1092b690,3,library,,,FUN_1092b690
 1092b693,415,library,,,FUN_1092b693
 1092b832,358,library,,,FUN_1092b832
 1092b998,227,library,,,FUN_1092b998
@@ -982,6 +990,7 @@ address,size,status,xbox,how,name
 1092f999,169,library,,,FUN_1092f999
 1092fa42,622,library,,,FUN_1092fa42
 1092fcb0,144,library,,,FUN_1092fcb0
+1092fd40,34,library,,,FUN_1092fd40
 1092fd63,258,library,,,FUN_1092fd63
 1092fe74,275,library,,,FUN_1092fe74
 1092ff87,203,library,,,FUN_1092ff87
@@ -999,6 +1008,10 @@ address,size,status,xbox,how,name
 10930995,135,library,,,FUN_10930995
 10930a20,64,library,,,FUN_10930a20
 10930a60,89,library,,,FUN_10930a60
+109311e0,694,library,,,FUN_109311e0
+10931eb0,200,library,,,FUN_10931eb0
+10932480,276,library,,,FUN_10932480
+10932d50,694,library,,,FUN_10932d50
 10933c06,179,library,,,FUN_10933c06
 109341af,108,library,,,FUN_109341af
 1093421b,311,library,,,FUN_1093421b
@@ -1026,6 +1039,7 @@ address,size,status,xbox,how,name
 1093b0a2,49,library,,,FUN_1093b0a2
 1093b0e0,281,library,,,FUN_1093b0e0
 1093b210,16,library,,,FUN_1093b210
+1093b220,11,library,,,FUN_1093b220
 1093b22b,789,library,,,FUN_1093b22b
 1093b540,446,library,,,FUN_1093b540
 1093b6fe,61,library,,,FUN_1093b6fe

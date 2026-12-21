@@ -2873,7 +2873,7 @@ address,size,status,xbox,how,name
 10338300,16,inline,,inlined into AMenuBase::FillInDefaultProperties on the Xbox,FColor::operator==(class FColor const &) const
 10338310,22,unused,,nothing reaches it,FColor::operator!=(class FColor const &) const
 10338330,96,same,00042244,calls,FColor::operator+=(class FColor)
-10338390,199,same,,"reviewed: checked by hand: the per-channel colour lerp, xbox 0x001436ed (the same code, both truncate with _ftol); ours is LerpColor in UnRenderLevel.cpp, which rounds instead","FColor::InterpolateTo(class FColor const &, float) const"
+10338390,199,same,,"reviewed: checked by hand: the per-channel colour lerp, xbox 0x001436ed (the same code, both truncate with _ftol); ours is LerpColor in UnRenderLevel.cpp","FColor::InterpolateTo(class FColor const &, float) const"
 10338460,23,unused,,nothing reaches it,FColor::Brightness(void) const
 10338480,48,same,001606b3,alike,FColor::FBrightness(void) const
 103384b0,3,unused,,nothing reaches it,FColor::TrueColor(void) const
@@ -6784,6 +6784,7 @@ address,size,status,xbox,how,name
 103ab870,120,same,0017959b,calls,IMuseSetRoom
 103ab8f0,187,same,00179611,calls,StartOverlay
 103ab9b0,87,same,001796c9,calls,IMuseStartEpisode
+103aba10,97,same,0017971c,calls,IMuseEndEpisode
 103aba80,142,same,0017977a,"calls: calls 2/3; reviewed: checked by hand: clears the room, ends the episode (inlined), clears the overlay, the battle trio (+0x60) and the player-down bit, stops all; as the xbox and ours",IMuseStopMusic
 103abb10,94,same,001797ca,calls,CheckOverlayTime
 103abb70,125,same,00179820,calls,FindBattleZone
@@ -9984,7 +9985,8 @@ address,size,status,xbox,how,name
 10428300,1575,same,001049b3,name: floats -2.0; calls 57/92; code 0.50; reviewed: checked by hand,"AActor::execMoveCacheEntry(struct FFrame &, void *)"
 10428927,20,library,,,Catch@10428927
 1042893b,30,library,,,Catch@1042893b
-10428960,59,same,,"reviewed: FConfigCacheIni::Serialize, a this-adjusting entry that serializes the map of files; ours in Core's FConfigCacheIni.cpp",FUN_10428960
+10428960,8,same,,reviewed: FConfigCacheIni::Serialize's entry for a pointer to the FConfigCache base: moves to the map and jumps to 10428970,FUN_10428960
+10428970,51,same,,reviewed: FConfigCacheIni::Serialize: serializes the map of files; ours in Core's FConfigCacheIni.cpp,FUN_10428970
 104289b0,343,inline,,an instance of our TArray template,TArray::Serialize
 10428b0b,20,library,,,Catch@10428b0b
 10428b1f,29,library,,,Catch@10428b1f
@@ -11959,6 +11961,7 @@ address,size,status,xbox,how,name
 104a55d0,1419,same,00138bc8,"name: calls 2/3; reviewed: checked by hand: FWarpZoneSceneNode's constructor as ours (the other side's coords times the transposed coords, the other zone made invisible)","FWarpZoneSceneNode::FWarpZoneSceneNode(class FLevelSceneNode *, class AWarpZoneInfo *)"
 104a5bf0,40,unused,,nothing reaches it,FUN_104a5bf0
 104a5c50,7,inline,,"reviewed: a render resource's destructor, which only restores FRenderResource's vtable; from our headers",FUN_104a5c50
+104a5c80,119,same,,"reviewed: FCoronaRender's constructor, which start-up code runs on the one global; ours is its member initialisers in UnEngineGlobals.h",FUN_104a5c80
 104a5d00,294,same,0013761f,name,FCoronaRender::IsOccluded
 104a5e26,20,library,,,Catch@104a5e26
 104a5e3a,30,library,,,Catch@104a5e3a
@@ -15104,6 +15107,7 @@ address,size,status,xbox,how,name
 1057494a,20,library,,,Catch@1057494a
 1057495e,30,library,,,Catch@1057495e
 105749b0,140,inline,,"reviewed: a bone lifter struct's constructor (two FInterpCurve), from our headers; the xbox inlines it into execKAddBoneLifter",FUN_105749b0
+10574a40,24,same,0007d4c6,by hand,KContactGroupDestroyCB
 10574a60,265,same,0007d4db,calls,KBatchContextCreate
 10574b69,20,library,,,Catch@10574b69
 10574b7d,29,library,,,Catch@10574b7d
@@ -15725,7 +15729,8 @@ address,size,status,xbox,how,name
 1059234b,30,library,,,Catch@1059234b
 10592380,54,same,00165640,alike,MdtConstraintCreate
 105923c0,350,same,00165680,alike,MdtConstraintReset
-10592520,33,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10592520
+10592520,33,same,00165fe0,"calls; reviewed: MdtConstraintSetBodiesDefault: the joints' usual SetBodies, which does nothing while the constraint is enabled; ours in MdtConstraint.cpp",MdtConstraintSetBodiesDefault
+10592550,544,same,001657e0,by hand,MdtConstraintSetAxisDefault
 10592770,75,same,001660f0,calls,MdtConstraintDestroy
 105927c0,137,same,00166000,calls,MdtConstraintEnable
 10592850,106,same,00166080,calls,MdtConstraintDisable
@@ -15745,7 +15750,7 @@ address,size,status,xbox,how,name
 10592ce0,14,same,00165b70,calls,MeFModelSetUseFastSpinAxis
 10592cf0,97,inline,,inlined into MdtConstraintCreateFromMeFJoint on the Xbox,FUN_10592cf0
 10592d60,103,same,00165bf0,calls,MdtConstraintBodySetPositionRel
-10592e10,38,unused,,nothing reaches it,FUN_10592e10
+10592e10,38,same,00165c60,by hand,FUN_10592e10
 10592e40,575,library,,"reviewed: the karma physics library (MathEngine): a helper MdtConstraintCreateFromMeFJoint calls, which the xbox's (00196f30) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10592e40
 10593080,623,same,00165e00,calls,MdtConstraintBodySetAxesRel
 10593340,24,same,00165fc0,calls,MdtConstraintSetSortKey
@@ -15844,6 +15849,7 @@ address,size,status,xbox,how,name
 10595b10,17,same,00185df0,calls,MdtBodySetLinearVelocityDamping
 10595b30,17,same,00185e10,calls,MdtBodySetAngularVelocityDamping
 10595b50,165,same,00185e30,by hand; reviewed: checked by hand: MdtBodySetFastSpinAxis; the scale of the axis is compared with zero and rounded as the pc does,MdtBodySetFastSpinAxis
+10595c10,30,unused,,"nothing reaches it; reviewed: sets a body's mass and its inverse in single precision; 105ff7e0 and code this ledger does not list (105ad520) call it, and nothing the game runs leads there",FUN_10595c10
 10595c30,397,same,00185f60,calls,MdtBodySetInertiaTensor
 10595dc0,250,same,00185e70,alike,MdtBodyUpdateInvInertia
 10595f40,128,same,00186110,calls,MdtBodySetCenterOfMassRelativePosition
@@ -15863,11 +15869,11 @@ address,size,status,xbox,how,name
 10596750,11,same,001865e0,calls,MdtBodyClearFlag4
 10596770,11,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10596770
 10596780,11,same,00186600,calls,MdtBodyClearFlag8
-105967a0,46,unused,,nothing reaches it,FUN_105967a0
+105967a0,46,unused,,"nothing reaches it; reviewed: 105968b0 calls it, and nothing the game runs leads there",FUN_105967a0
 105967d0,112,same,00186970,alike,MdtPartitionOutputCreateInChunk
 10596840,17,same,001869e0,calls,MdtPartitionInfoReset
 10596860,65,same,00186a00,calls,MdtPartitionInfoAddConstraint
-105968b0,933,unused,,nothing reaches it,FUN_105968b0
+105968b0,933,unused,,"nothing reaches it; reviewed: code this ledger does not list calls it (105999e0, 10599ee0), and nothing the game runs leads there",FUN_105968b0
 10596c60,91,same,001886a0,alike,MdtContactCreate
 10596cc0,142,same,00188620,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MdtContactReset
 10596d50,7,same,00184560,calls,MdtAngular3QuaConstraint
@@ -15917,6 +15923,7 @@ address,size,status,xbox,how,name
 10598480,7,inline,,inlined into UKarmaParams::PostEditChange on the Xbox,FUN_10598480
 10598490,24,same,0018d720,calls,MdtConstraintDCastAngular3
 105984d0,13,same,00184660,calls,MdtContactGroupGetCount
+105984e0,81,same,0018d740,by hand,MdtAngular3SetBodies
 10598540,17,same,0018d7a0,calls,MdtAngular3EnableRotation
 10598560,17,same,0018d7c0,calls,MdtAngular3SetStiffness
 10598580,17,inline,,inlined into UKarmaParams::PostEditChange on the Xbox,FUN_10598580
@@ -16075,6 +16082,9 @@ address,size,status,xbox,how,name
 105ad010,658,unused,,nothing reaches it,FUN_105ad010
 105ad2b0,240,unused,,nothing reaches it,FUN_105ad2b0
 105ad3a0,200,same,001b3500,alike,MstHandleTransitions
+105ad660,45,unused,,"nothing reaches it; reviewed: only code this ledger does not list names it (105ad6e0), and nothing the game runs leads there",FUN_105ad660
+105ad690,45,unused,,"nothing reaches it; reviewed: only code this ledger does not list names it (105ad6e0), and nothing the game runs leads there",FUN_105ad690
+105ad6c0,24,unused,,"nothing reaches it; reviewed: only code this ledger does not list names it (105ad6e0), and nothing the game runs leads there",FUN_105ad6c0
 105ad8c0,120,same,00188210,calls,McdModelCreate
 105ad940,115,same,00188080,calls,McdModelDestroy
 105ad9c0,62,same,001b1300,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdGeometryInstanceReset
@@ -16082,6 +16092,8 @@ address,size,status,xbox,how,name
 105ada20,10,same,001b3730,calls,FixedPoolGetUsed
 105ada40,10,inline,,inlined into McdBatchBuild on the Xbox,FUN_105ada40
 105ada60,99,same,001882c0,calls,McdModelUpdate
+105adad0,96,unused,,"nothing reaches it; reviewed: the update of a moving collision model: only code this ledger does not list names it (105b1da0), and nothing the game runs leads there",FUN_105adad0
+105adb30,13,unused,,"nothing reaches it; reviewed: only code this ledger does not list names it (105b1b60, 105b1da0), and nothing the game runs leads there",FUN_105adb30
 105adb40,16,same,00188120,calls,McdModelGetAABB
 105adb50,10,inline,,inlined into McdBatchBuild on the Xbox,FUN_105adb50
 105adb60,16,same,00188130,calls,McdModelGetTransformPtr
@@ -16098,7 +16110,7 @@ address,size,status,xbox,how,name
 105addf0,16,same,001881f0,calls,McdModelGetMaterial
 105ade60,11,same,00188200,calls,McdModelGetSortKey
 105adea0,70,same,00189090,calls,McdGeometryInit
-105adef0,60,library,001890e0,"calls; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",McdGeometryDestroyDefault
+105adef0,60,library,001890e0,"calls; reviewed: karma: McdGeometryDestroyDefault, the same",McdGeometryDestroyDefault
 105adf50,12,inline,,inlined into KGMDestroyGeometry on the Xbox,FUN_105adf50
 105adf60,13,same,00189130,calls,McdGeometryIncrementReferenceCount
 105adf70,13,same,00189140,calls,McdGeometryDecrementReferenceCount
@@ -16107,7 +16119,7 @@ address,size,status,xbox,how,name
 105adfe0,27,same,00189190,calls,McdGeometryGetLineSegIntersect
 105ae030,40,same,001891b0,calls,McdGeometryGetBSphere
 105ae0a0,30,same,001891e0,calls,McdGeometryGetMassProperties
-105ae0c0,40,library,,"reviewed: the karma physics library (MathEngine): a helper McdAggregateDebugDraw calls, which the xbox's (0018a810) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ae0c0
+105ae0c0,40,library,,"reviewed: karma: McdGeometryDebugDraw, which the xbox inlines into McdAggregateDebugDraw; the same",FUN_105ae0c0
 105ae0f0,258,same,0018ca50,alike,McdInit
 105ae290,138,same,0018cb60,calls,McdTerm
 105ae320,30,same,0018cbf0,calls,McdFrameworkAddHook
@@ -16136,8 +16148,8 @@ address,size,status,xbox,how,name
 105af740,10,same,001b3690,by hand,McdModelGetAngularVelocityPtr
 105af750,10,inline,,inlined into McdGeometryInstanceSetGeometry on the Xbox,FUN_105af750
 105af760,31,same,001898c0,calls,McdAggregateGetElementGeometry
-105af780,29,library,001898e0,"calls; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",McdAggregateGetElementTransformPtr
-105af7a0,72,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105af7a0
+105af780,29,library,001898e0,"calls; reviewed: karma: McdAggregateGetElementTransformPtr, the same",McdAggregateGetElementTransformPtr
+105af7a0,72,library,,"reviewed: karma: McdAggregateDestroy (xbox 0x00189900), the same",FUN_105af7a0
 105af7f0,550,same,00189950,by hand,McdAggregateGetAABB
 105afa20,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_105afa20
 105afa30,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_105afa30
@@ -16167,7 +16179,7 @@ address,size,status,xbox,how,name
 105b0eb0,111,same,0018a990,alike,McdModelPairContainerRemovePair
 105b0fa0,33,same,0018e210,calls,McdModelPairCreate
 105b0fd0,41,inline,,inlined into McdModelPairCreate on the Xbox,FUN_105b0fd0
-105b1000,6,library,,,thunk_FUN_105f85c0
+105b1000,6,library,,"reviewed: karma: McdModelPairDestroy, a jump to the memory interface's Destroy; the same",thunk_FUN_105f85c0
 105b1010,24,same,0018e1f0,calls,McdModelPairGetModels
 105b10e0,96,same,0018e5b0,alike,McdHello
 105b1140,54,same,0018e610,calls,McdGoodbye
@@ -16217,16 +16229,16 @@ address,size,status,xbox,how,name
 105b24e0,635,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b24e0
 105b2760,1145,same,001b1b60,calls,McdContactSimplify
 105b2be0,179,unused,,nothing reaches it,FUN_105b2be0
-105b2ca0,30,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b2ca0
+105b2ca0,30,unused,,"reviewed: karma: the sweep space's deleting destructor, only in its vtable; nothing makes a space (105b2be0, 105b2d10 and 105b2eb0 are not reached)",FUN_105b2ca0
 105b2cc0,48,same,000115f7,calls,??_H@YGXPAXIHP6EPAX0@Z@Z (ghidra text)
-105b2cf0,21,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b2cf0
+105b2cf0,21,unused,,reviewed: karma: the sweep space's destructor; nothing makes a space,FUN_105b2cf0
 105b2d10,59,unused,,nothing reaches it,FUN_105b2d10
 105b2eb0,383,unused,,nothing reaches it,FUN_105b2eb0
 105b3030,550,same,001d2f10,calls,McdSweepSpaceRemove
 105b3260,127,same,001d2e90,calls,McdSweepSpaceSetActive
 105b32e0,41,unused,,nothing reaches it,FUN_105b32e0
 105b3330,43,inline,,inlined into McdSweepSpaceSetActive on the Xbox,FUN_105b3330
-105b3360,108,library,,"reviewed: the karma physics library (MathEngine): a helper 105b2250 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b3360
+105b3360,108,library,,"reviewed: karma: McdSweepSpacePairIsEnabled, the same; it asks only for models in a space, and nothing makes a space",FUN_105b3360
 105b33d0,309,unused,,nothing reaches it,FUN_105b33d0
 105b3510,16,same,001d2e20,calls,McdSweepSpaceGetPairs
 105b3e50,74,same,001d2e30,calls,McdSweepSpaceBeginChanges
@@ -16414,9 +16426,12 @@ address,size,status,xbox,how,name
 105c8de0,317,library,,"reviewed: the karma physics library (MathEngine): a helper McdBoxPlaneTest calls, which the xbox's (001ea000) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c8de0
 105c8f20,312,same,001ea0c0,alike,McdBoxPlaneSafeTime
 105c9060,71,same,001ea370,calls,McdBoxPlaneRegisterInteraction
-105c90b0,46,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c90b0
-105c90f0,46,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c90f0
-105c9130,46,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c9130
+105c90b0,5,library,,"a jump to FUN_105c90c0: a thunk the linker or compiler makes; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c90b0
+105c90c0,41,library,,"reviewed: the karma physics library (MathEngine): start-up code that sets a vector of four floats, all -1; nothing of ours needs it",FUN_105c90c0
+105c90f0,5,library,,"a jump to FUN_105c9100: a thunk the linker or compiler makes; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c90f0
+105c9100,41,library,,"reviewed: the karma physics library (MathEngine): start-up code that sets a vector of four floats, all 1; nothing of ours needs it",FUN_105c9100
+105c9130,5,library,,"a jump to FUN_105c9140: a thunk the linker or compiler makes; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105c9130
+105c9140,41,library,,"reviewed: the karma physics library (MathEngine): start-up code that sets a vector of four floats, all 0; nothing of ours needs it",FUN_105c9140
 105c9170,605,same,001eb990,alike,McdBoxBoxIntersect
 105c93d0,27,same,001ea3c0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdVector3Copy
 105c93f0,31,same,001ea3e0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdVector3Dot
@@ -16455,10 +16470,10 @@ address,size,status,xbox,how,name
 105cc240,275,same,0018b550,alike,McdConvexMeshTransformBox
 105cc360,37,same,0018b760,alike,McdConvexMeshGetBSphere
 105cc390,25,same,0018b790,by hand,McdConvexMeshMaximumPoint
-105cc3d0,24,unused,,nothing reaches it,FUN_105cc3d0
+105cc3d0,24,same,,"nothing reaches it; reviewed: checked by hand: a convex mesh's edge count of a face; KConvexDraw's second half (1057b857) calls it, and ours asks the hull directly (McdConvexHullGetFaceEdgeCount)",FUN_105cc3d0
 105cc3f0,10,inline,,inlined into McdConvexMeshLineSegIntersect on the Xbox,FUN_105cc3f0
-105cc440,29,unused,,nothing reaches it,FUN_105cc440
-105cc4a0,10,unused,,nothing reaches it,FUN_105cc4a0
+105cc440,29,same,,"nothing reaches it; reviewed: checked by hand: a convex mesh's vertex of a face; KConvexDraw's second half (1057b857) calls it, and ours asks the hull directly (McdConvexHullGetFaceVertex)",FUN_105cc440
+105cc4a0,10,same,,"nothing reaches it; reviewed: checked by hand: a convex mesh's face count; KConvexDraw's second half (1057b857) calls it, and ours reads Hull.NumFaces",FUN_105cc4a0
 105cc4b0,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_105cc4b0
 105cc4c0,75,same,0018df20,calls,McdConvexMeshConvexMeshRegisterInteraction
 105cc510,75,same,0018df70,calls,McdConvexMeshPlaneRegisterInteraction
@@ -16911,10 +16926,10 @@ address,size,status,xbox,how,name
 105f8660,22,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105f8660
 105f86d0,55,same,00185730,calls,MeDictSetAllocator
 105f8790,59,same,00185770,alike,MeDictInit
-105f8890,133,unused,,nothing reaches it,FUN_105f8890
+105f8890,133,unused,,"nothing reaches it; reviewed: code this ledger does not list calls it (105f8820), and nothing the game runs leads there",FUN_105f8890
 105f8a30,120,inline,,inlined into MeDictLookup on the Xbox,FUN_105f8a30
-105f8ab0,71,unused,,nothing reaches it,FUN_105f8ab0
-105f8b00,71,unused,,nothing reaches it,FUN_105f8b00
+105f8ab0,71,unused,,"nothing reaches it; reviewed: no call, table or export leads to it",FUN_105f8ab0
+105f8b00,71,unused,,"nothing reaches it; reviewed: no call, table or export leads to it",FUN_105f8b00
 105f8b50,262,same,001854d0,calls: vcalls -0x20; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,MeDictInsert
 105f8c60,42,inline,,inlined into MeDictDelete on the Xbox,FUN_105f8c60
 105f8c90,44,inline,,inlined into MeDictDelete on the Xbox,FUN_105f8c90
@@ -16961,10 +16976,11 @@ address,size,status,xbox,how,name
 105f9d00,156,same,001895b0,calls,MeHashIteratorGetNext
 105f9e70,309,same,0018c3c0,alike,MeQuaternionFromTM
 105f9fb0,277,same,0018c500,calls,MeQuaternionFiniteRotation
-105fa4f0,238,unused,,nothing reaches it,FUN_105fa4f0
+105fa4f0,238,unused,,"nothing reaches it; reviewed: code this ledger does not list calls it (105fa5e0), and nothing the game runs leads there",FUN_105fa4f0
 105fa740,212,same,0018c630,alike,IsIdentityMatrix3
 105fae30,468,same,0018c710,calls,IsValidOrientationMatrix3
 105fb2b0,195,same,0018c820,alike,IsValidTM
+105fb520,602,unused,,"nothing reaches it; reviewed: 105adad0 calls it; code this ledger does not list calls it (105b12d3, 105b12f7), and nothing the game runs leads there",FUN_105fb520
 105fba80,344,same,0018c8f0,alike,MeMatrix4TMCompose
 105fbbe0,44,same,0018f4a0,alike,MeChunkInit
 105fbc10,35,same,0018f4d0,calls,MeChunkTerm
@@ -16999,8 +17015,8 @@ address,size,status,xbox,how,name
 105fc8d0,14,inline,,inlined into MeOpenResource on the Xbox,FUN_105fc8d0
 105fc8e0,329,same,001cf9a0,calls,MeOpenResource
 105fca50,20,same,001cfad0,calls,MeOpenResourceFirst
-105fd440,2157,unused,,nothing reaches it,FUN_105fd440
-105fdce0,2636,unused,,nothing reaches it,FUN_105fdce0
+105fd440,2157,unused,,"nothing reaches it; reviewed: code this ledger does not list calls it (105fdcb0), and nothing the game runs leads there",FUN_105fd440
+105fdce0,2636,unused,,"nothing reaches it; reviewed: 105fd440 calls it, and nothing the game runs leads there",FUN_105fdce0
 105fe730,80,same,001e6980,alike,McdVertexSetInit
 105fe780,9,same,001e6970,by hand,McdVertexSetCompare
 105fe7a0,25,same,00185450,calls,MeDictLookup
@@ -17022,18 +17038,18 @@ address,size,status,xbox,how,name
 105fec10,980,same,0018d940,string; reviewed: checked by hand: as the xbox's; the strings differ in callees one build inlines,McdGMCreateGeometry
 105feff0,136,same,0018dd60,calls,McdGMDestroyGeometry
 105ff080,10,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ff080
-105ff0f0,932,unused,,nothing reaches it,FUN_105ff0f0
-105ff4a0,48,unused,,nothing reaches it,FUN_105ff4a0
+105ff0f0,932,unused,,"nothing reaches it; reviewed: no call, table or export leads to it",FUN_105ff0f0
+105ff4a0,48,unused,,"nothing reaches it; reviewed: 105ff0f0 calls it, and nothing the game runs leads there",FUN_105ff4a0
 105ff4d0,347,same,00192060,alike,MeAssetInstanceDestroy
 105ff6d0,21,same,001921c0,calls,MeFAssetLookupGeometry
 105ff6f0,21,same,001921e0,calls,MeFAssetLookupModel
 105ff710,21,same,00192200,calls,MeAssetInstanceGetGeometryIterator
 105ff730,5,same,00189120,calls: arguments; code 0.50; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,McdGeometryGetReferenceCount
-105ff7e0,800,library,,"reviewed: the karma physics library (MathEngine): a helper 105ff080 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ff7e0
+105ff7e0,800,library,,"nothing reaches it; reviewed: the karma physics library (MathEngine): a helper 105ff080 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ff7e0
 105ffb00,3508,same,00196f30,string,MdtConstraintCreateFromMeFJoint
 106008d0,41,same,0018cde0,calls,MeFModelCreate
 10600900,85,inline,,inlined into MeFModelCreate on the Xbox,FUN_10600900
-10600960,153,unused,,nothing reaches it,FUN_10600960
+10600960,153,unused,,"nothing reaches it; reviewed: 10602ac0 calls it; code this ledger does not list calls it (10603030), and nothing the game runs leads there",FUN_10600960
 10600a90,39,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10600a90
 10600ac0,9,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10600ac0
 10600ad0,10,same,00184cf0,calls,MeAssetDBGetAssetCount
@@ -17058,7 +17074,7 @@ address,size,status,xbox,how,name
 10600d80,14,inline,,inlined into CreateModel on the Xbox,FUN_10600d80
 10600e80,166,same,0018d110,calls,MeFPartCreate
 10600f30,95,same,0018d0b0,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MeFPartInit
-10600f90,198,unused,,nothing reaches it,FUN_10600f90
+10600f90,198,unused,,"nothing reaches it; reviewed: 10602ac0 calls it; code this ledger does not list calls it (10603030), and nothing the game runs leads there",FUN_10600f90
 10601060,63,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10601060
 106010a0,9,inline,,inlined into WriteAsset on the Xbox,FUN_106010a0
 106010b0,10,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_106010b0
@@ -17087,7 +17103,7 @@ address,size,status,xbox,how,name
 10601850,70,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10601850
 106018a0,79,same,0018e340,calls,MeStrSet
 106018f0,50,same,00191d70,calls,MeFJointCreate
-10601930,444,unused,,nothing reaches it,FUN_10601930
+10601930,444,unused,,"nothing reaches it; reviewed: 10602ac0 calls it; code this ledger does not list calls it (106030a0), and nothing the game runs leads there",FUN_10601930
 10601c90,49,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10601c90
 10601cd0,9,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10601cd0
 10601ce0,10,library,,"inlined into MdtConstraintCreateFromMeFJoint on the Xbox; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10601ce0
@@ -17110,7 +17126,7 @@ address,size,status,xbox,how,name
 10602770,401,same,00191930,alike,MeFJointSetReal
 10602970,154,same,00190bd0,alike,MeFAssetCreate
 10602a10,174,same,00190b20,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,ResetAsset
-10602ac0,540,unused,,nothing reaches it,FUN_10602ac0
+10602ac0,540,unused,,"nothing reaches it; reviewed: code this ledger does not list calls it (106015d0, 10601620), and nothing the game runs leads there",FUN_10602ac0
 10602ce0,418,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10602ce0
 10603180,9,inline,,inlined into WriteAsset on the Xbox,FUN_10603180
 106031a0,10,inline,,inlined into WriteAsset on the Xbox,FUN_106031a0
@@ -17156,7 +17172,7 @@ address,size,status,xbox,how,name
 106040e0,14,same,001910a0,calls,MeFAssetSetLengthScale
 106040f0,45,same,00191df0,calls,MeFGeometryCreate
 10604120,57,inline,,inlined into MeFGeometryCreate on the Xbox,FUN_10604120
-10604160,164,unused,,nothing reaches it,FUN_10604160
+10604160,164,unused,,"nothing reaches it; reviewed: 10602ac0 calls it; code this ledger does not list calls it (10602fb0), and nothing the game runs leads there",FUN_10604160
 10604210,121,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10604210
 10604290,9,inline,,inlined into McdGMCreateGeometry on the Xbox,FUN_10604290
 106042a0,10,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_106042a0
@@ -17172,7 +17188,7 @@ address,size,status,xbox,how,name
 10604530,71,same,00191eb0,calls,RemovePrimitive
 10604630,41,same,001b3630,calls,MeFPrimitiveCreate
 10604660,104,same,001b35d0,alike: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MeFPrimitiveInit
-106046d0,213,unused,,nothing reaches it,FUN_106046d0
+106046d0,213,unused,,"nothing reaches it; reviewed: 10604160 calls it, and nothing the game runs leads there",FUN_106046d0
 106047b0,39,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_106047b0
 106047e0,10,inline,,inlined into McdGMCreateGeometry on the Xbox,FUN_106047e0
 106047f0,9,inline,,inlined into McdGMCreateGeometry on the Xbox,FUN_106047f0
@@ -17230,6 +17246,7 @@ address,size,status,xbox,how,name
 10607cb0,623,same,001ccf90,alike,ReadDynamics
 10607f20,3670,same,001cd290,alike,ReadJoint
 10608d80,151,same,001ce0f0,alike,ReadPart
+10608e20,92,same,001ce190,alike,ReadNoCollision
 10608e80,99,same,001ce360,string,MeAssetDBXMLReadKarma
 10608ef0,56,same,001cea20,alike,MeXMLNodeCreate
 10608f30,94,inline,,inlined into MeAssetDBXMLInputRead on the Xbox,FUN_10608f30
@@ -17256,223 +17273,223 @@ address,size,status,xbox,how,name
 1060aac0,12,inline,,inlined into MeAssetDBXMLInputRead on the Xbox,FUN_1060aac0
 1060aaf0,99,inline,,inlined into MeAssetDBXMLInputRead on the Xbox,FUN_1060aaf0
 1060ab60,13,same,001cf390,calls,MeXMLElementGetInput
-1060ab70,98,unused,,nothing reaches it,FUN_1060ab70
+1060ab70,98,unused,,"nothing reaches it; reviewed: no call, table or export leads to it",FUN_1060ab70
 1060aca0,187,same,001cf870,calls,MeXMLOutputOpenElement
 1060ad60,97,same,001cf930,calls,MeXMLOutputWriteValue
 1060ae50,165,same,001cf710,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MeXMLOutputPushTag
 1060af00,96,same,001cf7f0,string: arguments; reviewed: checked by hand: the asset writer as the xbox's; the xbox passes arguments in registers,MeXMLOutputPopTag
 1060af60,46,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060af60
 1060af90,64,same,001cf7b0,calls: arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MeXMLOutputIndent
-1060afd0,370,unused,,nothing reaches it,FUN_1060afd0
-1060b150,19,unused,,nothing reaches it,FUN_1060b150
-1060b170,19,unused,,nothing reaches it,FUN_1060b170
-1060b2b0,31,unused,,nothing reaches it,FUN_1060b2b0
-1060b2d0,84,unused,,nothing reaches it,FUN_1060b2d0
-1060b330,56,unused,,nothing reaches it,FUN_1060b330
-1060b370,56,unused,,nothing reaches it,FUN_1060b370
-1060b3b0,118,unused,,nothing reaches it,FUN_1060b3b0
-1060b430,115,unused,,nothing reaches it,FUN_1060b430
-1060b4b0,115,unused,,nothing reaches it,FUN_1060b4b0
-1060b530,851,unused,,nothing reaches it,FUN_1060b530
-1060b890,258,unused,,nothing reaches it,FUN_1060b890
-1060b9a0,243,unused,,nothing reaches it,FUN_1060b9a0
-1060baa0,264,unused,,nothing reaches it,FUN_1060baa0
-1060bc90,181,unused,,nothing reaches it,FUN_1060bc90
-1060bd50,524,unused,,nothing reaches it,FUN_1060bd50
-1060bf60,181,unused,,nothing reaches it,FUN_1060bf60
-1060c210,836,unused,,nothing reaches it,FUN_1060c210
-1060c560,471,unused,,nothing reaches it,FUN_1060c560
-1060c740,460,unused,,nothing reaches it,FUN_1060c740
-1060c910,818,unused,,nothing reaches it,FUN_1060c910
-1060ce20,418,unused,,nothing reaches it,FUN_1060ce20
-1060cfe0,130,unused,,nothing reaches it,FUN_1060cfe0
-1060d070,24,unused,,nothing reaches it,FUN_1060d070
-1060d090,24,unused,,nothing reaches it,FUN_1060d090
-1060d0b0,207,unused,,nothing reaches it,FUN_1060d0b0
-1060d180,214,unused,,nothing reaches it,FUN_1060d180
-1060d260,75,unused,,nothing reaches it,FUN_1060d260
-1060d2b0,220,unused,,nothing reaches it,FUN_1060d2b0
-1060d390,220,unused,,nothing reaches it,FUN_1060d390
-1060d470,12,unused,,nothing reaches it,FUN_1060d470
-1060d480,42,unused,,nothing reaches it,FUN_1060d480
-1060d500,137,unused,,nothing reaches it,FUN_1060d500
-1060d610,24,unused,,nothing reaches it,FUN_1060d610
-1060d630,222,unused,,nothing reaches it,FUN_1060d630
-1060d930,198,unused,,nothing reaches it,FUN_1060d930
-1060da20,369,unused,,nothing reaches it,FUN_1060da20
-1060dba0,1872,unused,,nothing reaches it,FUN_1060dba0
-1060e310,397,unused,,nothing reaches it,FUN_1060e310
-1060e630,85,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e630
+1060afd0,370,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060afd0
+1060b150,19,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060b150
+1060b170,19,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 1060dba0 calls it, and nothing the game runs leads there",FUN_1060b170
+1060b2b0,31,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060b2b0
+1060b2d0,84,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060b2d0
+1060b330,56,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060b330
+1060b370,56,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060b370
+1060b3b0,118,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060b3b0
+1060b430,115,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060b430
+1060b4b0,115,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060b4b0
+1060b530,851,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060b530
+1060b890,258,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 1060bc90 calls it, and nothing the game runs leads there",FUN_1060b890
+1060b9a0,243,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 1060bd50 calls it, and nothing the game runs leads there",FUN_1060b9a0
+1060baa0,264,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060baa0
+1060bc90,181,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 1060c210 calls it, and nothing the game runs leads there",FUN_1060bc90
+1060bd50,524,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 1060c560 calls it, and nothing the game runs leads there",FUN_1060bd50
+1060bf60,181,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060bf60
+1060c210,836,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 1060c740 calls it, and nothing the game runs leads there",FUN_1060c210
+1060c560,471,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: no call, table or export leads to it",FUN_1060c560
+1060c740,460,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: no call, table or export leads to it",FUN_1060c740
+1060c910,818,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060c910
+1060ce20,418,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060ce20
+1060cfe0,130,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060cfe0
+1060d070,24,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060d070
+1060d090,24,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060d090
+1060d0b0,207,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060d0b0
+1060d180,214,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060d180
+1060d260,75,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 1060dba0 calls it, and nothing the game runs leads there",FUN_1060d260
+1060d2b0,220,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060d2b0
+1060d390,220,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060d390
+1060d470,12,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060d470
+1060d480,42,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 1060dba0 calls it, and nothing the game runs leads there",FUN_1060d480
+1060d500,137,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060d500
+1060d610,24,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060d610
+1060d630,222,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060d630
+1060d930,198,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060d930
+1060da20,369,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060da20
+1060dba0,1872,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: code this ledger does not list calls it (1060b190, 1060e2f4), and nothing the game runs leads there",FUN_1060dba0
+1060e310,397,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060e310
+1060e630,85,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: the string gets more room; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e630
 1060e685,32,library,,,Catch@1060e685
-1060e6ae,111,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e6ae
+1060e6ae,111,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: the rest of 1060e630, after its catch; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e6ae
 1060e71d,48,library,,,Catch@1060e71d
-1060e760,38,library,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e760
-1060e790,193,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e790
-1060e870,50,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e870
-1060e8b0,14,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e8b0
-1060e8c0,30,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e8c0
-1060e8e0,181,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e8e0
-1060e9b0,166,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e9b0
-1060ea60,42,unused,,nothing reaches it,FUN_1060ea60
-1060ea90,159,unused,,nothing reaches it,FUN_1060ea90
-1060eb60,42,unused,,nothing reaches it,FUN_1060eb60
-1060eb90,42,unused,,nothing reaches it,FUN_1060eb90
-1060ebf0,95,unused,,nothing reaches it,FUN_1060ebf0
-1060ec70,30,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060ec70
-1060ec90,50,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060ec90
-1060ecd0,42,library,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060ecd0
-1060ed40,122,unused,,nothing reaches it,FUN_1060ed40
-1060edc0,101,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060edc0
-1060ee30,25,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060ee30
-1060eec0,58,unused,,nothing reaches it,FUN_1060eec0
-1060ef00,5953,unused,,nothing reaches it,FUN_1060ef00
-10610710,48,unused,,nothing reaches it,FUN_10610710
-10610740,46,unused,,nothing reaches it,FUN_10610740
-10610790,3717,unused,,nothing reaches it,FUN_10610790
-10611650,15,unused,,nothing reaches it,FUN_10611650
-10611660,380,unused,,nothing reaches it,FUN_10611660
-106117e0,577,unused,,nothing reaches it,FUN_106117e0
-10611a30,1912,unused,,nothing reaches it,FUN_10611a30
-106121c0,778,unused,,nothing reaches it,FUN_106121c0
-106124d0,465,unused,,nothing reaches it,FUN_106124d0
-106126b0,253,unused,,nothing reaches it,FUN_106126b0
-106127b0,457,unused,,nothing reaches it,FUN_106127b0
-106129f0,197,unused,,nothing reaches it,FUN_106129f0
-10612c30,29,unused,,nothing reaches it,FUN_10612c30
-10612ce0,82,unused,,nothing reaches it,FUN_10612ce0
-10612d90,229,unused,,nothing reaches it,FUN_10612d90
-10612f80,30,unused,,nothing reaches it,FUN_10612f80
-10612fe0,187,unused,,nothing reaches it,FUN_10612fe0
-106130a0,30,unused,,nothing reaches it,FUN_106130a0
-106130c0,89,unused,,nothing reaches it,FUN_106130c0
-106132c0,900,unused,,nothing reaches it,FUN_106132c0
-10613650,253,unused,,nothing reaches it,FUN_10613650
-10613750,979,unused,,nothing reaches it,FUN_10613750
-10613c10,37,unused,,nothing reaches it,FUN_10613c10
-10613c40,30,unused,,nothing reaches it,FUN_10613c40
-10613c60,40,unused,,nothing reaches it,FUN_10613c60
-10613c90,35,unused,,nothing reaches it,FUN_10613c90
-10613d00,274,unused,,nothing reaches it,FUN_10613d00
-10613e20,281,unused,,nothing reaches it,FUN_10613e20
-10613f40,622,unused,,nothing reaches it,FUN_10613f40
-106141b0,292,unused,,nothing reaches it,FUN_106141b0
-10614320,40,unused,,nothing reaches it,FUN_10614320
-10614350,39,unused,,nothing reaches it,FUN_10614350
-10614390,42,unused,,nothing reaches it,FUN_10614390
-106143c0,42,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_106143c0
-106143f0,42,unused,,nothing reaches it,FUN_106143f0
-10614420,284,inline,,"reviewed: compiler-generated destructor in the RoQ movie code, reached only from unwind funclets",FUN_10614420
-10614540,122,unused,,nothing reaches it,FUN_10614540
-10614620,648,unused,,nothing reaches it,FUN_10614620
+1060e760,38,unused,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have; reviewed: the C++ library's std::string and length_error, compiled from its headers: the string's destructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e760
+1060e790,193,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: makes room for a length; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e790
+1060e870,50,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: logic_error's destructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e870
+1060e8b0,14,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: what(); only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e8b0
+1060e8c0,30,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: logic_error's deleting destructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e8c0
+1060e8e0,181,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: erases a part; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e8e0
+1060e9b0,166,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: assigns a part of another string; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e9b0
+1060ea60,42,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: no call, table or export leads to it",FUN_1060ea60
+1060ea90,159,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060ea90
+1060eb60,42,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: no call, table or export leads to it",FUN_1060eb60
+1060eb90,42,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060eb90
+1060ebf0,95,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060ebf0
+1060ec70,30,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: length_error's deleting destructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060ec70
+1060ec90,50,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: length_error's destructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060ec90
+1060ecd0,42,unused,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have; reviewed: the C++ library's std::string and length_error, compiled from its headers: a vector member's destructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060ecd0
+1060ed40,122,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060ed40
+1060edc0,101,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: logic_error's copy constructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060edc0
+1060ee30,25,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: length_error's copy constructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060ee30
+1060eec0,58,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060eec0
+1060ef00,5953,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1060ef00
+10610710,48,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10610710
+10610740,46,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10610740
+10610790,3717,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10610790
+10611650,15,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 1060dba0 calls it, and nothing the game runs leads there",FUN_10611650
+10611660,380,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 10611a30 calls it, and nothing the game runs leads there",FUN_10611660
+106117e0,577,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 10611a30 calls it, and nothing the game runs leads there",FUN_106117e0
+10611a30,1912,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 1060dba0 calls it; code this ledger does not list calls it (106121a8), and nothing the game runs leads there",FUN_10611a30
+106121c0,778,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_106121c0
+106124d0,465,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_106124d0
+106126b0,253,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_106126b0
+106127b0,457,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_106127b0
+106129f0,197,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 10612c30 calls it, and nothing the game runs leads there",FUN_106129f0
+10612c30,29,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: 1060dba0 calls it, and nothing the game runs leads there",FUN_10612c30
+10612ce0,82,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10612ce0
+10612d90,229,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10612d90
+10612f80,30,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: no call, table or export leads to it",FUN_10612f80
+10612fe0,187,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10612fe0
+106130a0,30,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: no call, table or export leads to it",FUN_106130a0
+106130c0,89,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_106130c0
+106132c0,900,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_106132c0
+10613650,253,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10613650
+10613750,979,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10613750
+10613c10,37,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10613c10
+10613c40,30,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10613c40
+10613c60,40,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10613c60
+10613c90,35,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10613c90
+10613d00,274,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10613d00
+10613e20,281,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10613e20
+10613f40,622,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10613f40
+106141b0,292,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_106141b0
+10614320,40,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10614320
+10614350,39,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10614350
+10614390,42,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: no call, table or export leads to it",FUN_10614390
+106143c0,42,unused,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_106143c0
+106143f0,42,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: no call, table or export leads to it",FUN_106143f0
+10614420,284,unused,,"reviewed: part of NVIDIA's texture compression library: a class's destructor (not the RoQ movie code); called by 1060ef00 and its clean-up only. of the game's binaries only editor.dll asks for what leads here, UTexture::Compress and UModel::CompressLightmaps",FUN_10614420
+10614540,122,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10614540
+10614620,648,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10614620
 106147b3,12,library,,,Catch@106147b3
 106147bf,9,library,,,Catch@106147bf
-10614920,102,unused,,nothing reaches it,FUN_10614920
-10614990,283,unused,,nothing reaches it,FUN_10614990
-10614ab0,287,unused,,nothing reaches it,FUN_10614ab0
-10614bd0,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10614bd0
-10614be0,23,unused,,nothing reaches it,FUN_10614be0
-10614c00,115,unused,,nothing reaches it,FUN_10614c00
-10614c80,47,unused,,nothing reaches it,FUN_10614c80
-10614cb0,36,unused,,nothing reaches it,FUN_10614cb0
-10614ce0,789,unused,,nothing reaches it,FUN_10614ce0
-10615170,42,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10615170
-106151b0,627,unused,,nothing reaches it,FUN_106151b0
-106154d0,1517,unused,,nothing reaches it,FUN_106154d0
-10615ac0,580,unused,,nothing reaches it,FUN_10615ac0
-10615d10,815,unused,,nothing reaches it,FUN_10615d10
-10616040,83,unused,,nothing reaches it,FUN_10616040
-106160a0,1881,unused,,nothing reaches it,FUN_106160a0
-10616800,2668,unused,,nothing reaches it,FUN_10616800
-10617290,5948,unused,,nothing reaches it,FUN_10617290
-10618a70,1519,unused,,nothing reaches it,FUN_10618a70
-10619070,619,unused,,nothing reaches it,FUN_10619070
-106192f0,3460,unused,,nothing reaches it,FUN_106192f0
-1061a0a0,3522,unused,,nothing reaches it,FUN_1061a0a0
-1061ae70,1046,unused,,nothing reaches it,FUN_1061ae70
-1061b290,56,unused,,nothing reaches it,FUN_1061b290
-1061b2d0,10,inline,,"reviewed: frees a buffer through appFree; from our headers, in the RoQ movie code",FUN_1061b2d0
-1061b2e0,71,unused,,nothing reaches it,FUN_1061b2e0
-1061b330,51,unused,,nothing reaches it,FUN_1061b330
-1061b370,10,inline,,"reviewed: frees a buffer through appFree; from our headers, in the RoQ movie code",FUN_1061b370
-1061b380,280,unused,,nothing reaches it,FUN_1061b380
-1061b4a0,30,unused,,nothing reaches it,FUN_1061b4a0
-1061b4c0,99,unused,,nothing reaches it,FUN_1061b4c0
-1061b580,650,unused,,nothing reaches it,FUN_1061b580
-1061b810,131,unused,,nothing reaches it,FUN_1061b810
-1061b8a0,108,unused,,nothing reaches it,FUN_1061b8a0
-1061b910,58,unused,,nothing reaches it,FUN_1061b910
-1061b950,53,unused,,nothing reaches it,FUN_1061b950
-1061b990,51,unused,,nothing reaches it,FUN_1061b990
-1061b9d0,503,unused,,nothing reaches it,FUN_1061b9d0
-1061bbd0,56,unused,,"reviewed: checked by hand: frees an array of RoQ buffers; its callers are RoQ functions nothing reaches (1060ef00, which calls the destructor 10614420, and 10612f80 to 10614420's siblings)",FUN_1061bbd0
-1061bc10,2032,unused,,nothing reaches it,FUN_1061bc10
-1061c410,53,unused,,nothing reaches it,FUN_1061c410
-1061c450,140,unused,,nothing reaches it,FUN_1061c450
-1061c4f0,544,unused,,nothing reaches it,FUN_1061c4f0
-1061c880,37,unused,,nothing reaches it,FUN_1061c880
-1061c8b0,30,unused,,nothing reaches it,FUN_1061c8b0
-1061c8d0,40,unused,,nothing reaches it,FUN_1061c8d0
-1061c900,35,unused,,nothing reaches it,FUN_1061c900
-1061c960,200,unused,,nothing reaches it,FUN_1061c960
-1061ca60,40,unused,,nothing reaches it,FUN_1061ca60
-1061ca90,39,unused,,nothing reaches it,FUN_1061ca90
-1061cac0,648,unused,,nothing reaches it,FUN_1061cac0
+10614920,102,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: no call, table or export leads to it",FUN_10614920
+10614990,283,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10614990
+10614ab0,287,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10614ab0
+10614bd0,3,unused,,"trivial (empty, or returns a constant): a body from a class declaration; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10614bd0
+10614be0,23,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10614be0
+10614c00,115,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10614c00
+10614c80,47,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10614c80
+10614cb0,36,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10614cb0
+10614ce0,789,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10614ce0
+10615170,42,unused,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10615170
+106151b0,627,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_106151b0
+106154d0,1517,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_106154d0
+10615ac0,580,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10615ac0
+10615d10,815,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10615d10
+10616040,83,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10616040
+106160a0,1881,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_106160a0
+10616800,2668,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10616800
+10617290,5948,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10617290
+10618a70,1519,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10618a70
+10619070,619,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_10619070
+106192f0,3460,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_106192f0
+1061a0a0,3522,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061a0a0
+1061ae70,1046,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061ae70
+1061b290,56,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061b290
+1061b2d0,10,unused,,reviewed: part of NVIDIA's texture compression library: frees a buffer through appFree (not the RoQ movie code); only functions the game does not reach call it,FUN_1061b2d0
+1061b2e0,71,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061b2e0
+1061b330,51,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061b330
+1061b370,10,unused,,reviewed: part of NVIDIA's texture compression library: frees a buffer through appFree (not the RoQ movie code); only functions the game does not reach call it,FUN_1061b370
+1061b380,280,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061b380
+1061b4a0,30,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: no call, table or export leads to it",FUN_1061b4a0
+1061b4c0,99,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061b4c0
+1061b580,650,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061b580
+1061b810,131,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061b810
+1061b8a0,108,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061b8a0
+1061b910,58,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061b910
+1061b950,53,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061b950
+1061b990,51,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061b990
+1061b9d0,503,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061b9d0
+1061bbd0,56,unused,,"reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061bbd0
+1061bc10,2032,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061bc10
+1061c410,53,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061c410
+1061c450,140,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061c450
+1061c4f0,544,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061c4f0
+1061c880,37,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061c880
+1061c8b0,30,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061c8b0
+1061c8d0,40,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061c8d0
+1061c900,35,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061c900
+1061c960,200,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061c960
+1061ca60,40,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061ca60
+1061ca90,39,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061ca90
+1061cac0,648,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061cac0
 1061cc53,12,library,,,Catch@1061cc53
 1061cc5f,9,library,,,Catch@1061cc5f
-1061cdb0,102,unused,,nothing reaches it,FUN_1061cdb0
-1061ce20,423,unused,,nothing reaches it,FUN_1061ce20
-1061cfd0,129,unused,,nothing reaches it,FUN_1061cfd0
-1061d060,196,unused,,nothing reaches it,FUN_1061d060
-1061d130,878,unused,,nothing reaches it,FUN_1061d130
-1061d4b0,28,unused,,nothing reaches it,FUN_1061d4b0
-1061d4e0,116,unused,,nothing reaches it,FUN_1061d4e0
-1061d560,87,unused,,nothing reaches it,FUN_1061d560
-1061d5c0,94,unused,,nothing reaches it,FUN_1061d5c0
-1061d620,65,unused,,nothing reaches it,FUN_1061d620
-1061d670,38,unused,,nothing reaches it,FUN_1061d670
-1061d6a0,80,unused,,nothing reaches it,FUN_1061d6a0
-1061d6f0,15,unused,,nothing reaches it,FUN_1061d6f0
-1061d700,174,unused,,nothing reaches it,FUN_1061d700
-1061d7c0,133,unused,,nothing reaches it,FUN_1061d7c0
-1061d850,150,unused,,nothing reaches it,FUN_1061d850
-1061d8f0,134,unused,,nothing reaches it,FUN_1061d8f0
-1061d980,410,unused,,nothing reaches it,FUN_1061d980
-1061db20,87,unused,,nothing reaches it,FUN_1061db20
-1061db80,116,unused,,nothing reaches it,FUN_1061db80
-1061dc00,330,unused,,nothing reaches it,FUN_1061dc00
-1061dd50,224,unused,,nothing reaches it,FUN_1061dd50
-1061de30,438,unused,,nothing reaches it,FUN_1061de30
-1061dff0,175,unused,,nothing reaches it,FUN_1061dff0
-1061e0a0,102,unused,,nothing reaches it,FUN_1061e0a0
-1061e110,225,unused,,nothing reaches it,FUN_1061e110
-1061e200,70,unused,,nothing reaches it,FUN_1061e200
-1061e250,108,unused,,nothing reaches it,FUN_1061e250
-1061e2e0,1554,unused,,nothing reaches it,FUN_1061e2e0
-1061e900,1217,unused,,nothing reaches it,FUN_1061e900
-1061edd0,35,unused,,nothing reaches it,FUN_1061edd0
-1061ee00,1480,unused,,nothing reaches it,FUN_1061ee00
-1061f3e0,56,unused,,nothing reaches it,FUN_1061f3e0
-1061f420,33,unused,,nothing reaches it,FUN_1061f420
-1061f450,67,unused,,nothing reaches it,FUN_1061f450
-1061f4a0,31,unused,,nothing reaches it,FUN_1061f4a0
-1061f4c0,91,unused,,nothing reaches it,FUN_1061f4c0
-1061f520,47,unused,,nothing reaches it,FUN_1061f520
-1061f550,21,unused,,nothing reaches it,FUN_1061f550
-1061f570,31,unused,,nothing reaches it,FUN_1061f570
-1061f590,28,unused,,nothing reaches it,FUN_1061f590
-1061f5b0,137,unused,,nothing reaches it,FUN_1061f5b0
-1061f640,76,unused,,nothing reaches it,FUN_1061f640
-1061f690,91,unused,,nothing reaches it,FUN_1061f690
-1061f6f0,419,unused,,nothing reaches it,FUN_1061f6f0
-1061f8a0,77,unused,,nothing reaches it,FUN_1061f8a0
-1061f8f0,198,unused,,nothing reaches it,FUN_1061f8f0
-1061f9c0,20,unused,,nothing reaches it,FUN_1061f9c0
-1061f9e0,32,unused,,nothing reaches it,FUN_1061f9e0
-1061fa00,32,unused,,nothing reaches it,FUN_1061fa00
-1061fa90,405,unused,,only the binaries the port replaces reach it,FUN_1061fa90
-1061fc30,414,unused,,only the binaries the port replaces reach it,FUN_1061fc30
+1061cdb0,102,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: no call, table or export leads to it",FUN_1061cdb0
+1061ce20,423,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061ce20
+1061cfd0,129,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061cfd0
+1061d060,196,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d060
+1061d130,878,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d130
+1061d4b0,28,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d4b0
+1061d4e0,116,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d4e0
+1061d560,87,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d560
+1061d5c0,94,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d5c0
+1061d620,65,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d620
+1061d670,38,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d670
+1061d6a0,80,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d6a0
+1061d6f0,15,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d6f0
+1061d700,174,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d700
+1061d7c0,133,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d7c0
+1061d850,150,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d850
+1061d8f0,134,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d8f0
+1061d980,410,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061d980
+1061db20,87,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061db20
+1061db80,116,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061db80
+1061dc00,330,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061dc00
+1061dd50,224,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061dd50
+1061de30,438,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061de30
+1061dff0,175,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061dff0
+1061e0a0,102,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061e0a0
+1061e110,225,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061e110
+1061e200,70,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061e200
+1061e250,108,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061e250
+1061e2e0,1554,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061e2e0
+1061e900,1217,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061e900
+1061edd0,35,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061edd0
+1061ee00,1480,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061ee00
+1061f3e0,56,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f3e0
+1061f420,33,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f420
+1061f450,67,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f450
+1061f4a0,31,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f4a0
+1061f4c0,91,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f4c0
+1061f520,47,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f520
+1061f550,21,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f550
+1061f570,31,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f570
+1061f590,28,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f590
+1061f5b0,137,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f5b0
+1061f640,76,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f640
+1061f690,91,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f690
+1061f6f0,419,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f6f0
+1061f8a0,77,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f8a0
+1061f8f0,198,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f8f0
+1061f9c0,20,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f9c0
+1061f9e0,32,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061f9e0
+1061fa00,32,unused,,"nothing reaches it; reviewed: part of NVIDIA's texture compression library: only UTexture::Compress and UModel::CompressLightmaps lead to it, and of the game's binaries only editor.dll asks for those",FUN_1061fa00
+1061fa90,405,same,0019bce0,by hand,FRoQData::Open
+1061fc30,414,same,0019be80,by hand,FRoQData::ReadHeader
 1061fdd0,40,same,0019c020,calls,FRoQData::ReadWord
-1061fe00,65,same,0019c050,alike,FRoQData::ReadLong
+1061fe00,65,same,0019c050,calls,FRoQData::ReadLong
 1061fe50,115,same,0019c0a0,calls,FRoQData::Close
 1061fed0,1674,same,0019c120,calls,FRoQData::DecodeFrame
 10620570,147,same,0019c7c0,alike,FRoQData::ApplyCell2
@@ -17628,26 +17645,28 @@ address,size,status,xbox,how,name
 10622790,31,same,001ca4f0,calls,MdtSpring6SetLinearDamping
 106227b0,31,same,001ca510,calls,MdtSpring6SetAngularStiffness
 106227d0,31,same,001ca530,calls,MdtSpring6SetAngularDamping
+10622850,65,same,001ca550,by hand,MdtSpring6SetBodies
 106228a0,77,same,001ca7f0,calls,MdtPrismaticCreate
 106228f0,61,inline,,inlined into MdtPrismaticCreate on the Xbox,FUN_106228f0
 10622930,7,inline,,inlined into MdtConstraintCreateFromMeFJoint on the Xbox,FUN_10622930
 10622940,24,same,001ca650,calls,MdtConstraintDCastPrismatic
 10622960,12,inline,,inlined into MdtConstraintCreateFromMeFJoint on the Xbox,FUN_10622960
+10622970,674,same,001ca670,by hand,MdtPrismaticSetAxis
 10622c90,77,same,001ca9a0,alike,MdtCarWheelCreate
 10622ce0,193,same,001ca8f0,calls,MdtCarWheelReset
 10622db0,7,inline,,inlined into MdtConstraintCreateFromMeFJoint on the Xbox,FUN_10622db0
 10622dc0,24,same,001ca860,calls,MdtConstraintDCastCarWheel
-10622e70,101,unused,,nothing reaches it,FUN_10622e70
+10622e70,101,unused,,"nothing reaches it; reviewed: no call, table or export leads to it",FUN_10622e70
 10623240,17,same,001ca880,calls,MdtCarWheelSetSteeringLock
 10623280,67,same,001ca8a0,alike,MdtCarWheelSetSuspension
 106232d0,77,same,001caa10,calls,MdtUniversalCreate
 10623320,49,inline,,inlined into MdtUniversalCreate on the Xbox,FUN_10623320
 10623360,7,inline,,inlined into MdtConstraintCreateFromMeFJoint on the Xbox,FUN_10623360
 10623370,24,same,001ca9f0,calls,MdtConstraintDCastUniversal
-10623400,23,unused,,nothing reaches it,FUN_10623400
-10623490,68,unused,,nothing reaches it,FUN_10623490
+10623400,23,unused,,"nothing reaches it; reviewed: 10623490 calls it, and nothing the game runs leads there",FUN_10623400
+10623490,68,unused,,"nothing reaches it; reviewed: 105b2d10 calls it, and nothing the game runs leads there",FUN_10623490
 106235b0,255,same,001d2af0,alike,McdPairManagerGetPairs
-10623730,302,unused,,nothing reaches it,FUN_10623730
+10623730,302,unused,,"nothing reaches it; reviewed: 105b33d0 calls it; code this ledger does not list calls it (105b3740, 105b38b0, 105b3eb0), and nothing the game runs leads there",FUN_10623730
 10623860,282,inline,,inlined into McdSweepSpaceRemove on the Xbox,FUN_10623860
 10623980,166,same,001d2d00,calls,McdPairManagerFlush
 10623b50,935,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10623b50
@@ -17664,7 +17683,7 @@ address,size,status,xbox,how,name
 10624fc0,230,same,001ca360,calls,MeIDPoolRequestID
 106250b0,64,same,001ca440,alike,MeIDPoolReturnID
 106250f0,51,same,001ca480,calls,MeIDPoolReset
-10625130,25,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10625130
+10625130,25,library,,"reviewed: karma: MeIDPoolDestroy, the same",FUN_10625130
 10625160,9,library,,,Unwind@10625160
 10625180,10,library,,,FUN_10625180
 10625190,9,library,,,Unwind@10625190

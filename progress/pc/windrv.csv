@@ -507,6 +507,7 @@ address,size,status,xbox,how,name
 1110fe80,85,replaced,,,FUN_1110fe80
 111102c0,13,replaced,,,FUN_111102c0
 111102f0,221,replaced,,,FUN_111102f0
+111103d0,219,replaced,,,FUN_111103d0
 111107d0,27,replaced,,,FUN_111107d0
 111107f0,36,replaced,,,FUN_111107f0
 11110830,24,replaced,,,FUN_11110830
@@ -1855,7 +1856,15 @@ address,size,status,xbox,how,name
 11157160,341,replaced,,,FUN_11157160
 111572c0,163,replaced,,,FUN_111572c0
 11157370,156,replaced,,,FUN_11157370
+11157520,180,replaced,,,FUN_11157520
+111575e0,135,replaced,,,FUN_111575e0
+11157670,167,replaced,,,FUN_11157670
+11157720,181,replaced,,,FUN_11157720
+111577e0,156,replaced,,,FUN_111577e0
 11157880,136,replaced,,,FUN_11157880
+11157910,92,replaced,,,FUN_11157910
+11157970,72,replaced,,,FUN_11157970
+111579c0,81,replaced,,,FUN_111579c0
 11157a20,190,replaced,,,FUN_11157a20
 11157b70,200,replaced,,,FUN_11157b70
 11157c40,225,replaced,,,FUN_11157c40
@@ -1863,6 +1872,7 @@ address,size,status,xbox,how,name
 11157ec0,209,replaced,,,FUN_11157ec0
 11157fa0,130,replaced,,,FUN_11157fa0
 11158030,156,replaced,,,FUN_11158030
+111580d0,108,replaced,,,FUN_111580d0
 11158140,276,replaced,,,FUN_11158140
 11158260,190,replaced,,,FUN_11158260
 11158330,175,replaced,,,FUN_11158330

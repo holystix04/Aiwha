@@ -5,6 +5,7 @@
 #include <cstring>
 #include <ctime>
 
+#include "PCSort.h"
 #include "Qhull.h"
 
 static int qh_compareangle(const void* p1, const void* p2);
@@ -499,7 +500,7 @@ vertexT* qh_find_newvertex(vertexT* oldvertex, setT* vertices, setT* ridges)
             fprintf(qh_qh.ferr, "qh_find_newvertex: vertices not in ridges for v%d\n", oldvertex->id);
         return nullptr;
     }
-    qsort(reinterpret_cast<vertexT**>(&(vertices)->e[0].p), qh_setsize(vertices), sizeof(vertexT*), qh_comparevisit);
+    PCQsort(reinterpret_cast<vertexT**>(&(vertices)->e[0].p), qh_setsize(vertices), sizeof(vertexT*), qh_comparevisit);
     if (qh_qh.PRINTstatistics)
     {
         size = qh_setsize(vertices);
@@ -545,20 +546,23 @@ vertexT* qh_find_newvertex(vertexT* oldvertex, setT* vertices, setT* ridges)
 // 0x001ddbb0
 void qh_findbest_test(boolT testcentrum, facetT* facet, facetT* neighbor, facetT** bestfacet, realT* distp, realT* mindistp, realT* maxdistp)
 {
-    realT dist, mindist, maxdist;
+    realT mindist, maxdist;
+    DOUBLE dist;
     if (testcentrum)
     {
         zinc_(Zbestdist);
-        qh_distplane(facet->center, neighbor, &dist);
-        dist *= qh_qh.hull_dim;
+        realT centerdist;
+        qh_distplane(facet->center, neighbor, &centerdist);
+        // pc (engine 0x105e0500): compared unrounded
+        dist = static_cast<DOUBLE>(centerdist) * qh_qh.hull_dim;
         if (dist < 0)
         {
             maxdist = 0;
-            mindist = dist;
+            mindist = static_cast<realT>(dist);
             dist = -dist;
         }
         else
-            maxdist = dist;
+            maxdist = static_cast<realT>(dist);
     }
     else
         dist = qh_getdistance(facet, neighbor, &mindist, &maxdist);
@@ -567,7 +571,7 @@ void qh_findbest_test(boolT testcentrum, facetT* facet, facetT* neighbor, facetT
         *bestfacet = neighbor;
         *mindistp = mindist;
         *maxdistp = maxdist;
-        *distp = dist;
+        *distp = static_cast<realT>(dist);
     }
 }
 
@@ -786,9 +790,9 @@ void qh_getmergeset(facetT* facetlist)
     }
     nummerges = qh_setsize(qh_qh.facet_mergeset);
     if (qh_qh.ANGLEmerge)
-        qsort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_compareangle);
+        PCQsort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_compareangle);
     else
-        qsort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_comparemerge);
+        PCQsort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_comparemerge);
     if (qh_qh.POSTmerging)
     {
         zadd_(Zmergesettot2, nummerges);
@@ -835,9 +839,9 @@ void qh_getmergeset_initial(facetT* facetlist)
     }
     nummerges = qh_setsize(qh_qh.facet_mergeset);
     if (qh_qh.ANGLEmerge)
-        qsort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_compareangle);
+        PCQsort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_compareangle);
     else
-        qsort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_comparemerge);
+        PCQsort(reinterpret_cast<mergeT**>(&(qh_qh.facet_mergeset)->e[0].p), nummerges, sizeof(mergeT*), qh_comparemerge);
     if (qh_qh.POSTmerging)
     {
         zadd_(Zmergeinittot2, nummerges);
@@ -2341,9 +2345,10 @@ boolT qh_test_appendmerge(facetT* facet, facetT* neighbor)
         return False;
     if ((!qh_qh.MERGEexact || qh_qh.POSTmerging) && qh_qh.cos_max < REALmax / 2)
     {
-        angle = qh_getangle(facet->normal, neighbor->normal);
+        const DOUBLE unrounded = qh_getangle(facet->normal, neighbor->normal);
+        angle = static_cast<realT>(unrounded);
         zinc_(Zangletests);
-        if (angle > qh_qh.cos_max)
+        if (unrounded > qh_qh.cos_max)
         {
             zinc_(Zcoplanarangle);
             qh_appendmergeset(facet, neighbor, MRGanglecoplanar, &angle);
