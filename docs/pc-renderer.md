@@ -381,3 +381,13 @@ in the sections above.
   pixels along the edges of the hanging vines, which are in the same places in both. By eye and by count on frames.
 - Alt+Enter with Options open, from a window to a 1024x768 full screen on a 3840x2160 desktop: ten runs in a hidden
   compositor all showed the bars at the sides. The one grab without bars seen before did not come back.
+- The OpenGL backend on a strict driver: `AIWHA_GL_DEBUG=1` asks for a debug context and logs every `GL_KHR_debug`
+  message with its source, type, severity, the frame and the backend call it came from, and checks that no draw reads
+  a vertex past the end of its data. Runs: the main menu with its two movies, the first minute of `geo_01c` (the first
+  hint menu over the paused level for 50 s, the Escape menu, two resolution changes, full screen and back, and a map
+  change), `ras_02a`, `yyy_01b`, `yyy_35a`, and `dm_detention` as a listen server with a client playing on it. On
+  Mesa's Intel driver (`MESA_DEBUG=1`) and on llvmpipe the driver gave no message at all, and no draw read past its
+  data. AddressSanitizer found one fault, now fixed: the material path's cache of classes read a class that a map
+  change had freed. A rare one was found by reading: when a draw's indices filled the ring's part for the frame, the
+  part started again at its beginning and could overwrite the vertex work the same draw reused from an earlier one, so
+  that draw would be lit and placed wrongly for one frame. Neither could make a draw never return.
