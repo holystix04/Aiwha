@@ -258,7 +258,10 @@ in_addr GetLocalBindAddr(FOutputDevice& Out)
 
 UBOOL SetSocketLinger(SOCKET Socket)
 {
-    INT Value = 1;
+    // pc (ipdrv 0x107146d0): the word 1, which is lingering on for no time at all: closing drops what is unsent
+    linger Value;
+    Value.l_onoff = 1;
+    Value.l_linger = 0;
     return setsockopt(Socket, SOL_SOCKET, SO_LINGER, &Value, sizeof(Value)) == 0;
 }
 
