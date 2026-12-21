@@ -563,6 +563,8 @@ void Press(PadState* State, const std::string& Name)
     if (Name == "down") State->Digital |= PAD_DpadDown;
     if (Name == "left") State->Digital |= PAD_DpadLeft;
     if (Name == "right") State->Digital |= PAD_DpadRight;
+    if (Name == "lstick") State->Digital |= PAD_LeftThumb;
+    if (Name == "rstick") State->Digital |= PAD_RightThumb;
     if (Name == "lx+") State->LeftX = 32767;
     if (Name == "lx-") State->LeftX = -32768;
     if (Name == "ly+") State->LeftY = 32767;

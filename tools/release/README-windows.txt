@@ -51,8 +51,8 @@ What does not work yet
   from there, but it has not been played through to its end: later levels may have problems.
 - Multiplayer is still being worked on.
 - Starting it from the Steam client has not been tried yet.
-- Controllers are off, as in the PC version, until UseJoystick is turned on in
-  Aiwha.ini and buttons are bound in User.ini. None has been tried.
+- Controllers are off, as in the PC version, until a setting turns them on and buttons are bound to
+  them; https://github.com/holystix04/Aiwha#playing says how. No real controller has been tried.
 - Full-screen anti-aliasing (FSAA) is not offered.
 
 What is in this archive

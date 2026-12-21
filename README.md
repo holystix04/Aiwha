@@ -33,9 +33,47 @@ This part is for players; the rest of this README is for developers.
 
 (`aiwha.exe` on Windows). The game types are `MPGame.DMGame` (deathmatch), `MPGame.TDGame` (team deathmatch), `MPGame.CTFGame` (capture the flag) and `MPGame.ASGame` (assault), and `?MaxPlayers=`, `?GoalScore=` and `?TimeLimit=` set the limits, as the host menu does. Its other settings are in `Aiwha.ini` in that folder: `ServerName` in `[Engine.GameReplicationInfo]`, the port in `[URL]` (`Port=7777`, or `PORT=` on the command line), `AdvertiseServer` in `[IpDrv.MasterServerUplink]` (0 keeps it out of LAN lists), the map lists in `[MPGame.MapListDeathMatch]` and the others, and `GamePassword` and `AdminPassword` in `[Engine.AccessControl]`. Two servers on one machine each need their own `PORT=`. A server with a `GamePassword` lets in only a player whose address carries it, such as `192.168.1.20?Password=secret`; the PC version had no prompt for it either, and a player without it is sent back to the menus. The map rotation follows the map list, written one `Maps+=` line per map as the game writes it; a plain `Maps=` line replaces the list with that one map. The PC version's scripts give no way to log in as the admin or to kick a player, so neither can be done in the port either.
 
+**Controllers** do nothing by default, as in the PC version. That version could read a joystick (`UseJoystick`), but came with no buttons bound to it. The port can also read the first controller as the Xbox version did. To play that way:
+
+1. Start the game once, make a profile, and quit.
+2. At the end of `Save/Aiwha.ini` in the folder of your saves (above), add:
+
+   ```ini
+   [PortDrv.PortClient]
+   XboxController=True
+   ```
+
+3. The menus then work with the controller, but the PC's files bind none of its buttons for play. At the end of `Save/Profile_<name>/User.ini`, add for example this layout, which is close to the Xbox version's. With A held, the pad gives the squad's orders.
+
+   ```ini
+   [Engine.Input]
+   GameA=Use | onrelease StopUse
+   GameB=AltFire
+   GameX=ForceReload
+   GameY=Jump
+   GameBlack=SwitchGrenade 6
+   GameWhite=ToggleHeadlamp
+   GameLTrig=ThrowGrenade
+   GameRTrig=Fire | onrelease StopFire
+   GameDUp=OnDown GameA SquadEngage | OnUp GameA SwitchWeapon 1
+   GameDDown=OnDown GameA CancelAllMarkers | OnUp GameA SwitchWeapon 4
+   GameDLeft=OnDown GameA SetStanceOffensive | OnUp GameA SwitchWeapon 3
+   GameDRight=OnDown GameA SetStanceDefensive | OnUp GameA SwitchWeapon 2
+   GameStart=onrelease ShowMenu
+   GameBack=ShowGameStats
+   GameLStick=Duck
+   GameRStick=fov 0
+   JoyX=Axis aStrafe Speed=40960
+   JoyY=Axis aForward Speed=32768
+   JoyU=Axis aBaseX Speed=600
+   JoyV=Axis aLookUp Speed=600
+   ```
+
+Every profile has its own `User.ini`. `XboxController` wins over `UseJoystick` when both are on. This was tested with scripted input only, not with a real controller. [docs/pc-audio-input.md](docs/pc-audio-input.md#controllers) has the details.
+
 **Uninstall** with `./install.py uninstall`, or `uninstall.cmd` on Windows. It removes exactly what was installed; your saves stay until you delete their folder.
 
-**Not there yet:** a play-through of the whole campaign, Internet multiplayer, controllers (read as the PC did once turned on, but none tried), and any run on Windows itself or from the Steam client. Each archive's `README.txt` says the same at more length.
+**Not there yet:** a play-through of the whole campaign, Internet multiplayer, controllers (off by default, and no real one tried), and any run on Windows itself or from the Steam client. Each archive's `README.txt` says the same at more length.
 
 ## Status
 
@@ -44,7 +82,7 @@ This part is for players; the rest of this README is for developers.
 - The whole game builds with GCC and Clang on Linux, and with MSVC and clang-cl on Windows. The Windows build has played the menus, the first level, its sound, music and movies, and saves, but only under Wine so far, not on Windows itself.
 - On Linux it loads the Steam release's packages, opens a window with SDL3 and draws with OpenGL 4.5. It reaches the PC start menu and the profile menu, and it plays the first level.
 - A campaign starts from the PC menus with a new profile and goes through the prologue and briefing to the first level. Checkpoints, quick saves and saves from the pause menu are written, listed in the load menu and load back, also after a restart. Going on to the next map keeps the player's health and weapons and the squad's health, within Geonosis and from Geonosis to the assault ship. Profiles keep their own settings and key bindings, and deleting one deletes its saves.
-- The PC version plays with its own keyboard and mouse controls and its own menus, which have a mouse pointer and take typing. A controller is read as the PC read a joystick: only with `UseJoystick=True` in `[PortDrv.PortClient]` of `Aiwha.ini`, and with keys bound to it, which the game does not come with. [docs/pc-audio-input.md](docs/pc-audio-input.md) compares the sound and the input with the PC's.
+- The PC version plays with its own keyboard and mouse controls and its own menus, which have a mouse pointer and take typing. A controller is off by default. It can be read as the PC read a joystick or as the Xbox read its pads, and needs buttons bound to it, which the game does not come with (see Controllers under [Playing](#playing)). [docs/pc-audio-input.md](docs/pc-audio-input.md) compares the sound and the input with the PC's.
 - The PC's option screens work and keep their settings where the PC kept them: the screen size (with a dialog to keep or undo it), brightness, the graphics quality options, VSync, the volumes and sound options, mouse sensitivity and inversion, key bindings with their defaults, subtitles, difficulty and the other game options. The first run picks the highest graphics settings at the desktop's size. FSAA offers the multisampling levels the graphics driver takes. [docs/pc-menus.md](docs/pc-menus.md) lists every screen and setting.
 - The renderer takes the PC's texture filtering settings (trilinear, anisotropy and the mip biases), its limit of one frame ahead and its FSAA levels, and the `shot` command (Print Screen) saves a PNG in `ScreenShots` in the user's folder. [docs/pc-renderer.md](docs/pc-renderer.md) compares what the PC's `d3ddrv.dll` does with what the port does, and lists the gaps.
 - The PC version's sound plays through OpenAL Soft, as the PC's `ALAudio.dll` played it. Its music streams from the `Music` folder through libvorbis, and the zones' reverb and the occlusion the PC asked of EAX come from OpenAL's effects extension instead.
@@ -203,7 +241,7 @@ build/src/Launch/aiwha BASEDIR=<copy>/GameData/System/
 
 This starts at the PC version's start menu. Name a map, such as `GEO_01A.ctm`, to start there instead, and add `-SERVER` to run it with no window.
 
-The PC version's controls are its own: the keys bound in its `User.ini`, which its controls menu changes. While you play, the mouse is held by the window; in the menus it is let go. It starts full screen, as the PC version did, unless `StartupFullscreen` is off or `-windowed` is given, and full screen covers the desktop without changing the display's mode. Alt+Enter switches between a window and full screen. Controllers are read through SDL3 as well, but none has been tried yet.
+The PC version's controls are its own: the keys bound in its `User.ini`, which its controls menu changes. While you play, the mouse is held by the window; in the menus it is let go. It starts full screen, as the PC version did, unless `StartupFullscreen` is off or `-windowed` is given, and full screen covers the desktop without changing the display's mode. Alt+Enter switches between a window and full screen. Controllers are read through SDL3 when a setting turns them on, but none has been tried yet.
 
 On Windows, `aiwha.exe` opens no console of its own. Its log goes to the console it was started from or to where it was redirected, and otherwise to `Aiwha.log` in the user's folder. An error before the game starts shows a message box. A crash writes its stack to the log, as offsets into `aiwha.exe` that the build's `aiwha.pdb` turns into functions, and a minidump, `Aiwha.dmp`, beside the log.
 
