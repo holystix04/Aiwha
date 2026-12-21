@@ -52,7 +52,7 @@ namespace {
     X(glGetShaderiv) X(glGetShaderInfoLog) X(glDeleteShader) X(glCreateProgram) X(glAttachShader) X(glBindAttribLocation) \
     X(glLinkProgram) X(glDetachShader) X(glDeleteProgram) X(glGetProgramiv) X(glGetProgramInfoLog) X(glUseProgram) X(glGetUniformLocation) \
     X(glProgramUniform1i) X(glProgramUniform1f) X(glProgramUniform4fv) X(glCreateQueries) X(glBeginQuery) X(glEndQuery) \
-    X(glGetQueryObjectuiv) X(glFenceSync) X(glClientWaitSync) X(glDeleteSync) X(glDebugMessageCallback) \
+    X(glGetQueryObjectuiv) X(glFenceSync) X(glClientWaitSync) X(glDeleteSync) X(glDebugMessageCallback) X(glDebugMessageControl) X(glDebugMessageInsert) \
     X(glNamedRenderbufferStorageMultisample) X(glNamedFramebufferTextureLayer) X(glGetInternalformativ) X(glPolygonMode)
 #define AIWHA_GL_DECLARE(Name) decltype(&::Name) Name = nullptr;
 AIWHA_GL_FUNCTIONS(AIWHA_GL_DECLARE)
@@ -553,6 +553,7 @@ struct FTexture
 struct FBuffer
 {
     GLuint Name = 0;
+    int Bytes = 0;
 };
 
 struct FTarget
@@ -604,6 +605,15 @@ FTexture GEmpty, GEmptyCube;
 
 GLuint GQueries[MaxQueries];
 bool GQueryUsed[MaxQueries];
+
+// AIWHA_GL_DEBUG: the backend call the driver's messages come from, the innermost one
+const char* GGlCall = "none";
+struct FGlCall
+{
+    const char* Saved;
+    explicit FGlCall(const char* Name) : Saved(GGlCall) { GGlCall = Name; }
+    ~FGlCall() { GGlCall = Saved; }
+};
 
 // per frame data in a ring of three parts, each reused once the gpu has finished the frame that last filled it
 constexpr GLsizeiptr RingPart = 48 * 1024 * 1024;
@@ -799,11 +809,60 @@ GLuint FixedProgramFor(const FragmentUniforms& FU)
     return Program;
 }
 
-void GLAPIENTRY DebugMessage(GLenum, GLenum Type, GLuint, GLenum Severity, GLsizei, const GLchar* Message, const void*)
+const char* DebugSourceName(GLenum Source)
 {
-    if (Severity == GL_DEBUG_SEVERITY_NOTIFICATION)
+    switch (Source)
+    {
+    case GL_DEBUG_SOURCE_API: return "api";
+    case GL_DEBUG_SOURCE_WINDOW_SYSTEM: return "window system";
+    case GL_DEBUG_SOURCE_SHADER_COMPILER: return "shader compiler";
+    case GL_DEBUG_SOURCE_THIRD_PARTY: return "third party";
+    case GL_DEBUG_SOURCE_APPLICATION: return "application";
+    default: return "other";
+    }
+}
+
+const char* DebugTypeName(GLenum Type)
+{
+    switch (Type)
+    {
+    case GL_DEBUG_TYPE_ERROR: return "error";
+    case GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR: return "deprecated";
+    case GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR: return "undefined behaviour";
+    case GL_DEBUG_TYPE_PORTABILITY: return "portability";
+    case GL_DEBUG_TYPE_PERFORMANCE: return "performance";
+    case GL_DEBUG_TYPE_MARKER: return "marker";
+    case GL_DEBUG_TYPE_PUSH_GROUP: return "push group";
+    case GL_DEBUG_TYPE_POP_GROUP: return "pop group";
+    default: return "other";
+    }
+}
+
+const char* DebugSeverityName(GLenum Severity)
+{
+    switch (Severity)
+    {
+    case GL_DEBUG_SEVERITY_HIGH: return "high";
+    case GL_DEBUG_SEVERITY_MEDIUM: return "medium";
+    case GL_DEBUG_SEVERITY_LOW: return "low";
+    default: return "notification";
+    }
+}
+
+// every message, with the frame and the backend call it came from (the output is synchronous, so the call is the
+// one that caused it). a message that repeats is logged 20 times, then every 1000th time with its count.
+void GLAPIENTRY DebugMessage(GLenum Source, GLenum Type, GLuint Id, GLenum Severity, GLsizei, const GLchar* Message, const void*)
+{
+    static std::unordered_map<std::string, unsigned> Seen;
+    const std::string Text = Message ? Message : "";
+    const unsigned Count = ++Seen[std::to_string(Source) + ' ' + std::to_string(Type) + ' ' + std::to_string(Id) + ' ' + Text];
+    if (Count > 20 && Count % 1000)
         return;
-    SDL_Log("opengl debug (%s): %s", Type == GL_DEBUG_TYPE_ERROR ? "error" : "note", Message);
+    char Repeat[48] = "";
+    if (Count > 1)
+        snprintf(Repeat, sizeof(Repeat), ", seen %u times", Count);
+    SDL_Log("opengl debug: frame %d, in %s: %s, %s, %s, id %u%s: %s", GFrameNumber, GGlCall, DebugSourceName(Source),
+        DebugTypeName(Type), DebugSeverityName(Severity), Id, Repeat, Text.c_str());
 }
 
 GLuint MakeDepth(int Width, int Height)
@@ -1298,6 +1357,7 @@ void ApplySampling()
 
 void Open(int width, int height)
 {
+    FGlCall Call("Open");
     GWindow = sdl::OpenWindow(width, height);
     if (!GWindow)
         return;
@@ -1310,11 +1370,19 @@ void Open(int width, int height)
     if (!LoadFunctions())
         return;
     SDL_Log("opengl: %s, %s", reinterpret_cast<const char*>(glGetString(GL_RENDERER)), reinterpret_cast<const char*>(glGetString(GL_VERSION)));
+    // dev aid: AIWHA_GL_DEBUG=1 asks for a debug context (src/Port/SDL/SdlApp.cpp) and logs every message the driver
+    // gives, notifications too, as each call makes it
     if (getenv("AIWHA_GL_DEBUG"))
     {
+        GLint ContextFlags = 0;
+        glGetIntegerv(GL_CONTEXT_FLAGS, &ContextFlags);
+        SDL_Log("opengl: debug output on, %s", (ContextFlags & GL_CONTEXT_FLAG_DEBUG_BIT) ? "in a debug context" : "but the context is not a debug one");
         glEnable(GL_DEBUG_OUTPUT);
         glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
         glDebugMessageCallback(DebugMessage, nullptr);
+        glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
+        // one message of its own, so a log without others shows the output works
+        glDebugMessageInsert(GL_DEBUG_SOURCE_APPLICATION, GL_DEBUG_TYPE_MARKER, 1, GL_DEBUG_SEVERITY_NOTIFICATION, -1, "debug output works");
     }
     GLint Units = 0;
     glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &Units);
@@ -1380,6 +1448,7 @@ void Open(int width, int height)
 
 void Resize(int width, int height)
 {
+    FGlCall Call("Resize");
     if (!GReady || (width == GBack.Width && height == GBack.Height))
         return;
     RemakeBack(width, height);
@@ -1392,6 +1461,7 @@ bool IsFullscreen() { return sdl::IsFullscreen(); }
 
 void SetVSync(bool vsync)
 {
+    FGlCall Call("SetVSync");
     if (GReady && !NoPresent())
         SDL_GL_SetSwapInterval(vsync ? 1 : 0);
 }
@@ -1400,6 +1470,7 @@ void SetGamma(float gamma) { GGamma = gamma > 0.f ? gamma : 1.f; }
 
 void SetSampling(const Sampling& sampling)
 {
+    FGlCall Call("SetSampling");
     GSampling = sampling;
     if (GReady)
         ApplySampling();
@@ -1424,11 +1495,13 @@ bool SupportsSamples(int samples)
 
 void SetSamples(int samples)
 {
+    FGlCall Call("SetSamples");
     GSamplesWanted = samples < 2 ? 1 : samples;
 }
 
 void SetAntiAliasing(bool on)
 {
+    FGlCall Call("SetAntiAliasing");
     if (!GReady)
         return;
     if (on)
@@ -1445,6 +1518,7 @@ void BackBufferSize(int& width, int& height)
 
 bool ReadBackBuffer(void* pixels, int width, int height)
 {
+    FGlCall Call("ReadBackBuffer");
     if (!GReady || !pixels || width != GBack.Width || height != GBack.Height)
         return false;
     ResolveBack();
@@ -1455,6 +1529,7 @@ bool ReadBackBuffer(void* pixels, int width, int height)
 
 void CopyBackBuffer(void* target)
 {
+    FGlCall Call("CopyBackBuffer");
     FTarget* Target = static_cast<FTarget*>(target);
     if (!GReady || !Target || Target->bCube)
         return;
@@ -1466,6 +1541,7 @@ void CopyBackBuffer(void* target)
 
 void BeginFrame()
 {
+    FGlCall Call("BeginFrame");
     if (!GReady)
         return;
     // a new FSAA level makes the frame again
@@ -1500,6 +1576,7 @@ void SetViewport(int x, int y, int width, int height)
 // a d3d clear stays inside the viewport, as a scissored gl clear does
 void Clear(bool color, float r, float g, float b, float a, bool depth, float z, bool stencil, unsigned stencilValue)
 {
+    FGlCall Call("Clear");
     if (!GReady || (!color && !depth && !stencil))
         return;
     glEnable(GL_SCISSOR_TEST);
@@ -1530,6 +1607,7 @@ void Clear(bool color, float r, float g, float b, float a, bool depth, float z, 
 
 void EndFrame(bool show)
 {
+    FGlCall Call("EndFrame");
     if (!GReady)
         return;
     ResolveBack();
@@ -1547,6 +1625,7 @@ void EndFrame(bool show)
 
 void* CreateTexture(Format format, int width, int height, int mips)
 {
+    FGlCall Call("CreateTexture");
     if (!GReady)
         return nullptr;
     FTexture* Texture = new FTexture;
@@ -1560,11 +1639,13 @@ void* CreateTexture(Format format, int width, int height, int mips)
 
 void UploadTexture(void* texture, int mip, int width, int height, const void* data, int bytesPerRow)
 {
+    FGlCall Call("UploadTexture");
     Upload(static_cast<FTexture*>(texture), mip, -1, width, height, data, bytesPerRow);
 }
 
 void* CreateCubeTexture(Format format, int size)
 {
+    FGlCall Call("CreateCubeTexture");
     if (!GReady)
         return nullptr;
     FTexture* Texture = new FTexture;
@@ -1578,11 +1659,13 @@ void* CreateCubeTexture(Format format, int size)
 
 void UploadCubeFace(void* texture, int face, int size, const void* data, int bytesPerRow)
 {
+    FGlCall Call("UploadCubeFace");
     Upload(static_cast<FTexture*>(texture), 0, face, size, size, data, bytesPerRow);
 }
 
 void DestroyTexture(void* texture)
 {
+    FGlCall Call("DestroyTexture");
     FTexture* Texture = static_cast<FTexture*>(texture);
     if (!Texture)
         return;
@@ -1592,16 +1675,19 @@ void DestroyTexture(void* texture)
 
 void* CreateBuffer(const void* data, int bytes)
 {
+    FGlCall Call("CreateBuffer");
     if (!GReady || bytes <= 0)
         return nullptr;
     FBuffer* Buffer = new FBuffer;
     glCreateBuffers(1, &Buffer->Name);
     glNamedBufferStorage(Buffer->Name, bytes, data, 0);
+    Buffer->Bytes = bytes;
     return Buffer;
 }
 
 void DestroyBuffer(void* buffer)
 {
+    FGlCall Call("DestroyBuffer");
     FBuffer* Buffer = static_cast<FBuffer*>(buffer);
     if (!Buffer)
         return;
@@ -1611,6 +1697,7 @@ void DestroyBuffer(void* buffer)
 
 void* CreateRenderTarget(int width, int height)
 {
+    FGlCall Call("CreateRenderTarget");
     if (!GReady)
         return nullptr;
     FTarget* Target = new FTarget;
@@ -1621,6 +1708,7 @@ void* CreateRenderTarget(int width, int height)
 
 void* CreateCubeRenderTarget(int size)
 {
+    FGlCall Call("CreateCubeRenderTarget");
     if (!GReady || size <= 0)
         return nullptr;
     FTarget* Target = new FTarget;
@@ -1632,6 +1720,7 @@ void* CreateCubeRenderTarget(int size)
 
 void SetCubeRenderTargetFace(void* target, int face)
 {
+    FGlCall Call("SetCubeRenderTargetFace");
     FTarget* Target = static_cast<FTarget*>(target);
     if (!GReady || !Target || !Target->bCube)
         return;
@@ -1645,6 +1734,7 @@ void SetCubeRenderTargetFace(void* target, int face)
 
 void ResizeRenderTarget(void* target, int width, int height)
 {
+    FGlCall Call("ResizeRenderTarget");
     FTarget* Target = static_cast<FTarget*>(target);
     if (!Target)
         return;
@@ -1657,6 +1747,7 @@ void ResizeRenderTarget(void* target, int width, int height)
 
 void DestroyRenderTarget(void* target)
 {
+    FGlCall Call("DestroyRenderTarget");
     FTarget* Target = static_cast<FTarget*>(target);
     if (!Target)
         return;
@@ -1670,6 +1761,7 @@ void DestroyRenderTarget(void* target)
 
 void SetRenderTarget(void* target)
 {
+    FGlCall Call("SetRenderTarget");
     if (!GReady)
         return;
     FTarget* Target = static_cast<FTarget*>(target);
@@ -1682,8 +1774,66 @@ void* RenderTargetColor(void* target)
     return target ? &static_cast<FTarget*>(target)->Color : nullptr;
 }
 
+// AIWHA_GL_DEBUG: a draw that reads a vertex past the end of its data, which gl leaves undefined (a driver may read
+// other memory, or stop). logged 20 times, then every 1000th time with its count.
+bool CheckRanges()
+{
+    static const bool On = getenv("AIWHA_GL_DEBUG") != nullptr;
+    return On;
+}
+
+void ReportRange(const char* What, long long Vertex, long long Count)
+{
+    static unsigned Seen;
+    if (++Seen > 20 && Seen % 1000)
+        return;
+    SDL_Log("opengl check: frame %d, in %s: vertex %lld read from %s with %lld (%u such draws)", GFrameNumber, GGlCall, Vertex, What, Count, Seen);
+}
+
+// the first and last vertex an indexed draw reads, from its indices
+void IndexRange(const void* Indices, int IndexSize, int Count, long long& Low, long long& High)
+{
+    Low = 0x7fffffffffffLL;
+    High = -1;
+    for (int i = 0; i < Count; i++)
+    {
+        const long long Index = IndexSize == 4 ? static_cast<const uint32_t*>(Indices)[i] : static_cast<const uint16_t*>(Indices)[i];
+        Low = std::min(Low, Index);
+        High = std::max(High, Index);
+    }
+}
+
+void CheckDrawRanges(const Geometry& geometry, int Count)
+{
+    long long Low = geometry.FirstVertex, High = static_cast<long long>(geometry.FirstVertex) + Count - 1;
+    if (geometry.IndexData)
+    {
+        IndexRange(geometry.IndexData, geometry.IndexSize, Count, Low, High);
+        Low += geometry.BaseVertex;
+        High += geometry.BaseVertex;
+    }
+    if (High < 0)
+        return;
+    if (Low < 0)
+        ReportRange("a draw's base vertex", Low, 0);
+    for (int a = 0; a < AttribCount; a++)
+    {
+        const AttribSource& From = geometry.Attribs[a];
+        if (From.Type == AttribType::None || From.Stream >= geometry.NumStreams)
+            continue;
+        const Stream& S = geometry.Streams[From.Stream];
+        const long long Bytes = S.Buffer ? static_cast<FBuffer*>(S.Buffer)->Bytes : S.Data ? S.Bytes : 0;
+        const int Size = From.Type == AttribType::Color ? 4 : From.Type == AttribType::Float2 ? 8 : 12;
+        // the vertices whose attribute lies wholly inside the stream
+        const long long Vertices = S.Stride > 0 ? (Bytes - From.Offset - Size) / S.Stride + 1 : (Bytes >= From.Offset + Size ? 0x7fffffffffffLL : 0);
+        if (High >= Vertices)
+            ReportRange(S.Buffer ? "a kept stream" : "a copied stream", High, Vertices);
+    }
+}
+
 void Draw(const DrawState& state, const Geometry& geometry)
 {
+    FGlCall Call("Draw");
     const int Count = geometry.IndexData ? geometry.IndexCount : geometry.VertexCount;
     if (!GReady || Count <= 0)
         return;
@@ -1769,6 +1919,17 @@ void Draw(const DrawState& state, const Geometry& geometry)
         if (Offset < 0)
             return;
         glVertexArrayVertexBuffer(GFixedVao, i, Name, Offset, From.Stride);
+    }
+    if (CheckRanges())
+        CheckDrawRanges(geometry, Count);
+    // the indices are copied before the uniforms: a copy that fills the ring's part starts it again from its
+    // beginning, which may hold the vertex work an earlier draw left that this draw would otherwise reuse
+    GLintptr RingIndexOffset = 0;
+    if (geometry.IndexData && !geometry.IndexBuffer)
+    {
+        RingIndexOffset = RingCopy(geometry.IndexData, static_cast<GLsizeiptr>(Count) * geometry.IndexSize, 4);
+        if (RingIndexOffset < 0)
+            return;
     }
 
     // a combiner whose second input did not resolve falls back to its first
@@ -1929,15 +2090,14 @@ void Draw(const DrawState& state, const Geometry& geometry)
     else
     {
         glVertexArrayElementBuffer(GFixedVao, GRing);
-        IndexOffset = RingCopy(geometry.IndexData, static_cast<GLsizeiptr>(Count) * geometry.IndexSize, 4);
-        if (IndexOffset < 0)
-            return;
+        IndexOffset = RingIndexOffset;
     }
     glDrawElementsBaseVertex(Mode, Count, IndexType, reinterpret_cast<const void*>(IndexOffset), geometry.BaseVertex);
 }
 
 void* CreateHwProgram(const char* vertexText, const char* pixelText, const char* macros, unsigned cubeStages, unsigned colorInputs)
 {
+    FGlCall Call("CreateHwProgram");
     if (!GReady)
         return nullptr;
     std::string Vertex, Fragment;
@@ -2004,6 +2164,7 @@ void DrawHwStreams(const HwDrawState&, Prim, const Stream*, int, const HwInput*,
 void DrawHw(const HwDrawState& state, Prim prim, const float* inputs, int vertexCount, int inputsPerVertex, const uint32_t* indices, int indexCount,
     void* keptInputs, void* keptIndices16)
 {
+    FGlCall Call("DrawHw");
     const FHwProgram* Hw = static_cast<const FHwProgram*>(state.Program);
     if (!GReady || vertexCount <= 0 || !Hw || inputsPerVertex <= 0)
         return;
@@ -2027,6 +2188,18 @@ void DrawHw(const HwDrawState& state, Prim prim, const float* inputs, int vertex
         RowsOffset = RingCopy(inputs, static_cast<GLsizeiptr>(vertexCount) * inputsPerVertex * 16, 16);
     if (RowsOffset < 0)
         return;
+    if (CheckRanges())
+    {
+        const long long Rows16 = static_cast<long long>(inputsPerVertex) * 16;
+        const long long Vertices = keptInputs ? static_cast<FBuffer*>(keptInputs)->Bytes / Rows16 : vertexCount;
+        long long Low = 0, High = vertexCount - 1;
+        if (indices)
+            IndexRange(indices, 4, indexCount, Low, High);
+        if (High >= Vertices)
+            ReportRange(keptInputs ? "kept inputs" : "copied inputs", High, Vertices);
+        if (keptIndices16 && indices && High > 0xffff)
+            ReportRange("16 bit kept indices", High, 0x10000);
+    }
     glVertexArrayVertexBuffer(GHwVao, 0, Rows, RowsOffset, inputsPerVertex * 16);
     for (int i = 0; i < 16; i++)
     {
@@ -2095,6 +2268,7 @@ void DrawHw(const HwDrawState& state, Prim prim, const float* inputs, int vertex
 
 void BeginQuery(int slot)
 {
+    FGlCall Call("BeginQuery");
     if (!GReady || slot < 0 || slot >= MaxQueries)
         return;
     glBeginQuery(GL_SAMPLES_PASSED, GQueries[slot]);
@@ -2103,12 +2277,14 @@ void BeginQuery(int slot)
 
 void EndQuery()
 {
+    FGlCall Call("EndQuery");
     if (GReady)
         glEndQuery(GL_SAMPLES_PASSED);
 }
 
 bool QueryResult(int slot, unsigned& samples)
 {
+    FGlCall Call("QueryResult");
     if (!GReady || slot < 0 || slot >= MaxQueries || !GQueryUsed[slot])
         return false;
     GLuint Available = 0;
