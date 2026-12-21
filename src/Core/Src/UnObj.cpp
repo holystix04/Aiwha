@@ -1839,7 +1839,7 @@ UBOOL FPropertyInstance::Matches(void* A, void* B) const
 }
 
 
-// inlined at every use in the xbox build
+// 0x00022fca
 UObject* UObject::GetTransientPackage()
 {
     return GObjTransientPkg;
