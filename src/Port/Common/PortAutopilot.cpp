@@ -291,6 +291,13 @@ struct FAutopilot
         GLog->Logf(TEXT("AT: drive level %s"), MapName.c_str());
     }
 
+    // in the player's list of what it touches, as ServerUse walks it
+    bool Touches(AActor* Actor)
+    {
+        INT Index = 0;
+        return Player && Player->Touching.FindItem(Actor, Index);
+    }
+
     bool Alive(AActor* Actor)
     {
         if (!Actor || Actor->bDeleteMe)
@@ -1376,7 +1383,9 @@ struct FAutopilot
         return Best;
     }
 
-    // the nearest path node to a place, for path lengths between places
+    // the nearest path node to a place, for path lengths between places. one with no links is none: a map's player
+    // start stands outside the network (GEO_03D's, GEO_04A's), and so do some perches, and FindPath from or to one
+    // finds nothing
     ANavigationPoint* NodeNear(const FVector& Where)
     {
         ANavigationPoint* Best = nullptr;
@@ -1384,7 +1393,7 @@ struct FAutopilot
         for (ANavigationPoint* Node = Level->GetLevelInfo()->NavigationPointList; Node; Node = Node->nextNavigationPoint)
         {
             const FLOAT D = (Node->Location - Where).SizeSquared();
-            if (D < BestDist && !Node->bBlocked)
+            if (D < BestDist && !Node->bBlocked && Node->PathList.Num())
             {
                 BestDist = D;
                 Best = Node;
@@ -1819,7 +1828,9 @@ struct FAutopilot
         // a charge that is set is nothing to stand beside
         if (Marked && Marked->SquadMarker && !strcmp(StateOf(Marked->SquadMarker), "Completed"))
             Marked = nullptr;
-        const bool bUse = Marked && (Is(Marked, "UseTrigger") || Is(Marked, "SquadMarker") || (Is(Marked, "ActivateItem") && BoolOf(Marked, TEXT("bIsUsable"))));
+        // a pickup is used too: touching it gives only more of what the player already carries (Pickup.Touch)
+        const bool bUse = Marked && (Is(Marked, "UseTrigger") || Is(Marked, "SquadMarker") || Is(Marked, "Pickup") ||
+                                     (Is(Marked, "ActivateItem") && BoolOf(Marked, TEXT("bIsUsable"))));
         // given up on a minute ago at most, as the scripts' goals are: on ras_04d the last terminal's marker was tried
         // while a script still held it Disabled, and the tracker never went back to it once it was on
         const auto GivenLately = [&](const std::string& Key) { auto It = Given.find(Key); return It != Given.end() && Now - It->second < 60.0; };
@@ -1901,6 +1912,41 @@ struct FAutopilot
                 ANavigationPoint* End = ReachedNear(PlaceOf(Best->Target));
                 GLog->Logf(TEXT("AT: drive nopath to %s: %d nodes reached, the nearest %s at %.0f,%.0f,%.0f is %.0f off"), KeyOf(*Best).c_str(), (INT)Reached.size(), End ? End->GetName() : "none",
                            End ? End->Location.X : 0.f, End ? End->Location.Y : 0.f, End ? End->Location.Z : 0.f, End ? Off(End, PlaceOf(Best->Target)) : -1.f);
+                // the walk starts nowhere, or next to nowhere: what Flood asked of the nodes by the player, the nearest
+                // first, and why the links out of what it reached were not taken
+                if (Reached.size() < 3)
+                {
+                    for (const auto& Item : Reached)
+                        for (INT j = 0; j < Item.first->PathList.Num(); j++)
+                        {
+                            UReachSpec* Spec = Item.first->PathList[j];
+                            if (!Spec || !Spec->End)
+                                continue;
+                            GLog->Logf(TEXT("AT: drive nowhere: reached %s, its link to %s flags 0x%x: end blocked %d, end radius %.0f, jump %d, may travel %d"), Item.first->GetName(),
+                                       Spec->End->GetName(), Spec->reachFlags, (INT)Spec->End->bBlocked, Spec->End->CollisionRadius, (INT)Spec->bJump,
+                                       (INT)Spec->CanPawnTravelLink(Player));
+                        }
+                    ANavigationPoint* Anchor = Player->GetAnchor();
+                    GLog->Logf(TEXT("AT: drive nowhere at %.0f,%.0f,%.0f physics %d base %s, anchor %s"), Player->Location.X, Player->Location.Y, Player->Location.Z,
+                               (INT)Player->Physics, Player->Base ? Player->Base->GetName() : "none", Anchor ? Anchor->GetName() : "none");
+                    std::multimap<FLOAT, ANavigationPoint*> Near;
+                    for (ANavigationPoint* Node = Level->GetLevelInfo()->NavigationPointList; Node; Node = Node->nextNavigationPoint)
+                        Near.insert({(Node->Location - Player->Location).Size(), Node});
+                    INT Shown = 0;
+                    for (const auto& Item : Near)
+                    {
+                        if (++Shown > 8)
+                            break;
+                        ANavigationPoint* Node = Item.second;
+                        FCheckResult Hit(1.f);
+                        Level->SingleLineCheck(Hit, Player, Node->Location, Player->Location, 0x86, FVector(8.f, 8.f, 8.f));
+                        // Flood seeds from those under 1500 by its measure, with links, in sight
+                        const FLOAT Measure = Item.first + 2.f * fabsf(Node->Location.Z - Player->Location.Z);
+                        GLog->Logf(TEXT("AT: drive nowhere: %s (%s) %.0f away (measure %.0f), %.0f below, links %d, blocked %d, line %s%s, reached %d"), Node->GetName(),
+                                   Node->GetClass()->GetName(), Item.first, Measure, Player->Location.Z - Node->Location.Z, Node->PathList.Num(), (INT)Node->bBlocked,
+                                   Hit.Actor && Hit.Actor != Node ? "blocked by " : "clear", Hit.Actor && Hit.Actor != Node ? Hit.Actor->GetName() : "", (INT)Reached.count(Node));
+                    }
+                }
                 // what could be worked, and why it was not
                 for (INT i = 0; i < Level->Actors.Num(); i++)
                 {
@@ -3306,6 +3352,8 @@ struct FAutopilot
                           : Goal.Kind == FGoal::Use && IsSet(Target) ? (CanSee(Target, Target->Location) && !Untargeted.count(Target) ? 900.f : 250.f)
                           // CTPlayer.SelectTargetType offers a turret within 160 units of it or 128 of its gunner's spot
                           : Goal.Kind == FGoal::Use && Is(Target, "Turret") ? 150.f
+                          // PlayerController.ServerUse takes a pickup only from what the pawn touches
+                          : Goal.Kind == FGoal::Use && Is(Target, "Pickup") ? 0.f
                           : Goal.Kind == FGoal::Use ? 110.f + Target->CollisionRadius
                           : Goal.Kind == FGoal::Revive ? 110.f + Target->CollisionRadius
                           : Goal.Kind == FGoal::Near ? 200.f
@@ -3345,7 +3393,8 @@ struct FAutopilot
                 SeenSince = Now;
         }
         const bool bThere = Goal.Kind == FGoal::See ? bSeen : Goal.Kind != FGoal::Touch && Goal.Kind != FGoal::Exit &&
-                            (Dist < Reach || (Is(Target, "Turret") && Goal.Kind == FGoal::Use && (PlaceOf(Target) - Player->Location).Size() < 100.f) || (Goal.Kind == FGoal::Near && Flat < 260.f && fabsf(Target->Location.Z - Player->Location.Z) < 300.f)) &&
+                            (Dist < Reach || (Is(Target, "Turret") && Goal.Kind == FGoal::Use && (PlaceOf(Target) - Player->Location).Size() < 100.f) ||
+                             (Is(Target, "Pickup") && Goal.Kind == FGoal::Use && Touches(Target)) || (Goal.Kind == FGoal::Near && Flat < 260.f && fabsf(Target->Location.Z - Player->Location.Z) < 300.f)) &&
                             (Goal.Kind != FGoal::Kill || (Is(Target, "Prop") ? CanHit(Target) : CanSee(Target, Target->Location)));
 
         // shots at a thing that do nothing hit something nearer, such as the sill below the eye's line: up to what the
@@ -3472,6 +3521,24 @@ struct FAutopilot
                         Done.insert(Target);
                     Goal = FGoal();
                     GoalKey.clear();
+                }
+                return;
+            }
+            if (Is(Target, "Pickup"))
+            {
+                // CTPlayer.Use passes a press on to ServerUse only when the player's target is none of the things a
+                // press goes to instead (an enemy, 7, has the squad engage it); looking at the pickup makes it the
+                // target (6). Taken, it is gone
+                View = (Target->Location - Eye()).Rotation();
+                PC->SetRotation(FRotator(View.Pitch, View.Yaw, 0));
+                const BYTE Type = PC->TargetType;
+                Key(KEY_Use, (Type == 0 || Type == 1 || Type == 6 || Type == 10) && fmod(Now - UseSince, 1.0) < 0.3);
+                if (Now - UseSince > 8.0)
+                {
+                    Key(KEY_Use, false);
+                    GLog->Logf(TEXT("AT: drive untaken %s targettype=%d"), Target->GetName(), (INT)Type);
+                    GiveUp("not taken");
+                    UseSince = 0.0;
                 }
                 return;
             }

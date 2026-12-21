@@ -11,6 +11,7 @@
 
 Native     GNatives[MAX_NATIVES];
 const char* GPortNativeNames[MAX_NATIVES];
+void (*GPortScriptCall)(UObject* Object, UFunction* Function, BYTE* Locals, void* Result, UBOOL bEnd) = nullptr;
 Native     GCasts[MAX_CASTS];
 INT        GNativeDuplicate;
 INT        GCastDuplicate;
@@ -449,7 +450,11 @@ void UObject::ProcessEvent(UFunction* Function, void* Parms, void* Result)
     FFrame NewStack(this, Function, 0, Locals);
     memcpy(Locals, Parms, Function->ParmsSize);
     memset(Locals + Function->ParmsSize, 0, Function->PropertiesSize - Function->ParmsSize);
+    if (GPortScriptCall)
+        GPortScriptCall(this, Function, Locals, nullptr, 0);
     (this->*Function->Func)(NewStack, Locals + Function->ReturnValueOffset);
+    if (GPortScriptCall)
+        GPortScriptCall(this, Function, Locals, Locals ? Locals + Function->ReturnValueOffset : nullptr, 1);
     memcpy(Parms, Locals, Function->ParmsSize);
 
     // the caller owns the parameters; only the other locals are destroyed here
@@ -559,7 +564,11 @@ void UObject::CallFunction(FFrame& Stack, RESULT_DECL, UFunction* Function)
         {
             // port: script called from script is its own tagged zone, so the profile names the function the time is in
             FPortZone PortZone(PZ_Script, Function->GetOuter() ? Function->GetOuter()->GetFName().GetIndex() : 0, Function->GetFName().GetIndex());
+            if (GPortScriptCall)
+                GPortScriptCall(this, Function, NewStack.Locals, nullptr, 0);
             ProcessInternal(NewStack, Result);
+            if (GPortScriptCall)
+                GPortScriptCall(this, Function, NewStack.Locals, Result, 1);
         }
 
         while (--LastOut >= OutParms)
