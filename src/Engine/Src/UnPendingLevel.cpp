@@ -124,6 +124,12 @@ UBOOL GetShadowDrawnLight(UShadowBitmapMaterial* Texture, INT& FOV, FVector& Dir
 // 0x0011b911
 static void UpdateShadowProjector(AShadowProjector* Shadow)
 {
+    // port: a projector already destroyed is left alone. a pawn whose shadows are turned off destroys its projector
+    // but keeps the reference until the level's cleanup; turned on again before that, its script sets the dead
+    // projector up again, and the attach below would put it back in the level's projector list, which still points
+    // at it once the cleanup frees it. the xbox and the pc (engine 0x104fc230) have no such test.
+    if (Shadow->bDeleteMe)
+        return;
     AActor* ShadowActor = Shadow->ShadowActor;
     if (!ShadowActor || ShadowActor->bHidden)
         return;
