@@ -18,7 +18,8 @@ UGlobalTempObjects* GGlobalTempObjects;
 UBOOL               GIsLoadingLevel;
 UBOOL               GUseFrontEnd;
 
-// 0x000a3fe2
+// 0x000a3fe2, pc (engine 0x103f8ba0): the engine itself is the root, and Serialize names what it holds. without that
+// OBJ GARBAGE threw the running engine away.
 void UEngine::Init()
 {
     FURL::StaticInit();
@@ -29,7 +30,7 @@ void UEngine::Init()
     if (!GTempLineBatcher)
         GTempLineBatcher = new FTempLineBatcher;
     Cylinder = new(GetTransientPackage()) UPrimitive;
-    Cylinder->AddToRoot();
+    AddToRoot();
     GGlobalTempObjects = new(GetTransientPackage()) UGlobalTempObjects;
     GLog->Logf(NAME_Init, TEXT("Unreal engine initialized"));
 }

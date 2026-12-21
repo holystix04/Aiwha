@@ -925,7 +925,8 @@ UBOOL UDemoRecDriver::UpdateDemoTime(FLOAT* DeltaTime)
         ULevel* Level = Notify->NotifyGetLevel();
         BYTE NetMode = static_cast<ALevelInfo*>(Level->Actors[0])->NetMode;
         Accumulator += *DeltaTime;
-        if (NetMode != 1 && appSeconds() - LastDemoFrameTime < 1.f / NetServerMaxTickRate)
+        // pc (engine 0x1056b4d8): the interval is not rounded to a float
+        if (NetMode != 1 && appSeconds() - LastDemoFrameTime < 1.0 / NetServerMaxTickRate)
             return 0;
 
         FrameNum++;

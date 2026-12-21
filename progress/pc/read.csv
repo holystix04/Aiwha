@@ -1348,9 +1348,10 @@ d3ddrv,1001a420,FD3DRenderInterface::CacheTexture,#74,as ours
 d3ddrv,1001f930,FD3DRenderInterface::SetGlobalColor,#74,fixed
 d3ddrv,10025b80,FD3DRenderInterface::SetLight,#105,fixed
 d3ddrv,1002dc80,FD3DTexture::Cache,#74,as ours
-engine,10301a00,virtual UNetDriver::IsDemoDriver(void),#123,as ours
-engine,10301a10,virtual UNetDriver::PreServerTravel(void),#123,as ours
+engine,10301a00,virtual UNetDriver::IsDemoDriver(void),#123 #120,as ours
+engine,10301a10,virtual UNetDriver::PreServerTravel(void),#123 #120,as ours
 engine,10301a90,FOutBunch::operator=(class FOutBunch const &),#123,as ours
+engine,10302860,virtual UDemoRecDriver::IsDemoDriver(void),#120,as ours
 engine,10303390,UControlChannel::StaticConstructor(void),#25,as ours
 engine,10303420,UActorChannel::StaticConstructor(void),#25,as ours
 engine,103034b0,UFileChannel::StaticConstructor(void),#25,as ours
@@ -1953,8 +1954,14 @@ engine,103975e0,FBspSection::Serialize(class FArchive &),#95,as ours
 engine,10398a70,FUN_10398a70,#25,as ours
 engine,103a5bf0,FUN_103a5bf0,#108,as ours
 engine,103a6510,FServerResponseLine::operator=(struct FServerResponseLine const &),#123,as ours
+engine,103a7410,"FFrameGrid::GetVertexPosLocal(int, int)",#121,as ours
+engine,103a7a00,"FFrameGrid::SonicPulseVertex(int, int, float)",#121,as ours
+engine,103a7a70,"FFrameGrid::GetNearestIndex(class FVector const &, int &, int &)",#121,as ours
 engine,103a8bd0,"FFrameGrid::SonicPulse(class FVector const &, float, float)",#25,as ours
 engine,103a8df0,FFrameGrid::UpdateSimulation(float),#112 #109,fixed
+engine,103a9450,"virtual FFrameGrid::Tick(float, enum ELevelTick)",#121,as ours
+engine,103a9780,FFrameGrid::Init(void),#121,as ours
+engine,103a9c50,"FFrameGrid::Render(class UMaterial *, class FBaseTexture *, class FRenderInterface *)",#121,as ours
 engine,103aa360,IMusePlay,#25 #107,as ours
 engine,103aa3c0,IMuseSetDoneCallback,#108 #107,as ours
 engine,103aa3d0,IMuseClearPaths,#108 #107,as ours
@@ -2777,7 +2784,7 @@ engine,103f7220,FUN_103f7220,#108,as ours
 engine,103f77e0,virtual UEngine::InitAudio(void),#108 #107 #114,as ours
 engine,103f7920,virtual UEngine::Serialize(class FArchive &),#108 #114,as ours
 engine,103f79f0,UServerCommandlet::Main,#123,as ours
-engine,103f8ba0,virtual UEngine::Init(void),#25,as ours
+engine,103f8ba0,virtual UEngine::Init(void),#25 #120,fixed
 engine,103f9260,virtual UEngine::Destroy(void),#25,as ours
 engine,103f9350,"virtual UEngine::Exec(char const *, class FOutputDevice &)",#108 #114,as ours
 engine,103fa420,ATerrainInfo::HeightmapToWorld(class FVector const &),#109,as ours
@@ -2936,6 +2943,7 @@ engine,10428300,"AActor::execMoveCacheEntry(struct FFrame &, void *)",#108,as ou
 engine,10428960,FUN_10428960,#108,as ours
 engine,10429c30,"UHelmet::PlaySound(class AActor *, class USound *, int)",#91,as ours
 engine,10429cd0,"UHelmet::StopSound(class AActor *, class USound *, float)",#91,as ours
+engine,10429e00,"UHelmet::DrawTimerRing(class UViewport *, int, int, class FColor, class FColor, float, float)",#121,as ours
 engine,1042a5f0,virtual UHelmet::Destroy(void),#91,as ours
 engine,1042a690,"UHelmet::GetMarkerIconUVs(class ASquadMarker *, class UMaterial *, float &, float &, float &, float &, int, int)",#91,as ours
 engine,1042a780,"UHelmet::StartScreenFade(float, class FColor const &)",#91,as ours
@@ -2945,26 +2953,34 @@ engine,1042a860,UHelmet::GetTargetedIconActor(void),#91,as ours
 engine,1042a910,UHelmet::UpdateWeaponAmmo(class UViewport *),#25,fixed
 engine,1042adf0,"UHelmet::execShowSquadCommandPrompt(struct FFrame &, void *)",#91,as ours
 engine,1042af30,"UHelmet::DrawIncapOrDeathText(class UViewport *, class APlayerController *, float, float)",#91,as ours
+engine,1042b2e0,"UHelmet::DrawSubtitleText(class UViewport *, class APlayerController *, float, float, bool)",#121,as ours
 engine,1042b4d0,"UHelmet::DrawCurrentObjectiveText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042b730,"UHelmet::DrawPickupText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
+engine,1042ba60,"UHelmet::DrawPromptText(class UViewport *, float, float, class FColor const &, class FString const &, class TArrayNoInit<class FString> const *const)",#121,as ours
+engine,1042bcd0,"UHelmet::DrawCheckpointSaveText(class UViewport *, class APlayerController *, float, float, float)",#121,as ours
 engine,1042bdb0,UHelmet::SetupVisionMode(class UViewport *),#91,as ours
 engine,1042c0a0,"UHelmet::DrawSniperZoom(class UViewport *, class APlayerController *, float, float, float, float, int)",#91,as ours
 engine,1042d1f0,"UHelmet::DrawWookieeBowcasterZoom(class UViewport *, class APlayerController *, float, float, float, float, int)",#25,as ours
 engine,1042d430,"UHelmet::execPotentialSubtitledSoundPlayed(struct FFrame &, void *)",#25 #107,as ours
 engine,1042d810,"UHelmet::DrawStanceText(class UViewport *, class APlayerController *, float, float)",#25,fixed
+engine,1042db90,"UHelmet::DrawGenericPromptText(class UViewport *, class APlayerController *, float, float, bool)",#121,as ours
 engine,1042dd30,"UHelmet::DrawPickupPromptText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042e0d0,"UHelmet::DrawRemoveScavPromptText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
+engine,1042e220,"UHelmet::DrawMarkerText(class UViewport *, class APlayerController *, float, float, bool)",#121,as ours
 engine,1042e550,"UHelmet::DrawActivateText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042e700,"UHelmet::DrawDetonateText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042e860,"UHelmet::DrawTurretText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042e9c0,"UHelmet::DrawReviveText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042eb20,"UHelmet::DrawTacticalVisionMode(class UViewport *, class APlayerController *, float, float, float, float, bool)",#25,as ours
 engine,1042f2c0,"UHelmet::DoIncapMenu(class UViewport *, float, float, bool)",#25,fixed
+engine,1042fbc0,"UHelmet::DrawTextInfo(class UViewport *, class APlayerController *, float, float)",#121,as ours
 engine,10430520,"UHelmet::DrawIncap(float, class UViewport *, float, float, bool)",#91,as ours
 engine,10430760,"UHelmet::LoadLevelSpecificSubtitles(class FString const &, int, int, int &)",#25,as ours
 engine,10430b60,"UHelmet::DrawHUD(class UViewport *, class FRenderInterface *)",#25,fixed
+engine,10435760,UHelmet::LoadSubtitles(class FString const &),#121,as ours
 engine,10435f60,"UHelmet::DrawHelmet(class UViewport *, class FRenderInterface *)",#25,fixed
 engine,10439c60,"UHelmet::execLoadSubtitles(struct FFrame &, void *)",#91,as ours
+engine,10439db0,UHelmet::DeleteSplatters(void),#121,as ours
 engine,10439dc0,"UHelmet::DrawHelmetFX(class UViewport *, class FRenderInterface *)",#91,as ours
 engine,1043a0b0,"UHelmet::AddSplat(class UMaterial *, class FVector, float, float, float)",#25,as ours
 engine,1043a1a0,"UHelmet::DoHelmetFX(class UViewport *, class FRenderInterface *)",#91,as ours
@@ -3074,7 +3090,7 @@ engine,1044bbf0,"virtual APawn::Tick(float, enum ELevelTick)",#62,as ours
 engine,1044bc40,"virtual APlayerController::Tick(float, enum ELevelTick)",#108,as ours
 engine,1044c190,virtual ULevel::TickNetClient(float),#81,as ours
 engine,1044c460,virtual ULevel::ServerTickClients(float),#99,as ours
-engine,1044d2c0,UNetConnection::SetActorDirty(class AActor *),#123,as ours
+engine,1044d2c0,UNetConnection::SetActorDirty(class AActor *),#123 #120,as ours
 engine,1044d2f0,virtual ULevel::TickNetServer(float),#81,as ours
 engine,1044d750,virtual ULevel::TickDemoRecord(float),#81,as ours
 engine,1044d9a0,virtual ULevel::TickDemoPlayback(float),#81,as ours
@@ -3866,6 +3882,16 @@ engine,104f9910,"AActor::execForceFeedbackSupported(struct FFrame &, void *)",#1
 engine,104f9a30,"APlayerController::execGetSaveGames(struct FFrame &, void *)",#95,as ours
 engine,104f9de0,"AActor::execDrawDebugLine(struct FFrame &, void *)",#108,as ours
 engine,104f9f30,AActor::AttachProjector(class AProjector *),#108 #112 #109,as ours
+engine,104fa090,virtual UScriptedTexture::GetRenderInterface(void),#121,as ours
+engine,104fa0a0,virtual UScriptedTexture::Destroy(void),#121,as ours
+engine,104fa130,virtual UScriptedTexture::PostEditChange(void),#121,as ours
+engine,104fa160,"UScriptedTexture::execSetSize(struct FFrame &, void *)",#121,as ours
+engine,104fa3a0,UScriptedTexture::execDrawText,#121,as ours
+engine,104fa3b0,"UScriptedTexture::execDrawText(struct FFrame &, void *)",#121,as ours
+engine,104fa5b0,"UScriptedTexture::execTextSize(struct FFrame &, void *)",#121,as ours
+engine,104fa7e0,"UScriptedTexture::execDrawTile(struct FFrame &, void *)",#121,as ours
+engine,104fabf0,"virtual UScriptedTexture::Get(double, class UViewport *)",#121,as ours
+engine,104faeb0,"UScriptedTexture::execDrawPortal(struct FFrame &, void *)",#121,as ours
 engine,104fb410,"ASecurity::execNativePerform(struct FFrame &, void *)",#21,as ours
 engine,104fb8d0,virtual AShadowProjector::GetProjTexture(void),#109,as ours
 engine,104fb8e0,virtual UShadowBitmapMaterial::Destroy(void),#112,as ours
@@ -4233,18 +4259,23 @@ engine,10565680,virtual FOutBunch::operator<<(class FName &),#35 #99,as ours
 engine,10565710,virtual FOutBunch::operator<<(class UObject *&),#35 #99,as ours
 engine,105658c0,"virtual UChannel::Init(class UNetConnection *, int, int)",#99,as ours
 engine,105658f0,UChannel::RouteDestroy(void),#99,as ours
+engine,105659b0,virtual UChannel::SetClosingFlag(void),#120,as ours
 engine,105659c0,UChannel::ReceivedAcks(void),#99,as ours
+engine,10565a90,UChannel::AssertInSequenced(void),#120,as ours
 engine,10565aa0,UChannel::ReceivedSequencedBunch(class FInBunch &),#99,as ours
 engine,10565bb0,UChannel::ReceivedRawBunch(class FInBunch &),#99,as ours
 engine,10565d90,virtual UChannel::Describe(void),#21,as ours
 engine,10565e70,UChannel::IsNetReady(int),#99,as ours
+engine,10565f10,static UChannel::IsKnownChannelType(int),#120,as ours
+engine,10565f60,"virtual UControlChannel::Init(class UNetConnection *, int, int)",#120,as ours
 engine,10565fe0,virtual UControlChannel::Describe(void),#21,as ours
 engine,105660d0,"virtual UActorChannel::Init(class UNetConnection *, int, int)",#99,as ours
 engine,105661a0,virtual UActorChannel::Describe(void),#21,as ours
+engine,10566350,"virtual UFileChannel::Init(class UNetConnection *, int, int)",#120,as ours
 engine,105663d0,virtual UFileChannel::Describe(void),#21,as ours
-engine,10566540,virtual UNetConnection::AssertValid(void),#123,as ours
+engine,10566540,virtual UNetConnection::AssertValid(void),#123 #120,as ours
 engine,10566550,virtual UNetConnection::InitOut(void),#99,as ours
-engine,105665f0,"virtual UNetConnection::Serialize(char const *, enum EName)",#123,as ours
+engine,105665f0,"virtual UNetConnection::Serialize(char const *, enum EName)",#123 #120,as ours
 engine,10566690,virtual UNetConnection::IsNetReady(int),#99,as ours
 engine,10566750,UNetConnection::PreSend(int),#99,as ours
 engine,10566850,UNetConnection::PostSend(void),#99,as ours
@@ -4252,17 +4283,20 @@ engine,105668f0,"UNetConnection::SendRawBunch(class FOutBunch &, int)",#21 #99,a
 engine,10566af0,FGuid<<,#123,as ours
 engine,10566c80,"virtual UDemoRecConnection::LowLevelSend(void *, int)",#99,as ours
 engine,10566df0,"UDemoRecDriver::InitBase(int, class FNetworkNotify *, class FURL &, class FString &)",#21 #99,as ours
+engine,10566e90,UDemoRecDriver::StaticConstructor(void),#120,as ours
+engine,10566f50,virtual UDemoRecDriver::LowLevelDestroy(void),#120,as ours
+engine,10567020,virtual UDemoRecDriver::LowLevelGetNetworkNumber(void),#120,as ours
 engine,10567150,FUN_10567150,#108,as ours
 engine,10567240,UDownload::StaticConstructor(void),#35,fixed
 engine,10567390,"virtual UDownload::ReceiveFile(class UNetConnection *, int, char const *, int)",#99,as ours
 engine,10567430,"virtual UDownload::ReceiveData(unsigned char *, int)",#21 #99,as ours
 engine,105677f0,UChannelDownload::StaticConstructor(void),#35,fixed
-engine,10567990,static UNetDriver::GetNetworkState(void),#123,as ours
-engine,105679a0,static UNetDriver::SetNetworkState(enum kNetworkState),#123,as ours
+engine,10567990,static UNetDriver::GetNetworkState(void),#123 #120,as ours
+engine,105679a0,static UNetDriver::SetNetworkState(enum kNetworkState),#123 #120,as ours
 engine,105679b0,UNetDriver::StaticConstructor(void),#21,as ours
-engine,10567de0,virtual UNetDriver::AssertValid(void),#123,as ours
+engine,10567de0,virtual UNetDriver::AssertValid(void),#123 #120,as ours
 engine,10567df0,"virtual UNetDriver::InitConnect(class FNetworkNotify *, class FURL &, class FString &)",#21,as ours
-engine,10567e00,"virtual UNetDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)",#123,as ours
+engine,10567e00,"virtual UNetDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)",#123 #120,as ours
 engine,10567e40,UNetPendingLevel::TrySkipFile,#30,as ours
 engine,10567e50,UNetPendingLevel::TrySkipFile,#99,as ours
 engine,10567f00,UNetPendingLevel::NotifySendingFile,#99,as ours
@@ -4275,6 +4309,7 @@ engine,10568c20,virtual UChannel::Tick(void),#21 #99,as ours
 engine,10568d30,"UChannel::SendBunch(class FOutBunch *, int)",#21 #99,as ours
 engine,10569020,virtual UChannel::ReceivedNak(int),#21 #99,as ours
 engine,105690e0,virtual UControlChannel::ReceivedBunch(class FInBunch &),#99,as ours
+engine,105691b0,"virtual UControlChannel::Serialize(char const *, enum EName)",#120,as ours
 engine,105692a0,virtual UActorChannel::Tick(void),#99,as ours
 engine,10569320,virtual UFileChannel::ReceivedBunch(class FInBunch &),#99,as ours
 engine,105696a0,virtual UFileChannel::Tick(void),#99,as ours
@@ -4296,14 +4331,14 @@ engine,1056b0c0,virtual UChannel::Close(void),#99,as ours
 engine,1056b180,UActorChannel::UActorChannel(void),#99,as ours
 engine,1056b1d0,virtual UActorChannel::Close(void),#99,as ours
 engine,1056b260,UNetConnection::PurgeAcks(void),#99,as ours
-engine,1056b320,UDemoRecDriver::UpdateDemoTime(float *),#99,not compared
+engine,1056b320,UDemoRecDriver::UpdateDemoTime(float *),#99 #120,fixed
 engine,1056b5a0,UDemoRecDriver::SpawnDemoRecSpectator(class UNetConnection *),#99,as ours
 engine,1056b8c0,virtual UPackageMapLevel::CanSerializeObject(class UObject *),#99,as ours
 engine,1056b910,"virtual UPackageMapLevel::SerializeObject(class FArchive &, class UClass *, class UObject *&)",#21 #99,as ours
 engine,1056c0f0,virtual UActorChannel::Serialize(class FArchive &),#21,as ours
 engine,1056c150,UDemoPlayPendingLevel::Tick,#114,as ours
 engine,1056c1f0,UNetDriver::UNetDriver(void),#21,as ours
-engine,1056c340,virtual UNetDriver::Serialize(class FArchive &),#123,as ours
+engine,1056c340,virtual UNetDriver::Serialize(class FArchive &),#123 #120,fixed
 engine,1056c3f0,virtual UNetDriver::NotifyActorDestroyed(class AActor *),#99,as ours
 engine,1056c5f0,FUN_1056c5f0,#108,as ours
 engine,1056c880,virtual UChannel::Destroy(void),#99,as ours
@@ -4336,7 +4371,7 @@ engine,10571240,FCodecFull::Decode,#99,as ours
 engine,105712e0,FCodecFull::AddCodec,#99,as ours
 engine,10571380,UNetPendingLevel::NotifyReceivedFile,#21 #99,as ours
 engine,10571520,UNetConnection::UNetConnection(void),#99,as ours
-engine,10571660,virtual UNetConnection::Serialize(class FArchive &),#123,as ours
+engine,10571660,virtual UNetConnection::Serialize(class FArchive &),#123 #120,port:
 engine,105717a0,"UNetConnection::ReceivedRawPacket(void *, int)",#99,as ours
 engine,10571900,virtual UNetConnection::FlushNet(void),#99,as ours
 engine,10571df0,virtual UNetConnection::Tick(void),#99,as ours
