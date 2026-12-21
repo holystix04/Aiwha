@@ -2053,43 +2053,43 @@ ctgame,10045780,virtual UStateWookieeAttack::UpdateSelf(float),#87 #145,as ours
 ctgame,10045e10,virtual UStateWookieeAttack::ProcessStimulus(class UStimulus *),#87 #145,as ours
 ctmarkers,10001000,virtual AMarkerDemolitionNative::OnCancel(class APawn *),#87,as ours
 ctmarkers,10001220,virtual AMarkerDemolitionNative::FinishMarker(void),#22 #87,as ours
-ctmarkers,10001320,virtual AMarkerDemolitionNative::Update(void),#12 #87,as ours
+ctmarkers,10001320,virtual AMarkerDemolitionNative::Update(void),#12 #87 #148,as ours
 ctmarkers,100018b0,virtual AMarkerDisarmTrapNative::Initiate(class APawn *),#87,as ours
 ctmarkers,100018d0,virtual AMarkerDisarmTrapNative::OnCancel(class APawn *),#87,as ours
-ctmarkers,10001a20,"virtual AMarkerDisarmTrapNative::ParticipantResume(class APawn *, class UGoalObject *)",#12 #87,as ours
+ctmarkers,10001a20,"virtual AMarkerDisarmTrapNative::ParticipantResume(class APawn *, class UGoalObject *)",#12 #87 #148,as ours
 ctmarkers,10001c60,virtual AMarkerDisarmTrapNative::FinishMarker(void),#87,as ours
-ctmarkers,10001cf0,virtual AMarkerDisarmTrapNative::Update(void),#14 #87,as ours
+ctmarkers,10001cf0,virtual AMarkerDisarmTrapNative::Update(void),#14 #87 #148,as ours
 ctmarkers,10002160,virtual AMarkerDoorBreachNative::Initiate(class APawn *),#87,as ours
-ctmarkers,100021a0,virtual AMarkerDoorBreachNative::Update(void),#87,as ours
+ctmarkers,100021a0,virtual AMarkerDoorBreachNative::Update(void),#87 #148,as ours
 ctmarkers,100026f0,"virtual AMarkerDoorBreachNative::ParticipantResume(class APawn *, class UGoalObject *)",#87,as ours
 ctmarkers,100027b0,virtual AMarkerHackDoorNative::OnCancel(class APawn *),#87,as ours
 ctmarkers,10002800,virtual AMarkerHackDoorNative::FinishMarker(void),#22 #87,as ours
-ctmarkers,100028a0,virtual AMarkerHackDoorNative::Update(void),#12 #87,as ours
+ctmarkers,100028a0,virtual AMarkerHackDoorNative::Update(void),#12 #87 #148,as ours
 ctmarkers,10002cc0,virtual AMarkerHackTerminalNative::OnCancel(class APawn *),#87,as ours
 ctmarkers,10002d10,virtual AMarkerHackTerminalNative::FinishMarker(void),#22 #87,as ours
-ctmarkers,10002db0,virtual AMarkerHackTerminalNative::Update(void),#12 #87,as ours
-ctmarkers,10003250,virtual AMarkerSetProximityMineNative::Update(void),#87,as ours
-ctmarkers,100034b0,virtual AMarkerTriggerLoop::Update(void),#87,as ours
-ctmarkers,10003670,virtual AMarkerTriggerLoop::CanInitiateFor(class APawn *),#87,as ours
-ctmarkers,10003780,virtual AMarkerTriggerLoop::FinishMarker(void),#87,as ours
+ctmarkers,10002db0,virtual AMarkerHackTerminalNative::Update(void),#12 #87 #148,as ours
+ctmarkers,10003250,virtual AMarkerSetProximityMineNative::Update(void),#87 #148,as ours
+ctmarkers,100034b0,virtual AMarkerTriggerLoop::Update(void),#87 #148,as ours
+ctmarkers,10003670,virtual AMarkerTriggerLoop::CanInitiateFor(class APawn *),#87 #148,as ours
+ctmarkers,10003780,virtual AMarkerTriggerLoop::FinishMarker(void),#87 #148,as ours
 ctmarkers,10003870,virtual AMarkerTurretNative::Initiate(class APawn *),#87,as ours
 ctmarkers,100038a0,virtual AMarkerTurretNative::FinishMarker(void),#87,as ours
-ctmarkers,100038d0,virtual AMarkerTurretNative::Update(void),#87,as ours
+ctmarkers,100038d0,virtual AMarkerTurretNative::Update(void),#87 #148,as ours
 ctmarkers,10003a70,virtual AMarkerWeapon::FinishMarker(void),#87,as ours
 ctmarkers,10003b00,virtual AMarkerWeapon::Initiate(class APawn *),#87,as ours
-ctmarkers,10003b60,virtual AMarkerWeapon::Update(void),#87,as ours
+ctmarkers,10003b60,virtual AMarkerWeapon::Update(void),#87 #148,as ours
 ctmarkers,10005640,virtual UStateMarkerAttack::DebugColor(void) const,#87,as ours
 ctmarkers,10005950,virtual UStateMarkerAttack::OnSetup(void),#87,as ours
 ctmarkers,10005960,"virtual UStateMarkerAttack::ModifySquadActionInfo(int &, int &, class FString &)",#12 #87,as ours
-ctmarkers,100059b0,virtual UStateMarkerAttack::OnShutdown(void),#12 #87,as ours
+ctmarkers,100059b0,virtual UStateMarkerAttack::OnShutdown(void),#12 #87 #148,as ours
 ctmarkers,10005a90,virtual UStateMarkerAttack::UpdatePre(float),#87,as ours
-ctmarkers,10005ab0,UStateMarkerAttack::DoReload(void),#12 #87,as ours
-ctmarkers,10005ca0,virtual UStateMarkerAttack::OnActivate(void),#12 #87,as ours
-ctmarkers,10005e40,UStateMarkerAttack::SelectWeapon(void),#12 #87,as ours
+ctmarkers,10005ab0,UStateMarkerAttack::DoReload(void),#12 #87 #148,as ours
+ctmarkers,10005ca0,virtual UStateMarkerAttack::OnActivate(void),#12 #87 #148,as ours
+ctmarkers,10005e40,UStateMarkerAttack::SelectWeapon(void),#12 #87 #148,as ours
 ctmarkers,100060d0,UStateMarkerAttack::ChooseEnemy(void),#87,as ours
-ctmarkers,100060f0,virtual UStateMarkerAttack::UpdateSelf(float),#87,as ours
-ctmarkers,10006890,virtual UStateMarkerAttack::ProcessStimulus(class UStimulus *),#12 #87,as ours
-d3ddrv,10006020,FD3DRenderInterface::SetParticleMaterial,#74,as ours
+ctmarkers,100060f0,virtual UStateMarkerAttack::UpdateSelf(float),#87 #148,as ours
+ctmarkers,10006890,virtual UStateMarkerAttack::ProcessStimulus(class UStimulus *),#12 #87 #148,as ours
+d3ddrv,10006020,FD3DRenderInterface::SetParticleMaterial,#74 #148,fixed
 d3ddrv,1000a310,FD3DRenderInterface::HandleCombinedMaterial,#74 #105,fixed
 d3ddrv,1000c3d0,FD3DRenderInterface::SetProjectorMultiMaterial,#105,fixed
 d3ddrv,1000df70,FD3DRenderInterface::SetProjectorMaterial,#105,fixed
@@ -2097,12 +2097,12 @@ d3ddrv,100105b0,FUN_100105b0,#105,fixed
 d3ddrv,100114e0,FD3DRenderInterface::SetShaderMaterial,#74 #105,fixed
 d3ddrv,10013360,FD3DRenderInterface::SetSimpleMaterial,#74,fixed
 d3ddrv,10013bc0,FD3DRenderInterface::SetTerrainMaterial,#74 #105,fixed
-d3ddrv,100168f0,virtual UD3DRenderDevice::Flush(class UViewport *),#74,as ours
+d3ddrv,100168f0,virtual UD3DRenderDevice::Flush(class UViewport *),#74 #148,as ours
 d3ddrv,1001a260,FUN_1001a260,#105,fixed
 d3ddrv,1001a420,FD3DRenderInterface::CacheTexture,#74,as ours
 d3ddrv,1001f930,FD3DRenderInterface::SetGlobalColor,#74,fixed
 d3ddrv,10025b80,FD3DRenderInterface::SetLight,#105,fixed
-d3ddrv,1002dc80,FD3DTexture::Cache,#74,as ours
+d3ddrv,1002dc80,FD3DTexture::Cache,#74 #148,fixed
 engine,10301170,"AFileLog::execOpenLog(struct FFrame &, void *)",#127,as ours
 engine,10301320,"AFileLog::execCloseLog(struct FFrame &, void *)",#127,as ours
 engine,10301400,"AFileLog::execLogf(struct FFrame &, void *)",#127,as ours
@@ -6397,8 +6397,8 @@ engine,1064ca40,UStimulus::Params_init,#64 #140,as ours
 gameplay,100014a0,UScriptedAction::InitActionFor(class AScriptedController *),#12 #100,fixed
 gameplay,10001530,UScriptedAction::GetActionActor(void),#12 #100,fixed
 gameplay,10002320,"UACTION_EnableAIVoice::execInitActionFor(struct FFrame &, void *)",#91 #100,as ours
-gameplay,100025d0,"virtual AScriptedSequence::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#100,as ours
-gameplay,10002bd0,virtual UScriptedAction::GetDescription(void) const,#100,as ours
+gameplay,100025d0,"virtual AScriptedSequence::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#100 #148,as ours
+gameplay,10002bd0,virtual UScriptedAction::GetDescription(void) const,#100 #148,as ours
 gamespymgr,10001290,GameSpyMgr::GetServerQueryNumResults(void) const,#131,as ours
 gamespymgr,100012b0,"GameSpyMgr::GetExtPlayerQueryResult(int, int)",#131,as ours
 gamespymgr,10001460,"static GameSpyMgr::SBCallback(struct _ServerBrowser *, enum SBCallbackReason, struct _SBServer *, void *)",#131,as ours
@@ -6421,12 +6421,12 @@ ipdrv,107015d0,FUN_107015d0,#17,fixed
 ipdrv,10701690,getlocalhostaddr,#17,fixed
 ipdrv,10701990,getlocalbindaddr,#17,fixed
 ipdrv,10701af0,URLEncode,#113,as ours
-ipdrv,10701c40,UHTTPDownload::ReceiveFile,#17,as ours
+ipdrv,10701c40,UHTTPDownload::ReceiveFile,#17 #148,as ours
 ipdrv,10701f10,UHTTPDownload::FetchData,#113,as ours
 ipdrv,107024d0,UHTTPDownload::Serialize,#113,as ours
 ipdrv,107026b0,UHTTPDownload::Tick,#113,as ours
 ipdrv,107030a0,"AInternetLink::execIsDataPending(struct FFrame &, void *)",#99,as ours
-ipdrv,10703180,"AInternetLink::execParseURL(struct FFrame &, void *)",#99,as ours
+ipdrv,10703180,"AInternetLink::execParseURL(struct FFrame &, void *)",#99 #148,as ours
 ipdrv,10703460,"AInternetLink::execGetLastError(struct FFrame &, void *)",#99,as ours
 ipdrv,10703600,virtual FTcpLink::WaitForConnections(int),#113,as ours
 ipdrv,10703750,virtual FTcpLink::Close(int),#113,as ours
@@ -6459,18 +6459,18 @@ ipdrv,107041d0,virtual FTcpLink::OnClosed(void),#113,as ours
 ipdrv,107041e0,virtual FTcpLink::OnDataReceived(void),#113,as ours
 ipdrv,10704250,AInternetLink::ResolveFailed(void),#113,as ours
 ipdrv,10704450,virtual AInternetLink::Destroy(void),#99,as ours
-ipdrv,107044f0,"AInternetLink::execIpAddrToString(struct FFrame &, void *)",#99,as ours
-ipdrv,10704620,"AInternetLink::execStringToIpAddr(struct FFrame &, void *)",#99,as ours
-ipdrv,107047a0,"AInternetLink::execGetLocalIP(struct FFrame &, void *)",#99,as ours
+ipdrv,107044f0,"AInternetLink::execIpAddrToString(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,10704620,"AInternetLink::execStringToIpAddr(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,107047a0,"AInternetLink::execGetLocalIP(struct FFrame &, void *)",#99 #148,as ours
 ipdrv,107048b0,"static FInternetLink::ThrottleBandwidth(int, int)",#17,fixed
 ipdrv,107049d0,FTcpLink::FTcpLink(struct FSocketData),#17,fixed
-ipdrv,10704ab0,virtual FTcpLink::Listen(int),#17,as ours
-ipdrv,10704be0,virtual FTcpLink::Poll(int),#17,as ours
-ipdrv,10704f50,virtual FTcpLink::ReceivePendingData(void),#17,as ours
+ipdrv,10704ab0,virtual FTcpLink::Listen(int),#17 #148,as ours
+ipdrv,10704be0,virtual FTcpLink::Poll(int),#17 #148,as ours
+ipdrv,10704f50,virtual FTcpLink::ReceivePendingData(void),#17 #148,as ours
 ipdrv,10705120,virtual FTcpLink::Resolve(char const *),#113,as ours
-ipdrv,10705200,virtual FTcpLink::Connect(struct FIpAddr),#17,as ours
-ipdrv,10705390,virtual FTcpLink::SendPendingData(void),#17,as ours
-ipdrv,107054e0,"virtual FTcpLink::Send(unsigned char *, int)",#17,as ours
+ipdrv,10705200,virtual FTcpLink::Connect(struct FIpAddr),#17 #148,as ours
+ipdrv,10705390,virtual FTcpLink::SendPendingData(void),#17 #148,as ours
+ipdrv,107054e0,"virtual FTcpLink::Send(unsigned char *, int)",#17 #148,as ours
 ipdrv,10705680,"virtual FTcpLink::Recv(unsigned char *, int)",#113,as ours
 ipdrv,10705730,virtual FArchiveTcpReader::CompletePacketsAvailable(void),#113,as ours
 ipdrv,10705760,FArchiveTcpWriter::FArchiveTcpWriter(class FTcpLink *),#17,as ours
@@ -6478,14 +6478,14 @@ ipdrv,107057f0,virtual FArchiveTcpWriter::~FArchiveTcpWriter(void),#17,as ours
 ipdrv,10705920,FUdpLink::FUdpLink(struct FSocketData),#17,fixed
 ipdrv,10705970,virtual FUdpLink::BindPort(int),#113,as ours
 ipdrv,10705b00,AInternetLink::Resolved(struct FIpAddr const &),#113,as ours
-ipdrv,10705d70,"virtual AInternetLink::Tick(float, enum ELevelTick)",#99,as ours
-ipdrv,10705f00,"AInternetLink::execResolve(struct FFrame &, void *)",#99,as ours
+ipdrv,10705d70,"virtual AInternetLink::Tick(float, enum ELevelTick)",#99 #148,as ours
+ipdrv,10705f00,"AInternetLink::execResolve(struct FFrame &, void *)",#99 #148,as ours
 ipdrv,107061f0,"virtual FArchiveTcpReader::Serialize(void *, int)",#113,as ours
 ipdrv,107063e0,FArchiveTcpReader::FArchiveTcpReader(class FTcpLink *),#17,as ours
 ipdrv,10706410,virtual FArchiveTcpReader::GetMaxSerializeSize(void),#113,as ours
-ipdrv,10706420,virtual FArchiveTcpReader::ReceiveDataFromLink(void),#17,as ours
+ipdrv,10706420,virtual FArchiveTcpReader::ReceiveDataFromLink(void),#17 #148,as ours
 ipdrv,107065a0,virtual FArchiveTcpReader::~FArchiveTcpReader(void),#17,as ours
-ipdrv,10706650,virtual FTcpLink::SetLinkMode(enum ETcpLinkMode),#17,as ours
+ipdrv,10706650,virtual FTcpLink::SetLinkMode(enum ETcpLinkMode),#17 #148,as ours
 ipdrv,107067b0,FIpAddr::operator==(struct FIpAddr &),#17,fixed
 ipdrv,107067d0,"operator<<(class FArchive &, struct FIpAddr &)",#17,fixed
 ipdrv,10706840,FArchiveTcpSocket::SetArVer(int),#17,fixed
@@ -6514,11 +6514,11 @@ ipdrv,10709de0,"AMasterServerClient::execLaunchAutoUpdate(struct FFrame &, void 
 ipdrv,10709f20,FMasterServerClientLink::OnConnectionFailed,#113,as ours
 ipdrv,10709f70,FMasterServerClientLink::OnResolveFailed,#17,as ours
 ipdrv,10709fd0,FMasterServerClientLink::OnClosed,#113,as ours
-ipdrv,1070a4d0,FServerQueryLink::Poll,#17,as ours
+ipdrv,1070a4d0,FServerQueryLink::Poll,#17 #148,as ours
 ipdrv,1070a710,FServerQueryLink::PingServer,#113,as ours
 ipdrv,1070a8c0,FServerQueryLink::CancelPings,#17,as ours
 ipdrv,1070a960,AServerQueryClient::Init(void),#113,as ours
-ipdrv,1070aa00,"AServerQueryClient::execPingServer(struct FFrame &, void *)",#17,as ours
+ipdrv,1070aa00,"AServerQueryClient::execPingServer(struct FFrame &, void *)",#17 #148,as ours
 ipdrv,1070abb0,"AServerQueryClient::execCancelPings(struct FFrame &, void *)",#17,as ours
 ipdrv,1070abf0,FMasterServerClientLink::OnDataReceived,#113,fixed
 ipdrv,1070b7b0,WriteAutoPatchFile,#113,as ours
@@ -6544,58 +6544,58 @@ ipdrv,1070e3b0,FMasterServerUplinkLink::Poll,#113,as ours
 ipdrv,1070e440,FMasterServerUplinkLink::CheckOutstandingChallenges,#113,as ours
 ipdrv,1070e6a0,FMasterServerUplinkLink::CheckRefresh,#113,as ours
 ipdrv,1070e9c0,FUN_1070e9c0,#113,as ours
-ipdrv,1070ea10,FMasterServerUplinkLink::ChallengeClient,#17,as ours
+ipdrv,1070ea10,FMasterServerUplinkLink::ChallengeClient,#17 #148,as ours
 ipdrv,1070f100,virtual ATcpLink::PostScriptDestroyed(void),#99,as ours
-ipdrv,1070f1a0,"ATcpLink::execBindPort(struct FFrame &, void *)",#99,as ours
-ipdrv,1070f400,"ATcpLink::execIsConnected(struct FFrame &, void *)",#99,as ours
-ipdrv,1070f590,"ATcpLink::execListen(struct FFrame &, void *)",#99,as ours
-ipdrv,1070f720,"ATcpLink::execOpen(struct FFrame &, void *)",#99,as ours
+ipdrv,1070f1a0,"ATcpLink::execBindPort(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,1070f400,"ATcpLink::execIsConnected(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,1070f590,"ATcpLink::execListen(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,1070f720,"ATcpLink::execOpen(struct FFrame &, void *)",#99 #148,as ours
 ipdrv,1070f8c0,ATcpLink::CheckConnectionAttempt(void),#99,as ours
 ipdrv,1070f9b0,"ATcpLink::execClose(struct FFrame &, void *)",#99,as ours
-ipdrv,1070fac0,ATcpLink::ShutdownConnection(void),#17 #99,as ours
-ipdrv,1070fbf0,"ATcpLink::execReadText(struct FFrame &, void *)",#99,as ours
-ipdrv,1070fdf0,ATcpLink::FlushSendBuffer(void),#99,as ours
-ipdrv,1070fef0,"ATcpLink::execSendBinary(struct FFrame &, void *)",#99,as ours
-ipdrv,107100d0,"ATcpLink::execSendText(struct FFrame &, void *)",#99,as ours
-ipdrv,10710290,"ATcpLink::execReadBinary(struct FFrame &, void *)",#99,as ours
-ipdrv,107104b0,ATcpLink::CheckConnectionQueue(void),#17 #99,as ours
-ipdrv,107107b0,ATcpLink::PollConnections(void),#99,as ours
-ipdrv,10710a10,"virtual ATcpLink::Tick(float, enum ELevelTick)",#99,as ours
+ipdrv,1070fac0,ATcpLink::ShutdownConnection(void),#17 #99 #148,as ours
+ipdrv,1070fbf0,"ATcpLink::execReadText(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,1070fdf0,ATcpLink::FlushSendBuffer(void),#99 #148,as ours
+ipdrv,1070fef0,"ATcpLink::execSendBinary(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,107100d0,"ATcpLink::execSendText(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,10710290,"ATcpLink::execReadBinary(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,107104b0,ATcpLink::CheckConnectionQueue(void),#17 #99 #148,as ours
+ipdrv,107107b0,ATcpLink::PollConnections(void),#99 #148,as ours
+ipdrv,10710a10,"virtual ATcpLink::Tick(float, enum ELevelTick)",#99 #148,as ours
 ipdrv,10710c00,virtual UTcpipConnection::Destroy(void),#99,as ours
 ipdrv,10710c80,UTcpipConnection::AjaxSocket(void),#113,as ours
 ipdrv,10710ca0,virtual UTcpipConnection::LowLevelGetRemoteAddress(void),#17 #99,as ours
 ipdrv,10710d40,virtual UTcpipConnection::LowLevelGetRemoteAddressUInt(void),#17,fixed
-ipdrv,10710d50,virtual UTcpipConnection::LowLevelDescribe(void),#17 #99,as ours
+ipdrv,10710d50,virtual UTcpipConnection::LowLevelDescribe(void),#17 #99 #148,as ours
 ipdrv,10710e80,"virtual UTcpNetDriver::Exec(char const *, class FOutputDevice &)",#113,as ours
 ipdrv,10710ec0,virtual UTcpNetDriver::PreServerTravel(void),#113,as ours
 ipdrv,10710ed0,virtual UTcpNetDriver::LowLevelGetNetworkNumber(void),#99,as ours
 ipdrv,10710f60,virtual UTcpNetDriver::LowLevelDestroy(void),#99,as ours
 ipdrv,10711030,UTcpNetDriver::GetServerConnection(void),#113,as ours
-ipdrv,10711040,UTcpNetDriver::StaticConstructor(void),#99,as ours
+ipdrv,10711040,UTcpNetDriver::StaticConstructor(void),#99 #148,as ours
 ipdrv,107111d0,"BytesToString(unsigned char const *, int, class FString &)",#113,as ours
 ipdrv,10711310,"StringToBytes(unsigned char *, int, class FString const &)",#113,as ours
-ipdrv,10711540,"UTcpipConnection::UTcpipConnection(unsigned int, class UNetDriver *, struct sockaddr_in, enum EConnectionState, int, class FURL const &)",#99,as ours
-ipdrv,107116f0,"virtual UTcpipConnection::LowLevelSend(void *, int)",#99,as ours
-ipdrv,10711be0,"UTcpNetDriver::InitBase(int, class FNetworkNotify *, class FURL &, class FString &)",#99,as ours
+ipdrv,10711540,"UTcpipConnection::UTcpipConnection(unsigned int, class UNetDriver *, struct sockaddr_in, enum EConnectionState, int, class FURL const &)",#99 #148,as ours
+ipdrv,107116f0,"virtual UTcpipConnection::LowLevelSend(void *, int)",#99 #148,as ours
+ipdrv,10711be0,"UTcpNetDriver::InitBase(int, class FNetworkNotify *, class FURL &, class FString &)",#99 #148,as ours
 ipdrv,10711f10,UTcpNetDriver::GetSocketData(void),#17,fixed
-ipdrv,10712150,"virtual UTcpNetDriver::InitConnect(class FNetworkNotify *, class FURL &, class FString &)",#99,as ours
-ipdrv,107122d0,"virtual UTcpNetDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)",#99,as ours
-ipdrv,10712460,virtual UTcpNetDriver::TickDispatch(float),#17 #99,as ours
-ipdrv,10712c20,UDecompressCommandlet::Main,#17,as ours
-ipdrv,107130a0,UCompressCommandlet::Main,#17,as ours
+ipdrv,10712150,"virtual UTcpNetDriver::InitConnect(class FNetworkNotify *, class FURL &, class FString &)",#99 #148,as ours
+ipdrv,107122d0,"virtual UTcpNetDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)",#99 #148,as ours
+ipdrv,10712460,virtual UTcpNetDriver::TickDispatch(float),#17 #99 #148,as ours
+ipdrv,10712c20,UDecompressCommandlet::Main,#17 #148,as ours
+ipdrv,107130a0,UCompressCommandlet::Main,#17 #148,as ours
 ipdrv,107134e0,virtual AUdpLink::PostScriptDestroyed(void),#99,as ours
-ipdrv,10713570,"AUdpLink::execBindPort(struct FFrame &, void *)",#99,as ours
-ipdrv,107137c0,"AUdpLink::execSendText(struct FFrame &, void *)",#99,as ours
-ipdrv,10713940,"AUdpLink::execSendBinary(struct FFrame &, void *)",#99,as ours
-ipdrv,10713ae0,"AUdpLink::execReadText(struct FFrame &, void *)",#99,as ours
-ipdrv,10713d30,"AUdpLink::execReadBinary(struct FFrame &, void *)",#99,as ours
-ipdrv,10713fe0,"virtual AUdpLink::Tick(float, enum ELevelTick)",#99,as ours
+ipdrv,10713570,"AUdpLink::execBindPort(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,107137c0,"AUdpLink::execSendText(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,10713940,"AUdpLink::execSendBinary(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,10713ae0,"AUdpLink::execReadText(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,10713d30,"AUdpLink::execReadBinary(struct FFrame &, void *)",#99 #148,as ours
+ipdrv,10713fe0,"virtual AUdpLink::Tick(float, enum ELevelTick)",#99 #148,as ours
 ipdrv,107141d0,SocketError,#113,port:
 ipdrv,107144b0,AddressesMatch,#113,as ours
 ipdrv,107144e0,AddressesMatchIp,#113,as ours
 ipdrv,10714520,IpSetBytes,#113,as ours
 ipdrv,10714550,IpSetInt,#113,as ours
-ipdrv,10714560,IpString,#17,as ours
+ipdrv,10714560,IpString,#17 #148,as ours
 ipdrv,10714680,SetNonBlocking,#113,as ours
 ipdrv,107146a0,SetSocketReuseAddr,#113,as ours
 ipdrv,107146d0,SetSocketLinger,#113,fixed
@@ -6604,14 +6604,14 @@ ipdrv,10714710,FSocketData::GetString(int),#113,as ours
 ipdrv,107147d0,FIpAddr::GetSockAddr(void),#113,as ours
 ipdrv,10714820,FUN_10714820,#45,fixed
 ipdrv,10714900,InitSockets,#113,port:
-windrv,111016a0,"virtual UWindowsClient::CreateSaveContainer(class FString, class FString &)",#95,as ours
-windrv,11101770,"virtual UWindowsClient::GetSaveContainer(class FString, class FString &)",#95,as ours
-windrv,11102f10,"virtual UWindowsClient::GetSavesAndContainers(class FString, class TArray<class FString> &, class TArray<class FString> &)",#95,as ours
-windrv,11103100,virtual UWindowsClient::DeleteSaveAndContainer(class FString),#95,as ours
+windrv,111016a0,"virtual UWindowsClient::CreateSaveContainer(class FString, class FString &)",#95 #148,as ours
+windrv,11101770,"virtual UWindowsClient::GetSaveContainer(class FString, class FString &)",#95 #148,as ours
+windrv,11102f10,"virtual UWindowsClient::GetSavesAndContainers(class FString, class TArray<class FString> &, class TArray<class FString> &)",#95 #148,as ours
+windrv,11103100,virtual UWindowsClient::DeleteSaveAndContainer(class FString),#95 #148,as ours
 xgame,10701000,FUN_10701000,#100,as ours
 xgame,10701020,UDumpGameListCommandlet::Main,#100,as ours
 xgame,10701200,FUN_10701200,#100,as ours
-xgame,10701220,UDumpMapListCommandlet::Main,#100,as ours
+xgame,10701220,UDumpMapListCommandlet::Main,#100 #148,as ours
 xgame,10701430,FUN_10701430,#100,as ours
 xgame,10701450,UDumpMutatorListCommandlet::Main,#100,as ours
 xgame,10701610,FUN_10701610,#100,as ours
@@ -6633,26 +6633,26 @@ xgame,10704490,"UxUtil::execLoadPlayerRecordResources(struct FFrame &, void *)",
 xgame,10704550,UxUtil::LoadWeaponList(void),#128,as ours
 xgame,10704560,UxUtil::LoadMutatorList(void),#128,as ours
 xgame,10704670,"UxUtil::execGetDamagedContentCount(struct FFrame &, void *)",#91 #100,as ours
-xgame,10704720,"UxUtil::execGetDamagedContentName(struct FFrame &, void *)",#12 #100,as ours
+xgame,10704720,"UxUtil::execGetDamagedContentName(struct FFrame &, void *)",#12 #100 #148,as ours
 xgame,10704a10,"UxUtil::execClearDamagedContent(struct FFrame &, void *)",#12 #100,as ours
-xgame,10704bf0,Sort,#100,as ours
+xgame,10704bf0,Sort,#100 #148,as ours
 xgame,10705150,FUN_10705150,#100,as ours
-xgame,107051d0,ParseDecoText,#91 #100,as ours
-xgame,107054b0,"UxUtil::LoadDecoText(char const *, int)",#100,as ours
-xgame,10705750,CacheParseLine,#12 #100,as ours
-xgame,10705bb0,CacheParseLine,#12 #100,as ours
+xgame,107051d0,ParseDecoText,#91 #100 #148,as ours
+xgame,107054b0,"UxUtil::LoadDecoText(char const *, int)",#100 #148,as ours
+xgame,10705750,CacheParseLine,#12 #100 #148,as ours
+xgame,10705bb0,CacheParseLine,#12 #100 #148,as ours
 xgame,10705d60,"UxUtil::execGetPlayerList(struct FFrame &, void *)",#12 #100,as ours
 xgame,10705e50,"UxUtil::execGetMutatorList(struct FFrame &, void *)",#12 #100,as ours
-xgame,10705f40,CacheFileData,#100,as ours
-xgame,10706400,CacheFileData,#100,as ours
+xgame,10705f40,CacheFileData,#100 #148,as ours
+xgame,10706400,CacheFileData,#100 #148,as ours
 xgame,107068c0,UCacheGameTypes::LoadGameList,#91 #100,as ours
 xgame,10706930,UCacheMaps::LoadMapList,#91 #100,as ours
-xgame,107069a0,AMenuBase::CacheGet,#100,as ours
-xgame,10706aa0,AMenuBase::CacheGet,#100,as ours
-xgame,10706ba0,"UxUtil::execGetGameTypeList(struct FFrame &, void *)",#12 #100,as ours
-xgame,10706d40,"UxUtil::execGetGameTypeRecord(struct FFrame &, void *)",#12 #100,as ours
+xgame,107069a0,AMenuBase::CacheGet,#100 #148,as ours
+xgame,10706aa0,AMenuBase::CacheGet,#100 #148,as ours
+xgame,10706ba0,"UxUtil::execGetGameTypeList(struct FFrame &, void *)",#12 #100 #148,as ours
+xgame,10706d40,"UxUtil::execGetGameTypeRecord(struct FFrame &, void *)",#12 #100 #148,as ours
 xgame,10706f40,"UxUtil::execGetMapList(struct FFrame &, void *)",#100,fixed
-xgame,10707290,"UxUtil::execGetMapRecord(struct FFrame &, void *)",#100,as ours
+xgame,10707290,"UxUtil::execGetMapRecord(struct FFrame &, void *)",#100 #148,as ours
 xinterface,10701000,virtual AMenuBase::Destroy(void),#94,as ours
 xinterface,10701030,"AMenuBase::IsMenuClass(class UStructProperty const *, class FName) const",#94,as ours
 xinterface,107010e0,virtual AMenuBase::Spawned(void),#94,as ours

@@ -556,7 +556,7 @@ python3 tools/pc_read.py --merge                  # settle a conflict in read.cs
   constructors of `core.dll`, and mesh and skeleton helpers of `engine.dll`.
 - The old rows were then read a second time, the largest first, again without looking at the first note:
   all of `engine.dll` (#140, #141, #142), the 300 largest that the sample had left of `ctgame.dll`, and those
-  of at least 200 bytes of the other binaries (#145, #PRNUM). The count includes the sample and has every size,
+  of at least 200 bytes of the other binaries (#145, #148). The count includes the sample and has every size,
   also under 16 bytes. "Old" means `as ours` on nothing but pull requests before #106.
 
   | Binary | Old rows | Read a second time | Changes the game | Text only | Not seen in play | Not read a second time |
