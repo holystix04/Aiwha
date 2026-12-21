@@ -31,6 +31,7 @@ bool FramesAheadAvailable() { return false; }
 void SetFramesAhead(int) {}
 void ReleaseFreed() {}
 bool SupportsSamples(int) { return false; }
+int MaxTerrainLayers() { return 1; }
 void SetSamples(int) {}
 void SetAntiAliasing(bool) {}
 void CopyBackBuffer(void*) {}

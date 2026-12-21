@@ -4,7 +4,6 @@
 #include "UnRenDev.h"
 #include "UnEngineGlobals.h"
 #include "UnCamera.h"
-#include "UnPushBuffer.h"
 #include "PortGfx.h"
 #include "PortApp.h"
 
@@ -42,6 +41,7 @@ struct FFlatMaterial
     bool bIgnoreVertexColor = false;
     float AlphaRef = -1.f;
     INT ProjectorFB = -1;      // -1 when this is not a projector
+    bool bFogToBlack = false;  // fades to black in fog whatever its blending
     INT ProjectorBase = 0;
     FBaseTexture* Gradient = nullptr;
     bool bStaticProjector = false;
@@ -86,6 +86,11 @@ struct FFlatMaterial
     bool bTerrain = false;
     INT TerrainWeight = 0;
     FMatrix TerrainMatrix;
+    // the layers past the first that the same pass sums (RenderMethod 0 and 1), with their own weight maps for 0
+    INT TerrainLayers = 0;
+    FBaseTexture* TerrainTexture[2] = {nullptr, nullptr};
+    FBaseTexture* TerrainMask[2] = {nullptr, nullptr};
+    FMatrix TerrainMatrices[2];
     // 0x002718e2: a shader's diffuse env map, its coordinate source, and the matrix that aims it along the actor's light
     FBaseTexture* DiffuseEnv = nullptr;
     INT DiffuseEnvSource = 0;
@@ -261,7 +266,10 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         Out.bHasBlend = true;
         Out.DepthWrite = false;
         Out.AlphaRef = -1.f;
-        Out.ProjectorFB = Multi->FrameBufferBlending;
+        // as d3ddrv's SetProjectorMultiMaterial (0x1000c3d0): blending 4 modulates 2X there, with grey fog, as 1 does,
+        // and an alpha blended entry fades to black in fog. a single ProjectorMaterial keeps both as above
+        Out.ProjectorFB = Multi->FrameBufferBlending == 4 ? 1 : Multi->FrameBufferBlending;
+        Out.bFogToBlack = Multi->FrameBufferBlending == 2;
         Out.bProjected = Entry.Matrix.M[0][2] != 0.f || Entry.Matrix.M[1][2] != 0.f || Entry.Matrix.M[2][2] != 0.f || Entry.Matrix.M[3][2] != 0.f;
         Out.bBackfaces = Entry.bProjectOnBackfaces != 0;
         Out.ProjectorMatrix = Entry.Matrix;
@@ -270,13 +278,14 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         {
         case 2: Out.BlendMode = Blend::Alpha; break;
         case 3: Out.BlendMode = Blend::Add; break;
-        case 4: Out.BlendMode = Blend::Premultiplied; break;
         default: Out.BlendMode = Blend::Modulate2X; break;
         }
         return;
     }
-    // follows 0x00277cf1 with one layer a pass. methods 0 and 1 add each layer scaled by its weight over a first pass
-    // that replaces; method 2 blends a transparent layer by its alpha map
+    // as d3ddrv's SetTerrainMaterial (0x10013bc0): methods 0 and 1 sum up to three layers, each scaled by its weight,
+    // in one pass that replaces on the first pass and adds after it. method 0 weighs each layer by its own map's
+    // alpha, method 1 by the red, green and blue of the first layer's map (the engine's CombineLayerWeights). method 2
+    // blends a transparent layer by its alpha map. as many layers as GetRenderCaps reports
     if (UTerrainMaterial* Terrain = Kind == 2 ? static_cast<UTerrainMaterial*>(Material) : nullptr)
     {
         if (!Terrain->Layers.Num())
@@ -288,7 +297,19 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         Out.bTerrain = true;
         Out.TerrainMatrix = Layer.TextureMatrix;
         Out.MaskTexture = Layer.AlphaWeight ? Layer.AlphaWeight->GetRenderInterface() : nullptr;
-        Out.TerrainWeight = Terrain->RenderMethod == 2 ? 2 : 1;
+        Out.TerrainWeight = Terrain->RenderMethod == 2 ? 2 : Terrain->RenderMethod == 1 ? 3 : 1;
+        if (Terrain->RenderMethod != 2)
+        {
+            for (INT l = 1; l < Terrain->Layers.Num() && l < 3; l++)
+            {
+                const FTerrainMaterialLayer& Next = Terrain->Layers[l];
+                UBitmapMaterial* Bitmap = Cast<UBitmapMaterial>(Next.Texture);
+                Out.TerrainTexture[l - 1] = Bitmap ? Bitmap->GetRenderInterface() : nullptr;
+                Out.TerrainMask[l - 1] = Terrain->RenderMethod == 0 && Next.AlphaWeight ? Next.AlphaWeight->GetRenderInterface() : nullptr;
+                Out.TerrainMatrices[l - 1] = Next.TextureMatrix;
+                Out.TerrainLayers = l;
+            }
+        }
         Out.bHasBlend = true;
         Out.AlphaRef = -1.f;
         if (Terrain->FirstPass)
@@ -1094,13 +1115,19 @@ public:
             fprintf(stderr, "mat %s.%s class %s tex format %d size %d mips %d/%d blend %d\n", Material->GetOuter()->GetName(), Material->GetName(), Material->GetClass()->GetName(),
                 T ? T->GetFormat() : -1, T ? T->GetWidth() : 0, T ? T->GetFirstMip() : 0, T ? T->GetNumMips() : 0, static_cast<int>(State.Material.BlendMode));
         }
-        // the mip data can only be read until the frame's ResetLoaders, so a precache has to upload now
+        // a precache uploads now, so the level's first frames do not. the mips are read from their packages as they are
+        // uploaded, now or after a Flush, as the loaders are kept (lazy mips, as on the pc)
         if (bPrecaching)
         {
             bool ClampU, ClampV;
             ResolveTexture(State.Material.Texture, ClampU, ClampV);
             ResolveTexture(State.Material.Texture2, ClampU, ClampV);
             ResolveTexture(State.Material.MaskTexture, ClampU, ClampV);
+            for (INT l = 0; l < State.Material.TerrainLayers; l++)
+            {
+                ResolveTexture(State.Material.TerrainTexture[l], ClampU, ClampV);
+                ResolveTexture(State.Material.TerrainMask[l], ClampU, ClampV);
+            }
             ResolveTexture(State.Material.Emissive, ClampU, ClampV);
             ResolveTexture(State.Material.EmissiveMask, ClampU, ClampV);
             ResolveCubemap(State.Material.Cube);
@@ -1201,11 +1228,6 @@ public:
     INT SetIndexBuffer(FIndexBuffer* IndexBuffer, INT BaseIndex) override;
     INT SetDynamicIndexBuffer(FIndexBuffer* IndexBuffer, INT BaseIndex) override;
     void DrawPrimitive(EPrimitiveType PrimitiveType, INT FirstIndex, INT NumPrimitives, INT MinIndex, INT MaxIndex) override;
-    INT SetUserStream(EVertexShader Shader, FVertexStream* Stream) override;
-    UBOOL DrawPrimitiveUP(INT NumPrimitives, INT Stride, void* Data, EPrimitiveType PrimitiveType) override;
-    DWORD* BeginPush(DWORD Size, UBOOL SetupMaterial, UBOOL ResetTexCoords) override;
-    void EndPush(DWORD* Push) override;
-    void SetupPushPasses(INT* Passes, UBOOL bSorted) override;
     // drops what the caches hold for a resource the engine is done with
     void FlushResource(QWORD CacheId);
     void FlushCaches();
@@ -1373,44 +1395,12 @@ private:
     std::vector<BYTE> DynamicIndices;
 
     std::vector<uint32_t> Remapped;
-    // a compiled push buffer read back once: its indices and the backend's kept copy of them, so a mesh draw does no
-    // per draw index work. the engine says when a push buffer is freed (GPortPushBufferFreed), which drops its entry.
-    struct FPushCache
-    {
-        bool bBuilt = false;
-        std::vector<uint32_t> Indices;
-        std::vector<_WORD> Narrow; // the indices as 16 bit when they fit
-        void* Buffer = nullptr;
-        // for hardware shader draws: the indices counted from the lowest one, and their kept 16 bit copy
-        bool bRebased = false;
-        INT Lowest = 0, Highest = -1;
-        std::vector<uint32_t> Rebased;
-        void* RebasedBuffer = nullptr;
-    };
-    std::unordered_map<const void*, FPushCache> PushCache;
-public:
-    void ForgetPushBuffer(const void* Data)
-    {
-        auto Found = PushCache.find(Data);
-        if (Found == PushCache.end())
-            return;
-        if (Found->second.Buffer)
-            port::gfx::DestroyBuffer(Found->second.Buffer);
-        if (Found->second.RebasedBuffer)
-            port::gfx::DestroyBuffer(Found->second.RebasedBuffer);
-        PushCache.erase(Found);
-    }
 private:
     size_t DynamicUsed = 0; // DynamicCopies in use this draw; the rest keep their memory for the next
-    std::vector<DWORD> PushWords;
-    std::vector<BYTE> PushVertices;
-    std::vector<uint32_t> PushIndices;
 
     friend class UPortRenderDevice;
 };
 
-// the interface whose push buffer cache hears about freed push buffers
-FPortRenderInterface* GPushBufferOwner = nullptr;
 // port: a screenshot as a png. the pc's render device wrote the back buffer as a bmp; a png is a quarter of the size
 // and opens anywhere. Bgra is rows from the top, four bytes a pixel; alpha is left out.
 static bool WriteScreenshotPng(const TCHAR* Path, INT Width, INT Height, const BYTE* Bgra)
@@ -1479,12 +1469,6 @@ static bool WriteScreenshotPng(const TCHAR* Path, INT Width, INT Height, const B
     return bOk != 0;
 }
 
-void PortPushBufferFreed(const void* Data)
-{
-    if (GPushBufferOwner)
-        GPushBufferOwner->ForgetPushBuffer(Data);
-}
-
 class UPortRenderDevice : public URenderDevice
 {
     DECLARE_CLASS(UPortRenderDevice, URenderDevice, 0x4, UObject)
@@ -1507,8 +1491,6 @@ public:
     UPortRenderDevice()
     {
         RenderInterface = new FPortRenderInterface(this);
-        GPushBufferOwner = RenderInterface;
-        GPortPushBufferFreed = PortPushBufferFreed;
         Caps.MaxSimultaneousTerrainLayers = 1;
         Caps.PixelShaderVersion = 0;
         Caps.HardwareTL = 1;
@@ -1516,11 +1498,6 @@ public:
     }
     void Destroy() override
     {
-        if (GPushBufferOwner == RenderInterface)
-        {
-            GPushBufferOwner = nullptr;
-            GPortPushBufferFreed = nullptr;
-        }
         delete RenderInterface;
         RenderInterface = nullptr;
         Super::Destroy();
@@ -1664,7 +1641,20 @@ public:
             Pixels[i].A = 0xff;
     }
     void SetEmulationMode(INT Mode) override {}
-    FRenderCaps* GetRenderCaps() override { return &Caps; }
+    // three terrain layers a pass when the backend sums them, as the pc reports. port: pixel shader version 0, where
+    // the pc reports 14 (d3d8 knows nothing above ps.1.4). with 14 the engine weighs three layers by one map of the
+    // heightmap's size, filled from the layers' smaller maps by their nearest texel, whose filtered edges differ from
+    // the one layer a pass the port drew before; with 0 each layer keeps its own map, as one layer a pass does, and the
+    // sum is the same to within rounding. AIWHA_TERRAIN_LAYERS (1 to 3) and AIWHA_TERRAIN_PS=14 choose otherwise
+    FRenderCaps* GetRenderCaps() override
+    {
+        static const char* const Layers = getenv("AIWHA_TERRAIN_LAYERS");
+        static const char* const Shaders = getenv("AIWHA_TERRAIN_PS");
+        const INT Most = port::gfx::MaxTerrainLayers();
+        Caps.MaxSimultaneousTerrainLayers = Layers && *Layers ? Clamp(atoi(Layers), 1, Most) : Most;
+        Caps.PixelShaderVersion = Caps.MaxSimultaneousTerrainLayers >= 3 && Shaders && atoi(Shaders) == 14 ? 14 : 0;
+        return &Caps;
+    }
     // the shot command and its key: the frame last drawn, without the gamma it is shown with, as the pc's screenshot of
     // its back buffer was. port: a png in the user's folder, ScreenShots/Shot00000.png and on (or the name given to
     // shot), where the pc wrote a bmp beside the game.
@@ -1973,10 +1963,18 @@ void FPortRenderInterface::FlushResource(QWORD CacheId)
     HwPrograms.erase(CacheId);
 }
 
-// what can be rebuilt from data the engine keeps in memory; textures stay, as their mips cannot be read again once
-// the loaders are reset
+// as d3ddrv's Flush (0x100168f0), which frees every resource it holds: the textures go too, so a new texture detail
+// setting shows on the next upload. their mips are read again from the packages, whose loaders are kept; a mip
+// that cannot be read leaves the texture out, as at any upload. the translated hardware shaders stay, as nothing in
+// them depends on a setting, and render targets stay, as the engine draws into them before reading them
 void FPortRenderInterface::FlushCaches()
 {
+    for (auto& Entry : TextureCache)
+        if (Entry.second.Handle)
+            DestroyTexture(Entry.second.Handle);
+    TextureCache.clear();
+    for (FFastTexture& Fast : FastTextures)
+        Fast = FFastTexture();
     for (std::unordered_map<QWORD, FKeptBuffer>* Kept : {&GpuStreams, &GpuIndices})
     {
         for (auto& Entry : *Kept)
@@ -2423,87 +2421,6 @@ void FPortRenderInterface::FillHwConstants(port::gfx::HwDrawState& Hw)
     }
 }
 
-// particles write nv2a words: decode them back into vertices and draw through the normal path
-DWORD* FPortRenderInterface::BeginPush(DWORD Size, UBOOL SetupMaterial, UBOOL ResetTexCoords)
-{
-    PushWords.resize(Size / sizeof(DWORD) + 16);
-    return PushWords.data();
-}
-
-void FPortRenderInterface::EndPush(DWORD* Push)
-{
-    FPortZone Zone(PZ_Canvas);
-    if (Views.empty() || Views[0].Stride <= 0)
-        return;
-    const DWORD* Word = PushWords.data();
-    DWORD Mode = 0;
-    PushVertices.clear();
-    while (Word < Push)
-    {
-        const DWORD Header = *Word++;
-        if (Header == 0x417fc)
-        {
-            const DWORD Value = *Word++;
-            if (Value)
-            {
-                Mode = Value;
-                continue;
-            }
-            const INT Count = static_cast<INT>(PushVertices.size()) / Views[0].Stride;
-            PushIndices.clear();
-            if (Mode == 8)
-            {
-                for (INT Quad = 0; Quad + 4 <= Count; Quad += 4)
-                    for (INT Offset : {0, 1, 2, 0, 2, 3})
-                        PushIndices.push_back(Quad + Offset);
-            }
-            else if (Mode == 9)
-            {
-                for (INT Pair = 0; Pair + 4 <= Count; Pair += 2)
-                    for (INT Offset : {0, 1, 3, 0, 3, 2})
-                        PushIndices.push_back(Pair + Offset);
-            }
-            if (!PushIndices.empty())
-            {
-                SetTransient(Views[0], PushVertices.data(), static_cast<INT>(PushVertices.size()));
-                const INT NumTriangles = static_cast<INT>(PushIndices.size()) / 3;
-                if (State.HwProgram)
-                {
-                    BuildHwInputs(0, Count);
-                    SubmitHw(PT_TriangleList, NumTriangles, PushIndices.data(), Count);
-                }
-                else
-                {
-                    port::gfx::Geometry G;
-                    FillGeometry(G);
-                    G.IndexData = PushIndices.data();
-                    G.IndexSize = 4;
-                    SubmitFixed(PT_TriangleList, NumTriangles, G, reinterpret_cast<const BYTE*>(PushIndices.data()), 4);
-                }
-                Views[0].Data = nullptr;
-                Views[0].Gpu = port::gfx::Stream();
-            }
-            PushVertices.clear();
-        }
-        else if ((Header & 0xffff) == 0x1818)
-        {
-            const DWORD Count = (Header >> 18) & 0x7ff;
-            const BYTE* Bytes = reinterpret_cast<const BYTE*>(Word);
-            PushVertices.insert(PushVertices.end(), Bytes, Bytes + Count * sizeof(DWORD));
-            Word += Count;
-        }
-    }
-}
-
-INT FPortRenderInterface::SetUserStream(EVertexShader Shader, FVertexStream* Stream)
-{
-    Views.clear();
-    FStreamView View;
-    ReadLayout(Stream, View);
-    Views.push_back(View);
-    return 0;
-}
-
 INT FPortRenderInterface::SetIndexBuffer(FIndexBuffer* IndexBuffer, INT BaseIndex)
 {
     BaseVertex = BaseIndex;
@@ -2698,6 +2615,12 @@ void FPortRenderInterface::FillWork(port::gfx::VertexWork& W, const port::gfx::G
         const FMatrix Terrain = LocalToWorld * M.TerrainMatrix;
         MatrixColumn(Terrain, 0, W.TerrainU);
         MatrixColumn(Terrain, 1, W.TerrainV);
+        for (INT l = 0; l < M.TerrainLayers; l++)
+        {
+            const FMatrix Next = LocalToWorld * M.TerrainMatrices[l];
+            MatrixColumn(Next, 0, W.TerrainU2[l]);
+            MatrixColumn(Next, 1, W.TerrainV2[l]);
+        }
     }
 
     W.Projector = 0;
@@ -3082,7 +3005,8 @@ void FPortRenderInterface::FillDrawState(port::gfx::DrawState& Draw)
 
     // additive surfaces fade to black and modulated ones to white, so fog does not brighten them
     const bool bFogBlack = State.Material.BlendMode == Blend::Add || State.Material.BlendMode == Blend::Premultiplied
-        || State.Material.BlendMode == Blend::Darken || State.Material.BlendMode == Blend::Screen || State.Material.BlendMode == Blend::AlphaAdd;
+        || State.Material.BlendMode == Blend::Darken || State.Material.BlendMode == Blend::Screen || State.Material.BlendMode == Blend::AlphaAdd
+        || State.Material.bFogToBlack;
     const bool bFogWhite = State.Material.BlendMode == Blend::Modulate;
     PortZoneEnter(PZ_FillCubes);
     Draw.Cube = ResolveCubemap(State.Material.Cube);
@@ -3145,6 +3069,13 @@ void FPortRenderInterface::FillDrawState(port::gfx::DrawState& Draw)
     Draw.ProjectorBase = State.Material.ProjectorBase;
     Draw.Gradient = State.Material.Gradient ? ResolveTexture(State.Material.Gradient, CombineClampU, CombineClampV) : nullptr;
     Draw.TerrainWeight = State.Material.TerrainWeight;
+    Draw.TerrainLayers = State.Material.TerrainLayers;
+    for (INT l = 0; l < 2; l++)
+    {
+        bool ClampU, ClampV;
+        Draw.TerrainTexture[l] = l < Draw.TerrainLayers ? ResolveTexture(State.Material.TerrainTexture[l], ClampU, ClampV) : nullptr;
+        Draw.TerrainMask[l] = l < Draw.TerrainLayers ? ResolveTexture(State.Material.TerrainMask[l], ClampU, ClampV) : nullptr;
+    }
     Draw.ParticleMode = State.Material.ParticleMode;
     Draw.MaskSource = State.Material.MaskSource;
     Draw.MaskConstant = State.Material.MaskConstant;
@@ -3413,135 +3344,6 @@ void FPortRenderInterface::DrawIndices(EPrimitiveType Type, INT NumPrimitives, s
     G.IndexSize = 4;
     G.BaseVertex = Base;
     SubmitFixed(Type, NumPrimitives, G, reinterpret_cast<const BYTE*>(Source.data()), 4);
-}
-
-// 0x00260877 runs a compiled draw once per material pass. materials flatten to one pass here, so this
-// reads the nv2a words back into indices. the indices are relative to the bound stream.
-void FPortRenderInterface::SetupPushPasses(INT* Passes, UBOOL bSorted)
-{
-    FPortZone Zone(PZ_PushPasses);
-    DrawCalls++;
-    if (Views.empty())
-        return;
-    const FCompiledPushBuffer* Buffer = reinterpret_cast<const FCompiledPushBuffer*>(Passes);
-    const DWORD* Words = static_cast<const DWORD*>(Buffer->Data);
-    const size_t NumWords = Buffer->Size / sizeof(DWORD);
-    FPushCache& Cache = PushCache[Buffer->Data];
-    if (!Cache.bBuilt)
-    {
-        Cache.bBuilt = true;
-        const DWORD* Word = Words;
-        const DWORD* End = Words + NumWords;
-        while (Word < End)
-        {
-            const DWORD Header = *Word++;
-            const DWORD Method = Header & 0x1fff;
-            const DWORD Count = (Header >> 18) & 0x7ff;
-            // set_begin_end 0 closes the draw. the buffer size has one spare word after it, never written
-            if (Method == 0x17fc && Word[0] == 0)
-                break;
-            if (Method == 0x1800)
-            {
-                for (DWORD i = 0; i < Count; i++)
-                {
-                    Cache.Indices.push_back(Word[i] & 0xffff);
-                    Cache.Indices.push_back(Word[i] >> 16);
-                }
-            }
-            else if (Method == 0x1808)
-            {
-                for (DWORD i = 0; i < Count; i++)
-                    Cache.Indices.push_back(Word[i]);
-            }
-            Word += Count;
-        }
-        uint32_t Highest = 0;
-        for (uint32_t Value : Cache.Indices)
-            Highest = Max(Highest, Value);
-        if (Highest < 0xffff)
-            Cache.Narrow.assign(Cache.Indices.begin(), Cache.Indices.end());
-        if (!Cache.Indices.empty())
-            Cache.Buffer = Cache.Narrow.empty()
-                ? port::gfx::CreateBuffer(Cache.Indices.data(), static_cast<int>(Cache.Indices.size() * 4))
-                : port::gfx::CreateBuffer(Cache.Narrow.data(), static_cast<int>(Cache.Narrow.size() * 2));
-    }
-    if (Cache.Indices.empty())
-        return;
-    const INT NumTriangles = static_cast<INT>(Cache.Indices.size()) / 3;
-    const bool bTwoSided = bSorted && State.Material.TwoSided && State.Cull != CM_None;
-    // sorted two sided passes draw the far faces first
-    const INT Culls[2] = { State.Cull == CM_CW ? 2 : 1, State.Cull == CM_CW ? 1 : 2 };
-    for (INT Pass = bTwoSided ? 0 : 1; Pass < 2; Pass++)
-    {
-        if (bTwoSided)
-            CullOverride = Culls[Pass];
-        if (State.HwProgram)
-        {
-            // the hardware shader path draws the list rebased to its lowest vertex, kept from the first draw
-            if (!Cache.bRebased)
-            {
-                Cache.bRebased = true;
-                INT Lowest = INT_MAX, Highest = -1;
-                for (uint32_t Value : Cache.Indices)
-                {
-                    Lowest = Min(Lowest, static_cast<INT>(Value));
-                    Highest = Max(Highest, static_cast<INT>(Value));
-                }
-                Cache.Lowest = Lowest;
-                Cache.Highest = Highest;
-                Cache.Rebased.resize(Cache.Indices.size());
-                for (size_t i = 0; i < Cache.Indices.size(); i++)
-                    Cache.Rebased[i] = Cache.Indices[i] - Lowest;
-                if (Highest - Lowest < 0xffff)
-                {
-                    std::vector<_WORD> Narrow(Cache.Rebased.begin(), Cache.Rebased.end());
-                    Cache.RebasedBuffer = port::gfx::CreateBuffer(Narrow.data(), static_cast<int>(Narrow.size() * 2));
-                }
-            }
-            if (!bPrecaching)
-            {
-                BuildHwInputs(Cache.Lowest, Cache.Highest - Cache.Lowest + 1);
-                SubmitHw(PT_TriangleList, NumTriangles, Cache.Rebased.data(), Cache.Highest - Cache.Lowest + 1, Cache.RebasedBuffer);
-            }
-        }
-        else if (!bPrecaching)
-        {
-            port::gfx::Geometry G;
-            FillGeometry(G);
-            G.IndexBuffer = Cache.Buffer;
-            G.IndexSize = Cache.Narrow.empty() ? 4 : 2;
-            G.IndexData = Cache.Narrow.empty() ? static_cast<const void*>(Cache.Indices.data()) : static_cast<const void*>(Cache.Narrow.data());
-            G.FirstIndex = 0;
-            G.BaseVertex = 0;
-            SubmitFixed(PT_TriangleList, NumTriangles, G, nullptr, 0);
-        }
-    }
-    CullOverride = -1;
-}
-
-UBOOL FPortRenderInterface::DrawPrimitiveUP(INT NumPrimitives, INT Stride, void* Data, EPrimitiveType PrimitiveType)
-{
-    FPortZone Zone(PZ_Canvas);
-    DrawCalls++;
-    if (Views.empty() || NumPrimitives <= 0)
-        return 1;
-    Views[0].Stride = Stride;
-    const INT Count = PrimitiveIndexCount(PrimitiveType, NumPrimitives);
-    SetTransient(Views[0], static_cast<const BYTE*>(Data), Count * Stride);
-    if (State.HwProgram)
-    {
-        BuildHwInputs(0, Count);
-        SubmitHw(PrimitiveType, NumPrimitives, nullptr, Count);
-    }
-    else
-    {
-        port::gfx::Geometry G;
-        FillGeometry(G);
-        SubmitFixed(PrimitiveType, NumPrimitives, G, nullptr, 0);
-    }
-    Views[0].Data = nullptr;
-    Views[0].Gpu = port::gfx::Stream();
-    return 1;
 }
 
 static_assert(!std::is_abstract_v<UPortRenderDevice> && !std::is_abstract_v<FPortRenderInterface>);

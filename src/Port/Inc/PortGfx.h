@@ -84,6 +84,7 @@ struct VertexWork
     float Ambient[3];
     bool Terrain;            // the first coordinates move to the second and come from the position
     float TerrainU[4], TerrainV[4]; // dotted with the local (x, y, z, 1)
+    float TerrainU2[2][4], TerrainV2[2][4]; // the same for DrawState::TerrainTexture
     int Projector;           // 0 none, 1 coordinates from AttribProjector with the base at the second, 2 generated
     float ProjS[4], ProjT[4], ProjQ[4], GradS[4], GradT[4]; // dotted with the local (x, y, z, 1)
     bool ProjectorAtten;     // generated projector coordinates fade by the world normal against ProjectorAxis
@@ -149,7 +150,11 @@ struct DrawState
     void* Opacity;     // its alpha replaces the base texture's
     float OpacityUV[6];
     bool IgnoreTextureAlpha; // alpha comes from the vertex colour and tint alone
-    int TerrainWeight; // 1 scales the colour, 2 the alpha, by MaskTexture's alpha at the second coordinates
+    int TerrainWeight; // 1 scales the colour, 2 the alpha, by MaskTexture's alpha at the second coordinates; 3 sums
+                       // the layers, weighted by MaskTexture's red, green and blue
+    int TerrainLayers; // the layers summed past the first, 0 to 2, for TerrainWeight 1 and 3
+    void* TerrainTexture[2];
+    void* TerrainMask[2]; // their weight maps, by alpha, for TerrainWeight 1
     // a shader's diffuse env map: the lit colour times it 2X, or plus it, after the lighting
     void* DiffuseEnv;
     bool DiffuseEnvCube;
@@ -212,6 +217,8 @@ void SetFramesAhead(int frames);
 // which counts the backend can make (false before Open); the frame is made again with a new count at the next
 // BeginFrame, and a count it cannot make draws without multisampling.
 bool SupportsSamples(int samples);
+// the terrain layers one draw can sum (DrawState::TerrainLayers + 1)
+int MaxTerrainLayers();
 void SetSamples(int samples);
 // d3d's multisample antialiasing render state: whether draws into a multisampled frame use its samples
 void SetAntiAliasing(bool on);
@@ -241,7 +248,7 @@ struct HwDrawState
     float PixelConstants[8 * 4];
     void* Textures[4];
     bool ClampU[4], ClampV[4];
-    int Linear[4];    // set for render targets, whose coordinates are in texels
+    int Linear[4];    // set for linear textures (format 13, movie frames), whose coordinates are in texels
     float BumpScale[4]; // the diagonal of a texbem stage's bump matrix, in that stage's coordinates
     unsigned CubeStages; // the stages the program samples as cubes
     bool BlendEnable;

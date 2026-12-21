@@ -116,7 +116,8 @@ public:
     // reserves push buffer room for primitives written in place; returns the bytes reserved
     virtual INT BeginPushPrimitives(INT NumPrimitives, INT Stride, void** Data, EPrimitiveType PrimitiveType) { return 0; }
     virtual UBOOL EndPushPrimitives() { return 1; }
-    virtual UBOOL DrawPrimitiveUP(INT NumPrimitives, INT Stride, void* Data, EPrimitiveType PrimitiveType) = 0;
+    // port: no longer called by the engine (#43), so a renderer need not draw it
+    virtual UBOOL DrawPrimitiveUP(INT NumPrimitives, INT Stride, void* Data, EPrimitiveType PrimitiveType) { return 0; }
     // returns where the caller writes its push buffer words, or null when there is no room
     virtual DWORD* BeginPush(DWORD Size, UBOOL SetupMaterial, UBOOL ResetTexCoords) { return nullptr; }
     virtual void EndPush(DWORD* Push) {}
