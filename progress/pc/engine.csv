@@ -15843,7 +15843,7 @@ address,size,status,xbox,how,name
 10595ae0,37,same,00185dc0,calls,MdtBodySetAngularVelocity
 10595b10,17,same,00185df0,calls,MdtBodySetLinearVelocityDamping
 10595b30,17,same,00185e10,calls,MdtBodySetAngularVelocityDamping
-10595b50,165,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10595b50
+10595b50,165,same,00185e30,by hand; reviewed: checked by hand: MdtBodySetFastSpinAxis; the scale of the axis is compared with zero and rounded as the pc does,MdtBodySetFastSpinAxis
 10595c30,397,same,00185f60,calls,MdtBodySetInertiaTensor
 10595dc0,250,same,00185e70,alike,MdtBodyUpdateInvInertia
 10595f40,128,same,00186110,calls,MdtBodySetCenterOfMassRelativePosition
@@ -16490,7 +16490,7 @@ address,size,status,xbox,how,name
 105ce070,912,same,001b4620,by hand,McdGJKDeterminants
 105ce400,860,same,001b49b0,by hand,McdGJK
 105ce760,924,same,001b4cc0,calls; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,McdConvexDistance
-105ceb00,31,same,00165520,calls: floats -1.0; arguments; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,MeVector3Normalize
+105ceb00,31,library,,"inlined into McdConvexDistance on the Xbox; reviewed: the karma physics library (MathEngine): the dot product of two vectors, which only McdConvexDistance (105ce760) calls; src/Karma has it inline there",FUN_105ceb00
 105ceb20,98,inline,,"inlined into McdConvexDistance on the Xbox; reviewed: the karma library: the second helper the pc's McdConvexDistance calls, which the xbox's (001b4cc0) inlines",FUN_105ceb20
 105ceb90,247,same,001b5040,calls,McdConvexWarmStart
 105cec90,518,same,001b50f0,alike,McdConvexContacts

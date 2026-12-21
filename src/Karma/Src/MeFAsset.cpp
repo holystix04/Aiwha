@@ -868,8 +868,9 @@ namespace
             for (INT j = 0; j < 3; j++)
             {
                 const FLOAT Value = M[i * 3 + j];
-                const FLOAT Error = fabsf(Value) >= Epsilon ? (Identity[j] - Value) / Value : Identity[j];
-                if (fabsf(Error) >= Epsilon)
+                // pc (engine 0x105fa740): a value that is not a number fails
+                const DOUBLE Error = fabsf(Value) < Epsilon ? Identity[j] : (static_cast<DOUBLE>(Identity[j]) - Value) / Value;
+                if (!(fabs(Error) < Epsilon))
                     return 0;
             }
             Identity[i] = 0.f;
@@ -885,8 +886,12 @@ namespace
         MultiplyMatrix3(M, Transpose, Product);
         if (!IsIdentityMatrix3(Product, Epsilon))
             return 0;
-        const FLOAT Det = (M[5] * M[1] - M[4] * M[2]) * M[6] + (M[8] * M[4] - M[5] * M[7]) * M[0] + (M[2] * M[7] - M[8] * M[1]) * M[3];
-        return 1.f - Epsilon < Det;
+        // pc (engine 0x105fae30): the determinant is taken in doubles and not rounded
+        DOUBLE D[9];
+        for (INT i = 0; i < 9; i++)
+            D[i] = M[i];
+        const DOUBLE Det = (D[5] * D[1] - D[4] * D[2]) * D[6] + (D[8] * D[4] - D[5] * D[7]) * D[0] + (D[2] * D[7] - D[8] * D[1]) * D[3];
+        return 1.0 - Epsilon < Det;
     }
 
     // 0x0018c820. a transform: a rotation with a bottom row of 0, 0, 0, 1.
