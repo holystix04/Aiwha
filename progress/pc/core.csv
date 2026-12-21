@@ -376,7 +376,7 @@ address,size,status,xbox,how,name
 10104ff0,4,inline,,in our headers,UObject::GetLinkerIndex(void)
 10105000,4,inline,,inlined into UGOAL_WaitForScriptState::UpdateSelf on the Xbox,UObject::GetStateFrame(void)
 10105010,66,inline,,"in our source, but no Xbox function matched; reviewed: checked by hand: in our headers; the xbox inlines it everywhere","virtual FArchiveCountMem::CountBytes(void *, unsigned long)"
-10105060,7,inline,,"reviewed: FArchiveCountMem's object getter; ours counts memory with its own FArchiveCountMem in UnObj.cpp, which nothing asks for the object",virtual FArchiveCountMem::GetResourceObject(void)
+10105060,7,same,00076255,"by hand; reviewed: the counting archive returns the object it counts, as the xbox's (slot 0x60 of its vtable 0x3b5040, the folded getter 0x00076255). ours had none, so OBJ MEM counted no render resources: both our copies (UnObj.cpp, UnGame.cpp) now keep the object, and set ArIsCountingMem as the xbox's constructor 0x00023b56 does",virtual FArchiveCountMem::GetResourceObject(void)
 10105070,7,same,00022fc3,name,virtual FArchiveCountMem::~FArchiveCountMem(void)
 10105080,86,inline,,compiler-generated; reviewed: compiler-generated member-wise copy; the xbox inlines it,FArchiveCountMem::FArchiveCountMem(class FArchiveCountMem const &)
 101050e0,80,inline,,compiler-generated,FArchiveCountMem::operator=(class FArchiveCountMem const &)
@@ -691,7 +691,7 @@ address,size,status,xbox,how,name
 1010a9e0,79,same,0003af23,calls,virtual UProperty::~UProperty(void)
 1010aa30,4,unused,,nothing reaches it,UProperty::GetOuterUField(void) const
 1010aa40,3,same,0005ec28,vtable,virtual UProperty::CleanupDestroyed(unsigned char *) const
-1010aa50,3,same,000b4157,name: vcalls -0x88; code 0.00; reviewed: same calls; the xbox-only string is a name constant read as text,"virtual UProperty::Link(class FArchive &, class UProperty *)"
+1010aa50,3,same,000b4157,"name: vcalls -0x88; code 0.00; reviewed: checked by hand: the PC's UProperty::Link is empty (ret 8); the xbox's 0x000b4157 is the int, float and name properties' body, folded, as ours. UProperty is abstract and every concrete property either overrides Link or is one of those three, so the base's body is never what runs","virtual UProperty::Link(class FArchive &, class UProperty *)"
 1010aa60,26,unused,,nothing reaches it,UProperty::DataOffset(int) const
 1010aa80,32,unused,,nothing reaches it,"UProperty::DataAddr(void *, int) const"
 1010aaa0,64,same,0009963e,name,"UProperty::Matches(void const *, void const *, int) const"
@@ -2866,7 +2866,7 @@ address,size,status,xbox,how,name
 10156da0,156,same,00022cd4,name,virtual UObject::InitExecution(void)
 10156e3c,20,library,,,Catch@10156e3c
 10156e50,52,library,,,Catch@10156e50
-10156e90,745,same,0002425a,name,"virtual UObject::ScriptConsoleExec(char const *, class FOutputDevice &, class UObject *)"
+10156e90,745,same,0002425a,"name; reviewed: UObject::ScriptConsoleExec, read against ours: the same parsing. the pc goes on to the next parameter when an argument does not parse and crashes in ParseNext on the null text; the port stops parsing there, as for a missing argument. run with name, int, float, string, bool and class arguments","virtual UObject::ScriptConsoleExec(char const *, class FOutputDevice &, class UObject *)"
 10157179,20,library,,,Catch@10157179
 1015718d,52,library,,,Catch@1015718d
 101571d0,149,same,000244c2,name: code 0.55; reviewed: same calls and fields up to inlining; the builds compile it differently,"UObject::FindFunctionChecked(class FName, int)"
@@ -3413,7 +3413,7 @@ address,size,status,xbox,how,name
 101667fc,20,library,,,Catch@101667fc
 10166810,52,library,,,Catch@10166810
 10166850,177,same,000b43a1,name,"virtual UObjectProperty::CopyCompleteValue(void *, void *, class UObject *) const"
-10166910,557,same,000b4431,"name: strings +1 -0; calls 13/12; reviewed: checked by hand: as ours, warning of unresolved references except to sounds","virtual UObjectProperty::ImportText(char const *, unsigned char *, int) const"
+10166910,557,same,000b4431,"name: strings +1 -0; calls 13/12; reviewed: checked by hand: as ours, warning of unresolved references except to sounds. after a plain name the pc skips one character even when it is the end of the text, and hands back a pointer past it; the port stops there (console arguments after a class name were read from past the line and crashed ParseNext)","virtual UObjectProperty::ImportText(char const *, unsigned char *, int) const"
 10166b3d,20,library,,,Catch@10166b3d
 10166b51,53,library,,,Catch@10166b51
 10166b90,119,same,000b45fe,name,"virtual UClassProperty::ImportText(char const *, unsigned char *, int) const"

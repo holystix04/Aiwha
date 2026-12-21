@@ -3419,7 +3419,7 @@ address,size,status,xbox,how,name
 10349070,25,inline,,inlined into ACTSquadNative::CancelAllMarkers on the Xbox,"ASquad::AddVoiceLine(class APawn *, unsigned char, float)"
 10349090,38,inline,,made by DECLARE_CLASS,"static ATeamInfo::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 103490d0,38,inline,,made by DECLARE_CLASS,"static ASavedMove::operator new(unsigned int, class UObject *, class FName, unsigned long)"
-10349100,25,same,000fc11a,"name: floats -1.0; calls 1/3; code 0.10; reviewed: pair wrong: the PC's 0x10349100 is the eventSceneStarted wrapper (ProcessEvent of name 364 SceneStarted); same as our eventSceneStarted. the native one the xbox 0x000fc11a matches is the PC's SceneStartedEx (0x104e8480), also checked: bIsRunning, RefreshSceneTimes, event, SceneSpeed 1, CurrentAction null, orientation 2, scene count, viewport flag, as ours",ASceneManager::SceneStarted(void)
+10349100,25,inline,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: the eventSceneStarted wrapper (ProcessEvent of name 364 SceneStarted), as our inline eventSceneStarted; the native the xbox's 0x000fc11a matches is the PC's SceneStartedEx (0x104e8480), paired in pairs.csv",ASceneManager::SceneStarted(void)
 10349120,25,same,000fbe11,"name: vcalls -0x4 -0x8; code 0.15; reviewed: pair wrong: the PC's 0x10349120 is the eventSceneEnded wrapper (ProcessEvent of name 365); same as our eventSceneEnded. the native one the xbox 0x000fbe11 matches is the PC's SceneEndedEx (0x104e6c60), also checked: clears bIsRunning/bIsSceneStarted and PrevOrientation.MA, event, SampleLocations.Empty, scene count, viewport flag, as ours",ASceneManager::SceneEnded(void)
 10349140,38,inline,,made by DECLARE_CLASS,"static ASceneManager::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10349170,38,inline,,made by DECLARE_CLASS,"static ASecurity::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -4553,7 +4553,7 @@ address,size,status,xbox,how,name
 10359b40,3,inline,,made by DECLARE_CLASS,"static USoundMultiple::operator new(unsigned int, enum EInternal *)"
 10359b50,10,same,000763d2,name,static USoundMultiple::InternalConstructor(void *)
 10359b60,4,same,00076251,name,virtual USoundMultiple::GetBattleWonMusic(void)
-10359b70,7,same,00076255,name,virtual USoundMultiple::GetBattleLostMusic(void)
+10359b70,7,same,00076255,vtable,virtual USoundMultiple::GetBattleLostMusic(void)
 10359b80,7,same,0007625c,name,virtual USoundMultiple::GetRenderedSound(void)
 10359b90,11,inline,,compiler-generated,FWaveModInfo::FWaveModInfo(void)
 10359ba0,11,unused,,nothing reaches it,FWaveModInfo::Pad16Bit(unsigned long)
@@ -5567,7 +5567,7 @@ address,size,status,xbox,how,name
 103761e0,120,same,000ae84f,name: constructor or destructor: arguments,virtual FLightMapTexture::~FLightMapTexture(void)
 10376260,34,unused,,nothing reaches it,FUN_10376260
 10376290,93,inline,,"a vector deleting destructor, made by the compiler",FUN_10376290
-103762f0,107,same,000ae6c6,"calls: calls 0/10; arguments; vcalls -0x20 -0x4 -0x60 +3 more; code 0.31; reviewed: checked by hand: destructor of an FRenderResource with an array at +0x10 (frees it, resets the vtable to FRenderResource), e.g. a raw index buffer; not the TArray<FBspVertexStream> serializer. generic, as our destructors","operator<<(FArchive&, TArray<FBspVertexStream>&)"
+103762f0,107,inline,,"reviewed: compiler-generated destructor of an FRenderResource with an array at +0x10 (frees it, resets the vtable to FRenderResource), e.g. a raw index buffer; not the TArray<FBspVertexStream> serializer the name pass took, unpaired in pairs.csv. generic, as our destructors",FUN_103762f0
 10376360,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10376360
 103763a0,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_103763a0
 103763e0,17,same,0008f3b2,name,FKConvexElem::FKConvexElem(void)
@@ -12606,7 +12606,7 @@ address,size,status,xbox,how,name
 104e7581,30,library,,,Catch@104e7581
 104e75a0,2658,unused,,"reviewed: editor only: the scene manager's preview actors, which UpdateViewerFromPct makes and moves only under GIsEditor",ASceneManager::InitializePreviewActors(void)
 104e8010,1122,unused,,"reviewed: editor only: the scene manager's preview actors, which UpdateViewerFromPct makes and moves only under GIsEditor",ASceneManager::UpdatePreviewActors(float)
-104e8480,287,same,,"reviewed: checked by hand: our ASceneManager::SceneStarted (the xbox's 0x000fc11a), under the pc's name SceneStartedEx: sets the start time, sends SceneStarted, resets the orientation and counts the scene, and marks the viewer's viewport; the name pass paired the xbox function with the event wrapper",ASceneManager::SceneStartedEx(void)
+104e8480,287,same,000fc11a,"by hand; reviewed: checked by hand: our ASceneManager::SceneStarted (the xbox's 0x000fc11a), under the pc's name SceneStartedEx: sets the start time, sends SceneStarted, resets the orientation and counts the scene, and marks the viewer's viewport; the name pass paired the xbox function with the event wrapper",ASceneManager::SceneStartedEx(void)
 104e859f,20,library,,,Catch@104e859f
 104e85b3,30,library,,,Catch@104e85b3
 104e85e0,71,same,000fc1e7,vtable,virtual ASceneManager::PostBeginPlayEx(void)
