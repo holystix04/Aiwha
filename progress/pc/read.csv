@@ -1554,6 +1554,7 @@ engine,10334610,FUN_10334610,#108,as ours
 engine,103350b0,FUN_103350b0,#108,as ours
 engine,103357d0,FUN_103357d0,#108,as ours
 engine,10335980,FUN_10335980,#108,as ours
+engine,10338480,FColor::FBrightness(void) const,#111,fixed
 engine,10339f30,FMeshAnimSeq::GetCycleRate(void) const,#104,as ours
 engine,1033bed0,AActor::KSkelConvulse(void),#108,as ours
 engine,1033c0d0,AActor::Tick(float),#108,as ours
@@ -3196,7 +3197,7 @@ engine,104e1430,virtual URibbonEmitter::UpdateParticles(float),#104,as ours
 engine,104e3e50,APawn::ValidAnchor(void),#61,as ours
 engine,104e3f60,FSortedPathList::findStartAnchor(class APawn *),#21 #61,as ours
 engine,104e4130,"FSortedPathList::findBestEnd(class APawn *, class FVector const &)",#61,as ours
-engine,104e42e0,"FSortedPathList::addPath(class ANavigationPoint *, int)",#61,as ours
+engine,104e42e0,"FSortedPathList::addPath(class ANavigationPoint *, int)",#61 #111,fixed
 engine,104e43d0,virtual APawn::GetAnchor(void),#61,as ours
 engine,104e4740,virtual ATurret::GetAnchor(void),#61 #91,as ours
 engine,104e4780,virtual UMatAction::PostLoad(void),#81,as ours

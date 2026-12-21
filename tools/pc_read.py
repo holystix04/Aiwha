@@ -15,9 +15,14 @@ Usage:
   tools/pc_read.py --unread AActor engine   the unread functions of one class
   tools/pc_read.py --add 104 "as ours" engine:1043fb30 engine:10562040-10563740
   tools/pc_read.py --check                  read.csv is sorted, and every row is in the ledger
+  tools/pc_read.py --merge [OURS THEIRS]    settle a conflict in read.csv, or join two copies of it
 
 --add takes the pull request's number, the verdict and the functions, and keeps the file sorted.
 A row that is there already gets the new number after the old ones, and keeps `fixed` if it had it.
+
+--merge writes the union of both sides, whether they stand in read.csv between git's conflict markers
+or are given as two files: one row for each function, with the pull requests of both and the higher
+verdict. It then does what --check does.
 """
 
 import argparse
@@ -125,6 +130,14 @@ def load():
         return {(r["binary"], r["address"]): r for r in csv.DictReader(f)}
 
 
+def join(rows, row):
+    """Adds a row, or puts its pull requests and its verdict to the function's row that is there."""
+    old = rows.setdefault((row["binary"], row["address"]), row)
+    if old is not row:
+        old["pr"] = " ".join(dict.fromkeys(old["pr"].split() + row["pr"].split()))
+        old["verdict"] = max(old["verdict"], row["verdict"], key=VERDICTS.index)
+
+
 def save(rows):
     with open(READ, "w", newline="") as f:
         w = csv.DictWriter(f, COLUMNS, lineterminator="\n")
@@ -146,12 +159,33 @@ def add(pr, verdict, functions):
             sys.exit(f"{spec}: not in progress/pc/{binary}.csv")
         for a in found:
             n += 1
-            row = rows.setdefault((binary, a), dict(zip(COLUMNS, (binary, a, books[binary][a], "", "not compared"))))
-            if pr not in row["pr"].split():
-                row["pr"] = f"{row['pr']} {pr}".strip()
-            row["verdict"] = max(row["verdict"], verdict, key=VERDICTS.index)
+            join(rows, dict(zip(COLUMNS, (binary, a, books[binary][a], pr, verdict))))
     save(rows)
     print(f"{n} functions, {len(rows)} rows")
+
+
+def side(path):
+    """The lines of a read.csv, both sides of its conflicts among them, without git's markers."""
+    lines, base = [], False
+    for line in path.read_text().splitlines():
+        if line.startswith(("<<<<<<<", "|||||||", "=======", ">>>>>>>")):
+            base = line.startswith("|||||||")  # with merge.conflictStyle diff3, the common ancestor
+        elif not base and line != ",".join(COLUMNS):
+            lines.append(line)
+    return lines
+
+
+def merge(paths):
+    rows, before = {}, 0
+    for row in csv.DictReader([line for p in paths for line in side(p)], COLUMNS):
+        # a restkey or a missing column is a line cut in two
+        if None in row or None in row.values() or row["verdict"] not in VERDICTS:
+            sys.exit(f"a line that is no row: {row}")
+        before += 1
+        join(rows, row)
+    save(rows)
+    print(f"{before} rows joined to {len(rows)}")
+    return check()
 
 
 def check():
@@ -219,9 +253,14 @@ def main():
     p.add_argument("--unread", metavar="CLASS", help="list one class's unread functions")
     p.add_argument("--add", nargs="+", metavar="ARG", help="PR VERDICT BINARY:ADDRESS[-ADDRESS] ...")
     p.add_argument("--check", action="store_true", help="check the file against the ledger")
+    p.add_argument("--merge", nargs="*", metavar="FILE", help="settle read.csv's conflicts, or join two copies")
     a = p.parse_args()
     if a.check:
         sys.exit(check())
+    if a.merge is not None:
+        if len(a.merge) not in (0, 2):
+            p.error("--merge takes no files, or two")
+        sys.exit(merge([Path(f) for f in a.merge] or [READ]))
     if a.add:
         if len(a.add) < 3:
             p.error("--add needs a pull request, a verdict and at least one function")
