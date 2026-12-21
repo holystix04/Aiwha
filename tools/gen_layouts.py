@@ -149,7 +149,7 @@ CPP_MEMBER_TYPES = {('MotionBlur', 'RenderTargets'): 'class FAuxRenderTarget*',
                     ('ShadowBitmapMaterial', 'TextureInterfaces'): 'class FAuxRenderTarget*',
                     ('InternetLink', 'PrivateResolveInfo'): 'class FResolveInfo*', ('MasterServerLink', 'LinkPtr'): 'class FInternetLink*',
                     ('MasterServerClient', 'MSLinkPtr'): 'class FInternetLink*',
-                    ('Texture', 'Mips'): 'TArrayNoInit<FMipmap>', ('Texture', 'RenderInterface'): 'class FStaticTexture*', ('Cubemap', 'CubemapRenderInterface'): 'class FStaticCubemap*', ('HardwareShader', 'VertexShader'): 'class FHardwareShaderResource*', ('HardwareShader', 'PixelShader'): 'class FHardwareShaderResource*', ('EnvLightmap', 'RenderTarget'): 'class FAuxRenderTarget*', ('DynamicCubemap', 'CubemapRenderInterface'): 'class FDynamicCubemap*', ('Sound', 'Data'): 'TLazyArray<BYTE>',
+                    ('Texture', 'Mips'): 'TArrayNoInit<FMipmap>', ('Texture', 'RenderInterface'): 'class FStaticTexture*', ('Cubemap', 'CubemapRenderInterface'): 'class FStaticCubemap*', ('HardwareShader', 'VertexShader'): 'class FHardwareShaderResource*', ('HardwareShader', 'PixelShader'): 'class FHardwareShaderResource*', ('EnvLightmap', 'RenderTarget'): 'class FAuxRenderTarget*', ('DynamicCubemap', 'CubemapRenderInterface'): 'class FDynamicCubemap*', ('Sound', 'Data'): 'FSoundData',
                     ('Actor', 'OctreeNodes'): 'TArrayNoInit<FOctreeNode*>',
                     ('Actor', 'Projectors'): 'TArrayNoInit<FProjectorRenderInfo*>',
                     ('Actor', 'StaticMeshProjectors'): 'TArrayNoInit<FStaticMeshProjectorRenderInfo*>',
@@ -176,7 +176,7 @@ CPP_MEMBER_TYPES = {('MotionBlur', 'RenderTargets'): 'class FAuxRenderTarget*',
 
 # hand-written headers with the C++ types those members use, by package
 CPP_TYPE_HEADERS = {'Engine': ['UnTex.h', 'UnFont.h', 'UnStaticMesh.h', 'UnSkeletalMesh.h', 'UnModel.h', 'UnKarma.h', 'UnURL.h',
-                               'UnLevel.h', 'UnTerrain.h', 'UnRenderUtil.h', 'UnCamera.h', 'UnMovie.h'],
+                               'UnLevel.h', 'UnTerrain.h', 'UnRenderUtil.h', 'UnCamera.h', 'UnMovie.h', 'UnSoundData.h'],
                     'CTGame': ['CTMoveMode.h'], 'IpDrv': ['UnSocket.h']}
 
 # C++ interfaces a native class also derives from, by C++ class name

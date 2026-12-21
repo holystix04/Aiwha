@@ -737,7 +737,7 @@ INT UMeshEmitter::RenderParticles(FActorRenderData* Data, FLevelSceneNode* Scene
     if (!StaticMesh)
         return 0;
 
-    const UBOOL bLit = UseMeshBlendMode && !SceneNode->Viewport->IsPendingKill() && ViewportHasDynamicLights(SceneNode->Viewport);
+    const UBOOL bLit = UseMeshBlendMode && !ViewportIsWire(SceneNode->Viewport) && ViewportHasDynamicLights(SceneNode->Viewport);
     RI->EnableLighting(bLit, 0, bLit, nullptr, SceneNode->Viewport->Actor->RendMap == 7, FSphere(&BoundingBox.Min, 2), 0);
     if (bLit)
     {
@@ -808,7 +808,7 @@ INT UMeshEmitter::RenderParticles(FActorRenderData* Data, FLevelSceneNode* Scene
                     GColorModifier = static_cast<UColorModifier*>(UObject::StaticConstructObject(UColorModifier::StaticClass()));
                     GGlobalTempObjects->AddGlobalObject(reinterpret_cast<UObject**>(&GColorModifier));
                 }
-                if (SceneNode->Viewport->IsPendingKill())
+                if (ViewportIsWire(SceneNode->Viewport))
                 {
                     if (!GWireShader)
                     {

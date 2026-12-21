@@ -3105,28 +3105,14 @@ namespace
         return 0;
     }
 
-    // 0x000cb934
-    UTexture* HelmetButtonTexture(UHelmet* Helmet, INT Key)
-    {
-        switch (Key)
-        {
-        case 200: return Helmet->TexAButton;
-        case 201: return Helmet->TexBButton;
-        case 202: return Helmet->TexXButton;
-        case 203: return Helmet->TexYButton;
-        case 204: return Helmet->TexBlackButton;
-        case 205: return Helmet->TexWhiteButton;
-        default: return nullptr;
-        }
-    }
-
-    // 0x000cf6cd. each @ in the text is replaced by the button bound to the next function, or its quoted key name.
+    // 0x000cf6cd (pc 0x1042ba60, UHelmet::DrawPromptText). each @ in the text becomes the quoted name of the key
+    // bound to the next function. the pc writes the name for every key; the xbox drew its pad's button icon
+    // (0x000cb934) for keys 200 to 205.
     void DrawButtonPrompt(UHelmet* Helmet, UViewport* Viewport, FLOAT ScaleX, FLOAT ScaleY, FColor Color, const FString& Text, TArray<FString>& Funcs)
     {
         UCanvas* Canvas = Viewport->Canvas;
         SetPromptArea(Canvas, ScaleX, ScaleY);
         Canvas->DrawColor = Color;
-        TArray<UTexture*> Icons;
         FString Out;
         INT NextFunc = 0;
         for (INT Index = 0; Index < Text.Len(); Index++)
@@ -3139,18 +3125,9 @@ namespace
             }
             const FString& Func = Funcs[NextFunc++];
             const INT Key = Func.Len() ? FindBoundKey(Viewport->Input, *Func) : 0;
-            UTexture* Button = HelmetButtonTexture(Helmet, Key);
-            if (Button)
-            {
-                Out += Char;
-                Icons.AddItem(Button);
-            }
-            else
-            {
-                Out += FString(TEXT("'")) + FString(Viewport->Input->GetKeyName(Key)).Caps() + TEXT("'");
-            }
+            Out += FString(TEXT("'")) + FString(Viewport->GetLocalizedKeyName(static_cast<BYTE>(Key))).Caps() + TEXT("'");
         }
-        Canvas->WrappedIconPrintf(Helmet->Orbit15Font, ScaleX, ScaleY, 1, Icons, '@', TEXT("%s"), *Out);
+        Canvas->WrappedPrintf(Helmet->Orbit15Font, ScaleX, ScaleY, 1, TEXT("%s"), *Out);
     }
 
     // restarts the fade when the prompt is new or its text changed, and gives the text alpha

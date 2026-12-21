@@ -57,6 +57,8 @@
     void StaticConstructor();
     // 0x0007d246. the viewports, so garbage collection keeps every one of them.
     void Serialize(FArchive& Ar) override;
+    // pc 0x103e24d0: the textures stop asking this client for their detail
+    void Destroy() override;
     // 0x0007c29b. the detail setting for LODSet, with the middle of ETextureDetail as zero.
     INT GetTextureLODBias(BYTE LODSet);
 

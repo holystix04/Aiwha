@@ -141,7 +141,7 @@ public:
         // as the windows client's Destroy (0x11102990)
         delete GameSpy;
         GameSpy = nullptr;
-        UObject::Destroy();
+        UClient::Destroy();
     }
 
     void Init(UEngine* InEngine) override
@@ -1304,6 +1304,16 @@ void UPortViewport::UpdatePCInput(UBOOL Reset, FLOAT DeltaSeconds)
     port::ReadMouseMotion(MotionX, MotionY);
     const INT ChangedButtons = Mouse.Buttons ^ PCMouseButtons;
     PCMouseButtons = Mouse.Buttons;
+    // as windrv.dll's window procedure (0x11108760): pressing the left, right or middle button in the window
+    // starts a drag, and letting go of the last of them ends it, in a window only (its blit flags' fullscreen bit)
+    const INT DragButtons = port::MOUSE_Left | port::MOUSE_Right | port::MOUSE_Middle;
+    if (ChangedButtons & Mouse.Buttons & DragButtons)
+    {
+        if (Mouse.Inside)
+            SetDrag(1);
+    }
+    else if ((ChangedButtons & DragButtons) && !(Mouse.Buttons & DragButtons) && !IsFullscreen())
+        SetDrag(0);
     if (bIgnoreInput)
         return;
 

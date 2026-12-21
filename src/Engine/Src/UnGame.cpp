@@ -461,7 +461,7 @@ void UGameEngine::SetAttractTiming(FLOAT InTimeUntilExit, FLOAT InInitialAttract
     ExitDuringMovie = bInExitDuringMovie & 1;
 }
 
-UBOOL UGameEngine::HasViewport()
+UBOOL UGameEngine::CanDisplayError()
 {
     return Client && Client->Viewports.Num() > 0;
 }
@@ -489,6 +489,8 @@ void UGameEngine::Init()
 
     new FEngineFeedbackContext(this);
     GLevel = nullptr;
+    // pc (engine 0x1041ba6e): the cache's stale files go; the xbox has no such cache
+    appCleanFileCache();
     if (GIsClient)
     {
         // the viewport manager, the renderer, the cubemap manager and the profiles
@@ -777,8 +779,9 @@ INT UGameEngine::Browse(const FURL& InURL, const TMap<FString, FString>* TravelI
         Error = LocalizeError(TEXT("ServerOpen"), TEXT("Engine"));
         return 0;
     }
-    // other protocols: the xbox build launches nothing
-    URL.String();
+    // pc (engine 0x1041dcf1): other protocols go to the host's browser. the xbox build launches
+    // nothing. the port's hook only logs in scripted, offscreen and server runs
+    appLaunchURL(*URL.String(), TEXT(""), &Error);
     return 0;
 }
 
@@ -1649,7 +1652,11 @@ void UGameEngine::UnloadCurrentMap()
             }
         }
         UObject::CollectGarbage(0xc000000);
+        // pc (engine 0x104187fd): the name and object watermarks too; the xbox logs only the count
+        GLog->Logf(TEXT("FName High Watermark: %d"), FName::GetHighWatermark());
         GLog->Logf(TEXT("FName Current Count: %d"), FName::GetNumNames());
+        GLog->Logf(TEXT("FName Slots Available: %d"), FName::GetMaxNames() - FName::GetNumNames());
+        GLog->Logf(TEXT("UObject High Watermark: %d"), UObject::GetHighWatermark());
         // the xbox also compacts both allocators twice here when leaving a real level
         Flush(0);
     }
@@ -1895,6 +1902,8 @@ ULevel* UGameEngine::LoadMap(const FURL& URL, UPendingLevel* Pending, const TMap
     }
     if (GCubemapManager)
         GCubemapManager->Release();
+    // pc (engine 0x104206ca): empty on the pc too
+    UObject::PurgeFNames();
 
     Timer = FLoadTimer();
     GWarn->SetProgressRange(-1.f, 0.2f);
@@ -2796,7 +2805,7 @@ UBOOL UGameEngine::InputEvent(UViewport* Viewport, INT iKey, INT State, FLOAT De
 }
 
 // 0x0011de3a. a full screen message drawn outside the normal frame.
-void UGameEngine::DrawDiscReadError(const TCHAR* Message)
+void UGameEngine::DisplayError(const TCHAR* Message)
 {
     static UBOOL bDrawing = 0;
     if (!Client || !Client->Viewports.Num())
@@ -2816,11 +2825,12 @@ void UGameEngine::DrawDiscReadError(const TCHAR* Message)
         const INT SavedY = Viewport->Unknown8C;
         Viewport->Unknown88 = 0;
         Viewport->Unknown8C = 0;
-        Viewport->SizeX = Client->FullscreenViewportX;
-        Viewport->SizeY = Client->FullscreenViewportY;
+        // the xbox also sizes the viewport to the full screen here; the pc (0x10415e20) leaves it
         Canvas->CurX = 0.f;
         Canvas->CurY = 100.f;
         Canvas->DrawColor = FColor(0x78, 0xc8, 0xff, 0xff);
+        // with no message, the pc draws its string at 0xe48, which follows a 56 element array as
+        // DiscReadError follows LevelMissionStartLevels
         Canvas->WrappedPrintf(Canvas->MedFont, 1, Message ? Message : *DiscReadError);
         Canvas->Flush();
 

@@ -33,6 +33,23 @@ void UViewport::ReadInput(FLOAT DeltaSeconds)
     Input->ReadInput(DeltaSeconds, *GLog);
 }
 
+// pc 0x103de950. windrv.dll's window procedure calls it on each mouse button pressed and on the
+// last one let go; the engine's MouseDelta takes 8 as the first press and 0x10 as the last release.
+UBOOL UViewport::SetDrag(UBOOL NewDrag)
+{
+    const UBOOL Was = bDragging;
+    bDragging = NewDrag;
+    if (GIsRunning)
+    {
+        UClient* Client = static_cast<UClient*>(GetOuter());
+        if (NewDrag && !Was)
+            Client->Engine->MouseDelta(this, 8, 0.f, 0.f);
+        else if (!NewDrag && Was)
+            Client->Engine->MouseDelta(this, 0x10, 0.f, 0.f);
+    }
+    return Was;
+}
+
 INT UInput::FKeyTimer::Update(INT State, FLOAT InDelta, FLOAT HoldDelay, FLOAT DoubleTapTime)
 {
     if (State == 8)

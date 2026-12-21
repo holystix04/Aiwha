@@ -16,6 +16,7 @@
 #include "UnRenderUtil.h"
 #include "UnCamera.h"
 #include "UnMovie.h"
+#include "UnSoundData.h"
 
 // the classes members point at, declared ahead
 class USound;
@@ -5878,7 +5879,7 @@ public:
     BYTE MaxCampaign;
     FLOAT Likelihood;
     BITFIELD XBoxMemoryResident : 1;
-    TLazyArray<BYTE> Data;  // C++ only
+    FSoundData Data;  // C++ only
     FName FileType;  // C++ only
     INT OriginalSize;  // C++ only
     FLOAT Duration;  // C++ only

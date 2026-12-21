@@ -1,3 +1,4 @@
+#include <csignal>
 #include <cctype>
 #include <cfloat>
 #include <cstdio>
@@ -239,6 +240,7 @@ namespace
     }
 
     // 0x0007e99e. also stops in the debugger, which on the xbox build is never attached.
+    // pc (engine 0x10577f80): asks core's appIsDebuggerPresent, then breaks.
     void KFatalHandler(INT Level, const char* Fmt, va_list Args)
     {
         if (Level <= MeInfoLevel)
@@ -246,6 +248,14 @@ namespace
             char Text[5000];
             KFormatMessage(Text, sizeof(Text), Fmt, Args);
             MeMessages.InfoOutput(Level, Text);
+            if (appIsDebuggerPresent())
+            {
+#if defined(_MSC_VER)
+                __debugbreak();
+#else
+                raise(SIGTRAP);
+#endif
+            }
         }
     }
 
