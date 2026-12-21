@@ -32,7 +32,7 @@ else()
     option(AIWHA_FETCH_DEPS "Download and build SDL3, OpenAL Soft, Ogg and Vorbis when they are not installed, and FFmpeg on Windows" OFF)
     # the release players download (.github/workflows/release.yml): the libraries are the ones fetched here, never the
     # build machine's, and they go with the program. on linux sdl3 and openal soft are shared libraries beside it, and
-    # ffmpeg is the one tools/release/build_ffmpeg.sh built, named with CMAKE_PREFIX_PATH.
+    # ffmpeg is the one tools/release/build_ffmpeg.sh built, named with CMAKE_PREFIX_PATH, or AIWHA_FFMPEG_DIR on windows.
     option(AIWHA_RELEASE "Build the release players download, which brings the libraries the port needs" OFF)
     if(AIWHA_RELEASE)
         if(AIWHA_HEADLESS)
@@ -145,7 +145,8 @@ else()
         endif()
         # the pc release's movies, when ffmpeg is installed
         find_package(PkgConfig QUIET)
-        if(PKG_CONFIG_FOUND)
+        set(AIWHA_FFMPEG_DIR "" CACHE PATH "On Windows, the FFmpeg tools/release/build_ffmpeg.sh --windows built, used in place of the downloaded one")
+        if(PKG_CONFIG_FOUND AND NOT (WIN32 AND AIWHA_FFMPEG_DIR))
             pkg_check_modules(FFMPEG QUIET IMPORTED_TARGET libavformat libavcodec libswscale libswresample libavutil)
         endif()
         if(AIWHA_RELEASE AND NOT WIN32)
@@ -167,23 +168,29 @@ else()
             set(AIWHA_FFMPEG_TARGET PkgConfig::FFMPEG)
         elseif(TARGET PkgConfig::FFMPEG)
             set(AIWHA_FFMPEG_TARGET PkgConfig::FFMPEG)
-        elseif(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND AIWHA_FETCH_DEPS)
+        elseif(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND (AIWHA_FETCH_DEPS OR AIWHA_FFMPEG_DIR))
             # windows has no ffmpeg to find, so the lgpl build of ffmpeg 8.1 that BtbN's FFmpeg-Builds made on
             # 2026-11-30 is downloaded, and its dlls go beside the game. the project keeps each month's last build. the
-            # archive holds no cmake project, so it is only unpacked.
-            FetchContent_Declare(ffmpeg
-                URL https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n8.1.3-1018-g945159fc5b-win64-lgpl-shared-8.1.zip
-                URL_HASH SHA256=ee25bbe9f737686b2184ff119cada3f3db3371e73d9a5839c63feaee84537d4e
-                SOURCE_SUBDIR no-cmake-project)
-            FetchContent_MakeAvailable(ffmpeg)
+            # archive holds no cmake project, so it is only unpacked. it holds every codec ffmpeg has, 131 MB of dlls, so
+            # a release takes AIWHA_FFMPEG_DIR instead.
+            if(AIWHA_FFMPEG_DIR)
+                file(REAL_PATH "${AIWHA_FFMPEG_DIR}" Folder BASE_DIRECTORY ${CMAKE_SOURCE_DIR})
+            else()
+                FetchContent_Declare(ffmpeg
+                    URL https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n8.1.3-1018-g945159fc5b-win64-lgpl-shared-8.1.zip
+                    URL_HASH SHA256=ee25bbe9f737686b2184ff119cada3f3db3371e73d9a5839c63feaee84537d4e
+                    SOURCE_SUBDIR no-cmake-project)
+                FetchContent_MakeAvailable(ffmpeg)
+                set(Folder ${ffmpeg_SOURCE_DIR})
+            endif()
             add_library(aiwha_ffmpeg INTERFACE)
             foreach(Library avformat-62 avcodec-62 swscale-9 swresample-6 avutil-60)
                 string(REGEX REPLACE "-[0-9]+$" "" Name ${Library})
                 add_library(aiwha_ffmpeg_${Name} SHARED IMPORTED)
                 set_target_properties(aiwha_ffmpeg_${Name} PROPERTIES
-                    IMPORTED_LOCATION ${ffmpeg_SOURCE_DIR}/bin/${Library}.dll
-                    IMPORTED_IMPLIB ${ffmpeg_SOURCE_DIR}/lib/${Name}.lib
-                    INTERFACE_INCLUDE_DIRECTORIES ${ffmpeg_SOURCE_DIR}/include)
+                    IMPORTED_LOCATION ${Folder}/bin/${Library}.dll
+                    IMPORTED_IMPLIB ${Folder}/lib/${Name}.lib
+                    INTERFACE_INCLUDE_DIRECTORIES ${Folder}/include)
                 target_link_libraries(aiwha_ffmpeg INTERFACE aiwha_ffmpeg_${Name})
             endforeach()
             set(AIWHA_FFMPEG_TARGET aiwha_ffmpeg)

@@ -261,9 +261,12 @@ INT FProfileManager::FindProfile(const FString& Name)
 {
     if (Name.Len() > 0)
     {
+        // port: the menu gives the name back in capitals, accented letters too (Caps, core 0x1014d3a0), and the pc's
+        // compare (core 0x10110060) ignores the case of a to z alone, so it called a profile with one damaged
+        const FString Capitals = Name.Caps();
         for (INT i = 0; i < Profiles.Num(); i++)
         {
-            if (Profiles[i].Name == Name)
+            if (Profiles[i].Name.Caps() == Capitals)
                 return i;
         }
     }

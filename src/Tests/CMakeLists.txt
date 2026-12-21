@@ -2,6 +2,10 @@
 # window system
 add_executable(coretests CoreTests.cpp ${CMAKE_SOURCE_DIR}/src/Port/Common/PortSave.cpp ${CMAKE_SOURCE_DIR}/src/Port/Common/PortVideo.cpp)
 target_include_directories(coretests PRIVATE ${CMAKE_SOURCE_DIR}/src/Port/Inc)
+if(MSVC)
+    # file names are utf-8 for the game, so they are for its tests
+    target_sources(coretests PRIVATE ${CMAKE_SOURCE_DIR}/src/Launch/aiwha.manifest)
+endif()
 # whole archives as the game links them, so the classes the packages bind to are there
 target_link_libraries(coretests PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,Core,Karma,Engine,Gameplay,CTGame,CTMarkers,IpDrv,XGame,XInterface,XInterfaceLive>")
 

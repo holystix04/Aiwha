@@ -17,6 +17,11 @@
 #include <vector>
 
 #include "Core.h"
+#if defined(_WIN32)
+#include "WindowsApi.h"
+// the file manager has a method of this name
+#undef GetDiskFreeSpace
+#endif
 
 FFileManager* GFileManager;
 
@@ -145,6 +150,99 @@ namespace
     const std::string& OnDiskCase(const std::string& Path) { return Path; }
 #endif
 
+#if defined(_WIN32)
+    // the characters of windows-1252 from 0x80 to 0x9f; the five it leaves open stand for themselves
+    const _WORD GAnsiHigh[32] = {
+        0x20ac, 0x81, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021, 0x02c6, 0x2030, 0x0160, 0x2039, 0x0152, 0x8d, 0x017d, 0x8f,
+        0x90, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014, 0x02dc, 0x2122, 0x0161, 0x203a, 0x0153, 0x9d, 0x017e, 0x0178,
+    };
+
+    // the length of the utf-8 character of more than one byte at this place, or 0 when there is none
+    size_t Utf8Length(const std::string& Text, size_t At)
+    {
+        const BYTE Lead = static_cast<BYTE>(Text[At]);
+        const size_t Length = Lead >= 0xc2 && Lead < 0xe0 ? 2 : Lead >= 0xe0 && Lead < 0xf0 ? 3 : Lead >= 0xf0 && Lead < 0xf5 ? 4 : 0;
+        if (!Length || At + Length > Text.size())
+            return 0;
+        for (size_t i = 1; i < Length; i++)
+        {
+            if ((static_cast<BYTE>(Text[At + i]) & 0xc0) != 0x80)
+                return 0;
+        }
+        // spelled longer than it needs to be, a surrogate, or past the last character
+        const BYTE Next = static_cast<BYTE>(Text[At + 1]);
+        if ((Lead == 0xe0 && Next < 0xa0) || (Lead == 0xed && Next >= 0xa0) || (Lead == 0xf0 && Next < 0x90) || (Lead == 0xf4 && Next >= 0x90))
+            return 0;
+        return Length;
+    }
+
+    // what a player typed, such as a profile's name, is windows-1252, and the program's file names are utf-8
+    // (aiwha.manifest): a byte that is no utf-8 is not a name the standard library takes, and it throws. so those bytes
+    // become utf-8 here, and what is utf-8 already, such as the user's folder in front of the name, stays. a windows
+    // too old for the manifest takes the bytes as they are.
+    std::string ToHostName(const std::string& Text)
+    {
+        if (GetACP() != CP_UTF8)
+            return Text;
+        std::string Result;
+        for (size_t At = 0; At < Text.size();)
+        {
+            const BYTE Byte = static_cast<BYTE>(Text[At]);
+            const size_t Length = Byte < 0x80 ? 1 : Utf8Length(Text, At);
+            if (Length)
+            {
+                Result.append(Text, At, Length);
+                At += Length;
+                continue;
+            }
+            const DWORD Code = Byte < 0xa0 ? GAnsiHigh[Byte - 0x80] : Byte;
+            if (Code >= 0x800)
+            {
+                Result += static_cast<char>(0xe0 | Code >> 12);
+                Result += static_cast<char>(0x80 | (Code >> 6 & 0x3f));
+            }
+            else
+                Result += static_cast<char>(0xc0 | Code >> 6);
+            Result += static_cast<char>(0x80 | (Code & 0x3f));
+            At++;
+        }
+        return Result;
+    }
+
+    // a name found on disk as the game's text shows it, when that leads back to the same file
+    std::string FromHostName(const std::string& Name)
+    {
+        if (GetACP() != CP_UTF8)
+            return Name;
+        std::string Result;
+        for (size_t At = 0; At < Name.size();)
+        {
+            const size_t Length = Utf8Length(Name, At);
+            DWORD Code = static_cast<BYTE>(Name[At]);
+            if (Length)
+            {
+                Code &= 0xff >> (Length + 1);
+                for (size_t i = 1; i < Length; i++)
+                    Code = Code << 6 | (static_cast<BYTE>(Name[At + i]) & 0x3f);
+            }
+            At += Length ? Length : 1;
+            if (Code >= 0x80 && (Code < 0xa0 || Code > 0xff))
+            {
+                const _WORD* Found = std::find(GAnsiHigh, GAnsiHigh + 32, Code);
+                if (Found == GAnsiHigh + 32)
+                    return Name;
+                Code = static_cast<DWORD>(0x80 + (Found - GAnsiHigh));
+            }
+            Result += static_cast<char>(Code);
+        }
+        return ToHostName(Result) == Name ? Result : Name;
+    }
+#else
+    // the game's bytes are the file's name
+    const std::string& ToHostName(const std::string& Text) { return Text; }
+    const std::string& FromHostName(const std::string& Name) { return Name; }
+#endif
+
     // the engine writes paths with either slash. a windows host's own paths, such as C:\Games, pass through.
     std::string ToHostPath(const TCHAR* Filename)
     {
@@ -154,7 +252,7 @@ namespace
             if (Ch == '\\')
                 Ch = '/';
         }
-        return OnDiskCase(Path);
+        return OnDiskCase(ToHostName(Path));
     }
 
     class FArchiveFileReaderPosix : public FArchive
@@ -529,9 +627,10 @@ namespace
             if (!Folder.empty() && Folder.back() == ':')
                 Folder += '/';
             const std::string Pattern = LowerText(Slash == std::string::npos ? HostPath : HostPath.substr(Slash + 1));
-            const auto Add = [&](const std::string& Name, bool IsDirectory)
+            const auto Add = [&](const std::string& HostName, bool IsDirectory)
             {
-                if (!WildcardMatch(Pattern.c_str(), LowerText(Name).c_str()) || !((IsDirectory && Directories) || (!IsDirectory && Files)))
+                const std::string Name = FromHostName(HostName);
+                if (!WildcardMatch(Pattern.c_str(), LowerText(HostName).c_str()) || !((IsDirectory && Directories) || (!IsDirectory && Files)))
                     return;
                 // names that differ only by case are one file to the game
                 for (INT i = 0; i < Result.Num(); i++)

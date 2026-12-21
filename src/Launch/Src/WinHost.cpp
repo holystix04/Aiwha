@@ -3,6 +3,7 @@
 // from, to where it was redirected, or to a file in the user's folder. not part of the decompilation.
 #if defined(_WIN32)
 
+#include "PortApp.h"
 #include "WinHost.h"
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -20,6 +21,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <string>
 #include <vector>
 
@@ -37,8 +39,21 @@ namespace
         return Handle && Handle != INVALID_HANDLE_VALUE && GetFileType(Handle) != FILE_TYPE_UNKNOWN;
     }
 
+    // stderr goes where stdout goes. a program started with no console has no file behind stderr, and _dup2 cannot put
+    // one there, so it is opened on nothing first.
+    void ShareOutput()
+    {
+        if (_fileno(stderr) < 0)
+            freopen("NUL", "w", stderr);
+        _dup2(_fileno(stdout), _fileno(stderr));
+        setvbuf(stderr, nullptr, _IONBF, 0);
+    }
+
     void ShowBox(const char* Text)
     {
+        // a scripted run has nobody to close the box, and would wait for them forever
+        if (port::ScriptedRun())
+            return;
         // utf-8 to the wide call, so the box shows names outside the code page as well
         wchar_t Wide[4096];
         if (!MultiByteToWideChar(CP_UTF8, 0, Text, -1, Wide, static_cast<int>(sizeof(Wide) / sizeof(Wide[0]))))
@@ -120,6 +135,22 @@ namespace
     // a critical error, or an exception nothing caught, ends in abort()
     void OnAbort(int)
     {
+        // a critical error is in the log already; an exception is not
+        if (const std::exception_ptr Thrown = std::current_exception())
+        {
+            try
+            {
+                std::rethrow_exception(Thrown);
+            }
+            catch (const std::exception& Error)
+            {
+                fprintf(stderr, "stopped by an exception: %s\n", Error.what());
+            }
+            catch (...)
+            {
+                fprintf(stderr, "stopped by an exception\n");
+            }
+        }
         fflush(stdout);
         fflush(stderr);
         TellStopped("an error it could not recover from");
@@ -140,7 +171,7 @@ void winhost::Start()
     else if (GHasOutput && !IsUsable(STD_ERROR_HANDLE))
     {
         // stdout alone was redirected: errors go to the same place
-        _dup2(_fileno(stdout), _fileno(stderr));
+        ShareOutput();
     }
     SetUnhandledExceptionFilter(OnCrash);
     signal(SIGABRT, OnAbort);
@@ -158,7 +189,7 @@ void winhost::UseUserFolder(const char* UserDir)
     if (freopen(GLogPath, "w", stdout))
     {
         setvbuf(stdout, nullptr, _IONBF, 0);
-        _dup2(_fileno(stdout), _fileno(stderr));
+        ShareOutput();
     }
     else
         GLogPath[0] = 0;

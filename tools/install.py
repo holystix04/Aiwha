@@ -954,6 +954,11 @@ def main(argv=None):
     except InstallError as error:
         print(error, file=sys.stderr)
         return 1
+    except PermissionError as error:
+        # windows keeps the files of a running program. what was done so far is recorded, so running this again goes on.
+        print(f"Not finished: {error.filename} cannot be changed. If the game or a server of it is still running, close "
+              f"it{' (aiwha.exe in Task Manager)' if sys.platform == 'win32' else ''}. Then run this again.", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

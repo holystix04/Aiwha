@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstdint>
+#include <cstdlib>
 #include <string>
 
 namespace port {
@@ -102,6 +103,14 @@ void SetMouseCapture(bool capture);
 // the system clipboard's text, in UTF-8: replaced, and read (empty when it holds no text)
 void SetClipboardText(const char* text);
 std::string ClipboardText();
+// port: the development aid that says nobody is at this run to answer a message box, or null
+inline const char* ScriptedRun()
+{
+    for (const char* Name : {"AIWHA_NO_DIALOGS", "AIWHA_AUTOTEST", "AIWHA_EXEC_SEQ", "AIWHA_KEY_SEQ", "AIWHA_DUMP_DIR"})
+        if (const char* Value = std::getenv(Name); Value && *Value)
+            return Name;
+    return nullptr;
+}
 // port: whether this run may put a message box or a browser on the desktop. no for a scripted or automated
 // run, a dedicated server, a video driver with no desktop (offscreen, dummy) and a host without one; Why says
 // which, for the log.
