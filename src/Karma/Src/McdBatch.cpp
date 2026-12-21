@@ -73,22 +73,29 @@ namespace
     // 0x001b1770. close together with nearly the same normal.
     UBOOL McdContactsClose(const McdContact* A, const McdContact* B, FLOAT Scale)
     {
-        const FLOAT DX = A->Position[0] - B->Position[0];
-        const FLOAT DY = A->Position[1] - B->Position[1];
-        const FLOAT DZ = A->Position[2] - B->Position[2];
-        return DX * DX + DY * DY + DZ * DZ < Scale * Scale * 0.0001f
-            && A->Normal[0] * B->Normal[0] + B->Normal[1] * A->Normal[1] + B->Normal[2] * A->Normal[2] > 0.9999f;
+        const DOUBLE DX = static_cast<DOUBLE>(A->Position[0]) - B->Position[0];
+        const DOUBLE DY = static_cast<DOUBLE>(A->Position[1]) - B->Position[1];
+        const DOUBLE DZ = static_cast<DOUBLE>(A->Position[2]) - B->Position[2];
+        return DX * DX + DY * DY + DZ * DZ < static_cast<DOUBLE>(Scale) * Scale * 0.0001f
+            && static_cast<DOUBLE>(A->Normal[2]) * B->Normal[2] + static_cast<DOUBLE>(A->Normal[1]) * B->Normal[1]
+                    + static_cast<DOUBLE>(A->Normal[0]) * B->Normal[0] > 0.9999f;
     }
 
     // 0x001b1800. twice the signed area of the triangle the three contacts make, seen along Normal.
-    FLOAT McdContactArea(const McdContact* A, const McdContact* B, const McdContact* C, const FLOAT* Normal)
+    // pc (engine 0x105b24e0): in double precision; for contacts on one line only the rounding decides the sign. the x
+    // term is added last, or with ZLast the z term
+    DOUBLE McdContactArea(const McdContact* A, const McdContact* B, const McdContact* C, const FLOAT* Normal, UBOOL ZLast = 0)
     {
         const FLOAT* P = A->Position;
         const FLOAT* Q = B->Position;
         const FLOAT* R = C->Position;
-        return (R[0] - P[0]) * ((Q[2] - P[2]) * Normal[1] - (Q[1] - P[1]) * Normal[2])
-            + (R[1] - P[1]) * ((Q[0] - P[0]) * Normal[2] - (Q[2] - P[2]) * Normal[0])
-            + (R[2] - P[2]) * ((Q[1] - P[1]) * Normal[0] - (Q[0] - P[0]) * Normal[1]);
+        const DOUBLE QX = static_cast<DOUBLE>(Q[0]) - P[0];
+        const DOUBLE QY = static_cast<DOUBLE>(Q[1]) - P[1];
+        const DOUBLE QZ = static_cast<DOUBLE>(Q[2]) - P[2];
+        const DOUBLE X = (static_cast<DOUBLE>(R[0]) - P[0]) * (QZ * Normal[1] - QY * Normal[2]);
+        const DOUBLE Y = (static_cast<DOUBLE>(R[1]) - P[1]) * (QX * Normal[2] - QZ * Normal[0]);
+        const DOUBLE Z = (static_cast<DOUBLE>(R[2]) - P[2]) * (QY * Normal[0] - QX * Normal[1]);
+        return ZLast ? Y + X + Z : Y + Z + X;
     }
 
     // 0x001b1900. grows the hull to take in Contact, dropping the points that end up inside.
@@ -123,9 +130,9 @@ namespace
             McdHullPoolPut(Pool, Start->Next);
         McdHullNode* New = McdHullPoolGet(Pool, Contact);
         McdHullInsertAfter(Start, New);
-        New->Area = McdContactArea(Start->Contact, Contact, End->Contact, Normal);
-        Start->Area = McdContactArea(Start->Prev->Contact, Start->Contact, Contact, Normal);
-        End->Area = McdContactArea(Contact, End->Contact, End->Next->Contact, Normal);
+        New->Area = static_cast<FLOAT>(McdContactArea(Start->Contact, Contact, End->Contact, Normal));
+        Start->Area = static_cast<FLOAT>(McdContactArea(Start->Prev->Contact, Start->Contact, Contact, Normal, 1));
+        End->Area = static_cast<FLOAT>(McdContactArea(Contact, End->Contact, End->Next->Contact, Normal));
     }
 }
 
@@ -134,7 +141,7 @@ namespace
 INT McdContactSimplify(const FLOAT* Normal, McdContact* Contacts, INT Count, McdContact* Out, INT MaxContacts,
     UBOOL FacesFirst, FLOAT Scale)
 {
-    const FLOAT Threshold = Scale * Scale * 0.0001f;
+    const FLOAT Threshold = static_cast<FLOAT>(static_cast<DOUBLE>(Scale) * Scale * 0.0001f);
     if (!Count || !MaxContacts)
         return 0;
     McdContact* Deepest = nullptr;
@@ -181,21 +188,31 @@ INT McdContactSimplify(const FLOAT* Normal, McdContact* Contacts, INT Count, Mcd
             {
                 // the first contact off the line through the first two makes a triangle, wound the same way as the
                 // rest of the hull
+                // pc (engine 0x105b2760): the two contacts' edge crossed with Normal is rounded to floats for this loop
+                const FLOAT* P = First->Contact->Position;
+                const FLOAT* Q = Second->Contact->Position;
+                const DOUBLE QX = static_cast<DOUBLE>(Q[0]) - P[0];
+                const DOUBLE QY = static_cast<DOUBLE>(Q[1]) - P[1];
+                const DOUBLE QZ = static_cast<DOUBLE>(Q[2]) - P[2];
+                const FLOAT Cross[3] = { static_cast<FLOAT>(QZ * Normal[1] - QY * Normal[2]),
+                    static_cast<FLOAT>(QX * Normal[2] - QZ * Normal[0]), static_cast<FLOAT>(QY * Normal[0] - QX * Normal[1]) };
                 for (; i < Count; i++)
                 {
-                    const FLOAT Area = McdContactArea(First->Contact, Second->Contact, &Contacts[i], Normal);
+                    const FLOAT* R = Contacts[i].Position;
+                    const DOUBLE Area = (static_cast<DOUBLE>(R[1]) - P[1]) * Cross[1] + (static_cast<DOUBLE>(R[0]) - P[0]) * Cross[0]
+                        + (static_cast<DOUBLE>(R[2]) - P[2]) * Cross[2];
                     McdHullNode* Third;
                     if (Area > Threshold)
                     {
                         Third = McdHullPoolGet(&Pool, &Contacts[i]);
                         McdHullInsertAfter(Second, Third);
-                        Third->Area = Second->Area = First->Area = Area;
+                        Third->Area = Second->Area = First->Area = static_cast<FLOAT>(Area);
                     }
                     else if (Area < -Threshold)
                     {
                         Third = McdHullPoolGet(&Pool, &Contacts[i]);
                         McdHullInsertAfter(First, Third);
-                        Third->Area = Second->Area = First->Area = -Area;
+                        Third->Area = Second->Area = First->Area = static_cast<FLOAT>(-Area);
                     }
                     else
                         continue;
@@ -223,8 +240,8 @@ INT McdContactSimplify(const FLOAT* Normal, McdContact* Contacts, INT Count, Mcd
                     } while (Node != Head);
                     McdHullNode* Next = Smallest->Next;
                     McdHullNode* Prev = Smallest->Prev;
-                    Prev->Area = McdContactArea(Prev->Prev->Contact, Prev->Contact, Next->Contact, Normal);
-                    Next->Area = McdContactArea(Prev->Contact, Next->Contact, Next->Next->Contact, Normal);
+                    Prev->Area = static_cast<FLOAT>(McdContactArea(Prev->Prev->Contact, Prev->Contact, Next->Contact, Normal));
+                    Next->Area = static_cast<FLOAT>(McdContactArea(Prev->Contact, Next->Contact, Next->Next->Contact, Normal));
                     McdHullPoolPut(&Pool, Smallest);
                 }
             }
@@ -569,13 +586,14 @@ namespace
         if (Count <= 0)
             return;
         FLOAT* N = Result->Normal;
-        const FLOAT LengthSquared = N[0] * N[0] + N[1] * N[1] + N[2] * N[2];
-        if (LengthSquared > 0.f)
+        DOUBLE LengthSquared = 0.;
+        for (INT i = 0; i < 3; i++)
+            LengthSquared += static_cast<DOUBLE>(N[i]) * N[i];
+        if (LengthSquared > 0.)
         {
-            const FLOAT Scale = 1.f / sqrtf(LengthSquared);
-            N[0] *= Scale;
-            N[1] *= Scale;
-            N[2] *= Scale;
+            const DOUBLE Scale = 1. / sqrt(LengthSquared);
+            for (INT i = 0; i < 3; i++)
+                N[i] = static_cast<FLOAT>(Scale * N[i]);
         }
         else
         {

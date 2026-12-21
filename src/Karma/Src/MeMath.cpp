@@ -9,7 +9,8 @@
 
 namespace
 {
-    FLOAT Dot3(FLOAT A0, FLOAT B0, FLOAT A1, FLOAT B1, FLOAT A2, FLOAT B2, FLOAT Add = 0.f)
+    // the default leaves the sum as it is, a negative zero included
+    FLOAT Dot3(FLOAT A0, FLOAT B0, FLOAT A1, FLOAT B1, FLOAT A2, FLOAT B2, FLOAT Add = -0.f)
     {
         return static_cast<FLOAT>(static_cast<DOUBLE>(A0) * B0 + static_cast<DOUBLE>(A1) * B1 + static_cast<DOUBLE>(A2) * B2 + Add);
     }
@@ -38,9 +39,10 @@ void MultiplyMatrix3(const FLOAT* A, const FLOAT* B, FLOAT* Result)
 // 0x00196e90
 void MeMatrix4TMTransform(FLOAT* Out, const FLOAT* TM, const FLOAT* V)
 {
-    Out[0] = Dot3(TM[0], V[0], TM[4], V[1], TM[8], V[2], TM[12]);
-    Out[1] = Dot3(TM[5], V[1], TM[1], V[0], TM[9], V[2], TM[13]);
-    Out[2] = Dot3(TM[6], V[1], TM[2], V[0], TM[10], V[2], TM[14]);
+    // pc (engine 0x105c9410): added from the last component's product to the first's, or here and below to the second's
+    Out[0] = Dot3(TM[8], V[2], TM[4], V[1], TM[0], V[0], TM[12]);
+    Out[1] = Dot3(TM[9], V[2], TM[1], V[0], TM[5], V[1], TM[13]);
+    Out[2] = Dot3(TM[10], V[2], TM[2], V[0], TM[6], V[1], TM[14]);
 }
 
 // 0x00184e40
@@ -57,9 +59,10 @@ void MeMatrix4TMInverseTransform(FLOAT* Out, const FLOAT* TM, const FLOAT* V)
 // 0x00196ee0
 void MeMatrix4TMRotate(FLOAT* Out, const FLOAT* TM, const FLOAT* V)
 {
-    Out[0] = Dot3(TM[0], V[0], TM[4], V[1], TM[8], V[2]);
-    Out[1] = Dot3(TM[5], V[1], TM[1], V[0], TM[9], V[2]);
-    Out[2] = Dot3(TM[6], V[1], TM[2], V[0], TM[10], V[2]);
+    // pc (engine 0x105c9470)
+    Out[0] = Dot3(TM[8], V[2], TM[4], V[1], TM[0], V[0]);
+    Out[1] = Dot3(TM[9], V[2], TM[1], V[0], TM[5], V[1]);
+    Out[2] = Dot3(TM[10], V[2], TM[2], V[0], TM[6], V[1]);
 }
 
 // 0x00165520

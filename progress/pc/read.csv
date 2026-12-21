@@ -1,4 +1,11 @@
 binary,address,name,pr,verdict
+SWRepublicCommando,109012d0,InitSplash,#155,port:
+SWRepublicCommando,10901770,FUN_10901770,#155,port:
+SWRepublicCommando,10901c30,FUN_10901c30,#155,port:
+SWRepublicCommando,10901c40,FUN_10901c40,#155,port:
+SWRepublicCommando,10901cb0,FUN_10901cb0,#155,port:
+SWRepublicCommando,10907270,FConfigCacheIni::FConfigCacheIni,#155,as ours
+SWRepublicCommando,10908630,CreateConfigCacheIni,#155,as ours
 core,10101000,"FMemStack::PushBytes(int, int)",#125,as ours
 core,101010c0,FMemMark::Pop(void),#125,as ours
 core,101011f0,virtual FOutputDevice::Flush(void),#125,as ours
@@ -2873,6 +2880,7 @@ engine,103ab6f0,BaddiesAllDead,#108 #107,as ours
 engine,103ab870,IMuseSetRoom,#108 #107,fixed
 engine,103ab8f0,StartOverlay,#108 #107,as ours
 engine,103ab9b0,IMuseStartEpisode,#108 #107,as ours
+engine,103aba10,IMuseEndEpisode,#155,as ours
 engine,103aba80,IMuseStopMusic,#108 #107,as ours
 engine,103abb10,CheckOverlayTime,#108 #107,as ours
 engine,103abb70,FindBattleZone,#108 #107,as ours
@@ -3861,6 +3869,7 @@ engine,10427f30,FConfigCacheIni::GetStr,#119,as ours
 engine,10428010,"AActor::execGetCacheEntry(struct FFrame &, void *)",#108,as ours
 engine,10428300,"AActor::execMoveCacheEntry(struct FFrame &, void *)",#108,as ours
 engine,10428960,FUN_10428960,#108,as ours
+engine,10428970,FUN_10428970,#155,as ours
 engine,10428ed0,virtual UHsBumpDiffSpec::SetupShaderWrapper(class FRenderInterface *),#128,as ours
 engine,10429060,virtual UHsBumpDiffBlend::SetupShaderWrapper(class FRenderInterface *),#119,as ours
 engine,10429160,virtual UHsBumpDiffBlendMask::SetupShaderWrapper(class FRenderInterface *),#119,as ours
@@ -4176,6 +4185,7 @@ engine,1046bb10,virtual AMover::SetBrushRaytraceKey(void),#81 #91 #141,as ours
 engine,1046bc70,virtual AMover::PostRaytrace(void),#81 #91 #140,as ours
 engine,1046bee0,virtual FMovie::Serialize(class FArchive &),#132,as ours
 engine,1046bf30,virtual UMovie::Destroy(void),#114 #119,as ours
+engine,1046bfb0,"FRoQMovie::FRoQMovie(class FString, int, int)",#153,as ours
 engine,1046c090,virtual FRoQMovie::Play(int),#119 #123,as ours
 engine,1046c110,virtual FRoQMovie::Pause(int),#119 #123,as ours
 engine,1046c150,virtual FRoQMovie::IsPaused(void),#119 #123,as ours
@@ -4524,6 +4534,7 @@ engine,104a3cf0,"FLevelSceneNode::FLevelSceneNode(class FLevelSceneNode *, int, 
 engine,104a5210,MirrorMatrix,#119 #123,as ours
 engine,104a5590,"FMirrorSceneNode::FMirrorSceneNode(class FLevelSceneNode *, class FPlane const &, int, int)",#112,as ours
 engine,104a55d0,"FWarpZoneSceneNode::FWarpZoneSceneNode(class FLevelSceneNode *, class AWarpZoneInfo *)",#30 #140,as ours
+engine,104a5c80,FUN_104a5c80,#155,as ours
 engine,104a5d00,FCoronaRender::IsOccluded,#112,as ours
 engine,104a5e60,RequiresSorting,#123,as ours
 engine,104a6070,"FLevelSceneNode::FLevelSceneNode(class UViewport *, class FRenderTarget *)",#112,as ours
@@ -5452,6 +5463,7 @@ engine,10573520,"virtual UDemoRecDriver::InitListen(class FNetworkNotify *, clas
 engine,105738b0,UNetPendingLevel::NotifyReceivedText,#99,fixed
 engine,105743e0,UDownload::DownloadDone,#127,as ours
 engine,105743f0,virtual UDownload::DownloadDone(void),#21 #99 #140,as ours
+engine,10574a40,KContactGroupDestroyCB,#155,as ours
 engine,10574a60,KBatchContextCreate,#128,as ours
 engine,10574bb0,KLogConstraintType,#128,as ours
 engine,10574c50,virtual AKHinge::preKarmaStep(float),#128,as ours
@@ -5646,7 +5658,8 @@ engine,10591d60,KUpdateRagdollTrilist,#117,as ours
 engine,10591f90,KTickLevelKarma,#92 #134,as ours
 engine,10592380,MdtConstraintCreate,#137,as ours
 engine,105923c0,MdtConstraintReset,#137,as ours
-engine,10592520,FUN_10592520,#137,as ours
+engine,10592520,MdtConstraintSetBodiesDefault,#137,as ours
+engine,10592550,MdtConstraintSetAxisDefault,#155,as ours
 engine,10592770,MdtConstraintDestroy,#137,as ours
 engine,105927c0,MdtConstraintEnable,#137,as ours
 engine,10592850,MdtConstraintDisable,#137,as ours
@@ -5666,6 +5679,7 @@ engine,10592cd0,MdtConstraintSetBodies,#137,as ours
 engine,10592ce0,MeFModelSetUseFastSpinAxis,#139,as ours
 engine,10592cf0,FUN_10592cf0,#137,as ours
 engine,10592d60,MdtConstraintBodySetPositionRel,#137,as ours
+engine,10592e10,FUN_10592e10,#153,as ours
 engine,10592e40,FUN_10592e40,#139,fixed
 engine,10593080,MdtConstraintBodySetAxesRel,#137,fixed
 engine,10593340,MdtConstraintSetSortKey,#137,as ours
@@ -5764,9 +5778,11 @@ engine,10595ae0,MdtBodySetAngularVelocity,#137,as ours
 engine,10595b10,MdtBodySetLinearVelocityDamping,#137,as ours
 engine,10595b30,MdtBodySetAngularVelocityDamping,#137,as ours
 engine,10595b50,MdtBodySetFastSpinAxis,#137,fixed
+engine,10595c10,FUN_10595c10,#155,port:
 engine,10595c30,MdtBodySetInertiaTensor,#137,fixed
 engine,10595dc0,MdtBodyUpdateInvInertia,#137,fixed
 engine,10595f40,MdtBodySetCenterOfMassRelativePosition,#137,as ours
+engine,10595fc0,UGOAL_Follow::GetFollowLocation,#153,port:
 engine,10596120,MdtBodyDisable,#137,as ours
 engine,10596190,MdtBodyEnable,#137,as ours
 engine,10596210,MdtBodyIsEnabled,#137,as ours
@@ -5782,9 +5798,11 @@ engine,10596740,MdtBodySetFlag4,#137,as ours
 engine,10596750,MdtBodyClearFlag4,#137,as ours
 engine,10596770,FUN_10596770,#139,as ours
 engine,10596780,MdtBodyClearFlag8,#137,as ours
+engine,105967a0,FUN_105967a0,#153,port:
 engine,105967d0,MdtPartitionOutputCreateInChunk,#137,as ours
 engine,10596840,MdtPartitionInfoReset,#137,as ours
 engine,10596860,MdtPartitionInfoAddConstraint,#137,as ours
+engine,105968b0,FUN_105968b0,#153,port:
 engine,10596c60,MdtContactCreate,#137,as ours
 engine,10596cc0,MdtContactReset,#137,as ours
 engine,10596d50,MdtAngular3QuaConstraint,#139,as ours
@@ -5834,6 +5852,7 @@ engine,10598420,MdtAngular3Reset,#137,as ours
 engine,10598480,FUN_10598480,#139,as ours
 engine,10598490,MdtConstraintDCastAngular3,#137,as ours
 engine,105984d0,MdtContactGroupGetCount,#137,as ours
+engine,105984e0,MdtAngular3SetBodies,#155,as ours
 engine,10598540,MdtAngular3EnableRotation,#137,as ours
 engine,10598560,MdtAngular3SetStiffness,#137,as ours
 engine,10598580,FUN_10598580,#137,as ours
@@ -5976,13 +5995,102 @@ engine,105ab5f0,MdtRPROJointAddRows,#137,fixed
 engine,105ac4c0,FUN_105ac4c0,#139,as ours
 engine,105ac510,FUN_105ac510,#139,as ours
 engine,105ac570,FUN_105ac570,#137,fixed
+engine,105ac610,McdModelSetBody,#154,as ours
+engine,105ac740,McdModelMoveConstraint,#154,as ours
+engine,105ac8c0,McdModelGetBody,#154,as ours
+engine,105ac970,MstBridgeDestroy,#154,as ours
+engine,105ac9b0,MstBridgeUpdateContacts,#154,as ours
+engine,105aca80,MstBridgeGetContactParams,#154,as ours
+engine,105acae0,MstBridgeGetPerPairCB,#154,as ours
+engine,105acb50,MstBridgeGetPerContactCB,#154,as ours
+engine,105acbc0,MstBridgeGetIntersectCB,#154,as ours
+engine,105acc40,MstBridgeSetPerPairCB,#154,as ours
+engine,105acca0,MstBridgeSetPerContactCB,#154,as ours
+engine,105acd60,MstBridgeSetUnknown0C,#154,as ours
+engine,105ad3a0,MstHandleTransitions,#154,as ours
+engine,105ad660,FUN_105ad660,#155,port:
+engine,105ad690,FUN_105ad690,#155,port:
+engine,105ad6c0,FUN_105ad6c0,#155,port:
+engine,105ad8c0,McdModelCreate,#154,as ours
+engine,105ad940,McdModelDestroy,#154,as ours
+engine,105ad9c0,McdGeometryInstanceReset,#154,as ours
+engine,105ada00,McdModelGetGeometryType,#154,as ours
 engine,105ada20,FixedPoolGetUsed,#139,as ours
+engine,105ada40,FUN_105ada40,#154,as ours
+engine,105ada60,McdModelUpdate,#154,as ours
+engine,105adad0,FUN_105adad0,#155,port:
+engine,105adb30,FUN_105adb30,#155,port:
+engine,105adb40,McdModelGetAABB,#154,as ours
+engine,105adb50,FUN_105adb50,#154,as ours
+engine,105adb60,McdModelGetTransformPtr,#154,as ours
+engine,105adb70,McdModelSetTransformPtr,#154,as ours
 engine,105adb80,MeHashSetDataFreeFunction,#139,as ours
 engine,105adb90,McdModelGetLinearVelocityPtr,#139,as ours
+engine,105adba0,McdModelSetAngularVelocityPtr,#154,as ours
+engine,105adbb0,FUN_105adbb0,#154,as ours
+engine,105adbc0,McdModelSetUserData,#154,as ours
+engine,105adbd0,McdModelGetUserData,#154,as ours
+engine,105adbe0,McdModelSetGeometry,#154,as ours
+engine,105adc20,McdModelGetGeometry,#154,as ours
+engine,105addc0,FUN_105addc0,#154,as ours
+engine,105addf0,McdModelGetMaterial,#154,as ours
+engine,105ade60,McdModelGetSortKey,#154,as ours
 engine,105adea0,McdGeometryInit,#139,as ours
+engine,105adef0,McdGeometryDestroyDefault,#152,as ours
+engine,105adf50,FUN_105adf50,#154,as ours
+engine,105adf60,McdGeometryIncrementReferenceCount,#154,as ours
+engine,105adf70,McdGeometryDecrementReferenceCount,#154,as ours
+engine,105adf90,McdGeometryDestroy,#154,as ours
+engine,105adfd0,FUN_105adfd0,#154,as ours
+engine,105adfe0,McdGeometryGetLineSegIntersect,#154,as ours
+engine,105ae030,McdGeometryGetBSphere,#154,as ours
+engine,105ae0a0,McdGeometryGetMassProperties,#154,as ours
+engine,105ae0c0,FUN_105ae0c0,#152,as ours
+engine,105ae0f0,McdInit,#154,as ours
+engine,105ae290,McdTerm,#154,as ours
+engine,105ae320,McdFrameworkAddHook,#154,as ours
+engine,105ae370,FUN_105ae370,#154,as ours
+engine,105ae3a0,McdFrameworkGetTypeName,#154,as ours
+engine,105ae480,McdFrameworkGetDefaultRequestPtr,#154,as ours
+engine,105ae4b0,McdGeometryRegisterType,#154,as ours
+engine,105ae550,McdFrameworkSetInteraction,#154,as ours
+engine,105ae5c0,McdFrameworkGetInteraction,#154,as ours
+engine,105ae5e0,McdFrameworkGetInteractionWarned,#154,as ours
+engine,105ae600,McdFrameworkSetInteractionWarned,#154,as ours
+engine,105ae620,McdFrameworkSetLineSegIntersect,#154,as ours
+engine,105ae660,McdBatchAddAggregate,#154,as ours
+engine,105aeef0,McdBatchCombine,#154,fixed
+engine,105af0e0,McdBatchReport,#154,as ours
+engine,105af3c0,MstBridgeBuffersReset,#154,as ours
+engine,105af3d0,MstBridgeBuffersDestroy,#154,as ours
+engine,105af5b0,McdAggregateRegisterType,#154,as ours
+engine,105af5f0,McdAggregateCreate,#154,as ours
+engine,105af650,McdAggregateAddElement,#154,as ours
+engine,105af710,McdAggregateRemoveElement,#154,as ours
+engine,105af740,McdModelGetAngularVelocityPtr,#154,as ours
+engine,105af750,FUN_105af750,#154,as ours
+engine,105af760,McdAggregateGetElementGeometry,#154,as ours
+engine,105af780,McdAggregateGetElementTransformPtr,#152,as ours
+engine,105af7a0,FUN_105af7a0,#152,as ours
+engine,105af7f0,McdAggregateGetAABB,#154,fixed
+engine,105afa20,FUN_105afa20,#154,as ours
+engine,105afa30,FUN_105afa30,#154,as ours
+engine,105afa40,McdAggregateGetMassProperties,#154,as ours
+engine,105afdc0,McdCombineMassProperties,#154,fixed
+engine,105b01f0,FUN_105b01f0,#154,as ours
+engine,105b0220,FUN_105b0220,#154,as ours
+engine,105b0260,FUN_105b0260,#154,as ours
+engine,105b02c0,FUN_105b02c0,#154,as ours
 engine,105b0320,MultiplyMatrix3,#137,fixed
+engine,105b0410,FUN_105b0410,#154,as ours
+engine,105b0470,FUN_105b0470,#154,as ours
+engine,105b04b0,FUN_105b04b0,#154,as ours
 engine,105b06f0,McdAggregateIntersect,#117,as ours
+engine,105b0a30,McdAggregateLineSegIntersect,#154,port:
 engine,105b0bf0,McdAggregateRegisterAllInteractions,#117,as ours
+engine,105b0c50,McdAggregateDebugDraw,#154,as ours
+engine,105b0d10,FUN_105b0d10,#154,as ours
+engine,105b0d30,McdAggregateRegisterInteractions,#154,as ours
 engine,105b0d50,McdModelPairContainerCreate,#139,as ours
 engine,105b0d80,FUN_105b0d80,#139,as ours
 engine,105b0da0,McdModelPairContainerReset,#139,as ours
@@ -5991,46 +6099,398 @@ engine,105b0df0,McdModelPairContainerGetHelloCount,#139,as ours
 engine,105b0e00,McdModelPairContainerGetStayingCount,#139,as ours
 engine,105b0e70,McdModelPairContainerInsertStayingPair,#139,as ours
 engine,105b0eb0,McdModelPairContainerRemovePair,#139,as ours
+engine,105b0fa0,McdModelPairCreate,#154,as ours
+engine,105b0fd0,FUN_105b0fd0,#154,as ours
+engine,105b1000,thunk_FUN_105f85c0,#152,as ours
+engine,105b1010,McdModelPairGetModels,#154,as ours
+engine,105b10e0,McdHello,#154,as ours
+engine,105b1140,McdGoodbye,#154,as ours
+engine,105b1180,McdIntersect,#154,as ours
+engine,105b13e0,FUN_105b13e0,#154,as ours
+engine,105b1470,McdGoodbyeEach,#154,as ours
+engine,105b1560,McdNullRegisterType,#154,as ours
 engine,105b15a0,McdNullCreate,#139,as ours
+engine,105b15d0,FUN_105b15d0,#154,as ours
+engine,105b15e0,McdNullGetAABB,#154,as ours
+engine,105b1600,McdNullGetBSphere,#154,as ours
+engine,105b1620,McdNullMaximumPoint,#154,as ours
+engine,105b1640,McdNullGetMassProperties,#154,as ours
+engine,105b1660,McdNullDebugDraw,#154,as ours
+engine,105b1690,McdGeometryInstanceCreate,#154,as ours
+engine,105b1770,McdGeometryInstanceSetGeometry,#154,as ours
+engine,105b1840,FUN_105b1840,#154,as ours
+engine,105b1860,FUN_105b1860,#154,as ours
+engine,105b18a0,FUN_105b18a0,#154,as ours
+engine,105b18b0,McdGeometryInstanceUpdateAABB,#154,as ours
+engine,105b18e0,McdGeometryInstanceMaximumPoint,#154,as ours
+engine,105b1910,McdGeometryInstanceGetAABB,#154,as ours
+engine,105b1950,FUN_105b1950,#154,as ours
+engine,105b1960,McdGeometryInstanceSetTransformPtr,#154,as ours
+engine,105b1980,FUN_105b1980,#154,as ours
+engine,105b19c0,FUN_105b19c0,#154,as ours
+engine,105b1a20,FUN_105b1a20,#154,as ours
+engine,105b1a30,McdError,#154,as ours
+engine,105b1b30,FUN_105b1b30,#154,as ours
+engine,105b1bb0,FUN_105b1bb0,#154,as ours
+engine,105b1d30,McdSpaceFreezeModel,#154,as ours
+engine,105b1d50,McdSpaceUnfreezeModel,#154,as ours
+engine,105b1e30,McdSpacePairIteratorBegin,#154,as ours
+engine,105b1e50,McdSpaceGetPairs,#154,as ours
+engine,105b21d0,McdSpaceRemoveModel,#154,as ours
+engine,105b2250,FUN_105b2250,#154,as ours
+engine,105b2270,McdSpaceBeginChanges,#154,as ours
+engine,105b2280,McdSpaceEndChanges,#154,as ours
+engine,105b2390,McdContactsClose,#154,fixed
+engine,105b2420,FUN_105b2420,#154,as ours
+engine,105b2470,FUN_105b2470,#154,as ours
+engine,105b2490,FUN_105b2490,#154,as ours
+engine,105b24b0,FUN_105b24b0,#154,as ours
+engine,105b24e0,FUN_105b24e0,#154,fixed
+engine,105b2760,McdContactSimplify,#154,fixed
+engine,105b2ca0,FUN_105b2ca0,#152,port:
+engine,105b2cc0,??_H@YGXPAXIHP6EPAX0@Z@Z (ghidra text),#154,as ours
+engine,105b2cf0,FUN_105b2cf0,#152,port:
+engine,105b3030,McdSweepSpaceRemove,#154,as ours
+engine,105b3260,McdSweepSpaceSetActive,#154,as ours
+engine,105b3330,FUN_105b3330,#154,as ours
+engine,105b3360,FUN_105b3360,#152,as ours
+engine,105b3510,McdSweepSpaceGetPairs,#154,as ours
+engine,105b3e50,McdSweepSpaceBeginChanges,#154,as ours
+engine,105b3ea0,McdSweepSpaceEndChanges,#154,as ours
+engine,105b40d0,McdCylinderRegisterType,#154,as ours
 engine,105b4110,McdCylinderCreate,#139,as ours
-engine,105b45e0,McdCylinderMaximumPoint,#135,fixed
+engine,105b4150,FUN_105b4150,#154,as ours
+engine,105b4160,FUN_105b4160,#154,as ours
+engine,105b4170,McdCylinderGetHalfHeight,#154,as ours
+engine,105b41e0,FUN_105b41e0,#154,as ours
+engine,105b4210,FUN_105b4210,#154,as ours
+engine,105b4220,McdCylinderGetAABB,#154,fixed
+engine,105b45b0,FUN_105b45b0,#154,as ours
+engine,105b45e0,McdCylinderMaximumPoint,#135 #154,fixed
+engine,105b4790,FUN_105b4790,#154,as ours
+engine,105b47b0,FUN_105b47b0,#154,as ours
+engine,105b4860,McdCylinderGetMassProperties,#154,as ours
+engine,105b4900,McdCylinderDebugDraw,#154,as ours
+engine,105b4a40,FUN_105b4a40,#154,as ours
+engine,105b4a50,McdBoxRegisterType,#154,as ours
 engine,105b4a90,McdBoxCreate,#139,as ours
+engine,105b4ae0,FUN_105b4ae0,#154,as ours
+engine,105b4b30,McdBoxGetDimensions,#154,as ours
+engine,105b4b70,McdBoxGetRadii,#154,as ours
+engine,105b4b80,FUN_105b4b80,#154,as ours
+engine,105b4b90,McdBoxGetAABB,#154,fixed
+engine,105b4e20,FUN_105b4e20,#154,as ours
+engine,105b4e40,FUN_105b4e40,#154,as ours
+engine,105b4e80,McdBoxMaximumPoint,#154,fixed
+engine,105b4f70,McdBoxGetMassProperties,#154,fixed
+engine,105b50e0,McdBoxDebugDraw,#154,as ours
+engine,105b5250,McdSphereRegisterType,#154,as ours
 engine,105b5290,McdSphereCreate,#139,as ours
+engine,105b52c0,FUN_105b52c0,#154,as ours
+engine,105b52d0,FUN_105b52d0,#154,as ours
+engine,105b52e0,FUN_105b52e0,#154,as ours
+engine,105b52f0,McdSphereGetAABB,#154,as ours
+engine,105b5410,McdSphereGetBSphere,#154,as ours
+engine,105b5430,McdSphereMaximumPoint,#154,fixed
+engine,105b5490,McdSphereGetMassProperties,#154,fixed
+engine,105b5540,McdSphereDebugDraw,#154,as ours
+engine,105b5680,McdSphylRegisterType,#154,as ours
 engine,105b56c0,McdSphylCreate,#139,as ours
+engine,105b5700,FUN_105b5700,#154,as ours
+engine,105b5730,FUN_105b5730,#154,as ours
+engine,105b5740,FUN_105b5740,#154,as ours
 engine,105b5770,McdCylinderGetHeight,#139,as ours
+engine,105b5780,FUN_105b5780,#154,as ours
+engine,105b5790,McdSphylGetAABB,#154,fixed
+engine,105b5910,McdSphylGetBSphere,#154,as ours
 engine,105b5940,McdSphylMaximumPoint,#135,fixed
-engine,105c9410,MeMatrix4TMTransform,#137,fixed
-engine,105c9470,MeMatrix4TMRotate,#137,fixed
+engine,105b59f0,McdSphylGetMassProperties,#154,as ours
+engine,105b5aa0,FUN_105b5aa0,#154,as ours
+engine,105b5ab0,McdPrimitivesRegisterInteractions,#154,as ours
+engine,105b5b30,McdPrimitivesRegisterTypes,#154,as ours
+engine,105b5b70,McdTriangleListRegisterType,#154,as ours
+engine,105b5bb0,McdTriangleListCreate,#154,as ours
+engine,105b5c00,McdTriangleListSetBox,#154,as ours
+engine,105b5d20,McdTriangleListDestroy,#154,as ours
+engine,105b5d40,McdTriangleListGetAABB,#154,as ours
+engine,105b6080,McdTriangleListGetBSphere,#154,fixed
+engine,105b60d0,McdTriangleListMaximumPoint,#154,as ours
+engine,105b6100,McdTriangleListGetMassProperties,#154,as ours
+engine,105b6130,McdTriangleListGetUserData,#154,as ours
+engine,105b6140,McdTriangleListSetUserData,#154,as ours
+engine,105b6150,McdTriangleListDebugDraw,#154,as ours
+engine,105b6180,McdResultAddContact,#154,fixed
+engine,105b6390,McdSphylPlaneIntersect,#154,fixed
+engine,105b66c0,McdSphylPlaneRegisterInteraction,#154,as ours
+engine,105b6710,McdSphylSphereIntersect,#154,fixed
+engine,105b6a90,FUN_105b6a90,#154,as ours
+engine,105b6ab0,FUN_105b6ab0,#154,as ours
+engine,105b6af0,McdSphylSphereRegisterInteraction,#154,as ours
+engine,105b6b40,McdSphylSphylIntersect,#154,fixed
+engine,105b6ed0,McdSphylSphylRegisterInteraction,#154,as ours
+engine,105b6f20,McdSphylBoxIntersect,#154,fixed
+engine,105b7a70,McdSphylBoxRegisterInteraction,#154,as ours
+engine,105b7ac0,McdSphylCylinderIntersect,#154,fixed
+engine,105b8c10,McdSphylCylinderRegisterInteraction,#154,as ours
+engine,105b8c60,McdSphylTriangleListIntersect,#154,fixed
+engine,105b8e50,McdSphylTriangleIntersect,#154,fixed
+engine,105b9d00,McdSphylTriangleListRegisterInteraction,#154,as ours
+engine,105b9d50,McdSphereRayIntersect,#154,fixed
+engine,105b9ec0,McdSphylLineSegIntersect,#154,fixed
+engine,105ba480,McdSphylSetLineSegIntersect,#154,as ours
+engine,105ba4a0,FUN_105ba4a0,#154,fixed
+engine,105ba980,FUN_105ba980,#154,as ours
+engine,105ba9b0,FUN_105ba9b0,#154,as ours
+engine,105baa20,FUN_105baa20,#154,as ours
+engine,105baa40,FUN_105baa40,#154,as ours
+engine,105baa70,FUN_105baa70,#154,as ours
+engine,105baaa0,FUN_105baaa0,#154,as ours
+engine,105baad0,McdTransformPoint,#154,fixed
+engine,105bab30,FUN_105bab30,#154,as ours
+engine,105bab90,FUN_105bab90,#154,fixed
+engine,105bb550,FUN_105bb550,#154,as ours
+engine,105bb570,FUN_105bb570,#154,as ours
+engine,105bb5a0,FUN_105bb5a0,#154,as ours
+engine,105bb5d0,FUN_105bb5d0,#154,as ours
+engine,105bb610,FUN_105bb610,#154,as ours
+engine,105bb640,FUN_105bb640,#154,fixed
+engine,105bb9b0,FUN_105bb9b0,#154,fixed
+engine,105bbaa0,FUN_105bbaa0,#154,fixed
+engine,105bc130,McdCylinderTriangleListRegisterInteraction,#154,as ours
+engine,105bc180,FUN_105bc180,#154,fixed
+engine,105bc610,FUN_105bc610,#154,as ours
+engine,105bc640,FUN_105bc640,#154,as ours
+engine,105bc6b0,FUN_105bc6b0,#154,fixed
+engine,105bd420,FUN_105bd420,#154,fixed
+engine,105bd4d0,FUN_105bd4d0,#154,fixed
+engine,105bda10,McdBoxTriangleListRegisterInteraction,#154,as ours
+engine,105bda60,FUN_105bda60,#154,fixed
+engine,105bde90,FUN_105bde90,#154,as ours
+engine,105bdec0,FUN_105bdec0,#154,as ours
+engine,105bdf30,FUN_105bdf30,#154,as ours
+engine,105bdf50,FUN_105bdf50,#154,fixed
+engine,105be280,FUN_105be280,#154,fixed
+engine,105be2b0,FUN_105be2b0,#154,as ours
+engine,105be2d0,McdClosestPointOnSegment,#154,fixed
+engine,105be3c0,McdSphereTriangleListRegisterInteraction,#154,as ours
+engine,105be410,McdCylinderLineSegIntersect,#154,fixed
+engine,105be960,McdCylinderSetLineSegIntersect,#154,as ours
+engine,105be980,FUN_105be980,#154,fixed
+engine,105bf090,FUN_105bf090,#154,as ours
+engine,105bf0a0,FUN_105bf0a0,#154,fixed
+engine,105bf410,FUN_105bf410,#154,fixed
+engine,105bf860,FUN_105bf860,#154,fixed
+engine,105bfc90,McdRimDistance,#154,fixed
+engine,105bfd20,McdRimDistanceGradient,#154,fixed
+engine,105bfdf0,McdCylinderCylinderSeparatingAxis,#154,fixed
+engine,105c21d0,McdVector3NormalizeLength,#154,as ours
+engine,105c2210,FUN_105c2210,#154,as ours
+engine,105c2250,McdVectorCrossAxis,#154,as ours
+engine,105c22b0,McdAxisCrossVector,#154,as ours
+engine,105c2310,FUN_105c2310,#154,fixed
+engine,105c24c0,McdCylinderCylinderIntersect,#154,fixed
+engine,105c2730,McdMatrix4RelativeTransform,#154,fixed
+engine,105c2870,McdCylinderCylinderSafeTime,#154,fixed
+engine,105c29a0,McdCylinderCylinderRegisterInteraction,#154,as ours
+engine,105c29f0,McdCylinderSphereContact,#154,fixed
+engine,105c2c90,McdCylinderSphereIntersect,#154,as ours
+engine,105c2e70,McdCylinderSphereSafeTime,#154,fixed
+engine,105c2f90,McdCylinderSphereRegisterInteraction,#154,as ours
+engine,105c2fe0,McdCylinderPlaneIntersect,#154,fixed
+engine,105c31e0,McdCylinderPlaneTest,#154,fixed
+engine,105c3340,FUN_105c3340,#154,fixed
+engine,105c37e0,FUN_105c37e0,#154,as ours
+engine,105c3810,FUN_105c3810,#154,as ours
+engine,105c38a0,FUN_105c38a0,#154,fixed
+engine,105c3a00,FUN_105c3a00,#154,fixed
+engine,105c3b40,McdCylinderPlaneRegisterInteraction,#154,as ours
+engine,105c3b90,FUN_105c3b90,#154,as ours
+engine,105c4670,FUN_105c4670,#154,as ours
+engine,105c4690,FUN_105c4690,#154,as ours
+engine,105c4740,FUN_105c4740,#154,as ours
+engine,105c48c0,FUN_105c48c0,#154,fixed
+engine,105c49c0,FUN_105c49c0,#154,as ours
+engine,105c4d30,FUN_105c4d30,#154,fixed
+engine,105c4e10,McdBoxCylinderSeparatingAxis,#154,fixed
+engine,105c56c0,McdBoxCylinderIntersect,#154,fixed
+engine,105c59c0,McdBoxCylinderSafeTime,#154,as ours
+engine,105c5ac0,McdBoxCylinderRegisterInteraction,#154,as ours
+engine,105c5b10,McdBoxLineSegIntersect,#154,fixed
+engine,105c5d90,FUN_105c5d90,#154,fixed
+engine,105c5f70,McdSphereLineSegIntersect,#154,fixed
+engine,105c61c0,McdPlaneLineSegIntersect,#154,fixed
+engine,105c6410,McdBoxSetLineSegIntersect,#154,as ours
+engine,105c6430,McdSphereSetLineSegIntersect,#154,as ours
+engine,105c6450,McdPlaneSetLineSegIntersect,#154,as ours
+engine,105c6470,McdSphereBoxPlaneRegisterInteractions,#154,as ours
+engine,105c64a0,McdSphereBoxPlaneRegisterTypes,#154,as ours
+engine,105c64c0,FUN_105c64c0,#154,fixed
+engine,105c69f0,McdBoxBoxSweep,#154,fixed
+engine,105c7bf0,McdSpherePlaneIntersect,#154,as ours
+engine,105c7d70,McdSpherePlaneSafeTime,#154,fixed
+engine,105c7ef0,McdSpherePlaneRegisterInteraction,#154,as ours
+engine,105c7f40,McdBoxSphereIntersect,#154,fixed
+engine,105c8230,FUN_105c8230,#154,as ours
+engine,105c8260,McdBoxSphereSafeTime,#154,fixed
+engine,105c8350,McdBoxSphereRegisterInteraction,#154,as ours
+engine,105c83a0,McdBoxPlaneIntersect,#154,fixed
+engine,105c85e0,McdBoxPlaneTest,#154,fixed
+engine,105c8bf0,FUN_105c8bf0,#154,fixed
+engine,105c8c80,FUN_105c8c80,#154,fixed
+engine,105c8de0,FUN_105c8de0,#154,fixed
+engine,105c8f20,McdBoxPlaneSafeTime,#154,fixed
+engine,105c9060,McdBoxPlaneRegisterInteraction,#154,as ours
+engine,105c90b0,FUN_105c90b0,#154,as ours
+engine,105c90c0,FUN_105c90c0,#155 #154,port:
+engine,105c90f0,FUN_105c90f0,#154,as ours
+engine,105c9100,FUN_105c9100,#155 #154,port:
+engine,105c9130,FUN_105c9130,#154,as ours
+engine,105c9140,FUN_105c9140,#155 #154,port:
+engine,105c9170,McdBoxBoxIntersect,#154,fixed
+engine,105c93d0,McdVector3Copy,#154,as ours
+engine,105c93f0,McdVector3Dot,#154,fixed
+engine,105c9410,MeMatrix4TMTransform,#137 #154,fixed
+engine,105c9470,MeMatrix4TMRotate,#137 #154,fixed
+engine,105c94d0,FUN_105c94d0,#154,as ours
+engine,105c94e0,FUN_105c94e0,#154,as ours
+engine,105c94f0,McdBoxBoxSeparatingAxis,#154,fixed
+engine,105c9b70,McdBoxBoxAllPoints,#154,as ours
+engine,105c9c60,McdMatrix4InvertRigid,#154,fixed
+engine,105c9cf0,McdBoxBoxPoints,#154,fixed
+engine,105cab50,FUN_105cab50,#154,as ours
+engine,105cac00,FUN_105cac00,#154,as ours
+engine,105cad40,McdBoxBoxSafeTime,#154,fixed
+engine,105cb3e0,FUN_105cb3e0,#154,as ours
+engine,105cb4d0,McdBoxBoxRegisterInteraction,#154,as ours
+engine,105cb520,McdSphereSphereIntersect,#154,fixed
+engine,105cb750,McdSphereSphereSafeTime,#154,fixed
+engine,105cb920,McdSphereSphereRegisterInteraction,#154,as ours
+engine,105cb980,McdPlaneRegisterType,#154,as ours
 engine,105cb9c0,McdPlaneCreate,#139,as ours
+engine,105cb9f0,FUN_105cb9f0,#154,as ours
+engine,105cba00,McdPlaneGetAABB,#154,as ours
+engine,105cbc30,McdPlaneGetBSphere,#154,as ours
+engine,105cbc50,McdPlaneMaximumPoint,#154,as ours
+engine,105cbcd0,McdPlaneGetMassProperties,#154,as ours
+engine,105cbd30,McdPlaneGetNormal,#154,fixed
+engine,105cbd70,McdPlaneGetDistance,#154,fixed
+engine,105cbdd0,McdPlaneDebugDraw,#154,as ours
+engine,105cbe10,McdConvexMeshRegisterType,#154,as ours
+engine,105cbe50,McdConvexHullBoundingSphere,#154,fixed
+engine,105cc060,McdConvexMeshCreateFromHull,#154,as ours
+engine,105cc0c0,McdConvexMeshCreateHull,#154,as ours
+engine,105cc120,FUN_105cc120,#154,as ours
+engine,105cc140,McdConvexMeshGetAABB,#154,as ours
+engine,105cc240,McdConvexMeshTransformBox,#154,fixed
+engine,105cc360,McdConvexMeshGetBSphere,#154,fixed
+engine,105cc390,McdConvexMeshMaximumPoint,#154,as ours
+engine,105cc3d0,FUN_105cc3d0,#152,as ours
+engine,105cc3f0,FUN_105cc3f0,#154,as ours
+engine,105cc440,FUN_105cc440,#152,as ours
+engine,105cc4a0,FUN_105cc4a0,#152,as ours
+engine,105cc4b0,FUN_105cc4b0,#154,as ours
+engine,105cc4c0,McdConvexMeshConvexMeshRegisterInteraction,#154,as ours
+engine,105cc510,McdConvexMeshPlaneRegisterInteraction,#154,as ours
+engine,105cc560,McdSphylConvexMeshRegisterInteraction,#154,as ours
+engine,105cc5b0,McdSphereConvexMeshRegisterInteraction,#154,as ours
+engine,105cc600,McdCylinderConvexMeshRegisterInteraction,#154,as ours
+engine,105cc650,McdBoxConvexMeshRegisterInteraction,#154,as ours
+engine,105cc6a0,McdConvexMeshRegisterInteractions,#154,as ours
+engine,105cc6e0,McdConvexMeshGetMassProperties,#154,fixed
+engine,105cc860,McdConvexHullVolumeIntegrals,#154,fixed
+engine,105ccf90,McdConvexCoreRadius,#154,as ours
 engine,105ccfc0,McdBoxSupportPoint,#135,fixed
 engine,105cd0f0,McdConvexMeshSupport,#135,fixed
 engine,105cd230,McdConvexMeshSupportPoint,#135,fixed
+engine,105cd320,McdConvexSupport,#154,as ours
 engine,105cd4c0,McdConvexCacheInit,#135,as ours
 engine,105cd520,McdConvexHello,#135,as ours
+engine,105cd570,FUN_105cd570,#154,as ours
+engine,105cd5a0,McdGJKIsDuplicate,#154,as ours
 engine,105cd840,McdGJKComputePoint,#135,fixed
+engine,105cd960,FUN_105cd960,#154,as ours
+engine,105cd9c0,McdGJKFreeSlot,#154,as ours
 engine,105cda10,McdGJKTriangleNormal,#135,fixed
+engine,105cdc00,FUN_105cdc00,#154,as ours
+engine,105cdc70,FUN_105cdc70,#154,as ours
 engine,105cdec0,McdGJKSupport,#135,fixed
+engine,105cdf90,FUN_105cdf90,#154,as ours
 engine,105cdff0,McdGJKUpdateDots,#135,fixed
 engine,105ce070,McdGJKDeterminants,#135,fixed
 engine,105ce400,McdGJK,#135,fixed
 engine,105ce760,McdConvexDistance,#135,port:
 engine,105ceb00,FUN_105ceb00,#139,as ours
+engine,105ceb20,FUN_105ceb20,#154,as ours
 engine,105ceb90,McdConvexWarmStart,#135,fixed
 engine,105cec90,McdConvexContacts,#135,fixed
 engine,105ceea0,McdConvexTest,#135,as ours
 engine,105cefe0,McdConvexIntersect,#135,as ours
+engine,105cf000,McdSphylConvexMeshIntersect,#154,fixed
+engine,105cf2b0,McdConvexMeshLineSegIntersect,#154,fixed
+engine,105cf640,McdConvexMeshSetLineSegIntersect,#154,as ours
+engine,105cf660,McdConvexHullSlice,#154,fixed
+engine,105cf970,McdConvexHullSupport,#154,fixed
+engine,105cfab0,FUN_105cfab0,#154,fixed
+engine,105d0000,FUN_105d0000,#154,fixed
+engine,105d0060,McdConvexHullTriangleIntersect,#154,fixed
+engine,105d0710,McdConvexMeshTriangleListRegisterInteraction,#154,as ours
+engine,105d0770,FUN_105d0770,#154,as ours
+engine,105d0780,McdClipNear,#154,fixed
+engine,105d07f0,FUN_105d07f0,#154,as ours
+engine,105d0820,FUN_105d0820,#154,as ours
+engine,105d0850,FUN_105d0850,#154,as ours
+engine,105d0880,McdClipCompareX,#154,as ours
+engine,105d08c0,McdClipCompareY,#154,as ours
+engine,105d0900,McdClipCompareZ,#154,as ours
 engine,105d0940,MeVector3MaxAbsAxis,#137,as ours
+engine,105d09a0,FUN_105d09a0,#154,as ours
+engine,105d0ac0,FUN_105d0ac0,#154,as ours
+engine,105d0b50,FUN_105d0b50,#154,as ours
 engine,105d0c20,McdClipPolygons,#135,fixed
+engine,105d1320,FUN_105d1320,#154,as ours
+engine,105d1360,McdEPATriangleLess,#154,as ours
 engine,105d1380,McdEPAAddTriangle,#135,fixed
+engine,105d1460,McdHeapPop,#154,as ours
+engine,105d1480,McdEPARestore,#154,as ours
 engine,105d15a0,McdEPASupport,#135,fixed
+engine,105d16a0,McdEPAInit,#154,as ours
 engine,105d17e0,McdEPAValidate,#135,fixed
 engine,105d1a10,McdEPARun,#135,fixed
 engine,105d1d30,McdBoxFeatures,#135,fixed
 engine,105d2030,McdConvexMeshSlice,#135,fixed
 engine,105d23e0,McdConvexMeshFeatures,#135,fixed
 engine,105d24e0,McdCylinderFeatures,#135,fixed
+engine,105d2e50,FUN_105d2e50,#154,as ours
+engine,105d2e70,FUN_105d2e70,#154,as ours
+engine,105d2ea0,FUN_105d2ea0,#154,as ours
 engine,105d2f00,McdConvexFeatures,#135,fixed
 engine,105d3010,McdConvexPlaneIntersect,#135,fixed
+engine,105d32d0,McdSegmentHullPenetration,#154,fixed
+engine,105d3940,FUN_105d3940,#154,as ours
+engine,105d3970,FUN_105d3970,#154,as ours
+engine,105d3990,FUN_105d3990,#154,fixed
+engine,105d3ad0,McdConvexHullTopFeature,#154,fixed
+engine,105d3c70,McdConvexHullClassifyPoint,#154,fixed
+engine,105d3fc0,McdSegmentHullClosest,#154,fixed
+engine,105d40f0,McdSegmentHullVertex,#154,fixed
+engine,105d42c0,McdSegmentHullEdge,#154,fixed
+engine,105d4700,McdSegmentHullFace,#154,fixed
+engine,105d4a10,McdSegmentHullInside,#154,fixed
+engine,105d4b10,McdConvexHullRunQhull,#154,as ours
+engine,105d4ba0,McdConvexHullAllocate,#154,as ours
+engine,105d4bf0,FUN_105d4bf0,#154,as ours
+engine,105d4c20,McdConvexHullFill,#154,as ours
+engine,105d4f00,FUN_105d4f00,#154,as ours
+engine,105d4f60,McdConvexHullSetEdgeLengths,#154,fixed
+engine,105d4ff0,McdConvexHullBuild,#154,as ours
+engine,105d5170,McdConvexHullGetFaceEdgeCount,#154,as ours
+engine,105d5190,McdConvexHullGetFaceEdge,#154,as ours
+engine,105d51b0,FUN_105d51b0,#154,as ours
+engine,105d51d0,FUN_105d51d0,#154,as ours
+engine,105d5200,McdConvexHullGetFaceVertex,#154,as ours
+engine,105d5210,McdConvexHullGetVertexEdgeCount,#154,as ours
+engine,105d5230,FUN_105d5230,#154,as ours
+engine,105d5280,McdConvexHullGetVertexNeighbor,#154,as ours
 engine,105d52b0,qh_setaddnth,#149,as ours
 engine,105d53b0,qh_setlarger,#149,as ours
 engine,105d5400,qh_setappend_set,#149,as ours
@@ -6043,7 +6503,9 @@ engine,105d5680,qh_setdellast,#149,as ours
 engine,105d56c0,qh_setdelnth,#149,as ours
 engine,105d5740,qh_setdelnthsorted,#149,as ours
 engine,105d57d0,qh_setdelsorted,#149,as ours
+engine,105d58a0,FUN_105d58a0,#154,as ours
 engine,105d5900,qh_setequal_except,#149,as ours
+engine,105d5980,FUN_105d5980,#154,as ours
 engine,105d59e0,qh_setfree,#149,as ours
 engine,105d5a80,qh_setfreelong,#149,as ours
 engine,105d5ab0,qh_setin,#149,as ours
@@ -6052,6 +6514,7 @@ engine,105d5b20,FUN_105d5b20,#149,as ours
 engine,105d5bd0,qh_setlast,#149,as ours
 engine,105d5c00,qh_setnew,#149,as ours
 engine,105d5ca0,qh_setnew_delnthsorted,#149,as ours
+engine,105d5de0,FUN_105d5de0,#154,as ours
 engine,105d5e10,qh_setprint,#149,as ours
 engine,105d5ea0,qh_setreplace,#149,as ours
 engine,105d5f20,qh_setsize,#149,as ours
@@ -6092,6 +6555,127 @@ engine,105da840,qh_memsetup,#149,as ours
 engine,105da940,qh_intcompare,#149,as ours
 engine,105da950,qh_memsize,#149,as ours
 engine,105da9e0,qh_memstatistics,#149,fixed
+engine,105dab20,qh_addhash,#154,as ours
+engine,105dab70,qh_check_bestdist,#154,as ours
+engine,105dae70,qh_check_maxout,#154,as ours
+engine,105db220,qh_check_output,#154,as ours
+engine,105db2b0,qh_check_point,#154,as ours
+engine,105db340,qh_check_points,#154,as ours
+engine,105db660,qh_checkconvex,#154,as ours
+engine,105dbad0,qh_checkfacet,#154,as ours
+engine,105dc370,qh_checkflipped_all,#154,as ours
+engine,105dc440,qh_checkpolygon,#154,as ours
+engine,105dc890,qh_checkvertex,#154,as ours
+engine,105dc9a0,qh_clearcenters,#154,as ours
+engine,105dca30,qh_createsimplex,#154,as ours
+engine,105dcbb0,qh_delridge,#154,as ours
+engine,105dcc00,qh_delvertex,#154,as ours
+engine,105dcc40,qh_facet3vertex,#154,as ours
+engine,105dcf60,qh_findgood,#154,as ours
+engine,105dd200,qh_findgood_all,#154,fixed
+engine,105dd3e0,qh_furthestnext,#154,as ours
+engine,105dd470,qh_furthestout,#154,as ours
+engine,105dd540,qh_infiniteloop,#154,as ours
+engine,105dd570,qh_initbuild,#154,as ours
+engine,105dda30,qh_initialhull,#154,fixed
+engine,105ddd40,qh_initialvertices,#154,as ours
+engine,105de0a0,qh_isvertex,#154,as ours
+engine,105de0d0,qh_makenewfacets,#154,as ours
+engine,105de240,qh_matchduplicates,#154,as ours
+engine,105de600,qh_nearcoplanar,#154,as ours
+engine,105de720,qh_nearvertex,#154,fixed
+engine,105de7b0,qh_newhashtable,#154,as ours
+engine,105de800,qh_newvertex,#154,as ours
+engine,105de8c0,qh_nextridge3d,#154,as ours
+engine,105de930,qh_outcoplanar,#154,as ours
+engine,105de9f0,FUN_105de9f0,#154,as ours
+engine,105dea40,qh_point_add,#154,as ours
+engine,105dead0,qh_pointfacet,#154,as ours
+engine,105debc0,qh_pointvertex,#154,as ours
+engine,105dec20,qh_prependfacet,#154,as ours
+engine,105deca0,qh_printhashtable,#154,as ours
+engine,105dee20,qh_printlists,#154,as ours
+engine,105def10,qh_resetlists,#154,as ours
+engine,105df070,qh_vertexintersect,#154,as ours
+engine,105df0a0,qh_vertexintersect_new,#154,as ours
+engine,105df120,qh_vertexneighbors,#154,as ours
+engine,105df220,qh_premerge,#154,as ours
+engine,105df3e0,qh_postmerge,#154,as ours
+engine,105df5d0,qh_all_merges,#154,as ours
+engine,105df880,qh_appendmergeset,#154,as ours
+engine,105df970,qh_basevertices,#154,as ours
+engine,105dfb10,qh_checkzero,#154,as ours
+engine,105dfdf0,qh_copynonconvex,#154,as ours
+engine,105dfe70,qh_degen_redundant_facet,#154,as ours
+engine,105dffa0,qh_degen_redundant_neighbors,#154,as ours
+engine,105e0150,qh_find_newvertex,#154,as ours
+engine,105e04e0,qh_comparevisit,#154,as ours
+engine,105e0500,qh_findbest_test,#154,fixed
+engine,105e05b0,qh_findbestneighbor,#154,as ours
+engine,105e0750,qh_flippedmerges,#154,as ours
+engine,105e0980,qh_forcedmerges,#154,as ours
+engine,105e0c60,qh_getmergeset,#154,fixed
+engine,105e0e30,qh_compareangle,#154,as ours
+engine,105e0e60,qh_comparemerge,#154,as ours
+engine,105e0e80,qh_getmergeset_initial,#154,fixed
+engine,105e0ff0,qh_hashridge,#154,as ours
+engine,105e1040,qh_hashridge_find,#154,as ours
+engine,105e1100,qh_makeridges,#154,as ours
+engine,105e1270,qh_mark_dupridges,#154,as ours
+engine,105e13d0,qh_maydropneighbor,#154,as ours
+engine,105e1580,qh_merge_degenredundant,#154,as ours
+engine,105e1830,qh_merge_nonconvex,#154,as ours
+engine,105e1ab0,qh_mergecycle,#154,as ours
+engine,105e1ca0,qh_mergecycle_all,#154,as ours
+engine,105e1ea0,qh_mergecycle_facets,#154,as ours
+engine,105e1f70,qh_mergecycle_neighbors,#154,as ours
+engine,105e21c0,qh_mergecycle_ridges,#154,as ours
+engine,105e2470,qh_mergecycle_vneighbors,#154,as ours
+engine,105e25f0,qh_mergefacet,#154,as ours
+engine,105e2a90,qh_mergefacet2d,#154,as ours
+engine,105e2be0,qh_mergeneighbors,#154,as ours
+engine,105e2cf0,qh_mergeridges,#154,as ours
+engine,105e2dc0,qh_mergesimplex,#154,as ours
+engine,105e31d0,qh_mergevertex_del,#154,as ours
+engine,105e3250,qh_mergevertex_neighbors,#154,as ours
+engine,105e3350,qh_mergevertices,#154,as ours
+engine,105e34b0,qh_neighbor_intersections,#154,as ours
+engine,105e35e0,qh_newvertices,#154,as ours
+engine,105e3620,qh_reducevertices,#154,as ours
+engine,105e37a0,qh_redundant_vertex,#154,as ours
+engine,105e3830,qh_remove_extravertices,#154,as ours
+engine,105e39d0,qh_rename_sharedvertex,#154,as ours
+engine,105e3ba0,qh_renameridgevertex,#154,as ours
+engine,105e3cc0,qh_renamevertex,#154,as ours
+engine,105e3ee0,qh_test_appendmerge,#154,fixed
+engine,105e41e0,qh_test_vneighbors,#154,as ours
+engine,105e4330,qh_tracemerge,#154,as ours
+engine,105e4480,qh_tracemerging,#154,as ours
+engine,105e4530,qh_updatetested,#154,as ours
+engine,105e4610,qh_vertexridges,#154,as ours
+engine,105e4700,qh_vertexridges_facet,#154,as ours
+engine,105e4790,FUN_105e4790,#154,as ours
+engine,105e47d0,qh_appendfacet,#154,as ours
+engine,105e4850,qh_appendvertex,#154,as ours
+engine,105e48c0,qh_attachnewfacets,#154,as ours
+engine,105e4b40,qh_checkflipped,#154,as ours
+engine,105e4c20,qh_delfacet,#154,as ours
+engine,105e4d70,qh_deletevisible,#154,as ours
+engine,105e4e80,qh_facetintersect,#154,as ours
+engine,105e5000,qh_gethash,#154,as ours
+engine,105e5110,FUN_105e5110,#154,as ours
+engine,105e5190,qh_makenewplanes,#154,as ours
+engine,105e5200,qh_makenew_nonsimplicial,#154,as ours
+engine,105e5450,qh_makenew_simplicial,#154,as ours
+engine,105e55a0,qh_matchneighbor,#154,as ours
+engine,105e5920,qh_matchnewfacets,#154,as ours
+engine,105e5b90,qh_matchvertices,#154,as ours
+engine,105e5c50,qh_newfacet,#154,as ours
+engine,105e5d20,qh_newridge,#154,as ours
+engine,105e5df0,qh_pointid,#154,as ours
+engine,105e5e60,qh_removefacet,#154,as ours
+engine,105e5ee0,qh_removevertex,#154,as ours
+engine,105e5f50,qh_updatevertices,#154,as ours
 engine,105e6190,qh_allstatA,#149,fixed
 engine,105e64a0,qh_allstatB,#149,as ours
 engine,105e6900,qh_allstatC,#149,as ours
@@ -6112,7 +6696,48 @@ engine,105e88e0,qh_printstatistics,#149,fixed
 engine,105e8b40,qh_printstatlevel,#149,fixed
 engine,105e8cb0,qh_printstats,#149,as ours
 engine,105e8d10,FUN_105e8d10,#149,fixed
+engine,105e8d40,qh_copypoints,#154,as ours
 engine,105e8da0,FUN_105e8da0,#149,as ours
+engine,105e8df0,qh_determinant,#154,fixed
+engine,105e8f30,qh_detjoggle,#154,port:
+engine,105e90c0,qh_detroundoff,#154,fixed
+engine,105e9640,qh_detsimplex,#154,as ours
+engine,105e9740,qh_distnorm,#154,fixed
+engine,105e9770,qh_distround,#154,fixed
+engine,105e97f0,qh_divzero,#154,as ours
+engine,105e98b0,qh_facetarea,#154,port:
+engine,105e99d0,qh_facetarea_simplex,#154,port:
+engine,105e9bf0,qh_facetcenter,#154,as ours
+engine,105e9c60,qh_findbestsharp,#154,as ours
+engine,105e9dc0,qh_findgooddist,#154,as ours
+engine,105e9fb0,qh_getarea,#154,port:
+engine,105ea120,qh_gram_schmidt,#154,port:
+engine,105ea210,qh_inthresholds,#154,as ours
+engine,105ea2e0,qh_joggleinput,#154,port:
+engine,105ea570,FUN_105ea570,#154,as ours
+engine,105ea5d0,qh_maxmin,#154,as ours
+engine,105ea7d0,qh_maxouter,#154,as ours
+engine,105ea830,qh_maxsimplex,#154,as ours
+engine,105eaca0,qh_orientoutside,#154,as ours
+engine,105ead00,qh_outerinner,#154,as ours
+engine,105eae00,qh_pointdist,#154,fixed
+engine,105eae40,qh_printmatrix,#154,as ours
+engine,105eaed0,qh_printpoints,#154,as ours
+engine,105eaf70,qh_projectinput,#154,port:
+engine,105eb230,qh_projectpoints,#154,as ours
+engine,105eb350,qh_rand,#154,as ours
+engine,105eb380,qh_srand,#154,as ours
+engine,105eb3b0,qh_randomfactor,#154,port:
+engine,105eb3d0,qh_randommatrix,#154,port:
+engine,105eb420,qh_rotateinput,#154,port:
+engine,105eb480,qh_rotatepoints,#154,port:
+engine,105eb540,qh_scaleinput,#154,port:
+engine,105eb5a0,qh_scalelast,#154,port:
+engine,105eb6b0,qh_scalepoints,#154,port:
+engine,105eb990,qh_setdelaunay,#154,port:
+engine,105eba30,qh_sethalfspace,#154,port:
+engine,105ebca0,qh_sethalfspace_all,#154,as ours
+engine,105ebd70,qh_voronoi_center,#154,port:
 engine,105ec0c0,qh_produce_output,#149,as ours
 engine,105ec380,qh_countfacets,#149,as ours
 engine,105ec520,qh_detvnorm,#149,port:
@@ -6178,7 +6803,35 @@ engine,105f2ea0,qh_printvridge,#149,as ours
 engine,105f2f30,qh_projectdim3,#149,as ours
 engine,105f3da0,qh_setfeasible,#149,as ours
 engine,105f3e90,qh_skipfacet,#149,as ours
+engine,105f3f30,qh_qhull,#154,as ours
+engine,105f4180,qh_addpoint,#154,as ours
+engine,105f4610,qh_build_withrestart,#154,as ours
+engine,105f4800,qh_buildhull,#154,as ours
+engine,105f49f0,qh_buildtracing,#154,as ours
+engine,105f4d10,qh_errexit2,#154,as ours
+engine,105f4d40,qh_findhorizon,#154,as ours
+engine,105f50f0,qh_nextfurthest,#154,as ours
+engine,105f5310,qh_partitionall,#154,as ours
+engine,105f56b0,qh_partitioncoplanar,#154,as ours
+engine,105f58b0,qh_partitionpoint,#154,as ours
+engine,105f5b60,qh_partitionvisible,#154,as ours
+engine,105f5d40,qh_precision,#154,as ours
+engine,105f5da0,qh_printsummary,#154,as ours
+engine,105f64c0,qh_backnormal,#154,fixed
+engine,105f6670,qh_distplane,#154,fixed
+engine,105f6830,qh_findbest,#154,fixed
+engine,105f6ed0,qh_findbestnew,#154,as ours
+engine,105f71e0,qh_gausselim,#154,fixed
+engine,105f7400,qh_getangle,#154,fixed
+engine,105f7490,qh_getcenter,#154,fixed
+engine,105f7540,qh_getcentrum,#154,as ours
+engine,105f75d0,qh_getdistance,#154,as ours
 engine,105f76e0,FUN_105f76e0,#149,as ours
+engine,105f7700,qh_normalize2,#154,fixed
+engine,105f7a00,qh_projectpoint,#154,fixed
+engine,105f7a70,qh_setfacetplane,#154,as ours
+engine,105f7fc0,qh_sethyperplane_det,#154,fixed
+engine,105f8420,qh_sethyperplane_gauss,#154,as ours
 engine,105f8580,FUN_105f8580,#139,as ours
 engine,105f85a0,FUN_105f85a0,#139,as ours
 engine,105f85c0,FUN_105f85c0,#139,as ours
@@ -6187,7 +6840,10 @@ engine,105f85f0,MallocCreateAligned,#139,as ours
 engine,105f8660,FUN_105f8660,#139,as ours
 engine,105f86d0,MeDictSetAllocator,#139,as ours
 engine,105f8790,MeDictInit,#139,as ours
+engine,105f8890,FUN_105f8890,#153,port:
 engine,105f8a30,FUN_105f8a30,#139,as ours
+engine,105f8ab0,FUN_105f8ab0,#153,port:
+engine,105f8b00,FUN_105f8b00,#153,port:
 engine,105f8b50,MeDictInsert,#139,as ours
 engine,105f8c60,FUN_105f8c60,#139,as ours
 engine,105f8c90,FUN_105f8c90,#139,as ours
@@ -6234,9 +6890,11 @@ engine,105f9ce0,MeHashIteratorInit,#139,as ours
 engine,105f9d00,MeHashIteratorGetNext,#139,as ours
 engine,105f9e70,MeQuaternionFromTM,#137,fixed
 engine,105f9fb0,MeQuaternionFiniteRotation,#137,fixed
+engine,105fa4f0,FUN_105fa4f0,#153,port:
 engine,105fa740,IsIdentityMatrix3,#139,fixed
 engine,105fae30,IsValidOrientationMatrix3,#139,fixed
 engine,105fb2b0,IsValidTM,#139,as ours
+engine,105fb520,FUN_105fb520,#155,port:
 engine,105fba80,MeMatrix4TMCompose,#139,fixed
 engine,105fbbe0,MeChunkInit,#139,as ours
 engine,105fbc10,MeChunkTerm,#139,as ours
@@ -6263,27 +6921,45 @@ engine,105fc5b0,McdHeapInit,#139,as ours
 engine,105fc5e0,qh_intcompare,#149,as ours
 engine,105fc5f0,FUN_105fc5f0,#139,as ours
 engine,105fc660,FUN_105fc660,#139,as ours
+engine,105fc780,McdGetVersion,#154,as ours
+engine,105fc790,McdDefaultDebugDrawLine,#154,as ours
 engine,105fc7b0,MeOpen,#137,fixed
 engine,105fc890,MeWrite,#137,as ours
 engine,105fc8b0,MeClose,#137,as ours
 engine,105fc8d0,FUN_105fc8d0,#139,as ours
 engine,105fc8e0,MeOpenResource,#137,fixed
 engine,105fca50,MeOpenResourceFirst,#139,as ours
+engine,105fd440,FUN_105fd440,#153,port:
+engine,105fdce0,FUN_105fdce0,#153,port:
+engine,105fe730,McdVertexSetInit,#154,as ours
+engine,105fe780,McdVertexSetCompare,#154,as ours
 engine,105fe7a0,MeDictLookup,#139,as ours
+engine,105fe7c0,McdVertexSetAdd,#154,as ours
+engine,105fe8c0,McdVertexSetPop,#154,as ours
+engine,105fe950,McdBlockPoolInit,#154,as ours
+engine,105fe980,FUN_105fe980,#154,as ours
+engine,105fea00,McdBlockPoolPut,#154,as ours
+engine,105fea20,McdBlockPoolSetDictAllocator,#154,as ours
+engine,105fea40,FUN_105fea40,#154,as ours
+engine,105fea50,McdBlockPoolFreeNode,#154,as ours
 engine,105feb60,MeAssetFactoryCreate,#139,as ours
 engine,105febc0,MeAssetFactoryDestroy,#139,as ours
 engine,105febf0,FUN_105febf0,#139,as ours
 engine,105fec10,McdGMCreateGeometry,#139,as ours
 engine,105feff0,McdGMDestroyGeometry,#139,as ours
 engine,105ff080,FUN_105ff080,#139,as ours
+engine,105ff0f0,FUN_105ff0f0,#153,port:
+engine,105ff4a0,FUN_105ff4a0,#153,port:
 engine,105ff4d0,MeAssetInstanceDestroy,#139,as ours
 engine,105ff6d0,MeFAssetLookupGeometry,#139,as ours
 engine,105ff6f0,MeFAssetLookupModel,#139,as ours
 engine,105ff710,MeAssetInstanceGetGeometryIterator,#139,as ours
+engine,105ff730,McdGeometryGetReferenceCount,#154,as ours
 engine,105ff7e0,FUN_105ff7e0,#139,as ours
 engine,105ffb00,MdtConstraintCreateFromMeFJoint,#139,fixed
 engine,106008d0,MeFModelCreate,#139,as ours
 engine,10600900,FUN_10600900,#139,as ours
+engine,10600960,FUN_10600960,#153,port:
 engine,10600a90,FUN_10600a90,#139,as ours
 engine,10600ac0,FUN_10600ac0,#139,as ours
 engine,10600ad0,MeAssetDBGetAssetCount,#139,as ours
@@ -6308,6 +6984,7 @@ engine,10600d60,MeFModelSetFastSpinAxis,#139,as ours
 engine,10600d80,FUN_10600d80,#139,as ours
 engine,10600e80,MeFPartCreate,#139,as ours
 engine,10600f30,MeFPartInit,#139,as ours
+engine,10600f90,FUN_10600f90,#153,port:
 engine,10601060,FUN_10601060,#139,as ours
 engine,106010a0,FUN_106010a0,#139,as ours
 engine,106010b0,FUN_106010b0,#139,as ours
@@ -6336,6 +7013,7 @@ engine,106017a0,FUN_106017a0,#139,as ours
 engine,10601850,FUN_10601850,#139,as ours
 engine,106018a0,MeStrSet,#139,as ours
 engine,106018f0,MeFJointCreate,#139,as ours
+engine,10601930,FUN_10601930,#153,port:
 engine,10601c90,FUN_10601c90,#139,as ours
 engine,10601cd0,FUN_10601cd0,#139,as ours
 engine,10601ce0,FUN_10601ce0,#139,as ours
@@ -6358,6 +7036,7 @@ engine,10602720,MeFJointSetInt,#139,as ours
 engine,10602770,MeFJointSetReal,#139,as ours
 engine,10602970,MeFAssetCreate,#139,as ours
 engine,10602a10,ResetAsset,#139,as ours
+engine,10602ac0,FUN_10602ac0,#153,port:
 engine,10602ce0,FUN_10602ce0,#139,as ours
 engine,10603180,FUN_10603180,#139,as ours
 engine,106031a0,FUN_106031a0,#139,as ours
@@ -6403,12 +7082,15 @@ engine,106040d0,MeFAssetSetMassScale,#139,as ours
 engine,106040e0,MeFAssetSetLengthScale,#139,as ours
 engine,106040f0,MeFGeometryCreate,#139,as ours
 engine,10604120,FUN_10604120,#139,as ours
+engine,10604160,FUN_10604160,#153,port:
 engine,10604210,FUN_10604210,#139,as ours
 engine,10604290,FUN_10604290,#139,as ours
 engine,106042a0,FUN_106042a0,#139,as ours
+engine,106042b0,McdSphereGetRadius,#154,as ours
 engine,106042c0,MeFGeometryGetGraphicOffset,#139,as ours
 engine,106042e0,MeFAssetGetGeometryIterator,#139,as ours
 engine,10604300,FUN_10604300,#139,as ours
+engine,106043a0,McdGeometryInstanceGetMaterial,#154,as ours
 engine,10604430,FUN_10604430,#139,as ours
 engine,10604440,MeFGeometrySetScale,#139,as ours
 engine,10604450,MeFGeometrySetGraphicOffset,#139,as ours
@@ -6416,9 +7098,11 @@ engine,10604470,MeFGeometryInsertPrimitive,#139,as ours
 engine,10604530,RemovePrimitive,#139,as ours
 engine,10604630,MeFPrimitiveCreate,#139,as ours
 engine,10604660,MeFPrimitiveInit,#139,as ours
+engine,106046d0,FUN_106046d0,#153,port:
 engine,106047b0,FUN_106047b0,#139,as ours
 engine,106047e0,FUN_106047e0,#139,as ours
 engine,106047f0,FUN_106047f0,#139,as ours
+engine,10604800,McdModelGetPadding,#154,as ours
 engine,10604810,MeFPrimitiveGetDims,#139,as ours
 engine,10604830,MeFPrimitiveGetHeight,#139,as ours
 engine,10604840,MeFPrimitiveGetVertexIterator,#139,as ours
@@ -6472,6 +7156,7 @@ engine,10607c20,ReadModel,#139,as ours
 engine,10607cb0,ReadDynamics,#139,as ours
 engine,10607f20,ReadJoint,#139,as ours
 engine,10608d80,ReadPart,#139,as ours
+engine,10608e20,ReadNoCollision,#155,as ours
 engine,10608e80,MeAssetDBXMLReadKarma,#139,as ours
 engine,10608ef0,MeXMLNodeCreate,#139,as ours
 engine,10608f30,FUN_10608f30,#139,as ours
@@ -6498,12 +7183,221 @@ engine,1060aab0,MeXMLInputGetUserData,#139,as ours
 engine,1060aac0,FUN_1060aac0,#139,as ours
 engine,1060aaf0,FUN_1060aaf0,#139,as ours
 engine,1060ab60,MeXMLElementGetInput,#139,as ours
+engine,1060ab70,FUN_1060ab70,#153,port:
 engine,1060aca0,MeXMLOutputOpenElement,#139,as ours
 engine,1060ad60,MeXMLOutputWriteValue,#139,as ours
 engine,1060ae50,MeXMLOutputPushTag,#139,as ours
 engine,1060af00,MeXMLOutputPopTag,#139,as ours
 engine,1060af60,FUN_1060af60,#139,as ours
 engine,1060af90,MeXMLOutputIndent,#139,as ours
+engine,1060afd0,FUN_1060afd0,#153,port:
+engine,1060b150,FUN_1060b150,#153,port:
+engine,1060b170,FUN_1060b170,#153,port:
+engine,1060b2b0,FUN_1060b2b0,#153,port:
+engine,1060b2d0,FUN_1060b2d0,#153,port:
+engine,1060b330,FUN_1060b330,#153,port:
+engine,1060b370,FUN_1060b370,#153,port:
+engine,1060b3b0,FUN_1060b3b0,#153,port:
+engine,1060b430,FUN_1060b430,#153,port:
+engine,1060b4b0,FUN_1060b4b0,#153,port:
+engine,1060b530,FUN_1060b530,#153,port:
+engine,1060b890,FUN_1060b890,#153,port:
+engine,1060b9a0,FUN_1060b9a0,#153,port:
+engine,1060baa0,FUN_1060baa0,#153,port:
+engine,1060bc90,FUN_1060bc90,#153,port:
+engine,1060bd50,FUN_1060bd50,#153,port:
+engine,1060bf60,FUN_1060bf60,#153,port:
+engine,1060c210,FUN_1060c210,#153,port:
+engine,1060c560,FUN_1060c560,#153,port:
+engine,1060c740,FUN_1060c740,#153,port:
+engine,1060c910,FUN_1060c910,#153,port:
+engine,1060ce20,FUN_1060ce20,#153,port:
+engine,1060cfe0,FUN_1060cfe0,#153,port:
+engine,1060d070,FUN_1060d070,#153,port:
+engine,1060d090,FUN_1060d090,#153,port:
+engine,1060d0b0,FUN_1060d0b0,#153,port:
+engine,1060d180,FUN_1060d180,#153,port:
+engine,1060d260,FUN_1060d260,#153,port:
+engine,1060d2b0,FUN_1060d2b0,#153,port:
+engine,1060d390,FUN_1060d390,#153,port:
+engine,1060d470,FUN_1060d470,#153,port:
+engine,1060d480,FUN_1060d480,#153,port:
+engine,1060d500,FUN_1060d500,#153,port:
+engine,1060d610,FUN_1060d610,#153,port:
+engine,1060d630,FUN_1060d630,#153,port:
+engine,1060d930,FUN_1060d930,#153,port:
+engine,1060da20,FUN_1060da20,#153,port:
+engine,1060dba0,FUN_1060dba0,#153,port:
+engine,1060e310,FUN_1060e310,#153,port:
+engine,1060e630,FUN_1060e630,#152,port:
+engine,1060e685,Catch@1060e685,#152,port:
+engine,1060e6ae,FUN_1060e6ae,#152,port:
+engine,1060e71d,Catch@1060e71d,#152,port:
+engine,1060e760,FUN_1060e760,#152,port:
+engine,1060e790,FUN_1060e790,#152,port:
+engine,1060e870,FUN_1060e870,#152,port:
+engine,1060e8b0,FUN_1060e8b0,#152,port:
+engine,1060e8c0,FUN_1060e8c0,#152,port:
+engine,1060e8e0,FUN_1060e8e0,#152,port:
+engine,1060e9b0,FUN_1060e9b0,#152,port:
+engine,1060ea60,FUN_1060ea60,#153,port:
+engine,1060ea90,FUN_1060ea90,#153,port:
+engine,1060eb60,FUN_1060eb60,#153,port:
+engine,1060eb90,FUN_1060eb90,#153,port:
+engine,1060ebf0,FUN_1060ebf0,#153,port:
+engine,1060ec70,FUN_1060ec70,#152,port:
+engine,1060ec90,FUN_1060ec90,#152,port:
+engine,1060ecd0,FUN_1060ecd0,#152,port:
+engine,1060ed40,FUN_1060ed40,#153,port:
+engine,1060edc0,FUN_1060edc0,#152,port:
+engine,1060ee30,FUN_1060ee30,#152,port:
+engine,1060eec0,FUN_1060eec0,#153,port:
+engine,1060ef00,FUN_1060ef00,#153,port:
+engine,10610710,FUN_10610710,#153,port:
+engine,10610740,FUN_10610740,#153,port:
+engine,10610790,FUN_10610790,#153,port:
+engine,10611650,FUN_10611650,#153,port:
+engine,10611660,FUN_10611660,#153,port:
+engine,106117e0,FUN_106117e0,#153,port:
+engine,10611a30,FUN_10611a30,#153,port:
+engine,106121c0,FUN_106121c0,#153,port:
+engine,106124d0,FUN_106124d0,#153,port:
+engine,106126b0,FUN_106126b0,#153,port:
+engine,106127b0,FUN_106127b0,#153,port:
+engine,106129f0,FUN_106129f0,#153,port:
+engine,10612c30,FUN_10612c30,#153,port:
+engine,10612ce0,FUN_10612ce0,#153,port:
+engine,10612d90,FUN_10612d90,#153,port:
+engine,10612f80,FUN_10612f80,#153,port:
+engine,10612fe0,FUN_10612fe0,#153,port:
+engine,106130a0,FUN_106130a0,#153,port:
+engine,106130c0,FUN_106130c0,#153,port:
+engine,106132c0,FUN_106132c0,#153,port:
+engine,10613650,FUN_10613650,#153,port:
+engine,10613750,FUN_10613750,#153,port:
+engine,10613c10,FUN_10613c10,#153,port:
+engine,10613c40,FUN_10613c40,#153,port:
+engine,10613c60,FUN_10613c60,#153,port:
+engine,10613c90,FUN_10613c90,#153,port:
+engine,10613d00,FUN_10613d00,#153,port:
+engine,10613e20,FUN_10613e20,#153,port:
+engine,10613f40,FUN_10613f40,#153,port:
+engine,106141b0,FUN_106141b0,#153,port:
+engine,10614320,FUN_10614320,#153,port:
+engine,10614350,FUN_10614350,#153,port:
+engine,10614390,FUN_10614390,#153,port:
+engine,106143c0,FUN_106143c0,#153,port:
+engine,106143f0,FUN_106143f0,#153,port:
+engine,10614420,FUN_10614420,#153,port:
+engine,10614540,FUN_10614540,#153,port:
+engine,10614620,FUN_10614620,#153,port:
+engine,106147b3,Catch@106147b3,#152,port:
+engine,106147bf,Catch@106147bf,#152,port:
+engine,10614920,FUN_10614920,#153,port:
+engine,10614990,FUN_10614990,#153,port:
+engine,10614ab0,FUN_10614ab0,#153,port:
+engine,10614bd0,FUN_10614bd0,#153,port:
+engine,10614be0,FUN_10614be0,#153,port:
+engine,10614c00,FUN_10614c00,#153,port:
+engine,10614c80,FUN_10614c80,#153,port:
+engine,10614cb0,FUN_10614cb0,#153,port:
+engine,10614ce0,FUN_10614ce0,#153,port:
+engine,10615170,FUN_10615170,#153,port:
+engine,106151b0,FUN_106151b0,#153,port:
+engine,106154d0,FUN_106154d0,#153,port:
+engine,10615ac0,FUN_10615ac0,#153,port:
+engine,10615d10,FUN_10615d10,#153,port:
+engine,10616040,FUN_10616040,#153,port:
+engine,106160a0,FUN_106160a0,#153,port:
+engine,10616800,FUN_10616800,#153,port:
+engine,10617290,FUN_10617290,#153,port:
+engine,10618a70,FUN_10618a70,#153,port:
+engine,10619070,FUN_10619070,#153,port:
+engine,106192f0,FUN_106192f0,#153,port:
+engine,1061a0a0,FUN_1061a0a0,#153,port:
+engine,1061ae70,FUN_1061ae70,#153,port:
+engine,1061b290,FUN_1061b290,#153,port:
+engine,1061b2d0,FUN_1061b2d0,#153,port:
+engine,1061b2e0,FUN_1061b2e0,#153,port:
+engine,1061b330,FUN_1061b330,#153,port:
+engine,1061b370,FUN_1061b370,#153,port:
+engine,1061b380,FUN_1061b380,#153,port:
+engine,1061b4a0,FUN_1061b4a0,#153,port:
+engine,1061b4c0,FUN_1061b4c0,#153,port:
+engine,1061b580,FUN_1061b580,#153,port:
+engine,1061b810,FUN_1061b810,#153,port:
+engine,1061b8a0,FUN_1061b8a0,#153,port:
+engine,1061b910,FUN_1061b910,#153,port:
+engine,1061b950,FUN_1061b950,#153,port:
+engine,1061b990,FUN_1061b990,#153,port:
+engine,1061b9d0,FUN_1061b9d0,#153,port:
+engine,1061bbd0,FUN_1061bbd0,#153,port:
+engine,1061bc10,FUN_1061bc10,#153,port:
+engine,1061c410,FUN_1061c410,#153,port:
+engine,1061c450,FUN_1061c450,#153,port:
+engine,1061c4f0,FUN_1061c4f0,#153,port:
+engine,1061c880,FUN_1061c880,#153,port:
+engine,1061c8b0,FUN_1061c8b0,#153,port:
+engine,1061c8d0,FUN_1061c8d0,#153,port:
+engine,1061c900,FUN_1061c900,#153,port:
+engine,1061c960,FUN_1061c960,#153,port:
+engine,1061ca60,FUN_1061ca60,#153,port:
+engine,1061ca90,FUN_1061ca90,#153,port:
+engine,1061cac0,FUN_1061cac0,#153,port:
+engine,1061cc53,Catch@1061cc53,#152,port:
+engine,1061cc5f,Catch@1061cc5f,#152,port:
+engine,1061cdb0,FUN_1061cdb0,#153,port:
+engine,1061ce20,FUN_1061ce20,#153,port:
+engine,1061cfd0,FUN_1061cfd0,#153,port:
+engine,1061d060,FUN_1061d060,#153,port:
+engine,1061d130,FUN_1061d130,#153,port:
+engine,1061d4b0,FUN_1061d4b0,#153,port:
+engine,1061d4e0,FUN_1061d4e0,#153,port:
+engine,1061d560,FUN_1061d560,#153,port:
+engine,1061d5c0,FUN_1061d5c0,#153,port:
+engine,1061d620,FUN_1061d620,#153,port:
+engine,1061d670,FUN_1061d670,#153,port:
+engine,1061d6a0,FUN_1061d6a0,#153,port:
+engine,1061d6f0,FUN_1061d6f0,#153,port:
+engine,1061d700,FUN_1061d700,#153,port:
+engine,1061d7c0,FUN_1061d7c0,#153,port:
+engine,1061d850,FUN_1061d850,#153,port:
+engine,1061d8f0,FUN_1061d8f0,#153,port:
+engine,1061d980,FUN_1061d980,#153,port:
+engine,1061db20,FUN_1061db20,#153,port:
+engine,1061db80,FUN_1061db80,#153,port:
+engine,1061dc00,FUN_1061dc00,#153,port:
+engine,1061dd50,FUN_1061dd50,#153,port:
+engine,1061de30,FUN_1061de30,#153,port:
+engine,1061dff0,FUN_1061dff0,#153,port:
+engine,1061e0a0,FUN_1061e0a0,#153,port:
+engine,1061e110,FUN_1061e110,#153,port:
+engine,1061e200,FUN_1061e200,#153,port:
+engine,1061e250,FUN_1061e250,#153,port:
+engine,1061e2e0,FUN_1061e2e0,#153,port:
+engine,1061e900,FUN_1061e900,#153,port:
+engine,1061edd0,FUN_1061edd0,#153,port:
+engine,1061ee00,FUN_1061ee00,#153,port:
+engine,1061f3e0,FUN_1061f3e0,#153,port:
+engine,1061f420,FUN_1061f420,#153,port:
+engine,1061f450,FUN_1061f450,#153,port:
+engine,1061f4a0,FUN_1061f4a0,#153,port:
+engine,1061f4c0,FUN_1061f4c0,#153,port:
+engine,1061f520,FUN_1061f520,#153,port:
+engine,1061f550,FUN_1061f550,#153,port:
+engine,1061f570,FUN_1061f570,#153,port:
+engine,1061f590,FUN_1061f590,#153,port:
+engine,1061f5b0,FUN_1061f5b0,#153,port:
+engine,1061f640,FUN_1061f640,#153,port:
+engine,1061f690,FUN_1061f690,#153,port:
+engine,1061f6f0,FUN_1061f6f0,#153,port:
+engine,1061f8a0,FUN_1061f8a0,#153,port:
+engine,1061f8f0,FUN_1061f8f0,#153,port:
+engine,1061f9c0,FUN_1061f9c0,#153,port:
+engine,1061f9e0,FUN_1061f9e0,#153,port:
+engine,1061fa00,FUN_1061fa00,#153,port:
+engine,1061fa90,FRoQData::Open,#153,as ours
+engine,1061fc30,FRoQData::ReadHeader,#153,as ours
 engine,1061fdd0,FRoQData::ReadWord,#119 #123,as ours
 engine,1061fe00,FRoQData::ReadLong,#119 #123,as ours
 engine,1061fe50,FRoQData::Close,#119 #123,as ours
@@ -6512,6 +7406,147 @@ engine,10620570,FRoQData::ApplyCell2,#119 #123,as ours
 engine,10620610,FRoQData::ApplyCell4,#119 #123,as ours
 engine,10620720,FRoQData::MotionBlock4,#119 #123,as ours
 engine,10620890,FRoQData::MotionBlock8,#119 #123,as ours
+engine,10620cae,FUN_10620cae,#152,as ours
+engine,10620cb4,FUN_10620cb4,#152,as ours
+engine,10620cba,FUN_10620cba,#152,as ours
+engine,10620cc0,FUN_10620cc0,#152,as ours
+engine,10620cc6,FUN_10620cc6,#152,as ours
+engine,10620ccc,FUN_10620ccc,#152,as ours
+engine,10620cd2,FUN_10620cd2,#152,as ours
+engine,10620cd8,FUN_10620cd8,#152,as ours
+engine,10620cde,FUN_10620cde,#152,as ours
+engine,10620ce4,FUN_10620ce4,#152,as ours
+engine,10620cea,FUN_10620cea,#152,as ours
+engine,10620cf0,FUN_10620cf0,#152,as ours
+engine,10620cf6,FUN_10620cf6,#152,as ours
+engine,10620cfc,FUN_10620cfc,#152,as ours
+engine,10620d02,FUN_10620d02,#152,as ours
+engine,10620d08,FUN_10620d08,#152,as ours
+engine,10620d0e,FUN_10620d0e,#152,as ours
+engine,10620d14,FUN_10620d14,#152,as ours
+engine,10620d1a,FUN_10620d1a,#152,as ours
+engine,10620d20,FUN_10620d20,#152,as ours
+engine,10620d26,FUN_10620d26,#152,as ours
+engine,10620d2c,FUN_10620d2c,#152,as ours
+engine,10620d32,FUN_10620d32,#152,as ours
+engine,10620d38,FUN_10620d38,#152,as ours
+engine,10620d3e,FUN_10620d3e,#152,as ours
+engine,10620d44,FUN_10620d44,#152,as ours
+engine,10620d4a,FUN_10620d4a,#152,as ours
+engine,10620d50,FUN_10620d50,#152,as ours
+engine,10620d56,FUN_10620d56,#152,as ours
+engine,10620d5c,FUN_10620d5c,#152,as ours
+engine,10620d62,FUN_10620d62,#152,as ours
+engine,10620d68,FUN_10620d68,#152,as ours
+engine,10620d6e,FUN_10620d6e,#152,as ours
+engine,10620d74,FUN_10620d74,#152,as ours
+engine,10620d7a,FUN_10620d7a,#152,as ours
+engine,10620d80,FUN_10620d80,#152,as ours
+engine,10620d86,FUN_10620d86,#152,as ours
+engine,10620d8c,FUN_10620d8c,#152,as ours
+engine,10620d92,FUN_10620d92,#152,as ours
+engine,10620dc2,FUN_10620dc2,#152,as ours
+engine,10620dc8,FUN_10620dc8,#152,as ours
+engine,10620dce,FUN_10620dce,#152,as ours
+engine,10620dd4,FUN_10620dd4,#152,as ours
+engine,10620dda,FUN_10620dda,#152,as ours
+engine,10620de0,FUN_10620de0,#152,as ours
+engine,10620de6,FUN_10620de6,#152,as ours
+engine,10620dec,FUN_10620dec,#152,as ours
+engine,10620df2,FUN_10620df2,#152,as ours
+engine,10620df8,FUN_10620df8,#152,as ours
+engine,10620dfe,FUN_10620dfe,#152,as ours
+engine,10620e04,FUN_10620e04,#152,as ours
+engine,10620e0a,FUN_10620e0a,#152,as ours
+engine,10620e10,FUN_10620e10,#152,as ours
+engine,10620e16,FUN_10620e16,#152,as ours
+engine,10620e1c,FUN_10620e1c,#152,as ours
+engine,10620e22,FUN_10620e22,#152,as ours
+engine,10620e28,FUN_10620e28,#152,as ours
+engine,10620e2e,FUN_10620e2e,#152,as ours
+engine,10620e34,FUN_10620e34,#152,as ours
+engine,10620e3a,FUN_10620e3a,#152,as ours
+engine,10620e40,FUN_10620e40,#152,as ours
+engine,10620e58,FUN_10620e58,#152,as ours
+engine,10620e5e,FUN_10620e5e,#152,as ours
+engine,10620e64,FUN_10620e64,#152,as ours
+engine,10620e6a,FUN_10620e6a,#152,as ours
+engine,10620ea0,FUN_10620ea0,#152,as ours
+engine,10620ed0,FUN_10620ed0,#152,as ours
+engine,10620f1e,FUN_10620f1e,#152,as ours
+engine,106211a0,FUN_106211a0,#152,as ours
+engine,106211d0,FUN_106211d0,#152,as ours
+engine,10621200,FUN_10621200,#152,as ours
+engine,10621230,FUN_10621230,#152,as ours
+engine,106212f0,FUN_106212f0,#152,as ours
+engine,10621320,FUN_10621320,#152,as ours
+engine,10621350,FUN_10621350,#152,as ours
+engine,106214a0,FUN_106214a0,#152,as ours
+engine,10621590,FUN_10621590,#152,as ours
+engine,10621770,FUN_10621770,#152,as ours
+engine,106217a0,FUN_106217a0,#152,as ours
+engine,106217d0,FUN_106217d0,#152,as ours
+engine,10621800,FUN_10621800,#152,as ours
+engine,10621830,FUN_10621830,#152,as ours
+engine,1062183c,CORE.DLL::UStruct::Link,#152,as ours
+engine,10621860,FUN_10621860,#152,as ours
+engine,10621ad0,FUN_10621ad0,#152,as ours
+engine,10621b00,FUN_10621b00,#152,as ours
+engine,10621b30,FUN_10621b30,#152,as ours
+engine,10621d30,MSVCR71.DLL::_CxxThrowException,#152,as ours
+engine,10621d36,MSVCR71.DLL::memmove,#152,as ours
+engine,10621d3c,FUN_10621d3c,#152,as ours
+engine,10621d54,__ArrayUnwind,#152,as ours
+engine,10621db2,`eh_vector_destructor_iterator',#152,as ours
+engine,10621dfa,FUN_10621dfa,#152,as ours
+engine,10621e12,`eh_vector_constructor_iterator',#152,as ours
+engine,10621e5c,FUN_10621e5c,#152,as ours
+engine,10621e74,__onexit,#152,as ours
+engine,10621e9a,_atexit,#152,as ours
+engine,10621ec0,__allmul,#152,as ours
+engine,10621ef4,APawn::SquadSlotOf,#152,as ours
+engine,10621f70,__allshl,#152,as ours
+engine,10621f8f,`eh_vector_copy_constructor_iterator',#152,as ours
+engine,10621fdd,FUN_10621fdd,#152,as ours
+engine,10621ff6,MSVCR71.DLL::printf,#152,as ours
+engine,10622008,MSVCR71.DLL::fopen,#152,as ours
+engine,1062200e,MSVCR71.DLL::fclose,#152,as ours
+engine,1062201a,MSVCR71.DLL::_CIasin,#152,as ours
+engine,10622020,MSVCR71.DLL::_CIpow,#152,as ours
+engine,10622026,MSVCR71.DLL::_CIfmod,#152,as ours
+engine,10622030,__chkstk,#152,as ours
+engine,10622070,__alldiv,#152,as ours
+engine,1062211a,MSVCR71.DLL::qsort,#152,as ours
+engine,10622120,MSVCR71.DLL::_CIacos,#152,as ours
+engine,1062213e,__CRT_INIT@12,#152,as ours
+engine,106221fc,entry,#152,as ours
+engine,106222f8,MSVCR71.DLL::ftol,#152,as ours
+engine,106222fe,MSVCR71.DLL::exit,#152,as ours
+engine,10622322,MSVCR71.DLL::time,#152,as ours
+engine,10622334,MSVCR71.DLL::setjmp3,#152,as ours
+engine,10622340,MSVCR71.DLL::floor,#152,as ours
+engine,10622358,MSVCR71.DLL::malloc,#152,as ours
+engine,1062235e,MSVCR71.DLL::calloc,#152,as ours
+engine,10622364,MSVCR71.DLL::free,#152,as ours
+engine,1062236a,MSVCR71.DLL::realloc,#152,as ours
+engine,10622382,MSVCR71.DLL::fprintf,#152,as ours
+engine,10622388,MSVCR71.DLL::fread,#152,as ours
+engine,10622394,MSVCR71.DLL::fseek,#152,as ours
+engine,106223c0,__aulldiv,#152,as ours
+engine,1062243a,MSVCR71.DLL::exception::~exception,#152,as ours
+engine,10622440,MSVCR71.DLL::exception::exception,#152,as ours
+engine,10622446,MSVCR71.DLL::exception::exception,#152,as ours
+engine,1062244c,MSVCR71.DLL::ftell,#152,as ours
+engine,10622452,MSVCR71.DLL::fgetc,#152,as ours
+engine,10622458,MSVCR71.DLL::type_info::~type_info,#152,as ours
+engine,10622464,__SEH_prolog,#152,as ours
+engine,1062249f,__SEH_epilog,#152,as ours
+engine,106224b0,MSVCR71.DLL::__dllonexit,#152,as ours
+engine,106224b6,MSVCR71.DLL::initterm,#152,as ours
+engine,106224bc,__RTC_Initialize,#152,as ours
+engine,10622500,FUN_10622500,#152,as ours
+engine,1062254a,MSVCP71.DLL::std::_String_base::_Xlen,#152,as ours
+engine,10622550,MSVCP71.DLL::std::_String_base::_Xran,#152,as ours
 engine,10622560,MdtSpring6Create,#137,as ours
 engine,106225b0,MdtSpring6Reset,#137,as ours
 engine,10622620,FUN_10622620,#139,as ours
@@ -6520,30 +7555,217 @@ engine,10622770,MdtSpring6SetLinearStiffness,#137,as ours
 engine,10622790,MdtSpring6SetLinearDamping,#137,as ours
 engine,106227b0,MdtSpring6SetAngularStiffness,#137,as ours
 engine,106227d0,MdtSpring6SetAngularDamping,#137,as ours
+engine,10622850,MdtSpring6SetBodies,#155,as ours
 engine,106228a0,MdtPrismaticCreate,#137,as ours
 engine,106228f0,FUN_106228f0,#137,as ours
 engine,10622930,FUN_10622930,#139,as ours
 engine,10622940,MdtConstraintDCastPrismatic,#137,as ours
 engine,10622960,FUN_10622960,#137,as ours
+engine,10622970,MdtPrismaticSetAxis,#155,as ours
 engine,10622c90,MdtCarWheelCreate,#137,as ours
 engine,10622ce0,MdtCarWheelReset,#137,as ours
 engine,10622db0,FUN_10622db0,#139,as ours
 engine,10622dc0,MdtConstraintDCastCarWheel,#137,as ours
+engine,10622e70,FUN_10622e70,#153,port:
 engine,10623240,MdtCarWheelSetSteeringLock,#137,as ours
 engine,10623280,MdtCarWheelSetSuspension,#137,as ours
 engine,106232d0,MdtUniversalCreate,#137,as ours
 engine,10623320,FUN_10623320,#137,as ours
 engine,10623360,FUN_10623360,#139,as ours
 engine,10623370,MdtConstraintDCastUniversal,#137,as ours
+engine,10623400,FUN_10623400,#153,port:
+engine,10623490,FUN_10623490,#153,port:
 engine,106235b0,McdPairManagerGetPairs,#150,as ours
+engine,10623730,FUN_10623730,#153,port:
 engine,10623860,FUN_10623860,#150,as ours
 engine,10623980,McdPairManagerFlush,#150,as ours
+engine,10623b50,FUN_10623b50,#154,as ours
+engine,10623f00,FUN_10623f00,#154,fixed
+engine,10624260,McdLineSearchValue,#154,fixed
+engine,106242d0,McdLineSearchSlope,#154,fixed
+engine,10624380,McdBracketMinimum,#154,fixed
+engine,106245f0,McdBrentMinimum,#154,fixed
+engine,10624aa0,McdLineMinimize,#154,fixed
+engine,10624c10,McdConjugateGradientMinimize,#154,fixed
 engine,10624e90,MeIDPoolCreate,#139,as ours
 engine,10624ed0,FUN_10624ed0,#139,as ours
 engine,10624ef0,FUN_10624ef0,#139,as ours
 engine,10624fc0,MeIDPoolRequestID,#139,as ours
 engine,106250b0,MeIDPoolReturnID,#139,as ours
 engine,106250f0,MeIDPoolReset,#139,as ours
+engine,10625130,FUN_10625130,#152,as ours
+engine,10625160,Unwind@10625160,#152,as ours
+engine,10625180,FUN_10625180,#152,as ours
+engine,10625190,Unwind@10625190,#152,as ours
+engine,10625199,Unwind@10625199,#152,as ours
+engine,106251a2,Unwind@106251a2,#152,as ours
+engine,106251c0,FUN_106251c0,#152,as ours
+engine,106251d0,FUN_106251d0,#152,as ours
+engine,106251e0,Unwind@106251e0,#152,as ours
+engine,10625200,Unwind@10625200,#152,as ours
+engine,10625209,Unwind@10625209,#152,as ours
+engine,10625220,Unwind@10625220,#152,as ours
+engine,10625240,Unwind@10625240,#152,as ours
+engine,10625260,Unwind@10625260,#152,as ours
+engine,10625280,Unwind@10625280,#152,as ours
+engine,106252a0,Unwind@106252a0,#152,as ours
+engine,106252c0,Unwind@106252c0,#152,as ours
+engine,106252e0,Unwind@106252e0,#152,as ours
+engine,10625300,Unwind@10625300,#152,as ours
+engine,10625320,FUN_10625320,#152,as ours
+engine,10625330,FUN_10625330,#152,as ours
+engine,10625340,FUN_10625340,#152,as ours
+engine,10625350,FUN_10625350,#152,as ours
+engine,10625360,FUN_10625360,#152,as ours
+engine,10625370,FUN_10625370,#152,as ours
+engine,10625380,FUN_10625380,#152,as ours
+engine,10625390,FUN_10625390,#152,as ours
+engine,106253a0,FUN_106253a0,#152,as ours
+engine,106253b0,FUN_106253b0,#152,as ours
+engine,106253c0,FUN_106253c0,#152,as ours
+engine,106253d0,FUN_106253d0,#152,as ours
+engine,106253e0,FUN_106253e0,#152,as ours
+engine,106253f0,FUN_106253f0,#152,as ours
+engine,10625400,FUN_10625400,#152,as ours
+engine,10625410,FUN_10625410,#152,as ours
+engine,10625420,FUN_10625420,#152,as ours
+engine,10625430,FUN_10625430,#152,as ours
+engine,10625440,FUN_10625440,#152,as ours
+engine,10625450,FUN_10625450,#152,as ours
+engine,10625460,FUN_10625460,#152,as ours
+engine,10625470,FUN_10625470,#152,as ours
+engine,10625480,FUN_10625480,#152,as ours
+engine,10625490,Unwind@10625490,#152,as ours
+engine,10625498,Unwind@10625498,#152,as ours
+engine,106254a6,Unwind@106254a6,#152,as ours
+engine,106254b4,Unwind@106254b4,#152,as ours
+engine,106254c2,Unwind@106254c2,#152,as ours
+engine,106254d0,FUN_106254d0,#152,as ours
+engine,106254e0,Unwind@106254e0,#152,as ours
+engine,10625500,Unwind@10625500,#152,as ours
+engine,10625520,FUN_10625520,#152,as ours
+engine,10625530,Unwind@10625530,#152,as ours
+engine,10625539,Unwind@10625539,#152,as ours
+engine,10625544,Unwind@10625544,#152,as ours
+engine,10625560,Unwind@10625560,#152,as ours
+engine,10625569,Unwind@10625569,#152,as ours
+engine,10625575,Unwind@10625575,#152,as ours
+engine,10625581,Unwind@10625581,#152,as ours
+engine,106255a0,Unwind@106255a0,#152,as ours
+engine,106255a9,Unwind@106255a9,#152,as ours
+engine,106255c0,Unwind@106255c0,#152,as ours
+engine,106255c9,Unwind@106255c9,#152,as ours
+engine,106255d4,Unwind@106255d4,#152,as ours
+engine,106255f0,Unwind@106255f0,#152,as ours
+engine,106255f8,Unwind@106255f8,#152,as ours
+engine,10625607,Unwind@10625607,#152,as ours
+engine,10625616,Unwind@10625616,#152,as ours
+engine,10625630,FUN_10625630,#152,as ours
+engine,10625640,Unwind@10625640,#152,as ours
+engine,10625649,Unwind@10625649,#152,as ours
+engine,10625660,Unwind@10625660,#152,as ours
+engine,10625668,Unwind@10625668,#152,as ours
+engine,10625673,Unwind@10625673,#152,as ours
+engine,10625682,Unwind@10625682,#152,as ours
+engine,10625691,Unwind@10625691,#152,as ours
+engine,106256a0,Unwind@106256a0,#152,as ours
+engine,106256ae,Unwind@106256ae,#152,as ours
+engine,106256bd,Unwind@106256bd,#152,as ours
+engine,106256cb,Unwind@106256cb,#152,as ours
+engine,106256d9,Unwind@106256d9,#152,as ours
+engine,106256e7,Unwind@106256e7,#152,as ours
+engine,106256f5,Unwind@106256f5,#152,as ours
+engine,10625703,Unwind@10625703,#152,as ours
+engine,10625711,Unwind@10625711,#152,as ours
+engine,10625730,Unwind@10625730,#152,as ours
+engine,10625738,Unwind@10625738,#152,as ours
+engine,10625746,Unwind@10625746,#152,as ours
+engine,10625754,Unwind@10625754,#152,as ours
+engine,10625770,Unwind@10625770,#152,as ours
+engine,10625790,Unwind@10625790,#152,as ours
+engine,106257b0,Unwind@106257b0,#152,as ours
+engine,106257b9,Unwind@106257b9,#152,as ours
+engine,106257c5,Unwind@106257c5,#152,as ours
+engine,106257d1,Unwind@106257d1,#152,as ours
+engine,106257f0,Unwind@106257f0,#152,as ours
+engine,106257f8,Unwind@106257f8,#152,as ours
+engine,10625807,Unwind@10625807,#152,as ours
+engine,10625820,Unwind@10625820,#152,as ours
+engine,10625840,Unwind@10625840,#152,as ours
+engine,10625848,Unwind@10625848,#152,as ours
+engine,10625853,Unwind@10625853,#152,as ours
+engine,10625862,Unwind@10625862,#152,as ours
+engine,10625871,Unwind@10625871,#152,as ours
+engine,10625880,Unwind@10625880,#152,as ours
+engine,1062588e,Unwind@1062588e,#152,as ours
+engine,1062589d,Unwind@1062589d,#152,as ours
+engine,106258ab,Unwind@106258ab,#152,as ours
+engine,106258b9,Unwind@106258b9,#152,as ours
+engine,106258c7,Unwind@106258c7,#152,as ours
+engine,106258d5,Unwind@106258d5,#152,as ours
+engine,106258e3,Unwind@106258e3,#152,as ours
+engine,10625900,Unwind@10625900,#152,as ours
+engine,10625920,Unwind@10625920,#152,as ours
+engine,10625940,Unwind@10625940,#152,as ours
+engine,10625960,Unwind@10625960,#152,as ours
+engine,10625980,Unwind@10625980,#152,as ours
+engine,106259a0,Unwind@106259a0,#152,as ours
+engine,106259c0,Unwind@106259c0,#152,as ours
+engine,106259e0,Unwind@106259e0,#152,as ours
+engine,10625a00,Unwind@10625a00,#152,as ours
+engine,10625a20,Unwind@10625a20,#152,as ours
+engine,10625a40,Unwind@10625a40,#152,as ours
+engine,10625a60,Unwind@10625a60,#152,as ours
+engine,10625a80,Unwind@10625a80,#152,as ours
+engine,10625aa0,Unwind@10625aa0,#152,as ours
+engine,10625ac0,Unwind@10625ac0,#152,as ours
+engine,10625ae0,Unwind@10625ae0,#152,as ours
+engine,10625b00,Unwind@10625b00,#152,as ours
+engine,10625b20,Unwind@10625b20,#152,as ours
+engine,10625b40,Unwind@10625b40,#152,as ours
+engine,10625b60,Unwind@10625b60,#152,as ours
+engine,10625b80,Unwind@10625b80,#152,as ours
+engine,10625ba0,Unwind@10625ba0,#152,as ours
+engine,10625bc0,Unwind@10625bc0,#152,as ours
+engine,10625be0,Unwind@10625be0,#152,as ours
+engine,10625c00,Unwind@10625c00,#152,as ours
+engine,10625c20,Unwind@10625c20,#152,as ours
+engine,10625c40,Unwind@10625c40,#152,as ours
+engine,10625c60,Unwind@10625c60,#152,as ours
+engine,10625c80,Unwind@10625c80,#152,as ours
+engine,10625ca0,Unwind@10625ca0,#152,as ours
+engine,10625cc0,Unwind@10625cc0,#152,as ours
+engine,10625ce0,Unwind@10625ce0,#152,as ours
+engine,10625d00,Unwind@10625d00,#152,as ours
+engine,10625d20,Unwind@10625d20,#152,as ours
+engine,10625d40,Unwind@10625d40,#152,as ours
+engine,10625d60,Unwind@10625d60,#152,as ours
+engine,10625d80,Unwind@10625d80,#152,as ours
+engine,10625da0,Unwind@10625da0,#152,as ours
+engine,10625dc0,Unwind@10625dc0,#152,as ours
+engine,10625de0,Unwind@10625de0,#152,as ours
+engine,10625e00,Unwind@10625e00,#152,as ours
+engine,10625e20,Unwind@10625e20,#152,as ours
+engine,10625e40,Unwind@10625e40,#152,as ours
+engine,10625e60,Unwind@10625e60,#152,as ours
+engine,10625e80,Unwind@10625e80,#152,as ours
+engine,10625ea0,Unwind@10625ea0,#152,as ours
+engine,10625ec0,Unwind@10625ec0,#152,as ours
+engine,10625ec8,Unwind@10625ec8,#152,as ours
+engine,10625ef0,Unwind@10625ef0,#152,as ours
+engine,10625ef8,Unwind@10625ef8,#152,as ours
+engine,10625f20,Unwind@10625f20,#152,as ours
+engine,10625f29,Unwind@10625f29,#152,as ours
+engine,10625f35,Unwind@10625f35,#152,as ours
+engine,10625f41,Unwind@10625f41,#152,as ours
+engine,10625f60,Unwind@10625f60,#152,as ours
+engine,10625f69,Unwind@10625f69,#152,as ours
+engine,10625f75,Unwind@10625f75,#152,as ours
+engine,10625f90,FUN_10625f90,#152,as ours
+engine,10625fa0,Unwind@10625fa0,#152,as ours
+engine,10625fc0,Unwind@10625fc0,#152,as ours
+engine,10625fc8,Unwind@10625fc8,#152,as ours
+engine,10625fe0,Unwind@10625fe0,#152,as ours
 engine,1064ca40,UStimulus::Params_init,#64 #140,as ours
 gameplay,100014a0,UScriptedAction::InitActionFor(class AScriptedController *),#12 #100,fixed
 gameplay,10001530,UScriptedAction::GetActionActor(void),#12 #100,fixed

@@ -675,11 +675,27 @@ The library inside `engine.dll` was read against `src/Karma`: the world, bodies,
 - **Port: messages.** A fatal error of the library opens a message box on the PC. Ours prints it with the others and ends the game the same way. The PC throws the library's debug messages away; ours would print them, but nothing sends one.
 - **Port: pools that grow.** The PC has a second set of pool functions, which make each struct as it is asked for. Nothing in the game uses it, and it is left out.
 
+## What only the PC's copy of Karma has
+
+`tools/pc_read.py` counts about 550 functions between `0x10592380` and `0x10625fff` that the Xbox's copy of Karma does not have. Those outside the collision library were read on 2026-12-21, and most of them are not Karma. Ours does the same as every one the game can reach, but for one: the area a contact hull keeps for the point before a new one (`0x105b24e0`), which was given to the reader of the collision library.
+
+- **Karma's own small functions**: how a geometry, an aggregate, a pair and a pool of ids are destroyed (`0x105adef0`, `0x105af7a0`, `0x105b1000`, `0x10625130`), an element's transform, and which draw function a geometry has.
+- **The sweep and prune space.** Its destructor (`0x105b2cf0`, `0x105b2ca0`) is not in ours: only `MstUniverseCreate` makes a space, and nothing in the game calls that. The test whether two slots may pair (`0x105b3360`) is in ours and never asked.
+- **The C++ library's `std::string` and `std::length_error`** (`0x1060e630` to `0x1060ee30`), and the handlers that clean up a vector's copy when it throws (`0x106147b3`, `0x106147bf`, `0x1061cc53`, `0x1061cc5f`). Only functions that nothing reaches use them, so ours has none.
+- **Jumps to `core.dll`**, 87 of them, for the virtual functions a class of `engine.dll` takes over from Core. The 392 exported tables were searched for them: no class of ours declares a function that the PC's class of the same name leaves to Core. 39 of the classes are not in ours by that name.
+- **Clean-up pieces of exceptions**: 148 pieces and handlers and 30 entry stubs, each traced through the compiler's tables to its function. But for six handlers of the vectors and strings above, they belong to constructors, destructors, natives and array templates at the start of `engine.dll`.
+- **The C runtime**: start-up, 64-bit arithmetic, arrays of objects, and the conversion of a float to a whole number (`0x10621ef4`). That one cuts, whatever the rounding mode, as a cast does. Past 31 bits it keeps the low bits, where ours gives the least number; a turning texture's angle, which grows with the time, does not go through it.
+
 ## Karma's collision library compared with the PC's
 
-The PC's functions were run in an emulator and ours natively, on the same random shapes and places, and the results compared number by number. Begun on 2026-12-21 with the hull tests (GJK, EPA and the clipping of the two faces, engine `0x105ccf90` to `0x105d3010`).
+The PC's functions were run in an emulator and ours natively, on the same random shapes and places, and the results compared number by number. The hull tests came first (GJK, EPA and the clipping of the two faces, engine `0x105ccf90` to `0x105d3010`), then the rest of the library: models, geometry, spaces, contacts, the pair tests, line segments, safe times and mass properties (`0x105ac610` to `0x105d5f00`), and the minimizer and segment helpers at `0x10623b50` to `0x10625000`.
 
-- **The PC computes in double precision.** Karma's code on the PC uses the x87, which Direct3D is asked to leave at 53 bits (see `docs/pc-renderer.md`). A dot product, a length or a transformed point is rounded to a float only when it is stored. Ours rounded each product and sum. GJK works on differences of points at map coordinates, so the rounding decided when it stopped: of 1,500 pairs of hulls, 63 differed from the PC by more than rounding. With the sums in double, one does.
+- **The PC computes in double precision.** Karma's code on the PC uses the x87, which Direct3D is asked to leave at 53 bits (see `docs/pc-renderer.md`). A dot product, a length or a transformed point is rounded to a float only when it is stored. Ours rounded each product and sum. GJK works on differences of points at map coordinates, so the rounding decided when it stopped: of 1,500 pairs of hulls, 63 differed from the PC by more than rounding. With the sums in double, none does but where the search gives up, which differs on purpose (below).
+- **The order of sums.** With doubles in place the last bit still depends on the order in which three products are added, and the PC's compiler did not use one order throughout. A sum that is stored near zero, such as a contact at the origin, shows it in the digits that are left. Ours now adds in the PC's order everywhere, so results are the same bit for bit and not only close.
+- **No difference in logic.** In every pair test, with triangle lists and hulls against triangles included, ours took the PC's branches; only the rounding and the order differed. The parts of bodies that fall through floors are therefore not explained by this library.
+- **Unset results.** When a segment starts inside a shape, the PC leaves the normal as the caller's memory had it, and the capsule's test leaves the distance too. An aggregate then compares that distance. Port: ours gives zeros.
+- **The second round shape's safe time** (`0x105c2870`, `0x105c2e70`). A cylinder or sphere is swept as a box of 2 / (sqrt(2) + 1) times its radius. The first shape of a pair is scaled by the unrounded factor, the second by the factor as a float.
+- **qhull's building code.** Its distances, planes and normals are summed in double as well. Three small differences besides: `qh_detroundoff` (`0x105e90c0`) sets `MINdenom_1` (the list above gives the Xbox's start value), `qh_findgood_all` (`0x105dd200`) keeps the last facet good when no facet passes, and `qh_initialhull` (`0x105dda30`) prints the angle of a narrow hull with its own sign. Port: the functions that only other options reach (areas, joggled, scaled, rotated and projected input, Delaunay and Voronoi) keep single precision steps. Karma always asks for `qhull s`.
 
 This one differs on purpose:
 
@@ -687,6 +703,39 @@ This one differs on purpose:
   - **What the port does:** it counts that search as one that did not settle, which leads to the PC's own answer for a pair it gives up on: one contact near the second hull's centre, with the normal along the line between the centres and a separation of 0. The port already stops at crashes and overruns of the original, and a result read from an empty search is of that kind.
   - **What it does not do:** the contact only stops the two from closing in along that line. In all 90 pairs the line ran nearly at right angles to the shortest way out, so it does not push a deeply sunk body out of a floor. It is the PC's own give-up contact, so it stays as it is.
   - **When it acts:** only when the result would count as touching once the push is taken back out. A pair that is really apart may also stop on the first step; that answer is right, and it stays untouched.
+
+## What the end of engine.dll holds that the game never runs
+
+The ledger marks 205 functions between `0x10592380` and `0x10625fff` as reached by nothing. On 2026-12-21 every branch, table and export of `engine.dll` was followed from what the game does run, and every import of the other binaries was read. That bears out 202 of them, and 6 more that the ledger had as `inline`. Each has its reason in `reviewed.csv`. Three are reached:
+
+- **`MdtConstraintSetAxis`** (`0x10592e10`), through two of the functions listed below.
+- **Opening a RoQ movie** (`0x1061fa90`, `0x1061fc30`), through `FRoQMovie`'s constructor, which only `d3ddrv.dll` calls. Ours reads the file the same way. The game ships no `.roq` file, and none of its files names one. Port: our render device makes no `FRoQMovie`, so a `.roq` file that someone added would not play.
+
+**NVIDIA's texture compression library** is most of the rest: `0x1060afd0` to `0x1061fa00`, with its windows for mip maps, its registry key and a Fourier transform. The ledger's notes took a part of it for the RoQ movie code. Only `UTexture::Compress` (`0x10551940`) and `UModel::CompressLightmaps` (`0x10468ae0`) use it, and only `editor.dll` imports those two.
+
+**Functions Ghidra does not list.** It makes no function of code that is only pointed at or jumped to. `tools/pc_ledger.py` now finds such code and gives it a row (see `docs/pc-ledger.md`). The game reaches these in `engine.dll`. All were read, and ours does the same:
+
+| PC address | What it is | Reached from |
+|---|---|---|
+| `0x103aba10` | `IMuseEndEpisode` | the end of a sound (`0x103ac040`) |
+| `0x104a5c80` | `FCoronaRender`'s constructor | start-up |
+| `0x10428970` | `FConfigCacheIni::Serialize`, behind an entry of 8 bytes that had the row | its vtable |
+| `0x10574a40` | the engine's callback for a contact group that goes away | `KInitLevelKarma` |
+| `0x10592550` | a constraint's usual SetAxis | the constructors of the joints |
+| `0x105984e0` | `MdtAngular3`'s SetBodies | `MdtAngular3Create` |
+| `0x105d6040` | `qh_settempfree_all`, which stays a part of `qh_freebuild`'s row | `qh_freebuild` |
+| `0x10608e20` | the reader of an asset's `NO_COLLISION` | `ReadAsset` |
+| `0x10622850` | `MdtSpring6`'s SetBodies | `MdtSpring6Create` |
+| `0x10622970` | `MdtPrismatic`'s SetAxis | `MdtPrismaticCreate` |
+
+The rest of what it finds:
+
+- **`engine.dll`:** three start-up functions that each set a vector of Karma's library (`0x105c90c0`, `0x105c9100`, `0x105c9140`), and seven functions nothing the game runs leads to.
+- **The exe:** three of the launcher's windows callbacks: the splash screen's, and two buttons of the safe mode wizard. The port has neither window. The other eleven are D3DX's.
+- **`d3ddrv.dll` and `windrv.dll`:** the same nine D3DX functions in each, which it picks when the processor has SSE. `windrv.dll` has one more, which loads a COM type library. The port replaces both drivers.
+- **`core`, `ctgame`, `ctmarkers`, `gameplay`, `ipdrv`, `xgame`, `xinterface`, `alaudio` and `gamespymgr`** have none.
+
+The exe's own pointers are read better too. Four of its functions that counted as reached by nothing are reached: `CreateConfigCacheIni` and the constructor it calls, which ours has, and two of the safe mode wizard's.
 
 ## Music on Geo_01a
 

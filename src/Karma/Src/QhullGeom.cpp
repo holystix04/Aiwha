@@ -1,4 +1,6 @@
 // qhull's geometric routines (geom.c)
+// pc (engine): built as x87 code with the unit at 53 bits, so an expression is worked out in doubles and rounded to a float
+// where it is stored. that decides which points count as lying in one plane, and with it the order of a hull's faces.
 
 #include <cmath>
 
@@ -6,12 +8,25 @@
 
 namespace
 {
-    // the row differences and small determinants used by qh_sethyperplane_det
-    inline realT det2_(realT a1, realT a2, realT b1, realT b2)
+    // a product and a difference as the pc has them
+    inline DOUBLE mul_(DOUBLE a, DOUBLE b)
+    {
+        return a * b;
+    }
+    inline DOUBLE sub_(DOUBLE a, DOUBLE b)
+    {
+        return a - b;
+    }
+    inline realT store_(DOUBLE a)
+    {
+        return static_cast<realT>(a);
+    }
+    // the small determinants used by qh_sethyperplane_det
+    inline DOUBLE det2_(DOUBLE a1, DOUBLE a2, DOUBLE b1, DOUBLE b2)
     {
         return a1 * b2 - a2 * b1;
     }
-    inline realT det3_(realT a1, realT a2, realT a3, realT b1, realT b2, realT b3, realT c1, realT c2, realT c3)
+    inline DOUBLE det3_(DOUBLE a1, DOUBLE a2, DOUBLE a3, DOUBLE b1, DOUBLE b2, DOUBLE b3, DOUBLE c1, DOUBLE c2, DOUBLE c3)
     {
         return a1 * det2_(b2, b3, c2, c3) - b1 * det2_(a2, a3, c2, c3) + c1 * det2_(a2, a3, b2, b3);
     }
@@ -30,7 +45,7 @@ void qh_backnormal(realT** rows, int numrow, int numcol, boolT sign, coordT* nor
         coordT* ai = rows[i] + i + 1;
         coordT* ak = normalp + 1;
         for (int j = i + 1; j < numcol; j++)
-            *normalp -= *ai++ * *ak++;
+            *normalp = store_(*normalp - mul_(*ai++, *ak++));
         const realT diagonal = rows[i][i];
         if (fabsf(diagonal) > qh_qh.MINdenom_2)
         {
@@ -70,35 +85,41 @@ void qh_distplane(pointT* point, facetT* facet, realT* dist)
     switch (qh_qh.hull_dim)
     {
     case 2:
-        *dist = facet->offset + point[0] * normal[0] + point[1] * normal[1];
+        *dist = store_(mul_(point[1], normal[1]) + mul_(point[0], normal[0]) + facet->offset);
         break;
     case 3:
-        *dist = facet->offset + point[0] * normal[0] + point[1] * normal[1] + point[2] * normal[2];
+        *dist = store_(mul_(point[2], normal[2]) + mul_(point[1], normal[1]) + mul_(point[0], normal[0]) +
+                       facet->offset);
         break;
     case 4:
-        *dist = facet->offset + point[0] * normal[0] + point[1] * normal[1] + point[2] * normal[2] + point[3] * normal[3];
+        *dist = store_(mul_(point[3], normal[3]) + mul_(point[2], normal[2]) + mul_(point[1], normal[1]) +
+                       mul_(point[0], normal[0]) + facet->offset);
         break;
     case 5:
-        *dist = facet->offset + point[0] * normal[0] + point[1] * normal[1] + point[2] * normal[2] + point[3] * normal[3] + point[4] * normal[4];
+        *dist = store_(mul_(point[4], normal[4]) + mul_(point[3], normal[3]) + mul_(point[2], normal[2]) +
+                       mul_(point[1], normal[1]) + mul_(point[0], normal[0]) + facet->offset);
         break;
     case 6:
-        *dist = facet->offset + point[0] * normal[0] + point[1] * normal[1] + point[2] * normal[2] + point[3] * normal[3] + point[4] * normal[4] +
-                point[5] * normal[5];
+        *dist = store_(mul_(point[5], normal[5]) + mul_(point[4], normal[4]) + mul_(point[3], normal[3]) +
+                       mul_(point[2], normal[2]) + mul_(point[1], normal[1]) + mul_(point[0], normal[0]) +
+                       facet->offset);
         break;
     case 7:
-        *dist = facet->offset + point[0] * normal[0] + point[1] * normal[1] + point[2] * normal[2] + point[3] * normal[3] + point[4] * normal[4] +
-                point[5] * normal[5] + point[6] * normal[6];
+        *dist = store_(mul_(point[6], normal[6]) + mul_(point[5], normal[5]) + mul_(point[4], normal[4]) +
+                       mul_(point[3], normal[3]) + mul_(point[2], normal[2]) + mul_(point[1], normal[1]) +
+                       mul_(point[0], normal[0]) + facet->offset);
         break;
     case 8:
-        *dist = facet->offset + point[0] * normal[0] + point[1] * normal[1] + point[2] * normal[2] + point[3] * normal[3] + point[4] * normal[4] +
-                point[5] * normal[5] + point[6] * normal[6] + point[7] * normal[7];
+        *dist = store_(mul_(point[7], normal[7]) + mul_(point[6], normal[6]) + mul_(point[5], normal[5]) +
+                       mul_(point[4], normal[4]) + mul_(point[3], normal[3]) + mul_(point[2], normal[2]) +
+                       mul_(point[1], normal[1]) + mul_(point[0], normal[0]) + facet->offset);
         break;
     default:
     {
         *dist = facet->offset;
         coordT* coordp = point;
         for (int k = qh_qh.hull_dim; k--;)
-            *dist += *coordp++ * *normal++;
+            *dist = store_(mul_(*coordp++, *normal++) + *dist);
         break;
     }
     }
@@ -107,8 +128,8 @@ void qh_distplane(pointT* point, facetT* facet, realT* dist)
         return;
     if (qh_qh.RANDOMdist)
     {
-        const realT randr = static_cast<realT>(qh_rand());
-        *dist += static_cast<realT>((2.0 * randr / qh_RANDOMmax - 1.0) * qh_qh.RANDOMfactor * qh_qh.MAXabs_coord);
+        const DOUBLE randr = qh_rand();
+        *dist = store_((2.0 * randr / qh_RANDOMmax - 1.0) * qh_qh.MAXabs_coord * qh_qh.RANDOMfactor + *dist);
     }
     if (qh_qh.IStracing >= 4)
     {
@@ -169,7 +190,7 @@ facetT* qh_findbest(pointT* point, facetT* startfacet, boolT bestoutside, boolT 
     if (ispartition)
         searchdist = 2 * qh_qh.DISTround;
     else
-        searchdist = qh_qh.max_outside + 2 * qh_qh.DISTround + fmaxf(qh_qh.MINvisible, qh_qh.MAXcoplanar);
+        searchdist = store_(mul_(2, qh_qh.DISTround) + fmaxf(qh_qh.MINvisible, qh_qh.MAXcoplanar) + qh_qh.max_outside);
     realT cutoff = bestdist - searchdist;
     realT mincutoff = 0.f;
     if (ischeckmax)
@@ -226,7 +247,7 @@ facetT* qh_findbest(pointT* point, facetT* startfacet, boolT bestoutside, boolT 
                             if (cutoff > mincutoff)
                                 cutoff = mincutoff;
                         }
-                        else if (*dist > bestdist + searchdist)
+                        else if (*dist > static_cast<DOUBLE>(searchdist) + bestdist)
                         {
                             // a much better facet: start the search over from it
                             bestdist = *dist;
@@ -447,14 +468,15 @@ void qh_gausselim(realT** rows, int numrow, int numcol, boolT* sign, boolT* near
             }
         }
         realT* pivotrow = rows[k] + k;
-        const realT pivot = *pivotrow++;
+        // pc (engine 0x105f71e0): the row is multiplied by the inverse, not divided
+        const DOUBLE inverse = 1. / *pivotrow++;
         for (int i = k + 1; i < numrow; i++)
         {
             realT* ai = rows[i] + k;
             realT* ak = pivotrow;
-            const realT n = (*ai++) / pivot;
-            for (int j = numcol - (k + 1); j--;)
-                *ai++ -= n * *ak++;
+            const realT n = store_(inverse * *ai++);
+            for (int j = numcol - (k + 1); j--; ai++)
+                *ai = store_(*ai - mul_(n, *ak++));
         }
     }
     wmin_(Wmindenom, pivot_abs);
@@ -462,16 +484,16 @@ void qh_gausselim(realT** rows, int numrow, int numcol, boolT* sign, boolT* near
         qh_printmatrix(qh_qh.ferr, "qh_gausselem: result", rows, numrow, numcol);
 }
 
-// 0x001fe380. the dot product of two unit vectors.
-realT qh_getangle(pointT* vect1, pointT* vect2)
+// 0x001fe380. the dot product of two unit vectors, unrounded.
+DOUBLE qh_getangle(pointT* vect1, pointT* vect2)
 {
-    realT angle = 0.f;
+    DOUBLE angle = 0.;
     for (int k = qh_qh.hull_dim; k--;)
-        angle += *vect1++ * *vect2++;
+        angle += mul_(*vect1++, *vect2++);
     if (qh_qh.RANDOMdist)
     {
-        const realT randr = static_cast<realT>(qh_rand());
-        angle += static_cast<realT>((2.0 * randr / qh_RANDOMmax - 1.0) * qh_qh.RANDOMfactor);
+        const DOUBLE randr = qh_rand();
+        angle = (2.0 * randr / qh_RANDOMmax - 1.0) * qh_qh.RANDOMfactor + store_(angle);
     }
     if (qh_qh.IStracing >= 4)
         fprintf(qh_qh.ferr, "qh_getangle: %2.2g\n", angle);
@@ -488,13 +510,15 @@ pointT* qh_getcenter(setT* vertices)
         qh_errexit(qh_ERRqhull, nullptr, nullptr);
     }
     pointT* center = static_cast<pointT*>(qh_memalloc(qh_qh.normal_size));
+    // pc (engine 0x105f7490): the sum is multiplied by the inverse of the count, not divided
+    const DOUBLE inverse = 1. / count;
     for (int k = 0; k < qh_qh.hull_dim; k++)
     {
         pointT* coord = center + k;
         *coord = 0.f;
         for (vertexT **vertexp = qh_setelems<vertexT>(vertices), *vertex; (vertex = *vertexp++);)
             *coord += vertex->point[k];
-        *coord /= count;
+        *coord = store_(inverse * *coord);
     }
     return center;
 }
@@ -556,23 +580,19 @@ void qh_normalize2(coordT* normal, int dim, boolT toporient, realT* minnorm, boo
     realT norm = 0.f;
     if (dim == 2)
     {
-        norm = static_cast<realT>(sqrt((*normal) * (*normal) + (*norm1) * (*norm1)));
+        norm = store_(sqrt(mul_(*normal, *normal) + mul_(*norm1, *norm1)));
     }
     else if (dim == 3)
     {
-        norm = static_cast<realT>(sqrt((*normal) * (*normal) + (*norm1) * (*norm1) + (*norm2) * (*norm2)));
+        norm = store_(sqrt(mul_(*norm2, *norm2) + mul_(*norm1, *norm1) + mul_(*normal, *normal)));
     }
-    else if (dim == 4)
+    else if (dim >= 4)
     {
-        norm = static_cast<realT>(sqrt((*normal) * (*normal) + (*norm1) * (*norm1) + (*norm2) * (*norm2) + (*norm3) * (*norm3)));
-    }
-    else if (dim > 4)
-    {
-        norm = (*normal) * (*normal) + (*norm1) * (*norm1) + (*norm2) * (*norm2) + (*norm3) * (*norm3);
+        DOUBLE sum = mul_(*norm3, *norm3) + mul_(*norm2, *norm2) + mul_(*norm1, *norm1) + mul_(*normal, *normal);
         realT* colp = normal + 4;
         for (int k = dim - 4; k--; colp++)
-            norm += (*colp) * (*colp);
-        norm = static_cast<realT>(sqrt(norm));
+            sum += mul_(*colp, *colp);
+        norm = store_(sqrt(sum));
     }
     if (minnorm)
         *ismin = norm < *minnorm;
@@ -581,25 +601,12 @@ void qh_normalize2(coordT* normal, int dim, boolT toporient, realT* minnorm, boo
     {
         if (!toporient)
             norm = -norm;
-        *normal /= norm;
-        *norm1 /= norm;
-        if (dim == 3)
-        {
-            *norm2 /= norm;
-        }
-        else if (dim == 4)
-        {
-            *norm2 /= norm;
-            *norm3 /= norm;
-        }
-        else if (dim > 4)
-        {
-            *norm2 /= norm;
-            *norm3 /= norm;
-            realT* colp = normal + 4;
-            for (int k = dim - 4; k--;)
-                *colp++ /= norm;
-        }
+        // pc (engine 0x105f7700): multiplied by the inverse, not divided; the first coordinate by the unrounded one
+        const DOUBLE inverse = 1. / norm;
+        *normal = store_(inverse * *normal);
+        realT* colp = norm1;
+        for (int k = dim - 1; k--; colp++)
+            *colp *= store_(inverse);
     }
     else if (norm == 0.f)
     {
@@ -625,7 +632,7 @@ void qh_normalize2(coordT* normal, int dim, boolT toporient, realT* minnorm, boo
             {
                 // too small to divide: the largest coordinate becomes +-1 and the rest 0
                 realT* maxp = qh_maxabsval(normal, dim);
-                const realT sign = *maxp * norm >= 0.f ? 1.f : -1.f;
+                const realT sign = mul_(*maxp, norm) >= 0. ? 1.f : -1.f;
                 colp = normal;
                 for (k = dim; k--; colp++)
                     *colp = 0.f;
@@ -646,7 +653,7 @@ pointT* qh_projectpoint(pointT* point, facetT* facet, realT dist)
     pointT* np = newpoint;
     coordT* normal = facet->normal;
     for (int k = qh_qh.hull_dim; k--;)
-        *(np++) = *point++ - dist * *normal++;
+        *(np++) = store_(*point++ - mul_(dist, *normal++));
     return newpoint;
 }
 
@@ -728,12 +735,12 @@ void qh_setfacetplane(facetT* facet)
     {
         if (qh_qh.UPPERdelaunay)
         {
-            if (facet->normal[qh_qh.hull_dim - 1] >= qh_qh.ANGLEround * qh_ZEROdelaunay)
+            if (facet->normal[qh_qh.hull_dim - 1] >= mul_(qh_qh.ANGLEround, qh_ZEROdelaunay))
                 facet->upperdelaunay = True;
         }
         else
         {
-            if (facet->normal[qh_qh.hull_dim - 1] > -qh_qh.ANGLEround * qh_ZEROdelaunay)
+            if (facet->normal[qh_qh.hull_dim - 1] > -mul_(qh_qh.ANGLEround, qh_ZEROdelaunay))
                 facet->upperdelaunay = True;
         }
     }
@@ -790,32 +797,32 @@ void qh_setfacetplane(facetT* facet)
 // the roundoff.
 void qh_sethyperplane_det(int dim, coordT** rows, coordT* point0, boolT toporient, coordT* normal, realT* offset, boolT* nearzero)
 {
-    auto dX = [rows](int i, int j) { return rows[i][0] - rows[j][0]; };
-    auto dY = [rows](int i, int j) { return rows[i][1] - rows[j][1]; };
-    auto dZ = [rows](int i, int j) { return rows[i][2] - rows[j][2]; };
-    auto dW = [rows](int i, int j) { return rows[i][3] - rows[j][3]; };
+    auto dX = [rows](int i, int j) { return sub_(rows[i][0], rows[j][0]); };
+    auto dY = [rows](int i, int j) { return sub_(rows[i][1], rows[j][1]); };
+    auto dZ = [rows](int i, int j) { return sub_(rows[i][2], rows[j][2]); };
+    auto dW = [rows](int i, int j) { return sub_(rows[i][3], rows[j][3]); };
     if (dim == 2)
     {
-        normal[0] = dY(1, 0);
-        normal[1] = dX(0, 1);
+        normal[0] = store_(dY(1, 0));
+        normal[1] = store_(dX(0, 1));
         qh_normalize2(normal, dim, toporient, nullptr, nullptr);
-        *offset = -(point0[0] * normal[0] + point0[1] * normal[1]);
+        *offset = store_(-(mul_(point0[1], normal[1]) + mul_(point0[0], normal[0])));
         *nearzero = False;
     }
     else if (dim == 3)
     {
-        normal[0] = det2_(dY(2, 0), dZ(2, 0), dY(1, 0), dZ(1, 0));
-        normal[1] = det2_(dX(1, 0), dZ(1, 0), dX(2, 0), dZ(2, 0));
-        normal[2] = det2_(dX(2, 0), dY(2, 0), dX(1, 0), dY(1, 0));
+        normal[0] = store_(det2_(dY(2, 0), dZ(2, 0), dY(1, 0), dZ(1, 0)));
+        normal[1] = store_(det2_(dX(1, 0), dZ(1, 0), dX(2, 0), dZ(2, 0)));
+        normal[2] = store_(det2_(dX(2, 0), dY(2, 0), dX(1, 0), dY(1, 0)));
         qh_normalize2(normal, dim, toporient, nullptr, nullptr);
-        *offset = -(point0[0] * normal[0] + point0[1] * normal[1] + point0[2] * normal[2]);
+        *offset = store_(-(mul_(point0[2], normal[2]) + mul_(point0[1], normal[1]) + mul_(point0[0], normal[0])));
         const realT maxround = qh_qh.DISTround;
         for (int i = dim; i--;)
         {
             pointT* point = rows[i];
             if (point != point0)
             {
-                const realT dist = *offset + (point[0] * normal[0] + point[1] * normal[1] + point[2] * normal[2]);
+                const DOUBLE dist = mul_(point[2], normal[2]) + mul_(point[1], normal[1]) + mul_(point[0], normal[0]) + *offset;
                 if (dist > maxround || dist < -maxround)
                 {
                     *nearzero = True;
@@ -826,19 +833,20 @@ void qh_sethyperplane_det(int dim, coordT** rows, coordT* point0, boolT toporien
     }
     else if (dim == 4)
     {
-        normal[0] = -det3_(dY(2, 0), dZ(2, 0), dW(2, 0), dY(1, 0), dZ(1, 0), dW(1, 0), dY(3, 0), dZ(3, 0), dW(3, 0));
-        normal[1] = det3_(dX(2, 0), dZ(2, 0), dW(2, 0), dX(1, 0), dZ(1, 0), dW(1, 0), dX(3, 0), dZ(3, 0), dW(3, 0));
-        normal[2] = -det3_(dX(2, 0), dY(2, 0), dW(2, 0), dX(1, 0), dY(1, 0), dW(1, 0), dX(3, 0), dY(3, 0), dW(3, 0));
-        normal[3] = det3_(dX(2, 0), dY(2, 0), dZ(2, 0), dX(1, 0), dY(1, 0), dZ(1, 0), dX(3, 0), dY(3, 0), dZ(3, 0));
+        normal[0] = store_(-det3_(dY(2, 0), dZ(2, 0), store_(dW(2, 0)), dY(1, 0), dZ(1, 0), dW(1, 0), dY(3, 0), dZ(3, 0), dW(3, 0)));
+        normal[1] = store_(det3_(dX(2, 0), dZ(2, 0), store_(dW(2, 0)), dX(1, 0), dZ(1, 0), dW(1, 0), dX(3, 0), dZ(3, 0), dW(3, 0)));
+        normal[2] = store_(-det3_(dX(2, 0), dY(2, 0), store_(dW(2, 0)), dX(1, 0), dY(1, 0), dW(1, 0), dX(3, 0), dY(3, 0), dW(3, 0)));
+        normal[3] = store_(det3_(dX(2, 0), dY(2, 0), store_(dZ(2, 0)), dX(1, 0), dY(1, 0), dZ(1, 0), dX(3, 0), dY(3, 0), dZ(3, 0)));
         qh_normalize2(normal, dim, toporient, nullptr, nullptr);
-        *offset = -(point0[0] * normal[0] + point0[1] * normal[1] + point0[2] * normal[2] + point0[3] * normal[3]);
+        *offset = store_(-(mul_(point0[3], normal[3]) + mul_(point0[2], normal[2]) + mul_(point0[1], normal[1]) + mul_(point0[0], normal[0])));
         const realT maxround = qh_qh.DISTround;
         for (int i = dim; i--;)
         {
             pointT* point = rows[i];
             if (point != point0)
             {
-                const realT dist = *offset + (point[0] * normal[0] + point[1] * normal[1] + point[2] * normal[2] + point[3] * normal[3]);
+                const DOUBLE dist = mul_(point[3], normal[3]) + mul_(point[2], normal[2]) + mul_(point[1], normal[1]) +
+                                    mul_(point[0], normal[0]) + *offset;
                 if (dist > maxround || dist < -maxround)
                 {
                     *nearzero = True;
@@ -889,7 +897,7 @@ void qh_sethyperplane_gauss(int dim, coordT** rows, pointT* point0, boolT topori
     qh_normalize2(normal, dim, True, nullptr, nullptr);
     pointT* pointcoord = point0;
     coordT* normalcoef = normal;
-    *offset = -(*pointcoord++ * *normalcoef++);
+    *offset = store_(-mul_(*pointcoord++, *normalcoef++));
     for (int k = dim - 1; k--;)
-        *offset -= *pointcoord++ * *normalcoef++;
+        *offset = store_(*offset - mul_(*pointcoord++, *normalcoef++));
 }
