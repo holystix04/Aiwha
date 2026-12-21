@@ -282,8 +282,6 @@ struct FSkelMeshSection
     _WORD Unknown12;
     INT   Unknown14;
     INT   Unknown18;
-    // an object with a vtable that serializes itself; null after loading
-    void* Unknown1C;
 };
 
 class FSkinVertexStream : public FVertexStream
@@ -370,8 +368,9 @@ struct FStaticLODModel
     // 0x00166a38. drops unused points and wedges and trims the influences to the bone budget.
     void TrimUnused();
 
-    // set once SkinData is in the packed form PackSkinData makes
+    // set when saved. the xbox also sets it once it has repacked SkinData
     INT                        Unknown0;
+    // the influences and texture coordinates of each wedge, see SkinPoses
     TArray<DWORD>              SkinData;
     TArray<FSkinPoint>         SkinPoints;
     INT                        Unknown14;

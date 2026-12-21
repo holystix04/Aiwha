@@ -41,25 +41,6 @@ namespace
             || (Actor->RendMap == 16 && Actor->Misc1 != 0));
     }
 
-    // writes vertices as nv2a push buffer words: begin with the primitive mode, inline array packets, end
-    DWORD* WriteInlinePrimitives(DWORD* Push, DWORD Mode, const void* Vertices, DWORD NumDwords, DWORD MaxPerPacket)
-    {
-        *Push++ = 0x417fc;
-        *Push++ = Mode;
-        const DWORD* Source = static_cast<const DWORD*>(Vertices);
-        while (NumDwords)
-        {
-            const DWORD Count = Min(NumDwords, MaxPerPacket);
-            *Push++ = (Count << 18) + 0x40001818;
-            for (DWORD i = 0; i < Count; i++)
-                *Push++ = *Source++;
-            NumDwords -= Count;
-        }
-        *Push++ = 0x417fc;
-        *Push++ = 0;
-        return Push;
-    }
-
     INT CountActiveParticles(UParticleEmitter* Emitter)
     {
         INT Count = 0;
@@ -463,6 +444,53 @@ namespace
         FVector ViewOrigin;
     };
 
+    class FBeamIndexBuffer : public FIndexBuffer
+    {
+    public:
+        FBeamIndexBuffer(UBeamEmitter* InEmitter, INT InNumParticles) : Emitter(InEmitter), NumParticles(InNumParticles)
+        {
+            CacheId = MakeCacheId(RRT_IndexBuffer);
+            Revision = 0;
+        }
+
+        // pc (engine 0x103dccb0)
+        INT GetSize() override { return Emitter->IndicesPerParticle * NumParticles * sizeof(_WORD); }
+        INT GetIndexSize() override { return sizeof(_WORD); }
+        // pc (engine 0x103dccd0). each beam point is a pair of vertices, so each segment is two triangles.
+        void GetContents(void* Data) override
+        {
+            _WORD* Index = static_cast<_WORD*>(Data);
+            _WORD* End = Index + Emitter->IndicesPerParticle * NumParticles;
+            INT Active = 0;
+            for (INT i = 0; i < NumParticles; i++)
+            {
+                if (!(Emitter->Particles[i].Flags & PTF_Active))
+                    continue;
+                for (INT Sheet = 0; Sheet < Emitter->SheetsUsed; Sheet++)
+                {
+                    for (INT Point = 0; Point < Emitter->HighFrequencyPoints - 1; Point++)
+                    {
+                        const _WORD First = static_cast<_WORD>(Active * Emitter->VerticesPerParticle + (Emitter->HighFrequencyPoints * Sheet + Point) * 2);
+                        *Index++ = First;
+                        *Index++ = First + 1;
+                        *Index++ = First + 2;
+                        *Index++ = First + 1;
+                        *Index++ = First + 3;
+                        *Index++ = First + 2;
+                    }
+                }
+                Active++;
+            }
+            // port: a beam that is not among the first particles leaves its share unwritten. the pc draws whatever was there.
+            while (Index < End)
+                *Index++ = 0;
+        }
+
+    private:
+        UBeamEmitter* Emitter;
+        INT NumParticles;
+    };
+
     class FRibbonVertexStream : public FVertexStream
     {
     public:
@@ -863,10 +891,8 @@ INT UMeshEmitter::RenderParticles(FActorRenderData* Data, FLevelSceneNode* Scene
             else
                 RI->SetGlobalColor(Particle.Color);
 
-            if (Section.Unknown14 == nullptr)
-                RI->DrawPrimitive(static_cast<EPrimitiveType>(PT_TriangleList + (Section.IsStrip != 0)), Section.FirstIndex, Section.NumTriangles, Section.MinVertexIndex, Section.MaxVertexIndex);
-            else
-                RI->SetupPushPasses(static_cast<INT*>(Section.Unknown14), 0);
+            // pc (engine 0x10458410): always from the index buffer. the xbox replays the section's push buffer.
+            RI->DrawPrimitive(Section.IsStrip ? PT_TriangleStrip : PT_TriangleList, Section.FirstIndex, Section.NumPrimitives, Section.MinVertexIndex, Section.MaxVertexIndex);
         }
     }
     return NumDrawn;
@@ -895,30 +921,15 @@ INT UBeamEmitter::RenderParticles(FActorRenderData* Data, FLevelSceneNode* Scene
     if (CoordinateSystem == PTCS_Relative)
         ViewOrigin = WorldToRelative(FRotationTranslationMatrix(Owner->Rotation, FVector(0.f, 0.f, 0.f)), ViewOrigin - Owner->Location);
 
+    // pc (engine 0x103dd3f0): one dynamic vertex stream and index buffer for every beam, drawn a sheet's worth at a time.
+    // the xbox writes each sheet into the push buffer as a strip of quads.
     FBeamVertexStream Stream(this, NumParticles, ViewOrigin);
-    RI->SetUserStream(VS_FixedFunction, &Stream);
-    typedef FBeamVertexStream::FVertex FVertex;
-    TArray<FVertex> Vertices;
-    Vertices.Add(HighFrequencyPoints * 2);
-    UBOOL bSetup = 0;
-    for (INT i = 0; i < NumParticles; i++)
-    {
-        if (!(Particles[i].Flags & PTF_Active))
-            continue;
-        const INT NoiseSteps = BeamNoiseSteps(this);
-        for (INT Sheet = 0; Sheet < SheetsUsed; Sheet++)
-        {
-            const DWORD Bytes = VerticesPerParticle * 3 * 8 / SheetsUsed * NumParticles;
-            const DWORD Size = Bytes + (Bytes / 0x1fe8 + 1) * 0x14;
-            DWORD* Push = RI->BeginPush(Size, !bSetup, !bSetup);
-            bSetup = 1;
-            if (!Push)
-                continue;
-            const INT Written = FillBeamSheet(Vertices.GetData(), Sheet, i, ViewOrigin, NoiseSteps);
-            Push = WriteInlinePrimitives(Push, 9, Vertices.GetData(), Written * sizeof(FVertex) / sizeof(DWORD), 0x7f8);
-            RI->EndPush(Push);
-        }
-    }
+    FBeamIndexBuffer Indices(this, NumParticles);
+    const INT BaseVertex = RI->SetDynamicStream(VS_FixedFunction, &Stream);
+    const INT BaseIndex = RI->SetDynamicIndexBuffer(&Indices, BaseVertex);
+    for (INT Sheet = 0; Sheet < SheetsUsed; Sheet++)
+        RI->DrawPrimitive(PT_TriangleList, IndicesPerParticle * NumParticles / SheetsUsed * Sheet + BaseIndex,
+            PrimitivesPerParticle * NumParticles / SheetsUsed, 0, VerticesPerParticle * NumParticles - 1);
     return NumParticles;
 }
 

@@ -578,7 +578,7 @@ void UModel::BuildRenderData()
                 Vertex.U2 = (static_cast<FLOAT>(LightMap->OffsetX) + (L.M[2][0] * P.Z + L.M[1][0] * P.Y + P.X * L.M[0][0] + L.M[3][0])) * (1.f / 512.f);
                 Vertex.V2 = (static_cast<FLOAT>(LightMap->OffsetY) + (L.M[0][1] * P.X + L.M[2][1] * P.Z + L.M[1][1] * P.Y + L.M[3][1])) * (1.f / 512.f);
             }
-            Vertex.Normal = FPackedNormal(Node.Plane.X, Node.Plane.Y, Node.Plane.Z);
+            Vertex.Normal = FVector(Node.Plane);
         }
 
         // shift the texture coordinates by whole tiles so the node's average sits near 0
@@ -1401,7 +1401,7 @@ INT FBspVertexStream::GetComponents(FVertexComponent* Components)
 {
     Components[0].Type = CT_Float3;
     Components[0].Function = FVF_Position;
-    Components[1].Type = CT_PackedNormal;
+    Components[1].Type = CT_Float3;
     Components[1].Function = FVF_Normal;
     Components[2].Type = CT_Float2;
     Components[2].Function = FVF_TexCoord0;
