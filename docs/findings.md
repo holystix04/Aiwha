@@ -542,3 +542,12 @@ Found while looking for why the squad on `GEO_01C` never left where the map star
 - **Not in the PC:** the port's `AnswerMelee` (`CTBot.cpp`), with which the player's squad turns on whoever hits it from close by, and after the second hit drops a marker job the player could cancel too.
 
 Three things can make a ledger row read "same" while the port differs, as it compares the PC with the Xbox and not with the port's source: an override the Xbox linker folded into another class's copy, source that was misread from both, and a hand check that was itself wrong. `CanSeeOrHear`'s row was one of the last kind.
+
+## Music on Geo_01a
+
+Geo_01a has no music on the PC either, whether it is reached from PRO and the briefing or loaded on its own:
+
+- The level's only music is its battle music (`LevelInfo.BattleMusic`, `GEO_BattleCues.GEO_battle_megamulti`). The map has no `ACTION_SetImuseState`, no `ACTION_PlayMusic` and no music volumes, so it never sets a room state.
+- Its one `ACTION_EnableBattleEngine` (in `IMuseTrigger0`) carries no `onOff`, so it is false. The map's name table has no `onOff` at all, while GEO_01B's and GEO_01C's have. The action runs at the map's start and switches the battle engine off. Nothing switches it back on, so `UpdateBattle` returns at once and no battle ever starts.
+- The music state is the level's own (`LevelInfo.MusicState`, made in `PreBeginPlay`), and `IMuseStartLevel` stops whatever the level before was playing. So nothing from PRO's states or the briefing carries into Geo_01a. In the PC ledger all of `engine.dll`'s iMUSE functions read the same as the Xbox's.
+- With `AIWHA_IMUSE_TRACE=1` the port shows exactly that. On Geo_01a the battle engine goes off at 0.0 s and nothing is switched to. GEO_01B switches to `musGEO_suspensestate06_lp` within half a second of its start.
