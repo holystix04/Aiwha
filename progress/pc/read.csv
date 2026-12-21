@@ -6031,7 +6031,154 @@ engine,105d23e0,McdConvexMeshFeatures,#135,fixed
 engine,105d24e0,McdCylinderFeatures,#135,fixed
 engine,105d2f00,McdConvexFeatures,#135,fixed
 engine,105d3010,McdConvexPlaneIntersect,#135,fixed
+engine,105d52b0,qh_setaddnth,#149,as ours
+engine,105d53b0,qh_setlarger,#149,as ours
+engine,105d5400,qh_setappend_set,#149,as ours
+engine,105d54a0,qh_setappend2ndlast,#149,as ours
+engine,105d54f0,qh_setcheck,#149,as ours
+engine,105d5590,qh_setcompact,#149,as ours
+engine,105d55e0,qh_setcopy,#149,as ours
+engine,105d5620,qh_setdel,#149,as ours
+engine,105d5680,qh_setdellast,#149,as ours
+engine,105d56c0,qh_setdelnth,#149,as ours
+engine,105d5740,qh_setdelnthsorted,#149,as ours
+engine,105d57d0,qh_setdelsorted,#149,as ours
+engine,105d5900,qh_setequal_except,#149,as ours
+engine,105d59e0,qh_setfree,#149,as ours
+engine,105d5a80,qh_setfreelong,#149,as ours
+engine,105d5ab0,qh_setin,#149,as ours
+engine,105d5ae0,qh_setindex,#149,as ours
+engine,105d5b20,FUN_105d5b20,#149,as ours
+engine,105d5bd0,qh_setlast,#149,as ours
+engine,105d5c00,qh_setnew,#149,as ours
+engine,105d5ca0,qh_setnew_delnthsorted,#149,as ours
+engine,105d5e10,qh_setprint,#149,as ours
+engine,105d5ea0,qh_setreplace,#149,as ours
+engine,105d5f20,qh_setsize,#149,as ours
+engine,105d5f80,qh_settemp,#149,as ours
+engine,105d5fd0,qh_settempfree,#149,as ours
+engine,105d6090,qh_settemppop,#149,as ours
+engine,105d6100,qh_settemppush,#149,as ours
+engine,105d6150,qh_settruncate,#149,as ours
+engine,105d61b0,qh_setunique,#149,as ours
+engine,105d61f0,qh_setzero,#149,as ours
+engine,105d6270,qh_appendprint,#149,as ours
 engine,105d62a0,qh_clock,#139,as ours
+engine,105d62b0,qh_freebuffers,#149,as ours
+engine,105d64a0,qh_freebuild,#149,as ours
+engine,105d6770,qh_freeqhull,#149,as ours
+engine,105d6800,qh_init_B,#149,as ours
+engine,105d6a30,qh_initflags,#149,fixed
+engine,105d8d90,qh_initqhull_buffers,#149,as ours
+engine,105d8ed0,qh_initqhull_globals,#149,as ours
+engine,105d9860,qh_initqhull_mem,#149,as ours
+engine,105d98f0,qh_initqhull_start,#149,as ours
+engine,105d9a80,qh_initthresholds,#149,as ours
+engine,105d9f00,qh_option,#149,as ours
+engine,105d9ff0,qh_strtod,#149,as ours
+engine,105da020,qh_strtol,#149,as ours
+engine,105da050,FUN_105da050,#149,port:
+engine,105da060,qh_new_qhull,#149,port:
+engine,105da190,qh_errexit,#149,port:
+engine,105da2e0,qh_errprint,#149,port:
+engine,105da3f0,qh_printfacetlist,#149,port:
+engine,105da490,FUN_105da490,#149,as ours
+engine,105da4a0,qh_memalloc,#149,as ours
+engine,105da640,qh_memfree,#149,as ours
+engine,105da6c0,qh_memfreeshort,#149,as ours
+engine,105da750,qh_meminit,#149,as ours
+engine,105da770,qh_meminitbuffers,#149,as ours
+engine,105da840,qh_memsetup,#149,as ours
+engine,105da940,qh_intcompare,#149,as ours
+engine,105da950,qh_memsize,#149,as ours
+engine,105da9e0,qh_memstatistics,#149,fixed
+engine,105e6190,qh_allstatA,#149,fixed
+engine,105e64a0,qh_allstatB,#149,as ours
+engine,105e6900,qh_allstatC,#149,as ours
+engine,105e6e70,qh_allstatD,#149,as ours
+engine,105e7140,qh_allstatE,#149,as ours
+engine,105e73f0,qh_allstatF,#149,as ours
+engine,105e7880,qh_allstatG,#149,as ours
+engine,105e7bf0,qh_allstatH,#149,as ours
+engine,105e8020,qh_allstatI,#149,fixed
+engine,105e8270,qh_allstatistics,#149,as ours
+engine,105e8290,qh_collectstatistics,#149,as ours
+engine,105e8700,FUN_105e8700,#149,as ours
+engine,105e8710,qh_initstatistics,#149,as ours
+engine,105e87d0,qh_newstats,#149,as ours
+engine,105e8860,FUN_105e8860,#149,as ours
+engine,105e88b0,FUN_105e88b0,#149,as ours
+engine,105e88e0,qh_printstatistics,#149,fixed
+engine,105e8b40,qh_printstatlevel,#149,fixed
+engine,105e8cb0,qh_printstats,#149,as ours
+engine,105e8d10,FUN_105e8d10,#149,fixed
+engine,105e8da0,FUN_105e8da0,#149,as ours
+engine,105ec0c0,qh_produce_output,#149,as ours
+engine,105ec380,qh_countfacets,#149,as ours
+engine,105ec520,qh_detvnorm,#149,port:
+engine,105ecaf0,qh_detvridge,#149,as ours
+engine,105ecb90,qh_compare_facetvisit,#149,as ours
+engine,105ecbc0,qh_detvridge3,#149,as ours
+engine,105ecd60,qh_eachvoronoi,#149,as ours
+engine,105ed090,qh_facet2point,#149,as ours
+engine,105ed140,qh_facetvertices,#149,as ours
+engine,105ed2a0,qh_geomplanes,#149,as ours
+engine,105ed360,qh_markkeep,#149,as ours
+engine,105ed540,qh_compare_facetarea,#149,as ours
+engine,105ed590,qh_compare_facetmerge,#149,as ours
+engine,105ed5b0,qh_markvoronoi,#149,as ours
+engine,105ed790,qh_order_vertexneighbors,#149,as ours
+engine,105ed8b0,qh_printafacet,#149,as ours
+engine,105ee030,qh_printbegin,#149,as ours
+engine,105eece0,qh_printcenter,#149,as ours
+engine,105eee40,qh_printcentrum,#149,port:
+engine,105ef0b0,qh_printend,#149,as ours
+engine,105ef260,qh_printend4geom,#149,as ours
+engine,105ef450,qh_printextremes,#149,as ours
+engine,105ef550,qh_printextremes_2d,#149,as ours
+engine,105ef6d0,qh_printextremes_d,#149,as ours
+engine,105ef7c0,qh_printfacet,#149,as ours
+engine,105ef7f0,qh_printfacet2geom,#149,as ours
+engine,105ef8f0,qh_printfacet2geom_points,#149,as ours
+engine,105ef9f0,qh_printfacet2math,#149,as ours
+engine,105efa80,qh_printfacet3geom_nonsimplicial,#149,as ours
+engine,105efcd0,qh_printfacet3geom_points,#149,as ours
+engine,105efe80,qh_printfacet3geom_simplicial,#149,as ours
+engine,105f00c0,qh_printfacet3math,#149,as ours
+engine,105f0230,qh_printfacet3vertex,#149,as ours
+engine,105f02c0,qh_printfacet4geom_nonsimplicial,#149,as ours
+engine,105f04b0,qh_printfacet4geom_simplicial,#149,as ours
+engine,105f0670,qh_printfacetNvertex_nonsimplicial,#149,as ours
+engine,105f0790,qh_printfacetNvertex_simplicial,#149,as ours
+engine,105f0890,qh_printfacetheader,#149,as ours
+engine,105f0e20,qh_printfacetridges,#149,as ours
+engine,105f1030,qh_printfacets,#149,as ours
+engine,105f1500,qh_printhelp_degenerate,#149,as ours
+engine,105f15e0,qh_printhelp_singular,#149,as ours
+engine,105f1840,qh_printhyperplaneintersection,#149,port:
+engine,105f1b50,qh_printline3geom,#149,as ours
+engine,105f1c90,qh_printneighborhood,#149,as ours
+engine,105f1da0,qh_printpoint,#149,as ours
+engine,105f1dd0,qh_printpointid,#149,as ours
+engine,105f1e60,qh_printpoint3,#149,as ours
+engine,105f1ec0,qh_printpoints_out,#149,as ours
+engine,105f2120,qh_printpointvect,#149,port:
+engine,105f2210,qh_printpointvect2,#149,as ours
+engine,105f2290,qh_printridge,#149,as ours
+engine,105f2330,qh_printspheres,#149,as ours
+engine,105f23d0,qh_printvdiagram,#149,as ours
+engine,105f2490,qh_printvdiagram2,#149,as ours
+engine,105f2530,qh_printvertex,#149,as ours
+engine,105f2650,qh_printvertexlist,#149,as ours
+engine,105f26c0,qh_printvertices,#149,as ours
+engine,105f2730,qh_printvneighbors,#149,as ours
+engine,105f29d0,qh_printvoronoi,#149,as ours
+engine,105f2df0,qh_printvnorm,#149,as ours
+engine,105f2ea0,qh_printvridge,#149,as ours
+engine,105f2f30,qh_projectdim3,#149,as ours
+engine,105f3da0,qh_setfeasible,#149,as ours
+engine,105f3e90,qh_skipfacet,#149,as ours
+engine,105f76e0,FUN_105f76e0,#149,as ours
 engine,105f8580,FUN_105f8580,#139,as ours
 engine,105f85a0,FUN_105f85a0,#139,as ours
 engine,105f85c0,FUN_105f85c0,#139,as ours
@@ -6113,6 +6260,7 @@ engine,105fc560,FUN_105fc560,#139,port:
 engine,105fc590,FUN_105fc590,#139,port:
 engine,105fc5a0,FUN_105fc5a0,#139,port:
 engine,105fc5b0,McdHeapInit,#139,as ours
+engine,105fc5e0,qh_intcompare,#149,as ours
 engine,105fc5f0,FUN_105fc5f0,#139,as ours
 engine,105fc660,FUN_105fc660,#139,as ours
 engine,105fc7b0,MeOpen,#137,fixed
