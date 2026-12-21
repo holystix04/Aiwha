@@ -3,7 +3,10 @@
 #include "PortApp.h"
 #include "SdlHost.h"
 
+// main() is the program's own (Launch.cpp); sdl is told below which thread it runs on
+#define SDL_MAIN_HANDLED
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
 
 #include <algorithm>
 #include <atomic>
@@ -400,6 +403,27 @@ void OnMouse(const SDL_Event& Event)
     }
 }
 
+// the image's size changed while the window was full screen. main thread only.
+bool GFitOnLeave = false;
+
+// the window's content becomes the largest whole multiple of the image that fits most of the screen, or smaller than
+// one when even that does not fit. main thread only.
+void FitWindow(int Width, int Height)
+{
+    if (!GWindow)
+        return;
+    // leaving full screen sets the image's size before the window has left it, so the fit waits for that
+    GFitOnLeave = (SDL_GetWindowFlags(GWindow) & SDL_WINDOW_FULLSCREEN) != 0;
+    if (GFitOnLeave)
+        return;
+    SDL_Rect Usable;
+    if (!SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(GWindow), &Usable))
+        return;
+    const double Room = std::min(Usable.w * 0.8 / Width, Usable.h * 0.8 / Height);
+    const double Scale = Room >= 1.0 ? std::floor(Room) : Room;
+    SDL_SetWindowSize(GWindow, static_cast<int>(Width * Scale), static_cast<int>(Height * Scale));
+}
+
 void OnEvent(const SDL_Event& Event)
 {
     switch (Event.type)
@@ -444,6 +468,11 @@ void OnEvent(const SDL_Event& Event)
         break;
     case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
         GFullscreen = false;
+        if (GFitOnLeave)
+        {
+            FitWindow(GImageWidth, GImageHeight);
+            SDL_SetWindowPosition(GWindow, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+        }
         break;
     case SDL_EVENT_GAMEPAD_ADDED:
         if (SDL_Gamepad* Pad = SDL_OpenGamepad(Event.gdevice.which))
@@ -463,20 +492,6 @@ void OnEvent(const SDL_Event& Event)
     default:
         break;
     }
-}
-
-// the window's content becomes the largest whole multiple of the image that fits most of the screen, or smaller than
-// one when even that does not fit. main thread only.
-void FitWindow(int Width, int Height)
-{
-    if (!GWindow || (SDL_GetWindowFlags(GWindow) & SDL_WINDOW_FULLSCREEN))
-        return;
-    SDL_Rect Usable;
-    if (!SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(GWindow), &Usable))
-        return;
-    const double Room = std::min(Usable.w * 0.8 / Width, Usable.h * 0.8 / Height);
-    const double Scale = Room >= 1.0 ? std::floor(Room) : Room;
-    SDL_SetWindowSize(GWindow, static_cast<int>(Width * Scale), static_cast<int>(Height * Scale));
 }
 
 struct FGame
@@ -673,6 +688,10 @@ int port::RunApp(int (*game)(int, char**), int argc, char** argv)
     for (int i = 1; i < argc; i++)
         if (!SDL_strcasecmp(argv[i], "-server") || !SDL_strcasecmp(argv[i], "/server"))
             GDedicatedServer = true;
+    // until video starts sdl 3.2 takes every thread for the main one, so what the game hands to the main thread would
+    // run on the game's. windows gives a window's messages only to the thread that made it, and the main thread is the
+    // one that reads them: with the window made on the game's, no key reached the game.
+    SDL_SetMainReady();
     SDL_SetAppMetadata("Aiwha", nullptr, "io.github.aiwha");
     // video starts with the first window, so a server needs no display
     if (!SDL_Init(SDL_INIT_EVENTS | SDL_INIT_GAMEPAD))
