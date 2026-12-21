@@ -11578,7 +11578,7 @@ address,size,status,xbox,how,name
 10484ae0,62,same,00179c7f,name: code 0.00; reviewed: checked by hand: the music code the xbox inlined,virtual APawn::PostScriptDestroyed(void)
 10484b1e,20,library,,,Catch@10484b1e
 10484b32,30,library,,,Catch@10484b32
-10484b60,124,same,000ed678,name,"APawn::execPlayJumpSoundOnCurrentMaterial(struct FFrame &, void *)"
+10484b60,124,same,000ed678,"name; reviewed: APawn::execPlayJumpSoundOnCurrentMaterial: misread source, corrected: both builds call slot 0x13c, PlayOwnedFootstepSound; the port called PlayFootstepSound, which only the local viewport hears","APawn::execPlayJumpSoundOnCurrentMaterial(struct FFrame &, void *)"
 10484bdc,20,library,,,Catch@10484bdc
 10484bf0,29,library,,,Catch@10484bf0
 10484c10,90,unused,,nothing reaches it,FUN_10484c10
