@@ -2155,13 +2155,13 @@ void APlayerController::UpdateRotation(FLOAT DeltaTime, FLOAT MaxPitch)
     const UBOOL bLimit = bBriefing;
     bSetTurnRot = 0;
     TurnTarget = nullptr;
-    // slowed down while on these target types
-    if (TargetType == 7 || TargetType == 8 || TargetType == 4 || TargetType == 5 || TargetType == 9 || TargetType == 10)
+    // pc (engine 0x103f2eb0): the xbox slows the view on enemies, markers, panels, charges and props by XTurnSlowdown and
+    // XLookUpSlowdown. the pc does not, and its ini files leave both at 0, which would hold the view still.
+    if (GPortAimAssist && AimingHelp && TargetType == 7)
     {
-        // port: the host's slowdown when it is the stronger one
-        const UBOOL bPortSlow = GPortAimAssist && AimingHelp && TargetType == 7;
-        aTurn *= bPortSlow ? Min(XTurnSlowdown, GPortAimAssist->Slowdown) : XTurnSlowdown;
-        aLookUp *= bPortSlow ? Min(XLookUpSlowdown, GPortAimAssist->Slowdown) : XLookUpSlowdown;
+        // port: the host's slowdown over an enemy
+        aTurn *= GPortAimAssist->Slowdown;
+        aLookUp *= GPortAimAssist->Slowdown;
     }
     const UBOOL bSticksMoved = aTurn != 0.f || aLookUp != 0.f;
     DesiredRotation.Yaw = static_cast<INT>(aTurn * DeltaTime * 32.0 + DesiredRotation.Yaw);
@@ -2195,9 +2195,9 @@ void APlayerController::UpdateRotation(FLOAT DeltaTime, FLOAT MaxPitch)
     AWeapon* Gun = Pawn ? Pawn->Weapon : nullptr;
     if (Gun && Gun->bApplyKick)
     {
-        const FRotator Scaled(static_cast<INT>(Gun->RecoilVelocity.Pitch * 0.04f), static_cast<INT>(Gun->RecoilVelocity.Yaw * 0.04f),
+        // pc (engine 0x103f2eb0): without the xbox's XRecoilMultiplier
+        const FRotator Kick(static_cast<INT>(Gun->RecoilVelocity.Pitch * 0.04f), static_cast<INT>(Gun->RecoilVelocity.Yaw * 0.04f),
             static_cast<INT>(Gun->RecoilVelocity.Roll * 0.04f));
-        const FRotator Kick = Scaled * Gun->XRecoilMultiplier;
         DesiredRotation.Pitch += Kick.Pitch;
         DesiredRotation.Yaw += Kick.Yaw;
         DesiredRotation.Roll += Kick.Roll;

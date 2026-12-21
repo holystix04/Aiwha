@@ -6080,8 +6080,9 @@ void UPawnAudioTable::execGetSound(FFrame& Stack, RESULT_DECL)
 void APawn::execPlayJumpSoundOnCurrentMaterial(FFrame& Stack, RESULT_DECL)
 {
     P_FINISH;
-    // footstep type 8 is the jump
-    PlayFootstepSound(LastTouchedMaterialType, 8, nullptr);
+    // footstep type 8 is the jump. pc (engine 0x10484b60), as the xbox: an owned sound, which a server sends to the other
+    // players
+    PlayOwnedFootstepSound(LastTouchedMaterialType, 8, nullptr);
 }
 
 // 0x000f4276
@@ -7509,11 +7510,11 @@ void APawn::UpdateMovementAnimation(FLOAT DeltaTime)
                 FRotator Delta(static_cast<SWORD>(DesiredRotation.Pitch - Rotation.Pitch), static_cast<SWORD>(DesiredRotation.Yaw - Rotation.Yaw), 0);
                 if (!Delta.IsZero())
                 {
-                    const INT MaxYaw = static_cast<INT>(RotationRate.Yaw * DeltaTime);
-                    const INT MaxPitch = static_cast<INT>(RotationRate.Pitch * DeltaTime);
+                    // the yaw's rate limits both
+                    const INT MaxStep = static_cast<INT>(RotationRate.Yaw * DeltaTime);
                     FRotator NewRotation = Rotation;
-                    NewRotation.Pitch += Clamp(Delta.Pitch, -MaxPitch, MaxPitch);
-                    NewRotation.Yaw += Clamp(Delta.Yaw, -MaxYaw, MaxYaw);
+                    NewRotation.Pitch += Clamp(Delta.Pitch, -MaxStep, MaxStep);
+                    NewRotation.Yaw += Clamp(Delta.Yaw, -MaxStep, MaxStep);
                     SetRotation(NewRotation);
                 }
             }
@@ -7568,7 +7569,8 @@ void APawn::UpdateMovementAnimation(FLOAT DeltaTime)
 
         // 0 forward, 1 backward, 2 left, 3 right, 4 up, 5 down
         INT Dir = 0;
-        const FVector Facing = Rotation.Vector();
+        // against the way it means to face, not the way it faces now
+        const FVector Facing = DesiredRotation.Vector();
         const FLOAT Forward = Facing.X * Direction.X + Facing.Y * Direction.Y + Facing.Z * Direction.Z;
         if (!bEnableTurn || bEnableAim)
         {
@@ -7578,8 +7580,7 @@ void APawn::UpdateMovementAnimation(FLOAT DeltaTime)
             }
             else if (Forward <= 0.5f)
             {
-                const FVector Facing2 = Rotation.Vector();
-                const FLOAT Side = Facing2.Y * Direction.X - Facing2.X * Direction.Y;
+                const FLOAT Side = Facing.Y * Direction.X - Facing.X * Direction.Y;
                 if (Side > 0.5f)
                     Dir = 2;
                 else if (Side < -0.5f)

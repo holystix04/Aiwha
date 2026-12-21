@@ -870,12 +870,6 @@ UBOOL ACTBot::CanSeeOrRemember(AActor* Other)
     return bSees;
 }
 
-UBOOL InPlayersSquad(const APawn* Member)
-{
-    const APawn* Leader = Member->Squad ? Member->Squad->SquadLeader : nullptr;
-    return Leader && Leader != Member && Leader->Controller && Leader->Controller->IsA(APlayerController::StaticClass());
-}
-
 UBOOL ACTBot::CanPerceive(APawn* Other)
 {
     if (Level->Game->bBlindEnemies && !Pawn->GetRelationTowards(1))

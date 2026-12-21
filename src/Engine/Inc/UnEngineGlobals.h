@@ -386,11 +386,11 @@ extern FLOAT               GUnknown462110;
 extern FLOAT               GUnknown462114;
 // 0x00461950. name invented. set by the xbox audio subsystem; null on the server.
 extern UAudioSubsystem*    GAudioSubsystem;
-// port: stronger aim help for hosts with small sticks; null keeps the xbox's
+// port: stronger aim help for hosts with small sticks; null keeps the game's own
 struct FPortAimAssist
 {
     FLOAT ConeScale;   // widens the player's auto aim cone
-    FLOAT Slowdown;    // turn rate scale over an enemy, used when stronger than the profile's
+    FLOAT Slowdown;    // turn rate scale over an enemy. the pc has none of its own
     FLOAT PullRate;    // share of the gap to a nearby enemy the view closes each second while the stick moves
     FLOAT PullDegrees; // how far from the crosshair an enemy is pulled towards
 };
