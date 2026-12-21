@@ -703,6 +703,7 @@ This one differs on purpose:
 - **A contact made from nothing** (`McdConvexDistance`, engine `0x105ce760`, with `McdGJK`, `0x105ce400`). When two hulls overlap and neither GJK nor EPA settles, the PC tries again with one hull pushed along the line between their centres, up to four times. The last push is the sum of both radii, and the tolerance grows with it. That lets GJK stop on its first step, before it holds a single point. The PC takes this for a touch: the normal is the direction every search starts from (0.5, 0.6, 0.6245), and the point lies near the world's origin, thousands of units from the pair. It happened in 90 of the 1,500 pairs, on the PC and in the port alike, and every one of the 90 overlaps. With such a contact the solver loses a pivot, and the engine stops the body or destroys it (`SimError`).
   - **What the port does:** it counts that search as one that did not settle, which leads to the PC's own answer for a pair it gives up on: one contact near the second hull's centre, with the normal along the line between the centres and a separation of 0. The port already stops at crashes and overruns of the original, and a result read from an empty search is of that kind.
   - **What it does not do:** the contact only stops the two from closing in along that line. In all 90 pairs the line ran nearly at right angles to the shortest way out, so it does not push a deeply sunk body out of a floor. It is the PC's own give-up contact, so it stays as it is.
+  - **What it costs:** the give-up contact can lie many metres from a small part on a wide floor, and now and then that breaks the solver too. See [The droid that breaks Karma's solver on yyy_04f](#the-droid-that-breaks-karmas-solver-on-yyy_04f).
   - **When it acts:** only when the result would count as touching once the push is taken back out. A pair that is really apart may also stop on the first step; that answer is right, and it stays untouched.
 
 ## Parts that fall through floors
@@ -872,6 +873,48 @@ One RAS_04D run of each was still there at 420 s and was sent on by the autopilo
 - The force of `AKConstraint::physKarma` and the direction of a ragdoll's shot were read against the PC's instructions, not run. So were the scaling of shapes and ragdoll limits, which are single products.
 - The hulls Karma makes of blocking volumes (`AddConvexPrim`) were read in #140 and not compared again.
 - The estimate of a root belongs to the processor. The same step can end in another last digit on another machine, on the PC as well.
+
+## The droid that breaks Karma's solver on yyy_04f
+
+Now and then a `SimError` is logged on `yyy_04f`, in the fight at the first door. It is the PC's own fault. With the PC's contacts the same droid breaks the solver much sooner. Nothing in the physics was changed.
+
+**The case**, on 2026-12-21, on main at eed5a76: a run at a fixed 1/30 s, with the clock held at the second it started in, gives the error every time at 23.7 s. A destroyed battle droid of 12 parts falls apart on a wide floor. In its 130th Karma step, 2.1 s after it was destroyed, a pivot of the solver is lost. The droid's Karma settings ask for it to be destroyed on such an error (`bDestroyOnSimError`), so its wreck disappears.
+
+**The same state in the PC's code:** a scratch build wrote down the droid's bodies, joints and contacts before each of the 130 steps. Each went through the PC's own step (`0x10587d30`) in an emulator, with this processor's own estimates of roots:
+
+- **The rows are the same** to the last bit in all 130 steps, and so are the forces and the bodies after the step, but for the sign of some zeros. In the last step the PC's code logs `SimError` too.
+- **The joints are sound.** Their frames and limits are sane from the first step, and after each of the 129 steps before the last the PC's code leaves them exactly as ours do.
+
+**Where the 263 rad/s come from:** from one step, the last but one. The part, at the end of a limb, turned at 1 rad/s before it. Six of that step's contacts lie 12 to 27 m away from the parts they push. Through levers of that length a small correction becomes a large one: the solver's largest result is 1,500 on a joint of this part, which weighs 0.055 of Karma's mass units, and 61 without those contacts. The droid was jerked in the same way 1.0 s and 0.7 s before, to 32 and 61 rad/s, and recovered. With the far contacts taken out, the PC's code solves all 89 steps that have any, and all three jerks are gone:
+
+| Step | Fastest part after it | Without the far contacts |
+|---|---|---|
+| 70th | 32 rad/s | 5 |
+| 90th | 61 | 8 |
+| 129th | 263 | 11 |
+| 130th | the error | 21 |
+
+**Where the far contacts come from:** the floor here is a wide slab with a hull of its own, about 45 by 40 m and 3 m thick, and a blocking volume of about 39 by 73 m overlaps it. The boxes of the droid's parts sink a little into both.
+
+- **The right answer is refused.** The hull test finds the way out, straight up. `McdEPAValidate` (`0x105d17e0`) then refuses any way out that lies nearly at right angles to the line between the two shapes' origins (less than 0.1 of it along the line, `0x105d1949`). On a wide slab that line is nearly level, so the right answer is thrown away. This came first in 467 of the 470 pairs with a far contact.
+- **What the PC takes instead:** after four more tries it gives up or takes the [contact made from nothing](#karmas-collision-library-compared-with-the-pcs). All 470 pairs were put through the PC's own hull test:
+
+| Droid | Far contacts | The PC's | Ours |
+|---|---|---|---|
+| the one that breaks | 329 | made from nothing, about 400 m away | the PC's give-up contact, 12 to 27 m away |
+| another, a little later | 141 | the give-up contact | the same, to the last bit |
+
+The other 4,708 pairs of hulls, boxes and capsules in that run were compared as well. They give the same contacts, but for 15 to 17 pairs where the PC's code kept other corners of the same face. With the hull's corners in another order it gives ours there too.
+
+**What the PC does with its own contacts:** the 89 steps were run once more with the contacts the PC's hull test gives. 78 of them fail with `SimError`, the first one 0.4 s after the droid was destroyed. So #135, which keeps the contact made from nothing out, makes this error rare and does not cure it. On the PC such a wreck should disappear sooner than in the port; nobody has watched for it there.
+
+**Left as it is:** the give-up contact is the PC's own. Leaving it out as well would cure this case, since the floor's triangles hold the parts up without it, but it would be a second departure from the PC.
+
+**What this does not cover:**
+
+- Each step started from the port's recorded state. The droid was not followed through the PC's code with the PC's contacts from step to step.
+- A replaced contact got the PC's position, normal and depth, and kept the port's friction and softness.
+- Only this one error was followed. The other runs with a `SimError` were not replayed.
 
 ## What the end of engine.dll holds that the game never runs
 
