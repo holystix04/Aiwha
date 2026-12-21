@@ -197,6 +197,7 @@ Ghidra's first pass missed about 15% of the code (functions reached only through
   - **What the split fixed:** two driven runs each of RAS_04D and GEO_01C at about 30 fps. With the game's value, 7 parts fell out of the world; with the split, 1 did.
   - **What it costs:** Karma took 0.23 to 0.27% of the frame before, and 0.57 to 0.75% after. In the busiest 5 second windows it took 1.4 to 1.6% before and 2.2 to 3.0% after: about 0.5 ms more a frame at 30 fps.
   - **The normals that push down are the PC's own.** The PC's Karma code was run on the same shapes and floors as ours: boxes, cylinders, capsules and hulls sunk to several depths into flat and gridded triangle floors. A hull sunk past its middle gets normals 15 to 30 degrees off straight down on the PC as well. So the shorter step stays the port's answer, and the tests are left as the PC has them.
+  - **What it does and does not do.** Above 40 fps and below 15 fps the port steps Karma as the PC does; in between it takes steps half as long, so it loses fewer parts there than the PC. Setting `ME_DO_DOUBLETICK_TIMESTEP` to 0.067 in `Aiwha.ini` gives the PC's own stepping. The PC loses the same parts from the same state: see [Parts that fall through floors](#parts-that-fall-through-floors).
   - **What it does not fix:** a part that has just become solid gets no level contacts on its first step. It starts with null geometry and gets its real one in `KSetActorCollision`, with no box update until `physKarma` moves it. The PC does the same (engine `0x1058b5c0`).
 
 ## Generated native classes
@@ -692,7 +693,7 @@ The PC's functions were run in an emulator and ours natively, on the same random
 
 - **The PC computes in double precision.** Karma's code on the PC uses the x87, which Direct3D is asked to leave at 53 bits (see `docs/pc-renderer.md`). A dot product, a length or a transformed point is rounded to a float only when it is stored. Ours rounded each product and sum. GJK works on differences of points at map coordinates, so the rounding decided when it stopped: of 1,500 pairs of hulls, 63 differed from the PC by more than rounding. With the sums in double, none does but where the search gives up, which differs on purpose (below).
 - **The order of sums.** With doubles in place the last bit still depends on the order in which three products are added, and the PC's compiler did not use one order throughout. A sum that is stored near zero, such as a contact at the origin, shows it in the digits that are left. Ours now adds in the PC's order everywhere, so results are the same bit for bit and not only close.
-- **No difference in logic.** In every pair test, with triangle lists and hulls against triangles included, ours took the PC's branches; only the rounding and the order differed. The parts of bodies that fall through floors are therefore not explained by this library.
+- **No difference in logic.** In every pair test, with triangle lists and hulls against triangles included, ours took the PC's branches; only the rounding and the order differed. The parts of bodies that fall through floors are therefore not explained by this library; the PC loses them too (see [Parts that fall through floors](#parts-that-fall-through-floors)).
 - **Unset results.** When a segment starts inside a shape, the PC leaves the normal as the caller's memory had it, and the capsule's test leaves the distance too. An aggregate then compares that distance. Port: ours gives zeros.
 - **The second round shape's safe time** (`0x105c2870`, `0x105c2e70`). A cylinder or sphere is swept as a box of 2 / (sqrt(2) + 1) times its radius. The first shape of a pair is scaled by the unrounded factor, the second by the factor as a float.
 - **qhull's building code.** Its distances, planes and normals are summed in double as well. Three small differences besides: `qh_detroundoff` (`0x105e90c0`) sets `MINdenom_1` (the list above gives the Xbox's start value), `qh_findgood_all` (`0x105dd200`) keeps the last facet good when no facet passes, and `qh_initialhull` (`0x105dda30`) prints the angle of a narrow hull with its own sign. Port: the functions that only other options reach (areas, joggled, scaled, rotated and projected input, Delaunay and Voronoi) keep single precision steps. Karma always asks for `qhull s`.
@@ -703,6 +704,60 @@ This one differs on purpose:
   - **What the port does:** it counts that search as one that did not settle, which leads to the PC's own answer for a pair it gives up on: one contact near the second hull's centre, with the normal along the line between the centres and a separation of 0. The port already stops at crashes and overruns of the original, and a result read from an empty search is of that kind.
   - **What it does not do:** the contact only stops the two from closing in along that line. In all 90 pairs the line ran nearly at right angles to the shortest way out, so it does not push a deeply sunk body out of a floor. It is the PC's own give-up contact, so it stays as it is.
   - **When it acts:** only when the result would count as touching once the push is taken back out. A pair that is really apart may also stop on the first step; that answer is right, and it stays untouched.
+
+## Parts that fall through floors
+
+Now and then a part of a destroyed droid falls through a floor and out of the world. The PC does this too. Parts that were lost in the port were put into the PC's own code in their recorded state, and that code lost them as well. Nothing in the physics was changed.
+
+**How it was tested**, on 2026-12-21, on main at f30b7fd:
+
+- **Recorded:** a scratch build noted every lost part's body state before each step, the triangles handed to Karma, the contacts found and the state after the step. It kept the first 12 steps of each part and up to 40 steps before and 8 after each of up to four times it crossed a surface.
+- **Replayed:** the state went into the PC's `engine.dll` in an emulator: its level set-up (`KInitLevelKarma`, `0x1058f8d0`), collision step (`0x1057d6d0`, with the contact callback at `0x1057fd90`) and world step (`0x10587d30`), in the double precision the game leaves the x87 at. The gathering of triangles (`0x1058ebd0`) was replaced by the recorded list.
+- **Step by step:** each step started from the port's recorded state. Only the contact pair was carried over, since friction uses the normal force of the step before. A step agrees when no number of the part's transform differs by more than a millionth (of a metre, for the position).
+- **Free run:** only the first state was given, and the PC's code went on by itself. It was handed the port's triangles for each step while the two were within a unit of each other, and all recorded triangles after that.
+
+**Lost by the PC's code from the same state**, with the floor's triangle in the list when the part first touched the floor. The game ran at 30 fps. Five runs start at the part's birth, two (marked \*) at the first later step from which it could be followed:
+
+| Map | Part | Karma step | Steps | Under the floor at the end | Distance from ours |
+|---|---|---|---|---|---|
+| RAS_04D | `SBDKnee_L` | 1/30 s | 27 | 403 units | 0.1 units |
+| RAS_04D | `droideka_hip_B` \* | 1/30 s | 52 | 94 | 0.02 |
+| geo_05c | `BattleDroidHead` | 1/30 s | 47 | 529 | 0.02 |
+| geo_05c | `SBDChest` \* | 1/30 s | 58 | 955 | 0.01 |
+| geo_05c | `SBDHead` | 1/30 s | 68 | 1,266 | 0.002 |
+| RAS_04D | `SBDKnee_L` | 1/60 s | 29 | 612 | 0.002 |
+| RAS_04D | `SBDKnee_L` | 1/60 s | 29 | 553 | 0.002 |
+
+**Step by step:** 1,093 steps of the 13 lost parts were replayed, 35 of them with contacts. 1,085 agree, 7 differ by at most 0.00003 m, and one differs by 0.16 m. In that one the hull rests on three of its corners, and the PC's code picked another corner than ours. The replay builds the hull again from its corners, and not in the order the game had them: with the corners shuffled, the PC's code picks exactly our three contacts in 22 of 80 orders.
+
+**What happens:** a part thrown at the floor moves its own thickness in one step. The contacts of the next step push it up too little, or push it up first and down later, once it has sunk past its middle. A fast part can also pass the floor without a contact at all. 500 random boxes (sides of 0.2 to 0.9 m, thrown at a flat floor at 6 to 24 m/s) in the PC's code:
+
+| Step | Lost of 500 | At 6 to 12 m/s | At 12 to 18 m/s | At 18 to 24 m/s |
+|---|---|---|---|---|
+| 1/30 s | 139 | 12 of 167 | 49 of 168 | 78 of 165 |
+| 1/60 s | 37 | 0 | 9 | 28 |
+| 1/90 s | 15 | 1 | 2 | 12 |
+| 1/144 s | 0 | 0 | 0 | 0 |
+
+Of the 139 lost at 1/30 s, 89 were pushed up too little, 38 were pushed up at first and down later, and 12 never touched the floor. Of the 37 at 1/60 s these are 20, 17 and 0.
+
+A thin box the size of a droid's knee (0.45 by 0.35 by 0.3 m), thrown down at 1,150 units a second in a frame of 1/30 s, is lost 197 times of 300 when the frame is one step, and 102 times when it is two. The first is what the game's own setting does on the PC, the second is the port's.
+
+**In the game**, one run each at 30 fps, driven by the autopilot. One run is far too few to compare the two settings by:
+
+| Map | `ME_DO_DOUBLETICK_TIMESTEP` | Parts made | Parts lost |
+|---|---|---|---|
+| RAS_04D | 0.067 (the game's) | 175 | 6 |
+| geo_05c | 0.067 | 144 | 4 |
+| RAS_04D | 0.025 (the port's) | 188 | 3 |
+| RAS_04C | 0.025 | 122 | 0 |
+| geo_05c | 0.025 | 182 | 0 |
+
+**What this does not cover:**
+
+- Six of the 13 lost parts settle nothing by themselves. For four the record holds no floor crossing. A fifth touches another object in the step after it crosses the floor, so its free run ends there. The sixth is the hull above.
+- Steps in which a part shares its solve with another body, or touches something other than the level's triangles, were not replayed. Nor were 14 steps that follow such steps, since the friction's history was missing.
+- The PC's own gathering of triangles was read against ours, but not run on these states. For the seven parts above the floor's triangle was in the list, so a missing one is not the cause.
 
 ## What the end of engine.dll holds that the game never runs
 
