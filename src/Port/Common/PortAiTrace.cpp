@@ -281,6 +281,214 @@ void WatchMatePlace(ALevelInfo* Info, INT Slot, AController* C, APawn* P, FLOAT 
         P->bCollideWorld, P->bCollideActors, P->DrawType, *Channels(P));
 }
 
+// AIWHA_HANG_TRACE=1: "HANG:" lines for the squad's members. Each keeps its last looks (one a tick: place, speed, physics,
+// size, whether it stands inside world geometry); they are logged when it comes to stand inside some, and when it has
+// been in PHYS_Falling for a second without moving, with what the engine's own sweeps meet from there
+struct FHangLook
+{
+    FLOAT At = 0.f, Speed = 0.f, SpeedZ = 0.f, Radius = 0.f, Height = 0.f;
+    FVector Place = FVector(0.f, 0.f, 0.f);
+    INT Physics = 0;
+    UBOOL bInside = 0, bBlocks = 0;
+    AActor* Base = nullptr;
+};
+
+struct FHangWatch
+{
+    std::vector<FHangLook> Looks;
+    FLOAT StillSince = 0.f, InsideSince = 0.f, NextInside = 0.f;
+    bool bSaid = false;
+    // the last link it followed
+    FVector LinkStart = FVector(0.f, 0.f, 0.f), LinkEnd = FVector(0.f, 0.f, 0.f);
+    FString LinkNames;
+};
+
+UBOOL InsideWorld(APawn* P, FCheckResult& Hit)
+{
+    // a unit less, since a pawn stands against what it touches
+    const FVector Extent(P->CollisionRadius - 1.f, P->CollisionRadius - 1.f, P->CollisionHeight - 1.f);
+    return P->bCollideWorld && P->XLevel->EncroachingWorldGeometry(Hit, P->Location, Extent, 0, P->Level);
+}
+
+void SayLooks(const FHangWatch& W)
+{
+    for (const FHangLook& L : W.Looks)
+        GLog->Logf(TEXT("HANG:   t %.2f at %.1f,%.1f,%.1f speed %.0f z %.0f phys %d size %.0fx%.0f blocks %d base %s%s"), L.At, L.Place.X, L.Place.Y, L.Place.Z, L.Speed, L.SpeedZ, L.Physics, L.Radius, L.Height,
+                   (INT)L.bBlocks, L.Base ? L.Base->GetName() : TEXT("none"), L.bInside ? TEXT(" inside") : TEXT(""));
+}
+
+void WatchHangs(ALevelInfo* Info)
+{
+    static std::map<APawn*, FHangWatch> Watches;
+    static ALevelInfo* Of = nullptr;
+    const FLOAT Now = Info->TimeSeconds;
+    if (Of != Info)
+        Watches.clear();
+    Of = Info;
+    for (AController* C = Info->ControllerList; C; C = C->nextController)
+    {
+        APawn* P = C->Pawn;
+        if (!P || !P->Squad || !appStrstr(P->GetName(), TEXT("Commando")) || C->IsA(APlayerController::StaticClass()))
+            continue;
+        FHangWatch& W = Watches[P];
+        // AIWHA_HANG_TEST=<pawn>,<seconds>,<x>,<y>,<z>: once, that far into the level, that mate is put there as it is, inside
+        // whatever is there, and falls
+        static const char* Test = getenv("AIWHA_HANG_TEST");
+        static bool bPut = false;
+        char Who[64];
+        float From = 0.f, X = 0.f, Y = 0.f, Z = 0.f;
+        if (Test && !bPut && sscanf(Test, "%63[^,],%f,%f,%f,%f", Who, &From, &X, &Y, &Z) == 5 && Now > From && !appStricmp(P->GetName(), Who))
+        {
+            bPut = true;
+            P->XLevel->FarMoveActor(P, FVector(X, Y, Z), 0, 1);
+            P->setPhysics(2 /* falling */, nullptr, FVector(0.f, 0.f, 1.f));
+            GLog->Logf(TEXT("HANG: test: %s put at %.0f,%.0f,%.0f"), P->GetName(), P->Location.X, P->Location.Y, P->Location.Z);
+        }
+        FCheckResult In(1.f);
+        FHangLook L;
+        L.At = Now;
+        L.Place = P->Location;
+        L.Speed = P->Velocity.Size();
+        L.SpeedZ = P->Velocity.Z;
+        L.Physics = P->Physics;
+        L.Radius = P->CollisionRadius;
+        L.Height = P->CollisionHeight;
+        L.bBlocks = P->bBlockActors;
+        L.Base = P->Base;
+        L.bInside = InsideWorld(P, In);
+        // UGOAL_FollowLink halves the size of a pawn that is late on its link and gives it back when the goal ends
+        if (!W.Looks.empty() && W.Looks.back().Radius < L.Radius)
+        {
+            const FVector Dir = (W.LinkEnd - W.LinkStart).SafeNormal(), Off = L.Place - W.LinkStart;
+            FCheckResult Small(1.f);
+            const FVector Half(W.Looks.back().Radius - 1.f, W.Looks.back().Radius - 1.f, L.Height - 1.f);
+            const UBOOL bSmallInside = P->XLevel->EncroachingWorldGeometry(Small, L.Place, Half, 0, P->Level);
+            GLog->Logf(TEXT("HANG: %s grows %.0f to %.0f at %.1f,%.1f,%.1f phys %d: %.0f from the end of %s (%.0f long), %.0f beside it; inside before %d, now %d %s %.2f,%.2f,%.2f"), P->GetName(),
+                       W.Looks.back().Radius, L.Radius, L.Place.X, L.Place.Y, L.Place.Z, L.Physics, (W.LinkEnd - L.Place).Size(), *W.LinkNames, (W.LinkEnd - W.LinkStart).Size(),
+                       (Off - Dir * (Off | Dir)).Size(), (INT)bSmallInside, (INT)L.bInside, NameOf(In.Actor), In.Normal.X, In.Normal.Y, In.Normal.Z);
+        }
+        if (P->CurrentLink && P->CurrentLink->Start && P->CurrentLink->End)
+        {
+            W.LinkStart = P->CurrentLink->Start->Location;
+            W.LinkEnd = P->CurrentLink->End->Location;
+            W.LinkNames = FString::Printf(TEXT("%s to %s"), P->CurrentLink->Start->GetName(), P->CurrentLink->End->GetName());
+        }
+        const bool bMoved = W.Looks.empty() || (W.Looks.back().Place - L.Place).Size() > 0.5f;
+        const bool bWasInside = !W.Looks.empty() && W.Looks.back().bInside;
+        // a pawn that hangs would push out how it got there
+        if (bMoved || L.Physics != 2 /* falling */ || !W.bSaid)
+            W.Looks.push_back(L);
+        if (W.Looks.size() > 40)
+            W.Looks.erase(W.Looks.begin());
+        if (bMoved || L.Physics != 2)
+        {
+            if (W.bSaid)
+                GLog->Logf(TEXT("HANG: %s is free again at %.1f,%.1f,%.1f phys %d after %.1f s"), P->GetName(), L.Place.X, L.Place.Y, L.Place.Z, L.Physics, Now - W.StillSince);
+            W.StillSince = Now;
+            W.bSaid = false;
+        }
+        if (L.bInside && !bWasInside)
+        {
+            W.InsideSince = Now;
+            if (Now >= W.NextInside)
+            {
+                W.NextInside = Now + 5.f;
+                GLog->Logf(TEXT("HANG: %s is inside %s, normal %.2f,%.2f,%.2f, at %.1f,%.1f,%.1f phys %d size %.0fx%.0f"), P->GetName(), NameOf(In.Actor), In.Normal.X, In.Normal.Y, In.Normal.Z, L.Place.X,
+                           L.Place.Y, L.Place.Z, L.Physics, L.Radius, L.Height);
+                for (size_t i = W.Looks.size() > 4 ? W.Looks.size() - 4 : 0; i < W.Looks.size(); i++)
+                {
+                    FHangWatch One;
+                    One.Looks.push_back(W.Looks[i]);
+                    SayLooks(One);
+                }
+            }
+        }
+        else if (!L.bInside && bWasInside)
+            GLog->Logf(TEXT("HANG: %s is out after %.2f s at %.1f,%.1f,%.1f phys %d"), P->GetName(), Now - W.InsideSince, L.Place.X, L.Place.Y, L.Place.Z, L.Physics);
+        if (!W.bSaid && L.Physics == 2 && Now - W.StillSince > 1.f)
+        {
+            W.bSaid = true;
+            GLog->Logf(TEXT("HANG: %s hangs at %.1f,%.1f,%.1f inside %s (%.2f,%.2f,%.2f), acceleration %.0f,%.0f,%.0f, move target %s, link %s; before that:"), P->GetName(), L.Place.X, L.Place.Y, L.Place.Z,
+                       L.bInside ? NameOf(In.Actor) : TEXT("nothing"), In.Normal.X, In.Normal.Y, In.Normal.Z, P->Acceleration.X, P->Acceleration.Y, P->Acceleration.Z, NameOf(C->MoveTarget), NameOf(P->CurrentLink));
+            SayLooks(W);
+            // what a move of 2, 20 and 200 units meets, down and to the four sides
+            const FVector Box(P->CollisionRadius, P->CollisionRadius, P->CollisionHeight);
+            const FVector Ways[] = {FVector(0, 0, -1), FVector(0, 0, 1), FVector(1, 0, 0), FVector(-1, 0, 0), FVector(0, 1, 0), FVector(0, -1, 0)};
+            for (const FVector& Way : Ways)
+                for (const FLOAT Far : {2.f, 20.f, 200.f})
+                {
+                    FCheckResult Hit(1.f);
+                    P->XLevel->SingleLineCheck(Hit, P, P->Location + Way * Far, P->Location, 0x9f, Box);
+                    GLog->Logf(TEXT("HANG:   %.0f units %.0f,%.0f,%.0f: %s time %.2f normal %.2f,%.2f,%.2f"), Far, Way.X, Way.Y, Way.Z, NameOf(Hit.Actor), Hit.Time, Hit.Normal.X, Hit.Normal.Y, Hit.Normal.Z);
+                }
+        }
+    }
+}
+
+// AIWHA_BLAST_TRACE=1: "BLAST:" lines for each projectile with a blast that the player or a bot on its side fires: at the shot
+// the shooter's goals and enemy, what its own test of the line said (ACTBot::SafeToShoot), and how far the player stands
+// from the line and from the enemy, in blast radii; and where it went off, with the player's distance and health
+struct FBlast
+{
+    FVector Place;
+    FLOAT Radius, Health;
+    FString Line;
+};
+
+void WatchBlasts(UViewport* Viewport, ALevelInfo* Info)
+{
+    static std::map<AActor*, FBlast> Blasts;
+    static ALevelInfo* Of = nullptr;
+    if (Of != Info)
+        Blasts.clear();
+    Of = Info;
+    APawn* Player = Viewport->Actor->Pawn;
+    if (!Player)
+        return;
+    std::map<AActor*, bool> Alive;
+    for (INT i = 0; i < Info->XLevel->Actors.Num(); i++)
+    {
+        AProjectile* Shot = Cast<AProjectile>(Info->XLevel->Actors[i]);
+        APawn* From = Shot && !Shot->bDeleteMe ? Shot->Instigator : nullptr;
+        if (!From || Shot->DamageRadius <= 0.f || (From != Player && From->GetRelationTowards(Player) != 2 /* friendly */))
+            continue;
+        Alive[Shot] = true;
+        auto Known = Blasts.find(Shot);
+        if (Known != Blasts.end())
+        {
+            Known->second.Place = Shot->Location;
+            Known->second.Health = Player->Health + Player->Shields;
+            continue;
+        }
+        AController* C = From->Controller;
+        const FVector Way = Shot->Velocity.SafeNormal(), Off = Player->Location - Shot->Location;
+        const FLOAT Along = Off | Way;
+        const FLOAT Beside = (Off - Way * Along).Size();
+        const FString Line = FString::Printf(TEXT("%s of %s"), Shot->GetClass()->GetName(), From == Player ? TEXT("the player") : From->GetName());
+        GLog->Logf(TEXT("BLAST: t %.2f %s radius %.0f damage %.0f (class %.0f, %.0f) from %.0f,%.0f,%.0f; player %.0f along the line and %.0f beside it; enemy %s %.0f away, player %.0f from it; state %s safe %d now %d ignores friends %d; goals [%s|%s|%s]"),
+                   Info->TimeSeconds, *Line, Shot->DamageRadius, Shot->Damage, static_cast<AProjectile*>(Shot->GetClass()->GetDefaultObject())->DamageRadius,
+                   static_cast<AProjectile*>(Shot->GetClass()->GetDefaultObject())->Damage, Shot->Location.X, Shot->Location.Y, Shot->Location.Z, Along, Beside, C ? NameOf(C->Enemy) : TEXT("none"),
+                   C && C->Enemy ? (C->Enemy->Location - Shot->Location).Size() : -1.f, C && C->Enemy ? (C->Enemy->Location - Player->Location).Size() : -1.f,
+                   C && C->GetStateFrame() && C->GetStateFrame()->StateNode ? C->GetStateFrame()->StateNode->GetName() : TEXT("none"), C ? TraceBool(C, TEXT("bLastSafeToShoot")) : -1,
+                   C && C->Enemy ? (INT)C->SafeToShootFromPawn(C->Enemy) : -1, C ? TraceBool(C, TEXT("bIgnoreFF")) : -1, C ? *Goals(C, TEXT("MainGoals")) : TEXT(""), C ? *Goals(C, TEXT("SquadGoals")) : TEXT(""),
+                   C ? *Goals(C, TEXT("ScriptedGoals")) : TEXT(""));
+        Blasts[Shot] = {Shot->Location, Shot->DamageRadius, Player->Health + Player->Shields, Line};
+    }
+    for (auto It = Blasts.begin(); It != Blasts.end();)
+    {
+        if (Alive.count(It->first))
+        {
+            ++It;
+            continue;
+        }
+        const FBlast& B = It->second;
+        GLog->Logf(TEXT("BLAST: t %.2f %s is gone, last at %.0f,%.0f,%.0f; player %.0f from there (radius %.0f), health and shield %.0f to %.0f, last hit %.2f s ago, %s by %s"), Info->TimeSeconds,
+                   *B.Line, B.Place.X, B.Place.Y, B.Place.Z, (Player->Location - B.Place).Size(), B.Radius, B.Health, Player->Health + Player->Shields, Info->TimeSeconds - Player->LastHitLocalTime,
+                   NameOf(Player->LastHitDamageType), NameOf(Player->LastHitBy));
+        It = Blasts.erase(It);
+    }
+}
+
 void WatchIdleMates(ALevelInfo* Info)
 {
     static FLOAT NextCheck = 0.f;
@@ -443,6 +651,12 @@ void RunAiTrace(UViewport* Viewport)
     if (GPortProfileOn)
         WatchIdleMates(Info);
     RunDownTest(Viewport, Info);
+    static const bool bHangs = getenv("AIWHA_HANG_TRACE") != nullptr;
+    if (bHangs)
+        WatchHangs(Info);
+    static const bool bBlasts = getenv("AIWHA_BLAST_TRACE") != nullptr;
+    if (bBlasts)
+        WatchBlasts(Viewport, Info);
     static const char* Text = getenv("AIWHA_AI_TRACE");
     if (!Text)
         return;
