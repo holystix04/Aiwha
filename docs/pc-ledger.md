@@ -316,6 +316,11 @@ such as `APawn::physFlying` passing `bFluid` 0 to `calcVelocity` where both pass
 `execGetMapName` finding the current map without regard to case. A row marked `same` says
 nothing about our source.
 
+A decompiled listing hides how a float becomes an integer: `cvtss2si` looks like a plain
+cast. Read the disassembly around it. With `0x3f80` loaded into `mxcsr` first it rounds down
+(`appFloor`), without that it goes to the nearest (`appRound`), and a call to `_ftol2`
+truncates (a cast). Ten functions had `appRound` where both builds round down or truncate.
+
 `review` is deliberately broad. Most review rows are build differences the comparison
 does not model, not real changes. The column `how` says what differed, for example
 `calls 5/4` or `floats -4.0`.

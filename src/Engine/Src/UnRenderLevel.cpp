@@ -1272,9 +1272,10 @@ static FLOAT ProjectorFade(const FProjectorRenderInfo* Info)
     return Fade >= 1.0 ? 1.f : static_cast<FLOAT>(Fade);
 }
 
+// both builds round down (pc engine 0x104b54a1, 0x104b5954)
 static DWORD ProjectorColor(FLOAT Alpha)
 {
-    INT Value = appRound(Alpha * 255.f);
+    INT Value = appFloor(Alpha * 255.f);
     if (Value < 0)
         Value = 0;
     else if (Value > 254)
@@ -1699,10 +1700,10 @@ static void UpdateStaticMeshInstanceLighting(UStaticMeshInstance* Instance, AAct
                 Length = 1.f;
             if (Length > 0.f)
             {
-                OutTangentLight->B = static_cast<BYTE>(appRound((TangentLight.Z + 1.f) * 127.f));
-                OutTangentLight->G = static_cast<BYTE>(appRound((TangentLight.Y + 1.f) * 127.f));
-                OutTangentLight->R = static_cast<BYTE>(appRound((TangentLight.X + 1.f) * 127.f));
-                OutTangentLight->A = static_cast<BYTE>(appRound(Length * 255.f));
+                OutTangentLight->B = static_cast<BYTE>(static_cast<INT>((TangentLight.Z + 1.f) * 127.f));
+                OutTangentLight->G = static_cast<BYTE>(static_cast<INT>((TangentLight.Y + 1.f) * 127.f));
+                OutTangentLight->R = static_cast<BYTE>(static_cast<INT>((TangentLight.X + 1.f) * 127.f));
+                OutTangentLight->A = static_cast<BYTE>(static_cast<INT>(Length * 255.f));
             }
             OutTangentLight++;
         }
@@ -2593,19 +2594,19 @@ namespace
             if (Mode != 1 && Mode != 3)
                 return 1;
             RI->EnableLighting(1, 1, 0, nullptr, SceneNode->Viewport->Actor->RendMap == 7, Data->BoundingSphere, 0);
-            // a pulse that rises and falls over two seconds
-            const DWORD Tick = static_cast<DWORD>(appRound(Actor->Level->TimeSeconds * 2000.f)) % 2000;
+            // a pulse that rises and falls every second
+            const DWORD Tick = static_cast<DWORD>(static_cast<INT>(Actor->Level->TimeSeconds * 2000.f)) % 2000;
             FLOAT Pulse = static_cast<FLOAT>(Tick) * 0.001f;
             if (Pulse > 1.f)
                 Pulse = 2.f - Pulse;
             Pulse = Pulse * 0.2f + 0.4f;
             const FColor Base = Marker->CurrentColor;
             const FLOAT Grey = PaletteBrightness(Base) * 255.f * 0.7f;
-            const BYTE B = static_cast<BYTE>(appRound(Base.B * 0.3f + Grey));
-            const BYTE G = static_cast<BYTE>(appRound(Base.G * 0.3f + Grey));
-            const BYTE R = static_cast<BYTE>(appRound(Base.R * 0.3f + Grey));
-            RI->SetAmbientLight(FColor(static_cast<BYTE>(appRound(B * Pulse)), static_cast<BYTE>(appRound(G * Pulse)),
-                static_cast<BYTE>(appRound(R * Pulse)), Base.A));
+            const BYTE B = static_cast<BYTE>(static_cast<INT>(Base.B * 0.3f + Grey));
+            const BYTE G = static_cast<BYTE>(static_cast<INT>(Base.G * 0.3f + Grey));
+            const BYTE R = static_cast<BYTE>(static_cast<INT>(Base.R * 0.3f + Grey));
+            RI->SetAmbientLight(FColor(static_cast<BYTE>(static_cast<INT>(B * Pulse)), static_cast<BYTE>(static_cast<INT>(G * Pulse)),
+                static_cast<BYTE>(static_cast<INT>(R * Pulse)), Base.A));
             return 2;
         }
 
@@ -5596,10 +5597,11 @@ namespace
                 if (!Info->Projector->bProjectTerrain)
                     continue;
                 const FBox Box = Info->Projector->Box.TransformBy(ToHeightmap);
-                const INT MinX = appRound(Box.Min.X);
-                const INT MaxX = appRound(Box.Max.X);
-                const INT MinY = appRound(Box.Min.Y);
-                const INT MaxY = appRound(Box.Max.Y);
+                // the corners round down in both builds (pc engine 0x10543a09)
+                const INT MinX = appFloor(Box.Min.X);
+                const INT MaxX = appFloor(Box.Max.X);
+                const INT MinY = appFloor(Box.Min.Y);
+                const INT MaxY = appFloor(Box.Max.Y);
                 const auto Clamp = [](INT V, INT High) { return V < 0 ? 0 : (V >= High ? High : V); };
                 for (INT sy = MinY / SectorSize; sy <= MaxY / SectorSize; sy++)
                 {
@@ -8446,10 +8448,11 @@ void AProjector::Attach()
         {
             ATerrainInfo* Terrain = Zone->Terrains[i];
             const FBox Local = Box.TransformBy(FCoords(Terrain->ToHeightmap[0], Terrain->ToHeightmap[1], Terrain->ToHeightmap[2], Terrain->ToHeightmap[3]));
-            const INT BoxMinX = appRound(Local.Min.X);
-            const INT BoxMaxX = appRound(Local.Max.X);
-            const INT BoxMinY = appRound(Local.Min.Y);
-            const INT BoxMaxY = appRound(Local.Max.Y);
+            // the corners round down in both builds (pc engine 0x104a1011)
+            const INT BoxMinX = appFloor(Local.Min.X);
+            const INT BoxMaxX = appFloor(Local.Max.X);
+            const INT BoxMinY = appFloor(Local.Min.Y);
+            const INT BoxMaxY = appFloor(Local.Max.Y);
             const INT Size = Terrain->TerrainSectorSize;
             for (INT SectorY = BoxMinY / Size; SectorY <= BoxMaxY / Size; SectorY++)
             {

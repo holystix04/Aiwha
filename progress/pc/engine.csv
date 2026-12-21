@@ -6712,7 +6712,7 @@ address,size,status,xbox,how,name
 103a8bd0,486,same,001a2840,"calls: floats -1.0; reviewed: checked by hand: nearest index; radius <= 0.01 plings the one vertex; else reach ceil(R/Spacing) and ceil(R/(Spacing*0.866025 for hex grids)), and each vertex with d^2 < R^2 gets sqrt(R^2-d^2)/R*Force (rsqrtss normalize); the -1.0 is the xbox sqrt routine. same as our FFrameGrid Wave","FFrameGrid::SonicPulse(class FVector const &, float, float)"
 103a8db6,20,library,,,Catch@103a8db6
 103a8dca,30,library,,,Catch@103a8dca
-103a8df0,1570,same,001a29ea,alike,FFrameGrid::UpdateSimulation(float)
+103a8df0,1570,same,001a29ea,"alike; reviewed: FFrameGrid::UpdateSimulation: as ours, but the count of drops rounds down in both builds, ours rounded to nearest: corrected",FFrameGrid::UpdateSimulation(float)
 103a8f7a,20,library,,,Catch@103a8f7a
 103a8f8e,30,library,,,Catch@103a8f8e
 103a9450,117,same,,"reviewed: FFrameGrid::Tick: step 1/UpdateRate, Accumulator += delta, simulate one step, Accumulator -= step, returns 1; as FDistortionGrid::Update (UnRender.cpp), the xbox's 0x001a2f0c","virtual FFrameGrid::Tick(float, enum ELevelTick)"
@@ -9570,7 +9570,7 @@ address,size,status,xbox,how,name
 10412d48,20,library,,,Catch@10412d48
 10412d5c,30,library,,,Catch@10412d5c
 10412d80,1247,changed,001448fa,"alike: floats --1.0; reviewed: ours is FrameBlurPass (xbox 0x001448fa). both builds fade the tile's alpha: Fade = clamp(1 - (TimeSeconds - LastFrameTime), 0, 1), alpha = ftol(Keep*Fade + (1-Fade)*255) (pc 0x10412dd4 clamp, 0x104131da fild/fmul/fsub/fmul 255/faddp/ftol; xbox 0x00144938 clamp, 0x00144d3b the same sequence); ours drew with Keep as it is. fixed in ours. ported: the taps are +-1/SourceW,H, the targets being addressed from 0 to 1, and no texture sizes go into the vertex constants","UFrameFX::BlurTarget(class UViewport *, class FRenderInterface *, class FAuxRenderTarget *, class FAuxRenderTarget *)"
-10413260,1059,same,00144dbc,"calls; reviewed: checked by hand against ours FrameGlowPass (xbox 0x00144dbc): the bloom filter target from Client BloomFilter, the zone's when its override bit is set, the vision mode's when its bit 2 is set; lerped toward it by the frame delta and snapped within 1; the player's Bloom subtracted, clamped at 0, over 255 into PSConstants[1].XYZ; the fallback path the same. the pc writes no texture sizes into the vertex constants, its targets being addressed from 0 to 1; ported","UFrameFX::ExtractGlow(class UViewport *, class FRenderInterface *, class FAuxRenderTarget *, class FAuxRenderTarget *)"
+10413260,1059,changed,00144dbc,"calls; reviewed: checked by hand against ours FrameGlowPass (xbox 0x00144dbc): the bloom filter target from Client BloomFilter, the zone's when its override bit is set, the vision mode's when its bit 2 is set; lerped toward it by the frame delta and snapped within 1; the player's Bloom subtracted, clamped at 0, over 255 into PSConstants[1].XYZ; the fallback path's tile coordinates are the source's size, where the xbox multiplies them by the work target's; ported. the pc writes no texture sizes into the vertex constants, its targets being addressed from 0 to 1; ported","UFrameFX::ExtractGlow(class UViewport *, class FRenderInterface *, class FAuxRenderTarget *, class FAuxRenderTarget *)"
 10413690,1919,changed,0014526c,"alike: calls 13/16; vcalls -0xe0; reviewed: ours is AccumulateFrameFX (xbox 0x0014526c). both builds fade the canvas tile's alpha the same way as the blur: Fade = clamp(1 - (TimeSeconds - LastFrameTime), 0, 1) (pc 0x1041372a..0x1041375f, xbox 0x001452e6..0x0014531b), alpha = ftol(Keep*Fade + (1-Fade)*255) (pc 0x10413d7a..0x10413d95, xbox 0x0014595e..0x00145975); ours drew with Keep. fixed in ours. the rest matches: Keep from Blur, the player's Blur and the vision mode's MotionBlur; the blur source from BlurMip or the mode's BlurPasses (scene when BlurEnabled and BloomQuality are both off, under 1 or BlurMip 0xff); the vision shader, its Distort/ScavDrill AltVisionShader when GRenDev+0x60 is 0, VS/PS[0] = VisionModeFade, VS[1] = size/128, PS[1] = HUD StaticAlpha + Noise over 255 and W = Keep/255, AlphaBlending from W < 1 and BlurEnabled; the grid when NoDistort is off; LastFrameTime set. ported: PushState(0x80000000), and targets addressed from 0 to 1, so no VSConstants[18]/[19] and no texel uv scaling. the grid's Render also takes the viewport's target, which ours does not need","UFrameFX::AccumulateWorkingTarget(class UViewport *, class FRenderInterface *)"
 10413e0f,20,library,,,Catch@10413e0f
 10413e23,29,library,,,Catch@10413e23
@@ -10666,7 +10666,7 @@ address,size,status,xbox,how,name
 10454910,123,same,0009f6e6,"name; reviewed: checked by hand: UModifier::PostEditChange, CurrentTime/LastTime/TotalTime reset and TotalTime summed; same",virtual UMaterialSequence::PostEditChange(void)
 1045497a,20,library,,,Catch@1045497a
 1045498e,30,library,,,Catch@1045498e
-10454a10,685,same,0009f793,name,virtual UFadeColor::GetColor(float)
+10454a10,685,same,0009f793,"name; reviewed: UFadeColor::GetColor: the same as the xbox; ours was a misread of both: the linear fade's step is rounded down, not toward zero, so a negative phase fades too; corrected",virtual UFadeColor::GetColor(float)
 10454ca2,20,library,,,Catch@10454ca2
 10454cb6,30,library,,,Catch@10454cb6
 10454cf0,182,same,0009fa51,name,virtual UTexOscillatorTriggered::GetMatrix(float)
@@ -11889,7 +11889,7 @@ address,size,status,xbox,how,name
 1049ffb0,3575,same,0007ad2d,"alike: calls 25/25; vcalls +0xc; reviewed: checked by hand: the static mesh projector builder (FStaticMeshProjectorBuilder::Build) as ours, with the out codes' 0.001 tolerance inlined; the PC also works out the direction in local space and never uses it",FTriangleClipper::FTriangleClipper
 104a0daa,20,library,,,Catch@104a0daa
 104a0dbe,30,library,,,Catch@104a0dbe
-104a0de0,1528,same,0007b7be,"name: vcalls +0x140; reviewed: checked by hand: AProjector::Attach as ours (terrain sectors, BSP nodes, static meshes and actors); the PC adds a cycle stat and an editor-only move hook",virtual AProjector::Attach(void)
+104a0de0,1528,same,0007b7be,"name: vcalls +0x140; reviewed: checked by hand: AProjector::Attach as ours (terrain sectors, BSP nodes, static meshes and actors); the PC adds a cycle stat and an editor-only move hook; the corners of the box over a terrain's sectors round down in both builds, ours rounded to nearest: corrected",virtual AProjector::Attach(void)
 104a11cb,20,library,,,Catch@104a11cb
 104a11df,12,library,,,Catch@104a11df
 104a1402,17,library,,,Catch@104a1402
@@ -12067,14 +12067,14 @@ address,size,status,xbox,how,name
 104b3f80,272,same,0019bc03,name,"FStaticMeshBatch::AddElement(class AActor *, int)"
 104b4090,20,library,,,Catch@104b4090
 104b40a4,30,library,,,Catch@104b40a4
-104b4130,61,replaced,,reviewed: renderer: a vertex stream getter of the static mesh batches; the port draws batches from UnRenderLevel.cpp's FStaticMeshBatch,FUN_104b4130
+104b4130,61,same,,"reviewed: FBspDynamicProjectorPrimitive::GetIndices (the vtable at 0x10677300, with 104b5710): a fan's indices, as ours. was taken for a stream getter of the static mesh batches",FUN_104b4130
 104b4170,4233,same,001a3a2f,"alike: calls 5/1; code 0.55; reviewed: FBspLightStream::BuildSpotMatrix: the same cone tangent, light coords from the rotation, view pulled back 32 over the tangent, and half-scale projection; the pc calls FCoords constructors where the xbox inlined them.",FBspLightStream::BuildSpotMatrix
-104b52c0,68,replaced,,"reviewed: renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); UnRenderLevel.cpp's RenderBspLightPass and FBspLightStream (the xbox's, run by RenderBspDrawList for each light list of a section) cover it for the port",FUN_104b52c0
-104b5310,560,replaced,,"reviewed: renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); UnRenderLevel.cpp's RenderBspLightPass and FBspLightStream (the xbox's, run by RenderBspDrawList for each light list of a section) cover it for the port",FUN_104b5310
+104b52c0,68,same,,"reviewed: FStaticProjectorPrimitive::GetIndices (the vtable at 0x10677308): the record's indices from the base vertex, as ours. was taken for part of the light pass",FUN_104b52c0
+104b5310,560,same,,"reviewed: FStaticProjectorPrimitive::GetVertices: position, the attenuation times the fade as a grey, the projected coordinates (the third is 1 without the flag), the base coordinates; the grey rounds down, ours rounded to nearest: corrected. was taken for part of the light pass",FUN_104b5310
 104b55e0,77,replaced,001a4781,"calls; reviewed: renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); UnRenderLevel.cpp's RenderBspLightPass and FBspLightStream (the xbox's, run by RenderBspDrawList for each light list of a section) cover it for the port",FBspLightDrawList::FBspLightDrawList
 104b5630,63,replaced,,"reviewed: renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); UnRenderLevel.cpp's RenderBspLightPass and FBspLightStream (the xbox's, run by RenderBspDrawList for each light list of a section) cover it for the port",FUN_104b5630
-104b56c0,79,replaced,,"reviewed: renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); UnRenderLevel.cpp's RenderBspLightPass and FBspLightStream (the xbox's, run by RenderBspDrawList for each light list of a section) cover it for the port",FUN_104b56c0
-104b5710,692,replaced,,"reviewed: renderer: the PC's per-light bsp pass (FBspLightStream and FBspLightVertexStream: spot matrices, per-light vertex data); UnRenderLevel.cpp's RenderBspLightPass and FBspLightStream (the xbox's, run by RenderBspDrawList for each light list of a section) cover it for the port",FUN_104b5710
+104b56c0,79,same,,"reviewed: FBspStaticProjectorPrimitive::GetIndices (the vtable at 0x10677310): a fan's indices, as ours. was taken for part of the light pass",FUN_104b56c0
+104b5710,692,same,,"reviewed: FBspDynamicProjectorPrimitive::GetVertices: the same with the gradient along the projector's direction; the grey rounds down, ours rounded to nearest: corrected. was taken for part of the light pass",FUN_104b5710
 104b59d0,7,inline,,"reviewed: a render resource's destructor, which only restores FRenderResource's vtable; from our headers",FUN_104b59d0
 104b59e0,178,inline,,inlined into RenderBspLightPass on the Xbox,FBspLightVertexStream::FBspLightVertexStream
 104b5a92,20,library,,,Catch@104b5a92
@@ -12154,13 +12154,13 @@ address,size,status,xbox,how,name
 104bb020,30,same,00160697,name,virtual FStaticLightMapTexture::GetFirstMip(void)
 104bb0c0,65,unused,,nothing reaches it,FUN_104bb0c0
 104bb130,270,same,001606e6,alike,BuildPowerTable
-104bb240,594,same,001607d7,alike,MergeLightMap
+104bb240,594,same,001607d7,"alike; reviewed: MergeLightMap: the table of 256 colours by fixed point steps and the clamped add, as ours AddLightColor; the steps round down in both builds, ours rounded to nearest: corrected",MergeLightMap
 104bb482,20,library,,,Catch@104bb482
 104bb496,30,library,,,Catch@104bb496
 104bb4d0,486,same,00162031,alike,SmoothLightBitmap
 104bb6b6,20,library,,,Catch@104bb6b6
 104bb6ca,29,library,,,Catch@104bb6ca
-104bb6f0,2413,same,001621cf,"calls: floats -1024.0 -0.3 -0.7 +17 more; reviewed: Illuminate (one light over a light map rectangle): the sunlight path, the falloff table, and every light effect with its constants match; ghidra cuts the function into pieces (104bbdc0 is the 0x12 effect) because of its exception scopes. the pc also copies the mask into a heap buffer and frees it without using it.",Illuminate
+104bb6f0,2413,same,001621cf,"calls: floats -1024.0 -0.3 -0.7 +17 more; reviewed: Illuminate (one light over a light map rectangle): the sunlight path, the falloff table, and every light effect with its constants match; ghidra cuts the function into pieces (104bbdc0 is the 0x12 effect) because of its exception scopes. the pc also copies the mask into a heap buffer and frees it without using it. read again to its end (0x104be4c0) for the rounding: the falloff table's index goes to the nearest, every finished byte rounds down, in both builds; ours rounded the bytes to nearest: corrected",Illuminate
 104bbc79,26,library,,,Catch@104bbc79
 104bbc93,11,library,,,Catch@104bbc93
 104bbf7b,26,library,,,Catch@104bbf7b
@@ -12180,7 +12180,7 @@ address,size,status,xbox,how,name
 104be600,88,same,00160a4e,name,virtual FStaticLightMapTexture::GetRawTextureData(int)
 104be658,20,library,,,Catch@104be658
 104be66c,30,library,,,Catch@104be66c
-104be710,2401,same,00160aac,name,FDynamicLight::Update(void)
+104be710,2401,same,00160aac,"name; reviewed: FDynamicLight::Update: every light type as ours; the texture palette's index rounds down in both builds (0x104bebf2), ours rounded to nearest: corrected",FDynamicLight::Update(void)
 104bf080,279,same,001612eb,calls,LightFalloff
 104bf1a0,2513,same,001613e0,name,"FDynamicLight::SampleIntensity(class FVector const &, class FVector const &, bool)"
 104bfb80,64,unused,,nothing reaches it,"FDynamicLight::SampleLight(class FVector const &, class FVector const &)"
@@ -12240,7 +12240,7 @@ address,size,status,xbox,how,name
 104c1b10,1394,changed,,"reviewed: checked by hand: not the drawing of the batches, as an earlier note said, but the filing of one actor's sections into them, with its projectors, karma and collision views: our AddStaticMeshToBatches (xbox 0019e9f4). it leaves the projectors out of a wire view, where neither build files actors here. the batches are drawn by 104b2f50, our RenderStaticMeshBatches",RenderBatchedStaticMesh
 104c2082,20,library,,,Catch@104c2082
 104c2096,30,library,,,Catch@104c2096
-104c2110,5086,same,0019ee6c,"alike: floats +0.166016 -255.0 -0.000651042; reviewed: SetupMarkerDraw: the squad marker and icon modes, the hud marker slots, the view cone test (rotation applied roll, pitch, yaw), the ambient pulse and the hologram constants match; the pc adds an editor gate.",SetupMarkerDraw
+104c2110,5086,same,0019ee6c,"alike: floats +0.166016 -255.0 -0.000651042; reviewed: SetupMarkerDraw: the squad marker and icon modes, the hud marker slots, the view cone test (rotation applied roll, pitch, yaw), the ambient pulse and the hologram constants match; the pc adds an editor gate. the seven conversions of the pulse and its colour truncate in both builds, ours rounded: corrected.",SetupMarkerDraw
 104c3510,10573,changed,0019fe7c,"string: strings +0 -1; floats -0.000977517 -0.00195695; calls 81/51; vcalls +0x28 +0x24 +0x4 -0xc8 +12 more; reviewed: RenderStaticMesh: in a wireframe view (UViewport::IsWire) the pc skips the lighting and the projectors and draws each section flat in the engine colour for the actor class (mover, pickup, karma, prop or static mesh) with the fill mode set to wireframe; the xbox IsWire always returns 0. ported (DrawWireStaticMesh); where the pc calls SetFillMode(0), ours sets Wireframe on the material. the lit draw, batching, projectors, marker reset, normals view, karma and collision views match; the pc mesh normals are three floats.",RenderStaticMesh
 104c5e6e,29,library,,,Catch@104c5e6e
 104c5e8b,30,library,,,Catch@104c5e8b
@@ -13316,7 +13316,7 @@ address,size,status,xbox,how,name
 1050d480,5604,replaced,,reviewed: renderer: the PC's DrawImpostor; UnRenderLevel.cpp's DrawImpostor (the xbox's) covers it for the port,DrawImpostor
 1050ea64,29,library,,,Catch@1050ea64
 1050ea81,30,library,,,Catch@1050ea81
-1050eaa0,14733,changed,0004d6d3,"name: strings +5 -0; floats +16777200.0 +3.35 +16.0 +1 more; calls 85/53; arguments; vcalls +0x5c +0x8c +0x94 -0xc8 -0xd4 +3 more; reviewed: USkeletalMeshInstance::Render: the wireframe and projector tests use UViewport::IsWire, which always returns 0 on the xbox; ported (ours stood in IsPendingKill). the pc draws each skinned section with SetIndexBuffer and DrawPrimitive where the xbox replays push buffer passes (SetupPushPasses and InsertFence), as in the other mesh paths; ported (DrawSkelSection). the lod choice, lighting, sort passes, frame effect passes, rigid sections, bones and debug lines were compared in outline and match.","virtual USkeletalMeshInstance::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)"
+1050eaa0,14733,changed,0004d6d3,"name: strings +5 -0; floats +16777200.0 +3.35 +16.0 +1 more; calls 85/53; arguments; vcalls +0x5c +0x8c +0x94 -0xc8 -0xd4 +3 more; reviewed: USkeletalMeshInstance::Render: the wireframe and projector tests use UViewport::IsWire, which always returns 0 on the xbox; ported (ours stood in IsPendingKill). the pc draws each skinned section with SetIndexBuffer and DrawPrimitive where the xbox replays push buffer passes (SetupPushPasses and InsertFence), as in the other mesh paths; ported (DrawSkelSection). the pc picks the lod by screen size in every view, where the xbox fixes it in a split screen; ported. the pc draws the skins in a precache view (Unknown18C), where the xbox leaves them out; ported. the lod fades, lighting, sort passes, frame effect passes, rigid sections, bones and debug lines are ours.","virtual USkeletalMeshInstance::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)"
 1051245c,29,library,,,Catch@1051245c
 10512479,30,library,,,Catch@10512479
 105124a0,466,same,0005059d,name: strings +1 -0; reviewed: checked by hand: the pc skips matinee sub-action notifies in the editor and logs it; in the game it is ours,"virtual UAnimNotify_MatSubAction::Notify(class UMeshInstance *, class AActor *)"
@@ -13611,7 +13611,7 @@ address,size,status,xbox,how,name
 105237c0,77,inline,,"reviewed: a struct's operator<<, which the xbox inlines into its TArray serialiser",FUN_105237c0
 10523810,851,same,00095ea3,calls,"operator<<(FArchive&, FStaticMeshTriangle&)"
 10523b70,318,same,00097bb9,vtable,virtual UStaticMesh::DetermineShaderUsage(class AActor *)
-10523cb0,3610,same,000960a3,"alike: floats -0.000977517 -0.00195695; reviewed: checked by hand: our UpdateStaticMeshInstanceLighting, the same facing and shadow traces (4 and 262144 out) and tangent light; the pc's normal is three floats where ours is packed","UStaticMeshInstance::CalculateStaticMeshLighting(class AActor *, int)"
+10523cb0,3610,same,000960a3,"alike: floats -0.000977517 -0.00195695; reviewed: checked by hand: our UpdateStaticMeshInstanceLighting, the same facing and shadow traces (4 and 262144 out) and tangent light; the pc's normal is three floats where ours is packed; the four bytes of the tangent light are truncated in both builds, ours rounded them: corrected","UStaticMeshInstance::CalculateStaticMeshLighting(class AActor *, int)"
 1052482d,29,library,,,Catch@1052482d
 1052484a,29,library,,,Catch@1052484a
 10524b10,104,same,00097d52,calls,FStaticMeshVertexStream::FStaticMeshVertexStream
@@ -14000,7 +14000,7 @@ address,size,status,xbox,how,name
 10543420,171,unused,,nothing reaches it,ATerrainInfo::ResetMove(void)
 105434ce,20,library,,,Catch@105434ce
 105434e2,29,library,,,Catch@105434e2
-10543500,7334,changed,,"reviewed: checked by hand: ATerrainInfo::Render as our RenderTerrain (xbox 0006ce7d): the sector test, the wire shader mode, the collapsed layers, the projector sectors, the lights, the pass keys and their sort, each layer's material for the three render methods, the draws and the decals. the pc leaves the projectors out of a wire view (UViewport::IsWire): ported. the pc compares eight lights where a pass keeps four when it joins passes, so it seldom joins any: speed only. the editor's part is left out","ATerrainInfo::Render(class FLevelSceneNode *, class FRenderInterface *, class FVisibilityInterface *, class FDynamicLight **, int, struct FProjectorRenderInfo **, int)"
+10543500,7334,changed,,"reviewed: checked by hand: ATerrainInfo::Render as our RenderTerrain (xbox 0006ce7d): the sector test, the wire shader mode, the collapsed layers, the projector sectors, the lights, the pass keys and their sort, each layer's material for the three render methods, the draws and the decals. the pc leaves the projectors out of a wire view (UViewport::IsWire): ported. the pc compares eight lights where a pass keeps four when it joins passes, so it seldom joins any: speed only. the editor's part is left out; the corners of a projector's box over the sectors round down in both builds, ours rounded to nearest: corrected","ATerrainInfo::Render(class FLevelSceneNode *, class FRenderInterface *, class FVisibilityInterface *, class FDynamicLight **, int, struct FProjectorRenderInfo **, int)"
 10544baf,26,library,,,Catch@10544baf
 10544bc9,11,library,,,Catch@10544bc9
 105451f0,29,library,,,Catch@105451f0
@@ -14277,7 +14277,7 @@ address,size,status,xbox,how,name
 10551b80,122,same,0005f66b,name,UCubemap::UCubemap(void)
 10551bfa,20,library,,,Catch@10551bfa
 10551c0e,30,library,,,Catch@10551c0e
-10551c30,153,same,0005f6ce,name,UEnvLightmap::UEnvLightmap(void)
+10551c30,153,changed,0005f6ce,"name; reviewed: UEnvLightmap::UEnvLightmap: the pc makes it 256 texels square, the xbox 32; ported",UEnvLightmap::UEnvLightmap(void)
 10551cc9,20,library,,,Catch@10551cc9
 10551cdd,29,library,,,Catch@10551cdd
 10551d00,133,same,0005f71d,name,UDynamicCubemap::UDynamicCubemap(void)
