@@ -18,6 +18,8 @@ running, since it cannot run here, so a "checked" frame is one that looks right,
 - `UD3DRenderDevice` (`StaticConstructor` `0x10014970`) owns the device: picking the adapter and display mode
   (`FindBestMatchingMode` `0x10018c90` inside `SetRes`), creating and resetting the device, gamma, the resource cache,
   hit testing (`PushHit`, `PopHit`), screenshots and `ReadPixels`, and the console commands of `Exec` (`0x10016c10`).
+  It asks Direct3D to leave the processor's floating point precision alone (`0x100193b5`), so the engine's x87 code
+  keeps what it does not store in double precision: where the port copies such a sum, it does it in `double`.
 - `FD3DRenderInterface` is the `FRenderInterface` the engine draws through. `SetMaterial` (`0x10027510`) turns a
   material into a list of passes, each a set of texture stages with their colour and alpha operations, a frame
   buffer blend and a fog colour. `FD3DDeferredState::Init` (`0x10028450`) keeps the device's render, texture stage

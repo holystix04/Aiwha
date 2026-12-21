@@ -3885,15 +3885,15 @@ namespace
         }
     }
 
-    // 0x001436ed (pc 0x10338390). each channel from A at 0 to B at 1, cut to a whole number as both builds'
-    // _ftol does
+    // 0x001436ed, pc (engine 0x10338390): each channel from A at 0 to B at 1, worked out unrounded and cut to a whole
+    // number. in float two equal colours could come out one level lower.
     FColor LerpColor(const FColor& A, const FColor& B, FLOAT Alpha)
     {
-        const FLOAT Inv = 1.f - Alpha;
-        const BYTE R = static_cast<BYTE>(static_cast<INT>(A.R * Inv + B.R * Alpha));
-        const BYTE G = static_cast<BYTE>(static_cast<INT>(A.G * Inv + B.G * Alpha));
-        const BYTE Blue = static_cast<BYTE>(static_cast<INT>(A.B * Inv + B.B * Alpha));
-        const BYTE Al = static_cast<BYTE>(static_cast<INT>(A.A * Inv + B.A * Alpha));
+        const DOUBLE Inv = 1.0 - Alpha;
+        const BYTE R = static_cast<BYTE>(static_cast<INT>(A.R * Inv + static_cast<DOUBLE>(B.R) * Alpha));
+        const BYTE G = static_cast<BYTE>(static_cast<INT>(A.G * Inv + static_cast<DOUBLE>(B.G) * Alpha));
+        const BYTE Blue = static_cast<BYTE>(static_cast<INT>(A.B * Inv + static_cast<DOUBLE>(B.B) * Alpha));
+        const BYTE Al = static_cast<BYTE>(static_cast<INT>(A.A * Inv + static_cast<DOUBLE>(B.A) * Alpha));
         return FColor(Blue, G, R, Al);
     }
 
@@ -6168,14 +6168,15 @@ void FCoronaRender::Render(FLevelSceneNode* SceneNode, FRenderInterface* RI)
                 const FVector RowZ = Apply(FVector(0.f, 0.f, 1.f));
                 const FVector AxisA(RowX.X, RowY.X, RowZ.X);
                 const FVector AxisB(RowX.Y, RowY.Y, RowZ.Y);
-                const FVector AxisC(RowX.Z, RowY.Z, RowZ.Z);
                 const FLOAT Facing = (1.f - Abs(AxisA | Normal)) * (1.f - Abs(AxisB | Normal));
                 const FLOAT Scale = appSqrt(Facing);
                 const FColor Faded{ FPlane(Color.X * Scale, Color.Y * Scale, Color.Z * Scale, 0.f) };
                 const FLOAT ToUnit = 1.f / 255.f;
                 Color = FPlane(Faded.R * ToUnit, Faded.G * ToUnit, Faded.B * ToUnit, Faded.A * ToUnit);
+                // pc (engine 0x104aaf10): the corona lies in the plane of the light's own x and y axes, the two that
+                // Facing is measured on
                 XAxis = AxisA;
-                YAxis = AxisC;
+                YAxis = AxisB;
             }
 
             FLOAT SizeX = Actor->DrawScale * Actor->DrawScale3D.X * DistanceScale * 512.f;
