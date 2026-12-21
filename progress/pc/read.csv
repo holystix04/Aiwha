@@ -456,7 +456,7 @@ core,10139e40,"virtual UObject::ProcessDelegate(class FName, struct FScriptDeleg
 core,1013a0c0,virtual UObject::GotoState(class FName),#90,as ours
 core,1013a3c0,"UObject::execDynArrayElement(struct FFrame &, void *)",#90,as ours
 core,1013a4f0,"UObject::execGotoLabel(struct FFrame &, void *)",#90,as ours
-core,1013a560,"UObject::execContext(struct FFrame &, void *)",#90,as ours
+core,1013a560,"UObject::execContext(struct FFrame &, void *)",#90 #124,as ours
 core,1013a660,"UObject::execStringToByte(struct FFrame &, void *)",#90,as ours
 core,1013a710,"UObject::execStringToInt(struct FFrame &, void *)",#90,as ours
 core,1013a7c0,"UObject::execStringToBool(struct FFrame &, void *)",#90,as ours
@@ -655,7 +655,7 @@ core,10154ba0,static UObject::GetLoader(int),#119,as ours
 core,10154bb0,FCompactIndex::Serialize(class FArchive &),#95,as ours
 core,101562e0,"UObject::GetPathName(class UObject *, char *) const",#119,as ours
 core,101563d0,UObject::GetFullName(char *) const,#119,as ours
-core,101564a0,UObject::ConditionalDestroy(void),#119,as ours
+core,101564a0,UObject::ConditionalDestroy(void),#124 #119,as ours
 core,10156560,UObject::ConditionalPostLoad(void),#119,as ours
 core,10156630,virtual UObject::Modify(void),#119,as ours
 core,101566d0,virtual UObject::Serialize(class FArchive &),#90 #95,as ours
@@ -694,7 +694,7 @@ core,1015afd0,TestReach,#90,as ours
 core,1015b0f0,FArchiveTagUsed::SerializeName,#90,as ours
 core,1015b1d0,"virtual UTextBuffer::Serialize(char const *, enum EName)",#119,as ours
 core,1015b270,static UObject::SetLanguage(char const *),#119,as ours
-core,1015b660,virtual UObject::Destroy(void),#90,as ours
+core,1015b660,virtual UObject::Destroy(void),#90 #124,as ours
 core,1015b760,virtual UObject::~UObject(void),#90,as ours
 core,1015b8d0,static UObject::ProcessRegistrants(void),#119,as ours
 core,1015bb10,FArchiveSaveTagExports::Process,#90,as ours
@@ -1888,7 +1888,7 @@ engine,10321df0,virtual AProjectile::IsAProjectile(void),#108,as ours
 engine,10321ed0,virtual AProjector::PostEditChange(void),#91,as ours
 engine,10321ef0,virtual AProjector::PostEditLoad(void),#123,port:
 engine,10321f10,virtual AProjector::PostEditMove(void),#91,as ours
-engine,10321f70,virtual AProjector::Destroy(void),#91,as ours
+engine,10321f70,virtual AProjector::Destroy(void),#91 #124,as ours
 engine,10321f90,virtual AProjector::TickSpecial(float),#109,as ours
 engine,10321fb0,AProjector::AProjector(void),#109,as ours
 engine,10323460,"virtual UParticleEmitter::UpdateParticle(float, int)",#123,as ours
@@ -3498,7 +3498,7 @@ engine,1043de10,virtual AActor::PostLoadBeginPlayEx(void),#95,as ours
 engine,1043de50,virtual AVolume::SetVolumes(void),#108,as ours
 engine,1043de60,virtual ALevelInfo::SetVolumes(void),#108,as ours
 engine,1043df00,CompareHits,#123,as ours
-engine,1043e0d0,virtual ULevel::CleanupDestroyed(int),#81,as ours
+engine,1043e0d0,virtual ULevel::CleanupDestroyed(int),#81 #124,as ours
 engine,1043e280,virtual AActor::NotifyBumpEx(class AActor *),#108,as ours
 engine,1043e290,virtual APawn::NotifyBumpEx(class AActor *),#108,as ours
 engine,1043e2e0,"virtual ULevel::SinglePointCheck(struct FCheckResult &, class FVector const &, class FVector const &, unsigned long, class ALevelInfo *, int)",#84,as ours
@@ -3516,7 +3516,7 @@ engine,104423c0,"virtual ULevel::CheckEncroachment(class AActor *, class FVector
 engine,10442c00,"virtual ULevel::SingleLineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long, class FVector const &)",#84,as ours
 engine,10442d50,"virtual AActor::SetZone(int, int)",#81,as ours
 engine,10442f20,"virtual APawn::SetZone(int, int)",#108,as ours
-engine,10443280,"virtual ULevel::DestroyActor(class AActor *, int)",#81,as ours
+engine,10443280,"virtual ULevel::DestroyActor(class AActor *, int)",#81 #124,as ours
 engine,10443a20,"virtual ULevel::SpawnActor(class UClass *, class FName, class FVector const &, class FRotator, class AActor *, int, int, class AActor *, class APawn *)",#81,as ours
 engine,10443f00,virtual AActor::SetVolumes(void),#81,as ours
 engine,104440b0,"virtual ULevel::MultiPointCheck(class FMemStack &, class FVector const &, class FVector const &, unsigned long, class ALevelInfo *, int, int, int)",#84,as ours
@@ -4010,7 +4010,7 @@ engine,1049d570,"virtual UProjectorPrimitive::PointCheck(struct FCheckResult &, 
 engine,1049d950,"virtual UProjectorPrimitive::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)",#112 #109,as ours
 engine,1049e5e0,"virtual AProjector::UpdateParticleMaterial(class UParticleMaterial *, int)",#91 #104 #109,as ours
 engine,1049e6c0,"AProjector::execDetachActor(struct FFrame &, void *)",#91 #109,as ours
-engine,1049e8a0,virtual AProjector::Detach(int),#91 #109,as ours
+engine,1049e8a0,virtual AProjector::Detach(int),#91 #109 #124,as ours
 engine,1049e9a0,virtual AProjector::Abandon(void),#91 #109,as ours
 engine,1049ed10,FStaticMeshProjectorBuilder::Clip,#112 #109,as ours
 engine,1049f460,FProjectorRenderInfo::GetMaterial,#30 #109,as ours
@@ -4020,7 +4020,7 @@ engine,1049f8d0,FProjectorRenderInfo::UpdateMultiMaterial,#112,as ours
 engine,1049fa20,"AProjector::execAttachActor(struct FFrame &, void *)",#91 #109,as ours
 engine,1049fbf0,FStaticMeshProjectorBuilder::AddClippedTriangle,#112 #109,as ours
 engine,1049ffb0,FTriangleClipper::FTriangleClipper,#30 #109,as ours
-engine,104a0de0,virtual AProjector::Attach(void),#30 #112 #109,fixed
+engine,104a0de0,virtual AProjector::Attach(void),#30 #112 #109 #124,fixed
 engine,104a1460,AProjector::Update(void),#91 #109,as ours
 engine,104a1530,UReachSpec::Init(void),#108,as ours
 engine,104a1550,UReachSpec::operator<=(class UReachSpec const &),#108,as ours
@@ -4432,7 +4432,7 @@ engine,104fbb90,"UShadowBitmapMaterial::ClearShadowBitmap(class FRenderTarget *,
 engine,104fbdb0,"FShadowSceneNode::FShadowSceneNode(class UViewport *, class FRenderTarget *, class AActor *, class AActor *, class FVector const &, class FRotator const &, float)",#112,as ours
 engine,104fbdf0,virtual FShadowSceneNode::FilterAttachment(class AActor *),#123,as ours
 engine,104fc0b0,FUN_104fc0b0,#112,as ours
-engine,104fc230,AShadowProjector::UpdateShadow(void),#112 #109,as ours
+engine,104fc230,AShadowProjector::UpdateShadow(void),#112 #109 #124,port:
 engine,104fc650,virtual UShadowBitmapMaterial::GetRenderInterface(void),#112,as ours
 engine,104fc760,FShadowRenderInterface::SetMaterial,#123,as ours
 engine,104fc8a0,"UShadowBitmapMaterial::BlurTarget(class UViewport *, class FRenderInterface *, class FAuxRenderTarget *, class FAuxRenderTarget *)",#48,fixed
