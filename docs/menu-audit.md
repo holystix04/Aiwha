@@ -149,9 +149,96 @@ No fault in the port's own code (`src/Port`) was found in what this pass reached
   `SETRES` or `AA`, did nothing without a word. The README's development part says so, and that the sequence's times
   are real seconds where `AIWHA_AUTOTEST` counts game seconds.
 
+## Second pass
+
+The same method, on `main` at `d91cc0b` (#47, before #46: the render device's `Flush` still keeps the textures it
+has uploaded). Up to three runs went at once, each from its own run copy with its own user folder.
+
+### New campaigns and difficulty
+
+NEW GAME asks for no difficulty: it starts PRO at once with the one set in Options › Game. `STATE` now logs the
+difficulty in force on the player (`DifficultyDamageModifier`, `MeleeAimingHelp`).
+
+| Difficulty set | In force in PRO after NEW GAME |
+|---|---|
+| EASY (left once from MEDIUM) | damage modifier 0.25 |
+| MEDIUM (the default) | 1.0 |
+| HARD (right once) | 1.75 |
+| Right again from HARD | goes round to EASY, 0.25 |
+
+`MeleeAimingHelp` is a byte, and was 0 at every level. The game's ini gives it as 0.75, which a byte reads as 0; that
+is the game's data, the same on the PC.
+
+### Saves
+
+| Control | Result |
+|---|---|
+| SAVE GAME: NEW | Works: each press writes a new save named after the campaign and a number, listed with its date |
+| SAVE GAME: Enter on the autosave | Refused with a warning box, as the screen means it to be |
+| SAVE GAME: OVERWRITE | Asks first (NO focused); YES rewrites that save, and its date changes |
+| SAVE GAME: DELETE | Asks first; YES removes that save's folder and nothing else |
+| LOAD GAME (main menu): DELETE | The same |
+| LOAD GAME: pick a row by mouse, SELECT | Works: that save loads, and `STATE` reads the player back where it was saved |
+| LOAD GAME: Up and Down | Did not move the selection from the first row; Enter then loaded the first save. Mouse selection works. Not judged against the PC: the list's keys are the menu script's, and the scroll area's native key handling (`xinterface.dll` `10710530`) is reviewed as the same as the port's |
+| Dates in the lists | The save file's time. A copy made without keeping times shows the copy's time |
+
+### Profiles
+
+| Control | Result |
+|---|---|
+| DELETE on the active profile | Refused with a warning box |
+| DELETE on another profile, YES | Works: `Save/Profile_<name>` goes; nothing else in the user folder changes (the other profile and its saves stay) |
+| `PROFILE NEW` | Makes the new profile the active one, so the profile screen's pick has to come after it |
+
+### In a level
+
+| Control | Result |
+|---|---|
+| RESTART LEVEL, YES | Works: the map loads again (`?restart`), the player at the start |
+| END MISSION, YES | Works: back to the main menu; LOAD GAME and a save put the player back in the map |
+| QUIT PROGRAM, YES | Works: the game exits with status 0 |
+| QUIT (main menu) | Asks first: NO stays, YES exits with status 0 |
+| Pause menu layout | Its entries move down when the map shows a heading at the top of the screen, as well as when QUICK LOAD is added |
+| Options › Graphics: resolution | Works as in the menus: APPLY, YES; the view becomes 1152x864 and is saved |
+| Options › Graphics: texture quality | With a level loaded the change shows APPLY, and DONE asks with the countdown; YES saves every `TextureDetail*` key (HIGHEST to MEDIUM saved `Normal`), and the countdown running out puts the old level back. Whether the textures shown change was not judged on this build (before #46) |
+| Options › Controls: rebind | Takes effect at once: `PLAYER KEYBINDING K` answers MoveForward and `KEYBINDING W` nothing, right after DONE |
+| Options › Sound: music volume | Steps to 0 and saves, as in the menus |
+
+### SET RECOMMENDED and the presets
+
+Graphics quality stepped left from HIGHEST shows HIGH, MEDIUM, LOW and LOWEST, and stops at LOWEST. The values each
+shows (size, texture detail, character detail, bloom, blur, projectors, squad shadows) are those of the
+`GraphicsQuality*` section of that name in `Aiwha.ini`, which the menu's script copies; changing any row after shows
+CUSTOM. SET RECOMMENDED puts back the section `[VideoSettings] DefaultConfig` names (`GraphicsQualityHighest` in the
+port), size included, and DONE then asks with the countdown.
+
+Saving the graphics screen also writes `Gamma=1.1` when it was 1.0. The screen shows brightness as the normalized gamma
+in tenths, rounded, and writes that back; both natives (`GetNormalizedGamma` `103ec6f0`, `SetNormalizedGamma`
+`103ec7b0`, `engine.dll`) are reviewed as the same as the PC's, so the PC did the same.
+
+### Multiplayer screens
+
+| Screen | Result |
+|---|---|
+| MULTIPLAYER | LAN, INTERNET, CONNECT TO IP, CUSTOMIZE, PROFILES and BACK draw and open |
+| LAN | CREATE LAN GAME and JOIN LAN GAME draw |
+| CREATE LAN GAME (the map list) | The game type, the server name box (typed into), the available and selected map lists, ADD ALL and CLEAR ALL by keyboard, and BACK, SETTINGS and BEGIN draw and take focus |
+| SETTINGS (the host options) | Time limit, score limit, max players (goes round from 8 to 2), game speed, respawn delay and the dedicated server option step by keyboard; CANCEL, RESTORE INITIAL and DONE draw. BEGIN and the dedicated server were driven with #26 and #42 |
+| CUSTOMIZE | Each part steps and the model shown changes (a skin step changed it at once); APPLY and BACK draw |
+| Player name and team | The player's name is the profile's (`Name=` in the travel URL); the team is picked in the match's own team menu, which `teamhost` and `teamclient` drive (#26) |
+
+### Full screen
+
+| Control | Result |
+|---|---|
+| Alt+Enter | Works: from an 800x600 window to full screen at the desktop's size, and back to 800x600 (`EndFullscreen`), on the offscreen driver |
+| Full screen in a hidden compositor | Not done |
+
+`AIWHA_KEY_SEQ` now gives the keys it presses the Alt modifier while a scripted `0x12` is held, so
+`0x12@37-38.5,0x0d@37.5-37.8` is Alt+Enter; before, a scripted Enter never carried Alt.
+
 ## Not done
 
-New campaigns at each difficulty, the load and save menus with several saves, deleting a profile, RESTART LEVEL, END
-MISSION and back in, options changed with a level loaded, SET RECOMMENDED and the quality presets, the multiplayer
-option screens (player name, customize, host settings), and full screen in a hidden compositor. A next pass can start
-from the method above.
+Full screen in a hidden compositor (sway's headless backend is on this machine; not tried), whether a texture detail
+change shows in a level once #46 is in, and the multiplayer screens' BEGIN and dedicated server again (driven with #26
+and #42).

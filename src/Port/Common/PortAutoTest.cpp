@@ -1435,6 +1435,11 @@ void PortSaveStateCommand(UEngine* Engine, const char* Command)
     INT Actors = 0;
     for (INT i = 0; i < Game->GLevel->Actors.Num(); i++)
         Actors += Game->GLevel->Actors[i] && !Game->GLevel->Actors[i]->bDeleteMe;
+    // the difficulty in force, as the game options' SetDifficultyLevel leaves it on the player
+    const FLOAT* Damage = FieldPtr<FLOAT>(PC, TEXT("DifficultyDamageModifier"));
+    const BYTE* MeleeHelp = FieldPtr<BYTE>(PC, TEXT("MeleeAimingHelp"));
+    GLog->Logf(TEXT("SaveState: %s difficulty damage=%.2f melee help=%d"), Command + (strncmp(Command, "STATE ", 6) ? 0 : 6),
+        Damage ? *Damage : -1.f, MeleeHelp ? (INT)*MeleeHelp : -1);
     GLog->Logf(TEXT("SaveState: %s profile=%s map=%s pos=%.0f,%.0f,%.0f yaw=%d health=%.0f shields=%.0f progress=%d time=%.1f actors=%d items=[%s] squad=[%s]"),
         Command + (strncmp(Command, "STATE ", 6) ? 0 : 6), GProfileManager ? *GProfileManager->GetCurrentProfileName() : TEXT(""), Game->GLevel->GetOuter()->GetName(), Pawn ? Pawn->Location.X : 0.f, Pawn ? Pawn->Location.Y : 0.f,
         Pawn ? Pawn->Location.Z : 0.f, PC->Rotation.Yaw & 0xffff, Pawn ? Pawn->Health : -1.f, Pawn ? Pawn->Shields : -1.f, PC->LevelProgress,

@@ -797,13 +797,17 @@ std::vector<FKeySeqItem>& KeySequence()
 void StepKeySequence()
 {
     const double Now = Seconds();
+    // a scripted alt (0x12) held at the time counts for the other keys, so "0x12@40-41,0x0d@40.3-40.5" is alt+enter
+    bool Alt = false;
+    for (const FKeySeqItem& Item : KeySequence())
+        Alt |= Item.Key == 0x12 && Now >= Item.Start && Now < Item.End;
     for (FKeySeqItem& Item : KeySequence())
     {
         const bool Down = Now >= Item.Start && Now < Item.End;
         if (Down == Item.Down)
             continue;
         Item.Down = Down;
-        QueueKey(Down ? KEY_Down : KEY_Up, Item.Key);
+        QueueKey(Down ? KEY_Down : KEY_Up, Item.Key, Alt && Item.Key != 0x12);
         if (Down && Item.Key >= 'A' && Item.Key <= 'Z')
             QueueKey(KEY_Char, tolower(Item.Key));
         else if (Down && (Item.Key == 0x08 || Item.Key == 0x09 || Item.Key == 0x1b || Item.Key == 0x20 || (Item.Key >= '0' && Item.Key <= '9')))
