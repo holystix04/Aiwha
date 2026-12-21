@@ -296,7 +296,9 @@ address,size,status,xbox,how,name
 1070c58f,20,library,,,Catch@1070c58f
 1070c5a3,30,library,,,Catch@1070c5a3
 1070c5d0,406,same,0023fc0d,by hand,AMenuBase::NextLeft
+1070c770,406,new,,,FUN_1070c770
 1070c910,406,same,0023fd99,by hand,AMenuBase::NextUp
+1070cab0,406,new,,,FUN_1070cab0
 1070cc50,126,same,00240363,name,"AMenuBase::SelectWidget(struct FMenuButtonEnum *, class FName)"
 1070ccce,20,library,,,Catch@1070ccce
 1070cce2,30,library,,,Catch@1070cce2
@@ -871,11 +873,54 @@ address,size,status,xbox,how,name
 1071ae0a,6,library,,,MSVCR71.DLL::__dllonexit
 1071ae16,6,library,,,MSVCR71.DLL::initterm
 1071ae1c,61,library,,reviewed: the c runtime's start-up code: __RTC_Initialize,__RTC_Initialize
+1071ae60,61,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1071ae60
+1071aeb0,10,library,,,FUN_1071aeb0
+1071aec0,10,library,,,FUN_1071aec0
+1071aed0,10,library,,,FUN_1071aed0
 1071aee0,9,library,,,Unwind@1071aee0
 1071aee9,26,library,,,Unwind@1071aee9
+1071af10,10,library,,,FUN_1071af10
+1071af20,10,library,,,FUN_1071af20
+1071af30,10,library,,,FUN_1071af30
+1071af40,10,library,,,FUN_1071af40
+1071af50,10,library,,,FUN_1071af50
+1071af60,10,library,,,FUN_1071af60
+1071af70,10,library,,,FUN_1071af70
+1071af80,10,library,,,FUN_1071af80
+1071af90,10,library,,,FUN_1071af90
+1071afa0,10,library,,,FUN_1071afa0
+1071afb0,10,library,,,FUN_1071afb0
+1071afc0,10,library,,,FUN_1071afc0
+1071afd0,10,library,,,FUN_1071afd0
+1071afe0,10,library,,,FUN_1071afe0
 1071aff0,9,library,,,Unwind@1071aff0
 1071aff9,9,library,,,Unwind@1071aff9
 1071b002,9,library,,,Unwind@1071b002
+1071b020,10,library,,,FUN_1071b020
+1071b030,10,library,,,FUN_1071b030
+1071b040,10,library,,,FUN_1071b040
+1071b050,10,library,,,FUN_1071b050
+1071b060,10,library,,,FUN_1071b060
+1071b070,10,library,,,FUN_1071b070
+1071b080,10,library,,,FUN_1071b080
+1071b090,10,library,,,FUN_1071b090
+1071b0a0,10,library,,,FUN_1071b0a0
+1071b0b0,10,library,,,FUN_1071b0b0
+1071b0c0,10,library,,,FUN_1071b0c0
+1071b0d0,10,library,,,FUN_1071b0d0
+1071b0e0,10,library,,,FUN_1071b0e0
+1071b0f0,10,library,,,FUN_1071b0f0
+1071b100,10,library,,,FUN_1071b100
+1071b110,10,library,,,FUN_1071b110
+1071b120,10,library,,,FUN_1071b120
+1071b130,10,library,,,FUN_1071b130
+1071b140,10,library,,,FUN_1071b140
+1071b150,10,library,,,FUN_1071b150
+1071b160,10,library,,,FUN_1071b160
+1071b170,10,library,,,FUN_1071b170
+1071b180,10,library,,,FUN_1071b180
+1071b190,10,library,,,FUN_1071b190
+1071b1a0,10,library,,,FUN_1071b1a0
 1071b1b0,9,library,,,Unwind@1071b1b0
 1071b1b9,9,library,,,Unwind@1071b1b9
 1071b1c2,9,library,,,Unwind@1071b1c2
@@ -883,18 +928,53 @@ address,size,status,xbox,how,name
 1071b1d4,9,library,,,Unwind@1071b1d4
 1071b1dd,9,library,,,Unwind@1071b1dd
 1071b1e6,9,library,,,Unwind@1071b1e6
+1071b200,10,library,,,FUN_1071b200
+1071b210,10,library,,,FUN_1071b210
+1071b220,10,library,,,FUN_1071b220
+1071b230,10,library,,,FUN_1071b230
+1071b240,10,library,,,FUN_1071b240
+1071b250,10,library,,,FUN_1071b250
+1071b260,10,library,,,FUN_1071b260
+1071b270,10,library,,,FUN_1071b270
+1071b280,10,library,,,FUN_1071b280
+1071b290,10,library,,,FUN_1071b290
 1071b2a0,9,library,,,Unwind@1071b2a0
 1071b2c0,14,library,,,Unwind@1071b2c0
+1071b2e0,10,library,,,FUN_1071b2e0
 1071b2f0,9,library,,,Unwind@1071b2f0
 1071b2f9,9,library,,,Unwind@1071b2f9
+1071b310,10,library,,,FUN_1071b310
+1071b320,10,library,,,FUN_1071b320
+1071b330,10,library,,,FUN_1071b330
+1071b340,10,library,,,FUN_1071b340
+1071b350,10,library,,,FUN_1071b350
+1071b360,10,library,,,FUN_1071b360
+1071b370,10,library,,,FUN_1071b370
+1071b380,10,library,,,FUN_1071b380
+1071b390,10,library,,,FUN_1071b390
+1071b3a0,10,library,,,FUN_1071b3a0
+1071b3b0,10,library,,,FUN_1071b3b0
 1071b3c0,8,library,,,Unwind@1071b3c0
 1071b3c8,9,library,,,Unwind@1071b3c8
 1071b3e0,9,library,,,Unwind@1071b3e0
+1071b400,10,library,,,FUN_1071b400
+1071b410,10,library,,,FUN_1071b410
+1071b420,10,library,,,FUN_1071b420
+1071b430,10,library,,,FUN_1071b430
+1071b440,10,library,,,FUN_1071b440
+1071b450,10,library,,,FUN_1071b450
 1071b460,9,library,,,Unwind@1071b460
+1071b480,10,library,,,FUN_1071b480
+1071b490,10,library,,,FUN_1071b490
 1071b4a0,14,library,,,Unwind@1071b4a0
 1071b4c0,14,library,,,Unwind@1071b4c0
 1071b4e0,8,library,,,Unwind@1071b4e0
+1071b500,10,library,,,FUN_1071b500
+1071b510,10,library,,,FUN_1071b510
 1071b520,9,library,,,Unwind@1071b520
+1071b540,10,library,,,FUN_1071b540
+1071b550,10,library,,,FUN_1071b550
+1071b560,10,library,,,FUN_1071b560
 1071b570,8,library,,,Unwind@1071b570
 1071b578,9,library,,,Unwind@1071b578
 1071b581,26,library,,,Unwind@1071b581
@@ -906,14 +986,59 @@ address,size,status,xbox,how,name
 1071b601,9,library,,,Unwind@1071b601
 1071b60a,9,library,,,Unwind@1071b60a
 1071b613,9,library,,,Unwind@1071b613
+1071b630,10,library,,,FUN_1071b630
+1071b640,10,library,,,FUN_1071b640
+1071b650,10,library,,,FUN_1071b650
+1071b660,10,library,,,FUN_1071b660
+1071b670,10,library,,,FUN_1071b670
+1071b680,10,library,,,FUN_1071b680
+1071b690,10,library,,,FUN_1071b690
 1071b6a0,9,library,,,Unwind@1071b6a0
 1071b6c0,9,library,,,Unwind@1071b6c0
 1071b6c9,9,library,,,Unwind@1071b6c9
 1071b6d2,9,library,,,Unwind@1071b6d2
+1071b6f0,10,library,,,FUN_1071b6f0
+1071b700,10,library,,,FUN_1071b700
 1071b710,8,library,,,Unwind@1071b710
 1071b718,9,library,,,Unwind@1071b718
+1071b730,10,library,,,FUN_1071b730
+1071b740,10,library,,,FUN_1071b740
+1071b750,10,library,,,FUN_1071b750
+1071b760,10,library,,,FUN_1071b760
+1071b770,10,library,,,FUN_1071b770
+1071b780,10,library,,,FUN_1071b780
+1071b790,10,library,,,FUN_1071b790
+1071b7a0,10,library,,,FUN_1071b7a0
+1071b7b0,10,library,,,FUN_1071b7b0
+1071b7c0,10,library,,,FUN_1071b7c0
+1071b7d0,10,library,,,FUN_1071b7d0
+1071b7e0,10,library,,,FUN_1071b7e0
+1071b7f0,10,library,,,FUN_1071b7f0
+1071b800,10,library,,,FUN_1071b800
 1071b810,9,library,,,Unwind@1071b810
+1071b830,10,library,,,FUN_1071b830
+1071b840,10,library,,,FUN_1071b840
+1071b850,10,library,,,FUN_1071b850
+1071b860,10,library,,,FUN_1071b860
+1071b870,10,library,,,FUN_1071b870
+1071b880,10,library,,,FUN_1071b880
+1071b890,10,library,,,FUN_1071b890
+1071b8a0,10,library,,,FUN_1071b8a0
+1071b8b0,10,library,,,FUN_1071b8b0
+1071b8c0,10,library,,,FUN_1071b8c0
+1071b8d0,10,library,,,FUN_1071b8d0
+1071b8e0,10,library,,,FUN_1071b8e0
+1071b8f0,10,library,,,FUN_1071b8f0
 1071b900,14,library,,,Unwind@1071b900
+1071b920,10,library,,,FUN_1071b920
+1071b930,10,library,,,FUN_1071b930
+1071b940,10,library,,,FUN_1071b940
+1071b950,10,library,,,FUN_1071b950
+1071b960,10,library,,,FUN_1071b960
+1071b970,10,library,,,FUN_1071b970
+1071b980,10,library,,,FUN_1071b980
+1071b990,10,library,,,FUN_1071b990
+1071b9a0,10,library,,,FUN_1071b9a0
 1071b9b0,12,library,,,Unwind@1071b9b0
 1071b9d0,12,library,,,Unwind@1071b9d0
 1071b9f0,8,library,,,Unwind@1071b9f0
@@ -955,6 +1080,15 @@ address,size,status,xbox,how,name
 1071bce0,9,library,,,Unwind@1071bce0
 1071bd00,9,library,,,Unwind@1071bd00
 1071bd20,9,library,,,Unwind@1071bd20
+1071bd40,10,library,,,FUN_1071bd40
+1071bd50,10,library,,,FUN_1071bd50
+1071bd60,10,library,,,FUN_1071bd60
+1071bd70,10,library,,,FUN_1071bd70
+1071bd80,10,library,,,FUN_1071bd80
+1071bd90,10,library,,,FUN_1071bd90
+1071bda0,10,library,,,FUN_1071bda0
+1071bdb0,10,library,,,FUN_1071bdb0
+1071bdc0,10,library,,,FUN_1071bdc0
 1071bdd0,9,library,,,Unwind@1071bdd0
 1071bdd9,14,library,,,Unwind@1071bdd9
 1071bde7,14,library,,,Unwind@1071bde7
@@ -1095,6 +1229,7 @@ address,size,status,xbox,how,name
 1071c5a3,15,library,,,Unwind@1071c5a3
 1071c5b2,15,library,,,Unwind@1071c5b2
 1071c5c1,15,library,,,Unwind@1071c5c1
+1071c5d0,10,library,,,FUN_1071c5d0
 1071c5e0,8,library,,,Unwind@1071c5e0
 1071c5e8,14,library,,,Unwind@1071c5e8
 1071c5f6,14,library,,,Unwind@1071c5f6
@@ -1236,4 +1371,13 @@ address,size,status,xbox,how,name
 1071d330,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_1071d330
 1071d350,134,same,002d10bb,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d350
 1071d3e0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1071d3e0
-1071d3f0,11,inline,,reviewed: a static destructor IMPLEMENT_CLASS's class object registers with atexit,FUN_1071d3f0
+1071d3f0,11,inline,,compiler-generated: destroys a global object at exit (atexit registers it); reviewed: a static destructor IMPLEMENT_CLASS's class object registers with atexit,FUN_1071d3f0
+1071d400,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1071d400
+1071d410,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1071d410
+1071d420,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1071d420
+1071d430,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1071d430
+1071d440,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1071d440
+1071d450,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1071d450
+1071d460,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1071d460
+1071d470,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1071d470
+1071d480,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1071d480

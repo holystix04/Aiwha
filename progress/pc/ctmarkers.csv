@@ -406,3 +406,14 @@ address,size,status,xbox,how,name
 10008310,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10008310
 10008320,136,same,002d0582,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10008320
 100083b0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_100083b0
+100083c0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_100083c0
+100083d0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_100083d0
+100083e0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_100083e0
+100083f0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_100083f0
+10008400,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10008400
+10008410,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10008410
+10008420,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10008420
+10008430,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10008430
+10008440,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10008440
+10008450,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10008450
+10008460,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10008460

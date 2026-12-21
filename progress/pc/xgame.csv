@@ -1,29 +1,37 @@
 address,size,status,xbox,how,name
+10701000,19,new,,,FUN_10701000
 10701020,151,same,000b2776,name; reviewed: checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too,UDumpGameListCommandlet::Main
 107010b7,20,library,,,Catch@107010b7
 107010cb,30,library,,,Catch@107010cb
 107010f0,18,inline,,nothing reaches it; reviewed: frees memory through GMalloc; appFree in our headers,FUN_107010f0
-10701140,19,inline,,nothing reaches it; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701140
+10701140,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701140
 10701160,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10701160
 10701190,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_10701190
+107011f0,10,new,,,FUN_107011f0
+10701200,19,new,,,FUN_10701200
 10701220,223,same,000a941c,"name: calls 2/6; code 0.25; reviewed: checked by hand: reads two tokens and passes them to UxUtil::GenerateMapList, which is empty on the pc too",UDumpMapListCommandlet::Main
 107012ff,20,library,,,Catch@107012ff
 10701313,30,library,,,Catch@10701313
-10701370,19,inline,,nothing reaches it; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701370
+10701370,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701370
 10701390,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10701390
 107013c0,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_107013c0
+10701420,10,new,,,FUN_10701420
+10701430,19,new,,,FUN_10701430
 10701450,151,same,00060aa6,name; reviewed: checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too,UDumpMutatorListCommandlet::Main
 107014e7,20,library,,,Catch@107014e7
 107014fb,30,library,,,Catch@107014fb
-10701550,19,inline,,nothing reaches it; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701550
+10701550,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701550
 10701570,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10701570
 107015a0,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_107015a0
+10701600,10,new,,,FUN_10701600
+10701610,19,new,,,FUN_10701610
 10701630,151,same,000a46d1,name; reviewed: checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too,UDumpWeaponListCommandlet::Main
 107016c7,20,library,,,Catch@107016c7
 107016db,30,library,,,Catch@107016db
-10701730,19,inline,,nothing reaches it; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701730
+10701730,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701730
 10701750,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10701750
 10701780,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_10701780
+107017e0,10,new,,,FUN_107017e0
 107017f0,17,library,,,_DllMain@12
 10701810,29,inline,,"nothing reaches it; reviewed: copies array elements, from our headers' templates",FUN_10701810
 10701900,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UDecoText::StaticClass(void)
@@ -260,6 +268,7 @@ address,size,status,xbox,how,name
 10707a3c,6,library,,,MSVCR71.DLL::terminate
 10707a44,59,library,,,__SEH_prolog
 10707a7f,17,library,,,__SEH_epilog
+10707a90,6,library,,,FUN_10707a90
 10707a9c,6,library,,,MSVCR71.DLL::initterm
 10707aa2,61,library,,reviewed: c runtime,__RTC_Initialize
 10707b30,6,library,,,MSVCR71.DLL::__CppXcptFilter
@@ -356,9 +365,16 @@ address,size,status,xbox,how,name
 107080c1,12,library,,,Unwind@107080c1
 107080cd,12,library,,,Unwind@107080cd
 107080d9,12,library,,,Unwind@107080d9
+107080f0,10,library,,,FUN_107080f0
+10708100,10,library,,,FUN_10708100
+10708110,10,library,,,FUN_10708110
+10708120,10,library,,,FUN_10708120
+10708130,10,library,,,FUN_10708130
+10708140,10,library,,,FUN_10708140
 10708150,9,library,,,Unwind@10708150
 10708159,12,library,,,Unwind@10708159
 10708165,11,library,,,Unwind@10708165
+10708170,10,library,,,FUN_10708170
 10708180,9,library,,,Unwind@10708180
 107081a0,9,library,,,Unwind@107081a0
 107081a9,11,library,,,Unwind@107081a9
@@ -371,13 +387,21 @@ address,size,status,xbox,how,name
 10708229,12,library,,,Unwind@10708229
 10708240,8,library,,,Unwind@10708240
 10708260,8,library,,,Unwind@10708260
+10708280,10,library,,,FUN_10708280
+10708290,10,library,,,FUN_10708290
+107082a0,10,library,,,FUN_107082a0
 107082b0,9,library,,,Unwind@107082b0
+107082d0,10,library,,,FUN_107082d0
+107082e0,10,library,,,FUN_107082e0
 107082f0,9,library,,,Unwind@107082f0
 10708310,8,library,,,Unwind@10708310
+10708330,10,library,,,FUN_10708330
 10708340,8,library,,,Unwind@10708340
 10708348,11,library,,,Unwind@10708348
 10708353,11,library,,,Unwind@10708353
 1070835e,11,library,,,Unwind@1070835e
+10708380,10,library,,,FUN_10708380
+10708390,10,library,,,FUN_10708390
 107083a0,8,library,,,Unwind@107083a0
 107083c0,8,library,,,Unwind@107083c0
 107083e0,8,library,,,Unwind@107083e0
@@ -408,6 +432,8 @@ address,size,status,xbox,how,name
 10708502,9,library,,,Unwind@10708502
 10708520,9,library,,,Unwind@10708520
 10708540,9,library,,,Unwind@10708540
+10708560,10,library,,,FUN_10708560
+10708570,10,library,,,FUN_10708570
 10708580,8,library,,,Unwind@10708580
 107085a0,9,library,,,Unwind@107085a0
 107085c0,8,library,,,Unwind@107085c0
@@ -431,3 +457,11 @@ address,size,status,xbox,how,name
 10708a80,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10708a80
 10708a90,131,same,002c9094,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10708a90
 10708b20,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10708b20
+10708b30,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10708b30
+10708b40,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10708b40
+10708b50,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10708b50
+10708b60,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10708b60
+10708b70,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10708b70
+10708b80,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10708b80
+10708b90,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10708b90
+10708ba0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10708ba0
