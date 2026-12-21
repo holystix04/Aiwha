@@ -27,6 +27,9 @@
 #include "EngineClasses.h"
 #include "UnEngineGlobals.h"
 
+// the levels LoadMap has loaded (UnGame.cpp)
+extern INT GPortLevelLoads;
+
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -178,6 +181,7 @@ struct FServerTest
     std::vector<std::pair<double, std::string>> Commands;
     size_t NextCommand = 0;
     ULevel* Level = nullptr;
+    INT LevelLoad = 0;
     std::string LevelName, LastLine, LastScores, LastPings, LastWait;
     INT Turn = 0;
     bool bExited = false;
@@ -360,8 +364,9 @@ struct FServerTest
         if (!Current)
             return;
         const std::string Name = Current->GetOuter()->GetName();
-        if (Current != Level || Name != LevelName)
+        if (Current != Level || GPortLevelLoads != LevelLoad || Name != LevelName)
         {
+            LevelLoad = GPortLevelLoads;
             GLog->Logf(TEXT("NT: server level %s"), Name.c_str());
             Level = Current;
             LevelName = Name;
@@ -501,6 +506,7 @@ struct FClientTest
 {
     double Seconds = 0.0, Start = 0.0, NextPress = 0.0, NextPing = 0.0, LevelStart = 0.0;
     ULevel* Level = nullptr;
+    INT LevelLoad = 0;
     std::string LevelName, LastLine, LastScores, LastPings, LastMenu;
     bool bExited = false, bFight = false;
     FClientFight Fight;
@@ -527,8 +533,9 @@ struct FClientTest
         if (!Current || !Viewport)
             return;
         const std::string Name = Current->GetOuter()->GetName();
-        if (Current != Level || Name != LevelName)
+        if (Current != Level || GPortLevelLoads != LevelLoad || Name != LevelName)
         {
+            LevelLoad = GPortLevelLoads;
             GLog->Logf(TEXT("NT: client level %s"), Name.c_str());
             Level = Current;
             LevelName = Name;

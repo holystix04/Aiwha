@@ -32,10 +32,18 @@ and last, when --seconds of game time have gone, to the level-skip cheat; the re
 before ended with, until the menus' map is reached (or the map --until names). --save-check <s> quick-saves each map s seconds in and loads that
 save 20 s later, and the report compares the player's state before and after.
 
+A run that stops is ended and reported as hung, not waited on. The port logs something at least every ten seconds while
+it runs, so a log silent for --stall seconds (60) means the game thread does not come round; a game clock that stands
+still for four times as long, with the log going on, means something keeps the map paused. Either way gdb takes every
+thread's stack twice, three seconds apart, into <map>/hang.txt, and the report says whether the game thread was in the
+same place both times and how much processor time it used: one stack alone cannot tell a stuck call from a frame like
+any other. A core would hold the game's memory, so none is made.
+
 The frames are pictures of the game: look at them, never commit them.
 """
 
 import argparse
+import ctypes
 import html
 import json
 import os
@@ -58,6 +66,9 @@ CACHE = Path(os.environ.get("AIWHA_CACHE", Path.home() / ".cache" / "aiwha"))
 # the single-player maps: the prologue, the three campaigns with their briefings, the epilogue and the menus' map
 CAMPAIGN = re.compile(r"^(pro|epilogue|entry|(geo|ras|yyy)_?\w+)$")
 ORDER = ("pro", "geo", "ras", "yyy", "epilogue", "entry")
+# prctl's PR_SET_PTRACER with any process, so gdb may look into a run where yama lets only a parent do so
+LIBC = ctypes.CDLL(None, use_errno=True) if sys.platform == "linux" else None
+PR_SET_PTRACER = 0x59616D61
 # a script warning that repeats this often in one run is reported as a storm
 STORM = 50
 
@@ -163,7 +174,7 @@ SCRIPT_WARNING = re.compile(r"^ScriptWarning: (\S+) \S+ \((Function \S+)\) (.*)$
 
 
 def parse_log(text, exe, timed_out):
-    result = {"loaded": False, "end": None, "left_for": None, "how": None, "fatal": [], "backtrace": [], "menus": [], "status": [],
+    result = {"loaded": False, "end": None, "hang": "", "left_for": None, "how": None, "fatal": [], "backtrace": [], "menus": [], "status": [],
               "script_warnings": {}, "warnings": {}, "errors": {}, "refused_writes": {}, "storms": [], "presses": 0,
               "fallbacks": [], "saves": [], "states": {}, "goals": 0, "steps": None}
     script, warnings, errors, refused = Counter(), Counter(), Counter(), Counter()
@@ -195,6 +206,8 @@ def parse_log(text, exe, timed_out):
                 result["end"] = "left"
                 result["left_for"] = fields.get("for")
                 result["how"] = fields.get("how")
+            elif body.startswith("gave up "):
+                result["end"] = "gave up"
             elif body.startswith("menu ") and body.split()[1] != "none":
                 result["menus"].append(body.split()[1])
             elif body.startswith("enter "):
@@ -261,13 +274,13 @@ def split_segments(text):
 def judge(result, code, timed_out, last):
     """The verdict for one map of a run; a crash, a hang or the exit code belong to the run's last map only."""
     if last and timed_out:
-        return "hung" if result["loaded"] else "never loaded"
+        return "hung" if result["loaded"] or result["hang"] else "never loaded"
     if result["fatal"]:
         return "fatal error"
     if result["backtrace"] or (last and code < 0):
         return "crash"
     if not result["loaded"]:
-        return "never loaded"
+        return "never started" if result["end"] == "gave up" else "never loaded"
     if result["end"] == "left":
         if result["how"] == "skip":
             return "skipped to " + (result["left_for"] or "?")
@@ -320,9 +333,127 @@ def carry(before, after):
     return text
 
 
+def child_setup():
+    os.nice(5)
+    if LIBC:
+        LIBC.prctl(PR_SET_PTRACER, ctypes.c_ulong(-1), 0, 0, 0)
+
+
+def game_pid(pid, exe):
+    """The game's own process: pid, or the one under it when a wrapper such as xvfb-run was started."""
+    queue = [pid]
+    while queue:
+        at = queue.pop(0)
+        try:
+            if Path(os.readlink(f"/proc/{at}/exe")) == exe:
+                return at
+            for task in Path(f"/proc/{at}/task").iterdir():
+                queue += [int(child) for child in (task / "children").read_text().split()]
+        except OSError:
+            pass
+    return pid
+
+
+def thread_seconds(pid):
+    """Processor time each thread has used, by thread id."""
+    out = {}
+    try:
+        for task in Path(f"/proc/{pid}/task").iterdir():
+            fields = (task / "stat").read_text().rsplit(")", 1)[1].split()
+            out[int(task.name)] = (int(fields[11]) + int(fields[12])) / os.sysconf("SC_CLK_TCK")
+    except OSError:
+        pass
+    return out
+
+
+def stacks(pid):
+    try:
+        done = subprocess.run(["gdb", "-p", str(pid), "-batch", "-iex", "set debuginfod enabled off", "-ex", "set pagination off",
+                               "-ex", "thread apply all bt 40"], capture_output=True, text=True, errors="replace",
+                              stdin=subprocess.DEVNULL, timeout=120)
+        return done.stdout + done.stderr
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return f"no stacks: {error}\n"
+
+
+def game_thread(text):
+    """The game thread's id and its frames as "function at place" from gdb's list of every thread's stack."""
+    for part in re.split(r"(?m)^(?=Thread \d+ )", text):
+        if not re.search(r"\bGameMain ?\(", part):
+            continue
+        thread = re.search(r"LWP (\d+)", part)
+        frames = []
+        for line in re.findall(r"(?m)^#\d+ +(.*)$", part):
+            # a frame without a name keeps its address, or two places in the driver would look like one
+            line = re.sub(r"^0x[0-9a-f]+ in (?!\?\?)", "", line)
+            name = re.match(r"(.*?) \(", line)
+            place = re.search(r"(?: at | from )(\S+)$", line)
+            where = place.group(1).replace(str(REPO) + "/", "") if place else ""
+            frames.append((name.group(1) if name else line) + (" at " + where if where else ""))
+        return int(thread.group(1)) if thread else 0, frames
+    return 0, []
+
+
+def look_at_hang(pid, exe, folder, why):
+    """Two samples of every thread, three seconds apart, into hang.txt; returns what they show and the game thread's stack."""
+    pid = game_pid(pid, exe)
+    first, started, before = stacks(pid), time.time(), thread_seconds(pid)
+    time.sleep(3)
+    after, apart = thread_seconds(pid), time.time() - started
+    second = stacks(pid)
+    (folder / "hang.txt").write_text(f"{why}\n\n==== first sample\n{first}\n==== second sample, {apart:.0f} s later\n{second}")
+    thread, frames = game_thread(first)
+    _, later = game_thread(second)
+    if not frames or not later:
+        return why + "; gdb gave no stack of the game thread (see hang.txt)", frames or later
+    used = after.get(thread, 0) - before.get(thread, 0)
+    shared = 0
+    while shared < min(len(frames), len(later)) and frames[-1 - shared] == later[-1 - shared]:
+        shared += 1
+    if frames == later:
+        where = "in the same place in both samples"
+    else:
+        where = "moving: the samples share the stack up to " + (frames[-shared] if shared else "nothing")
+    return f"{why}; the game thread was {where}, and used {used:.1f} s of processor time in {apart:.0f} s", frames
+
+
+def wait_for(process, folder, args, timeout):
+    """Waits for the run to end. Returns its exit code, and why it was ended and the game thread's stack if it had to be."""
+    now = started = heard = moved = time.time()
+    clock, text = None, b""
+    with open(folder / "log.txt", "rb") as log:
+        while True:
+            try:
+                return process.wait(timeout=1), "", []
+            except subprocess.TimeoutExpired:
+                pass
+            now = time.time()
+            new = log.read()
+            if new:
+                heard = now
+                # the last whole status line tells the game's clock and the menu
+                text = (text + new)[-65536:]
+                found = re.findall(rb" AT: smoke status t=(\S+) .*? menu=(\S+)", text)
+                if found and found[-1][0] != clock:
+                    clock, moved = found[-1][0], now
+                elif not found:
+                    moved = now
+            if now - heard > args.stall:
+                why = f"nothing logged for {now - heard:.0f} s"
+            elif now - moved > args.stall * 4:
+                why = f"the game's clock stood at {clock.decode()} s for {now - moved:.0f} s, menu {found[-1][1].decode()}" if clock else ""
+            elif now - started > timeout:
+                why = f"still running after {timeout:.0f} s"
+            else:
+                continue
+            why, frames = look_at_hang(process.pid, args.exe, folder, why)
+            os.killpg(process.pid, signal.SIGKILL)
+            return process.wait(), why, frames
+
+
 def run_game(label, map_arg, args, slots, env_extra, timeout):
-    """One run of the port in a run copy of its own; returns the folder with its log, the log, the exit code and
-    whether it hung."""
+    """One run of the port in a run copy of its own; returns the folder with its log, the log, the exit code, and if it
+    hung what was seen of it and the game thread's stack."""
     slot = slots.get()
     try:
         system = make_slot(args.run_root / f"slot{slot}", args.data)
@@ -357,17 +488,11 @@ def run_game(label, map_arg, args, slots, env_extra, timeout):
             env["SDL_VIDEO_DRIVER"] = "offscreen"
             for key in ("DISPLAY", "WAYLAND_DISPLAY"):
                 env.pop(key, None)
-        timed_out = False
         with open(folder / "log.txt", "wb") as log:
             process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, cwd=folder,
-                                       start_new_session=True, preexec_fn=lambda: os.nice(5))
-            try:
-                code = process.wait(timeout=timeout)
-            except subprocess.TimeoutExpired:
-                timed_out = True
-                os.killpg(process.pid, signal.SIGKILL)
-                code = process.wait()
-        return folder, (folder / "log.txt").read_text(errors="replace"), code, timed_out
+                                       start_new_session=True, preexec_fn=child_setup)
+            code, why, frames = wait_for(process, folder, args, timeout)
+        return folder, (folder / "log.txt").read_text(errors="replace"), code, (why, frames)
     finally:
         slots.put(slot)
 
@@ -385,7 +510,11 @@ def frames_by_segment(folder, segments):
     return out
 
 
-def finish(result, name, code, timed_out, wall, frames, last):
+def finish(result, name, code, hang, wall, frames, last):
+    why, stack = hang
+    timed_out = bool(why)
+    if timed_out and last:
+        result.update({"hang": why, "backtrace": stack})
     result.update({"map": name, "exit": code, "timed_out": timed_out and last, "wall": wall, "frames": frames})
     result["verdict"] = judge(result, code, timed_out, last)
     result["ok"] = result["verdict"] == "ran" or result["verdict"].startswith(("left for", "skipped to"))
@@ -397,6 +526,8 @@ def print_result(result, lock):
     with lock:
         last = result["status"][-1] if result["status"] else {}
         extra = ""
+        if result["hang"]:
+            extra += "  " + result["hang"]
         if result["fallbacks"]:
             extra += "  fallbacks " + ", ".join(f"{count}x {kind}" for kind, count in Counter(f.split()[0] for f in result["fallbacks"]).items())
         if result["saves"]:
@@ -409,9 +540,9 @@ def print_result(result, lock):
 
 def run_map(name, args, slots, lock):
     started = time.time()
-    folder, text, code, timed_out = run_game(name, name, args, slots, {}, args.timeout)
-    result = parse_log(text, args.exe, timed_out)
-    result = finish(result, name, code, timed_out, round(time.time() - started, 1), convert_frames(folder), True)
+    folder, text, code, hang = run_game(name, name, args, slots, {}, args.timeout)
+    result = parse_log(text, args.exe, bool(hang[0]))
+    result = finish(result, name, code, hang, round(time.time() - started, 1), convert_frames(folder), True)
     print_result(result, lock)
     return result
 
@@ -422,19 +553,19 @@ def run_campaign(start, args, slots, lock):
     follow = {"AIWHA_SMOKE_FOLLOW": "1"}
     if args.until:
         follow["AIWHA_SMOKE_UNTIL"] = args.until.lower()
-    folder, text, code, timed_out = run_game("campaign", start, args, slots, follow, args.timeout)
+    folder, text, code, hang = run_game("campaign", start, args, slots, follow, args.timeout)
     segments = split_segments(text)
     frames = frames_by_segment(folder, segments)
     results = []
     for index, ((name, part), shots) in enumerate(zip(segments, frames)):
         last = index == len(segments) - 1
-        result = parse_log(part, args.exe, timed_out and last)
+        result = parse_log(part, args.exe, bool(hang[0]) and last)
         wall = re.search(r" AT: smoke (?:left|done) .*real=([\d.]+)", part)
-        result = finish(result, name or start, code, timed_out, float(wall.group(1)) if wall else 0.0, [f"../campaign/{n}" for n in shots], last)
+        result = finish(result, name or start, code, hang, float(wall.group(1)) if wall else 0.0, [f"../campaign/{n}" for n in shots], last)
         result["carry"] = carry(results[-1] if results else None, result)
         print_result(result, lock)
         results.append(result)
-    print(f"campaign run: {round(time.time() - started)} s, exit {code}{' (hung)' if timed_out else ''}, log {folder / 'log.txt'}", flush=True)
+    print(f"campaign run: {round(time.time() - started)} s, exit {code}{' (hung)' if hang[0] else ''}, log {folder / 'log.txt'}", flush=True)
     return results
 
 
@@ -482,6 +613,8 @@ def write_reports(results, args):
             lines.append(f"- fallback: {text}")
         for text in result["saves"]:
             lines.append(f"- saved: {text}")
+        if result["hang"]:
+            lines.append(f"- hung: {result['hang']}. Every thread's stacks are in `{result['map'] if not args.campaign else 'campaign'}/hang.txt`")
         for text in result["fatal"]:
             lines.append(f"- fatal: {text}")
         if result["backtrace"]:
@@ -500,7 +633,7 @@ def write_reports(results, args):
         kind = "ok" if result["ok"] else "bad"
         page.append(f"<h2 id={result['map']}>{result['map']} <span class={kind}>{html.escape(result['verdict'])}</span></h2>")
         page.append(f"<a href='{result['map']}/log.txt'>log</a>, {sum(result['script_warnings'].values())} script warnings")
-        detail = [f"fatal: {text}" for text in result["fatal"]] + result["backtrace"][:24] + top(result["script_warnings"], 6)
+        detail = ([f"hung: {result['hang']}"] if result["hang"] else []) + [f"fatal: {text}" for text in result["fatal"]] + result["backtrace"][:24] + top(result["script_warnings"], 6)
         if detail:
             page.append("<pre>" + html.escape("\n".join(detail)) + "</pre>")
         if result["frames"] and args.campaign:
@@ -521,6 +654,7 @@ def main():
     parser.add_argument("--seconds", type=float, default=90, help="game time each map runs (default 90)")
     parser.add_argument("--shots", help="game times to dump a frame at (default: start, middle and end)")
     parser.add_argument("--timeout", type=float, help="wall time after which a run is killed (default 4 x seconds + 180)")
+    parser.add_argument("--stall", type=float, default=60, help="seconds without a log line after which a run is hung (default 60)")
     parser.add_argument("--video", choices=("offscreen", "xvfb"), default="offscreen",
                         help="offscreen draws on the graphics card with no display; xvfb draws in software under Xvfb, slowly")
     parser.add_argument("--top", type=int, default=12, help="kinds of warning listed per map in report.md")

@@ -12,6 +12,8 @@
 #include <random>
 
 bool GMetalDumpRequest = false;
+// the levels LoadMap has loaded (UnGame.cpp)
+extern INT GPortLevelLoads;
 
 void PortAutopilotTick(UEngine* Engine, UViewport* Viewport, ULevel* Level);
 void PortAutopilotSkip(UEngine* Engine, UViewport* Viewport);
@@ -43,6 +45,7 @@ struct FAutoTest
 {
     double LevelSeconds = 0.0;
     ULevel* Level = nullptr;
+    INT LevelLoad = 0;
     std::string LevelName;
     double LevelStart = 0.0, NextStep = 0.0, NextSolve = 0.0, NextKill = 0.0, NextHealth = 0.0, NextExit = 0.0;
     double WalkUntil = 0.0, NextSave = 0.0;
@@ -117,7 +120,10 @@ struct FAutoTest
     void BeginLevel(ULevel* NewLevel)
     {
         const std::string Previous = LevelName;
+        if (NewLevel == Level && Previous == NewLevel->GetOuter()->GetName())
+            GLog->Logf(TEXT("AT: %s opened again, its level at the same address"), Previous.c_str());
         Level = NewLevel;
+        LevelLoad = GPortLevelLoads;
         LevelSerial++;
         LevelName = Level->GetOuter()->GetName();
         if (!Previous.empty())
@@ -790,6 +796,27 @@ struct FAutoTest
         bSmokeSavesSeen = true;
     }
 
+    // the map has not started yet: says so every ten seconds, so the log shows that the game runs, and gives up after
+    // two minutes, since a hint screen that nobody closes keeps a map paused for ever and looks like a hang
+    double SmokeWaitStart = 0.0, SmokeNextWait = 0.0;
+    void SmokeWait(UEngine* Engine, double Now, const char* What)
+    {
+        if (SmokeWaitStart == 0.0)
+        {
+            SmokeWaitStart = Now;
+            SmokeNextWait = Now + 10.0;
+        }
+        if (Now < SmokeNextWait)
+            return;
+        SmokeNextWait = Now + 10.0;
+        GLog->Logf(TEXT("AT: smoke waiting for %s target=%s level=%s real=%.1f"), What, SmokeTarget.c_str(), LevelName.c_str(), Now - SmokeWaitStart);
+        if (Now - SmokeWaitStart < 120.0)
+            return;
+        bFinished = true;
+        GLog->Logf(TEXT("AT: smoke gave up waiting for %s"), What);
+        Engine->Exec(TEXT("EXIT"), *GLog);
+    }
+
     void RunSmoke(UEngine* Engine, UViewport* Viewport)
     {
         if (bFinished)
@@ -836,8 +863,12 @@ struct FAutoTest
         if (Profile && ProfileStep == 1)
         {
             if (LevelSerial == ProfileSerial)
+            {
+                SmokeWait(Engine, Now, "the map to open again");
                 return;
+            }
             ProfileStep = 2;
+            SmokeWaitStart = 0.0;
         }
         if (bSmokeEnterDown)
         {
@@ -848,7 +879,10 @@ struct FAutoTest
         if (!SmokeSerial)
         {
             if (Lower(LevelName) != SmokeTarget)
+            {
+                SmokeWait(Engine, Now, "the map");
                 return;
+            }
             SmokeSerial = LevelSerial;
             SmokeStart = Info->TimeSeconds;
             SmokeRealStart = SmokeLastFrames = Now;
@@ -1037,7 +1071,8 @@ struct FAutoTest
         if (!Current)
             return;
         const std::string CurrentName = Current->GetOuter()->GetName();
-        if (Current != Level || CurrentName != LevelName)
+        // a map opened again has the last one's name, and now and then its level is allocated where the last one was
+        if (Current != Level || GPortLevelLoads != LevelLoad || CurrentName != LevelName)
             BeginLevel(Current);
         static const char* const SmokeMode = getenv("AIWHA_AUTOTEST_MODE");
         if (SmokeMode && !strcmp(SmokeMode, "smoke"))

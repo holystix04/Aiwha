@@ -1692,6 +1692,10 @@ namespace
     UObject* Unknown47EE40;
 }
 
+// port: how many levels LoadMap has loaded, for the test aids. a map loaded again has the old level's name, and can be
+// allocated at its address, so neither tells the two apart.
+INT GPortLevelLoads = 0;
+
 // 0x00124114. checked against the pc (engine 0x1041de70) in full.
 ULevel* UGameEngine::LoadMap(const FURL& URL, UPendingLevel* Pending, const TMap<FString, FString>* TravelInfo, FString& Error, UBOOL Unknown)
 {
@@ -1775,6 +1779,7 @@ ULevel* UGameEngine::LoadMap(const FURL& URL, UPendingLevel* Pending, const TMap
     GWarn->SetProgressRange(0.05f, 0.65f);
     FLoadTimer Timer;
     GLevel = Cast<ULevel>(UObject::StaticLoadObject(ULevel::StaticClass(), LevelOuter, TEXT("MyLevel"), *URL.Map, LOAD_NoFail, nullptr));
+    GPortLevelLoads++;
     GLog->Logf(TEXT("%s load time: %s"), *URL.Map, *Timer.Lap());
 
     if (GLevel->Unknown2C && GLevel->Unknown2C != GLevel->GetOuter())
