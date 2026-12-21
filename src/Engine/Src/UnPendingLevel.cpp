@@ -1038,6 +1038,7 @@ FArchive& FInBunch::operator<<(FName& Name)
 }
 
 // 0x0005285a
+// pc (engine 0x10565aa0): a bunch still queued behind a close is told to the null device only
 UBOOL UChannel::ReceivedSequencedBunch(FInBunch& Bunch)
 {
     if (Bunch.bReliable)
@@ -1047,8 +1048,6 @@ UBOOL UChannel::ReceivedSequencedBunch(FInBunch& Bunch)
     if (!Bunch.bClose)
         return 0;
 
-    if (InRec)
-        GLog->Logf(TEXT("Close Anomaly %i / %i"), Bunch.ChSequence, InRec->ChSequence);
     GLog->Logf(NAME_DevNetTraffic, TEXT("      Channel %i got close-notify"), ChIndex);
     delete this;
     return 1;
@@ -1084,11 +1083,11 @@ void UFileChannel::StaticConstructor()
 }
 
 // 0x00059033
+// pc (engine 0x10565bb0): its two messages, on queuing a bunch and on releasing it, go to the null device
 void UChannel::ReceivedRawBunch(FInBunch& Bunch)
 {
     if (Bunch.bReliable && Bunch.ChSequence != Connection->InReliable[ChIndex] + 1)
     {
-        GLog->Logf(NAME_DevNetTraffic, TEXT("      Queuing bunch with unreceived dependency"));
         FInBunch** Link = &InRec;
         for (FInBunch* Cur = *Link; Cur; Cur = *Link)
         {
@@ -1110,7 +1109,6 @@ void UChannel::ReceivedRawBunch(FInBunch& Bunch)
         return;
     while (InRec && InRec->ChSequence == Connection->InReliable[ChIndex] + 1)
     {
-        GLog->Logf(NAME_DevNetTraffic, TEXT("      Unleashing queued bunch"));
         FInBunch* Release = InRec;
         NumInRec--;
         InRec = Release->Next;
@@ -3233,22 +3231,16 @@ void UNetConnection::HandleClientPlayer(APlayerController* PC)
 }
 
 // 0x0005b6b1
+// pc (engine 0x105717a0): its three messages go to the null device
 void UNetConnection::ReceivedRawPacket(void* Data, INT Count)
 {
-    GLog->Logf(NAME_DevNetTraffic, TEXT("%03i: Received %i"), (INT)(appSeconds() * 1000.0) % 1000, Count);
     InBytes += Count + PacketOverhead;
     InPackets++;
     if (Count < 1)
-    {
-        GLog->Logf(TEXT("Received zero-size packet"));
         return;
-    }
     BYTE Last = ((BYTE*)Data)[Count - 1];
     if (!Last)
-    {
-        GLog->Logf(TEXT("Packet missing trailing 1"));
         return;
-    }
     INT Bits = Count * 8 - 1;
     while (!(Last & 0x80))
     {
@@ -3296,19 +3288,18 @@ void UNetConnection::Destroy()
 }
 
 // 0x0005484a
+// pc (engine 0x10569020): the resend is told to the null device only
 void UChannel::ReceivedNak(INT NakPacketId)
 {
     for (FOutBunch* Out = OutRec; Out; Out = Out->Next)
     {
         if (Out->PacketId == NakPacketId && !Out->ReceivedAck)
-        {
-            GLog->Logf(NAME_DevNetTraffic, TEXT("      Channel %i nak; resending %i..."), Out->ChIndex, Out->ChSequence);
             Connection->SendRawBunch(*Out, 0);
-        }
     }
 }
 
 // 0x000547cc. resends bunches left unacked for over a second, only on channel 0 while its open is unacked.
+// pc (engine 0x10568c20): the resend is told to the null device only
 void UChannel::Tick()
 {
     if (ChIndex != 0 || OpenAcked != 0)
@@ -3324,10 +3315,7 @@ void UChannel::Tick()
     for (FOutBunch* Out = OutRec; Out; Out = Out->Next)
     {
         if (!Out->ReceivedAck && Connection->Driver->Time - Out->Time > 1.0)
-        {
-            GLog->Logf(NAME_DevNetTraffic, TEXT("Channel %i ack timeout; resending %i..."), ChIndex, Out->ChSequence);
             Connection->SendRawBunch(*Out, 0);
-        }
     }
 }
 

@@ -30,16 +30,17 @@ void McdConvexMeshSupportPoint(McdGeometryInstance* Instance, const FLOAT* Dir, 
 {
     const McdConvexMesh* Mesh = reinterpret_cast<McdConvexMesh*>(Instance->Geometry);
     const FLOAT* TM = Instance->TM;
-    const FLOAT Local[3] = {
-        TM[1] * Dir[1] + Dir[2] * TM[2] + TM[0] * Dir[0],
-        TM[6] * Dir[2] + TM[5] * Dir[1] + TM[4] * Dir[0],
-        TM[9] * Dir[1] + Dir[0] * TM[8] + TM[10] * Dir[2],
-    };
+    // pc (engine 0x105cd230): the sums are in double precision
+    FLOAT Local[3];
+    for (INT i = 0; i < 3; i++)
+        Local[i] = static_cast<FLOAT>(static_cast<DOUBLE>(TM[i * 4 + 1]) * Dir[1] + static_cast<DOUBLE>(TM[i * 4 + 2]) * Dir[2]
+            + static_cast<DOUBLE>(TM[i * 4]) * Dir[0]);
     INT Vertex;
     McdConvexMeshSupport(Mesh, Local, 0, FLT_MAX, &Vertex);
     const FLOAT* P = Mesh->Hull.Vertices[Vertex].Position;
     for (INT i = 0; i < 3; i++)
-        Out[i] = P[2] * TM[8 + i] + P[1] * TM[4 + i] + TM[i] * P[0] + TM[12 + i];
+        Out[i] = static_cast<FLOAT>(static_cast<DOUBLE>(P[2]) * TM[8 + i] + static_cast<DOUBLE>(P[1]) * TM[4 + i]
+            + static_cast<DOUBLE>(TM[i]) * P[0] + TM[12 + i]);
 }
 
 // collision routines not decompiled yet. each is fatal if reached.
@@ -357,20 +358,24 @@ namespace
         Out[0] = TM[12];
         Out[1] = TM[13];
         Out[2] = TM[14];
-        const FLOAT Along = Across[0] * TM[8] + Across[1] * TM[9] + Across[2] * TM[10];
+        // pc (engine 0x105b45e0): the sums are in double precision
+        const FLOAT Along = static_cast<FLOAT>(static_cast<DOUBLE>(Across[1]) * TM[9] + static_cast<DOUBLE>(Across[2]) * TM[10]
+            + static_cast<DOUBLE>(Across[0]) * TM[8]);
         if (fabsf(Along) > 1e-4f)
         {
             const FLOAT End = Along > 0.f ? Cylinder->HalfHeight : -Cylinder->HalfHeight;
             for (INT i = 0; i < 3; i++)
                 Out[i] += End * TM[8 + i];
             for (INT i = 0; i < 3; i++)
-                Across[i] -= Along * TM[8 + i];
-            const FLOAT LengthSq = Across[0] * Across[0] + Across[1] * Across[1] + Across[2] * Across[2];
+                Across[i] = static_cast<FLOAT>(Across[i] - static_cast<DOUBLE>(Along) * TM[8 + i]);
+            DOUBLE LengthSq = 0.;
+            for (INT i = 0; i < 3; i++)
+                LengthSq += static_cast<DOUBLE>(Across[i]) * Across[i];
             if (LengthSq > 1e-8f)
             {
-                const FLOAT Scale = 1.f / sqrtf(LengthSq);
+                const DOUBLE Scale = 1. / sqrt(LengthSq);
                 for (INT i = 0; i < 3; i++)
-                    Across[i] *= Scale;
+                    Across[i] = static_cast<FLOAT>(Across[i] * Scale);
             }
         }
         for (INT i = 0; i < 3; i++)
@@ -730,15 +735,16 @@ namespace
         Out[0] = TM[12];
         Out[1] = TM[13];
         Out[2] = TM[14];
-        const FLOAT Along = Dir[0] * TM[8] + Dir[2] * TM[10] + Dir[1] * TM[9];
+        // pc (engine 0x105b5940): the sums are in double precision
+        const DOUBLE Along = static_cast<DOUBLE>(Dir[1]) * TM[9] + static_cast<DOUBLE>(Dir[2]) * TM[10] + static_cast<DOUBLE>(Dir[0]) * TM[8];
         if (Along > 1e-4f || Along < -1e-4f)
         {
-            const FLOAT End = Along > 1e-4f ? Sphyl->HalfHeight : -Sphyl->HalfHeight;
+            const DOUBLE End = Along > 1e-4f ? Sphyl->HalfHeight : -Sphyl->HalfHeight;
             for (INT i = 0; i < 3; i++)
-                Out[i] += End * TM[8 + i];
+                Out[i] = static_cast<FLOAT>(End * TM[8 + i] + Out[i]);
         }
         for (INT i = 0; i < 3; i++)
-            Out[i] += Sphyl->Radius * Dir[i];
+            Out[i] = static_cast<FLOAT>(static_cast<DOUBLE>(Sphyl->Radius) * Dir[i] + Out[i]);
     }
 
     // 0x0018b010. taken as a cylinder whose height also covers part of the end caps.

@@ -1885,7 +1885,7 @@ engine.dll,105c9410,same,checked by hand: the karma library as the xbox's; the x
 engine.dll,105c9470,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
 engine.dll,105c9cf0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
 engine.dll,105cda10,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
-engine.dll,105ce760,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,105ce760,same,port: the pc also takes a touch from a search that stopped on its first step with no point; ours counts it as not settled. see docs/findings.md
 engine.dll,105ceb00,library,"the karma physics library (MathEngine): the dot product of two vectors, which only McdConvexDistance (105ce760) calls; src/Karma has it inline there"
 engine.dll,105d5400,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
 engine.dll,105d64a0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing

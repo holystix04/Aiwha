@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "Core.h"
+#include "Karma.h"
 #include "UnMath.h"
 #include "CTMarkersClasses.h"
 #include "IpDrvClasses.h"
@@ -889,6 +890,79 @@ namespace
         std::filesystem::remove_all(Dir);
     }
 
+    // a cube sunk into a slab a little off its middle. GJK settles only on the last try, whose first step stops it before
+    // it holds a point; the PC then reports the search's own starting direction, by the world's origin. the contact
+    // must be the one for a search that failed: along the line between the centres.
+    void TestKarmaContact()
+    {
+        McdFramework* Frame = McdInit(1, 10, 10, 0.95f);
+        McdPrimitivesRegisterTypes(Frame);
+        McdConvexMeshRegisterType(Frame);
+        McdConvexMeshConvexMeshRegisterInteraction(Frame);
+        INT* Request = McdFrameworkGetDefaultRequestPtr(Frame);
+        Request[0] = 10;
+        Request[1] = 1;
+
+        const auto Box = [Frame](FLOAT X, FLOAT Y, FLOAT Z) {
+            FLOAT Points[8][3];
+            for (INT i = 0; i < 8; i++)
+            {
+                Points[i][0] = i & 4 ? X : -X;
+                Points[i][1] = i & 2 ? Y : -Y;
+                Points[i][2] = i & 1 ? Z : -Z;
+            }
+            return McdConvexMeshCreateHull(Frame, Points[0], 8, 0.f);
+        };
+        McdGeometry* Cube = Box(0.5f, 0.5f, 0.5f);
+        McdGeometry* Slab = Box(4.f, 4.f, 0.5f);
+        const FLOAT World[3] = { 100.f, 50.f, 25.f };
+        const auto Collide = [&](FLOAT X, FLOAT Y, FLOAT Z, McdContact* Contacts, McdIntersectResult& Result) {
+            alignas(16) FLOAT CubeTM[16] = { 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f,
+                World[0] + X, World[1] + Y, World[2] + Z, 1.f };
+            alignas(16) FLOAT SlabTM[16] = { 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f,
+                World[0], World[1], World[2], 1.f };
+            McdModel* A = McdModelCreate(Cube);
+            McdModel* B = McdModelCreate(Slab);
+            McdModelSetTransformPtr(A, CubeTM);
+            McdModelSetTransformPtr(B, SlabTM);
+            McdModelUpdate(A);
+            McdModelUpdate(B);
+            McdModelPair* Pair = McdModelPairCreate(A, B);
+            McdHello(Pair);
+            Result = {};
+            Result.Pair = Pair;
+            Result.Contacts = Contacts;
+            Result.ContactMaxCount = 20;
+            McdIntersect(Pair, &Result);
+            McdGoodbye(Pair);
+            McdModelPairDestroy(Pair);
+            McdModelDestroy(A);
+            McdModelDestroy(B);
+        };
+
+        McdContact Contacts[21] = {};
+        McdIntersectResult Result;
+        Collide(2.f, 2.f, 0.875f, Contacts, Result);
+        const FLOAT Length = sqrtf(2.f * 2.f + 2.f * 2.f + 0.875f * 0.875f);
+        const McdContact& C = Contacts[0];
+        Check(Result.Touch && Result.ContactCount == 1, "a search that found nothing still gives one contact");
+        Check(fabsf(C.Normal[0] - 2.f / Length) < 1e-4f && fabsf(C.Normal[1] - 2.f / Length) < 1e-4f
+            && fabsf(C.Normal[2] - 0.875f / Length) < 1e-4f, "its normal runs between the two centres");
+        Check(C.Separation == 0.f, "it does not push");
+        Check(fabsf(C.Position[0] - World[0]) < 1.f && fabsf(C.Position[1] - World[1]) < 1.f
+            && fabsf(C.Position[2] - World[2]) < 1.f, "it lies by the pair, not by the world's origin");
+
+        Collide(2.f, 2.f, 0.99f, Contacts, Result);
+        Check(Result.Touch && Result.ContactCount == 4 && Contacts[0].Normal[2] > 0.999f
+            && fabsf(Contacts[0].Separation + 0.01f) < 1e-3f, "a cube resting on a slab has its four corners as contacts");
+        Collide(2.f, 2.f, 1.2f, Contacts, Result);
+        Check(!Result.Touch && Result.ContactCount == 0, "a cube above a slab does not touch it");
+
+        McdGeometryDestroy(Cube);
+        McdGeometryDestroy(Slab);
+        McdTerm(Frame);
+    }
+
     void TestExit()
     {
         UObject::StaticExit();
@@ -959,6 +1033,7 @@ int main()
     TestURL();
     TestLifetimes();
     TestVideoSettings();
+    TestKarmaContact();
     TestExit();
 
     printf(Failures ? "%d test(s) failed\n" : "all tests passed\n", Failures);

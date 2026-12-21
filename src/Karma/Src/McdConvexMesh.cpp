@@ -321,12 +321,13 @@ FLOAT McdConvexMeshSupport(const McdConvexMesh* Mesh, const FLOAT* Dir, INT Star
     const INT NumVertices = Hull->NumVertices;
     if (Start < 0 || Start >= NumVertices)
         Start = 0;
+    // pc (engine 0x105cd0f0): summed in double precision, and only the best so far is rounded to a float
     auto Along = [Hull, Dir](INT i) {
         const FLOAT* P = Hull->Vertices[i].Position;
-        return Dir[0] * P[0] + P[1] * Dir[1] + P[2] * Dir[2];
+        return static_cast<DOUBLE>(Dir[2]) * P[2] + static_cast<DOUBLE>(P[1]) * Dir[1] + static_cast<DOUBLE>(P[0]) * Dir[0];
     };
     INT Best = Start;
-    FLOAT BestAlong = Along(Best);
+    FLOAT BestAlong = static_cast<FLOAT>(Along(Best));
     // climbs to the best neighbour until none is better, never stepping straight back
     INT Current = -1;
     for (INT Step = -2; Step < NumVertices; Step++)
@@ -341,11 +342,11 @@ FLOAT McdConvexMeshSupport(const McdConvexMesh* Mesh, const FLOAT* Dir, INT Star
             const INT Neighbor = McdConvexHullGetVertexNeighbor(Hull, Current, i);
             if (Neighbor == Previous)
                 continue;
-            const FLOAT D = Along(Neighbor);
+            const DOUBLE D = Along(Neighbor);
             if (D > BestAlong)
             {
                 Best = Neighbor;
-                BestAlong = D;
+                BestAlong = static_cast<FLOAT>(D);
             }
         }
     }
