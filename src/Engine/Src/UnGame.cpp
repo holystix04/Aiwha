@@ -246,13 +246,10 @@ UBOOL FEngineMemStats::Update(UBOOL bForce)
         AddMem(*Bucket, ObjectMem(Ar));
     }
 
-    // 0x00092712 and 0x000253aa: the name table and the object arrays
+    // the name table and the object manager's tables, which the xbox counts as well as the objects
     FArchiveCountMem Tables;
-    GObjObjects.CountBytes(Tables);
-    GObjLoaded.CountBytes(Tables);
-    GObjLoaders.CountBytes(Tables);
-    GObjAvailable.CountBytes(Tables);
-    GObjRoot.CountBytes(Tables);
+    FName::CountMem(Tables);
+    UObject::SerializeObjectTables(Tables);
     Unknown38[CM_MiscObject].Budget += Tables.Total.Max;
     Unknown38[CM_MiscObject].Unknown8 += Tables.Total.Slack - Tables.Total.Max;
     Unknown19C.Budget += Tables.Total.Slack - Tables.Total.Max;
@@ -424,7 +421,7 @@ namespace
 
 // ---------------------------------------------------------------------------------------------- game engine
 
-// 0x0012227e. without a client (the SERVER parameter) there is no viewport, sound or entry map.
+// 0x0011efc4
 void UGameEngine::Destroy()
 {
     if (GLevel)
@@ -480,6 +477,7 @@ UGameEngine::UGameEngine()
     InitialAttractTime = 0.f;
 }
 
+// 0x0012227e. without a client (the SERVER parameter) there is no viewport, sound or entry map.
 void UGameEngine::Init()
 {
     Super::Init();
@@ -670,7 +668,6 @@ static void SpawnViewportActors(UClient* Client, ULevel* Level, const FURL& URL)
     }
 }
 
-// 0x00122c5b
 // closes the control channel of a driver's server connection and sends what is queued
 static void CloseServerConnection(UNetDriver* Driver)
 {
@@ -681,6 +678,7 @@ static void CloseServerConnection(UNetDriver* Driver)
     }
 }
 
+// 0x00122c5b
 INT UGameEngine::Browse(const FURL& InURL, const TMap<FString, FString>* TravelInfo, FString& Error)
 {
     Error = TEXT("");
