@@ -162,7 +162,6 @@ struct FAutopilot
     std::set<AActor*> Guarded;            // friends kept alive
     std::set<AActor*> Done;               // goals met: a trigger touched, a thing used. scripts that wait in a loop want them again
     struct FTouched { double At = 0.0; INT Times = 0; };
-    AActor* LastTouch = nullptr;
     AActor* PropShot = nullptr;           // the thing in sight it shoots at, and since when
     double PropSince = 0.0;
     std::map<AActor*, std::pair<double, bool>> GatherAt; // since when it waits for the squad in a trigger, and whether it was fetched
@@ -228,7 +227,6 @@ struct FAutopilot
         Touched.clear();
         GatherAt.clear();
         PropShot = nullptr;
-        LastTouch = nullptr;
         Guarded.clear();
         Lookouts.clear();
         EventsCaused.clear();
@@ -325,6 +323,20 @@ struct FAutopilot
         // the world and its blocking actors, as the engine's own sight checks trace
         Level->SingleLineCheck(Hit, Player, At, Eye(), 0x86, FVector(0.f, 0.f, 0.f));
         return !Hit.Actor || Hit.Actor == Actor;
+    }
+
+    // sight of a thing with room to spare to both sides and below: the gun is not where the eye is
+    bool ClearShot(AActor* Actor, const FVector& From, const FVector& Ahead)
+    {
+        const FVector Side = FVector(-Ahead.Y, Ahead.X, 0.f) * 20.f;
+        for (const FVector& Off_ : {FVector(0.f, 0.f, 0.f), Side, Side * -1.f, FVector(0.f, 0.f, -20.f)})
+        {
+            FCheckResult Hit(1.f);
+            Level->SingleLineCheck(Hit, Player, SpotOn(Actor), From + Off_, 0x86, FVector(0.f, 0.f, 0.f));
+            if (Hit.Actor && Hit.Actor != Actor)
+                return false;
+        }
+        return true;
     }
 
     // what stands in the way of a step from where the player is towards a place: the player's own box swept a little
@@ -1304,7 +1316,8 @@ struct FAutopilot
         for (const FGoal& G : Goals)
         {
             if (G.Kind != FGoal::Kill || G.bSpare || !Is(G.Target, "Prop") || Done.count(G.Target) || (Given.count(KeyOf(G)) && Now - Given[KeyOf(G)] < 60.0) ||
-                (G.Target->Location - Player->Location).Size() > PropRange || !CanSee(G.Target, SpotOn(G.Target)))
+                (G.Target->Location - Player->Location).Size() > PropRange ||
+                (!CanSee(G.Target, SpotOn(G.Target)) && !(Goal.Target == G.Target && PropShot == G.Target && Now - PropSince < 60.0)))
                 continue;
             ANavigationPoint* End = ReachedNear(G.Target->Location);
             if (End && Off(End, G.Target->Location) < 900.f)
@@ -2226,7 +2239,16 @@ struct FAutopilot
             Aim = nullptr;
         if (Aim)
         {
-            View = (SpotOn(Aim) - Eye()).Rotation();
+            // what flies in an arc, as the launcher's rocket does, is aimed above the target by what it falls on the way
+            FVector At = SpotOn(Aim);
+            const AAmmunition* Ammo = Player->Weapon ? Player->Weapon->AmmoType : nullptr;
+            const AProjectile* Shot = Ammo && !Ammo->bInstantHit && Ammo->ProjectileClass ? Cast<AProjectile>(Ammo->ProjectileClass->GetDefaultObject()) : nullptr;
+            if (Shot && Shot->Physics == 2 /* falling */ && Shot->Speed > 100.f && Player->CurrentPhysicsVolume)
+            {
+                const FLOAT Takes = (At - Eye()).Size() / Shot->Speed;
+                At.Z -= 0.5f * Player->CurrentPhysicsVolume->Gravity.Z * Takes * Takes;
+            }
+            View = (At - Eye()).Rotation();
             // the launcher fires once a press
             Key(KEY_Fire, !Player->Weapon || strcmp(Player->Weapon->GetClass()->GetName(), "DC17mAntiArmor") || fmod(Now, 1.0) < 0.5);
             if (!FightSince)
@@ -2292,6 +2314,50 @@ struct FAutopilot
         const bool bThere = Goal.Kind == FGoal::See ? Sees(Sight, Player->Location) : Goal.Kind != FGoal::Touch && Goal.Kind != FGoal::Exit &&
                             (Dist < Reach || (Is(Target, "Turret") && Goal.Kind == FGoal::Use && (PlaceOf(Target) - Player->Location).Size() < 100.f) || (Goal.Kind == FGoal::Near && Flat < 260.f && fabsf(Target->Location.Z - Player->Location.Z) < 300.f)) &&
                             (Goal.Kind != FGoal::Kill || CanSee(Target, Is(Target, "Prop") ? SpotOn(Target) : Target->Location));
+
+        // shots at a thing that do nothing hit something nearer, such as the sill below the eye's line: up to what the
+        // player stands behind, and onto it, but over no edge
+        if (Goal.Kind == FGoal::Kill && Target == PropShot && PropShotAt && Now - PropShotAt > 3.0)
+        {
+            FVector On = Target->Location - Player->Location;
+            On.Z = 0.f;
+            On = Player->Location + On.SafeNormal() * 60.f;
+            // from where it stands a post may hide it that a few steps to one side do not
+            FVector Side(0.f, 0.f, 0.f);
+            const FVector Ahead = (On - Player->Location) * (1.f / 60.f);
+            for (INT i = 1; i <= 6 && Side.IsZero() && !ClearShot(Target, Eye(), Ahead) && Player->Physics != 2 /* falling */; i++)
+                for (INT Hand = -1; Hand <= 1 && Side.IsZero(); Hand += 2)
+                {
+                    const FVector Step = FVector(-Ahead.Y, Ahead.X, 0.f) * (Hand * i * 25.f);
+                    if (ClearShot(Target, Eye() + Step, Ahead) && Grounded(Player->Location + Step, 150.f))
+                        Side = Step;
+                }
+            if (!Side.IsZero())
+            {
+                Key(KEY_Fire, false);
+                Key(KEY_Jump, false);
+                Steer(Player->Location + Side, PC->Rotation);
+                return;
+            }
+            const bool bStep = BlockedBy(On, 40.f) != nullptr;
+            const double Turn = fmod(Now - PropShotAt - 3.0, 5.0);
+            // two seconds to get up there, three to look and shoot
+            if (Turn < 2.0 && (bStep || Player->Physics == 2 /* falling */ || Grounded(On, 200.f)))
+            {
+                Key(KEY_Fire, false);
+                Key(KEY_Jump, bStep && Turn < 0.3);
+                View = FRotator(0, (On - Player->Location).Rotation().Yaw, 0);
+                PC->SetRotation(View);
+                Steer(On, View);
+                return;
+            }
+            Key(KEY_Jump, false);
+            if (!CanSee(Target, SpotOn(Target)))
+            {
+                Stop();
+                return;
+            }
+        }
 
         if (bThere && Goal.Kind == FGoal::Revive)
         {
@@ -2484,13 +2550,7 @@ struct FAutopilot
             else if (bThere)
             {
                 UseSince = 0.0;
-                // shots at a thing that do nothing hit something nearer: a few steps on, into the middle of the place the
-                // trigger marks if it stands in one, may clear it
-                AActor* Mark = Goal.Kind == FGoal::Kill && Is(Target, "Prop") && PropShotAt && Now - PropShotAt > 4.0 && LastTouch && Present(LastTouch) &&
-                               Dist2D(LastTouch->Location, Player->Location) < LastTouch->CollisionRadius + 100.f ? LastTouch : nullptr;
-                if (Mark && Dist2D(Mark->Location, Player->Location) > 50.f)
-                    Steer(Mark->Location, View);
-                else if (!BackOff(Aim, View))
+                if (!BackOff(Aim, View))
                     Stop();
                 // a prop that twenty seconds of fire in sight leaves whole is not one the player breaks: let it be
                 INT* Health = Goal.Kind == FGoal::Kill && Aim == Target && Is(Target, "Prop") ? Field<INT>(Target, TEXT("Health")) : nullptr;
@@ -2618,7 +2678,6 @@ struct FAutopilot
                 Done.insert(Target);
                 Touched[Target].At = Now;
                 Touched[Target].Times++;
-                LastTouch = Target;
                 Goal = FGoal();
                 GoalKey.clear();
                 Route.clear();
