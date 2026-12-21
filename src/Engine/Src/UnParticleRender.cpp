@@ -1309,8 +1309,6 @@ INT URibbonEmitter::RenderParticles(FActorRenderData* Data, FLevelSceneNode* Sce
         {
             // rewrites the inner U values from the accumulated length of each edge
             FSparkVertexStream::FVertex* V = Stream.Vertices.GetData();
-            const FLOAT InvLengthA = 1.f / LengthA;
-            const FLOAT InvLengthB = 1.f / LengthB;
             FLOAT TotalA = 0.f;
             FLOAT TotalB = 0.f;
             const INT Count = ((NumPoints_ * 2 - 5) >> 1) + 1;
@@ -1318,8 +1316,9 @@ INT URibbonEmitter::RenderParticles(FActorRenderData* Data, FLevelSceneNode* Sce
             {
                 const FVector DeltaA = V[0].Position - V[2].Position;
                 const FVector DeltaB = V[1].Position - V[3].Position;
-                TotalA += appSqrt(DeltaA | DeltaA) * InvLengthA;
-                TotalB += appSqrt(DeltaB | DeltaB) * InvLengthB;
+                // pc (engine 0x104e2740): each length over the total, where the xbox multiplies by one over it
+                TotalA += appSqrt(DeltaA | DeltaA) / LengthA;
+                TotalB += appSqrt(DeltaB | DeltaB) / LengthB;
                 V[2].U = RibbonTextureUScale * TotalA;
                 V[3].U = RibbonTextureUScale * TotalB;
             }
