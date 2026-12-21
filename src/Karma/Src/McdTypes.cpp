@@ -56,17 +56,17 @@ namespace
     // 0x00187590. a point through the transform.
     void McdTransformPoint(const FLOAT* TM, const FLOAT* In, FLOAT* Out)
     {
-        Out[0] = TM[4] * In[1] + TM[8] * In[2] + In[0] * TM[0] + TM[12];
-        Out[1] = TM[1] * In[0] + TM[5] * In[1] + TM[9] * In[2] + TM[13];
-        Out[2] = TM[2] * In[0] + TM[6] * In[1] + TM[10] * In[2] + TM[14];
+        const DOUBLE P[3] = { In[0], In[1], In[2] };
+        for (INT i = 0; i < 3; i++)
+            Out[i] = static_cast<FLOAT>(TM[4 + i] * P[1] + TM[8 + i] * P[2] + TM[i] * P[0] + TM[12 + i]);
     }
 
     // 0x001b57b0. a direction through the transform's rotation.
     void McdTransformVector(const FLOAT* TM, const FLOAT* In, FLOAT* Out)
     {
-        Out[0] = TM[4] * In[1] + TM[8] * In[2] + In[0] * TM[0];
-        Out[1] = TM[1] * In[0] + TM[5] * In[1] + TM[9] * In[2];
-        Out[2] = TM[2] * In[0] + TM[6] * In[1] + TM[10] * In[2];
+        const DOUBLE P[3] = { In[0], In[1], In[2] };
+        for (INT i = 0; i < 3; i++)
+            Out[i] = static_cast<FLOAT>(TM[4 + i] * P[1] + TM[8 + i] * P[2] + TM[i] * P[0]);
     }
 
     // 0x001b5750. name invented. a point into the transform's frame.
@@ -210,12 +210,15 @@ namespace
     // 0x001baba0. name invented. A's transform in B's frame.
     void McdMatrix4RelativeTransform(FLOAT* Out, const FLOAT* A, const FLOAT* B)
     {
+        // pc (engine 0x105c2730): in double precision, the difference of the two places included
+        const DOUBLE D[3] = { static_cast<DOUBLE>(A[12]) - B[12], static_cast<DOUBLE>(A[13]) - B[13], static_cast<DOUBLE>(A[14]) - B[14] };
         for (INT i = 0; i < 3; i++)
+        {
             for (INT j = 0; j < 3; j++)
-                Out[i * 4 + j] = A[i * 4] * B[j * 4] + A[i * 4 + 1] * B[j * 4 + 1] + A[i * 4 + 2] * B[j * 4 + 2];
-        const FLOAT D[3] = { A[12] - B[12], A[13] - B[13], A[14] - B[14] };
-        for (INT j = 0; j < 3; j++)
-            Out[12 + j] = D[2] * B[j * 4 + 2] + D[0] * B[j * 4] + D[1] * B[j * 4 + 1];
+                Out[i * 4 + j] = static_cast<FLOAT>(static_cast<DOUBLE>(A[i * 4 + 1]) * B[j * 4 + 1]
+                    + static_cast<DOUBLE>(A[i * 4]) * B[j * 4] + static_cast<DOUBLE>(A[i * 4 + 2]) * B[j * 4 + 2]);
+            Out[12 + i] = static_cast<FLOAT>(D[2] * B[i * 4 + 2] + D[0] * B[i * 4] + D[1] * B[i * 4 + 1]);
+        }
     }
 
     // 0x00187620
@@ -1734,12 +1737,12 @@ namespace
     // below or above them.
     UBOOL McdClampParameter(FLOAT* Out, FLOAT Numerator, FLOAT Denominator, FLOAT Lo, FLOAT Hi)
     {
-        if (Denominator * Lo > Numerator)
+        if (static_cast<DOUBLE>(Denominator) * Lo > Numerator)
         {
             *Out = Lo;
             return 1;
         }
-        if (Denominator * Hi < Numerator)
+        if (static_cast<DOUBLE>(Denominator) * Hi < Numerator)
         {
             *Out = Hi;
             return 1;
@@ -1755,42 +1758,44 @@ namespace
 UBOOL McdSegmentSegmentClosest(const FLOAT* P1, const FLOAT* D1, FLOAT Lo1, FLOAT Hi1, const FLOAT* P2,
     const FLOAT* D2, FLOAT Lo2, FLOAT Hi2, FLOAT* S, FLOAT* T, FLOAT* Overlap)
 {
-    const FLOAT Delta[3] = { P2[0] - P1[0], P2[1] - P1[1], P2[2] - P1[2] };
-    const FLOAT B = D2[0] * D2[0] + D2[1] * D2[1] + D2[2] * D2[2];
-    const FLOAT Dot = D2[2] * D1[2] + D2[1] * D1[1] + D2[0] * D1[0];
-    const FLOAT Det = B - Dot * Dot;
-    const FLOAT DA = Delta[0] * D1[0] + Delta[2] * D1[2] + Delta[1] * D1[1];
-    const FLOAT DB = Delta[0] * D2[0] + Delta[2] * D2[2] + Delta[1] * D2[1];
-    const auto Clamp1 = [Lo1, Hi1](FLOAT X) {
-        const FLOAT Low = X < Hi1 ? X : Hi1;
-        return Low < Lo1 ? Lo1 : Low;
+    // pc (engine 0x10623b50): the sums are rounded to floats only when they are kept
+    const DOUBLE Delta[3] = { static_cast<DOUBLE>(P2[0]) - P1[0], static_cast<DOUBLE>(P2[1]) - P1[1], static_cast<DOUBLE>(P2[2]) - P1[2] };
+    const FLOAT B = static_cast<FLOAT>(static_cast<DOUBLE>(D2[0]) * D2[0] + static_cast<DOUBLE>(D2[1]) * D2[1] + static_cast<DOUBLE>(D2[2]) * D2[2]);
+    const DOUBLE DotSum = static_cast<DOUBLE>(D2[2]) * D1[2] + static_cast<DOUBLE>(D2[1]) * D1[1] + static_cast<DOUBLE>(D2[0]) * D1[0];
+    const FLOAT Dot = static_cast<FLOAT>(DotSum);
+    const FLOAT Det = static_cast<FLOAT>(B - DotSum * Dot);
+    const FLOAT DA = static_cast<FLOAT>(Delta[0] * D1[0] + Delta[2] * D1[2] + Delta[1] * D1[1]);
+    const FLOAT DB = static_cast<FLOAT>(Delta[2] * D2[2] + Delta[1] * D2[1] + Delta[0] * D2[0]);
+    const auto Clamp1 = [Lo1, Hi1](DOUBLE X) {
+        const DOUBLE Low = X < Hi1 ? X : Hi1;
+        return static_cast<FLOAT>(Low < Lo1 ? Lo1 : Low);
     };
-    if (B * 0.00025f < Det)
+    if (static_cast<DOUBLE>(B) * 0.00025f < Det)
     {
-        const FLOAT Num1 = DA * B - DB * Dot;
+        const FLOAT Num1 = static_cast<FLOAT>(static_cast<DOUBLE>(DA) * B - static_cast<DOUBLE>(DB) * Dot);
         FLOAT Clamped;
-        if (Det * Lo1 > Num1)
+        if (static_cast<DOUBLE>(Det) * Lo1 > Num1)
             Clamped = Lo1;
-        else if (Det * Hi1 < Num1)
+        else if (static_cast<DOUBLE>(Det) * Hi1 < Num1)
             Clamped = Hi1;
         else
         {
-            const FLOAT Num2 = DA * Dot - DB;
+            const FLOAT Num2 = static_cast<FLOAT>(static_cast<DOUBLE>(DA) * Dot - DB);
             if (McdClampParameter(T, Num2, Det, Lo2, Hi2))
-                *S = Clamp1(Dot * *T + DA);
+                *S = Clamp1(static_cast<DOUBLE>(Dot) * *T + DA);
             else
             {
-                const FLOAT Inverse = 1.f / Det;
-                *S = Num1 * Inverse;
-                *T = Inverse * Num2;
+                const DOUBLE Inverse = 1. / Det;
+                *S = static_cast<FLOAT>(Num1 * Inverse);
+                *T = static_cast<FLOAT>(Inverse * Num2);
             }
             *Overlap = 0.f;
             return 1;
         }
         *S = Clamped;
-        const FLOAT Num2 = Dot * *S - DB;
+        const FLOAT Num2 = static_cast<FLOAT>(static_cast<DOUBLE>(Dot) * *S - DB);
         if (McdClampParameter(T, Num2, B, Lo2, Hi2))
-            *S = Clamp1(Dot * *T + DA);
+            *S = Clamp1(static_cast<DOUBLE>(Dot) * *T + DA);
         else
             *T = Num2 / B;
         *Overlap = 0.f;
@@ -1798,16 +1803,17 @@ UBOOL McdSegmentSegmentClosest(const FLOAT* P1, const FLOAT* D1, FLOAT Lo1, FLOA
     }
     const FLOAT Near = Dot > 0.f ? Lo2 : Hi2;
     const FLOAT Far = Dot > 0.f ? Hi2 : Lo2;
-    const FLOAT NearS = Near * Dot + DA;
-    const FLOAT FarS = Dot * Far + DA;
-    if (FarS <= Lo1)
+    const FLOAT NearS = static_cast<FLOAT>(static_cast<DOUBLE>(Near) * Dot + DA);
+    const DOUBLE FarSum = static_cast<DOUBLE>(Dot) * Far + DA;
+    const FLOAT FarS = static_cast<FLOAT>(FarSum);
+    if (FarSum <= Lo1)
     {
         *S = Lo1;
         *Overlap = 0.f;
         *T = Far;
         return 0;
     }
-    if (!(NearS < Hi1))
+    if (NearS >= Hi1)
     {
         *S = Hi1;
         *T = Near;
@@ -1817,7 +1823,7 @@ UBOOL McdSegmentSegmentClosest(const FLOAT* P1, const FLOAT* D1, FLOAT Lo1, FLOA
     *S = Lo1 < NearS ? NearS : Lo1;
     const FLOAT End = Hi1 < FarS ? Hi1 : FarS;
     *Overlap = End - *S;
-    *T = (Dot * *S - DB) / B;
+    *T = static_cast<FLOAT>((static_cast<DOUBLE>(Dot) * *S - DB) / B);
     return 0;
 }
 
@@ -4633,17 +4639,15 @@ namespace
         {
             FLOAT* P = *End;
             *End += 3;
-            P[0] = Lo * Dir[0] + Origin[0];
-            P[1] = Lo * Dir[1] + Origin[1];
-            P[2] = Lo * Dir[2] + Origin[2];
+            for (INT k = 0; k < 3; k++)
+                P[k] = static_cast<FLOAT>(static_cast<DOUBLE>(Lo) * Dir[k] + Origin[k]);
         }
         if (Hi < 1.f)
         {
             FLOAT* P = *End;
             *End += 3;
-            P[0] = Hi * Dir[0] + Origin[0];
-            P[1] = Hi * Dir[1] + Origin[1];
-            P[2] = Hi * Dir[2] + Origin[2];
+            for (INT k = 0; k < 3; k++)
+                P[k] = static_cast<FLOAT>(static_cast<DOUBLE>(Hi) * Dir[k] + Origin[k]);
         }
     }
 
@@ -4660,9 +4664,8 @@ namespace
         {
             FLOAT* P = *End;
             *End += 3;
-            P[0] = Ends[k] * Dir[0] + Origin[0];
-            P[1] = Ends[k] * Dir[1] + Origin[1];
-            P[2] = Ends[k] * Dir[2] + Origin[2];
+            for (INT i = 0; i < 3; i++)
+                P[i] = static_cast<FLOAT>(static_cast<DOUBLE>(Ends[k]) * Dir[i] + Origin[i]);
         }
     }
 
@@ -4686,7 +4689,7 @@ namespace
         FLOAT O[3];
         auto Origin = [&O, T](const FLOAT* U, FLOAT SU, const FLOAT* V, FLOAT SV) {
             for (INT i = 0; i < 3; i++)
-                O[i] = (T[i] + SU * U[i]) + SV * V[i];
+                O[i] = static_cast<FLOAT>(static_cast<DOUBLE>(T[i]) + SU * U[i] + static_cast<DOUBLE>(SV * V[i]));
             return O;
         };
         McdBoxEdgeCrossings(Origin(B, 1.f, C, 1.f), A, End, InvA);
@@ -5005,9 +5008,10 @@ namespace
     }
 
     // 0x001ea3e0. name invented.
-    FLOAT McdVector3Dot(const FLOAT* A, const FLOAT* B)
+    // pc (engine 0x105c93f0): not rounded to a float
+    DOUBLE McdVector3Dot(const FLOAT* A, const FLOAT* B)
     {
-        return A[0] * B[0] + A[1] * B[1] + A[2] * B[2];
+        return static_cast<DOUBLE>(A[2]) * B[2] + static_cast<DOUBLE>(A[1]) * B[1] + static_cast<DOUBLE>(A[0]) * B[0];
     }
 
     // 0x001bec50. name invented. the inverse of a rotation and translation.
@@ -5022,12 +5026,12 @@ namespace
         Out[8] = In[2];
         Out[9] = In[6];
         Out[10] = In[10];
-        const FLOAT X = -In[12];
-        const FLOAT Y = -In[13];
-        const FLOAT Z = -In[14];
-        Out[12] = X * Out[0] + Z * Out[8] + Y * Out[4];
-        Out[13] = X * Out[1] + Z * Out[9] + Y * Out[5];
-        Out[14] = Y * Out[6] + X * Out[2] + Z * Out[10];
+        const DOUBLE X = -In[12];
+        const DOUBLE Y = -In[13];
+        const DOUBLE Z = -In[14];
+        Out[12] = static_cast<FLOAT>(Y * Out[4] + Z * Out[8] + X * Out[0]);
+        Out[13] = static_cast<FLOAT>(Y * Out[5] + Z * Out[9] + X * Out[1]);
+        Out[14] = static_cast<FLOAT>(X * Out[2] + Z * Out[10] + Y * Out[6]);
     }
 
     // 0x001ea560. name invented. narrows Lo..Hi on the line Origin + t * Dir to the box of these half extents, with
@@ -5044,14 +5048,14 @@ namespace
                     return 0;
                 continue;
             }
-            const FLOAT Mid = Origin[i] * InvDir[i];
-            const FLOAT Half = fabsf(InvDir[i]) * Radii[i];
-            const FLOAT Enter = -Mid - Half;
-            const FLOAT Leave = Half - Mid;
+            const DOUBLE Mid = static_cast<DOUBLE>(Origin[i]) * InvDir[i];
+            const DOUBLE Half = static_cast<DOUBLE>(fabsf(InvDir[i])) * Radii[i];
+            const FLOAT Enter = static_cast<FLOAT>(-Mid - Half);
+            const DOUBLE Leave = Half - Mid;
             if (Enter > *Lo)
                 *Lo = Enter;
             if (Leave < *Hi)
-                *Hi = Leave;
+                *Hi = static_cast<FLOAT>(Leave);
             if (*Hi < *Lo)
                 return 0;
         }
@@ -5070,17 +5074,15 @@ namespace
         if (Lo > -1.f && Lo < 1.f)
         {
             FLOAT* P = *End;
-            P[0] = Lo * Dir[0] + Origin[0];
-            P[1] = Lo * Dir[1] + Origin[1];
-            P[2] = Lo * Dir[2] + Origin[2];
+            for (INT k = 0; k < 3; k++)
+                P[k] = static_cast<FLOAT>(static_cast<DOUBLE>(Lo) * Dir[k] + Origin[k]);
             *End += 3;
         }
         if (Hi > -1.f && Hi < 1.f)
         {
             FLOAT* P = *End;
-            P[0] = Hi * Dir[0] + Origin[0];
-            P[1] = Hi * Dir[1] + Origin[1];
-            P[2] = Hi * Dir[2] + Origin[2];
+            for (INT k = 0; k < 3; k++)
+                P[k] = static_cast<FLOAT>(static_cast<DOUBLE>(Hi) * Dir[k] + Origin[k]);
             *End += 3;
         }
     }
@@ -5097,9 +5099,8 @@ namespace
         for (INT k = 0; k < 2; k++)
         {
             FLOAT* P = *End;
-            P[0] = Ends[k] * Dir[0] + Origin[0];
-            P[1] = Ends[k] * Dir[1] + Origin[1];
-            P[2] = Ends[k] * Dir[2] + Origin[2];
+            for (INT i = 0; i < 3; i++)
+                P[i] = static_cast<FLOAT>(static_cast<DOUBLE>(Ends[k]) * Dir[i] + Origin[i]);
             *End += 3;
         }
     }
@@ -5131,7 +5132,7 @@ namespace
         FLOAT O[3];
         auto Origin = [&O, T](const FLOAT* U, FLOAT SU, const FLOAT* V, FLOAT SV) {
             for (INT i = 0; i < 3; i++)
-                O[i] = (T[i] + SU * U[i]) + SV * V[i];
+                O[i] = static_cast<FLOAT>(static_cast<DOUBLE>(T[i]) + SU * U[i] + static_cast<DOUBLE>(SV * V[i]));
             return O;
         };
         McdBoxEdgeBoxCrossings(Origin(B, 1.f, C, 1.f), A, InvA, End, ClipRadii, Scale);
@@ -5186,29 +5187,32 @@ namespace
         FLOAT Sep = 0.f;
         for (INT i = 0; i < 3; i++)
         {
-            const FLOAT D = fabsf(T[i]) - (Abs[8 + i] * Radii2[2] + Abs[i] * Radii2[0] + Abs[4 + i] * Radii2[1] + Radii1[i]);
+            const DOUBLE D = fabsf(T[i]) - (static_cast<DOUBLE>(Abs[8 + i]) * Radii2[2] + static_cast<DOUBLE>(Abs[i]) * Radii2[0]
+                + static_cast<DOUBLE>(Abs[4 + i]) * Radii2[1] + Radii1[i]);
             if (D > Best)
             {
-                Best = D;
+                Best = static_cast<FLOAT>(D);
                 Code = static_cast<BYTE>(i | 0xc);
-                Sep = -Radii1[i] - D;
+                Sep = -Radii1[i] - Best;
                 Sign = T[i];
-                if (D > Padding)
+                if (Best > Padding)
                     return 0;
             }
         }
         for (INT i = 0; i < 3; i++)
         {
-            const FLOAT P = Rel[i * 4] * T[0] + Rel[i * 4 + 2] * T[2] + T[1] * Rel[i * 4 + 1];
-            const FLOAT D = fabsf(P)
-                - (Radii1[0] * Abs[i * 4] + Abs[i * 4 + 1] * Radii1[1] + Abs[i * 4 + 2] * Radii1[2] + Radii2[i]);
+            const FLOAT P = static_cast<FLOAT>(static_cast<DOUBLE>(Rel[i * 4]) * T[0] + static_cast<DOUBLE>(Rel[i * 4 + 2]) * T[2]
+                + static_cast<DOUBLE>(T[1]) * Rel[i * 4 + 1]);
+            const DOUBLE D = fabsf(P)
+                - (static_cast<DOUBLE>(Radii1[1]) * Abs[i * 4 + 1] + static_cast<DOUBLE>(Abs[i * 4 + 2]) * Radii1[2]
+                    + static_cast<DOUBLE>(Abs[i * 4]) * Radii1[0] + Radii2[i]);
             if (D > Best)
             {
-                Best = D;
+                Best = static_cast<FLOAT>(D);
                 Code = static_cast<BYTE>(i << 2 | 3);
                 Sep = Radii2[i] - fabsf(P);
                 Sign = P;
-                if (D > Padding)
+                if (Best > Padding)
                     return 0;
             }
         }
@@ -5220,24 +5224,28 @@ namespace
             const INT I2 = (1 << I1) & 3;
             for (INT j = 0; j < 3; j++)
             {
-                const FLOAT LengthSquared = 1.f - Rel[i * 4 + j] * Rel[i * 4 + j];
+                const DOUBLE LengthSquared = 1. - static_cast<DOUBLE>(Rel[i * 4 + j]) * Rel[i * 4 + j];
                 if (!(LengthSquared > 1e-6f))
                     continue;
                 const INT J1 = (1 << j) & 3;
                 const INT J2 = (1 << J1) & 3;
-                const FLOAT Reach2 = Radii2[I2] * Abs[I1 * 4 + j] + Radii2[I1] * Abs[I2 * 4 + j];
-                const FLOAT P = Rel[i * 4 + J1] * T[J2] - Rel[i * 4 + J2] * T[J1];
-                const FLOAT D = fabsf(P) - (Abs[i * 4 + J1] * Radii1[J2] + Abs[i * 4 + J2] * Radii1[J1]) - Reach2;
-                const FLOAT Length = sqrtf(LengthSquared);
-                if (D > Length * Padding)
+                const FLOAT Reach2 = static_cast<FLOAT>(static_cast<DOUBLE>(Radii2[I2]) * Abs[I1 * 4 + j]
+                    + static_cast<DOUBLE>(Radii2[I1]) * Abs[I2 * 4 + j]);
+                const FLOAT P = static_cast<FLOAT>(static_cast<DOUBLE>(Rel[i * 4 + J1]) * T[J2]
+                    - static_cast<DOUBLE>(Rel[i * 4 + J2]) * T[J1]);
+                const FLOAT D = static_cast<FLOAT>(fabsf(P) - (static_cast<DOUBLE>(Abs[i * 4 + J1]) * Radii1[J2]
+                    + static_cast<DOUBLE>(Abs[i * 4 + J2]) * Radii1[J1]) - Reach2);
+                const DOUBLE Root = sqrt(LengthSquared);
+                const FLOAT Length = static_cast<FLOAT>(Root);
+                if (D > Root * Padding)
                     return 0;
-                if (D > Length * Threshold)
+                if (D > static_cast<DOUBLE>(Length) * Threshold)
                 {
                     Scale = 1.f / Length;
                     Code = static_cast<BYTE>(i << 2 | j);
                     Best = D * Scale;
                     Threshold = Best;
-                    Sep = (Reach2 - fabsf(P)) * Scale;
+                    Sep = static_cast<FLOAT>((static_cast<DOUBLE>(Reach2) - fabsf(P)) * Scale);
                     Sign = P;
                 }
             }
@@ -5330,8 +5338,8 @@ namespace
         // the xbox never checks ContactMaxCount here
         for (INT i = 0; i < PointCount; i++)
         {
-            const FLOAT D = McdVector3Dot(Points[i], Normal) - Separation;
-            if (!(Depth * 0.01f > D))
+            const FLOAT D = static_cast<FLOAT>(McdVector3Dot(Points[i], Normal) - Separation);
+            if (!(static_cast<DOUBLE>(Depth) * 0.01f > D))
                 continue;
             MeMatrix4TMTransform(Contact->Position, TM1, Points[i]);
             Contact->Dims = Dims;
@@ -5461,9 +5469,8 @@ namespace
         {
             FLOAT* P = *End;
             *End += 3;
-            P[0] = Ends[k] * Dir[0] + Origin[0];
-            P[1] = Ends[k] * Dir[1] + Origin[1];
-            P[2] = Ends[k] * Dir[2] + Origin[2];
+            for (INT i = 0; i < 3; i++)
+                P[i] = static_cast<FLOAT>(static_cast<DOUBLE>(Ends[k]) * Dir[i] + Origin[i]);
         }
     }
 
