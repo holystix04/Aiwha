@@ -60,6 +60,9 @@ prefix)
         unlink "$link"
         mkdir "$link"
     done
+    # a web address the game or a program hands to windows goes to /bin/true, not to the desktop's browser
+    xvfb-run -a wine reg add 'HKCU\Software\Wine\WineBrowser' /v Browsers /d true /f > /dev/null
+    wineserver -w
     echo "$WINEPREFIX"
     ;;
 display)

@@ -939,14 +939,7 @@ void port::SetClipboardText(const char* text)
 // whatever the driver. so neither runs unless a person is plainly at this game's window.
 bool port::DialogsAllowed(const char** why)
 {
-    const char* Why = nullptr;
-    static const char* const Scripted[] = {"AIWHA_NO_DIALOGS", "AIWHA_AUTOTEST", "AIWHA_EXEC_SEQ", "AIWHA_KEY_SEQ", "AIWHA_DUMP_DIR"};
-    for (const char* Name : Scripted)
-        if (const char* Value = getenv(Name); Value && *Value)
-        {
-            Why = Name;
-            break;
-        }
+    const char* Why = ScriptedRun();
     if (!Why && GDedicatedServer)
         Why = "a dedicated server";
     if (!Why && !(SDL_WasInit(SDL_INIT_VIDEO) & SDL_INIT_VIDEO))

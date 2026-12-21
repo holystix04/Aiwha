@@ -3,6 +3,7 @@
 // from, to where it was redirected, or to a file in the user's folder. not part of the decompilation.
 #if defined(_WIN32)
 
+#include "PortApp.h"
 #include "WinHost.h"
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -39,6 +40,9 @@ namespace
 
     void ShowBox(const char* Text)
     {
+        // a scripted run has nobody to close the box, and would wait for them forever
+        if (port::ScriptedRun())
+            return;
         // utf-8 to the wide call, so the box shows names outside the code page as well
         wchar_t Wide[4096];
         if (!MultiByteToWideChar(CP_UTF8, 0, Text, -1, Wide, static_cast<int>(sizeof(Wide) / sizeof(Wide[0]))))

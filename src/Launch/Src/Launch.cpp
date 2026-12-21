@@ -391,7 +391,11 @@ static int GameMain(int argc, char** argv)
         TCHAR Name[1024] = TEXT("");
         FString Path;
         if (Parse(CmdLine, TEXT("LOG="), Name, ARRAY_COUNT(Name)))
+        {
+            // a first run has no Out folder yet
+            GFileManager->MakeDirectory((UserDir + "Out").c_str(), 1);
             Path = FString((UserDir + "Out/").c_str()) + Name;
+        }
         else if (Parse(CmdLine, TEXT("ABSLOG="), Name, ARRAY_COUNT(Name)))
             Path = Name;
         if (Path.Len())
