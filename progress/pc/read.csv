@@ -1,20 +1,128 @@
 binary,address,name,pr,verdict
+core,10101000,"FMemStack::PushBytes(int, int)",#125,as ours
+core,101010c0,FMemMark::Pop(void),#125,as ours
+core,101011f0,virtual FOutputDevice::Flush(void),#125,as ours
+core,101013a0,virtual FMalloc::SetWatermark(int),#125,port:
+core,101013b0,virtual FMalloc::IncrementWatermark(void),#125,port:
+core,101013c0,virtual FMalloc::DecrementWatermark(void),#125,port:
 core,101013f0,"FMalloc::AddStat(struct FMemCount &, void *, unsigned long, int)",#45,as ours
+core,10101520,"virtual FFeedbackContext::SetProgressRange(float, float)",#125,as ours
+core,10101530,virtual FFeedbackContext::MapCheck_Show(void),#125,as ours
+core,10101540,virtual FFeedbackContext::MapCheck_ShowConditionally(void),#125,as ours
+core,10101550,virtual FFeedbackContext::MapCheck_Hide(void),#125,as ours
+core,10101560,virtual FFeedbackContext::MapCheck_Clear(void),#125,as ours
+core,10101570,"virtual FFeedbackContext::MapCheck_Add(int, void *, char const *)",#125,as ours
+core,10101630,virtual FFileManager::Init(int),#125,as ours
+core,10101750,"virtual FArchive::Serialize(void *, int)",#125,as ours
+core,10101760,virtual FArchive::Preload(class UObject *),#125,as ours
+core,10101770,"virtual FArchive::CountBytes(void *, unsigned long)",#125,as ours
+core,10101780,"virtual FArchive::CountBytes(char, struct FMemCount const &)",#125,as ours
+core,10101790,virtual FArchive::operator<<(class FName &),#125,as ours
+core,101017a0,virtual FArchive::operator<<(class UObject *&),#125,as ours
+core,101017b0,virtual FArchive::MapName(class FName *),#125,as ours
+core,101017c0,virtual FArchive::MapObject(class UObject *),#125,as ours
+core,101017d0,virtual FArchive::Tell(void),#125,as ours
+core,101017e0,virtual FArchive::TotalSize(void),#125,as ours
+core,101017f0,virtual FArchive::AtEnd(void),#125,as ours
+core,10101820,virtual FArchive::Seek(int),#125,as ours
+core,10101830,virtual FArchive::AttachLazyLoader(class FLazyLoader *),#125,as ours
+core,10101840,virtual FArchive::DetachLazyLoader(class FLazyLoader *),#125,as ours
+core,10101850,virtual FArchive::Precache(int),#125,as ours
+core,10101860,virtual FArchive::Flush(void),#125,as ours
+core,10101870,virtual FArchive::Close(void),#125,as ours
+core,10101880,virtual FArchive::GetError(void),#125,as ours
+core,10101890,virtual FArchive::GetMaxSerializeSize(void),#125,as ours
+core,101018a0,virtual FArchive::GetResourceObject(void),#125,as ours
+core,101018b0,"FArchive::ByteOrderSerialize(void *, int, int)",#125,as ours
+core,101018d0,FArchive::ThisContainsCode(void),#125,as ours
+core,10101950,FArchive::Ver(void),#125,as ours
+core,10101960,FArchive::NetVer(void),#125,as ours
+core,10101970,FArchive::LicenseeVer(void),#125,as ours
+core,10101980,FArchive::IsLoading(void),#125,as ours
+core,10101990,FArchive::IsSaving(void),#125,as ours
+core,101019a0,FArchive::IsCountingMem(void),#125,as ours
+core,101019c0,FArchive::IsTrans(void),#125,as ours
+core,10101a00,FArchive::IsPersistent(void),#125,as ours
+core,10101a10,FArchive::IsError(void),#125,as ours
+core,10101a20,FArchive::IsCriticalError(void),#125,as ours
+core,10101a30,FArchive::ForEdit(void),#125,as ours
+core,10101a40,FArchive::ForClient(void),#125,as ours
+core,10101a50,FArchive::ForServer(void),#125,as ours
+core,10101a60,FArchive::ContainsCode(void),#125,as ours
+core,10101af0,FArchive::operator=(class FArchive const &),#125,as ours
+core,10101c10,FString::operator[](int),#125,as ours
+core,10101c20,FString::operator[](int) const,#125,as ours
+core,10101c30,FString::GetCharArray(void),#125,as ours
+core,10101cb0,virtual FBufferReader::Tell(void),#125,as ours
+core,10101cc0,virtual FBufferReader::Seek(int),#125,as ours
+core,10102240,FUN_10102240,#125,port:
+core,10102260,FUN_10102260,#125,port:
+core,10102280,FUN_10102280,#125,port:
+core,101022a0,FUN_101022a0,#125,port:
+core,101022c0,FUN_101022c0,#125,port:
+core,101022e0,FUN_101022e0,#125,port:
+core,10102300,FUN_10102300,#125,port:
+core,10102320,FUN_10102320,#125,port:
+core,10102570,"virtual FArchive::SerializeBits(void *, int)",#125,as ours
+core,101025c0,"virtual FArchive::SerializeInt(unsigned long &, unsigned long)",#125,as ours
+core,10102660,FString::operator*(void) const,#125,as ours
+core,10102680,FString::operator*=(class FString const &),#125,as ours
 core,101028f0,FString::operator==(char const *) const,#90,as ours
 core,10102930,FString::operator==(class FString const &) const,#90,as ours
+core,10102980,FString::operator!=(char const *) const,#125,as ours
+core,101029c0,FString::operator!=(class FString const &) const,#125,as ours
+core,10102a10,FString::Len(void) const,#125,as ours
+core,10102a30,"FString::InStr(class FString const &, bool) const",#125,as ours
+core,10102a60,"virtual FBufferReader::Serialize(void *, int)",#125,as ours
+core,10102aa0,virtual FBufferReader::TotalSize(void),#125,as ours
+core,10102ab0,virtual FBufferReader::AtEnd(void),#125,as ours
+core,10102f90,FUN_10102f90,#125,port:
+core,10102fb0,FUN_10102fb0,#125,port:
+core,10103060,FString::MakeCharArray(void),#125,as ours
 core,101032d0,FString::Right(int) const,#90,as ours
+core,10103960,FUN_10103960,#125,port:
+core,10103990,FUN_10103990,#125,port:
+core,10103a20,FString::Empty(void),#125,as ours
+core,10103a50,FString::operator+=(char const *),#125,as ours
+core,10103ad0,FString::operator+=(class FString const &),#125,as ours
 core,10103d10,FString::operator=(char const *),#22,as ours
+core,10103d70,FStringNoInit::operator=(char const *),#125,as ours
+core,10103f30,FString::operator=(class FString const &),#125,as ours
+core,10104060,FString::operator=(class FStringTemp const &),#125,as ours
 core,10104080,FString::Left(int) const,#90,as ours
+core,101040e0,FString::LeftChop(int) const,#125,as ours
 core,10104140,"FString::Mid(int, int) const",#90,as ours
+core,101041c0,FStringNoInit::operator=(class FString const &),#125,as ours
+core,101041e0,FStringNoInit::operator=(struct FStringNoInit const &),#125,as ours
 core,10104460,FString::operator+(char const *) const,#22,as ours
+core,10104510,FString::operator+(class FString const &) const,#125,as ours
 core,10104560,FString::operator*(char const *) const,#22,as ours
 core,10104610,FString::operator*(class FString const &) const,#22,as ours
+core,10104780,FUN_10104780,#125,as ours
+core,10104c50,FName::operator==(class FName const &) const,#125,as ours
+core,10104c60,FName::operator!=(class FName const &) const,#125,as ours
+core,10104ca0,static FName::GetInitialized(void),#125,as ours
+core,10104cb0,static FName::GetHighWatermark(void),#125,as ours
+core,10104d00,FGuid::String(void) const,#125,fixed
 core,10104e90,"UObject::ProcessEvent(class FName, void *, void *)",#90,as ours
 core,10104ef0,static UObject::GetHighWatermark(void),#27,fixed
+core,10105010,"virtual FArchiveCountMem::CountBytes(void *, unsigned long)",#125,as ours
+core,10105060,virtual FArchiveCountMem::GetResourceObject(void),#125,as ours
+core,10106600,static FName::SafeString(enum EName),#125,as ours
+core,10106620,static FName::SafeSuppressed(enum EName),#125,as ours
+core,10106650,static FName::GetMaxNames(void),#125,as ours
+core,10106660,static FName::GetEntry(int),#125,as ours
+core,10106670,FName::GetEntry(void) const,#125,as ours
 core,101066d0,UObject::EndState(void),#90,as ours
+core,10106840,FArchiveCountMem::Find,#125,as ours
+core,10107920,FName::operator*(void) const,#125,as ours
+core,10107940,FName::GetIndex(void) const,#125,as ours
+core,10107950,FName::GetFlags(void) const,#125,fixed
+core,10107db0,"virtual FArchiveCountMem::CountBytes(char, struct FMemCount const &)",#125,as ours
 core,10109820,UCommandlet::Main(class FString const &),#22,as ours
 core,1010aa50,"virtual UProperty::Link(class FArchive &, class UProperty *)",#60,as ours
 core,1010ab00,UProperty::ShouldSerializeValue(class FArchive &) const,#95,as ours
+core,1010cef0,FUN_1010cef0,#125,as ours
 core,1010d470,UObject::IsProbing(class FName),#22 #90,as ours
 core,1010ffd0,"appStrstr(char const *, char const *)",#90,as ours
 core,101100b0,appAtof(char const *),#90,as ours
@@ -23,23 +131,116 @@ core,101101d0,"appTimestamp(bool, bool)",#90,as ours
 core,10110250,appSRand(void),#90,as ours
 core,101102c0,appCeil(float),#90,as ours
 core,10110350,"appStrncat(char *, char const *, int)",#27,fixed
+core,10110580,FBitWriterMark::GetNumBits(void),#125,as ours
+core,101105b0,FBitWriter::GetNumBytes(void),#125,as ours
+core,101105c0,FBitWriter::GetNumBits(void),#125,as ours
+core,101105d0,FBitWriter::SetOverflowed(void),#125,as ours
+core,101105e0,FBitReader::ReadInt(unsigned long),#125,as ours
+core,10110600,FBitReader::ReadBit(void),#125,as ours
+core,10110620,"virtual FBitReader::Serialize(void *, int)",#125,as ours
+core,10110630,virtual FBitReader::AtEnd(void),#125,as ours
+core,10110650,FBitReader::SetOverflowed(void),#125,as ours
+core,10110660,FBitReader::GetNumBytes(void),#125,as ours
+core,10110670,FBitReader::GetNumBits(void),#125,as ours
+core,10110680,FBitReader::GetPosBits(void),#125,as ours
 core,10110920,"virtual FBitWriter::SerializeBits(void *, int)",#99,as ours
+core,10110990,"virtual FBitWriter::Serialize(void *, int)",#125,as ours
 core,101109d0,"virtual FBitWriter::SerializeInt(unsigned long &, unsigned long)",#99,as ours
 core,10110a50,"FBitWriter::WriteInt(unsigned long, unsigned long)",#99,as ours
 core,10110ad0,FBitWriter::WriteBit(unsigned char),#99,as ours
+core,10110b10,FBitWriter::GetData(void),#125,as ours
+core,10110b20,FBitWriterMark::Pop(struct FBitWriter &),#125,as ours
 core,10110b90,"virtual FBitReader::SerializeBits(void *, int)",#99,as ours
 core,10110c20,"virtual FBitReader::SerializeInt(unsigned long &, unsigned long)",#99,as ours
+core,10110c90,FBitReader::GetData(void),#125,as ours
+core,10110ea0,"FBitReader::SetData(struct FBitReader &, int)",#125,as ours
+core,10110fc0,FBitWriter::operator=(struct FBitWriter const &),#125,as ours
+core,10111300,FStatRecord::bChildrenShown(void) const,#125,as ours
+core,10111450,FMemCache::GHash(unsigned long),#125,as ours
+core,10111b70,FMemCache::Serialize(class FArchive &),#125,port:
+core,101127f0,FStats::operator=(class FStats const &),#125,as ours
+core,10112a50,FArray::Realloc,#125,as ours
+core,10112b10,FUN_10112b10,#125,as ours
+core,10112c20,"FFrame::Step(class UObject *, void *const)",#125,as ours
+core,10112c40,FFrame::ReadInt(void),#125,as ours
+core,10112c50,FFrame::ReadObject(void),#125,as ours
+core,10112c60,FFrame::ReadFloat(void),#125,as ours
+core,10112c70,FFrame::ReadWord(void),#125,as ours
+core,10112c80,FFrame::ReadName(void),#125,as ours
 core,10112e50,virtual ULinkerLoad::operator<<(class UObject *&),#95,as ours
+core,10113130,FVector::operator^(class FVector const &) const,#125,as ours
+core,10113190,FVector::operator|(class FVector const &) const,#125,as ours
+core,101131f0,FVector::operator+(class FVector const &) const,#125,as ours
+core,10113230,FVector::operator-(class FVector const &) const,#125,as ours
+core,10113270,FVector::operator*(float) const,#125,as ours
+core,101132b0,FVector::operator/(float) const,#125,as ours
+core,101132f0,FVector::operator*(class FVector const &) const,#125,as ours
+core,10113330,FVector::operator==(class FVector const &) const,#125,as ours
+core,10113370,FVector::operator!=(class FVector const &) const,#125,as ours
+core,101133b0,FVector::operator-(void) const,#125,as ours
+core,10113610,FVector::SizeSquared(void) const,#125,as ours
+core,101136f0,FVector::IsZero(void) const,#125,as ours
+core,10114960,FPlane::operator*(float) const,#125,as ours
+core,101149b0,FPlane::operator*(class FPlane const &) const,#125,as ours
+core,10114a50,FPlane::operator-=(class FPlane const &),#125,as ours
+core,10114aa0,FPlane::operator*=(float),#125,port:
+core,10114af0,FPlane::operator*=(class FPlane const &),#125,as ours
+core,10114b90,FPlane::Serialize(class FArchive &),#125,as ours
+core,10114c60,FSphere::Radius(void) const,#125,as ours
+core,10114f80,FRotator::operator+(class FRotator const &) const,#125,as ours
+core,10114fb0,FRotator::operator-(class FRotator const &) const,#125,as ours
+core,10114fe0,FRotator::operator*(float) const,#125,as ours
+core,10115020,FRotator::operator*=(float),#125,as ours
+core,10115070,FRotator::operator==(class FRotator const &) const,#125,as ours
+core,101150a0,FRotator::operator!=(class FRotator const &) const,#125,as ours
+core,10115100,FRotator::operator-=(class FRotator const &),#125,as ours
+core,10115130,FRotator::IsZero(void) const,#125,as ours
+core,101155b0,FRange::operator*=(float),#125,as ours
+core,10115600,FRange::operator*=(class FRange const &),#125,port:
+core,10115660,FRange::GetCenter(void) const,#125,as ours
+core,10115670,FRange::GetRand(void) const,#125,port:
+core,101156a0,FRange::GetSRand(void) const,#125,as ours
+core,101156c0,FRange::IsZero(void) const,#125,as ours
+core,10115a80,FRangeVector::operator*=(float),#125,as ours
+core,10115b20,FRangeVector::operator*=(class FRangeVector const &),#125,port:
+core,10115cd0,FRangeVector::GetSRand(void) const,#125,as ours
+core,10115f80,FBox::ExpandBy(class FVector const &) const,#125,port:
+core,10116020,FBox::GetCenter(void) const,#125,as ours
+core,10116090,FBox::GetExtent(void) const,#125,as ours
+core,101161a0,FBox::Intersect(class FBox const &) const,#125,as ours
+core,10116520,FGlobalMath::SinTab(int),#125,as ours
+core,10116540,FGlobalMath::CosTab(int),#125,as ours
+core,10116590,FGlobalMath::CosFloat(float),#125,as ours
+core,10117f80,FCoords::operator*(class FRotator const &) const,#125,port:
+core,10118b20,FCoords::operator*(class FVector const &) const,#125,port:
+core,10119530,FCoords::operator/(class FRotator const &) const,#125,as ours
+core,1011a0d0,FCoords::operator/(class FVector const &) const,#125,port:
+core,1011a540,FCoords::operator*(class FScale const &) const,#125,port:
+core,1011adb0,FCoords::operator/(class FScale const &) const,#125,port:
+core,1011b880,FQuat::Serialize(class FArchive &),#125,as ours
+core,1011ba00,FMatrix::SetIdentity(void),#125,as ours
 core,1011ba60,FMatrix::operator*(class FMatrix const &) const,#22,as ours
 core,1011d210,FPropertyTag::SerializeTaggedProperty,#90 #95,as ours
 core,1011d300,"UField::UField(enum ENativeConstructor, class UClass *, char const *, char const *, unsigned long)",#22,as ours
 core,1011d340,"UField::UField(enum EStaticConstructor, char const *, char const *, unsigned long)",#22,as ours
 core,1011e480,virtual ULinkerLoad::operator<<(class FName &),#95,as ours
+core,1011e5b0,FVector::GetAbsMax(void) const,#125,as ours
+core,1011e6b0,FVector::GetNonParallel(void),#125,as ours
+core,1011e850,FVector::IsUniform(void) const,#125,as ours
+core,1011efd0,FRange::Size(void) const,#125,as ours
+core,1011f850,FRangeVector::GetMax(void) const,#125,as ours
+core,1011f8a0,FRangeVector::IsNearlyZero(void) const,#125,port:
+core,1011fb00,FBox::operator+(class FVector const &) const,#125,as ours
+core,1011fc00,FBox::operator+(class FBox const &) const,#125,as ours
 core,1011fe70,FQuat::RotationAngleFast(void) const,#90,as ours
+core,1011feb0,"static FQuat::AngleDiffFast(class FQuat const &, class FQuat const &)",#125,as ours
+core,1011ff10,FBox::TransformBy(class FMatrix const &) const,#125,port:
 core,101204e0,FUN_101204e0,#90 #95,as ours
 core,10120640,FPropertyTag<<,#95,as ours
 core,10120a20,"UStruct::UStruct(enum EStaticConstructor, int, char const *, char const *, unsigned long)",#22,as ours
 core,10120d00,"virtual UStruct::SerializeExpr(int &, class FArchive &)",#90,as ours
+core,10121ea0,FUN_10121ea0,#125,as ours
+core,10121f70,FUN_10121f70,#125,as ours
 core,10123170,ULinkerLoad::ULinkerLoad(void),#22,as ours
 core,101232f0,"virtual UStruct::SerializeBin(class FArchive &, unsigned char *, int)",#90 #95,as ours
 core,10123a50,"UState::UState(enum EStaticConstructor, int, char const *, char const *, unsigned long)",#22,as ours
@@ -47,18 +248,33 @@ core,10123ee0,"UClass::UClass(enum ENativeConstructor, unsigned long, unsigned l
 core,10124130,UClass::IsDefaultsOverride(void) const,#90,as ours
 core,10124190,UClass::IsUselessName(char const *) const,#27,fixed
 core,10124220,"UStruct::StructCompare(void const *, void const *)",#90,as ours
+core,101248c0,FUN_101248c0,#125,as ours
 core,10125590,"virtual UStruct::SerializeTaggedProperties(class FArchive &, unsigned char *, class UClass *, int)",#22 #90 #95,as ours
 core,10126200,virtual UClass::Serialize(class FArchive &),#22 #90,as ours
 core,101267c0,UClass::UClass(class UClass *),#22,as ours
+core,10126a80,FUN_10126a80,#125,as ours
 core,10127310,"virtual UStruct::Link(class FArchive &, int)",#90,as ours
 core,10127890,UStruct::FunctionMD5(void),#27,fixed
 core,10127ba0,"virtual UClass::Link(class FArchive &, int)",#22 #90,as ours
+core,10128260,FPackageInfo::GetLinker(unsigned long) const,#125,as ours
+core,10129110,FClassNetCache::GetMaxIndex(void),#125,as ours
+core,10129120,FClassNetCache::GetFromIndex(int),#125,as ours
+core,101293f0,FUN_101293f0,#125,as ours
+core,10129ce0,FUN_10129ce0,#125,as ours
+core,10129db0,FUN_10129db0,#125,as ours
+core,1012b180,FClassNetCache::GetFromField(class UObject *),#125,as ours
 core,1012b1f0,"virtual UPackageMap::SerializeName(class FArchive &, class FName &)",#99,as ours
 core,1012b370,virtual UPackageMap::ObjectToIndex(class UObject *),#99,as ours
 core,1012b4b0,"virtual UPackageMap::IndexToObject(int, int)",#22 #99,as ours
+core,1012baa0,FUN_1012baa0,#125,as ours
+core,1012bbd0,FUN_1012bbd0,#125,as ours
+core,1012c880,FUN_1012c880,#125,as ours
 core,1012caf0,virtual UPackageMap::AddLinker(class ULinkerLoad *),#99,as ours
+core,1012ce70,FUN_1012ce70,#125,as ours
+core,1012d050,FUN_1012d050,#125,as ours
 core,1012d510,virtual UPackageMap::GetClassNetCache(class UClass *),#99,as ours
 core,1012d860,virtual UPackageMap::Compute(void),#99,as ours
+core,1012dcf0,FUN_1012dcf0,#125,as ours
 core,1012eb30,UPackageMap::Copy(class UPackageMap *),#99,as ours
 core,1012ef90,"virtual FFrame::Serialize(char const *, enum EName)",#22 #90,as ours
 core,1012f0b0,"UObject::execUndefined(struct FFrame &, void *)",#90,as ours
@@ -248,6 +464,7 @@ core,101373e0,virtual UObject::IsInState(class FName),#90,as ours
 core,10137410,"UObject::execIterator(struct FFrame &, void *)",#22 #90,as ours
 core,10137500,"UObject::execSetUTracing(struct FFrame &, void *)",#90,as ours
 core,10137580,"UObject::execIsUTracing(struct FFrame &, void *)",#90,as ours
+core,10137750,FUN_10137750,#125,as ours
 core,10137920,virtual UObject::GotoLabel(class FName),#90,as ours
 core,101379b0,"UObject::execDefaultVariable(struct FFrame &, void *)",#90,as ours
 core,10137a10,"UObject::execClassContext(struct FFrame &, void *)",#90,as ours
@@ -293,6 +510,7 @@ core,10139cb0,"UObject::execIsInState(struct FFrame &, void *)",#90,as ours
 core,10139d20,"UObject::execGetStateName(struct FFrame &, void *)",#90,as ours
 core,10139d80,"UObject::execIsA(struct FFrame &, void *)",#90,as ours
 core,10139e40,"virtual UObject::ProcessDelegate(class FName, struct FScriptDelegate *, void *, void *)",#90,as ours
+core,10139f10,FUN_10139f10,#125,as ours
 core,1013a0c0,virtual UObject::GotoState(class FName),#90,as ours
 core,1013a3c0,"UObject::execDynArrayElement(struct FFrame &, void *)",#90,as ours
 core,1013a4f0,"UObject::execGotoLabel(struct FFrame &, void *)",#90,as ours
@@ -388,12 +606,32 @@ core,10146a90,FQuat::AlignWith(class FQuat const &),#90,as ours
 core,10146b80,FQuat::RotationAngle(void) const,#90,as ours
 core,10146d40,FQuat::operator^(float) const,#90,as ours
 core,10146de0,FInterpCurve::Eval(float),#90,as ours
+core,101477a0,FRotator::operator*(class FRotator const &) const,#125,as ours
+core,10148330,"FMalloc::Malloc(unsigned long, char const *)",#125,port:
+core,10148350,FMemStack::Init(int),#125,as ours
+core,10148380,FMemStack::Exit(void),#125,as ours
+core,10148420,FMemStack::FreeChunks(struct FMemStack::FTaggedMemory *),#125,as ours
+core,10148470,FMemStack::AllocateNewChunk(int),#125,as ours
+core,10148540,FMemStack::Serialize(class FArchive &),#125,port:
+core,10148780,virtual FArchive::SerializeText(char const *),#125,as ours
 core,10148810,"appStrPrefix(char const *, char const *)",#27,fixed
 core,10148a40,appCeilLogTwo(unsigned long),#90,as ours
+core,10148d50,static FFileStream::Init(int),#125,port:
 core,10149130,"appToAnsi(char const *, char *)",#22,as ours
 core,10149150,FFileStats::Clear(void),#22,port:
+core,10149210,"FOutputDevice::Log(enum EName, char const *)",#125,port:
+core,10149240,FOutputDevice::Log(char const *),#125,fixed
+core,10149270,FOutputDevice::Log(class FString const &),#125,fixed
+core,101492c0,"FOutputDevice::Log(enum EName, class FString const &)",#125,port:
+core,10149310,"FOutputDevice::Logf(enum EName, char const *, ...)",#125,as ours
+core,10149370,"FOutputDevice::Logf(char const *, ...)",#125,as ours
+core,101493d0,virtual FArchive::SerializeText(class FString const &),#125,as ours
+core,10149410,FArchiveCountMem::TotalMem(void) const,#125,as ours
+core,10149460,"FString::InStr(char, bool) const",#125,as ours
 core,101494c0,"FString::InStr(char const *, bool) const",#90,as ours
+core,10149e90,static FFileStream::Destroy(void),#125,port:
 core,10149f70,"appUnwindf(char const *, ...)",#27,fixed
+core,1014a080,FEngineSystemsUpdate::UpdateSystems(void),#125,as ours
 core,1014aa00,"Parse(char const *, char const *, unsigned long &)",#27,fixed
 core,1014aab0,"Parse(char const *, char const *, unsigned char &)",#22,as ours
 core,1014adb0,"Parse(char const *, char const *, float &)",#22,as ours
@@ -401,24 +639,35 @@ core,1014b000,"Parse(char const *, char const *, class FGuid &)",#22,as ours
 core,1014b480,"Localize(char const *, char const *, char const *, char const *, int)",#90,as ours
 core,1014b890,appPreExit(void),#22 #90,as ours
 core,1014b950,appExit(void),#22 #90,as ours
+core,1014bda0,"static FString::Printf(char const *, ...)",#125,as ours
 core,1014bee0,"ParseToken(char const *&, int)",#22,as ours
+core,1014c120,FString::IntToString,#125,as ours
 core,1014c340,FString::Serialize(class FArchive &),#22 #95,as ours
 core,1014c660,"appLoadFileToString(class FString &, char const *, class FFileManager *)",#90,as ours
+core,1014ca10,FEngineSystemsUpdate::Add(void (__fastcall *)(void)),#125,as ours
 core,1014cbe0,"appInit(char const *, char const *, class FOutputDevice *, class FOutputDeviceError *, class FFeedbackContext *, class FConfigCache * (__fastcall *)(void), int)",#22,as ours
 core,1014d3a0,FString::Caps(void) const,#90,as ours
 core,1014e310,"appFindPackageFile(char const *, class FGuid const *, char *)",#22,as ours
+core,1014f030,"FString::Substitute(class FString const &, class FString const &) const",#125,as ours
+core,1014f250,FString::Substitute(class FString const &) const,#125,as ours
 core,1014f410,FString::ReplaceMark_INT,#22,as ours
 core,1014f4a0,FFileStats::Describe(void) const,#90,as ours
+core,1014fa30,static FName::GetNameCount(void),#125,as ours
 core,1014fa50,FNameEntry::Serialize(class FArchive &),#95,as ours
 core,1014ff20,"FName::FName(char const *, enum EFindName)",#90,fixed
 core,101501c0,static FName::StaticExit(void),#90,as ours
 core,10153550,virtual UObject::IsRuntimeStatic(void),#95,as ours
 core,10153b00,FUN_10153b00,#22,as ours
+core,10153d50,FObjectProfiler::Reset,#125,as ours
 core,10154800,"UObject::UObject(enum EStaticConstructor, char const *, char const *, unsigned long)",#22,as ours
 core,101548c0,"UObject::FindFunction(class FName, int)",#90,as ours
 core,10154910,UObject::FindState(class FName),#90,as ours
 core,10154a20,static UObject::StaticShutdownAfterError(void),#27,fixed
 core,10154bb0,FCompactIndex::Serialize(class FArchive &),#95,as ours
+core,10154e40,FObjectProfiler::Add,#125,as ours
+core,101555e0,FUN_101555e0,#125,as ours
+core,10155ea0,FObjMemRow::Sort,#125,as ours
+core,10156220,FObjectProfiler::Remove,#125,as ours
 core,101566d0,virtual UObject::Serialize(class FArchive &),#90 #95,as ours
 core,10156a10,"static UObject::ExportProperties(class FOutputDevice &, class UClass *, unsigned char *, int, class UClass *, unsigned char *)",#22,as ours
 core,10156e90,"virtual UObject::ScriptConsoleExec(char const *, class FOutputDevice &, class UObject *)",#60,as ours
@@ -428,15 +677,18 @@ core,10157320,"static UObject::InitProperties(unsigned char *, int, class UClass
 core,10157700,"UObject::FindArrayProperty(class FString, class FArray **, int *)",#27,fixed
 core,10157d50,"UObject::FindFloatProperty(class FString, float *)",#27,fixed
 core,10158380,"UObject::FindFNameProperty(class FString, class FName *)",#27,fixed
+core,10158690,FObjMemRow::Add,#125,as ours
 core,10158720,"static UObject::ResetLoaders(class UObject *, int, int)",#90,as ours
 core,10158890,FArchiveSaveTagExports::Destructor,#90,as ours
 core,10158970,"static UObject::MakeUniqueObjectName(class UObject *, class UClass *)",#90,as ours
 core,10158b40,static UObject::PurgeGarbage(bool),#90,as ours
 core,10158ff0,"UCommandlet::execMain(struct FFrame &, void *)",#90,as ours
 core,10159eb0,UObject::IsValid(void),#90,as ours
+core,1015a2d0,FObjectProfiler::Dump,#125,as ours
 core,1015a370,"static UObject::GetPackageLinker(class UObject *, char const *, unsigned long, class UPackageMap *, class FGuid *)",#90 #95,as ours
 core,1015a950,static UObject::EndLoad(void),#22 #90,as ours
 core,1015ab80,FArchiveSaveTagExports::FArchiveSaveTagExports,#90,as ours
+core,1015acb0,FArchiveSaveTagExports::TagExport,#125,as ours
 core,1015add0,FUN_1015add0,#90,as ours
 core,1015afd0,TestReach,#90,as ours
 core,1015b0f0,FArchiveTagUsed::SerializeName,#90,as ours
@@ -444,11 +696,15 @@ core,1015b660,virtual UObject::Destroy(void),#90,as ours
 core,1015b760,virtual UObject::~UObject(void),#90,as ours
 core,1015bb10,FArchiveSaveTagExports::Process,#90,as ours
 core,1015bd30,FUN_1015bd30,#90,as ours
+core,1015be30,FArchiveTagImports::operator_name,#125,as ours
 core,1015bfc0,UObject::AddObject(int),#90,as ours
+core,1015c770,FUN_1015c770,#125,as ours
 core,1015ced0,virtual UBitArray2D::Serialize(class FArchive &),#95,as ours
 core,1015d4d0,UObject::LoadLocalized(void),#90,as ours
 core,1015dd00,static UObject::StaticExit(void),#22 #90,as ours
+core,1015dfd0,FArchiveTraceRoute::FindShortestRootPath,#125,as ours
 core,1015e4d0,static UObject::BeginLoad(class FString const &),#90,as ours
+core,1015e900,FUN_1015e900,#125,as ours
 core,1015ea00,"static UObject::StaticLoadObject(class UClass *, class UObject *, char const *, char const *, unsigned long, class UPackageMap *)",#22 #90,as ours
 core,1015ef90,"UObject::LoadConfig(int, class UClass *, char const *)",#22 #90,as ours
 core,1015f440,static UObject::ResetConfig(class UClass *),#90,as ours
@@ -461,6 +717,7 @@ core,10160db0,"UObject::SaveConfig(unsigned long, char const *, char const *)",#
 core,10161360,static UObject::StaticInit(void),#22,as ours
 core,10161860,"static UObject::LoadPackage(class UObject *, char const *, unsigned long)",#22 #90,as ours
 core,10161ab0,"static UObject::SavePackage(class UObject *, class UObject *, unsigned long, char const *, class FFeedbackContext *, class ULinkerLoad *, unsigned long, unsigned long)",#90 #95,fixed
+core,10162521,FUN_10162521,#125,as ours
 core,101626b0,"static UObject::StaticFindObject(class UClass *, class UObject *, char const *, int)",#90,as ours
 core,10162790,"static UObject::StaticFindObjectChecked(class UClass *, class UObject *, char const *, int)",#90,as ours
 core,10162b90,"static UObject::StaticExec(char const *, class FOutputDevice &)",#90,as ours
@@ -482,7 +739,11 @@ core,10165390,"virtual UObjectProperty::NetSerializeItem(class FArchive &, class
 core,101656c0,"virtual UNameProperty::ImportText(char const *, unsigned char *, int) const",#90,as ours
 core,10165c50,virtual UStructProperty::CleanupDestroyed(unsigned char *) const,#90,as ours
 core,10165e70,virtual UStructProperty::DestroyValue(void *) const,#90,as ours
+core,10165f90,FUN_10165f90,#125,as ours
 core,10165fe0,virtual UProperty::Port(void) const,#90,as ours
+core,10166030,FPropertyInstance::GetProperty(void) const,#125,as ours
+core,10166070,FPropertyInstance::GetAddress(void *) const,#125,as ours
+core,10166120,"FPropertyInstance::Matches(void *, void *) const",#125,as ours
 core,10166190,"virtual UByteProperty::Link(class FArchive &, class UProperty *)",#90,as ours
 core,10166230,"virtual UByteProperty::NetSerializeItem(class FArchive &, class UPackageMap *, void *) const",#90 #99,as ours
 core,101663c0,"virtual UDelegateProperty::CopyCompleteValue(void *, void *, class UObject *) const",#90,as ours
@@ -519,8 +780,17 @@ core,101690a0,"virtual UDelegateProperty::ImportText(char const *, unsigned char
 core,101693c0,virtual UArrayProperty::DestroyValue(void *) const,#90,as ours
 core,10169440,"virtual UStrProperty::ImportText(char const *, unsigned char *, int) const",#90,as ours
 core,101695b0,FStatRecord::~FStatRecord(void),#27,fixed
+core,101695e0,FStatRecord::AddChild(struct FStatRecord *),#125,as ours
+core,10169630,"FStatRecord::FindStat(char const *, bool)",#125,as ours
+core,10169740,FStats::SaveContextHeader(class FArchive &),#125,as ours
+core,10169830,"FStatRecord::FStatRecord(char const *, struct FStatRecord &)",#125,fixed
 core,10169880,static FStatRecord::Main(void),#22,as ours
+core,10169900,static FStatRecord::Ignore(void),#125,as ours
+core,101699b0,FStatRecord::Tick(void),#125,as ours
+core,10169aa0,FStats::Clear(void),#125,as ours
 core,10169dd0,FStatRecord::FullName(void) const,#22,as ours
+core,1016a620,FUN_1016a620,#125,as ours
+core,1016a6b0,FUN_1016a6b0,#125,as ours
 core,1016b2c0,FUN_1016b2c0,#22,port:
 core,1016b330,FUN_1016b330,#22,port:
 core,1016b340,FMallocXBContiguous::Init,#22,port:
@@ -551,10 +821,12 @@ core,1016cd90,FUN_1016cd90,#22,port:
 core,1016cf00,FMallocWindows::DumpAllocs,#22,port:
 core,1016d0f0,FUN_1016d0f0,#22,port:
 core,1016d110,FUN_1016d110,#22,port:
+core,1016d160,FFileManagerGeneric::FileSize,#125,as ours
 core,1016d210,FFileManagerGeneric::Move,#22,port:
 core,1016d2d0,FUN_1016d2d0,#22,port:
 core,1016d310,FFileManagerGeneric::MakeDirectory,#22,port:
 core,1016d420,FFileManagerGeneric::IsDrive,#22,port:
+core,1016d5d0,FUN_1016d5d0,#125,as ours
 core,1016dbf0,FUN_1016dbf0,#22,port:
 core,1016dc40,FUN_1016dc40,#22,port:
 core,1016de10,FUN_1016de10,#22,port:
@@ -563,6 +835,8 @@ core,1016e000,FUN_1016e000,#22,port:
 core,1016e1c0,FUN_1016e1c0,#22,port:
 core,1016e1f0,FUN_1016e1f0,#22,port:
 core,1016e370,FUN_1016e370,#22,port:
+core,1016e3c0,FFixedPoolAlloc::AllocPage,#125,port:
+core,1016e490,FFixedPoolAlloc::Claim,#125,port:
 core,1016e510,FUN_1016e510,#22,port:
 core,1016e6f0,FUN_1016e6f0,#22,port:
 core,1016e7d0,FUN_1016e7d0,#22,port:
@@ -583,6 +857,7 @@ core,1016f390,FUN_1016f390,#22,port:
 core,1016f3a0,FUN_1016f3a0,#22,port:
 core,1016f3b0,FUN_1016f3b0,#22,port:
 core,1016f3c0,FUN_1016f3c0,#22,port:
+core,1016f3f0,FUN_1016f3f0,#125,port:
 core,1016f440,FUN_1016f440,#22,port:
 core,1016f5e0,FUN_1016f5e0,#22,port:
 core,1016f7d0,FFileManagerWindows::CreateFileWriter,#22,port:
@@ -609,6 +884,50 @@ core,10173470,FFileManagerWindows::DeleteDirectory,#22,port:
 core,101735e0,FFileManagerWindows::FindFiles,#22,port:
 core,101737d0,"virtual USystem::Exec(char const *, class FOutputDevice &)",#90,as ours
 core,10173d30,appCleanFileCache(void),#27,fixed
+core,1017f680,FUN_1017f680,#125,as ours
+core,1017f750,FUN_1017f750,#125,fixed
+core,1017f770,FUN_1017f770,#125,fixed
+core,1017f790,FUN_1017f790,#125,fixed
+core,1017f7b0,FUN_1017f7b0,#125,port:
+core,1017f7f0,FUN_1017f7f0,#125,as ours
+core,1017f9b0,FUN_1017f9b0,#125,fixed
+core,1017fa30,FUN_1017fa30,#125,fixed
+core,1017faa0,FUN_1017faa0,#125,as ours
+core,1017fb20,FUN_1017fb20,#125,as ours
+core,1017fba0,FUN_1017fba0,#125,as ours
+core,1017fc10,FUN_1017fc10,#125,as ours
+core,1017fd10,FUN_1017fd10,#125,as ours
+core,1017fd90,FUN_1017fd90,#125,as ours
+core,1017fe00,FUN_1017fe00,#125,as ours
+core,1017fef0,FUN_1017fef0,#125,port:
+core,101821f0,FUN_101821f0,#125,port:
+core,10182210,FUN_10182210,#125,port:
+core,101822b0,FUN_101822b0,#125,as ours
+core,10182320,FUN_10182320,#125,as ours
+core,10182390,FUN_10182390,#125,as ours
+core,10182400,FUN_10182400,#125,as ours
+core,10182480,FUN_10182480,#125,as ours
+core,10182500,FUN_10182500,#125,as ours
+core,10182580,FUN_10182580,#125,as ours
+core,10182600,FUN_10182600,#125,as ours
+core,10182670,FUN_10182670,#125,as ours
+core,101826f0,FUN_101826f0,#125,as ours
+core,10182760,FUN_10182760,#125,port:
+core,101827d0,FUN_101827d0,#125,as ours
+core,10182840,FUN_10182840,#125,as ours
+core,101828c0,FUN_101828c0,#125,as ours
+core,10182940,FUN_10182940,#125,as ours
+core,101829c0,FUN_101829c0,#125,as ours
+core,10182a40,FUN_10182a40,#125,as ours
+core,10182ac0,FUN_10182ac0,#125,as ours
+core,10182b40,FUN_10182b40,#125,as ours
+core,10182bc0,FUN_10182bc0,#125,as ours
+core,10182c30,FUN_10182c30,#125,as ours
+core,10182cb0,FUN_10182cb0,#125,as ours
+core,10182d30,FUN_10182d30,#125,as ours
+core,10182db0,FUN_10182db0,#125,as ours
+core,10182e30,FUN_10182e30,#125,as ours
+core,10182f20,FUN_10182f20,#125,as ours
 ctgame,10001000,ACTMarker::SetMarkerNoGoalPriority(float),#87,as ours
 ctgame,10001050,ACTMarker::MakeObsolete(void),#87,as ours
 ctgame,10001110,virtual ACTMarker::Initiate(class APawn *),#87,as ours
