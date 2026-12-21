@@ -3968,6 +3968,8 @@ engine,10573370,"virtual UDemoRecDriver::InitConnect(class FNetworkNotify *, cla
 engine,10573520,"virtual UDemoRecDriver::InitListen(class FNetworkNotify *, class FURL &, class FString &)",#21 #99,as ours
 engine,105738b0,UNetPendingLevel::NotifyReceivedText,#99,fixed
 engine,105743f0,virtual UDownload::DownloadDone(void),#21 #99,as ours
+engine,105759e0,KModelBoxesOverlap,#117,as ours
+engine,10575ae0,ActorsShouldCollide,#117,as ours
 engine,105762b0,KBatchIntersectBucket,#30,as ours
 engine,10576f70,virtual AActor::getKModel(void) const,#108,as ours
 engine,10576f80,AActor::KGetRigidBodyState(struct FKRigidBodyState *),#108,as ours
@@ -3984,6 +3986,8 @@ engine,10577aa0,KMemCreateZeroed,#35,as ours
 engine,10577d30,KPoolGetStruct,#35,as ours
 engine,10577de0,KDebugShow,#35,as ours
 engine,1057b857,FUN_1057b857,#108,as ours
+engine,1057caf0,KBodyIsAwake,#117,as ours
+engine,1057d6d0,KHandleCollisions,#117,as ours
 engine,1057da90,virtual AKActor::Spawned(void),#91,as ours
 engine,1057db50,AActor::KIsAwake(void),#108,as ours
 engine,1057dc80,AActor::KIsRagdollAvailable(void),#108,as ours
@@ -3994,6 +3998,7 @@ engine,1057dfa0,"AActor::execKGetSkelMass(struct FFrame &, void *)",#108,as ours
 engine,1057e160,"AActor::execKIsRagdollAvailable(struct FFrame &, void *)",#108,as ours
 engine,1057e960,AActor::postKarmaStep_skeletal(void),#108,as ours
 engine,1057fc70,FUN_1057fc70,#108,as ours
+engine,1057fd90,KPerContactCB,#117,as ours
 engine,10580af0,virtual AActor::postKarmaStep(void),#92,as ours
 engine,10580dc0,virtual AActor::physKarma(float),#92,as ours
 engine,105813a0,virtual AActor::preContactUpdate(void),#108,as ours
@@ -4015,14 +4020,20 @@ engine,10582b40,FUN_10582b40,#108,as ours
 engine,10583100,virtual AActor::preKarmaStep(float),#92,as ours
 engine,10583390,"AActor::execKAddBoneLifter(struct FFrame &, void *)",#108,as ours
 engine,10583940,FUN_10583940,#108,as ours
+engine,10585270,GenerateSelfOverlapPairs,#117,as ours
+engine,10585410,GenerateOverlapPairs,#117,as ours
 engine,10585b40,"AActor::execKRemoveLifterFromBone(struct FFrame &, void *)",#108,as ours
 engine,10585cd0,"AActor::execKRemoveAllBoneLifters(struct FFrame &, void *)",#108,as ours
 engine,10585e60,"AActor::execKEnableCollision(struct FFrame &, void *)",#108,as ours
 engine,10585f50,"KAggregateGeomInstance(class FKAggregateGeom *, class FVector const &, struct McdGeomMan *, char const *)",#21,port:
+engine,10586f80,KActorContactGen,#117,as ours
+engine,105873e0,FindModelSafetime,#117,as ours
 engine,10587850,CheckSim,#92,as ours
 engine,10587b90,AddPostBodyStep,#35,as ours
 engine,10587c50,AddPostConstraintStep,#35,as ours
 engine,10587d30,KWorldStepSafeTime,#92,as ours
+engine,105885e0,KMarkPairsStale,#117,as ours
+engine,10588660,KCloseStalePairs,#117,as ours
 engine,10588710,AActor::KFreezeRagdoll(void),#108,as ours
 engine,10588940,AActor::KMakeRagdollAvailable(void),#108,as ours
 engine,10588a20,"AActor::KDrawRigidBodyState(struct FKRigidBodyState *, int)",#108,as ours
@@ -4032,16 +4043,29 @@ engine,10588fc0,"AActor::execKMakeRagdollAvailable(struct FFrame &, void *)",#10
 engine,10589460,AActor::KDestroyJointChain(int),#108,as ours
 engine,10589750,AddConvexPrim,#35,as ours
 engine,1058a2c0,ModelToHullsWorker,#35,as ours
+engine,1058a780,RemoveActiveActorFromBody,#117,as ours
+engine,1058a820,AddActiveActorFromBody,#117,as ours
+engine,1058af80,KInitActorCollision,#117,as ours
+engine,1058b5c0,KSetActorCollision,#117,as ours
+engine,1058b780,KHelloModelPair,#117,as ours
 engine,1058b9b0,"AActor::execKSetBlockKarma(struct FFrame &, void *)",#108,as ours
 engine,1058bab0,"AActor::execKDisableCollision(struct FFrame &, void *)",#108,as ours
 engine,1058c9b0,AActor::physKarmaRagDoll(float),#108,as ours
+engine,1058d150,KTriListQuery,#117,as ours
+engine,1058ebd0,KTriListGenerator,#117,port:
 engine,1058ee30,KCreateAssetDB,#21,as ours
+engine,1058f8d0,KInitLevelKarma,#117,as ours
 engine,1058ffa0,KInitGameKarma,#21,as ours
+engine,10591370,UpdateModelPairs,#117,as ours
+engine,105914c0,KUpdateContacts,#117,as ours
 engine,105918f0,AActor::KWake(void),#108,as ours
 engine,10591a10,"AActor::execKWake(struct FFrame &, void *)",#108,as ours
 engine,10591ab0,"AActor::execKAddImpulse(struct FFrame &, void *)",#108,as ours
+engine,10591d60,KUpdateRagdollTrilist,#117,as ours
 engine,10591f90,KTickLevelKarma,#92,as ours
 engine,10598c10,MdtUnpackForces,#30,as ours
+engine,105b06f0,McdAggregateIntersect,#117,as ours
+engine,105b0bf0,McdAggregateRegisterAllInteractions,#117,as ours
 engine,1064ca40,UStimulus::Params_init,#64,as ours
 gameplay,100014a0,UScriptedAction::InitActionFor(class AScriptedController *),#12 #100,fixed
 gameplay,10001530,UScriptedAction::GetActionActor(void),#12 #100,fixed
