@@ -43,7 +43,7 @@ tools/wine_test.sh run <zip>/python/python.exe tools/wine_input.py "key enter; s
 
 ## What to check
 
-- **Installing:** put a copy of the game in a Steam library in the prefix, hash its files, run `install.cmd` from the unpacked zip, play, run `uninstall.cmd` and hash again. Nothing may differ.
+- **Installing:** put a copy of the game in a Steam library in the prefix, hash its files, run `install.cmd` from the unpacked zip, play, run `uninstall.cmd` and hash again. Nothing may differ. With the game still open it must ask for it to be closed, and finish when it is run again.
 - **As the Start menu starts it:** `wine start aiwha.exe` gives it no console, unlike `wine aiwha.exe`. The log is then `%APPDATA%\Aiwha\Aiwha.log`, and a crash shows a message box. `-EXEC="DEBUG GPF"` crashes it, and the log must end with the stack and the dump's name.
 - **Window:** start full screen, Alt+Enter to a window and back, in the menus and in play. Look at `shot`, not at frame dumps: a dump is what the game drew, not what the window shows.
 - **Keyboard and mouse:** the first screens, a profile's name, with an accented letter too, the options, a key binding, mouse look, F5 and F9, the pause menu, the load list after a restart. To see which key the game gets, bind keys in `User.ini` to `shot` with a name, such as `Home=shot home`: each writes `ScreenShots\home00000.png` in the user folder and a line in the log. Try the numpad without Num Lock, the Windows and menu keys, and another layout.

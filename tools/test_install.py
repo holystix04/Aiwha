@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path, PurePosixPath
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import install  # noqa: E402
@@ -386,6 +387,24 @@ class Installing(Sandbox):
         self.assertTrue(check.game_unchanged() and check.others_unchanged())
         self.assertIn("exactly the files it held before", "\n".join(self.output))
         self.assertRaisesRegex(install.InstallError, "not installed", self.uninstall)
+
+    def test_the_game_is_running(self):
+        before = tree(self.root)
+        self.install()
+        unlink = Path.unlink
+
+        def locked(path, *args, **kwargs):
+            if path.name == "aiwha":
+                raise PermissionError(13, "in use", str(path))
+            unlink(path, *args, **kwargs)
+
+        errors = io.StringIO()
+        with mock.patch.object(Path, "unlink", locked), redirect_stderr(errors), redirect_stdout(io.StringIO()):
+            self.assertEqual(install.main(["uninstall", "--game", str(self.root), "--manifest", str(self.manifest)]), 1)
+        self.assertIn("still running", errors.getvalue())
+        # once it is closed, uninstalling again finishes
+        self.uninstall()
+        self.assertEqual(tree(self.root), before)
 
     def test_uninstall_keeps_files_added_by_others(self):
         self.install()
