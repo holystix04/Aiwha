@@ -117,6 +117,8 @@ enum : INT
     KEY_ArrowUp = 0x26,
     KEY_ArrowDown = 0x28,
     KEY_Enter = 0x0d,
+    KEY_Attack = 0x70, // F1, search and destroy
+    KEY_FormUp = 0x71, // F2
 };
 
 struct FGoal
@@ -260,6 +262,7 @@ struct FAutopilot
         Insides.clear();
         LeftProps.clear();
         Sought.clear();
+        bFormedUp = false;
         CoverSince = NextCover = DoorAt = 0.0;
         Ward = nullptr;
         CoverHas = 0.f;
@@ -621,6 +624,7 @@ struct FAutopilot
     double LastClock = 0.0;
     double DoorAt = 0.0;                   // when a shut door last stood in the way
     std::set<std::string> LeftProps;       // things to shoot that were left once for want of a way in sight of them
+    bool bFormedUp = false;
     double LainAt = 0.0;                   // the last look at a player that lies on the ground
     FVector InsideOf(AActor* Trigger)
     {
@@ -2876,6 +2880,13 @@ struct FAutopilot
         // while it works something with its hands it looks at that, and god mode keeps it alive. Once it has ordered
         // the squad onto a marker and stepped back it fights again: the squad breaks off a marker to fight what
         // threatens it, and waits for that to be dealt with
+        // formed up for a trigger that wanted all of them there: free to attack again
+        if (bFormedUp && Goal.Kind != FGoal::Touch)
+        {
+            if (Held[KEY_Attack])
+                bFormedUp = false;
+            Key(KEY_Attack, bFormedUp);
+        }
         // what threatens it is shot before the squad is ordered: an enemy in the way takes the marker's place as target
         const bool bFirstFight = Aim && Goal.Kind == FGoal::Use && UseSince && MarkerPressAt == 0.0 && Is(Goal.Target, "SquadMarker") && FightFirst < 30.0;
         if (bFirstFight)
@@ -3349,7 +3360,7 @@ struct FAutopilot
                 // one that wants the whole squad in it: the player waits there for the others, who follow
                 INT* Need = Is(Target, "Trigger") && Target->bCollideActors && BoolOf(Target, TEXT("bMustExceedCountSimultaneously")) == 1 ? Field<INT>(Target, TEXT("TouchThreshold")) : nullptr;
                 INT* Have = Field<INT>(Target, TEXT("CurrentTouchCount"));
-                if (Need && Have && *Have < *Need && (GatherAt[Target].first == 0.0 || Now - GatherAt[Target].first < 60.0))
+                if (Need && Have && *Have < *Need && (GatherAt[Target].first == 0.0 || Now - GatherAt[Target].first < 120.0))
                 {
                     auto& Since = GatherAt[Target];
                     if (Since.first == 0.0)
@@ -3359,7 +3370,13 @@ struct FAutopilot
                         Steer(Target->Location, View);
                     else
                         Stop();
-                    if (!Since.second && Now - Since.first > 30.0)
+                    // one may have stayed behind in a fight: the squad is told to form up, as a player would, and is given time
+                    const double Waited = Now - Since.first;
+                    if (Waited > 3.0 && fmod(Waited, 20.0) > 3.0 && fmod(Waited, 20.0) < 3.2 && !Held[KEY_FormUp])
+                        GLog->Logf(TEXT("AT: drive orders the squad to form up, %d of %d there"), *Have, *Need);
+                    Key(KEY_FormUp, Waited > 3.0 && fmod(Waited, 20.0) > 3.0 && fmod(Waited, 20.0) < 3.2);
+                    bFormedUp = bFormedUp || Waited > 3.0;
+                    if (!Since.second && Waited > 90.0)
                     {
                         Since.second = true;
                         ExplainMates(Target, "not all there");
@@ -3369,6 +3386,7 @@ struct FAutopilot
                     GoalBestTime = Now;
                     return;
                 }
+                Key(KEY_FormUp, false);
                 GLog->Logf(TEXT("AT: drive touched %s"), Target->GetName());
                 Done.insert(Target);
                 Touched[Target].At = Now;
