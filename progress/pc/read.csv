@@ -1845,8 +1845,14 @@ engine,103973b0,FStaticLightMapTexture::FStaticLightMapTexture(void),#112,as our
 engine,103975e0,FBspSection::Serialize(class FArchive &),#95,as ours
 engine,10398a70,FUN_10398a70,#25,as ours
 engine,103a5bf0,FUN_103a5bf0,#108,as ours
+engine,103a7410,"FFrameGrid::GetVertexPosLocal(int, int)",#121,as ours
+engine,103a7a00,"FFrameGrid::SonicPulseVertex(int, int, float)",#121,as ours
+engine,103a7a70,"FFrameGrid::GetNearestIndex(class FVector const &, int &, int &)",#121,as ours
 engine,103a8bd0,"FFrameGrid::SonicPulse(class FVector const &, float, float)",#25,as ours
 engine,103a8df0,FFrameGrid::UpdateSimulation(float),#112 #109,fixed
+engine,103a9450,"virtual FFrameGrid::Tick(float, enum ELevelTick)",#121,as ours
+engine,103a9780,FFrameGrid::Init(void),#121,as ours
+engine,103a9c50,"FFrameGrid::Render(class UMaterial *, class FBaseTexture *, class FRenderInterface *)",#121,as ours
 engine,103aa360,IMusePlay,#25 #107,as ours
 engine,103aa3c0,IMuseSetDoneCallback,#108 #107,as ours
 engine,103aa3d0,IMuseClearPaths,#108 #107,as ours
@@ -2791,6 +2797,7 @@ engine,10428300,"AActor::execMoveCacheEntry(struct FFrame &, void *)",#108,as ou
 engine,10428960,FUN_10428960,#108,as ours
 engine,10429c30,"UHelmet::PlaySound(class AActor *, class USound *, int)",#91,as ours
 engine,10429cd0,"UHelmet::StopSound(class AActor *, class USound *, float)",#91,as ours
+engine,10429e00,"UHelmet::DrawTimerRing(class UViewport *, int, int, class FColor, class FColor, float, float)",#121,as ours
 engine,1042a5f0,virtual UHelmet::Destroy(void),#91,as ours
 engine,1042a690,"UHelmet::GetMarkerIconUVs(class ASquadMarker *, class UMaterial *, float &, float &, float &, float &, int, int)",#91,as ours
 engine,1042a780,"UHelmet::StartScreenFade(float, class FColor const &)",#91,as ours
@@ -2800,26 +2807,34 @@ engine,1042a860,UHelmet::GetTargetedIconActor(void),#91,as ours
 engine,1042a910,UHelmet::UpdateWeaponAmmo(class UViewport *),#25,fixed
 engine,1042adf0,"UHelmet::execShowSquadCommandPrompt(struct FFrame &, void *)",#91,as ours
 engine,1042af30,"UHelmet::DrawIncapOrDeathText(class UViewport *, class APlayerController *, float, float)",#91,as ours
+engine,1042b2e0,"UHelmet::DrawSubtitleText(class UViewport *, class APlayerController *, float, float, bool)",#121,as ours
 engine,1042b4d0,"UHelmet::DrawCurrentObjectiveText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042b730,"UHelmet::DrawPickupText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
+engine,1042ba60,"UHelmet::DrawPromptText(class UViewport *, float, float, class FColor const &, class FString const &, class TArrayNoInit<class FString> const *const)",#121,as ours
+engine,1042bcd0,"UHelmet::DrawCheckpointSaveText(class UViewport *, class APlayerController *, float, float, float)",#121,as ours
 engine,1042bdb0,UHelmet::SetupVisionMode(class UViewport *),#91,as ours
 engine,1042c0a0,"UHelmet::DrawSniperZoom(class UViewport *, class APlayerController *, float, float, float, float, int)",#91,as ours
 engine,1042d1f0,"UHelmet::DrawWookieeBowcasterZoom(class UViewport *, class APlayerController *, float, float, float, float, int)",#25,as ours
 engine,1042d430,"UHelmet::execPotentialSubtitledSoundPlayed(struct FFrame &, void *)",#25 #107,as ours
 engine,1042d810,"UHelmet::DrawStanceText(class UViewport *, class APlayerController *, float, float)",#25,fixed
+engine,1042db90,"UHelmet::DrawGenericPromptText(class UViewport *, class APlayerController *, float, float, bool)",#121,as ours
 engine,1042dd30,"UHelmet::DrawPickupPromptText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042e0d0,"UHelmet::DrawRemoveScavPromptText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
+engine,1042e220,"UHelmet::DrawMarkerText(class UViewport *, class APlayerController *, float, float, bool)",#121,as ours
 engine,1042e550,"UHelmet::DrawActivateText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042e700,"UHelmet::DrawDetonateText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042e860,"UHelmet::DrawTurretText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042e9c0,"UHelmet::DrawReviveText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042eb20,"UHelmet::DrawTacticalVisionMode(class UViewport *, class APlayerController *, float, float, float, float, bool)",#25,as ours
 engine,1042f2c0,"UHelmet::DoIncapMenu(class UViewport *, float, float, bool)",#25,fixed
+engine,1042fbc0,"UHelmet::DrawTextInfo(class UViewport *, class APlayerController *, float, float)",#121,as ours
 engine,10430520,"UHelmet::DrawIncap(float, class UViewport *, float, float, bool)",#91,as ours
 engine,10430760,"UHelmet::LoadLevelSpecificSubtitles(class FString const &, int, int, int &)",#25,as ours
 engine,10430b60,"UHelmet::DrawHUD(class UViewport *, class FRenderInterface *)",#25,fixed
+engine,10435760,UHelmet::LoadSubtitles(class FString const &),#121,as ours
 engine,10435f60,"UHelmet::DrawHelmet(class UViewport *, class FRenderInterface *)",#25,fixed
 engine,10439c60,"UHelmet::execLoadSubtitles(struct FFrame &, void *)",#91,as ours
+engine,10439db0,UHelmet::DeleteSplatters(void),#121,as ours
 engine,10439dc0,"UHelmet::DrawHelmetFX(class UViewport *, class FRenderInterface *)",#91,as ours
 engine,1043a0b0,"UHelmet::AddSplat(class UMaterial *, class FVector, float, float, float)",#25,as ours
 engine,1043a1a0,"UHelmet::DoHelmetFX(class UViewport *, class FRenderInterface *)",#91,as ours
@@ -3635,6 +3650,16 @@ engine,104f9910,"AActor::execForceFeedbackSupported(struct FFrame &, void *)",#1
 engine,104f9a30,"APlayerController::execGetSaveGames(struct FFrame &, void *)",#95,as ours
 engine,104f9de0,"AActor::execDrawDebugLine(struct FFrame &, void *)",#108,as ours
 engine,104f9f30,AActor::AttachProjector(class AProjector *),#108 #112 #109,as ours
+engine,104fa090,virtual UScriptedTexture::GetRenderInterface(void),#121,as ours
+engine,104fa0a0,virtual UScriptedTexture::Destroy(void),#121,as ours
+engine,104fa130,virtual UScriptedTexture::PostEditChange(void),#121,as ours
+engine,104fa160,"UScriptedTexture::execSetSize(struct FFrame &, void *)",#121,as ours
+engine,104fa3a0,UScriptedTexture::execDrawText,#121,as ours
+engine,104fa3b0,"UScriptedTexture::execDrawText(struct FFrame &, void *)",#121,as ours
+engine,104fa5b0,"UScriptedTexture::execTextSize(struct FFrame &, void *)",#121,as ours
+engine,104fa7e0,"UScriptedTexture::execDrawTile(struct FFrame &, void *)",#121,as ours
+engine,104fabf0,"virtual UScriptedTexture::Get(double, class UViewport *)",#121,as ours
+engine,104faeb0,"UScriptedTexture::execDrawPortal(struct FFrame &, void *)",#121,as ours
 engine,104fb410,"ASecurity::execNativePerform(struct FFrame &, void *)",#21,as ours
 engine,104fb8d0,virtual AShadowProjector::GetProjTexture(void),#109,as ours
 engine,104fb8e0,virtual UShadowBitmapMaterial::Destroy(void),#112,as ours
