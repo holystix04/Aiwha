@@ -2315,6 +2315,22 @@ struct FAutopilot
         std::map<std::string, std::pair<INT, FLOAT>> By;
     } Tally;
 
+    // the script keeps LastHitBy, and where that hit was, when a pawn hurts itself or nobody did (a fall, a volume): then
+    // only the time of the last hit and its damage type are new
+    FVector HitSpot = FVector(0.f, 0.f, 0.f);
+    FLOAT HitTime = 0.f;
+    bool bHitSelf = false;
+    bool HitBySelf()
+    {
+        if (Player->LastHitLocalTime != HitTime)
+        {
+            bHitSelf = Player->LastHitLocation == HitSpot;
+            HitTime = Player->LastHitLocalTime;
+            HitSpot = Player->LastHitLocation;
+        }
+        return bHitSelf;
+    }
+
     void WatchTally()
     {
         const FLOAT Has = Max(Player->Health, 0.f) + Max(Player->Shields, 0.f);
@@ -2327,8 +2343,7 @@ struct FAutopilot
         if (Has < Tally.Last - 0.5f)
         {
             // whose hits they were, how many and how much together
-            AActor** By = Field<AActor*>(Player, TEXT("LastHitBy"));
-            auto& Hits = Tally.By[By && *By ? (*By)->GetClass()->GetName() : "none"];
+            auto& Hits = Tally.By[HitBySelf() ? "itself or nobody" : Player->LastHitBy ? Player->LastHitBy->GetClass()->GetName() : "none"];
             Hits.first++;
             Hits.second += Tally.Last - Has;
         }
@@ -2610,16 +2625,31 @@ struct FAutopilot
         return In(Ward);
     }
 
-    // the rocket goes off (256 units around) out of the player's reach and its friends': not on a big body close by, nor
-    // on what stands just beside the way to it
+    // what the launcher's rocket takes from the player when it goes off that far away. the game's own numbers: the scripts
+    // give 256 units, the pc's Properties package 800
+    FLOAT RocketHurts(FLOAT Dist)
+    {
+        for (AInventory* Item = Player->Inventory; Item; Item = Item->Inventory)
+        {
+            const AAmmunition* Ammo = !strcmp(Item->GetClass()->GetName(), "DC17mAntiArmorAmmo") ? Cast<AAmmunition>(Item) : nullptr;
+            const AProjectile* Shot = Ammo && Ammo->ProjectileClass ? Cast<AProjectile>(Ammo->ProjectileClass->GetDefaultObject()) : nullptr;
+            if (Shot && Shot->DamageRadius > 0.f)
+                return Shot->Damage * Clamp(1.f - (Dist - Player->CollisionRadius) / Shot->DamageRadius, 0.f, 1.f);
+        }
+        return 0.f;
+    }
+
+    // the rocket goes off out of the player's reach and its friends': not on a big body close by, nor on what stands just
+    // beside the way to it. a player that can die does not give half of what it has left for a shot
     bool RocketClear(AActor* Foe)
     {
-        if ((Foe->Location - Player->Location).Size() - Foe->CollisionRadius < 400.f || FriendBy(Foe))
+        auto Near = [&](FLOAT Dist) { return Dist < 400.f || (!PC->bGodMode && RocketHurts(Dist) * 2.f > Player->Health + Player->Shields); };
+        if (Near((Foe->Location - Player->Location).Size() - Foe->CollisionRadius) || FriendBy(Foe))
             return false;
         FCheckResult Hit(1.f);
         const FVector From = Eye();
         Level->SingleLineCheck(Hit, Player, Foe->Location, From, 0x10bf, FVector(10.f, 10.f, 10.f));
-        return !Hit.Actor || Hit.Actor == Foe || (Hit.Location - From).Size() > 400.f;
+        return !Hit.Actor || Hit.Actor == Foe || !Near((Hit.Location - From).Size());
     }
 
     AActor* PickEnemy()
@@ -2977,9 +3007,8 @@ struct FAutopilot
         {
             bWasDown = !bWasDown;
             UObject** Type = Field<UObject*>(Player, TEXT("LastHitDamageType"));
-            AActor** By = Field<AActor*>(Player, TEXT("LastHitBy"));
             GLog->Logf(TEXT("AT: drive player %s health=%.1f god=%d hit=%s by=%s physics=%d volume=%s base=%s at %.0f,%.0f,%.0f"), bWasDown ? TEXT("down") : TEXT("up"),
-                       Player->Health, (INT)PC->bGodMode, Type && *Type ? (*Type)->GetName() : TEXT("none"), By && *By ? (*By)->GetName() : TEXT("none"),
+                       Player->Health, (INT)PC->bGodMode, Type && *Type ? (*Type)->GetName() : TEXT("none"), HitBySelf() ? TEXT("itself or nobody") : Player->LastHitBy ? Player->LastHitBy->GetName() : TEXT("none"),
                        (INT)Player->Physics, Player->CurrentPhysicsVolume ? Player->CurrentPhysicsVolume->GetName() : TEXT("none"), Player->Base ? Player->Base->GetName() : TEXT("none"),
                        Player->Location.X, Player->Location.Y, Player->Location.Z);
         }
