@@ -677,9 +677,14 @@ The library inside `engine.dll` was read against `src/Karma`: the world, bodies,
 
 ## Karma's collision library compared with the PC's
 
-The PC's functions were run in an emulator and ours natively, on the same random shapes and places, and the results compared number by number. Begun on 2026-12-21 with the hull tests (GJK, EPA and the clipping of the two faces, engine `0x105ccf90` to `0x105d3010`).
+The PC's functions were run in an emulator and ours natively, on the same random shapes and places, and the results compared number by number. The hull tests came first (GJK, EPA and the clipping of the two faces, engine `0x105ccf90` to `0x105d3010`), then the rest of the library: models, geometry, spaces, contacts, the pair tests, line segments, safe times and mass properties (`0x105ac610` to `0x105d5f00`), and the minimizer and segment helpers at `0x10623b50` to `0x10625000`.
 
 - **The PC computes in double precision.** Karma's code on the PC uses the x87, which Direct3D is asked to leave at 53 bits (see `docs/pc-renderer.md`). A dot product, a length or a transformed point is rounded to a float only when it is stored. Ours rounded each product and sum. GJK works on differences of points at map coordinates, so the rounding decided when it stopped: of 1,500 pairs of hulls, 63 differed from the PC by more than rounding. With the sums in double, one does.
+- **The order of sums.** With doubles in place the last bit still depends on the order in which three products are added, and the PC's compiler did not use one order throughout. A sum that is stored near zero, such as a contact at the origin, shows it in the digits that are left. Ours now adds in the PC's order everywhere, so results are the same bit for bit and not only close.
+- **No difference in logic.** In every pair test, with triangle lists and hulls against triangles included, ours took the PC's branches; only the rounding and the order differed. The parts of bodies that fall through floors are therefore not explained by this library.
+- **Unset results.** When a segment starts inside a shape, the PC leaves the normal as the caller's memory had it, and the capsule's test leaves the distance too. An aggregate then compares that distance. Port: ours gives zeros.
+- **The second round shape's safe time** (`0x105c2870`, `0x105c2e70`). A cylinder or sphere is swept as a box of 2 / (sqrt(2) + 1) times its radius. The first shape of a pair is scaled by the unrounded factor, the second by the factor as a float.
+- **qhull's building code.** Its distances, planes and normals are summed in double as well. Three small differences besides: `qh_detroundoff` (`0x105e90c0`) sets `MINdenom_1` (the list above gives the Xbox's start value), `qh_findgood_all` (`0x105dd200`) keeps the last facet good when no facet passes, and `qh_initialhull` (`0x105dda30`) prints the angle of a narrow hull with its own sign. Port: the functions that only other options reach (areas, joggled, scaled, rotated and projected input, Delaunay and Voronoi) keep single precision steps. Karma always asks for `qhull s`.
 
 This one differs on purpose:
 

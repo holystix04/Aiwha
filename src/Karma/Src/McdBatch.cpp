@@ -82,8 +82,9 @@ namespace
     }
 
     // 0x001b1800. twice the signed area of the triangle the three contacts make, seen along Normal.
-    // pc (engine 0x105b24e0): in double precision; for contacts on one line only the rounding decides the sign
-    DOUBLE McdContactArea(const McdContact* A, const McdContact* B, const McdContact* C, const FLOAT* Normal)
+    // pc (engine 0x105b24e0): in double precision; for contacts on one line only the rounding decides the sign. the x
+    // term is added last, or with ZLast the z term
+    DOUBLE McdContactArea(const McdContact* A, const McdContact* B, const McdContact* C, const FLOAT* Normal, UBOOL ZLast = 0)
     {
         const FLOAT* P = A->Position;
         const FLOAT* Q = B->Position;
@@ -91,9 +92,10 @@ namespace
         const DOUBLE QX = static_cast<DOUBLE>(Q[0]) - P[0];
         const DOUBLE QY = static_cast<DOUBLE>(Q[1]) - P[1];
         const DOUBLE QZ = static_cast<DOUBLE>(Q[2]) - P[2];
-        return (static_cast<DOUBLE>(R[1]) - P[1]) * (QX * Normal[2] - QZ * Normal[0])
-            + (static_cast<DOUBLE>(R[2]) - P[2]) * (QY * Normal[0] - QX * Normal[1])
-            + (static_cast<DOUBLE>(R[0]) - P[0]) * (QZ * Normal[1] - QY * Normal[2]);
+        const DOUBLE X = (static_cast<DOUBLE>(R[0]) - P[0]) * (QZ * Normal[1] - QY * Normal[2]);
+        const DOUBLE Y = (static_cast<DOUBLE>(R[1]) - P[1]) * (QX * Normal[2] - QZ * Normal[0]);
+        const DOUBLE Z = (static_cast<DOUBLE>(R[2]) - P[2]) * (QY * Normal[0] - QX * Normal[1]);
+        return ZLast ? Y + X + Z : Y + Z + X;
     }
 
     // 0x001b1900. grows the hull to take in Contact, dropping the points that end up inside.
@@ -129,7 +131,7 @@ namespace
         McdHullNode* New = McdHullPoolGet(Pool, Contact);
         McdHullInsertAfter(Start, New);
         New->Area = static_cast<FLOAT>(McdContactArea(Start->Contact, Contact, End->Contact, Normal));
-        Start->Area = static_cast<FLOAT>(McdContactArea(Start->Prev->Contact, Start->Contact, Contact, Normal));
+        Start->Area = static_cast<FLOAT>(McdContactArea(Start->Prev->Contact, Start->Contact, Contact, Normal, 1));
         End->Area = static_cast<FLOAT>(McdContactArea(Contact, End->Contact, End->Next->Contact, Normal));
     }
 }
