@@ -990,12 +990,19 @@ namespace
             if (Code == 1 && S->Bits == 15 && S->Det[15][0] > 1e-6f && S->Det[15][1] > 1e-6f && S->Det[15][2] > 1e-6f
                 && S->Det[15][3] > 1e-6f)
                 Code = 1 - McdEPARun(Cache, S);
+            // how far the push moved A along the normal
+            const DOUBLE Shift = Try != 0 && Code == 0 ? McdDot(Dir, Cache->Normal) * Push : 0.;
+            // port: the PC (engine 0x105ce760) also takes a contact here from a search that stopped on its first step,
+            // before it had a single point: the normal is the search's fixed starting direction and the point lies by the
+            // world's origin. The solver breaks on it. It counts as a search that did not settle. A pair that is apart
+            // may stop there too, and stays apart. See docs/findings.md.
+            if (Code == 0 && S->Bits == 0 && Cache->Separation - Shift <= Tolerance)
+                Code = 2;
             if (Code == 0)
             {
                 if (Try != 0)
                 {
                     // take the push back out of the result
-                    const DOUBLE Shift = McdDot(Dir, Cache->Normal) * Push;
                     McdAddScaled(Cache->Point, -0.5 * Shift, Cache->Normal);
                     Cache->Tolerance = Tolerance;
                     Cache->Separation = static_cast<FLOAT>(Cache->Separation - Shift);
