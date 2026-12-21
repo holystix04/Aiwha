@@ -119,7 +119,7 @@ To update the figure, run `python3 tools/progress.py --readme`.
 
 ### The PC version
 
-The PC ledger compares every function of the PC release with the Xbox executable, to find what the port has to do differently for the PC version. [docs/pc-ledger.md](docs/pc-ledger.md) describes the statuses and how functions are matched and compared.
+The PC ledger compares every function of the PC release with the Xbox executable, to find what the port has to do differently for the PC version. [docs/pc-ledger.md](docs/pc-ledger.md) describes the statuses and how functions are matched and compared. The ledger compares the two builds, not our source with them. `tools/source_check.py` compares our source with the Xbox functions its address comments name, on strings, called functions and constants. [docs/source-check.md](docs/source-check.md) describes it and what it can and cannot find.
 
 <!-- pc-ledger -->
 | Binary | Same | Review | Changed | New | Unused | Inline | Replaced | Library |
