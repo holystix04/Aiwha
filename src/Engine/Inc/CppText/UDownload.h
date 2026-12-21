@@ -10,6 +10,8 @@
     INT   Skipped;              // 0x248
     UBOOL Compression;          // 0x24c
 
+    // pc (engine 0x10567240). the default object's parameters: none, and no compression.
+    void StaticConstructor();
     // 0x00052ca7
     void Serialize(FArchive& Ar) override;
     // 0x00052cf3

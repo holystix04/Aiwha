@@ -3620,6 +3620,13 @@ UBOOL UDownload::TrySkipFile()
     return 0;
 }
 
+// pc (engine 0x10567240)
+void UDownload::StaticConstructor()
+{
+    DownloadParams = TEXT("");
+    UseCompression = 0;
+}
+
 // 0x00053f9b
 void UDownload::ReceiveFile(UNetConnection* InConnection, INT InPackageIndex, const TCHAR* Params, UBOOL InCompression)
 {
@@ -3694,11 +3701,11 @@ public:
     // 0x00052a74
     explicit FBufferWriter(TArray<BYTE>& InBytes) : Bytes(InBytes), Pos(0) { ArIsSaving = 1; }
 
-    // 0x000548e5
+    // 0x000548e5, pc (engine 0x1056c060). the bytes it adds are zeroed first.
     void Serialize(void* V, INT Length) override
     {
         if (Pos + Length > Bytes.Num())
-            Bytes.Add(Pos + Length - Bytes.Num());
+            Bytes.AddZeroed(Pos + Length - Bytes.Num());
         memcpy(Bytes.GetData() + Pos, V, Length);
         Pos += Length;
     }
@@ -4298,6 +4305,12 @@ UBOOL UChannelDownload::TrySkipFile()
         return 1;
     }
     return 0;
+}
+
+// pc (engine 0x105677f0)
+void UChannelDownload::StaticConstructor()
+{
+    DownloadParams = TEXT("Enabled");
 }
 
 // 0x0005a8e2

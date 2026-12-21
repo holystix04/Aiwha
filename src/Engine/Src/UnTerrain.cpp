@@ -634,6 +634,8 @@ static DWORD SampleTexturePixel(ATerrainInfo* Info, UTexture* Texture, INT X, IN
     return Data[Texture->USize * (Texture->VSize * Y / Info->HeightmapY) + Texture->USize * X / Info->HeightmapX];
 }
 
+// 0x0006a7d9, pc (engine 0x1053fd10, UpdateDecorations). each layer's random sequence starts from its seed plus the
+// sector's index.
 void ATerrainInfo::GenerateDecorations(INT iSector)
 {
     if (!DecoLayerData.Num())
@@ -644,7 +646,6 @@ void ATerrainInfo::GenerateDecorations(INT iSector)
     }
 
     UTerrainSector* Sector = Sectors[iSector];
-    const auto RangeRand = [](const FRange& Range) { return (Range.Min - Range.Max) * appSRand() + Range.Max; };
     const auto Vertex = [&](INT X, INT Y) -> const FVector& { return Vertices[Sector->GetGlobalVertex(X, Y)]; };
     for (INT l = 0; l < DecoLayers.Num(); l++)
     {
@@ -655,7 +656,7 @@ void ATerrainInfo::GenerateDecorations(INT iSector)
         Out.Radius = Sector->Radius;
         if (!Layer.StaticMesh || !Layer.DensityMap)
             continue;
-        appSRandInit(Layer.Seed);
+        appSRandInit(Layer.Seed + iSector);
         INT Count = 0;
         for (INT y = 0; y < Sector->Unknown5C; y++)
         {
@@ -669,7 +670,7 @@ void ATerrainInfo::GenerateDecorations(INT iSector)
                 {
                     const FLOAT Density = GetLayerAlpha(GX, GY, 0, Layer.DensityMap) * (1.f / 255.f);
                     const FLOAT Roll = appSRand();
-                    if (!(Roll < RangeRand(Layer.DensityMultiplier) * Density))
+                    if (!(Roll < Layer.DensityMultiplier.GetSRand() * Density))
                         continue;
                     const INT Index = Out.DecoInfo.AddZeroed();
                     FDecoInfo& Info = Out.DecoInfo[Index];
@@ -706,10 +707,7 @@ void ATerrainInfo::GenerateDecorations(INT iSector)
                         Rotation.Yaw = static_cast<INT>(appSRand() * 65535.f);
                     Info.Location = Position + Normal * DecoLayerOffset;
                     Info.Rotation = Rotation;
-                    const FLOAT ScaleZ = RangeRand(Layer.ScaleMultiplier.Z);
-                    const FLOAT ScaleY = RangeRand(Layer.ScaleMultiplier.Y);
-                    const FLOAT ScaleX = RangeRand(Layer.ScaleMultiplier.X);
-                    Info.Scale = FVector(ScaleX, ScaleY, ScaleZ);
+                    Info.Scale = Layer.ScaleMultiplier.GetSRand();
                     Info.Distance = Count++;
                     const FLOAT ToUnit = 1.f / 255.f;
                     if (Layer.ScaleMap)

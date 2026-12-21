@@ -267,7 +267,7 @@ address,size,status,xbox,how,name
 10306160,154,inline,,compiler-generated,virtual ULevelBase::~ULevelBase(void)
 10306200,93,inline,,"a vector deleting destructor, made by the compiler",FUN_10306200
 10306260,78,inline,,an instance of our TArray template,TArray<unsigned char>::Transfer(class TArray<unsigned char> &)
-103062b0,96,same,00055d2c,"calls: calls 2/1; reviewed: checked by hand: TArray<BYTE>::Set(Num, Slack): Remove past Num or Realloc and zero the new bytes; same as our TArray::Set (Remove / AddZeroed)","TArray<unsigned char>::Set(int, int)"
+103062b0,96,same,00047d34,"calls; reviewed: checked by hand: TArray<BYTE>::Set(Num, Slack): Remove past Num or Realloc and zero the new bytes; same as our TArray::Set (Remove / AddZeroed)","TArray<unsigned char>::Set(int, int)"
 10306310,14,inline,,in our headers,TArray<unsigned char>::Set(int)
 10306360,137,inline,,compiler-generated,virtual UDemoRecDriver::~UDemoRecDriver(void)
 103063f0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_103063f0
@@ -4916,7 +4916,7 @@ address,size,status,xbox,how,name
 10365c10,333,inline,,inlined into 0022dec7 on the Xbox,TArray::Realloc
 10365d32,20,library,,,Catch@10365d32
 10365d46,30,library,,,Catch@10365d46
-10365d90,312,inline,,an instance of our TArray template,TArray::Realloc
+10365d90,312,same,0015654b,calls,TArray::Realloc
 10365e9d,20,library,,,Catch@10365e9d
 10365eb1,30,library,,,Catch@10365eb1
 10365f60,104,unused,,only the binaries the port replaces reach it,FUN_10365f60
@@ -4962,7 +4962,7 @@ address,size,status,xbox,how,name
 103672e0,333,inline,,"inlined into operator<<(FArchive&, TArray<FKCylinderElem>&) on the Xbox",TArray::Realloc
 10367402,20,library,,,Catch@10367402
 10367416,30,library,,,Catch@10367416
-10367460,332,same,0008b90e,"calls: calls 0/11; arguments; code 0.33; reviewed: checked by hand: TArray<0x50-byte>::Realloc (used by the FKConvexElem-like serializer 0x10380160); the xbox 0x0008b90e is a karma bsp walk, so the pair is wrong; generic, the packed-count TArray template both builds share; our FArray/TArray does the same (memory layout and growth policy aside)",TArray::Realloc
+10367460,332,same,,"inlined into operator<<(FArchive&, TArray<FKConvexElem>&) on the Xbox; reviewed: checked by hand: TArray<0x50-byte>::Realloc (used by the FKConvexElem-like serializer 0x10380160); the xbox 0x0008b90e is a karma bsp walk, so the pair is wrong; generic, the packed-count TArray template both builds share; our FArray/TArray does the same (memory layout and growth policy aside)",TArray::Realloc
 10367581,20,library,,,Catch@10367581
 10367595,30,library,,,Catch@10367595
 103675e0,333,inline,,an instance of our TArray template,TArray::Realloc
@@ -5126,7 +5126,7 @@ address,size,status,xbox,how,name
 1036c130,312,inline,,an instance of our TArray template,TArray::Realloc
 1036c23d,20,library,,,Catch@1036c23d
 1036c251,30,library,,,Catch@1036c251
-1036c2a0,312,same,0015654b,calls,TArray::Realloc
+1036c2a0,312,inline,,inlined into UBeamEmitter::Initialize on the Xbox,TArray::Realloc
 1036c3ad,20,library,,,Catch@1036c3ad
 1036c3c1,30,library,,,Catch@1036c3c1
 1036c410,312,inline,,inlined into URibbonEmitter::CleanUp on the Xbox,TArray::Realloc
@@ -5222,7 +5222,7 @@ address,size,status,xbox,how,name
 1036e8f0,190,inline,,in our headers,TArray::Remove
 1036e9ae,20,library,,,Catch@1036e9ae
 1036e9c2,29,library,,,Catch@1036e9c2
-1036ed30,141,inline,,in our headers,TArray::Remove
+1036ed30,141,inline,,inlined into KModelToHullsNode on the Xbox,TArray::Remove
 1036edbd,20,library,,,Catch@1036edbd
 1036edd1,29,library,,,Catch@1036edd1
 1036ef60,137,inline,,in our headers,TArray::Remove
@@ -5570,7 +5570,7 @@ address,size,status,xbox,how,name
 10376360,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10376360
 103763a0,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_103763a0
 103763e0,17,same,0008f3b2,name,FKConvexElem::FKConvexElem(void)
-10376400,151,same,000893e3,calls: constructor or destructor: arguments; vcalls -0xc -0x8 -0x4; code 0.29,FKConvexElem::~FKConvexElem(void)
+10376400,151,inline,,"inlined into operator<<(FArchive&, TArray<FKConvexElem>&) on the Xbox",FKConvexElem::~FKConvexElem(void)
 103764a0,16,inline,,compiler-generated,FLeafRenderInfo::FLeafRenderInfo(void)
 103764b0,51,inline,,compiler-generated,FLeafRenderInfo::~FLeafRenderInfo(void)
 103764f0,64,inline,,compiler-generated,FStaticMeshBatch::~FStaticMeshBatch(void)
@@ -6050,7 +6050,7 @@ address,size,status,xbox,how,name
 1037ffd0,336,inline,,an instance of our TArray template,TArray::Serialize
 10380120,20,library,,,Catch@10380120
 10380134,29,library,,,Catch@10380134
-10380160,324,same,0008f2a0,"calls: calls 6/5; vcalls -0x4 -0x8; reviewed: checked by hand: operator<<(FArchive&, TArray of 0x50-byte {FMatrix, array}) (FMatrix::Serialize then the array 0x10373800 per element; skip-object-refs reads into a temp); same as our UnArc.h template",TArray::Serialize
+10380160,324,same,0008f2a0,"calls; reviewed: checked by hand: operator<<(FArchive&, TArray of 0x50-byte {FMatrix, array}) (FMatrix::Serialize then the array 0x10373800 per element; skip-object-refs reads into a temp); same as our UnArc.h template",TArray::Serialize
 103802a7,20,library,,,Catch@103802a7
 103802bb,30,library,,,Catch@103802bb
 103802e0,15,unused,,nothing reaches it,FUN_103802e0
@@ -7299,10 +7299,10 @@ address,size,status,xbox,how,name
 103bd860,302,inline,,"inlined into operator<<(FArchive&, TArray<FMeshMaterial>&) on the Xbox",TArray::Realloc
 103bd962,20,library,,,Catch@103bd962
 103bd976,29,library,,,Catch@103bd976
-103bd9c0,320,inline,,inlined into AnalogTrack::Serialize on the Xbox,TArray::Realloc
+103bd9c0,320,same,000446f8,calls,TArray::Realloc
 103bdad5,20,library,,,Catch@103bdad5
 103bdae9,30,library,,,Catch@103bdae9
-103bdb40,320,inline,,inlined into AnalogTrack::Serialize on the Xbox,TArray::Realloc
+103bdb40,320,inline,,inlined into 00044cba on the Xbox,TArray::Realloc
 103bdc55,20,library,,,Catch@103bdc55
 103bdc69,30,library,,,Catch@103bdc69
 103bdcc0,312,inline,,"inlined into operator<<(FArchive&, TArray<AnalogTrack>&) on the Xbox",TArray::Realloc
@@ -7393,10 +7393,10 @@ address,size,status,xbox,how,name
 103c03b0,137,inline,,in our headers,TArray::Remove
 103c0439,20,library,,,Catch@103c0439
 103c044d,30,library,,,Catch@103c044d
-103c0490,145,inline,,in our headers,TArray::Remove
+103c0490,145,same,00046e80,alike,TArray::Remove
 103c0521,20,library,,,Catch@103c0521
 103c0535,29,library,,,Catch@103c0535
-103c0590,145,inline,,in our headers,TArray::Remove
+103c0590,145,same,00044cba,calls,TArray::Remove
 103c0621,20,library,,,Catch@103c0621
 103c0635,29,library,,,Catch@103c0635
 103c06c0,141,inline,,in our headers,TArray::Remove
@@ -7530,8 +7530,8 @@ address,size,status,xbox,how,name
 103c3810,100,unused,,nothing reaches it,FUN_103c3810
 103c3880,106,unused,,nothing reaches it,FUN_103c3880
 103c38f0,100,unused,,nothing reaches it,FUN_103c38f0
-103c3960,105,inline,,inlined into AnalogTrack::Serialize on the Xbox,FUN_103c3960
-103c39d0,105,inline,,inlined into AnalogTrack::Serialize on the Xbox,FUN_103c39d0
+103c3960,105,same,00046fc7,calls,FUN_103c3960
+103c39d0,105,same,000470de,alike,FUN_103c39d0
 103c3a40,102,unused,,nothing reaches it,FUN_103c3a40
 103c3ab0,102,unused,,nothing reaches it,FUN_103c3ab0
 103c3b20,100,unused,,nothing reaches it,FUN_103c3b20
@@ -12205,7 +12205,7 @@ address,size,status,xbox,how,name
 104c11ef,20,library,,,Catch@104c11ef
 104c1203,30,library,,,Catch@104c1203
 104c12f0,7,inline,,"reviewed: a render resource's destructor, which only restores FRenderResource's vtable; from our headers",FUN_104c12f0
-104c1300,137,changed,0019e494,"calls: vcalls -0xc8; reviewed: checked by hand: the pc's static mesh sections have no push buffer (20 bytes, not 24), so it always sets the material and draws the primitives; the xbox's two copies ran a section's push buffer when it had one. ours never had one, and the dead branch is gone",DrawStaticMeshSection
+104c1300,137,changed,0019e494,"calls: vcalls -0xc8; reviewed: correcting the earlier note: ours did have a push buffer per static mesh section, compiled in UStaticMesh::PostLoad (which the pc's PostLoad does not do); the section draws used it until they took the pc's SetIndexBuffer and DrawPrimitive. the push buffers are still compiled for the mesh emitter and the occlusion query cube",DrawStaticMeshSection
 104c1390,137,replaced,,reviewed: renderer: a helper of DrawStaticMeshSection's PC path; UnRenderLevel.cpp's DrawStaticMeshSection draws for the port,FUN_104c1390
 104c14b0,81,same,0019e59f,calls,FStaticMeshSectionSortedIndices::FStaticMeshSectionSortedIndices
 104c1510,6,replaced,,"trivial (empty, or returns a constant): a body from a class declaration; reviewed: renderer: FStaticMeshSectionSortedIndices and FSortedIndexBuffer, which sort a translucent static mesh section's triangles back to front each frame; nothing in the port's renderer covers this yet",FUN_104c1510
@@ -12537,7 +12537,7 @@ address,size,status,xbox,how,name
 104e5b60,322,same,000fb640,name,"virtual USubActionFade::Update(float, class ASceneManager *)"
 104e5cb0,202,same,000fc578,name: calls 5/6; reviewed: checked by hand: the same stat text as ours,virtual USubActionFade::GetStatString(void)
 104e5da0,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_104e5da0
-104e5de0,118,same,,"reviewed: in our source: TickInterpolator, a static function of UnMatinee.cpp that ASceneManager::Tick calls",FUN_104e5de0
+104e5de0,118,same,000fb73c,"by hand; reviewed: checked by hand: TickInterpolator (xbox 000fb73c), as ours in UnMatinee.cpp",FInterpolator::Tick
 104e5eb0,107,unused,,nothing reaches it,FUN_104e5eb0
 104e5f80,333,inline,,an instance of our TArray template,TArray::Realloc
 104e60a2,20,library,,,Catch@104e60a2
@@ -12916,7 +12916,7 @@ address,size,status,xbox,how,name
 104fb285,20,library,,,Catch@104fb285
 104fb299,76,library,,,Catch@104fb299
 104fb310,52,unused,,nothing reaches it,FUN_104fb310
-104fb350,124,new,,,FUN_104fb350
+104fb350,124,inline,,"reviewed: checked by hand: one step of an object iterator over UStruct objects (optionally within an outer) that the pc's execNativePerform walks to find the function it hashes; ours loops over the objects with Cast<UFunction>, which finds the same function, since only a function's full name starts with Function. the xbox inlines it",FUN_104fb350
 104fb3f0,26,unused,,nothing reaches it,FUN_104fb3f0
 104fb410,1099,same,000fac28,name: calls 29/30; reviewed: checked by hand: the same four checks as ours; the pc calls ULinker::QuickMD5 and UStruct::FunctionMD5 where the xbox reads the stored digests inline,"ASecurity::execNativePerform(struct FFrame &, void *)"
 104fb85b,20,library,,,Catch@104fb85b
@@ -12988,8 +12988,8 @@ address,size,status,xbox,how,name
 104fd8a6,20,library,,,Catch@104fd8a6
 104fd8ba,29,library,,,Catch@104fd8ba
 104fd940,15,unused,,nothing reaches it,FUN_104fd940
-104fd950,123,inline,,"reviewed: operator<< for a quantised animation key, which the xbox inlines into the TArray serialisers of AnalogTrack::Serialize",FUN_104fd950
-104fda20,110,inline,,"reviewed: operator<< for a quantised animation key, which the xbox inlines into the TArray serialisers of AnalogTrack::Serialize",FUN_104fda20
+104fd950,123,same,00041bfd,"by hand: vcalls -0x18; code 0.50; reviewed: checked by hand: FSkelMeshSection's operator<< (xbox 00041bfd), which the lod model's section arrays use: nine words, the sixth left out, as ours; the pc's section has no push buffer to serialise (0x1c bytes)",operator<<_FSkelMeshSection
+104fda20,110,same,00041cec,"by hand; reviewed: checked by hand: FSkeletalMeshUnknown288's operator<< (xbox 00041cec), eight words, for USkeletalMesh::Serialize's array at 0x288, as ours","operator<<(FArchive&, FSkeletalMeshUnknown288&)"
 104fdbe0,94,unused,,nothing reaches it,"FAnimVec::Init(class FVector const &, float)"
 104fdc60,403,same,00042d41,calls,FAnimRot::operator class FQuat(void) const
 104fde00,3,same,0005ec28,vtable,virtual UAnimation::Serialize(class FArchive &)
@@ -13025,7 +13025,7 @@ address,size,status,xbox,how,name
 104ff260,41,unused,,nothing reaches it,FUN_104ff260
 104ff290,38,unused,,nothing reaches it,FUN_104ff290
 104ff2c0,258,unused,,nothing reaches it,"FAnimRot::CheckQuantise(short, short, float, float, float, float)"
-104ff3d0,993,new,,,FAnimRot::FAnimRot(class FQuat const &)
+104ff3d0,993,same,0004284b,"by hand; reviewed: checked by hand: FAnimRot(const FQuat&) is our FPackedQuat(const FQuat&) (xbox 0004284b): aligned with the identity, normalised, the largest component dropped and its place and sign kept in the low bits, as ours",FAnimRot::FAnimRot(class FQuat const &)
 104ff7c0,527,same,00042b99,calls,UnpackOldQuat
 104ff9d0,45,same,00042ea2,name,AnalogTrack::UpdatePosScale(class FVector const &)
 104ffa00,141,unused,,nothing reaches it,"AnalogTrack::SetKeyPos(int, class FVector const &)"
@@ -13087,10 +13087,10 @@ address,size,status,xbox,how,name
 10503660,312,inline,,an instance of our TArray template,TArray::Realloc
 1050376d,20,library,,,Catch@1050376d
 10503781,30,library,,,Catch@10503781
-105037e0,210,inline,,inlined into AnalogTrack::Serialize on the Xbox,TArray::Serialize
+105037e0,210,inline,,an instance of our TArray template,TArray::Serialize
 105038b2,20,library,,,Catch@105038b2
 105038c6,29,library,,,Catch@105038c6
-105038f0,210,inline,,inlined into AnalogTrack::Serialize on the Xbox,TArray::Serialize
+105038f0,210,inline,,an instance of our TArray template,TArray::Serialize
 105039c2,20,library,,,Catch@105039c2
 105039d6,29,library,,,Catch@105039d6
 10503a00,283,inline,,an instance of our TArray template,TArray::Serialize
@@ -13173,7 +13173,7 @@ address,size,status,xbox,how,name
 105069e0,185,inline,,"reviewed: finds a field by name along the class chain for UAnimNotify_Script::Notify (0x105081a0, checked by hand as ours), which the xbox inlines",FUN_105069e0
 10506aa0,15,unused,,nothing reaches it,FUN_10506aa0
 10506ae0,15,unused,,nothing reaches it,FUN_10506ae0
-10506b70,203,inline,,inlined into AnalogTrack::Serialize on the Xbox,TArray::Serialize
+10506b70,203,inline,,an instance of our TArray template,TArray::Serialize
 10506c3b,20,library,,,Catch@10506c3b
 10506c4f,30,library,,,Catch@10506c4f
 10506c70,366,inline,,in our headers,TLazyArray::Serialize
@@ -13246,7 +13246,7 @@ address,size,status,xbox,how,name
 10508aec,29,library,,,Catch@10508aec
 10508b10,71,inline,,"reviewed: a struct's operator<<, which the xbox inlines into its TArray serialiser",FUN_10508b10
 10508b60,15,unused,,nothing reaches it,FUN_10508b60
-10508b70,1726,same,0004a330,name,AnalogTrack::Serialize(class FArchive &)
+10508b70,1726,same,0004a330,"name: calls 20/22; vcalls +0x4 +0x8; reviewed: checked by hand: AnalogTrack::Serialize: the packed keys from version 141 with the old rotations repacked before 151, and the older full keys packed on load (the position scale, the byte times, the keys inserted and blended over gaps of more than 255 frames), as ours",AnalogTrack::Serialize(class FArchive &)
 10509240,48,unused,,nothing reaches it,AnalogTrack::Erase(int)
 10509270,444,same,0004c37f,"name: floats +1.0; code 0.58; reviewed: USkeletalMeshInstance::SetBonePlace: the bone and chain start lookups, the bounds test and the replace or append of the director match.",USkeletalMeshInstance::SetBonePlace(struct FBoneDirector const &)
 10509430,265,same,0004a812,calls,FMeshAnimLinkup::Setup
@@ -13281,7 +13281,7 @@ address,size,status,xbox,how,name
 1050b80e,29,library,,,Catch@1050b80e
 1050b830,15,unused,,nothing reaches it,FUN_1050b830
 1050b840,202,inline,,"reviewed: a struct's operator<<, which the xbox inlines into its TArray serialiser",FUN_1050b840
-1050b910,492,same,,"reviewed: in our source: operator<<(FArchive&, FStaticLODModel&) in UnSkeletalMesh.cpp; the pc makes it a member, so the source index misses it. not compared line by line",FStaticLODModel::Serialize(class FArchive &)
+1050b910,492,changed,,"reviewed: checked by hand: FStaticLODModel::Serialize, our operator<<(FArchive&, FStaticLODModel&): the same arrays and the non-persistent check, but ours repacks the skin data on load (PackSkinData) and the pc keeps the raw 16-bit weights and skins from them. left as it is: the renderer's skinning differs with it (the renderer agent's)",FStaticLODModel::Serialize(class FArchive &)
 1050bafc,20,library,,,Catch@1050bafc
 1050bb10,29,library,,,Catch@1050bb10
 1050bb30,193,same,0004c4c9,name,virtual USkeletalMesh::GetRenderBoundingBox(class AActor const *)
@@ -13367,7 +13367,7 @@ address,size,status,xbox,how,name
 105158f0,302,inline,,an instance of our TArray template,TArray::Realloc
 105159f2,20,library,,,Catch@105159f2
 10515a06,29,library,,,Catch@10515a06
-10515a50,278,new,,,FUN_10515a50
+10515a50,278,unused,,"reviewed: checked by hand: the destructor of a local with five arrays, called only from USkeletalMesh::ExtractRigidParts, which nothing reaches",FUN_10515a50
 10515e90,34,unused,,nothing reaches it,FUN_10515e90
 10515ec0,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_10515ec0
 105160b0,705,unused,,nothing reaches it,FUN_105160b0
@@ -13393,10 +13393,10 @@ address,size,status,xbox,how,name
 105176c0,622,same,0016659b,name,virtual USkeletalMeshInstance::MeshBuildBounds(void)
 1051792e,20,library,,,Catch@1051792e
 10517942,30,library,,,Catch@10517942
-10517970,1098,new,,,CoherenceFaceSort
+10517970,1098,same,,"reviewed: checked by hand: CoherenceFaceSort is our FStaticLODModel::OptimizeFaceOrder: the same greedy order (0x10 for each shared wedge, plus the used wedge counts, nothing across materials); the pc adds a log line in the editor and ucc only. reached only through 10518e80",CoherenceFaceSort
 10517dc7,20,library,,,Catch@10517dc7
 10517ddb,30,library,,,Catch@10517ddb
-10517e00,1564,new,,,ModelDataReSort
+10517e00,1564,same,,"reviewed: checked by hand: ModelDataReSort is our FStaticLODModel::TrimUnused: wedges and points remapped in face order, influences remapped and sorted, cut to the lod's limit and below 0.01, and each point's run rescaled when the next starts (so the last point keeps its weights, as ours); the pc adds log lines in the editor and ucc only. reached only through 10518e80",ModelDataReSort
 10518429,20,library,,,Catch@10518429
 1051843d,29,library,,,Catch@1051843d
 10518460,62,unused,,nothing reaches it,FUN_10518460
@@ -13405,7 +13405,7 @@ address,size,status,xbox,how,name
 10518580,2206,same,00166eb1,string: strings +1 -0; calls 24/22; vcalls +0x0 -0x8 -0x4; code 0.52; reviewed: checked by hand: the pc adds a log line behind a debug flag that is off,CreateSkinningStream
 10518e47,20,library,,,Catch@10518e47
 10518e5b,30,library,,,Catch@10518e5b
-10518e80,91,new,,,FinalizeLodModel
+10518e80,91,same,,"reviewed: checked by hand: FinalizeLodModel, the tail of GenerateLodModel (10518f70), out of line on the pc: the coherence sort when asked, the remap (10517e00) and the skinning stream (10518580), as the end of our GenerateLodModel. it runs only for a mesh that loads with no lod models: none of the 131 skeletal meshes in the pc's 20 .ukx packages does (85 have 4, 44 have 2, 2 have 1), and no smoke run logged the Postload-generating line",FinalizeLodModel
 10518edb,20,library,,,Catch@10518edb
 10518eef,30,library,,,Catch@10518eef
 10518f10,88,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10518f10
@@ -13545,7 +13545,7 @@ address,size,status,xbox,how,name
 105222b8,30,library,,,Catch@105222b8
 105222e0,56,unused,,nothing reaches it,FUN_105222e0
 10522320,82,inline,,"inlined into operator<<(FArchive&, TArray<FStaticMeshLegacyCollisionTriangle>&) on the Xbox",FUN_10522320
-10522380,594,new,,,FIntersectPlanes3
+10522380,594,same,,"reviewed: checked by hand: FIntersectPlanes3 is our IntersectPlanes (UnStaticMesh.cpp): the same triple product and numerator, zero below 1e-6; only the old collision triangle serialiser (10525910) calls it",FIntersectPlanes3
 105225d2,20,library,,,Catch@105225d2
 105225e6,30,library,,,Catch@105225e6
 10522610,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10522610
@@ -13613,7 +13613,7 @@ address,size,status,xbox,how,name
 10525891,30,library,,,Catch@10525891
 105258b0,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_105258b0
 105258e0,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_105258e0
-10525910,270,new,,,FUN_10525910
+10525910,270,same,000974c4,"by hand: floats -1e-06 -1.0; calls 4/1; code 0.35; reviewed: checked by hand: the serialiser of an old static mesh collision triangle (xbox 000974c4, our FStaticMeshLegacyCollision's operator<< in UnStaticMesh.cpp): the plane and three side planes, and the corners rebuilt where the planes meet (FIntersectPlanes3), as ours","operator<<(FArchive&, FStaticMeshLegacyCollision&)"
 10525a70,62,unused,,nothing reaches it,FUN_10525a70
 10525b70,15,unused,,nothing reaches it,FUN_10525b70
 10525b80,15,unused,,nothing reaches it,FUN_10525b80
@@ -13659,7 +13659,7 @@ address,size,status,xbox,how,name
 10527a00,198,same,000991b5,"name: calls 8/7; vcalls -0xc -0x4 -0x20; reviewed: checked by hand: the same version steps as ours (112, 110, 147)",virtual UStaticMeshInstance::Serialize(class FArchive &)
 10527ac6,20,library,,,Catch@10527ac6
 10527ada,30,library,,,Catch@10527ada
-10527b00,269,new,,,FUN_10527b00
+10527b00,269,unused,,"reviewed: checked by hand: which side of a plane a triangle's three corners lie on (front, back or both), for UStaticMesh::Build (10529500) and BuildBSPCollision only; the game never builds a static mesh (every one in the pc's data has InternalVersion 9 or more)",FUN_10527b00
 10527e80,32,unused,,nothing reaches it,FUN_10527e80
 10527fd0,144,unused,,nothing reaches it,FUN_10527fd0
 10528060,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10528060
@@ -13670,17 +13670,17 @@ address,size,status,xbox,how,name
 10528510,333,inline,,an instance of our TArray template,TArray::Realloc
 10528632,20,library,,,Catch@10528632
 10528646,30,library,,,Catch@10528646
-10528920,1083,new,,,BuildCollisionBsp
+10528920,1083,unused,,"reviewed: checked by hand: BuildCollisionBsp, reached only from UStaticMesh::Build (10529500) and BuildBSPCollision, which nothing reaches. Build runs from PostEditChange (editor) and from PostLoad when InternalVersion is below 9, and every static mesh in the pc's data (2,445 in 58 .usx packages, 6 in the 79 .ctm maps) has 9 or more, so the game never builds a static mesh at run time",BuildCollisionBsp
 10528d45,20,library,,,Catch@10528d45
 10528d59,29,library,,,Catch@10528d59
 10528de0,68,unused,,nothing reaches it,FUN_10528de0
 10528e30,95,unused,,nothing reaches it,FUN_10528e30
 10528e90,62,unused,,nothing reaches it,FUN_10528e90
 10528ed0,95,unused,,nothing reaches it,FUN_10528ed0
-10528f90,1029,new,,,FindVertexIndex
+10528f90,1029,unused,,"reviewed: checked by hand: FindVertexIndex, called only from UStaticMesh::Build (10529500), which the game never runs: every static mesh in the pc's data has InternalVersion 9 or more, so PostLoad never builds, and PostEditChange is the editor's",FindVertexIndex
 1052937f,20,library,,,Catch@1052937f
 10529393,30,library,,,Catch@10529393
-105293d0,203,new,,,FindEdgeIndex
+105293d0,203,unused,,"reviewed: checked by hand: FindEdgeIndex, called only from UStaticMesh::Build (10529500), which the game never runs: every static mesh in the pc's data has InternalVersion 9 or more, so PostLoad never builds, and PostEditChange is the editor's",FindEdgeIndex
 1052949b,20,library,,,Catch@1052949b
 105294af,30,library,,,Catch@105294af
 105294d0,41,inline,,inlined into FCodecBWT::Encode on the Xbox,FUN_105294d0
@@ -13762,7 +13762,7 @@ address,size,status,xbox,how,name
 10533050,355,changed,000624a4,"name; reviewed: ATerrainInfo::GetLayerAlpha: the pc reads the pixels through a temporary FStaticTexture (GetRawTextureData), which loads a mip left in the file, where the xbox read the mip data as it was and returned 0 for one not loaded; ported through a helper shared with FStaticTexture. the scaling, clamps and formats match.","ATerrainInfo::GetLayerAlpha(int, int, int, class UTexture *)"
 105331b3,20,library,,,Catch@105331b3
 105331c7,30,library,,,Catch@105331c7
-105331f0,159,unused,,"reviewed: editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush","ATerrainInfo::GetTextureColor(int, int, class UTexture *)"
+105331f0,159,same,,"reviewed: checked by hand: ATerrainInfo::GetTextureColor, not editor only: UpdateDecorations (1053fd10) reads the scale and colour maps through it and PassShouldRenderTriangle (1053bfc0) too. ours is SampleTexturePixel in UnTerrain.cpp: the same pixel for a heightmap point, zero unless the texture is rgba","ATerrainInfo::GetTextureColor(int, int, class UTexture *)"
 10533290,181,unused,,"reviewed: editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush","ATerrainInfo::SetTextureColor(int, int, class UTexture *, class FColor &)"
 10533350,94,same,00062586,name,"ATerrainInfo::GetHeightmap(int, int)"
 105333b0,45,unused,,"reviewed: editor only: the terrain editing brushes (UTerrainBrush* and FTerrainTools), whose vtables the graph counts as roots; the game never makes a brush","ATerrainInfo::SetHeightmap(int, int, unsigned short)"
@@ -13918,7 +13918,7 @@ address,size,status,xbox,how,name
 1053f640,1681,same,0006a259,"name; reviewed: checked by hand: the same origin check, legacy height map, bitmaps and dominant layer per quad as ours; the pc skips the dominant layers in the editor",virtual ATerrainInfo::PostLoad(void)
 1053fcc6,20,library,,,Catch@1053fcc6
 1053fcda,30,library,,,Catch@1053fcda
-1053fd10,3479,replaced,,"reviewed: renderer: ATerrainInfo::UpdateDecorations, which builds the terrain's decoration layers (instanced static meshes) for drawing; nothing in the port's renderer covers decoration layers yet",ATerrainInfo::UpdateDecorations(int)
+1053fd10,3479,same,0006a7d9,"by hand: vcalls -0x98; reviewed: checked by hand: UpdateDecorations is our ATerrainInfo::GenerateDecorations (xbox 0006a7d9), which UTerrainSector::GenerateTriangles calls; the port draws the layers through RenderTerrainDecoLayers. ours seeded each layer without the sector's index and rolled the scale Z, Y, X; it now seeds with seed plus sector, as the pc and the xbox, and rolls the scale through FRangeVector::GetSRand (Y, X, Z), as the pc",ATerrainInfo::UpdateDecorations(int)
 1053fe11,26,library,,,Catch@1053fe11
 1053fe2b,12,library,,,Catch@1053fe2b
 10540ac6,29,library,,,Catch@10540ac6
@@ -14540,20 +14540,20 @@ address,size,status,xbox,how,name
 10565420,10,inline,,"reviewed: FBufferWriter's Seek, from our headers",FUN_10565420
 10565430,6,library,,,CORE.DLL::FArchive::~FArchive
 10565440,39,same,000547a3,name,FInBunch::FInBunch(class UNetConnection *)
-10565470,89,same,,"reviewed: in our source (UnPendingLevel.cpp), an overload the tools leave unpaired; not compared line by line",virtual FInBunch::operator<<(class UObject *&)
+10565470,89,same,0005276a,"by hand: vcalls +0x7c -0x80; reviewed: checked by hand: FInBunch::operator<<(UObject*&) (xbox 0005276a): the connection's package map serialises the object as a UObject, as ours",virtual FInBunch::operator<<(class UObject *&)
 105654c9,20,library,,,Catch@105654c9
 105654dd,30,library,,,Catch@105654dd
-10565500,85,same,,"reviewed: in our source (UnPendingLevel.cpp), an overload the tools leave unpaired; not compared line by line",virtual FInBunch::operator<<(class FName &)
+10565500,85,same,000530d8,"by hand: vcalls +0x80 -0x7c; reviewed: checked by hand: FInBunch::operator<<(FName&) (xbox 000530d8): the connection's package map serialises the name, as ours",virtual FInBunch::operator<<(class FName &)
 10565555,20,library,,,Catch@10565555
 10565569,29,library,,,Catch@10565569
 10565590,21,inline,,"in our headers; reviewed: checked by hand: FOutBunch's default constructor, an FBitWriter of 0 bits; the xbox inlines it",FOutBunch::FOutBunch(void)
 105655b0,152,same,00053a88,name,"FOutBunch::FOutBunch(class UChannel *, int)"
 10565648,20,library,,,Catch@10565648
 1056565c,29,library,,,Catch@1056565c
-10565680,88,same,,"reviewed: in our source (UnPendingLevel.cpp), an overload the tools leave unpaired; not compared line by line",virtual FOutBunch::operator<<(class FName &)
+10565680,88,same,000530f9,"by hand: vcalls +0x80 -0x7c; reviewed: checked by hand: FOutBunch::operator<<(FName&) (xbox 000530f9): the channel's connection's package map serialises the name, as ours",virtual FOutBunch::operator<<(class FName &)
 105656d8,20,library,,,Catch@105656d8
 105656ec,29,library,,,Catch@105656ec
-10565710,92,same,,"reviewed: in our source (UnPendingLevel.cpp), an overload the tools leave unpaired; not compared line by line",virtual FOutBunch::operator<<(class UObject *&)
+10565710,92,same,00052789,"by hand: vcalls +0x7c -0x80; reviewed: checked by hand: FOutBunch::operator<<(UObject*&) (xbox 00052789): the channel's connection's package map serialises the object as a UObject, as ours",virtual FOutBunch::operator<<(class UObject *&)
 1056576c,20,library,,,Catch@1056576c
 10565780,30,library,,,Catch@10565780
 105657a0,250,unused,,nothing reaches it,FUN_105657a0
@@ -14587,7 +14587,7 @@ address,size,status,xbox,how,name
 10565ee9,30,library,,,Catch@10565ee9
 10565f10,29,same,000529d8,name,static UChannel::IsKnownChannelType(int)
 10565f30,44,inline,,inlined into UControlChannel::InternalConstructor on the Xbox,UControlChannel::UControlChannel(void)
-10565f60,76,new,,,"virtual UControlChannel::Init(class UNetConnection *, int, int)"
+10565f60,76,same,,"reviewed: checked by hand: the pc's UControlChannel::Init only calls UChannel::Init, which our UControlChannel inherits","virtual UControlChannel::Init(class UNetConnection *, int, int)"
 10565fac,20,library,,,Catch@10565fac
 10565fc0,29,library,,,Catch@10565fc0
 10565fe0,177,same,00058c4b,name: calls 7/10; vcalls -0xc; code 0.40; reviewed: checked by hand: as ours,virtual UControlChannel::Describe(void)
@@ -14664,7 +14664,7 @@ address,size,status,xbox,how,name
 10567115,29,library,,,Catch@10567115
 10567150,68,same,00022c1a,calls,FUN_10567150
 105671b0,44,unused,,nothing reaches it,FUN_105671b0
-10567240,80,new,,,UDownload::StaticConstructor(void)
+10567240,80,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: UDownload's static constructor clears the default object's download parameters and compression. without it nothing changes, since the defaults start zeroed",UDownload::StaticConstructor(void)
 10567290,20,library,,,Catch@10567290
 105672a4,30,library,,,Catch@105672a4
 105672e0,82,same,00052ca7,name,virtual UDownload::Serialize(class FArchive &)
@@ -14683,7 +14683,7 @@ address,size,status,xbox,how,name
 10567740,124,same,00052cf3,name,virtual UDownload::Destroy(void)
 105677bc,20,library,,,Catch@105677bc
 105677d0,29,library,,,Catch@105677d0
-105677f0,71,new,,,UChannelDownload::StaticConstructor(void)
+105677f0,71,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: UChannelDownload's static constructor sets the default object's download parameters to Enabled, so a server that lists it in DownloadManagers sends a DLMGR line for it. the pc's System.ini lists no download managers",UChannelDownload::StaticConstructor(void)
 10567837,20,library,,,Catch@10567837
 1056784b,30,library,,,Catch@1056784b
 10567870,84,same,00052d38,name,virtual UChannelDownload::Serialize(class FArchive &)
@@ -14716,7 +14716,7 @@ address,size,status,xbox,how,name
 10568080,104,same,00052e81,name,UNetPendingLevel::SendJoin
 105680e8,20,library,,,Catch@105680e8
 105680fc,29,library,,,Catch@105680fc
-10568120,25,new,,,FUN_10568120
+10568120,25,same,00052eb0,"by hand; reviewed: checked by hand: UNetPendingLevel::Destroy (xbox 00052eb0) from its vtable: the level base's Destroy, then the client's PendingToBeDestroyed, as ours",UNetPendingLevel::Destroy
 10568320,89,unused,,nothing reaches it,FUN_10568320
 105684a0,73,inline,,"reviewed: a struct's constructor (two FStrings), which the xbox inlines into UNetConnection::Serialize's TArray serialiser",FUN_105684a0
 10568610,17,unused,,nothing reaches it,FUN_10568610
@@ -14847,7 +14847,7 @@ address,size,status,xbox,how,name
 1056bf10,284,inline,,inlined into UNetConnection::Serialize on the Xbox,TArray::Serialize
 1056c019,20,library,,,Catch@1056c019
 1056c02d,30,library,,,Catch@1056c02d
-1056c060,141,new,,,FUN_1056c060
+1056c060,141,same,000548e5,"by hand; reviewed: checked by hand: FBufferWriter::Serialize (xbox 000548e5) from its vtable: grows the array, zeroing what it adds, copies and moves on. ours did not zero the added bytes and now does",FBufferWriter::Serialize
 1056c0f0,96,same,0005489c,name: code 0.20; reviewed: checked by hand: as ours,virtual UActorChannel::Serialize(class FArchive &)
 1056c150,99,same,00054a81,name,UDemoPlayPendingLevel::Tick
 1056c1b3,20,library,,,Catch@1056c1b3
@@ -15161,22 +15161,22 @@ address,size,status,xbox,how,name
 105779e0,134,same,0007e6cf,name: code 0.50; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,KMemCreate
 10577a66,20,library,,,Catch@10577a66
 10577a7a,30,library,,,Catch@10577a7a
-10577aa0,39,same,,"reviewed: in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line",FUN_10577aa0
+10577aa0,39,same,0007e717,"by hand; reviewed: checked by hand: KMemCreateZeroed (xbox 0007e717), karma's zeroed allocation: KMemCreate, then zeroed, as ours",KMemCreateZeroed
 10577ad0,131,same,0007e741,name: arguments; code 0.50; reviewed: checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers,KMemDestroy
 10577b53,20,library,,,Catch@10577b53
 10577b67,29,library,,,Catch@10577b67
-10577b90,253,same,,"in our source, but no Xbox function matched; reviewed: in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line",KMemResize
+10577b90,253,same,0007e781,"by hand: code 0.50; reviewed: checked by hand: KMemResize (xbox 0007e781): a null block is created, else uncounted, reallocated and counted again; the pc, as the xbox, counts the new size from the old block, where ours asks the new one (a port difference already marked)",KMemResize
 10577c8d,20,library,,,Catch@10577c8d
 10577ca1,30,library,,,Catch@10577ca1
-10577d30,50,same,,"reviewed: in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line",FUN_10577d30
+10577d30,50,same,0007e86d,"by hand; reviewed: checked by hand: KPoolGetStruct (xbox 0007e86d): each struct allocated on its own, aligned when the pool asks, the used count raised when it worked, as ours",KPoolGetStruct
 10577d70,79,same,0007e899,string,KPoolPutStruct
-10577de0,81,same,,"reviewed: in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line",KDebugShow
+10577de0,81,same,0007e8fe,"by hand; reviewed: checked by hand: KMessageOutput (xbox 0007e8fe), karma's four outputs: the text to the log, as ours",KDebugShow
 10577e31,20,library,,,Catch@10577e31
 10577e45,30,library,,,Catch@10577e45
 10577e70,208,same,0007e912,name,KMessageHandler
 10577f40,20,library,,,Catch@10577f40
 10577f54,30,library,,,Catch@10577f54
-10577f80,224,same,,"in our source, but no Xbox function matched; reviewed: in our source: one of the memory, pool or message callbacks KInitGameKarma gives the karma library (UnKarma.cpp's free functions, which the source index misses); matched by role, not compared line by line",KMessageHandler
+10577f80,224,same,0007e99e,"by hand: strings +2 -0; reviewed: checked by hand: KFatalHandler (xbox 0007e99e): below the info level, prefixed and trimmed of a newline, sent to the info output, then a debugger break when one is attached; ours leaves out the break",KMessageHandler
 10578060,20,library,,,Catch@10578060
 10578074,30,library,,,Catch@10578074
 105780a0,81,unused,,nothing reaches it,"Convert(class FMatrix *, float const (*const)[4])"
@@ -15332,10 +15332,10 @@ address,size,status,xbox,how,name
 105805f0,20,library,,,Catch@105805f0
 10580604,30,library,,,Catch@10580604
 10580630,53,same,000845e4,alike,KarmaGlobals::KarmaGlobals
-10580670,111,new,,,PartitionContainsRagdoll
+10580670,111,same,,"reviewed: checked by hand: whether a partition's bodies include a PHYS_KarmaRagDoll actor, which picks the ragdoll time scale; our KWorldStep (xbox 00089d21) has it inline, as the xbox",PartitionContainsRagdoll
 105806cc,20,library,,,Catch@105806cc
 105806e0,30,library,,,Catch@105806e0
-10580720,131,new,,,CallPreBodyStep
+10580720,131,same,,"reviewed: checked by hand: the body half of KWorldStep's preKarmaStep loop (a new step tag, then preKarmaStep once per actor), which our KWorldStep and the xbox have inline",CallPreBodyStep
 10580790,20,library,,,Catch@10580790
 105807a4,30,library,,,Catch@105807a4
 105807e0,722,same,000848c4,name,virtual UKarmaParams::PostEditChange(void)
@@ -15488,10 +15488,10 @@ address,size,status,xbox,how,name
 10587850,779,same,00089aaf,string,CheckSim
 10587b49,20,library,,,Catch@10587b49
 10587b5d,30,library,,,Catch@10587b5d
-10587b90,134,new,,,AddPostBodyStep
+10587b90,134,same,,"reviewed: checked by hand: after a step without a sim error, each body's actor goes once into the post step list with AddUniqueItem, as our KWorldStep inlines it",AddPostBodyStep
 10587c03,20,library,,,Catch@10587c03
 10587c17,29,library,,,Catch@10587c17
-10587c50,160,new,,,AddPostConstraintStep
+10587c50,160,same,,"reviewed: checked by hand: after a step without a sim error, each constraint's actor goes once into the post step list with AddItem, as our KWorldStep inlines it",AddPostConstraintStep
 10587cdd,20,library,,,Catch@10587cdd
 10587cf1,29,library,,,Catch@10587cf1
 10587d30,2047,same,00089d21,"calls: calls 30/30; vcalls -0x8 -0x4; reviewed: checked by hand: the start of KWorldStep, whose body Ghidra lists apart at 10587db0; the two together make the xbox's calls and log its message",KWorldStepSafeTime
@@ -15538,13 +15538,13 @@ address,size,status,xbox,how,name
 10589690,127,same,0008af8a,calls,KLevelDebugDraw
 105896fc,20,library,,,Catch@105896fc
 10589710,30,library,,,Catch@10589710
-10589750,2853,same,,"reviewed: in our source as KAddLeafHull (UnKarma.cpp, the xbox's 0x0008afd1, name invented); not compared line by line",AddConvexPrim
+10589750,2853,same,,"reviewed: checked by hand: KAddLeafHull (xbox 0008afd1): a convex element from the plane stack, each plane's quad (262144) clipped by the others, the corners snapped to model points within 0.1 and scaled by 0.02, kept only with volume (0.99 and 0.01 tests), as ours",AddConvexPrim
 1058a287,23,library,,,Catch@1058a287
 1058a29e,30,library,,,Catch@1058a29e
-1058a2c0,652,same,,"reviewed: in our source as KModelToHullsNode (UnKarma.cpp, the xbox's 0x0008b90e, name invented); not compared line by line",ModelToHullsWorker
+1058a2c0,652,same,0008b90e,"by hand; reviewed: checked by hand: KModelToHullsNode (xbox 0008b90e): the bsp walk with the plane stack, a hull at each solid leaf, the back child before the flipped front, with the same outside rules, as ours. the tools paired 0008b90e with TArray::Realloc (10367460)",ModelToHullsWorker
 1058a54c,20,library,,,Catch@1058a54c
 1058a560,30,library,,,Catch@1058a560
-1058a580,202,same,0008bb57,name: calls 3/2; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,"KModelToHulls(class FKAggregateGeom *, class UModel *, class FVector const &)"
+1058a580,202,same,0008bb57,name; reviewed: checked by hand: the karma library as the xbox's; the builds inline different helpers,"KModelToHulls(class FKAggregateGeom *, class UModel *, class FVector const &)"
 1058a64a,20,library,,,Catch@1058a64a
 1058a65e,30,library,,,Catch@1058a65e
 1058a680,125,inline,,inlined into KRegisterModelPair on the Xbox,FUN_1058a680
@@ -15910,7 +15910,7 @@ address,size,status,xbox,how,name
 1059a5f0,37,same,00197c10,alike,MdtRPROJointSetAngularMaxForce
 1059a620,37,same,00197c40,alike,MdtRPROJointSetLinearMaxForce
 1059ab20,1219,same,0018f5a0,alike,KeaIntegrate
-1059aff0,59,changed,0018fa70,"calls: calls 0/1; reviewed: checked by hand: the pc picks the integrator by the kea parameters' cpu field, which MdtWorldCreate sets from an SSE check (1059b530): 2 runs an SSE integrator (1059a650, no row of its own), anything else the plain one (1059ab20) that the xbox always runs. ours always runs the plain one, as the pc does without SSE; the SSE body was not compared",MdtKeaIntegrateSystem
+1059aff0,59,same,0018fa70,"calls: calls 0/1; reviewed: checked by hand: the pc picks the integrator by the kea parameters' cpu field (2 from the SSE check 1059b530). the other integrator (1059a650, no row) is x87 code that computes what the plain one (1059ab20, ours) does: velocities, positions, the fast spin rotation, the quaternion step and its normalisation, and the matrix, term for term, only scheduled differently, so ours, which always runs the plain one, gives the same physics",MdtKeaIntegrateSystem
 1059b030,1278,same,0018faa0,string,MdtKeaAddConstraintForces
 1059b530,71,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1059b530
 1059b580,25,same,0018ffa0,calls,keaPoolPushFrame
@@ -17223,7 +17223,7 @@ address,size,status,xbox,how,name
 1061b950,53,unused,,nothing reaches it,FUN_1061b950
 1061b990,51,unused,,nothing reaches it,FUN_1061b990
 1061b9d0,503,unused,,nothing reaches it,FUN_1061b9d0
-1061bbd0,56,new,,,FUN_1061bbd0
+1061bbd0,56,unused,,"reviewed: checked by hand: frees an array of RoQ buffers; its callers are RoQ functions nothing reaches (1060ef00, which calls the destructor 10614420, and 10612f80 to 10614420's siblings)",FUN_1061bbd0
 1061bc10,2032,unused,,nothing reaches it,FUN_1061bc10
 1061c410,53,unused,,nothing reaches it,FUN_1061c410
 1061c450,140,unused,,nothing reaches it,FUN_1061c450

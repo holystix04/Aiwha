@@ -158,6 +158,7 @@ xbox,xbox_name,pc_name
 00042567,AWeapon::eventReleaseGrenade,AWeapon::ReleaseGrenade(void)
 000425d5,UAnimNotify_Scripted::eventNotifyScript,UAnimNotify_Scripted::NotifyScript(class AActor *)
 000427e0,"operator<<(FArchive&, FAttachAlias&)",FMatrix::Serialize(class FArchive &)
+0004284b,FPackedQuat::FPackedQuat,FAnimRot::FAnimRot(class FQuat const &)
 00042d41,FPackedQuat::ToQuat,FAnimRot::operator class FQuat(void) const
 0004352e,USkeletalMesh::NumAnimSeqs,USkeletalMesh::GetAnimCount(void)
 00043567,USkeletalMesh::GetAnimSeq,USkeletalMesh::GetAnimIndexed(int)
@@ -165,12 +166,14 @@ xbox,xbox_name,pc_name
 00043b89,,"USkeletalMeshInstance::GetBonePosition(unsigned long, enum ESpace)"
 000443d8,USkeletalMeshInstance::GetSkinnedVertexCount,USkeletalMeshInstance::ActiveVertStreamSize(void)
 0004442f,FQuatError,"FQuat::AngleDiffFast(class FQuat const &, class FQuat const &)"
+000446f8,,TArray::Realloc
 000447e4,,TArray::Realloc
 000448ca,,TArray::Realloc
 000449b0,,TArray::Realloc
 00044aaf,,TArray::Realloc
 00044bc3,,TArray::Remove
 00044c17,AActor::eventTakeDamage,"AActor::TakeDamage(float, class APawn *, class FVector const &, class FVector const &, class UClass *, class FName)"
+00044cba,,TArray::Remove
 00044fed,"operator<<(FArchive&, TArray<FMatrix>&)",TArray::Serialize
 0004509f,"operator<<(FArchive&, TArray<FQuat>&)",TArray::Serialize
 00045246,,TArray::Realloc
@@ -178,6 +181,7 @@ xbox,xbox_name,pc_name
 0004557d,,USkeletalMeshInstance::BoneName(int)
 00046b9d,,FName::operator class FString(void) const
 00046e13,"operator<<(FArchive&, TArray<BYTE>&)",TArray<unsigned char>::Serialize(class FArchive &)
+00046e80,,TArray::Remove
 00046f16,,TArray::Remove
 0004706f,,TArray::Remove
 000470c3,,AnalogTrack::~AnalogTrack(void)
@@ -185,7 +189,6 @@ xbox,xbox_name,pc_name
 000477d1,"operator<<(FArchive&, TArray<FMeshBone>&)",TArray::Serialize
 00047a11,"operator<<(FArchive&, TArray<FAttachAlias>&)",TArray::Serialize
 00047ab7,"operator<<(FArchive&, TArray<FNamedBone>&)",TArray::Serialize
-00047d34,TArray::Set,"TArray<char>::Set(int, int)"
 000483bb,USkeletalMeshInstance::SkinVertices,USkeletalMeshInstance::ComputeSkinVerts(struct FAnimMeshVertex *)
 0004c0f8,,TArray::Realloc
 00050a26,,FStaticLODModel::~FStaticLODModel(void)
@@ -193,6 +196,8 @@ xbox,xbox_name,pc_name
 000514f8,RemoveLods,TArray::Remove
 00051e25,"operator<<(FArchive&, TArray<FSkelAnimSeq>&)",TArray::Serialize
 00052734,,UChannel::~UChannel(void)
+0005276a,FInBunch::operator<<,FInBunch::operator<<(class UObject *&)
+00052789,FOutBunch::operator<<,FOutBunch::operator<<(class UObject *&)
 000528de,,FArchive::FArchive(class FArchive const &)
 00052953,,FArchive::operator=(class FArchive const &)
 00052a0e,thunk_FUN_000527bd (ghidra text),"UFileChannel::Init(class UNetConnection *, int, int)"
@@ -200,13 +205,14 @@ xbox,xbox_name,pc_name
 00052ee9,AActor::eventTornOff,AActor::TornOff(void)
 00052f9d,APlayerController::eventClientCloseXMenu,"APlayerController::ClientCloseXMenu(int, int)"
 00052fea,APlayerController::eventStartClientDemoRec,APlayerController::StartClientDemoRec(void)
+000530d8,FInBunch::operator<<,FInBunch::operator<<(class FName &)
+000530f9,FOutBunch::operator<<,FOutBunch::operator<<(class FName &)
 0005311d,UActorChannel::DestroyedWithConnection,UChannel::RouteDestroy(void)
 000545fa,,TArray::Remove
 00054712,,UDownload::~UDownload(void)
 00054730,,UChannelDownload::UChannelDownload(void)
 00054897,thunk_FUN_000547cc (ghidra text),UActorChannel::Tick(void)
 000555fb,,FBitWriter::operator=(struct FBitWriter const &)
-00055d2c,,"TArray<unsigned char>::Set(int, int)"
 0005635b,,TArray::Remove
 000563b8,APlayerController::eventClientMessage,"APlayerController::ClientMessage(class FString const &, class FName)"
 0005641b,ClientSetMissingContent,"APlayerController::ClientSetMissingContent(int, class FString const &)"
@@ -240,6 +246,7 @@ xbox,xbox_name,pc_name
 00069daa,operator<<_TArray_FTerrainSectorUnknown28,TArray::Serialize
 00069f6f,operator<<_TArray_FTerrainRenderCombination,TArray::Serialize
 0006a12c,ATerrainInfo::GetRenderCombination,"ATerrainInfo::GetRenderCombinationNum(class TArray<int> &, enum ETerrainRenderMethod)"
+0006a7d9,ATerrainInfo::GenerateDecorations,ATerrainInfo::UpdateDecorations(int)
 0006b468,,TArray::Remove
 0006b4ef,operator<<_TArray_FDecorationLayerData,TArray::Serialize
 0006cb7a,ATerrainInfo::UpdateSectors,"ATerrainInfo::UpdateTriangles(int, int, int, int, int)"
@@ -264,6 +271,8 @@ xbox,xbox_name,pc_name
 0007dd91,KShouldCollide,ActorsShouldCollide
 0007dfab,McdBatchBuild,KBatchFlatten
 0007e28b,KGetRigidBodyState,AActor::KGetRigidBodyState(struct FKRigidBodyState *)
+0007e8fe,KMessageOutput,KDebugShow
+0007e99e,KFatalHandler,KMessageHandler
 0007ebd9,KExec,KExecCommand
 0007ee7d,FBspNode::ChildOutside,FPlane::operator*(float) const
 0007f1e1,AActor::eventKSkelConvulse,AActor::KSkelConvulse(void)
@@ -298,7 +307,6 @@ xbox,xbox_name,pc_name
 00088e37,KClosePair,KGoodbyeModelPair
 00088eea,KCloseModelPair,KGoodbyePair
 00088f24,KCloseModelPairs,KGoodbyeAffectedPairs
-000893e3,,FKConvexElem::~FKConvexElem(void)
 0008946f,KSetActorListed,KActorContactGen
 000894d8,KDestroyModel,KModelDestroy
 000896ce,KSafeTimeFraction,FindModelSafetime
@@ -308,7 +316,7 @@ xbox,xbox_name,pc_name
 0008a812,KMakeRagdollAvailable,AActor::KMakeRagdollAvailable(void)
 0008a8dd,KDrawRigidBodyState,"AActor::KDrawRigidBodyState(struct FKRigidBodyState *, int)"
 0008af8a,KDrawLevelConstraints,KLevelDebugDraw
-0008b90e,KModelToHullsNode,TArray::Realloc
+0008b90e,KModelToHullsNode,ModelToHullsWorker
 0008bbfd,,FKAggregateGeom::~FKAggregateGeom(void)
 0008bc28,KBodyDisableCB,RemoveActiveActorFromBody
 0008bc6b,KBodyEnableCB,AddActiveActorFromBody
