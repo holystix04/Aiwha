@@ -1390,7 +1390,7 @@ engine,10309e20,"APlayerController::execHasReachedLevel(struct FFrame &, void *)
 engine,10309ed0,"APlayerController::execGetLevelIndex(struct FFrame &, void *)",#108,as ours
 engine,10309f80,"APlayerController::execX_ClientValidate(struct FFrame &, void *)",#108,as ours
 engine,1030a030,"APlayerController::execX_ServerValidationResponse(struct FFrame &, void *)",#108,as ours
-engine,1030a0e0,"APlayerController::execX_ClientHearSound(struct FFrame &, void *)",#108,as ours
+engine,1030a0e0,"APlayerController::execX_ClientHearSound(struct FFrame &, void *)",#108 #107,as ours
 engine,1030a1a0,"APlayerController::execUpdateRotation(struct FFrame &, void *)",#108,as ours
 engine,1030a330,"AHUD::execGetConsoleFont(struct FFrame &, void *)",#108,as ours
 engine,1030a390,"AHUD::execDrawLevelAction(struct FFrame &, void *)",#108,as ours
@@ -1506,9 +1506,9 @@ engine,10329500,APawn::GetRelationTowards(class APawn const *) const,#64,as ours
 engine,103296a0,ASquad::GetMember(enum ESquadMovementRole) const,#108,as ours
 engine,103296f0,ASquad::GetMember(enum ESquadCombatRole) const,#108,as ours
 engine,10329740,ASquad::GetMember(class UClass *) const,#108,as ours
-engine,103297b0,"ASquad::FindBanter(class APawn *, unsigned char)",#108,as ours
-engine,10329860,"ASquad::IsRedundantCue(class APawn *, unsigned char, class UObject *)",#108,as ours
-engine,10329900,ASquad::RemoveVoiceLinesRegardingSubject(class UObject *),#108,as ours
+engine,103297b0,"ASquad::FindBanter(class APawn *, unsigned char)",#108 #107,as ours
+engine,10329860,"ASquad::IsRedundantCue(class APawn *, unsigned char, class UObject *)",#108 #107,as ours
+engine,10329900,ASquad::RemoveVoiceLinesRegardingSubject(class UObject *),#108 #107,as ours
 engine,10329cf0,ASquad::GetMember(int) const,#108,as ours
 engine,1032a2a0,virtual ASquad::RemoveFromSquad(class APawn *),#108,as ours
 engine,1032a310,"virtual ASquad::WithinTetherLimits(class FVector const &, class AActor *, float)",#108,as ours
@@ -1518,7 +1518,7 @@ engine,1032a470,"ASquad::AssignMemberIcon(class APawn *, int, int)",#108,as ours
 engine,1032a4d0,ASquad::GetCombatRole(class APawn *) const,#108,as ours
 engine,1032a510,ASquad::GetMovementRole(class APawn *) const,#108,as ours
 engine,1032a550,"ASquad::GetClosestSquadMemberTo(class FVector const &, class APawn *, bool, bool, float)",#108,as ours
-engine,1032a660,"ASquad::GetClosestMemberWithCue(class FVector const &, unsigned char, class APawn *, bool, bool, float)",#108,as ours
+engine,1032a660,"ASquad::GetClosestMemberWithCue(class FVector const &, unsigned char, class APawn *, bool, bool, float)",#108 #107,as ours
 engine,1032a780,"ASquad::GetClosestMemberWithViewOf(class FVector const &, class APawn *, bool, bool, float)",#108,as ours
 engine,1032aa10,"ASquad::execGetClosestMemberWithViewOf(struct FFrame &, void *)",#108,as ours
 engine,1032ab20,"ASquad::GetFormationOffset(class APawn *, class AActor *)",#108,as ours
@@ -1539,13 +1539,13 @@ engine,1032c550,virtual ASquad::PostBeginPlayEx(void),#108,as ours
 engine,1032c5a0,ASquad::AddToSquad(class APawn *),#108,as ours
 engine,1032c660,static ASquad::AssignToSquad(class APawn *),#108,as ours
 engine,1032c760,"virtual ASquadMarker::FillParticipants(int &, int &, int &, bool, bool)",#108,as ours
-engine,1032c9f0,"ASquad::AddVoiceLine(class APawn *, class USound *, class UObject *, float)",#108,as ours
-engine,1032caa0,"ASquad::AddCueLine(class APawn *, unsigned char, class UObject *, float, float)",#108,as ours
-engine,1032cb50,"ASquad::AddBanter(class USoundBanter *, class UObject *)",#108,as ours
-engine,1032cc00,"ASquad::AddVoiceLine(class APawn *, unsigned char, class UObject *, float)",#108,as ours
-engine,1032cc60,"ASquad::AddVoiceLineWithTimeout(class APawn *, unsigned char, class UObject *, float, float)",#108,as ours
+engine,1032c9f0,"ASquad::AddVoiceLine(class APawn *, class USound *, class UObject *, float)",#108 #107,as ours
+engine,1032caa0,"ASquad::AddCueLine(class APawn *, unsigned char, class UObject *, float, float)",#108 #107,as ours
+engine,1032cb50,"ASquad::AddBanter(class USoundBanter *, class UObject *)",#108 #107,as ours
+engine,1032cc00,"ASquad::AddVoiceLine(class APawn *, unsigned char, class UObject *, float)",#108 #107,as ours
+engine,1032cc60,"ASquad::AddVoiceLineWithTimeout(class APawn *, unsigned char, class UObject *, float, float)",#108 #107,as ours
 engine,1032cce0,"ASquad::EnemyKilled(class APawn *, class AController *, class UClass *)",#108,as ours
-engine,1032cd50,"ASquad::execAddVoiceLine(struct FFrame &, void *)",#108,as ours
+engine,1032cd50,"ASquad::execAddVoiceLine(struct FFrame &, void *)",#108 #107,as ours
 engine,1032cea0,ASquad::PlayerShootingGhosts(class APawn *),#108,as ours
 engine,1032cef0,virtual ASquadMarker::Initiate(class APawn *),#108,as ours
 engine,1032d130,"ASquad::execPlayerShootingGhosts(struct FFrame &, void *)",#108,as ours
@@ -1563,6 +1563,7 @@ engine,10334c90,UCubemapManager::UCubemapManager(void),#112,as ours
 engine,103350b0,FUN_103350b0,#108,as ours
 engine,103357d0,FUN_103357d0,#108,as ours
 engine,10335980,FUN_10335980,#108,as ours
+engine,10339f30,FMeshAnimSeq::GetCycleRate(void) const,#104,as ours
 engine,1033bed0,AActor::KSkelConvulse(void),#108,as ours
 engine,1033c0d0,AActor::Tick(float),#108,as ours
 engine,1033c1e0,"AActor::Trigger(class AActor *, class APawn *)",#108,as ours
@@ -1581,6 +1582,7 @@ engine,1033d5a0,AActor::GetAmbientLightingActor(void),#108,as ours
 engine,1033d870,AActivateItem::StartSetup(class AController *),#108,as ours
 engine,1033d8f0,AActivateItem::HasRequiredInventory(class APawn *),#108,as ours
 engine,1033d980,AActivateItem::AbortSetup(void),#108,as ours
+engine,10345b60,AEngineBattleVolume::AreFactoriesExhausted(void),#107,as ours
 engine,10345f00,AController::MayFall(void),#62,as ours
 engine,10345f80,AController::LongFall(void),#62,as ours
 engine,10346000,AController::NotifyPhysicsVolumeChange(class APhysicsVolume *),#62,as ours
@@ -1644,7 +1646,7 @@ engine,1034bc00,APawn::PlayJump(void),#108,as ours
 engine,1034bc80,APawn::PlayFalling(void),#108,as ours
 engine,1034bd80,APawn::Revive(void),#108,as ours
 engine,1034be00,APawn::SetShields(float),#108,as ours
-engine,1034bf90,APawn::PlaySpottedCue(class AActor *),#108,as ours
+engine,1034bf90,APawn::PlaySpottedCue(class AActor *),#108 #107,as ours
 engine,1034c040,APawn::IsIncapacitated(void) const,#64,as ours
 engine,1034c070,APawn::GetWeaponSpeedModifier(void) const,#108,as ours
 engine,1034c0a0,APawn::SetDodgeInfo(void),#108,as ours
@@ -1654,6 +1656,8 @@ engine,1034c150,APawn::IsWounded(void) const,#64,as ours
 engine,1034c160,APawn::UseWoundedAnims(void) const,#108,as ours
 engine,1034c2c0,ATurret::ReserveFor(class APawn *),#108,as ours
 engine,1034c3c0,ATurret::IsAvailableFor(class APawn *),#108,as ours
+engine,1034e890,UConsole::ManageMenuBackgroundMusic(class AMenu *),#107,as ours
+engine,1034ebb0,UConsole::RestartMenuBackgroundMusic(int),#107,as ours
 engine,10354d70,"UStimulus::UStimulus(enum EStimulusType, class FVector const &, class APawn *, class AActor *, int)",#64,as ours
 engine,10354dc0,UStimulus::Ref(void),#64,as ours
 engine,10354dd0,UStimulus::Unref(void),#18 #64,as ours
@@ -1671,66 +1675,94 @@ engine,10355140,"virtual UEngine::PlayMovie(char const *, bool, bool, bool, bool
 engine,103551c0,virtual UEngine::CanDisplayError(void) const,#108,as ours
 engine,10355a40,UGameEngine::InitLevelLoadingInfo(void),#108,as ours
 engine,10355e70,UViewport::IsRealtime(void),#25,as ours
-engine,10358e80,"FAbstractSource::Matches(class AActor *, class USound *) const",#108,as ours
-engine,10358eb0,virtual FAbstractSource::Clear(void),#108,as ours
-engine,10358ef0,virtual FAbstractSource::Play(void),#108,as ours
-engine,10358f00,virtual FAbstractSource::Pause(int),#108,as ours
-engine,10358f10,virtual FAbstractSource::Stop(void),#108,as ours
-engine,10358f20,virtual FAbstractSource::IsPlaying(void),#108,as ours
-engine,10358f30,virtual FAbstractSource::IsFinished(void),#108,as ours
-engine,10358f40,virtual FAbstractSource::IsPaused(void),#108,as ours
-engine,10358f50,virtual FAbstractSource::IsQueued(void),#108,as ours
-engine,10358f60,virtual FAbstractSource::Update(float),#108,as ours
-engine,10359550,virtual UAudioSubsystem::StartCaching(void),#108,as ours
-engine,10359560,virtual UAudioSubsystem::StopCaching(void),#108,as ours
-engine,10359570,virtual UAudioSubsystem::PauseCaching(int),#108,as ours
-engine,10359580,virtual UAudioSubsystem::GetTransientSource(void),#108,as ours
-engine,10359590,virtual UAudioSubsystem::SetTransientSource(class FAbstractSource *),#108,as ours
-engine,103595a0,virtual UAudioSubsystem::GetMaxSupportedEAXVersion(void),#108,as ours
-engine,103595b0,virtual UAudioSubsystem::GetCapsMaxEAXVersion(void),#108,as ours
-engine,103595c0,virtual UAudioSubsystem::GetCapsHasDirectSound3D(void),#108,as ours
-engine,103595d0,virtual UAudioSubsystem::SetUseEAXVersion(int),#108,as ours
-engine,103595e0,virtual UAudioSubsystem::GetUseEAXVersion(void),#108,as ours
-engine,103595f0,"virtual UAudioSubsystem::ChangeVoiceChatter(struct FXboxAddr *, unsigned long, unsigned long, int)",#108,as ours
-engine,10359600,virtual UAudioSubsystem::EnterVoiceChat(void),#108,as ours
-engine,10359610,virtual UAudioSubsystem::LeaveVoiceChat(void),#108,as ours
-engine,10359650,virtual UAudioSubsystem::GetVoiceVolume(void),#108,as ours
-engine,10359660,virtual UAudioSubsystem::SetVoiceVolume(float),#108,as ours
-engine,10359670,virtual UAudioSubsystem::GetSoundVolume(void),#108,as ours
-engine,10359680,virtual UAudioSubsystem::SetSoundVolume(float),#108,as ours
-engine,10359690,virtual UAudioSubsystem::GetMusicVolume(void),#108,as ours
-engine,103596a0,virtual UAudioSubsystem::SetMusicVolume(float),#108,as ours
-engine,103596b0,virtual UAudioSubsystem::GetUseLowQualitySound(void),#108,as ours
-engine,103596c0,virtual UAudioSubsystem::SetUseLowQualitySound(bool),#108,as ours
-engine,103596d0,virtual UAudioSubsystem::GetDisablePlaySound(void),#108,as ours
-engine,103596e0,virtual UAudioSubsystem::SetDisablePlaySound(bool),#108,as ours
-engine,103596f0,virtual UAudioSubsystem::GetUse3DSound(void),#108,as ours
-engine,10359700,virtual UAudioSubsystem::SetUse3DSound(bool),#108,as ours
-engine,10359710,virtual UAudioSubsystem::GetUseEAX(void),#108,as ours
-engine,10359720,virtual UAudioSubsystem::SetUseEAX(bool),#108,as ours
-engine,10359730,virtual UAudioSubsystem::GetNumChannels(void),#108,as ours
-engine,10359740,virtual UAudioSubsystem::SetNumChannels(int),#108,as ours
-engine,10359750,virtual UAudioSubsystem::OptionsString(void) const,#108,as ours
-engine,10359760,"virtual UAudioSubsystem::DebugWindowSizeGet(int &, int &) const",#108,as ours
-engine,10359810,static USound::StaticClass(void),#25,as ours
-engine,10359880,virtual USound::GetXBBankHandle(void),#108,as ours
-engine,10359890,virtual USound::SetXBBankHandle(void *),#108,as ours
-engine,103598b0,virtual USound::GetFadeInTime(void),#108,as ours
-engine,103598c0,virtual USound::GetFadeOutTime(void),#108,as ours
-engine,103598d0,"virtual USound::SetFadeOverrides(float, unsigned char, float, unsigned char)",#108,as ours
-engine,103598e0,virtual USound::DoneFadeOverrides(void),#108,as ours
-engine,103598f0,"virtual USound::SelectSound(unsigned char, int)",#108,as ours
-engine,10359900,virtual USound::GetBattleWonMusic(void),#108,as ours
-engine,10359930,virtual USound::GetBattleLostMusic(void),#108,as ours
-engine,10359960,virtual USound::GetFadeInType(void),#108,as ours
-engine,10359970,virtual USound::GetFadeOutType(void),#108,as ours
-engine,10359980,virtual USound::GetRenderedSound(void),#108,as ours
-engine,10359a00,virtual USoundStreamed::GetFadeInTime(void),#108,as ours
-engine,10359a30,virtual USoundStreamed::GetFadeOutTime(void),#108,as ours
-engine,10359a60,virtual USoundStreamed::GetFadeInType(void),#108,as ours
-engine,10359a80,virtual USoundStreamed::GetFadeOutType(void),#108,as ours
-engine,10359aa0,"virtual USoundStreamed::SetFadeOverrides(float, unsigned char, float, unsigned char)",#108,as ours
-engine,10359ae0,virtual USoundStreamed::DoneFadeOverrides(void),#108,as ours
+engine,10358e80,"FAbstractSource::Matches(class AActor *, class USound *) const",#108 #107,as ours
+engine,10358eb0,virtual FAbstractSource::Clear(void),#108 #107,as ours
+engine,10358ef0,virtual FAbstractSource::Play(void),#108 #107,as ours
+engine,10358f00,virtual FAbstractSource::Pause(int),#108 #107,as ours
+engine,10358f10,virtual FAbstractSource::Stop(void),#108 #107,as ours
+engine,10358f20,virtual FAbstractSource::IsPlaying(void),#108 #107,as ours
+engine,10358f30,virtual FAbstractSource::IsFinished(void),#108 #107,as ours
+engine,10358f40,virtual FAbstractSource::IsPaused(void),#108 #107,as ours
+engine,10358f50,virtual FAbstractSource::IsQueued(void),#108 #107,as ours
+engine,10358f60,virtual FAbstractSource::Update(float),#108 #107,as ours
+engine,10358f70,FAbstractSource::FAbstractSource(class FAbstractSource const &),#107,as ours
+engine,103590a0,FAbstractSource::operator=(class FAbstractSource const &),#107,as ours
+engine,103591d0,FUN_103591d0,#107,as ours
+engine,10359200,FUN_10359200,#107,as ours
+engine,10359260,virtual FListener::~FListener(void),#107,as ours
+engine,10359270,FListener::FListener(struct FListener const &),#107,as ours
+engine,10359360,FListener::operator=(struct FListener const &),#107,as ours
+engine,10359470,FUN_10359470,#107,as ours
+engine,103594d0,static UAudioSubsystem::StaticClass(void),#107,as ours
+engine,103594e0,static UAudioSubsystem::StaticPackageName(void),#107,as ours
+engine,103594f0,"static UAudioSubsystem::operator new(unsigned int, class UObject *, class FName, unsigned long)",#107,as ours
+engine,10359520,"static UAudioSubsystem::operator new(unsigned int, enum EInternal *)",#107,as ours
+engine,10359530,virtual UAudioSubsystem::LockAudio(void),#107,as ours
+engine,10359540,virtual UAudioSubsystem::UnLockAudio(void),#107,as ours
+engine,10359550,virtual UAudioSubsystem::StartCaching(void),#108 #107,as ours
+engine,10359560,virtual UAudioSubsystem::StopCaching(void),#108 #107,as ours
+engine,10359570,virtual UAudioSubsystem::PauseCaching(int),#108 #107,as ours
+engine,10359580,virtual UAudioSubsystem::GetTransientSource(void),#108 #107,as ours
+engine,10359590,virtual UAudioSubsystem::SetTransientSource(class FAbstractSource *),#108 #107,as ours
+engine,103595a0,virtual UAudioSubsystem::GetMaxSupportedEAXVersion(void),#108 #107,as ours
+engine,103595b0,virtual UAudioSubsystem::GetCapsMaxEAXVersion(void),#108 #107,as ours
+engine,103595c0,virtual UAudioSubsystem::GetCapsHasDirectSound3D(void),#108 #107,as ours
+engine,103595d0,virtual UAudioSubsystem::SetUseEAXVersion(int),#108 #107,as ours
+engine,103595e0,virtual UAudioSubsystem::GetUseEAXVersion(void),#108 #107,as ours
+engine,103595f0,"virtual UAudioSubsystem::ChangeVoiceChatter(struct FXboxAddr *, unsigned long, unsigned long, int)",#108 #107,as ours
+engine,10359600,virtual UAudioSubsystem::EnterVoiceChat(void),#108 #107,as ours
+engine,10359610,virtual UAudioSubsystem::LeaveVoiceChat(void),#108 #107,as ours
+engine,10359620,virtual UAudioSubsystem::LowQualitySound(void),#107,as ours
+engine,10359630,UAudioSubsystem::GenerateSourceId(class FAbstractSource const &),#107,as ours
+engine,10359640,UAudioSubsystem::GetViewport(void) const,#107,as ours
+engine,10359650,virtual UAudioSubsystem::GetVoiceVolume(void),#108 #107,as ours
+engine,10359660,virtual UAudioSubsystem::SetVoiceVolume(float),#108 #107,as ours
+engine,10359670,virtual UAudioSubsystem::GetSoundVolume(void),#108 #107,as ours
+engine,10359680,virtual UAudioSubsystem::SetSoundVolume(float),#108 #107,as ours
+engine,10359690,virtual UAudioSubsystem::GetMusicVolume(void),#108 #107,as ours
+engine,103596a0,virtual UAudioSubsystem::SetMusicVolume(float),#108 #107,as ours
+engine,103596b0,virtual UAudioSubsystem::GetUseLowQualitySound(void),#108 #107,as ours
+engine,103596c0,virtual UAudioSubsystem::SetUseLowQualitySound(bool),#108 #107,as ours
+engine,103596d0,virtual UAudioSubsystem::GetDisablePlaySound(void),#108 #107,as ours
+engine,103596e0,virtual UAudioSubsystem::SetDisablePlaySound(bool),#108 #107,as ours
+engine,103596f0,virtual UAudioSubsystem::GetUse3DSound(void),#108 #107,as ours
+engine,10359700,virtual UAudioSubsystem::SetUse3DSound(bool),#108 #107,as ours
+engine,10359710,virtual UAudioSubsystem::GetUseEAX(void),#108 #107,as ours
+engine,10359720,virtual UAudioSubsystem::SetUseEAX(bool),#108 #107,as ours
+engine,10359730,virtual UAudioSubsystem::GetNumChannels(void),#108 #107,as ours
+engine,10359740,virtual UAudioSubsystem::SetNumChannels(int),#108 #107,as ours
+engine,10359750,virtual UAudioSubsystem::OptionsString(void) const,#108 #107,as ours
+engine,10359760,"virtual UAudioSubsystem::DebugWindowSizeGet(int &, int &) const",#108 #107,as ours
+engine,10359780,FUN_10359780,#107,as ours
+engine,10359810,static USound::StaticClass(void),#25 #107,as ours
+engine,10359820,static USound::StaticPackageName(void),#107,as ours
+engine,10359830,"static USound::operator new(unsigned int, class UObject *, class FName, unsigned long)",#107,as ours
+engine,10359860,"static USound::operator new(unsigned int, enum EInternal *)",#107,as ours
+engine,10359870,static USound::InternalConstructor(void *),#107,as ours
+engine,10359880,virtual USound::GetXBBankHandle(void),#108 #107,as ours
+engine,10359890,virtual USound::SetXBBankHandle(void *),#108 #107,as ours
+engine,103598a0,USound::ID(void),#107,as ours
+engine,103598b0,virtual USound::GetFadeInTime(void),#108 #107,as ours
+engine,103598c0,virtual USound::GetFadeOutTime(void),#108 #107,as ours
+engine,103598d0,"virtual USound::SetFadeOverrides(float, unsigned char, float, unsigned char)",#108 #107,as ours
+engine,103598e0,virtual USound::DoneFadeOverrides(void),#108 #107,as ours
+engine,103598f0,"virtual USound::SelectSound(unsigned char, int)",#108 #107,as ours
+engine,10359900,virtual USound::GetBattleWonMusic(void),#108 #107,as ours
+engine,10359930,virtual USound::GetBattleLostMusic(void),#108 #107,as ours
+engine,10359960,virtual USound::GetFadeInType(void),#108 #107,as ours
+engine,10359970,virtual USound::GetFadeOutType(void),#108 #107,as ours
+engine,10359980,virtual USound::GetRenderedSound(void),#108 #107,as ours
+engine,10359990,static USoundStreamed::StaticClass(void),#107,as ours
+engine,103599a0,static USoundStreamed::StaticPackageName(void),#107,as ours
+engine,103599b0,"static USoundStreamed::operator new(unsigned int, class UObject *, class FName, unsigned long)",#107,as ours
+engine,103599e0,"static USoundStreamed::operator new(unsigned int, enum EInternal *)",#107,as ours
+engine,103599f0,static USoundStreamed::InternalConstructor(void *),#107,as ours
+engine,10359a00,virtual USoundStreamed::GetFadeInTime(void),#108 #107,as ours
+engine,10359a30,virtual USoundStreamed::GetFadeOutTime(void),#108 #107,as ours
+engine,10359a60,virtual USoundStreamed::GetFadeInType(void),#108 #107,as ours
+engine,10359a80,virtual USoundStreamed::GetFadeOutType(void),#108 #107,as ours
+engine,10359aa0,"virtual USoundStreamed::SetFadeOverrides(float, unsigned char, float, unsigned char)",#108 #107,as ours
+engine,10359ae0,virtual USoundStreamed::DoneFadeOverrides(void),#108 #107,as ours
 engine,10359b60,virtual USoundMultiple::GetBattleWonMusic(void),#108,as ours
 engine,10359b70,virtual USoundMultiple::GetBattleLostMusic(void),#108,as ours
 engine,10359b80,virtual USoundMultiple::GetRenderedSound(void),#108,as ours
@@ -1746,7 +1778,7 @@ engine,10360440,AController::NotifyLanded(class FVector const &),#62,as ours
 engine,103604f0,"AController::NotifyHitWall(class FVector const &, class AActor *)",#62,as ours
 engine,103605b0,"AController::NotifyHitMover(class FVector const &, class AMover *)",#62,as ours
 engine,10360650,APlayerController::ClientValidate(class FString const &),#108,as ours
-engine,103607b0,"APlayerController::ClientHearSound(class AActor *, class USound *, class FVector const &, int)",#108,as ours
+engine,103607b0,"APlayerController::ClientHearSound(class AActor *, class USound *, class FVector const &, int)",#108 #107,as ours
 engine,10360c30,"APlayerController::PlayerCalcView(class AActor *&, class FVector &, class FRotator &)",#108 #112,as ours
 engine,10360d30,"APlayerController::ClientSetMissingContent(int, class FString const &)",#108,as ours
 engine,10361370,"AHUD::AddCriticalMessage(class FString const &, float, class FColor const &)",#108 #112,as ours
@@ -1765,6 +1797,7 @@ engine,10362340,APawn::GetWeaponRotation(void),#108,as ours
 engine,10362400,APawn::GetHudDescription(void),#108,as ours
 engine,103624d0,APawn::GetHudNickname(void),#108,as ours
 engine,103625a0,ATurret::GetMuzzleLocation(void),#108,as ours
+engine,10362b10,"UGameEngine::PotentialSubtitledSoundPlayed(class FString const &, float, class AActor *, int)",#107,as ours
 engine,10362be0,UGameEngine::GetLevelProgressIdx(class FString const &),#95,as ours
 engine,10362ca0,"UGameEngine::HasReachedLevel(class FString const &, int)",#95,as ours
 engine,10362d60,UGameEngine::GetNextLevel(int),#95,as ours
@@ -1800,83 +1833,102 @@ engine,10398a70,FUN_10398a70,#25,as ours
 engine,103a5bf0,FUN_103a5bf0,#108,as ours
 engine,103a8bd0,"FFrameGrid::SonicPulse(class FVector const &, float, float)",#25,as ours
 engine,103a8df0,FFrameGrid::UpdateSimulation(float),#112,fixed
-engine,103aa360,IMusePlay,#25,as ours
-engine,103aa3c0,IMuseSetDoneCallback,#108,as ours
-engine,103aa3d0,IMuseClearPaths,#108,as ours
-engine,103aa3e0,IMuseLog,#108,as ours
-engine,103aa6a0,IMuseAddPath,#108,as ours
-engine,103aa760,IMuseStopChannel,#108,as ours
-engine,103aa7f0,IMusePauseChannel,#108,as ours
-engine,103aa880,IMuseRestartChannel,#108,as ours
-engine,103aa930,IMuseFadeChannel,#25,as ours
-engine,103aa9f0,IMuseChannelDone,#108,as ours
-engine,103aaa70,IMuseChannelPaused,#108,as ours
-engine,103aaba0,IMuseStart,#108,as ours
-engine,103aac30,IMuseFadeOthers,#108,as ours
-engine,103aac80,IMuseSwitchTo,#108,as ours
-engine,103aacb0,IMuseAdd,#108,as ours
-engine,103aacd0,IMuseUpdate,#108,as ours
-engine,103aad60,IMusePauseAll,#108,as ours
-engine,103aadb0,IMuseResumeAll,#108,as ours
-engine,103aadf0,IMuseStopAll,#108,as ours
-engine,103aae00,IMuseGetPosition,#108,as ours
-engine,103aafa0,IMuseShutdown,#108,as ours
-engine,103ab130,ImLoadChart,#108,as ours
-engine,103ab220,IMuseCheckRoomEnd,#108,as ours
-engine,103ab310,IMusePause,#108,as ours
-engine,103ab320,IMuseResume,#108,as ours
-engine,103ab330,ClearOverlay,#108,as ours
-engine,103ab370,FUN_103ab370,#108,as ours
-engine,103ab3d0,IMuseSetBattleMusic,#108,as ours
-engine,103ab3e0,IMuseSetBattleBaddieThreshold,#108,as ours
-engine,103ab3f0,IMuseSetBattleCriteria,#108,as ours
-engine,103ab400,IMuseSetBattleRadiusInner,#108,as ours
-engine,103ab420,IMuseSetBattleRadiusOuter,#108,as ours
-engine,103ab440,FindPlayerPawn,#108,as ours
-engine,103ab480,IMuseSetOverlaySound,#108,as ours
-engine,103ab4a0,UpdatePlayerDownLoop,#108,as ours
-engine,103ab5e0,ScheduleOverlay,#108,as ours
-engine,103ab6f0,BaddiesAllDead,#108,as ours
-engine,103ab870,IMuseSetRoom,#108,fixed
-engine,103ab8f0,StartOverlay,#108,as ours
-engine,103ab9b0,IMuseStartEpisode,#108,as ours
-engine,103aba80,IMuseStopMusic,#108,as ours
-engine,103abb10,CheckOverlayTime,#108,as ours
-engine,103abb70,FindBattleZone,#108,as ours
-engine,103abbf0,EndBattle,#25,as ours
-engine,103abd70,PruneBaddies,#108,as ours
-engine,103abe00,FUN_103abe00,#108,as ours
-engine,103ac040,FUN_103ac040,#108,as ours
-engine,103ac090,ResetMusic,#25,as ours
-engine,103ac190,IMuseStop,#25,as ours
-engine,103ac1c0,IMuseEndBattleWon,#108,fixed
-engine,103ac1d0,IMuseEnableBattleEngine,#108,as ours
-engine,103ac210,FUN_103ac210,#108,as ours
-engine,103ac3c0,FUN_103ac3c0,#108,as ours
-engine,103ac630,ClearMusicUsedUp,#108,as ours
-engine,103ac760,IMuseStartLevel,#108,as ours
-engine,103ac860,CheckBattle,#108,as ours
-engine,103acba0,FUN_103acba0,#108,fixed
-engine,103acc50,StartBattle,#108,as ours
-engine,103acd40,IMuseStartBattleInZone,#108,as ours
-engine,103acda0,UpdateBattle,#25,as ours
-engine,103acf70,IMuseTick,#108,fixed
+engine,103aa360,IMusePlay,#25 #107,as ours
+engine,103aa3c0,IMuseSetDoneCallback,#108 #107,as ours
+engine,103aa3d0,IMuseClearPaths,#108 #107,as ours
+engine,103aa3e0,IMuseLog,#108 #107,as ours
+engine,103aa460,FUN_103aa460,#107,as ours
+engine,103aa6a0,IMuseAddPath,#108 #107,as ours
+engine,103aa760,IMuseStopChannel,#108 #107,as ours
+engine,103aa7f0,IMusePauseChannel,#108 #107,as ours
+engine,103aa880,IMuseRestartChannel,#108 #107,as ours
+engine,103aa930,IMuseFadeChannel,#25 #107,as ours
+engine,103aa9f0,IMuseChannelDone,#108 #107,as ours
+engine,103aaa70,IMuseChannelPaused,#108 #107,as ours
+engine,103aaaf0,FIMuseState::Stop,#107,as ours
+engine,103aab40,FIMuseLibrary::StopAll,#107,as ours
+engine,103aaba0,IMuseStart,#108 #107,as ours
+engine,103aac30,IMuseFadeOthers,#108 #107,as ours
+engine,103aac80,IMuseSwitchTo,#108 #107,as ours
+engine,103aacb0,IMuseAdd,#108 #107,as ours
+engine,103aacd0,IMuseUpdate,#108 #107,as ours
+engine,103aad60,IMusePauseAll,#108 #107,as ours
+engine,103aadb0,IMuseResumeAll,#108 #107,as ours
+engine,103aadf0,IMuseStopAll,#108 #107,as ours
+engine,103aae00,IMuseGetPosition,#108 #107,as ours
+engine,103aaec0,FUN_103aaec0,#107,as ours
+engine,103aaf30,FIMuseLibrary::~FIMuseLibrary,#107,as ours
+engine,103aaf70,FUN_103aaf70,#107,as ours
+engine,103aafa0,IMuseShutdown,#108 #107,as ours
+engine,103aaff0,FUN_103aaff0,#107,as ours
+engine,103ab010,FIMuseLibrary::FIMuseLibrary,#107,as ours
+engine,103ab130,ImLoadChart,#108 #107,as ours
+engine,103ab1e2,Catch@103ab1e2,#107,as ours
+engine,103ab1f6,Catch@103ab1f6,#107,as ours
+engine,103ab220,IMuseCheckRoomEnd,#108 #107,as ours
+engine,103ab310,IMusePause,#108 #107,as ours
+engine,103ab320,IMuseResume,#108 #107,as ours
+engine,103ab330,ClearOverlay,#108 #107,as ours
+engine,103ab370,FUN_103ab370,#108 #107,as ours
+engine,103ab3d0,IMuseSetBattleMusic,#108 #107,as ours
+engine,103ab3e0,IMuseSetBattleBaddieThreshold,#108 #107,as ours
+engine,103ab3f0,IMuseSetBattleCriteria,#108 #107,as ours
+engine,103ab400,IMuseSetBattleRadiusInner,#108 #107,as ours
+engine,103ab420,IMuseSetBattleRadiusOuter,#108 #107,as ours
+engine,103ab440,FindPlayerPawn,#108 #107,as ours
+engine,103ab480,IMuseSetOverlaySound,#108 #107,as ours
+engine,103ab4a0,UpdatePlayerDownLoop,#108 #107,as ours
+engine,103ab5e0,ScheduleOverlay,#108 #107,as ours
+engine,103ab6f0,BaddiesAllDead,#108 #107,as ours
+engine,103ab870,IMuseSetRoom,#108 #107,fixed
+engine,103ab8f0,StartOverlay,#108 #107,as ours
+engine,103ab9b0,IMuseStartEpisode,#108 #107,as ours
+engine,103aba80,IMuseStopMusic,#108 #107,as ours
+engine,103abb10,CheckOverlayTime,#108 #107,as ours
+engine,103abb70,FindBattleZone,#108 #107,as ours
+engine,103abbf0,EndBattle,#25 #107,as ours
+engine,103abd70,PruneBaddies,#108 #107,as ours
+engine,103abe00,FUN_103abe00,#108 #107,as ours
+engine,103abe80,FUN_103abe80,#107,as ours
+engine,103abef0,FUN_103abef0,#107,as ours
+engine,103abf60,FUN_103abf60,#107,as ours
+engine,103abfd0,FUN_103abfd0,#107,as ours
+engine,103ac040,FUN_103ac040,#108 #107,as ours
+engine,103ac090,ResetMusic,#25 #107,as ours
+engine,103ac190,IMuseStop,#25 #107,as ours
+engine,103ac1c0,IMuseEndBattleWon,#108 #107,fixed
+engine,103ac1d0,IMuseEnableBattleEngine,#108 #107,as ours
+engine,103ac210,FUN_103ac210,#108 #107,as ours
+engine,103ac3c0,FUN_103ac3c0,#108 #107,as ours
+engine,103ac590,FUN_103ac590,#107,as ours
+engine,103ac5d0,FUN_103ac5d0,#107,as ours
+engine,103ac610,FUN_103ac610,#107,as ours
+engine,103ac630,ClearMusicUsedUp,#108 #107,as ours
+engine,103ac760,IMuseStartLevel,#108 #107,as ours
+engine,103ac800,FUN_103ac800,#107,as ours
+engine,103ac860,CheckBattle,#108 #107,as ours
+engine,103acba0,FUN_103acba0,#108 #107,fixed
+engine,103acc50,StartBattle,#108 #107,as ours
+engine,103acd40,IMuseStartBattleInZone,#108 #107,as ours
+engine,103acda0,UpdateBattle,#25 #107,as ours
+engine,103acf70,IMuseTick,#108 #107,fixed
 engine,103ad580,FUN_103ad580,#25,as ours
+engine,103b0be0,USkeletalMesh::GetAnimRotationSpeed(class FName),#104,as ours
 engine,103b0ea0,AActor::NetTripleChanged,#108,as ours
 engine,103b0ed0,UObject::StaticFindObjectChecked,#25,as ours
 engine,103b0f00,AActor::NetObjectChanged,#108,as ours
 engine,103b0fa0,FUN_103b0fa0,#108,as ours
 engine,103b1080,virtual AActor::NetDirty(class UProperty *),#108,as ours
 engine,103b10a0,virtual AActor::IsRuntimeStatic(void),#108,as ours
-engine,103b10c0,AActor::IsAnimating(int) const,#62,as ours
-engine,103b1100,virtual AActor::UpdateAnimation(float),#108,as ours
-engine,103b1130,"AActor::IsPlayingAnim(class FName const &, class FName const &)",#108,as ours
+engine,103b10c0,AActor::IsAnimating(int) const,#62 #104,as ours
+engine,103b1100,virtual AActor::UpdateAnimation(float),#108 #104,as ours
+engine,103b1130,"AActor::IsPlayingAnim(class FName const &, class FName const &)",#108 #104,as ours
 engine,103b1180,virtual AActor::GetDescription(void) const,#108,as ours
 engine,103b1320,virtual APawn::PostNetSend(void),#108,as ours
 engine,103b1340,"virtual AActor::ProcessEvent(class UFunction *, void *, void *)",#108,as ours
 engine,103b1370,AActor::UpdateRelativeRotation(void),#108,as ours
 engine,103b19a0,AActor::IsJoinedTo(class AActor const *) const,#108,as ours
-engine,103b19e0,AActor::DetachFromBone(class AActor *),#81,as ours
+engine,103b19e0,AActor::DetachFromBone(class AActor *),#81 #104,as ours
 engine,103b1cd0,virtual AActor::FixupSubObjectPointers(void),#108,as ours
 engine,103b1ce0,"AActor::PostStimulusToWorld(enum EStimulusType, class FVector &)",#64,as ours
 engine,103b1d40,"AActor::PostStimulusToIndividual(enum EStimulusType, class AActor *)",#64,as ours
@@ -1889,7 +1941,8 @@ engine,103b1e60,AActor::AddToTargetList(void),#108,as ours
 engine,103b1e90,AActor::RemoveFromTargetList(void),#108,as ours
 engine,103b1ee0,"virtual ATurret::ShouldTrace(class AActor *, unsigned long)",#108,as ours
 engine,103b1f00,virtual AActor::DebugAnim(class FOutputDevice &),#108,as ours
-engine,103b1f40,"AActor::GetBoneLocation(class FName, enum ESpace)",#108,as ours
+engine,103b1f40,"AActor::GetBoneLocation(class FName, enum ESpace)",#108 #104,as ours
+engine,103b1fc0,"AActor::GetBoneRotation(class FName, enum ESpace)",#104,as ours
 engine,103b2040,virtual AActor::DebugOutput(class FOutputDevice &),#108,as ours
 engine,103b2070,virtual AActor::DebugOutputSelf(class FOutputDevice &),#108,as ours
 engine,103b20d0,AActivateItem::DurationMultiplier(void),#91,as ours
@@ -1912,12 +1965,12 @@ engine,103b9b20,"virtual AWeapon::GetOptimizedRepList(unsigned char *, struct FP
 engine,103b9d10,"virtual AWeaponAttachment::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
 engine,103ba190,"virtual AAmmunition::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
 engine,103ba2a0,"virtual APowerups::GetOptimizedRepList(unsigned char *, struct FPropertyRetirement *, int *, class UPackageMap *, class UActorChannel *)",#99,as ours
-engine,103ba470,"AActor::ReplicateAnim(int, int, struct FAnimChannel const &, bool)",#108,as ours
+engine,103ba470,"AActor::ReplicateAnim(int, int, struct FAnimChannel const &, bool)",#108 #104,as ours
 engine,103ba680,virtual AActor::NotifyAnimEnd(int),#108,as ours
-engine,103ba690,AActor::GetAnimRootTranslation(class FName const &),#108,as ours
+engine,103ba690,AActor::GetAnimRootTranslation(class FName const &),#108 #104,as ours
 engine,103ba6f0,virtual AActor::GetSkin(int),#108,as ours
 engine,103ba720,"virtual AActor::GetNetPriority(class FVector &, class FVector &, class AActor *, float, float)",#99,as ours
-engine,103ba770,virtual AActor::GetAmbientVolume(float),#108,as ours
+engine,103ba770,virtual AActor::GetAmbientVolume(float),#108 #107,as ours
 engine,103ba790,virtual AActor::PreNetReceive(void),#99,as ours
 engine,103ba940,virtual APawn::PreNetReceive(void),#99,as ours
 engine,103ba9e0,virtual AMover::PreNetReceive(void),#81 #91 #99,as ours
@@ -1942,7 +1995,7 @@ engine,103bc5d0,virtual ATurret::CanAimAt(class FVector const &),#91,as ours
 engine,103c2150,virtual APawn::PostNetReceiveLocation(void),#108,as ours
 engine,103c24b0,APlayerController::SetPlayer(class UPlayer *),#108,as ours
 engine,103c2610,AActor::ClearOctreeData(void),#108,as ours
-engine,103c26a0,"virtual AActor::PlayOwnedSound(class USound *, int)",#108,as ours
+engine,103c26a0,"virtual AActor::PlayOwnedSound(class USound *, int)",#108 #107,as ours
 engine,103c2810,virtual AActor::PostEditMove(void),#108,as ours
 engine,103c3500,FUN_103c3500,#108,as ours
 engine,103c3730,FUN_103c3730,#108,as ours
@@ -1951,7 +2004,7 @@ engine,103c39d0,FUN_103c39d0,#108,as ours
 engine,103c3dc0,FUN_103c3dc0,#108,as ours
 engine,103c42a0,TArray::Serialize,#95,as ours
 engine,103c4480,TArray::Serialize,#95,as ours
-engine,103c4820,AActor::PlayReplicatedAnim(int),#108,as ours
+engine,103c4820,AActor::PlayReplicatedAnim(int),#108 #104,as ours
 engine,103c4a00,virtual AActor::Destroy(void),#108,as ours
 engine,103c4cf0,virtual AActor::PostEditUndo(void),#108,as ours
 engine,103c4d90,"AActor::EndTouch(class AActor *, int)",#81,as ours
@@ -1964,7 +2017,7 @@ engine,103c71f0,AActor::SetStaticMesh(class UStaticMesh *),#81,as ours
 engine,103c72d0,AActor::SetDrawType(enum EDrawType),#81,as ours
 engine,103c73a0,AActor::SetDrawScale3D(class FVector const &),#81,as ours
 engine,103c7480,virtual AActor::Serialize(class FArchive &),#95,as ours
-engine,103c7620,"AActor::AttachToBone(class AActor *, class FName)",#81,as ours
+engine,103c7620,"AActor::AttachToBone(class AActor *, class FName)",#81 #104,as ours
 engine,103c7870,"AActor::execCopyMaterialsToSkins(struct FFrame &, void *)",#108 #112,as ours
 engine,103c8a70,TArray::Remove,#25,as ours
 engine,103c9300,virtual AZoneInfo::PostEditChange(void),#25,port:
@@ -1981,122 +2034,282 @@ engine,103cea90,virtual APlayerReplicationInfo::PostNetReceive(void),#25 #99,as 
 engine,103cebc0,virtual AWeaponAttachment::PostNetReceive(void),#99,as ours
 engine,103ced50,virtual AStationaryWeapons::PostNetReceive(void),#99,as ours
 engine,103cf820,virtual ALevelInfo::PostNetReceive(void),#99,as ours
-engine,103d0480,virtual USound::Load(void),#108,as ours
-engine,103d0490,virtual USound::GetDuration(void),#108,port:
-engine,103d0530,virtual USound::SetDuration(float),#108,as ours
-engine,103d0540,virtual USound::Destroy(void),#108,as ours
-engine,103d05d0,virtual USound::PostLoad(void),#108,as ours
-engine,103d0650,virtual USound::IsValid(void),#108,as ours
-engine,103d0660,virtual USound::GetData(void),#108,as ours
-engine,103d0670,virtual USound::GetFileType(void),#108,as ours
-engine,103d0680,virtual USound::SetFileType(class FName),#108,as ours
-engine,103d0690,virtual USound::GetFilename(void),#108,as ours
-engine,103d06a0,virtual USound::GetOriginalSize(void),#108,as ours
-engine,103d06b0,virtual USound::GetHandle(void),#108,as ours
-engine,103d06c0,virtual USound::SetHandle(int),#108,as ours
-engine,103d0700,virtual USoundMultiple::IsValid(void),#108,as ours
-engine,103d0720,virtual USoundMultiple::GetData(void),#108,as ours
-engine,103d0730,virtual USoundMultiple::GetFileType(void),#108,as ours
-engine,103d0750,virtual USoundMultiple::SetFileType(class FName),#108,as ours
-engine,103d0760,virtual USoundMultiple::GetFilename(void),#108,as ours
-engine,103d0770,virtual USoundMultiple::GetOriginalSize(void),#108,as ours
-engine,103d0810,virtual USoundMultiple::GetHandle(void),#108,as ours
-engine,103d0830,virtual USoundMultiple::SetHandle(int),#108,as ours
-engine,103d0850,virtual USoundMultiple::GetXBBankHandle(void),#108,as ours
-engine,103d0870,virtual USoundMultiple::SetXBBankHandle(void *),#108,as ours
-engine,103d0890,virtual USoundMultiple::SetDuration(float),#108,as ours
-engine,103d0910,virtual USoundMultiple::Destroy(void),#108,as ours
-engine,103d0990,virtual USoundMultiple::PostLoad(void),#108,as ours
-engine,103d0a10,virtual USoundStreamed::Load(void),#108,as ours
-engine,103d0a20,virtual USoundStreamed::GetFilename(void),#25,as ours
-engine,103d0a30,FWaveModInfo::HalveReduce16to8(void),#52,fixed
-engine,103d0ab0,FWaveModInfo::Reduce16to8(void),#52,fixed
-engine,103d0b20,FWaveModInfo::HalveData(void),#52,fixed
-engine,103d0c60,FAbstractSource::UpdateVolume(float),#108,as ours
-engine,103d0d10,virtual UAudioSubsystem::FindSource(void),#108,as ours
-engine,103d0e40,UAudioSubsystem::UpdateVoiceCueStatus(void),#108,as ours
-engine,103d0eb0,UAudioSubsystem::DisableVoiceCuesManually(int),#108,as ours
-engine,103d0ee0,UAudioSubsystem::PlayMusicEpisode(class USound *),#108,as ours
-engine,103d0f60,UAudioSubsystem::SetMusicState(class USound *),#108,as ours
-engine,103d0ff0,UAudioSubsystem::EnableBattleEngine(int),#108,as ours
-engine,103d1070,UAudioSubsystem::SetBattleMusic(class USound *),#108,as ours
-engine,103d10f0,UAudioSubsystem::TryForceBattleZone(void),#108,as ours
-engine,103d1170,"UAudioSubsystem::SetBattleEngineParams(unsigned char, int, float, float)",#108,as ours
-engine,103d1210,UAudioSubsystem::UpdateDuckVolume(float),#108,as ours
-engine,103d13e0,UAudioSubsystem::StopVoices(class AActor *),#108,as ours
-engine,103d1440,virtual UAudioSubsystem::StopAllMusic(float),#108,as ours
-engine,103d14c0,UAudioSubsystem::PauseMusic(void),#108,as ours
-engine,103d14d0,UAudioSubsystem::ResumeMusic(void),#108,as ours
-engine,103d14e0,UAudioSubsystem::TryForceBattleVictory(void),#108,as ours
-engine,103d1580,virtual UAudioSubsystem::GetMasterVolumeMultiplier(int),#108,as ours
-engine,103d15a0,virtual UAudioSubsystem::DebugOutputSelf(class FOutputDevice &),#25,fixed
-engine,103d1b30,FSoundFade::FadeInverseSine,#108,as ours
-engine,103d1b70,FUN_103d1b70,#108,as ours
-engine,103d1bb0,FSoundFade::FadeDecibel,#108,as ours
-engine,103d1c00,FSoundFade::FadeDecibelMirrored,#108,as ours
-engine,103d1c50,FUN_103d1c50,#108,as ours
-engine,103d1ca0,FUN_103d1ca0,#108,as ours
-engine,103d1cf0,FSoundFade::Set,#108,as ours
-engine,103d1dc0,FUN_103d1dc0,#39,as ours
-engine,103d1e50,USound::GetRadius(void),#108,as ours
-engine,103d1e60,virtual USoundMultiple::PostEditChange(void),#108,as ours
-engine,103d1eb0,virtual USoundMultiple::GetDuration(void),#108,as ours
-engine,103d1ee0,virtual USoundMultiple::Load(void),#108,as ours
-engine,103d1f80,"virtual USoundMultiple::SelectSound(unsigned char, int)",#108,as ours
-engine,103d21b0,virtual USoundStreamed::Serialize(class FArchive &),#108,as ours
-engine,103d2240,FWaveModInfo::ReadWaveInfo(class TArray<unsigned char> &),#39,fixed
-engine,103d2460,FAbstractSource::ViewportForIndex,#108,as ours
-engine,103d2520,FAbstractSource::UpdateRadii(float),#108,as ours
-engine,103d2810,virtual FAbstractSource::GetFadeMultiplier(float),#25,as ours
-engine,103d2920,virtual FAbstractSource::GetDuckMultiplier(void),#108,as ours
-engine,103d2a40,"FAbstractSource::Init(int, class AActor *, class USound *, class USound *, int, int, int, class FVector const &, float, float, float, float, float, float)",#108,as ours
-engine,103d2d70,"virtual FListener::Init(class UAudioSubsystem *, int)",#108,as ours
-engine,103d2e40,"UAudioSubsystem::FindActorByTag(class FName, class AActor *)",#64,as ours
-engine,103d2e90,"virtual UAudioSubsystem::PauseSound(class AActor *, class USound *, int)",#108,as ours
-engine,103d2f90,"UAudioSubsystem::GetSourceIndex(class AActor *, class USound *)",#108,as ours
-engine,103d30a0,"UAudioSubsystem::PauseAllSounds(int, int)",#25,fixed
-engine,103d3180,virtual UAudioSubsystem::Render(int),#108,as ours
-engine,103d4310,virtual UAudioSubsystem::Init(void),#108,as ours
-engine,103d4340,"virtual UAudioSubsystem::Exec(char const *, class FOutputDevice &)",#25,as ours
-engine,103d4bb0,UAudioSubsystem::Sort_FAmbient,#25,as ours
-engine,103d4fc0,virtual USound::GetParams(void),#25,as ours
-engine,103d5000,virtual USoundMultiple::RefreshGroup(int),#108,as ours
-engine,103d5090,virtual USoundMultiple::GetParams(void),#25,as ours
-engine,103d50e0,FAbstractSource::UpdatePriority(float),#25,as ours
-engine,103d5340,virtual FAbstractSource::UpdateBase(float),#108,as ours
-engine,103d5540,virtual FListener::Update(class FSceneNode *),#108 #112,as ours
-engine,103d5950,"UAudioSubsystem::PlayUSound(class AActor *, class USound *, class FVector const &, int, float, int, float)",#108,as ours
-engine,103d62e0,UAudioSubsystem::StopAllSounds(int),#108,as ours
-engine,103d64e0,"virtual UAudioSubsystem::SoundPriority(class FVector const &, class FVector const &, float, float, int, int)",#25,as ours
-engine,103d6640,"UAudioSubsystem::CheckHearSound(class AActor *, class USound *)",#108,as ours
-engine,103d66f0,virtual UAudioSubsystem::EmptyQueuedSources(void),#108,as ours
-engine,103d67b0,UAudioSubsystem::ClearAudioEnvironment(void),#25,as ours
-engine,103d68b0,"UAudioSubsystem::IsSoundActive(class AActor *, class USound *)",#108,as ours
-engine,103d69f0,"UAudioSubsystem::IsSoundPaused(class AActor *, class USound *)",#108,as ours
-engine,103d6b10,"UAudioSubsystem::StopSound(class AActor *, class USound *, float)",#108,as ours
-engine,103d6da0,FindField<UProperty>,#108,as ours
-engine,103d6fe0,virtual USoundBanter::PostLoad(void),#108,as ours
-engine,103d7080,virtual USoundBanter::PostEditChange(void),#108,as ours
-engine,103d70e0,FWaveModInfo::UpdateWaveData(class TArray<unsigned char> &),#52,fixed
-engine,103d7240,UAudioSubsystem::PlayEnvironmentalAudio(struct FListener &),#108,as ours
-engine,103d7410,UAudioSubsystem::UpdateAudioEnvData(struct FListener &),#108,as ours
-engine,103d76c0,UAudioSubsystem::NoteDestroy(class AActor *),#108,as ours
-engine,103d7800,"UAudioSubsystem::UpdateAmbientList(class TArray<struct FAmbient> &, class AActor *, class ULevel *, class FVector const &, int)",#25,as ours
-engine,103d7c20,FSoundData::CheckForDownSample(void),#52,fixed
-engine,103d7e20,FSoundData::GetPeriod(void),#39,fixed
-engine,103d7eb0,virtual USoundMultiple::Serialize(class FArchive &),#108,as ours
-engine,103d7fc0,UAudioSubsystem::UpdateAmbients(int),#25,as ours
-engine,103d8720,virtual UAudioSubsystem::Start(class UViewport *),#25,port:
-engine,103d8880,virtual FSoundData::Load(void),#39,fixed
-engine,103d8940,virtual USound::Serialize(class FArchive &),#95,as ours
-engine,103d8a10,UAudioSubsystem::UAudioSubsystem(void),#25,as ours
-engine,103d8c70,virtual UAudioSubsystem::GetNewQueuedSource(void),#108,as ours
-engine,103d8d40,virtual UAudioSubsystem::SetViewport(class UViewport *),#25,as ours
-engine,103d8f90,virtual UAudioSubsystem::Stop(void),#25,as ours
-engine,103d9160,virtual UAudioSubsystem::Update(class FSceneNode *),#25,fixed
-engine,103dad90,"virtual UBeamEmitter::FillVertexBuffer(class FBeamVertex **, int, class FLevelSceneNode *)",#25,fixed
+engine,103d0480,virtual USound::Load(void),#108 #107,as ours
+engine,103d0490,virtual USound::GetDuration(void),#108 #107,port:
+engine,103d04ef,Catch@103d04ef,#107,as ours
+engine,103d0503,Catch@103d0503,#107,as ours
+engine,103d0530,virtual USound::SetDuration(float),#108 #107,as ours
+engine,103d0540,virtual USound::Destroy(void),#108 #107,as ours
+engine,103d0596,Catch@103d0596,#107,as ours
+engine,103d05aa,Catch@103d05aa,#107,as ours
+engine,103d05d0,virtual USound::PostLoad(void),#108 #107,as ours
+engine,103d060f,Catch@103d060f,#107,as ours
+engine,103d0623,Catch@103d0623,#107,as ours
+engine,103d0650,virtual USound::IsValid(void),#108 #107,as ours
+engine,103d0660,virtual USound::GetData(void),#108 #107,as ours
+engine,103d0670,virtual USound::GetFileType(void),#108 #107,as ours
+engine,103d0680,virtual USound::SetFileType(class FName),#108 #107,as ours
+engine,103d0690,virtual USound::GetFilename(void),#108 #107,as ours
+engine,103d06a0,virtual USound::GetOriginalSize(void),#108 #107,as ours
+engine,103d06b0,virtual USound::GetHandle(void),#108 #107,as ours
+engine,103d06c0,virtual USound::SetHandle(int),#108 #107,as ours
+engine,103d06d0,"USound::IsSelectable(int, unsigned char)",#107,as ours
+engine,103d0700,virtual USoundMultiple::IsValid(void),#108 #107,as ours
+engine,103d0720,virtual USoundMultiple::GetData(void),#108 #107,as ours
+engine,103d0730,virtual USoundMultiple::GetFileType(void),#108 #107,as ours
+engine,103d0750,virtual USoundMultiple::SetFileType(class FName),#108 #107,as ours
+engine,103d0760,virtual USoundMultiple::GetFilename(void),#108 #107,as ours
+engine,103d0770,virtual USoundMultiple::GetOriginalSize(void),#108 #107,as ours
+engine,103d07d4,Catch@103d07d4,#107,as ours
+engine,103d07e8,Catch@103d07e8,#107,as ours
+engine,103d0810,virtual USoundMultiple::GetHandle(void),#108 #107,as ours
+engine,103d0830,virtual USoundMultiple::SetHandle(int),#108 #107,as ours
+engine,103d0850,virtual USoundMultiple::GetXBBankHandle(void),#108 #107,as ours
+engine,103d0870,virtual USoundMultiple::SetXBBankHandle(void *),#108 #107,as ours
+engine,103d0890,virtual USoundMultiple::SetDuration(float),#108 #107,as ours
+engine,103d08dd,Catch@103d08dd,#107,as ours
+engine,103d08f1,Catch@103d08f1,#107,as ours
+engine,103d0910,virtual USoundMultiple::Destroy(void),#108 #107,as ours
+engine,103d094f,Catch@103d094f,#107,as ours
+engine,103d0963,Catch@103d0963,#107,as ours
+engine,103d0990,virtual USoundMultiple::PostLoad(void),#108 #107,as ours
+engine,103d09cf,Catch@103d09cf,#107,as ours
+engine,103d09e3,Catch@103d09e3,#107,as ours
+engine,103d0a10,virtual USoundStreamed::Load(void),#108 #107,as ours
+engine,103d0a20,virtual USoundStreamed::GetFilename(void),#25 #107,as ours
+engine,103d0a30,FWaveModInfo::HalveReduce16to8(void),#52 #107,fixed
+engine,103d0ab0,FWaveModInfo::Reduce16to8(void),#52 #107,fixed
+engine,103d0b20,FWaveModInfo::HalveData(void),#52 #107,fixed
+engine,103d0c10,virtual UAudioParams::PostEditChange(void),#107,as ours
+engine,103d0c20,virtual URumbleParams::PostEditChange(void),#107,as ours
+engine,103d0c30,virtual UI3DL2Listener::PostEditChange(void),#107,as ours
+engine,103d0c50,virtual FAbstractSource::~FAbstractSource(void),#107,as ours
+engine,103d0c60,FAbstractSource::UpdateVolume(float),#108 #107,as ours
+engine,103d0d00,UAudioSubsystem::GetPrefs(void),#107,as ours
+engine,103d0d10,virtual UAudioSubsystem::FindSource(void),#108 #107,as ours
+engine,103d0de6,Catch@103d0de6,#107,as ours
+engine,103d0dfa,Catch@103d0dfa,#107,as ours
+engine,103d0e40,UAudioSubsystem::UpdateVoiceCueStatus(void),#108 #107,as ours
+engine,103d0eb0,UAudioSubsystem::DisableVoiceCuesManually(int),#108 #107,as ours
+engine,103d0ee0,UAudioSubsystem::PlayMusicEpisode(class USound *),#108 #107,as ours
+engine,103d0f2a,Catch@103d0f2a,#107,as ours
+engine,103d0f3e,Catch@103d0f3e,#107,as ours
+engine,103d0f60,UAudioSubsystem::SetMusicState(class USound *),#108 #107,as ours
+engine,103d0fb0,Catch@103d0fb0,#107,as ours
+engine,103d0fc4,Catch@103d0fc4,#107,as ours
+engine,103d0ff0,UAudioSubsystem::EnableBattleEngine(int),#108 #107,as ours
+engine,103d1033,Catch@103d1033,#107,as ours
+engine,103d1047,Catch@103d1047,#107,as ours
+engine,103d1070,UAudioSubsystem::SetBattleMusic(class USound *),#108 #107,as ours
+engine,103d10b3,Catch@103d10b3,#107,as ours
+engine,103d10c7,Catch@103d10c7,#107,as ours
+engine,103d10f0,UAudioSubsystem::TryForceBattleZone(void),#108 #107,as ours
+engine,103d112e,Catch@103d112e,#107,as ours
+engine,103d1142,Catch@103d1142,#107,as ours
+engine,103d1170,"UAudioSubsystem::SetBattleEngineParams(unsigned char, int, float, float)",#108 #107,as ours
+engine,103d11cf,Catch@103d11cf,#107,as ours
+engine,103d11e3,Catch@103d11e3,#107,as ours
+engine,103d1210,UAudioSubsystem::UpdateDuckVolume(float),#108 #107,as ours
+engine,103d13e0,UAudioSubsystem::StopVoices(class AActor *),#108 #107,as ours
+engine,103d1440,virtual UAudioSubsystem::StopAllMusic(float),#108 #107,as ours
+engine,103d1480,Catch@103d1480,#107,as ours
+engine,103d1494,Catch@103d1494,#107,as ours
+engine,103d14c0,UAudioSubsystem::PauseMusic(void),#108 #107,as ours
+engine,103d14d0,UAudioSubsystem::ResumeMusic(void),#108 #107,as ours
+engine,103d14e0,UAudioSubsystem::TryForceBattleVictory(void),#108 #107,as ours
+engine,103d151e,Catch@103d151e,#107,as ours
+engine,103d1532,Catch@103d1532,#107,as ours
+engine,103d1580,virtual UAudioSubsystem::GetMasterVolumeMultiplier(int),#108 #107,as ours
+engine,103d15a0,virtual UAudioSubsystem::DebugOutputSelf(class FOutputDevice &),#25 #107,fixed
+engine,103d16d0,virtual UAudioSubsystem::Destroy(void),#107,as ours
+engine,103d16e0,FUN_103d16e0,#107,as ours
+engine,103d19d0,FUN_103d19d0,#107,as ours
+engine,103d1a50,FUN_103d1a50,#107,as ours
+engine,103d1af0,FUN_103d1af0,#107,as ours
+engine,103d1b30,FSoundFade::FadeInverseSine,#108 #107,as ours
+engine,103d1b70,FUN_103d1b70,#108 #107,as ours
+engine,103d1bb0,FSoundFade::FadeDecibel,#108 #107,as ours
+engine,103d1c00,FSoundFade::FadeDecibelMirrored,#108 #107,as ours
+engine,103d1c50,FUN_103d1c50,#108 #107,as ours
+engine,103d1ca0,FUN_103d1ca0,#108 #107,as ours
+engine,103d1cf0,FSoundFade::Set,#108 #107,as ours
+engine,103d1dc0,FUN_103d1dc0,#39 #107,as ours
+engine,103d1e50,USound::GetRadius(void),#108 #107,as ours
+engine,103d1e60,virtual USoundMultiple::PostEditChange(void),#108 #107,as ours
+engine,103d1eb0,virtual USoundMultiple::GetDuration(void),#108 #107,as ours
+engine,103d1ee0,virtual USoundMultiple::Load(void),#108 #107,as ours
+engine,103d1f2e,Catch@103d1f2e,#107,as ours
+engine,103d1f42,Catch@103d1f42,#107,as ours
+engine,103d1f80,"virtual USoundMultiple::SelectSound(unsigned char, int)",#108 #107,as ours
+engine,103d21b0,virtual USoundStreamed::Serialize(class FArchive &),#108 #107,as ours
+engine,103d220a,Catch@103d220a,#107,as ours
+engine,103d221e,Catch@103d221e,#107,as ours
+engine,103d2240,FWaveModInfo::ReadWaveInfo(class TArray<unsigned char> &),#39 #107,fixed
+engine,103d23a0,FWaveModInfo::NoiseGateFilter(void),#107,as ours
+engine,103d2460,FAbstractSource::ViewportForIndex,#108 #107,as ours
+engine,103d24a0,FAbstractSource::FAbstractSource(class UAudioSubsystem *),#107,as ours
+engine,103d2520,FAbstractSource::UpdateRadii(float),#108 #107,as ours
+engine,103d27d0,Catch@103d27d0,#107,as ours
+engine,103d27e4,Catch@103d27e4,#107,as ours
+engine,103d2810,virtual FAbstractSource::GetFadeMultiplier(float),#25 #107,as ours
+engine,103d2920,virtual FAbstractSource::GetDuckMultiplier(void),#108 #107,as ours
+engine,103d2a01,Catch@103d2a01,#107,as ours
+engine,103d2a15,Catch@103d2a15,#107,as ours
+engine,103d2a40,"FAbstractSource::Init(int, class AActor *, class USound *, class USound *, int, int, int, class FVector const &, float, float, float, float, float, float)",#108 #107,as ours
+engine,103d2ca6,Catch@103d2ca6,#107,as ours
+engine,103d2cba,Catch@103d2cba,#107,as ours
+engine,103d2ce0,FListener::FListener(void),#107,as ours
+engine,103d2d70,"virtual FListener::Init(class UAudioSubsystem *, int)",#108 #107,as ours
+engine,103d2e40,"UAudioSubsystem::FindActorByTag(class FName, class AActor *)",#64 #107,as ours
+engine,103d2e90,"virtual UAudioSubsystem::PauseSound(class AActor *, class USound *, int)",#108 #107,as ours
+engine,103d2f48,Catch@103d2f48,#107,as ours
+engine,103d2f5c,Catch@103d2f5c,#107,as ours
+engine,103d2f90,"UAudioSubsystem::GetSourceIndex(class AActor *, class USound *)",#108 #107,as ours
+engine,103d304b,Catch@103d304b,#107,as ours
+engine,103d305f,Catch@103d305f,#107,as ours
+engine,103d30a0,"UAudioSubsystem::PauseAllSounds(int, int)",#25 #107,fixed
+engine,103d313a,Catch@103d313a,#107,as ours
+engine,103d314e,Catch@103d314e,#107,as ours
+engine,103d3180,virtual UAudioSubsystem::Render(int),#108 #107,as ours
+engine,103d4310,virtual UAudioSubsystem::Init(void),#108 #107,as ours
+engine,103d4340,"virtual UAudioSubsystem::Exec(char const *, class FOutputDevice &)",#25 #107,as ours
+engine,103d467f,Catch@103d467f,#107,as ours
+engine,103d4693,Catch@103d4693,#107,as ours
+engine,103d46c0,"UPawnAudioTable::execGetSound(struct FFrame &, void *)",#107,as ours
+engine,103d4730,FUN_103d4730,#107,as ours
+engine,103d4780,FUN_103d4780,#107,as ours
+engine,103d47b0,FUN_103d47b0,#107,as ours
+engine,103d4820,TArray::Realloc,#107,as ours
+engine,103d4942,Catch@103d4942,#107,as ours
+engine,103d4956,Catch@103d4956,#107,as ours
+engine,103d49d0,FUN_103d49d0,#107,as ours
+engine,103d4bb0,UAudioSubsystem::Sort_FAmbient,#25 #107,as ours
+engine,103d4ed0,FUN_103d4ed0,#107,as ours
+engine,103d4f50,FUN_103d4f50,#107,as ours
+engine,103d4fc0,virtual USound::GetParams(void),#25 #107,as ours
+engine,103d5000,virtual USoundMultiple::RefreshGroup(int),#108 #107,as ours
+engine,103d5090,virtual USoundMultiple::GetParams(void),#25 #107,as ours
+engine,103d50e0,FAbstractSource::UpdatePriority(float),#25 #107,as ours
+engine,103d524e,Catch@103d524e,#107,as ours
+engine,103d5262,Catch@103d5262,#107,as ours
+engine,103d5340,virtual FAbstractSource::UpdateBase(float),#108 #107,as ours
+engine,103d54f4,Catch@103d54f4,#107,as ours
+engine,103d5508,Catch@103d5508,#107,as ours
+engine,103d5540,virtual FListener::Update(class FSceneNode *),#108 #107 #112,as ours
+engine,103d5912,Catch@103d5912,#107,as ours
+engine,103d5926,Catch@103d5926,#107,as ours
+engine,103d5950,"UAudioSubsystem::PlayUSound(class AActor *, class USound *, class FVector const &, int, float, int, float)",#108 #107,as ours
+engine,103d6244,Catch@103d6244,#107,as ours
+engine,103d6258,Catch@103d6258,#107,as ours
+engine,103d62e0,UAudioSubsystem::StopAllSounds(int),#108 #107,as ours
+engine,103d63f9,Catch@103d63f9,#107,as ours
+engine,103d640d,Catch@103d640d,#107,as ours
+engine,103d6440,UAudioSubsystem::TestBanterLine(void),#107,as ours
+engine,103d64b0,"UAudioSubsystem::TestBanter(class AActor *, class USoundBanter *)",#107,as ours
+engine,103d64e0,"virtual UAudioSubsystem::SoundPriority(class FVector const &, class FVector const &, float, float, int, int)",#25 #107,as ours
+engine,103d6640,"UAudioSubsystem::CheckHearSound(class AActor *, class USound *)",#108 #107,as ours
+engine,103d66f0,virtual UAudioSubsystem::EmptyQueuedSources(void),#108 #107,as ours
+engine,103d676f,Catch@103d676f,#107,as ours
+engine,103d6783,Catch@103d6783,#107,as ours
+engine,103d67b0,UAudioSubsystem::ClearAudioEnvironment(void),#25 #107,as ours
+engine,103d6875,Catch@103d6875,#107,as ours
+engine,103d6889,Catch@103d6889,#107,as ours
+engine,103d68b0,"UAudioSubsystem::IsSoundActive(class AActor *, class USound *)",#108 #107,as ours
+engine,103d69b0,Catch@103d69b0,#107,as ours
+engine,103d69c4,Catch@103d69c4,#107,as ours
+engine,103d69f0,"UAudioSubsystem::IsSoundPaused(class AActor *, class USound *)",#108 #107,as ours
+engine,103d6ada,Catch@103d6ada,#107,as ours
+engine,103d6aee,Catch@103d6aee,#107,as ours
+engine,103d6b10,"UAudioSubsystem::StopSound(class AActor *, class USound *, float)",#108 #107,as ours
+engine,103d6ce0,FUN_103d6ce0,#107,as ours
+engine,103d6da0,FindField<UProperty>,#108 #107,as ours
+engine,103d6e60,TArray::Serialize,#107,as ours
+engine,103d6f45,Catch@103d6f45,#107,as ours
+engine,103d6f59,Catch@103d6f59,#107,as ours
+engine,103d6fe0,virtual USoundBanter::PostLoad(void),#108 #107,as ours
+engine,103d7080,virtual USoundBanter::PostEditChange(void),#108 #107,as ours
+engine,103d70e0,FWaveModInfo::UpdateWaveData(class TArray<unsigned char> &),#52 #107,fixed
+engine,103d71ff,Catch@103d71ff,#107,as ours
+engine,103d7213,Catch@103d7213,#107,as ours
+engine,103d7240,UAudioSubsystem::PlayEnvironmentalAudio(struct FListener &),#108 #107,as ours
+engine,103d73da,Catch@103d73da,#107,as ours
+engine,103d73ee,Catch@103d73ee,#107,as ours
+engine,103d7410,UAudioSubsystem::UpdateAudioEnvData(struct FListener &),#108 #107,as ours
+engine,103d7569,Catch@103d7569,#107,as ours
+engine,103d757d,Catch@103d757d,#107,as ours
+engine,103d7587,Catch@103d7587,#107,as ours
+engine,103d759b,Catch@103d759b,#107,as ours
+engine,103d766d,Catch@103d766d,#107,as ours
+engine,103d767e,Catch@103d767e,#107,as ours
+engine,103d7685,Catch@103d7685,#107,as ours
+engine,103d7699,Catch@103d7699,#107,as ours
+engine,103d76c0,UAudioSubsystem::NoteDestroy(class AActor *),#108 #107,as ours
+engine,103d77bf,Catch@103d77bf,#107,as ours
+engine,103d77d3,Catch@103d77d3,#107,as ours
+engine,103d7800,"UAudioSubsystem::UpdateAmbientList(class TArray<struct FAmbient> &, class AActor *, class ULevel *, class FVector const &, int)",#25 #107,as ours
+engine,103d7bac,Catch@103d7bac,#107,as ours
+engine,103d7bc0,Catch@103d7bc0,#107,as ours
+engine,103d7be0,FUN_103d7be0,#107,as ours
+engine,103d7c20,FSoundData::CheckForDownSample(void),#52 #107,fixed
+engine,103d7ccd,Catch@103d7ccd,#107,as ours
+engine,103d7ce1,Catch@103d7ce1,#107,as ours
+engine,103d7d2e,Catch@103d7d2e,#107,as ours
+engine,103d7d42,Catch@103d7d42,#107,as ours
+engine,103d7d57,Catch@103d7d57,#107,as ours
+engine,103d7d6b,Catch@103d7d6b,#107,as ours
+engine,103d7d87,Catch@103d7d87,#107,as ours
+engine,103d7d98,Catch@103d7d98,#107,as ours
+engine,103d7dbb,Catch@103d7dbb,#107,as ours
+engine,103d7dcc,Catch@103d7dcc,#107,as ours
+engine,103d7dd3,Catch@103d7dd3,#107,as ours
+engine,103d7de4,Catch@103d7de4,#107,as ours
+engine,103d7deb,Catch@103d7deb,#107,as ours
+engine,103d7dff,Catch@103d7dff,#107,as ours
+engine,103d7e20,FSoundData::GetPeriod(void),#39 #107,fixed
+engine,103d7eb0,virtual USoundMultiple::Serialize(class FArchive &),#108 #107,as ours
+engine,103d7f86,Catch@103d7f86,#107,as ours
+engine,103d7f9a,Catch@103d7f9a,#107,as ours
+engine,103d7fc0,UAudioSubsystem::UpdateAmbients(int),#25 #107,as ours
+engine,103d846e,Catch@103d846e,#107,as ours
+engine,103d8482,Catch@103d8482,#107,as ours
+engine,103d86c1,Catch@103d86c1,#107,as ours
+engine,103d86d2,Catch@103d86d2,#107,as ours
+engine,103d86da,Catch@103d86da,#107,as ours
+engine,103d86ee,Catch@103d86ee,#107,as ours
+engine,103d8720,virtual UAudioSubsystem::Start(class UViewport *),#25 #107,port:
+engine,103d8830,FUN_103d8830,#107,as ours
+engine,103d8870,FUN_103d8870,#107,as ours
+engine,103d8880,virtual FSoundData::Load(void),#39 #107,fixed
+engine,103d88f0,Catch@103d88f0,#107,as ours
+engine,103d8901,Catch@103d8901,#107,as ours
+engine,103d8908,Catch@103d8908,#107,as ours
+engine,103d891c,Catch@103d891c,#107,as ours
+engine,103d8940,virtual USound::Serialize(class FArchive &),#95 #107,as ours
+engine,103d89d1,Catch@103d89d1,#107,as ours
+engine,103d89e5,Catch@103d89e5,#107,as ours
+engine,103d8a10,UAudioSubsystem::UAudioSubsystem(void),#25 #107,as ours
+engine,103d8c70,virtual UAudioSubsystem::GetNewQueuedSource(void),#108 #107,as ours
+engine,103d8d03,Catch@103d8d03,#107,as ours
+engine,103d8d17,Catch@103d8d17,#107,as ours
+engine,103d8d40,virtual UAudioSubsystem::SetViewport(class UViewport *),#25 #107,as ours
+engine,103d8f43,Catch@103d8f43,#107,as ours
+engine,103d8f54,Catch@103d8f54,#107,as ours
+engine,103d8f5c,Catch@103d8f5c,#107,as ours
+engine,103d8f70,Catch@103d8f70,#107,as ours
+engine,103d8f90,virtual UAudioSubsystem::Stop(void),#25 #107,as ours
+engine,103d9050,USound::USound(void),#107,as ours
+engine,103d90d0,USoundMultiple::USoundMultiple(void),#107,fixed
+engine,103d9100,USoundStreamed::USoundStreamed(void),#107,as ours
+engine,103d9160,virtual UAudioSubsystem::Update(class FSceneNode *),#25 #107,fixed
+engine,103d9c40,virtual UBeamEmitter::PostEditChange(void),#104,as ours
+engine,103d9ea0,virtual UBeamEmitter::Scale(float),#104,as ours
+engine,103d9f80,"virtual UBeamEmitter::SpawnParticle(int, float, int, int, class FVector const &, class FMatrix const &)",#104,as ours
+engine,103dad90,"virtual UBeamEmitter::FillVertexBuffer(class FBeamVertex **, int, class FLevelSceneNode *)",#25 #104,fixed
+engine,103dc0e0,virtual UBeamEmitter::UpdateParticles(float),#104,as ours
 engine,103dcbf0,FString::~FString,#25,as ours
-engine,103dd230,virtual UBeamEmitter::UpdateActorHitList(void),#25,as ours
+engine,103dd000,virtual UBeamEmitter::Initialize(int),#104,as ours
+engine,103dd170,virtual UBeamEmitter::CleanUp(void),#104,as ours
+engine,103dd230,virtual UBeamEmitter::UpdateActorHitList(void),#25 #104,as ours
 engine,103dd3f0,"virtual UBeamEmitter::RenderParticles(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)",#43,fixed
 engine,103dd970,UpdateInputDeltaTime,#108,as ours
 engine,103de1c0,FUN_103de1c0,#39,as ours
@@ -2166,6 +2379,23 @@ engine,103eb260,"virtual UCanvas::DrawRotatedTile(float, float, float, class UMa
 engine,103eb590,"virtual UCanvas::DrawCubemap(class UMaterial *, float, float, float, float)",#112,as ours
 engine,103eb6e0,GetCDKeyHash(void),#108,as ours
 engine,103eb700,GetCDKeyResponse(char const *),#108,as ours
+engine,103ebb50,UConsole::StartMenuBackgroundMusic(class USound *),#107,as ours
+engine,103ebbdf,Catch@103ebbdf,#107,as ours
+engine,103ebbf3,Catch@103ebbf3,#107,as ours
+engine,103ebc20,UConsole::StopMenuBackgroundMusic(class USound *),#107,as ours
+engine,103ebc8f,Catch@103ebc8f,#107,as ours
+engine,103ebca3,Catch@103ebca3,#107,as ours
+engine,103ebcd0,UConsole::IsMenuBackgroundMusicPlaying(class USound *),#107,as ours
+engine,103ebd46,Catch@103ebd46,#107,as ours
+engine,103ebd5a,Catch@103ebd5a,#107,as ours
+engine,103ebd90,UConsole::ResumeLevelMusic(void),#107,as ours
+engine,103ebda0,"UConsole::execIsMenuBackgroundMusicPlaying(struct FFrame &, void *)",#107,as ours
+engine,103ebe38,Catch@103ebe38,#107,as ours
+engine,103ebe4c,Catch@103ebe4c,#107,as ours
+engine,103ebe70,"UConsole::execStartMenuBackgroundMusic(struct FFrame &, void *)",#107,as ours
+engine,103ebf04,Catch@103ebf04,#107,as ours
+engine,103ebf18,Catch@103ebf18,#107,as ours
+engine,103ebf40,"UConsole::execStopMenuBackgroundMusic(struct FFrame &, void *)",#107,as ours
 engine,103ec0b0,"AController::execSetEnemy(struct FFrame &, void *)",#62,as ours
 engine,103ec180,virtual AController::LocalPlayerController(void),#64,as ours
 engine,103ec190,virtual AController::AppearsDead(void) const,#62,as ours
@@ -2338,7 +2568,7 @@ engine,103f70e0,"virtual UEngine::SetProgress(char const *, char const *, float)
 engine,103f70f0,"virtual UEngine::Key(class UViewport *, enum EInputKey, unsigned short)",#108,as ours
 engine,103f71a0,"virtual UEngine::InputEvent(class UViewport *, enum EInputKey, enum EInputAction, float)",#108,as ours
 engine,103f7220,FUN_103f7220,#108,as ours
-engine,103f77e0,virtual UEngine::InitAudio(void),#108,as ours
+engine,103f77e0,virtual UEngine::InitAudio(void),#108 #107,as ours
 engine,103f7920,virtual UEngine::Serialize(class FArchive &),#108,as ours
 engine,103f8ba0,virtual UEngine::Init(void),#25,as ours
 engine,103f9260,virtual UEngine::Destroy(void),#25,as ours
@@ -2486,7 +2716,7 @@ engine,1042b730,"UHelmet::DrawPickupText(class UViewport *, class APlayerControl
 engine,1042bdb0,UHelmet::SetupVisionMode(class UViewport *),#91,as ours
 engine,1042c0a0,"UHelmet::DrawSniperZoom(class UViewport *, class APlayerController *, float, float, float, float, int)",#91,as ours
 engine,1042d1f0,"UHelmet::DrawWookieeBowcasterZoom(class UViewport *, class APlayerController *, float, float, float, float, int)",#25,as ours
-engine,1042d430,"UHelmet::execPotentialSubtitledSoundPlayed(struct FFrame &, void *)",#25,as ours
+engine,1042d430,"UHelmet::execPotentialSubtitledSoundPlayed(struct FFrame &, void *)",#25 #107,as ours
 engine,1042d810,"UHelmet::DrawStanceText(class UViewport *, class APlayerController *, float, float)",#25,fixed
 engine,1042dd30,"UHelmet::DrawPickupPromptText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
 engine,1042e0d0,"UHelmet::DrawRemoveScavPromptText(class UViewport *, class APlayerController *, float, float, bool)",#25,as ours
@@ -2603,7 +2833,21 @@ engine,1044d9a0,virtual ULevel::TickDemoPlayback(float),#81,as ours
 engine,1044da90,virtual ULevel::IsPaused(void),#81,as ours
 engine,1044dac0,"virtual ULevel::Tick(enum ELevelTick, float)",#25 #81,as ours
 engine,1044e350,virtual ALineOfSightTrigger::TickAuthoritative(float),#64,as ours
-engine,10451100,virtual ULodMeshInstance::PlayAnim(struct FPlayAnim const &),#25,fixed
+engine,1044e6c0,virtual ULodMeshInstance::Serialize(class FArchive &),#104,as ours
+engine,1044e760,virtual ULodMeshInstance::MeshToWorld(void),#104,as ours
+engine,1044f720,virtual ULodMeshInstance::SetMesh(class UMesh *),#104,as ours
+engine,1044f750,"virtual ULodMeshInstance::GetMaterial(int, class AActor *)",#104,as ours
+engine,1044f800,virtual ULodMeshInstance::IsAnimating(int),#104,as ours
+engine,1044f850,virtual ULodMeshInstance::StopAnimating(bool),#104,as ours
+engine,1044f8e0,"virtual ULodMeshInstance::IsPlayingAnim(class FName, class FName)",#104,as ours
+engine,1044f940,virtual ULodMeshInstance::IsAnimLooping(int),#104,as ours
+engine,1044f970,virtual ULodMeshInstance::IsAnimPastLastFrame(int),#104,as ours
+engine,1044f9b0,virtual ULodMeshInstance::AnimStopLooping(int),#104,as ours
+engine,1044f9e0,virtual ULodMeshInstance::GetActiveAnim(class FName),#104,as ours
+engine,1044fa60,virtual ULodMeshInstance::DebugAnim(class FOutputDevice &),#104,as ours
+engine,1044faf0,ULodMeshInstance::GetSequence(int),#104,as ours
+engine,10450240,virtual ULodMeshInstance::UpdateAnimation(float),#104,as ours
+engine,10451100,virtual ULodMeshInstance::PlayAnim(struct FPlayAnim const &),#25 #104,fixed
 engine,10451790,virtual UMaterial::Serialize(class FArchive &),#95,as ours
 engine,10451d10,virtual UCombiner::PostEditChange(void),#112,as ours
 engine,10451db0,virtual UCombiner::PreSetMaterial(float),#112,as ours
@@ -2630,6 +2874,12 @@ engine,104565b0,"FMatineeTools::GetActionIdx(class ASceneManager *, class UMatAc
 engine,10456630,"FMatineeTools::GetNextAction(class ASceneManager *, class UMatAction *)",#25 #81,as ours
 engine,10456700,"FMatineeTools::GetPrevAction(class ASceneManager *, class UMatAction *)",#81,as ours
 engine,10457320,"FMatineeTools::GetSamples(class ASceneManager *, class UMatAction *, class TArray<class FVector> *)",#81,as ours
+engine,104577a0,virtual UMesh::MeshGetInstance(class AActor const *),#104,as ours
+engine,104579f0,FMeshAnimSeq::UpdateOldNotifies(class UObject *),#104,as ours
+engine,10457df0,FMeshAnimSeq::Serialize(class FArchive &),#104,as ours
+engine,10457ec0,virtual UMeshEmitter::PostEditChange(void),#104,as ours
+engine,10457fc0,virtual UMeshEmitter::Initialize(int),#104,as ours
+engine,104581b0,virtual UMeshEmitter::UpdateParticles(float),#104,as ours
 engine,10458410,"virtual UMeshEmitter::RenderParticles(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)",#43,fixed
 engine,1045c3d0,"operator<<(FArchive&, TArray<FBspSection>&)",#25,as ours
 engine,1045dd00,FPoly::Serialize(class FArchive &),#95,as ours
@@ -2707,17 +2957,29 @@ engine,10474620,virtual FCollisionOctree::RemoveActor(class AActor *),#84,as our
 engine,10475170,"FOctreeNode::StoreActor(class AActor *, class FCollisionOctree *, class FPlane const *)",#84,as ours
 engine,104753b0,"FOctreeNode::SingleNodeFilter(class AActor *, class FCollisionOctree *, class FPlane const *)",#84,as ours
 engine,10475530,virtual FCollisionOctree::AddActor(class AActor *),#84,as ours
-engine,10476540,virtual UParticleEmitter::GetDescription(void) const,#25,as ours
-engine,10476640,virtual UParticleEmitter::Reset(void),#25,as ours
-engine,10476d70,virtual UParticleEmitter::UpdateParticles(float),#25,fixed
-engine,10479120,"AEmitter::execKill(struct FFrame &, void *)",#91,as ours
-engine,10479180,virtual AEmitter::Initialize(void),#91,as ours
-engine,10479250,virtual AEmitter::Spawned(void),#108,as ours
-engine,10479270,virtual AEmitter::PostScriptDestroyed(void),#91,as ours
-engine,10479340,virtual AEmitter::Kill(void),#91,as ours
-engine,104793c0,"virtual AEmitter::Tick(float, enum ELevelTick)",#91,as ours
-engine,10479a40,"AEmitter::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)",#25,as ours
-engine,10479cf0,virtual AEmitter::CheckForProjectors(void),#91 #94,port:
+engine,10475f90,"UParticleEmitter::execSpawnParticle(struct FFrame &, void *)",#104,as ours
+engine,10476060,"UParticleEmitter::execTrigger(struct FFrame &, void *)",#104,as ours
+engine,10476130,"UParticleEmitter::execSetStartLocationRange(struct FFrame &, void *)",#104,as ours
+engine,10476430,virtual UParticleEmitter::PostLoad(void),#104,as ours
+engine,104764c0,virtual UParticleEmitter::Destroy(void),#104,as ours
+engine,10476540,virtual UParticleEmitter::GetDescription(void) const,#25 #104,as ours
+engine,10476640,virtual UParticleEmitter::Reset(void),#25 #104,as ours
+engine,10476750,virtual UParticleEmitter::Scale(float),#104,as ours
+engine,10476840,"virtual UParticleEmitter::SetStartLocationRange(float, float, float, float, float, float)",#104,as ours
+engine,10476940,virtual UParticleEmitter::PostEditChange(void),#104,as ours
+engine,10476ad0,"virtual UParticleEmitter::SpawnParticles(float, float, float)",#104,fixed
+engine,10476cc0,virtual UParticleEmitter::CleanUp(void),#104,as ours
+engine,10476d70,virtual UParticleEmitter::UpdateParticles(float),#25 #104,fixed
+engine,10478140,"virtual UParticleEmitter::SpawnParticle(int, float, int, int, class FVector const &, class FMatrix const &)",#104,fixed
+engine,10478f30,virtual UParticleEmitter::Initialize(int),#104,as ours
+engine,10479120,"AEmitter::execKill(struct FFrame &, void *)",#91 #104,as ours
+engine,10479180,virtual AEmitter::Initialize(void),#91 #104,as ours
+engine,10479250,virtual AEmitter::Spawned(void),#108 #104,as ours
+engine,10479270,virtual AEmitter::PostScriptDestroyed(void),#91 #104,as ours
+engine,10479340,virtual AEmitter::Kill(void),#91 #104,as ours
+engine,104793c0,"virtual AEmitter::Tick(float, enum ELevelTick)",#91 #104,as ours
+engine,10479a40,"AEmitter::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)",#25 #104,as ours
+engine,10479cf0,virtual AEmitter::CheckForProjectors(void),#91 #94 #104,port:
 engine,10479f30,"ACoverPoint::execIsValidForTarget(struct FFrame &, void *)",#61,as ours
 engine,10479fa0,ConnectRegions,#61,as ours
 engine,1047a440,AScout::findStart(class FVector const &),#108,as ours
@@ -2762,7 +3024,7 @@ engine,10480bf0,virtual AScout::HurtByVolume(class AActor *),#108,as ours
 engine,10480c00,APawn::calcMoveFlags(void),#61,as ours
 engine,10480c80,"virtual APawn::GetNetPriority(class FVector &, class FVector &, class AActor *, float, float)",#99,as ours
 engine,10480e30,virtual APawn::GenerateStimulus(enum EStimulusType),#64,as ours
-engine,10480ec0,static UPawnAudioTable::Reset(void),#21,as ours
+engine,10480ec0,static UPawnAudioTable::Reset(void),#21 #107,as ours
 engine,10480f10,APawn::StopTalking(void),#108,as ours
 engine,10480f30,"APawn::execGetConfigValue(struct FFrame &, void *)",#108,as ours
 engine,10481170,"APawn::execIsWounded(struct FFrame &, void *)",#64,as ours
@@ -2771,7 +3033,7 @@ engine,104812e0,"APawn::execGetTeamIndex(struct FFrame &, void *)",#64,as ours
 engine,10481380,"APawn::execCalcHealthLevel(struct FFrame &, void *)",#108,as ours
 engine,10481450,APawn::SetTeamIndex(int),#108,as ours
 engine,104814a0,APawn::GetRelationTowards(int) const,#64,as ours
-engine,10481560,virtual APawn::NotifyAnimEnd(int),#108,as ours
+engine,10481560,virtual APawn::NotifyAnimEnd(int),#108 #104,as ours
 engine,10481650,AActor::TestCanSeeMe(class APlayerController *),#64,fixed
 engine,10481840,APawn::setMoveTimer(float),#61,as ours
 engine,10481950,virtual APawn::HurtByVolume(class AActor *),#61,as ours
@@ -2785,20 +3047,20 @@ engine,10482c30,"APawn::walkMove(class FVector const &, struct FCheckResult &, c
 engine,10482fe0,"APawn::flyMove(class FVector const &, class AActor *, float)",#61,as ours
 engine,10483240,"APawn::swimMove(class FVector const &, class AActor *, float)",#61,as ours
 engine,10483550,APawn::Pick3DWallAdjust(class FVector const &),#61,as ours
-engine,10484480,APawn::UpdateSkeletalAiming(float),#62,as ours
+engine,10484480,APawn::UpdateSkeletalAiming(float),#62 #104,as ours
 engine,10484800,"virtual APawn::GenerateStimulus(enum EStimulusType, class FVector &)",#64,as ours
-engine,104848d0,APawn::HasSoundForCue(unsigned char),#108,as ours
-engine,10484910,"APawn::GetSoundFromCue(unsigned char, float, bool)",#108,as ours
-engine,10484a20,"APawn::PlayOwnedCue(unsigned char, float)",#108,as ours
+engine,104848d0,APawn::HasSoundForCue(unsigned char),#108 #107,as ours
+engine,10484910,"APawn::GetSoundFromCue(unsigned char, float, bool)",#108 #107,as ours
+engine,10484a20,"APawn::PlayOwnedCue(unsigned char, float)",#108 #107,as ours
 engine,10484ae0,virtual APawn::PostScriptDestroyed(void),#108,as ours
-engine,10484b60,"APawn::execPlayJumpSoundOnCurrentMaterial(struct FFrame &, void *)",#70,fixed
+engine,10484b60,"APawn::execPlayJumpSoundOnCurrentMaterial(struct FFrame &, void *)",#70 #107,fixed
 engine,10484cd0,"APawn::execGetRelationTowards(struct FFrame &, void *)",#64,as ours
 engine,10484dc0,virtual APawn::SnapToNavPt(class ANavigationPoint *),#61,as ours
 engine,10484f00,"AActor::execPlayerCanSeeMe(struct FFrame &, void *)",#64 #81,as ours
 engine,10485040,"APawn::execForceCrouch(struct FFrame &, void *)",#108,as ours
 engine,104850e0,"APawn::execReachedDestination(struct FFrame &, void *)",#61,as ours
-engine,10485210,"APawn::execPlayOwnedCue(struct FFrame &, void *)",#108,as ours
-engine,10485300,"APawn::execGetSoundFromCue(struct FFrame &, void *)",#108,as ours
+engine,10485210,"APawn::execPlayOwnedCue(struct FFrame &, void *)",#108 #107,as ours
+engine,10485300,"APawn::execGetSoundFromCue(struct FFrame &, void *)",#108 #107,as ours
 engine,10485400,"virtual APawn::moveToward(class FVector const &, class AActor *)",#62,as ours
 engine,10486040,"APawn::swimReachable(class FVector const &, int, class AActor *)",#61,as ours
 engine,10486510,"APawn::jumpLanding(class FVector const &, int)",#61,as ours
@@ -2807,7 +3069,7 @@ engine,10486d00,APawn::FindBestJump(class FVector const &),#61,as ours
 engine,10486f20,APawn::PickWallAdjust(class FVector const &),#61,fixed
 engine,10487df0,"APawn::flyReachable(class FVector const &, int, class AActor *)",#61,as ours
 engine,10488170,"APawn::walkReachable(class FVector const &, int, class AActor *)",#61,as ours
-engine,10488910,APawn::UpdateMovementAnimation(float),#70,fixed
+engine,10488910,APawn::UpdateMovementAnimation(float),#70 #104,fixed
 engine,10489960,virtual APawn::DebugOutputSelf(class FOutputDevice &),#108,as ours
 engine,10489b90,"APawn::Reachable(class FVector const &, class AActor *)",#61,as ours
 engine,10489c90,"virtual APawn::PostRender(class FLevelSceneNode *, class FRenderInterface *)",#108,as ours
@@ -2837,8 +3099,8 @@ engine,1048df90,AVolume::Encompasses(class FVector const &),#81 #91,as ours
 engine,1048e180,"APawn::findNewFloor(class FVector const &, float, float, int)",#68,as ours
 engine,1048e630,"APawn::SpiderstepUp(class FVector const &, class FVector const &, struct FCheckResult &)",#68,as ours
 engine,1048ef40,AActor::physTrailer(float),#92,as ours
-engine,1048f2a0,virtual AActor::physRootMotion(float),#108,as ours
-engine,1048f3a0,virtual APawn::physRootMotion(float),#108,as ours
+engine,1048f2a0,virtual AActor::physRootMotion(float),#108 #104,as ours
+engine,1048f3a0,virtual APawn::physRootMotion(float),#108 #104,as ours
 engine,1048f460,"AActor::execMoveSmooth(struct FFrame &, void *)",#81,as ours
 engine,1048f4d0,"virtual AActor::SmoothHitWall(class FVector const &, class AActor *, unsigned char)",#108,as ours
 engine,1048f4e0,"virtual APawn::SmoothHitWall(class FVector const &, class AActor *, unsigned char)",#68,as ours
@@ -2883,7 +3145,7 @@ engine,1049ccd0,"AProjector::execExcludeActor(struct FFrame &, void *)",#91,as o
 engine,1049cdc0,"AProjector::execIsActorExcluded(struct FFrame &, void *)",#91,as ours
 engine,1049d570,"virtual UProjectorPrimitive::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)",#112,as ours
 engine,1049d950,"virtual UProjectorPrimitive::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)",#112,as ours
-engine,1049e5e0,"virtual AProjector::UpdateParticleMaterial(class UParticleMaterial *, int)",#91,as ours
+engine,1049e5e0,"virtual AProjector::UpdateParticleMaterial(class UParticleMaterial *, int)",#91 #104,as ours
 engine,1049e6c0,"AProjector::execDetachActor(struct FFrame &, void *)",#91,as ours
 engine,1049e8a0,virtual AProjector::Detach(int),#91,as ours
 engine,1049e9a0,virtual AProjector::Abandon(void),#91,as ours
@@ -3010,6 +3272,15 @@ engine,104db6b0,"RenderLevel(class FLevelSceneNode *, class FRenderInterface *)"
 engine,104de570,FReplay::Stop(void),#21,as ours
 engine,104de5e0,"FReplay::OpenFile(char const *, bool, char const *, class FOutputDevice &)",#21,as ours
 engine,104deaa0,"FReplay::SerializeFrameInput(struct FReplay::FInputEvent &, bool)",#21,as ours
+engine,104dec40,virtual URibbonEmitter::PostLoad(void),#104,as ours
+engine,104decc0,virtual URibbonEmitter::Destroy(void),#104,as ours
+engine,104ded40,virtual URibbonEmitter::PostEditChange(void),#104,as ours
+engine,104dedc0,virtual URibbonEmitter::Scale(float),#104,as ours
+engine,104dee50,virtual URibbonEmitter::Initialize(int),#104,as ours
+engine,104df010,"virtual URibbonEmitter::GetNewRibbonPoint(class FVector *, class FVector *, float *)",#104,as ours
+engine,104e1020,virtual URibbonEmitter::CleanUp(void),#104,as ours
+engine,104e10c0,"virtual URibbonEmitter::SpawnParticle(int, float, int, int, class FVector const &, class FMatrix const &)",#104,as ours
+engine,104e1430,virtual URibbonEmitter::UpdateParticles(float),#104,as ours
 engine,104e3e50,APawn::ValidAnchor(void),#61,as ours
 engine,104e3f60,FSortedPathList::findStartAnchor(class APawn *),#21 #61,as ours
 engine,104e4130,"FSortedPathList::findBestEnd(class APawn *, class FVector const &)",#61,as ours
@@ -3058,27 +3329,27 @@ engine,104e9000,"ALevelInfo::execDetailChange(struct FFrame &, void *)",#81,as o
 engine,104e90d0,"ALevelInfo::execIsDemoBuild(struct FFrame &, void *)",#81,as ours
 engine,104e9110,"ALevelInfo::execIsSplitScreen(struct FFrame &, void *)",#108,as ours
 engine,104e91b0,"AActor::execSleep(struct FFrame &, void *)",#62 #81,as ours
-engine,104e9230,"AActor::execFinishAnim(struct FFrame &, void *)",#62 #81,as ours
-engine,104e92a0,virtual AActor::StartAnimPoll(void),#62,as ours
+engine,104e9230,"AActor::execFinishAnim(struct FFrame &, void *)",#62 #81 #104,as ours
+engine,104e92a0,virtual AActor::StartAnimPoll(void),#62 #104,as ours
 engine,104e9330,virtual AController::StartAnimPoll(void),#62,fixed
-engine,104e93f0,virtual AActor::CheckAnimFinished(int),#62,as ours
+engine,104e93f0,virtual AActor::CheckAnimFinished(int),#62 #104,as ours
 engine,104e9450,virtual AController::CheckAnimFinished(int),#62,fixed
 engine,104e94c0,"AActor::execFinishInterpolation(struct FFrame &, void *)",#62 #81,as ours
 engine,104e9500,"AActor::execPollSleep(struct FFrame &, void *)",#62 #81,as ours
-engine,104e9550,"AActor::execPollFinishAnim(struct FFrame &, void *)",#62 #81,as ours
+engine,104e9550,"AActor::execPollFinishAnim(struct FFrame &, void *)",#62 #81 #104,as ours
 engine,104e9580,"AActor::execPollFinishInterpolation(struct FFrame &, void *)",#62 #81,as ours
-engine,104e95a0,"AActor::execGetMeshName(struct FFrame &, void *)",#81,as ours
-engine,104e9680,virtual AActor::PlayAnim(struct FPlayAnim const &),#108,as ours
-engine,104e9760,"AActor::execIsAnimating(struct FFrame &, void *)",#81,as ours
-engine,104e97d0,AActor::StopAnimating(int),#108,as ours
-engine,104e9810,"AActor::execStopAnimating(struct FFrame &, void *)",#81,as ours
-engine,104e98a0,"AActor::execIsPlayingAnim(struct FFrame &, void *)",#81,as ours
-engine,104e9940,"AActor::execHasAnim(struct FFrame &, void *)",#81,as ours
-engine,104e99e0,"AActor::execLinkAnimToMesh(struct FFrame &, void *)",#81,as ours
-engine,104e9a90,"AActor::execBoneRefresh(struct FFrame &, void *)",#81,as ours
-engine,104e9b20,"AActor::execGetBoneLocation(struct FFrame &, void *)",#81,as ours
-engine,104e9c10,"AActor::execGetBoneRotation(struct FFrame &, void *)",#81,as ours
-engine,104e9d00,"AActor::execGetAnimParams(struct FFrame &, void *)",#81,as ours
+engine,104e95a0,"AActor::execGetMeshName(struct FFrame &, void *)",#81 #104,as ours
+engine,104e9680,virtual AActor::PlayAnim(struct FPlayAnim const &),#108 #104,as ours
+engine,104e9760,"AActor::execIsAnimating(struct FFrame &, void *)",#81 #104,as ours
+engine,104e97d0,AActor::StopAnimating(int),#108 #104,as ours
+engine,104e9810,"AActor::execStopAnimating(struct FFrame &, void *)",#81 #104,as ours
+engine,104e98a0,"AActor::execIsPlayingAnim(struct FFrame &, void *)",#81 #104,as ours
+engine,104e9940,"AActor::execHasAnim(struct FFrame &, void *)",#81 #104,as ours
+engine,104e99e0,"AActor::execLinkAnimToMesh(struct FFrame &, void *)",#81 #104,as ours
+engine,104e9a90,"AActor::execBoneRefresh(struct FFrame &, void *)",#81 #104,as ours
+engine,104e9b20,"AActor::execGetBoneLocation(struct FFrame &, void *)",#81 #104,as ours
+engine,104e9c10,"AActor::execGetBoneRotation(struct FFrame &, void *)",#81 #104,as ours
+engine,104e9d00,"AActor::execGetAnimParams(struct FFrame &, void *)",#81 #104,as ours
 engine,104e9e50,"AActor::execSetCollision(struct FFrame &, void *)",#81,as ours
 engine,104e9f20,"AActor::execOnlyAffectPawns(struct FFrame &, void *)",#81,as ours
 engine,104e9fe0,AActor::ResetCollisionSize(void),#108,as ours
@@ -3094,13 +3365,13 @@ engine,104ea380,"virtual AController::CheckHearSound(class AActor *, class USoun
 engine,104ea390,"AActor::execIsSoundActive(struct FFrame &, void *)",#81,as ours
 engine,104ea430,"AActor::execIsSoundPaused(struct FFrame &, void *)",#81,as ours
 engine,104ea4f0,"AActor::execPauseSound(struct FFrame &, void *)",#81,as ours
-engine,104ea5a0,"AActor::execPlayOwnedSound(struct FFrame &, void *)",#81,as ours
+engine,104ea5a0,"AActor::execPlayOwnedSound(struct FFrame &, void *)",#81 #107,as ours
 engine,104ea6c0,"APlayerController::execDeleteSaveGame(struct FFrame &, void *)",#95,as ours
 engine,104ea7b0,"APlayerController::execSaveGameExists(struct FFrame &, void *)",#95,as ours
 engine,104ea8d0,"APlayerController::execCompareSaveGameTimes(struct FFrame &, void *)",#95,as ours
 engine,104eabe0,"APlayerController::execVerifySaveGame(struct FFrame &, void *)",#95,as ours
-engine,104ead40,"AActor::execAttachToBone(struct FFrame &, void *)",#81,as ours
-engine,104eadd0,"AActor::execDetachFromBone(struct FFrame &, void *)",#81,as ours
+engine,104ead40,"AActor::execAttachToBone(struct FFrame &, void *)",#81 #104,as ours
+engine,104eadd0,"AActor::execDetachFromBone(struct FFrame &, void *)",#81 #104,as ours
 engine,104eae40,"AActor::execSetOwner(struct FFrame &, void *)",#81,as ours
 engine,104eaeb0,"AActor::execSetTimer(struct FFrame &, void *)",#81,as ours
 engine,104eaf60,"AWarpZoneInfo::execWarp(struct FFrame &, void *)",#21,as ours
@@ -3124,12 +3395,12 @@ engine,104ee690,"APlayerController::execGetPlayerNetworkAddress(struct FFrame &,
 engine,104ee7b0,"APlayerController::execGetServerNetworkAddress(struct FFrame &, void *)",#108,as ours
 engine,104ee8b0,"ALevelInfo::execGetLocalURL(struct FFrame &, void *)",#81,as ours
 engine,104ee940,"ALevelInfo::execGetAddressURL(struct FFrame &, void *)",#81,as ours
-engine,104eea90,"AActor::execLinkMesh(struct FFrame &, void *)",#81,as ours
-engine,104eebb0,"AActor::execSetBoneScale(struct FFrame &, void *)",#81,as ours
+engine,104eea90,"AActor::execLinkMesh(struct FFrame &, void *)",#81 #104,as ours
+engine,104eebb0,"AActor::execSetBoneScale(struct FFrame &, void *)",#81 #104,as ours
 engine,104eed00,"AActor::execKBreakRagdollJoint(struct FFrame &, void *)",#108,as ours
-engine,104eee00,"AController::CanHearSound(class FVector const &, class AActor *, float)",#64,as ours
+engine,104eee00,"AController::CanHearSound(class FVector const &, class AActor *, float)",#64 #107,as ours
 engine,104eef50,"AActor::execPlayMusic(struct FFrame &, void *)",#81,as ours
-engine,104ef0b0,"AActor::execSetImuseState(struct FFrame &, void *)",#81,as ours
+engine,104ef0b0,"AActor::execSetImuseState(struct FFrame &, void *)",#81 #107,as ours
 engine,104ef210,"AActor::execSetBattleMusicMulti(struct FFrame &, void *)",#81,as ours
 engine,104ef280,"AActor::execForceBattleMusic(struct FFrame &, void *)",#81,as ours
 engine,104ef2d0,"AActor::execForceBattleFlourish(struct FFrame &, void *)",#81,as ours
@@ -3137,10 +3408,10 @@ engine,104ef320,"AActor::execStopAllMusic(struct FFrame &, void *)",#81,as ours
 engine,104ef3a0,"AActor::execStopSound(struct FFrame &, void *)",#81,as ours
 engine,104ef470,"AActor::execEnableBattleEngine(struct FFrame &, void *)",#81,as ours
 engine,104ef4e0,"AActor::execSetBattleEngineParams(struct FFrame &, void *)",#81,as ours
-engine,104ef5d0,"AActor::execPlaySound(struct FFrame &, void *)",#81,as ours
+engine,104ef5d0,"AActor::execPlaySound(struct FFrame &, void *)",#81 #107,as ours
 engine,104ef810,"AActor::execGetSoundDuration(struct FFrame &, void *)",#81,as ours
 engine,104ef930,"APlayerController::execLeaveVoiceChat(struct FFrame &, void *)",#108,as ours
-engine,104efa10,"APlayerController::execChangeVoiceChatter(struct FFrame &, void *)",#108,as ours
+engine,104efa10,"APlayerController::execChangeVoiceChatter(struct FFrame &, void *)",#108 #107,as ours
 engine,104efbb0,"APlayerController::execGetCurrentProfileName(struct FFrame &, void *)",#108,as ours
 engine,104efca0,"APlayerController::execGetGlobalSettingsSaveName(struct FFrame &, void *)",#108,as ours
 engine,104efd70,"APlayerController::execChangeKeyBinding(struct FFrame &, void *)",#108,as ours
@@ -3159,8 +3430,8 @@ engine,104f0960,"AActor::execSetLocation(struct FFrame &, void *)",#81,as ours
 engine,104f0a00,"AActor::execSetRelativeLocation(struct FFrame &, void *)",#81,as ours
 engine,104f16d0,AActor::SetRotation(class FRotator const &),#108,as ours
 engine,104f1790,"AActor::execSetRelativeRotation(struct FFrame &, void *)",#81,as ours
-engine,104f32a0,"AActor::execGetSocketBoneName(struct FFrame &, void *)",#81,as ours
-engine,104f3360,"AActor::execFindNearestBone(struct FFrame &, void *)",#81,as ours
+engine,104f32a0,"AActor::execGetSocketBoneName(struct FFrame &, void *)",#81 #104,as ours
+engine,104f3360,"AActor::execFindNearestBone(struct FFrame &, void *)",#81 #104,as ours
 engine,104f34b0,"AActor::execTraceColliding(struct FFrame &, void *)",#81,as ours
 engine,104f3840,"AActor::execTrace(struct FFrame &, void *)",#81,as ours
 engine,104f3cc0,"AActor::execFastTrace(struct FFrame &, void *)",#81,as ours
@@ -3192,20 +3463,20 @@ engine,104f6b60,"APlayerController::execReleaseAllButtons(struct FFrame &, void 
 engine,104f6ce0,"APlayerController::execGetUrlOption(struct FFrame &, void *)",#108,as ours
 engine,104f6e90,"ALevelInfo::execIsEntry(struct FFrame &, void *)",#81,as ours
 engine,104f6f70,"ALevelInfo::execIsDedicatedServer(struct FFrame &, void *)",#81,as ours
-engine,104f7050,"APlayerController::X_ClientHearSound(class AActor *, class USound *, class FVector const &, int)",#64,as ours
-engine,104f7160,"AActor::execPlayAnim(struct FFrame &, void *)",#81,as ours
-engine,104f7300,"AActor::execAnimIsInGroup(struct FFrame &, void *)",#81,as ours
-engine,104f73e0,"virtual APlayerController::CheckHearSound(class AActor *, class USound *, int)",#64,as ours
-engine,104f7540,"AWeapon::execPlayOwnedSoundOnQueue(struct FFrame &, void *)",#108,as ours
+engine,104f7050,"APlayerController::X_ClientHearSound(class AActor *, class USound *, class FVector const &, int)",#64 #107,as ours
+engine,104f7160,"AActor::execPlayAnim(struct FFrame &, void *)",#81 #104,as ours
+engine,104f7300,"AActor::execAnimIsInGroup(struct FFrame &, void *)",#81 #104,as ours
+engine,104f73e0,"virtual APlayerController::CheckHearSound(class AActor *, class USound *, int)",#64 #107,as ours
+engine,104f7540,"AWeapon::execPlayOwnedSoundOnQueue(struct FFrame &, void *)",#108 #107,as ours
 engine,104f7720,"APlayerController::execGetAllButtonMappings(struct FFrame &, void *)",#108,as ours
 engine,104f7910,"APlayerController::execGetPadInput(struct FFrame &, void *)",#108,as ours
 engine,104f7eb0,"AActor::ProcessDemoRecFunction(class UFunction *, void *, struct FFrame *)",#108,as ours
 engine,104f8360,"AActor::execCalculateDamageFrom(struct FFrame &, void *)",#81,as ours
 engine,104f8570,"ASquadMarker::execGetMarkerSpotLocation(struct FFrame &, void *)",#102,fixed
 engine,104f8600,APlayerController::X_ClientValidate(class FString const &),#108,as ours
-engine,104f8700,"AActor::execLoopAnim(struct FFrame &, void *)",#81,as ours
-engine,104f88d0,"AActor::execSetBoneLocation(struct FFrame &, void *)",#81,as ours
-engine,104f8b20,"AActor::execSetBoneRotation(struct FFrame &, void *)",#81,as ours
+engine,104f8700,"AActor::execLoopAnim(struct FFrame &, void *)",#81 #104,as ours
+engine,104f88d0,"AActor::execSetBoneLocation(struct FFrame &, void *)",#81 #104,as ours
+engine,104f8b20,"AActor::execSetBoneRotation(struct FFrame &, void *)",#81 #104,as ours
 engine,104f8d80,"APlayerController::execGetMostRecentSaveGame(struct FFrame &, void *)",#95,as ours
 engine,104f9060,"virtual AActor::ProcessRemoteFunction(class UFunction *, void *, struct FFrame *)",#99,as ours
 engine,104f95f0,"ALevelInfo::execGetLevelURL(struct FFrame &, void *)",#81,as ours
@@ -3227,36 +3498,99 @@ engine,104fd740,UShadowBitmapMaterial::RenderShadowBitmaps,#112,as ours
 engine,104fd810,"virtual UShadowBitmapMaterial::Get(double, class UViewport *)",#112,as ours
 engine,104fd950,operator<<_FSkelMeshSection,#35,as ours
 engine,104fda20,"operator<<(FArchive&, FSkeletalMeshUnknown288&)",#35,as ours
-engine,104fde20,virtual USkeletalMesh::Destroy(void),#43,fixed
+engine,104fdc60,FAnimRot::operator class FQuat(void) const,#104,as ours
+engine,104fde20,virtual USkeletalMesh::Destroy(void),#43 #104,fixed
+engine,104fdec0,virtual USkeletalMeshInstance::Destroy(void),#104,as ours
+engine,104fdf40,virtual USkeletalMeshInstance::ForceBoneRefresh(void),#104,as ours
 engine,104ff180,FMeshBone joint serializer,#30,as ours
 engine,104ff3d0,FAnimRot::FAnimRot(class FQuat const &),#35,as ours
-engine,10501420,USkeletalMeshInstance::ApplyAnimChannel(int),#21,as ours
-engine,10502d20,"virtual UAnimNotify_Sound::Notify(class UMeshInstance *, class AActor *)",#21,as ours
-engine,10502f30,"virtual UAnimNotify_ToggleFlashlight::Notify(class UMeshInstance *, class AActor *)",#21,as ours
-engine,10503010,"virtual UAnimNotify_AnimLoopEnd::Notify(class UMeshInstance *, class AActor *)",#21,as ours
-engine,10503110,"virtual UAnimNotify_LoadAttachment::Notify(class UMeshInstance *, class AActor *)",#21,as ours
-engine,10503200,"virtual UAnimNotify_HolsterAttachment::Notify(class UMeshInstance *, class AActor *)",#21,as ours
-engine,105032f0,"virtual UAnimNotify_TurretFire::Notify(class UMeshInstance *, class AActor *)",#21,as ours
-engine,10504f00,virtual USkeletalMeshInstance::UpdateAttachments(void),#21,as ours
-engine,105053c0,"virtual UAnimNotify_Effect::Notify(class UMeshInstance *, class AActor *)",#21,as ours
-engine,105057d0,"virtual UAnimNotify_CreateProjectile::Notify(class UMeshInstance *, class AActor *)",#21,as ours
-engine,10505b00,"virtual UAnimNotify_MeleeHit::Notify(class UMeshInstance *, class AActor *)",#21,as ours
-engine,10505be0,"virtual UAnimNotify_GoRagdoll::Notify(class UMeshInstance *, class AActor *)",#21,as ours
-engine,10506140,"virtual UAnimNotify_ReleaseGrenade::Notify(class UMeshInstance *, class AActor *)",#21,as ours
+engine,104ffb80,UMeshAnimation::GetTotalFrames(bool) const,#104,as ours
+engine,104ffd10,USkeletalMeshInstance::BoneName(int),#104,as ours
+engine,104ffd40,virtual USkeletalMeshInstance::SetScale(class FVector const &),#104,as ours
+engine,104ffde0,virtual USkeletalMeshInstance::PostInitAnim(struct FAnimChannel &),#104,as ours
+engine,105001f0,virtual USkeletalMeshInstance::UpdateAnimation(float),#104,as ours
+engine,105002a0,virtual USkeletalMesh::GetAnimIndexed(int),#104,as ours
+engine,105002f0,"virtual USkeletalMesh::GetAnimNamed(class FName, bool)",#104,as ours
+engine,105003d0,USkeletalMesh::GetLinkupFromSeq(class FSkelAnimSeq *),#104,as ours
+engine,10500410,"USkeletalMesh::MatchRefBone(class FName, class FMatrix *)",#104,as ours
+engine,105004a0,"USkeletalMeshInstance::GetBoneCoords(unsigned long, enum ESpace)",#104,as ours
+engine,10500930,"USkeletalMeshInstance::IsChannelActive(int, int)",#104,as ours
+engine,105009f0,"USkeletalMeshInstance::GetBonePosition(unsigned long, enum ESpace)",#104,as ours
+engine,10500a30,"virtual USkeletalMeshInstance::GetMoveCoords(class FMatrix *, bool)",#104,as ours
+engine,10500fc0,"FSkelAnimSeq::GetRotPos(class FQuat &, class FVector &, int, float) const",#104,as ours
+engine,10501350,virtual USkeletalMesh::GetAnimRootTranslation(class FName),#104,as ours
+engine,10501420,USkeletalMeshInstance::ApplyAnimChannel(int),#21 #104,as ours
+engine,10501bb0,USkeletalMeshInstance::ApplyDirector(struct FBoneDirectorTrack &),#104,as ours
+engine,10502d20,"virtual UAnimNotify_Sound::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
+engine,10502df0,"virtual UAnimNotify_Scripted::Notify(class UMeshInstance *, class AActor *)",#104,as ours
+engine,10502e30,"virtual UAnimNotify_ThrowScav::Notify(class UMeshInstance *, class AActor *)",#104,as ours
+engine,10502f30,"virtual UAnimNotify_ToggleFlashlight::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
+engine,10503010,"virtual UAnimNotify_AnimLoopEnd::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
+engine,10503110,"virtual UAnimNotify_LoadAttachment::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
+engine,10503200,"virtual UAnimNotify_HolsterAttachment::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
+engine,105032f0,"virtual UAnimNotify_TurretFire::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
+engine,105033a0,"virtual UAnimNotify_Footstep::Notify(class UMeshInstance *, class AActor *)",#107 #104,as ours
+engine,10503440,virtual USkeletalMeshInstance::DebugAnim(class FOutputDevice &),#104,as ours
+engine,10504aa0,"USkeletalMeshInstance::GetBoneCoords(class FName, enum ESpace)",#104,as ours
+engine,10504f00,virtual USkeletalMeshInstance::UpdateAttachments(void),#21 #104,as ours
+engine,105053c0,"virtual UAnimNotify_Effect::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
+engine,105056d0,"virtual UAnimNotify_DestroyEffect::Notify(class UMeshInstance *, class AActor *)",#104,as ours
+engine,105057d0,"virtual UAnimNotify_CreateProjectile::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
+engine,10505a90,"virtual UAnimNotify_SoundCue::Notify(class UMeshInstance *, class AActor *)",#107 #104,as ours
+engine,10505b00,"virtual UAnimNotify_MeleeHit::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
+engine,10505be0,"virtual UAnimNotify_GoRagdoll::Notify(class UMeshInstance *, class AActor *)",#21 #104,as ours
+engine,10506140,"virtual UAnimNotify_ReleaseGrenade::Notify(class UMeshInstance *, class AActor *)",#21 #104,fixed
 engine,105069e0,FUN_105069e0,#29,as ours
-engine,10507de0,virtual USkeletalMeshInstance::Serialize(class FArchive &),#21,as ours
-engine,10507ed0,virtual USkeletalMeshInstance::StopAnimating(bool),#21,as ours
+engine,10507be0,USkeletalMesh::ConformSkeletonTo(class USkeletalMesh *),#104,as ours
+engine,10507de0,virtual USkeletalMeshInstance::Serialize(class FArchive &),#21 #104,as ours
+engine,10507ed0,virtual USkeletalMeshInstance::StopAnimating(bool),#21 #104,as ours
+engine,10507f40,"USkeletalMesh::SetAttachAlias(class FName, class FName, class FMatrix const &)",#104,as ours
+engine,105080a0,virtual UAnimNotify_SoundCue::PostLoad(void),#107 #104,as ours
+engine,10508140,virtual UAnimNotify_SoundCue::PostEditChange(void),#107,as ours
+engine,105081a0,"virtual UAnimNotify_Script::Notify(class UMeshInstance *, class AActor *)",#104,as ours
 engine,10508b70,AnalogTrack::Serialize(class FArchive &),#35,as ours
+engine,10509270,USkeletalMeshInstance::SetBonePlace(struct FBoneDirector const &),#104,as ours
+engine,10509430,FMeshAnimLinkup::Setup,#104,as ours
+engine,10509540,virtual USkeletalMeshInstance::GetChannel(struct FPlayAnim const &),#104,as ours
+engine,105096a0,USkeletalMesh::ActualizeAnimLinkups(void),#104,as ours
+engine,105096e0,virtual USkeletalMeshInstance::SetMesh(class UMesh *),#104,as ours
+engine,10509780,"USkeletalMesh::AddSkelAnim(class UMeshAnimation *, int)",#104,as ours
+engine,10509850,"virtual USkeletalMeshInstance::GetMeshVerts(class AActor *, class FVector *, int, int &)",#104,as ours
+engine,10509a00,"USkeletalMeshInstance::GetMeshVertsAndNormals(class AActor *, class TArray<class FVector> *)",#104,as ours
+engine,10509c10,"USkeletalMeshInstance::GetMeshJointsAndNormals(class AActor *, class TArray<class FVector> *, int)",#104,as ours
+engine,10509dc0,"USkeletalMeshInstance::ApplyAnimation(class AActor const *, bool)",#104,as ours
+engine,1050b330,"virtual USkeletalMeshInstance::GetFrame(class AActor *, class FLevelSceneNode *, class FVector *, int, int &, unsigned long)",#104,as ours
+engine,1050b350,"virtual UAnimNotify_BreakJoint::Notify(class UMeshInstance *, class AActor *)",#104,as ours
 engine,1050b500,virtual ALevelInfo::PostLoad(void),#95,as ours
 engine,1050b910,FStaticLODModel::Serialize(class FArchive &),#43,fixed
+engine,1050bb30,virtual USkeletalMesh::GetRenderBoundingBox(class AActor const *),#104,as ours
 engine,1050bc00,virtual USkeletalMeshInstance::ComputeSkinVerts(struct FAnimMeshVertex *),#43,fixed
 engine,1050eaa0,"virtual USkeletalMeshInstance::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)",#43 #112,fixed
-engine,10512860,virtual USkeletalMesh::PostLoad(void),#43,fixed
-engine,10514080,virtual USkeletalMesh::Serialize(class FArchive &),#21,as ours
+engine,105124a0,"virtual UAnimNotify_MatSubAction::Notify(class UMeshInstance *, class AActor *)",#104,as ours
+engine,10512860,virtual USkeletalMesh::PostLoad(void),#43 #104,fixed
+engine,10512a70,USkeletalMesh::PurgeNonCoreAnims(void),#104,as ours
+engine,10512ae0,USkeletalMesh::RemoveSkelAnim(class UMeshAnimation *),#104,as ours
+engine,10512b30,USkeletalMesh::ClearSkelAnims(void),#104,as ours
+engine,10513620,UMeshAnimation::ConstructMultiAnims(void),#104,as ours
+engine,10513a90,virtual UMeshAnimation::PostLoad(void),#104,as ours
+engine,10514080,virtual USkeletalMesh::Serialize(class FArchive &),#21 #104,as ours
+engine,105149d0,virtual UMeshAnimation::Serialize(class FArchive &),#104,as ours
 engine,10514a90,virtual USkeletalMesh::UseCylinderCollision(class AActor const *),#21,as ours
+engine,10514b70,"virtual USkeletalMesh::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)",#104,as ours
+engine,10514e10,"virtual USkeletalMesh::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)",#104,as ours
+engine,10514ec0,virtual USkeletalMesh::GetCollisionBoundingBox(class AActor const *) const,#104,as ours
 engine,105167d0,UnSkeletalTools_CalculateNormals,#29,as ours
+engine,105176c0,virtual USkeletalMeshInstance::MeshBuildBounds(void),#104,as ours
 engine,10517e00,ModelDataReSort,#35,as ours
-engine,1051ece0,"virtual USpriteEmitter::RenderParticles(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)",#30,fixed
+engine,1051b000,virtual USparkEmitter::UpdateParticles(float),#104,as ours
+engine,1051b0e0,"virtual USparkEmitter::SpawnParticle(int, float, int, int, class FVector const &, class FMatrix const &)",#104,as ours
+engine,1051b250,virtual USparkEmitter::CleanUp(void),#104,as ours
+engine,1051b510,virtual USparkEmitter::Initialize(int),#104,as ours
+engine,1051bbd0,virtual USpriteEmitter::Initialize(int),#104,as ours
+engine,1051bd60,virtual USpriteEmitter::CleanUp(void),#104,as ours
+engine,1051be00,virtual USpriteEmitter::UpdateParticles(float),#104,as ours
+engine,1051bf30,"virtual USpriteEmitter::FillVertexBuffer(class FSpriteParticleVertex **, class FLevelSceneNode *, unsigned long)",#104,as ours
+engine,1051ece0,"virtual USpriteEmitter::RenderParticles(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)",#30 #104,fixed
 engine,1051f950,FUN_1051f950,#108,as ours
 engine,1051ff90,"FStatGraph::AddLine(class FString, class FColor, float, float)",#21,as ours
 engine,105200f0,"FStatGraph::AddLineAutoRange(class FString, class FColor)",#21,as ours
@@ -3326,14 +3660,22 @@ engine,10553e00,FPointCheckInfo::BoxCheck,#21,as ours
 engine,105563f0,"virtual UModel::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)",#84,as ours
 engine,10556aa0,FLineCheckInfo::BoxLineCheck,#21,as ours
 engine,105592b0,"virtual UModel::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)",#84,as ours
-engine,1055a660,virtual UTrailEmitter::CleanUp(void),#21,as ours
+engine,1055a2f0,virtual UTrailEmitter::UpdateParticles(float),#104,as ours
+engine,1055a410,"virtual UTrailEmitter::SpawnParticle(int, float, int, int, class FVector const &, class FMatrix const &)",#104,as ours
+engine,1055a660,virtual UTrailEmitter::CleanUp(void),#21 #104,as ours
+engine,1055a720,"virtual UTrailEmitter::UpdateParticle(float, int)",#104,as ours
+engine,1055ad10,virtual UTrailEmitter::Initialize(int),#104,as ours
 engine,1055c710,FURL::IsLocalInternal(void) const,#21,as ours
 engine,1055c7b0,FURL::String(int) const,#21,as ours
 engine,1055ce40,FURL::FURL(char const *),#21,as ours
 engine,1055cf20,"operator<<(class FArchive &, class FURL &)",#95,as ours
 engine,1055d1e0,"FURL::FURL(class FURL const *, char const *, enum ETravelType)",#21,as ours
-engine,1055e310,virtual UVertMeshInstance::GetRenderBoundingBox(class AActor const *),#30,as ours
+engine,1055e310,virtual UVertMeshInstance::GetRenderBoundingBox(class AActor const *),#30 #104,as ours
+engine,1055e430,virtual UVertMeshInstance::SetScale(class FVector const &),#104,as ours
 engine,1055ed90,virtual UVertMeshInstance::Serialize(class FArchive &),#21,as ours
+engine,1055eea0,"virtual UVertMeshInstance::GetMeshVerts(class AActor *, class FVector *, int, int &)",#104,as ours
+engine,1055f080,"virtual UVertMeshInstance::GetFrame(class AActor *, class FLevelSceneNode *, class FVector *, int, int &, unsigned long)",#104,as ours
+engine,1055f8b0,virtual UVertMeshInstance::MeshBuildBounds(void),#104,as ours
 engine,10560100,"virtual UVertMeshInstance::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class TList<struct FProjectorRenderInfo *> *, class FRenderInterface *)",#30,fixed
 engine,10561000,virtual UVertMesh::Serialize(class FArchive &),#21,as ours
 engine,105615b0,"virtual UVisionModeDistort::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)",#112,as ours
