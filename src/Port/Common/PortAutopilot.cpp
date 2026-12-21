@@ -2326,10 +2326,9 @@ struct FAutopilot
         if (Now < NextWeapon || !Player->Weapon || strncmp(Player->Weapon->GetClass()->GetName(), "DC1", 3))
             return;
         const char* Has = Player->Weapon->GetClass()->GetName();
-        const FLOAT Away = Enemy ? (Enemy->Location - Player->Location).Size() : 0.f;
         // a thing far off that the rifle has not broken in a few seconds takes the launcher too
         INT* Whole = !Enemy && PropShot && Goal.Target == PropShot && Goal.Kind == FGoal::Kill && Now - PropSince > 6.0 ? Field<INT>(PropShot, TEXT("Health")) : nullptr;
-        const bool bHeavy = ((Enemy && IsTough(Enemy) && static_cast<APawn*>(Enemy)->Health > 100.f && Away > 350.f && !FriendBy(Enemy)) || (Whole && *Whole > 100)) && RoundsFor("DC17mAntiArmorAmmo") > 0;
+        const bool bHeavy = ((Enemy && IsTough(Enemy) && static_cast<APawn*>(Enemy)->Health > 100.f && RocketClear(Enemy)) || (Whole && *Whole > 100)) && RoundsFor("DC17mAntiArmorAmmo") > 0;
         if (!strcmp(Has, bHeavy ? "DC17mAntiArmor" : "DC17mBlaster") || RoundsFor(bHeavy ? "DC17mAntiArmorAmmo" : "DC17mBlasterAmmo") < 0)
             return;
         NextWeapon = Now + 3.0;
@@ -2344,6 +2343,18 @@ struct FAutopilot
             if (In(Player->Squad->SquadMembers[i].Pawn))
                 return true;
         return In(Ward);
+    }
+
+    // the rocket goes off (256 units around) out of the player's reach and its friends': not on a big body close by, nor
+    // on what stands just beside the way to it
+    bool RocketClear(AActor* Foe)
+    {
+        if ((Foe->Location - Player->Location).Size() - Foe->CollisionRadius < 400.f || FriendBy(Foe))
+            return false;
+        FCheckResult Hit(1.f);
+        const FVector From = Eye();
+        Level->SingleLineCheck(Hit, Player, Foe->Location, From, 0x10bf, FVector(10.f, 10.f, 10.f));
+        return !Hit.Actor || Hit.Actor == Foe || (Hit.Location - From).Size() > 400.f;
     }
 
     AActor* PickEnemy()
@@ -2923,7 +2934,7 @@ struct FAutopilot
             }
             View = (At - Eye()).Rotation();
             // the launcher fires once a press
-            Key(KEY_Fire, !Player->Weapon || strcmp(Player->Weapon->GetClass()->GetName(), "DC17mAntiArmor") || fmod(Now, 1.0) < 0.5);
+            Key(KEY_Fire, !Player->Weapon || strcmp(Player->Weapon->GetClass()->GetName(), "DC17mAntiArmor") || (fmod(Now, 1.0) < 0.5 && (Aim != Enemy || RocketClear(Enemy))));
             if (!FightSince)
                 FightSince = Now;
         }
