@@ -18,7 +18,6 @@ add_library(Karma STATIC
     Src/MeMath.cpp
     Src/MeMemory.cpp
     Src/MeMessage.cpp
-    Src/MeSort.cpp
     Src/MeXML.cpp
     Src/MstBridge.cpp
     Src/Qhull.cpp

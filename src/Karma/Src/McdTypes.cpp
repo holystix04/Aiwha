@@ -387,19 +387,18 @@ namespace
         Out[0] = TM[12];
         Out[1] = TM[13];
         Out[2] = TM[14];
-        // pc (engine 0x105b45e0): the sums are in double precision
-        const FLOAT Along = static_cast<FLOAT>(static_cast<DOUBLE>(Across[1]) * TM[9] + static_cast<DOUBLE>(Across[2]) * TM[10]
-            + static_cast<DOUBLE>(Across[0]) * TM[8]);
-        if (fabsf(Along) > 1e-4f)
+        // pc (engine 0x105b45e0): the sums are in double precision, but these products of the third component are rounded
+        const DOUBLE AlongSum = McdVector3Dot(Across, TM + 8);
+        const FLOAT Along = static_cast<FLOAT>(AlongSum);
+        if (fabs(AlongSum) > 1e-4f)
         {
             const FLOAT End = Along > 0.f ? Cylinder->HalfHeight : -Cylinder->HalfHeight;
             for (INT i = 0; i < 3; i++)
                 Out[i] += End * TM[8 + i];
-            for (INT i = 0; i < 3; i++)
-                Across[i] = static_cast<FLOAT>(Across[i] - static_cast<DOUBLE>(Along) * TM[8 + i]);
-            DOUBLE LengthSq = 0.;
-            for (INT i = 0; i < 3; i++)
-                LengthSq += static_cast<DOUBLE>(Across[i]) * Across[i];
+            Across[0] = static_cast<FLOAT>(Across[0] - static_cast<DOUBLE>(Along) * TM[8]);
+            Across[1] = static_cast<FLOAT>(Across[1] - static_cast<DOUBLE>(Along) * TM[9]);
+            Across[2] = Across[2] - Along * TM[10];
+            const DOUBLE LengthSq = McdVector3Dot(Across, Across);
             if (LengthSq > 1e-8f)
             {
                 const DOUBLE Scale = 1. / sqrt(LengthSq);
@@ -407,8 +406,9 @@ namespace
                     Across[i] = static_cast<FLOAT>(Across[i] * Scale);
             }
         }
-        for (INT i = 0; i < 3; i++)
-            Out[i] += Cylinder->Radius * Across[i];
+        Out[0] = static_cast<FLOAT>(static_cast<DOUBLE>(Cylinder->Radius) * Across[0] + Out[0]);
+        Out[1] += Cylinder->Radius * Across[1];
+        Out[2] += Cylinder->Radius * Across[2];
     }
 
     // 0x00187630

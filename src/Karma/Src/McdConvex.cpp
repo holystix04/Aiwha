@@ -7,6 +7,7 @@
 
 #include "Core.h"
 #include "Karma.h"
+#include "PCSort.h"
 
 namespace
 {
@@ -84,6 +85,18 @@ namespace
     DOUBLE McdDot(const FLOAT* A, const FLOAT* B)
     {
         return static_cast<DOUBLE>(A[0]) * B[0] + static_cast<DOUBLE>(A[1]) * B[1] + static_cast<DOUBLE>(A[2]) * B[2];
+    }
+
+    // the same sum taken from the third component, as most of the segment and triangle tests take it
+    DOUBLE McdDotDown(const FLOAT* A, const FLOAT* B)
+    {
+        return static_cast<DOUBLE>(A[2]) * B[2] + static_cast<DOUBLE>(A[1]) * B[1] + static_cast<DOUBLE>(A[0]) * B[0];
+    }
+
+    // and with the second component last
+    DOUBLE McdDotSecondLast(const FLOAT* A, const FLOAT* B)
+    {
+        return static_cast<DOUBLE>(A[0]) * B[0] + static_cast<DOUBLE>(A[2]) * B[2] + static_cast<DOUBLE>(A[1]) * B[1];
     }
 
     // MeVector3Normalize as the convex tests have it inlined
@@ -1432,7 +1445,7 @@ namespace
             P[Axis] = static_cast<FLOAT>(atan2(static_cast<double>(P[V] - Center[V]), static_cast<double>(P[U] - Center[U])));
         }
         int (*const Compare[3])(const void*, const void*) = { McdClipCompare<0>, McdClipCompare<1>, McdClipCompare<2> };
-        MeSort(Points, Count, 3 * sizeof(FLOAT), Compare[Axis]);
+        PCQsort(Points, Count, 3 * sizeof(FLOAT), Compare[Axis]);
     }
 
     // 0x001e2e60. adds a point to the clipped polygon unless it repeats the last one. 1 when it lands on the first
@@ -1789,7 +1802,7 @@ namespace
             Start = 0;
         auto Along = [Hull, Dir](INT i) {
             const FLOAT* P = Hull->Vertices[i].Position;
-            return McdDot(P, Dir);
+            return McdDotDown(P, Dir);
         };
         INT Best = Start;
         FLOAT BestAlong = static_cast<FLOAT>(Along(Best));
@@ -1824,11 +1837,10 @@ namespace
     }
 
     // 0x001e51c0. the plane's signed distance to the segment's end that reaches furthest against its normal, or to the
-    // origin when the segment runs along it. that end's parameter goes to T.
-    DOUBLE McdSegmentPlaneDepth(const FLOAT* Origin, const FLOAT* Axis, FLOAT T0, FLOAT T1, const FLOAT* Vertex,
-        const FLOAT* Normal, FLOAT* T)
+    // origin when the segment runs along it. that end's parameter goes to T. Sum is Axis . Normal.
+    DOUBLE McdSegmentPlaneDepth(DOUBLE Sum, const FLOAT* Origin, FLOAT T0, FLOAT T1, const FLOAT* Vertex, const FLOAT* Normal,
+        FLOAT* T)
     {
-        const DOUBLE Sum = McdDot(Axis, Normal);
         const FLOAT Along = static_cast<FLOAT>(Sum);
         if (Sum > 2.5e-4f)
             *T = T0;
@@ -1837,7 +1849,7 @@ namespace
         else
             *T = 0.f;
         const FLOAT D[3] = { Origin[0] - Vertex[0], Origin[1] - Vertex[1], Origin[2] - Vertex[2] };
-        return static_cast<DOUBLE>(Along) * *T + McdDot(D, Normal);
+        return static_cast<DOUBLE>(Along) * *T + McdDotDown(D, Normal);
     }
 
     // 0x001e5ad0. the hull feature P is nearest: 3 when P is inside (Feature 0), 2 a face, 1 an edge, 0 a vertex.
@@ -1845,43 +1857,51 @@ namespace
     {
         const McdConvexHullFace* Faces = Hull->Faces;
         INT Face = 0;
-        FLOAT Best = McdDot(Faces[0].Normal, P) - McdDot(McdFaceVertex(Hull, 0), Faces[0].Normal);
+        // pc (engine 0x105d3c70): the greatest distance so far is kept as a float, except the first one's
+        DOUBLE Best = McdDotDown(Faces[0].Normal, P) - McdDotDown(McdFaceVertex(Hull, 0), Faces[0].Normal);
         for (INT f = 1; f < Hull->NumFaces; f++)
         {
-            const FLOAT D = McdDot(Faces[f].Normal, P) - McdDot(McdFaceVertex(Hull, f), Faces[f].Normal);
+            const DOUBLE D = McdDotDown(Faces[f].Normal, P) - McdDotDown(McdFaceVertex(Hull, f), Faces[f].Normal);
             if (Best < D)
             {
                 Face = f;
-                Best = D;
+                Best = static_cast<FLOAT>(D);
             }
         }
-        if (Best < 0.f)
+        if (Best < 0.)
         {
             *Feature = 0;
             return 3;
         }
         // which of the face's edges P is furthest outside
         const FLOAT* N = Faces[Face].Normal;
-        auto Outside = [Hull, N, P](INT e) {
+        const INT FirstEdge = Faces[Face].FirstEdge;
+        auto Outside = [Hull, N, P, FirstEdge](INT e) {
             const McdConvexHullEdge& E = Hull->Edges[e];
             const FLOAT* T = Hull->Vertices[E.Tail].Position;
             const FLOAT* H = Hull->Vertices[E.Head].Position;
-            const FLOAT D[3] = { (H[0] - T[0]) * E.InvLength, (H[1] - T[1]) * E.InvLength, (H[2] - T[2]) * E.InvLength };
-            return (P[0] - T[0]) * (D[1] * N[2] - D[2] * N[1]) + (P[1] - T[1]) * (D[2] * N[0] - D[0] * N[2])
-                + (P[2] - T[2]) * (D[0] * N[1] - D[1] * N[0]);
+            const FLOAT X = static_cast<FLOAT>((static_cast<DOUBLE>(H[0]) - T[0]) * E.InvLength);
+            const DOUBLE Y = (static_cast<DOUBLE>(H[1]) - T[1]) * E.InvLength;
+            const DOUBLE Z = static_cast<DOUBLE>(H[2] - T[2]) * E.InvLength;
+            const FLOAT C0 = static_cast<FLOAT>(Y * N[2] - Z * N[1]);
+            const DOUBLE C1 = Z * N[0] - static_cast<DOUBLE>(X) * N[2];
+            const DOUBLE C2 = static_cast<DOUBLE>(X) * N[1] - Y * N[0];
+            // the first edge's sum rounds one factor more than the others'
+            return (static_cast<DOUBLE>(P[2]) - T[2]) * C2 + (static_cast<DOUBLE>(P[1]) - T[1]) * (e == FirstEdge ? static_cast<FLOAT>(C1) : C1)
+                + (static_cast<DOUBLE>(P[0]) - T[0]) * C0;
         };
-        INT Edge = Faces[Face].FirstEdge;
+        INT Edge = FirstEdge;
         Best = Outside(Edge);
         for (INT e = Edge + 1; e < Faces[Face + 1].FirstEdge; e++)
         {
-            const FLOAT D = Outside(e);
+            const FLOAT D = static_cast<FLOAT>(Outside(e));
             if (Best < D)
             {
                 Edge = e;
                 Best = D;
             }
         }
-        if (Best < 0.f)
+        if (Best < 0.)
         {
             *Feature = Face;
             return 2;
@@ -1889,14 +1909,15 @@ namespace
         const McdConvexHullEdge& E = Hull->Edges[Edge];
         const FLOAT* T = Hull->Vertices[E.Tail].Position;
         const FLOAT* H = Hull->Vertices[E.Head].Position;
-        const FLOAT D[3] = { H[0] - T[0], H[1] - T[1], H[2] - T[2] };
-        const FLOAT Along = (P[0] - T[0]) * D[0] + (P[1] - T[1]) * D[1] + (P[2] - T[2]) * D[2];
-        if (Along <= 0.f)
+        const DOUBLE D[3] = { static_cast<DOUBLE>(H[0]) - T[0], static_cast<DOUBLE>(H[1]) - T[1], static_cast<DOUBLE>(H[2]) - T[2] };
+        const DOUBLE Along = (static_cast<DOUBLE>(P[2]) - T[2]) * D[2] + (static_cast<DOUBLE>(P[1]) - T[1]) * D[1]
+            + (static_cast<DOUBLE>(P[0]) - T[0]) * D[0];
+        if (Along <= 0.)
         {
             *Feature = E.Tail;
             return 0;
         }
-        if (Along < D[0] * D[0] + D[1] * D[1] + D[2] * D[2])
+        if (Along < D[2] * D[2] + D[1] * D[1] + D[0] * D[0])
         {
             *Feature = Edge;
             return 1;
@@ -1918,7 +1939,7 @@ namespace
         const McdConvexHullVertex& V = Hull->Vertices[*Feature];
         const FLOAT* P = V.Position;
         const FLOAT D[3] = { P[0] - Origin[0], P[1] - Origin[1], P[2] - Origin[2] };
-        DOUBLE Num = McdDot(D, Axis);
+        DOUBLE Num = McdDotSecondLast(D, Axis);
         if (Num + 2.5e-4f < *T)
         {
             McdCopy(Point, P);
@@ -1969,10 +1990,10 @@ namespace
         const FLOAT RawSq = static_cast<FLOAT>(Raw[2] * RawZ + Raw[1] * Raw[1] + Raw[0] * Raw[0]);
         const FLOAT U[3] = { static_cast<FLOAT>(Raw[0] * E.InvLength), static_cast<FLOAT>(Raw[1] * E.InvLength), RawZ * E.InvLength };
         const FLOAT R[3] = { P[0] - Origin[0], P[1] - Origin[1], P[2] - Origin[2] };
-        const DOUBLE AlongSum = McdDot(U, Axis);
+        const DOUBLE AlongSum = McdDotDown(U, Axis);
         const FLOAT Along = static_cast<FLOAT>(AlongSum);
         const DOUBLE Det = 1. - AlongSum * Along;
-        const FLOAT RU = static_cast<FLOAT>(McdDot(R, U));
+        const FLOAT RU = static_cast<FLOAT>(McdDotDown(R, U));
         const UBOOL Parallel = Det <= 2.5e-4f;
         const FLOAT T0 = *T;
         INT Best = -1;
@@ -1981,7 +2002,7 @@ namespace
         DOUBLE Num = T1;
         if (!Parallel)
         {
-            Num = (McdDot(R, Axis) - static_cast<DOUBLE>(RU) * Along) / Det;
+            Num = (McdDotDown(R, Axis) - static_cast<DOUBLE>(RU) * Along) / Det;
             if (Num + 2.5e-4f < T0)
             {
                 McdCopy(Point, P);
@@ -2212,12 +2233,14 @@ namespace
         const McdConvexHullFace* Faces = Hull->Faces;
         INT Kind = 2;
         INT BestFace = 0;
-        FLOAT Best = static_cast<FLOAT>(McdSegmentPlaneDepth(Origin, Axis, T0, T1, McdFaceVertex(Hull, 0), Faces[0].Normal, T));
+        FLOAT Best = static_cast<FLOAT>(McdSegmentPlaneDepth(McdDotSecondLast(Axis, Faces[0].Normal), Origin, T0, T1,
+            McdFaceVertex(Hull, 0), Faces[0].Normal, T));
         McdCopy(Normal, Faces[0].Normal);
         for (INT f = 1; f < Hull->NumFaces; f++)
         {
             FLOAT FaceT;
-            const DOUBLE D = McdSegmentPlaneDepth(Origin, Axis, T0, T1, McdFaceVertex(Hull, f), Faces[f].Normal, &FaceT);
+            const DOUBLE D = McdSegmentPlaneDepth(McdDotDown(Axis, Faces[f].Normal), Origin, T0, T1, McdFaceVertex(Hull, f),
+                Faces[f].Normal, &FaceT);
             if (Best < D)
             {
                 Best = static_cast<FLOAT>(D);
@@ -2250,7 +2273,7 @@ namespace
                 const DOUBLE Away = static_cast<DOUBLE>(Place) - P[i];
                 W[i] = static_cast<FLOAT>(static_cast<DOUBLE>(U[i]) * -S + (i == 2 ? Away : static_cast<FLOAT>(Away)));
             }
-            const FLOAT DistSq = static_cast<FLOAT>(McdDot(W, W));
+            const FLOAT DistSq = static_cast<FLOAT>(McdDotDown(W, W));
             const FLOAT* NN = Faces[E.Neighbor].Normal;
             const FLOAT* NF = Faces[E.Face].Normal;
             const DOUBLE OutX = static_cast<DOUBLE>(NF[0]) + NN[0];
@@ -2296,7 +2319,7 @@ namespace
                     W[2] = W[2] * -1.f;
                 }
             }
-            const DOUBLE WAlong = McdDot(W, Axis);
+            const DOUBLE WAlong = McdDotDown(W, Axis);
             const FLOAT Low = static_cast<FLOAT>((WAlong < 0. ? T1 : T0) * WAlong + static_cast<DOUBLE>(W[2]) * Origin[2]
                 + static_cast<DOUBLE>(W[1]) * Origin[1] + static_cast<DOUBLE>(W[0]) * Origin[0]);
             INT Vertex;
@@ -2330,24 +2353,25 @@ namespace
             Edge = Hull->VertexEdges[k];
             auto Rise = [Hull, Edges, P, N](INT e) {
                 const FLOAT* H = Hull->Vertices[Edges[e].Head].Position;
-                return (H[0] - P[0]) * N[0] + (H[1] - P[1]) * N[1] + (H[2] - P[2]) * N[2];
+                return (static_cast<DOUBLE>(H[2]) - P[2]) * N[2] + (static_cast<DOUBLE>(H[1]) - P[1]) * N[1]
+                    + (static_cast<DOUBLE>(H[0]) - P[0]) * N[0];
             };
-            Best = Rise(Edge);
+            Best = static_cast<FLOAT>(Rise(Edge));
             for (k++; k < Hull->Vertices[Vertex + 1].FirstEdge; k++)
             {
                 const INT e = Hull->VertexEdges[k];
-                const FLOAT D = Rise(e);
-                if (Best - Tolerance < D)
+                const DOUBLE D = Rise(e);
+                if (static_cast<DOUBLE>(Best) - Tolerance < D)
                 {
                     Edge = e;
-                    Best = D;
+                    Best = static_cast<FLOAT>(D);
                 }
             }
         } while (Tolerance < Best);
         if (Best >= -Tolerance)
         {
             const INT Face = Edges[Edge].Neighbor;
-            if (McdDot(N, Hull->Faces[Face].Normal) >= 1.f - Tolerance)
+            if (McdDotDown(N, Hull->Faces[Face].Normal) >= 1. - Tolerance)
             {
                 *Feature = Face;
                 return 2;
@@ -2374,7 +2398,7 @@ namespace
         {
             const INT Vertex = McdVertexSetPop(&Set);
             const FLOAT* P = Hull->Vertices[Vertex].Position;
-            const FLOAT Dist = N[0] * P[0] + P[2] * N[2] + P[1] * N[1];
+            const FLOAT Dist = static_cast<FLOAT>(McdDotDown(N, P));
             if (Flags & 2)
             {
                 McdCopy(Out + *Count * 3, P);
@@ -2386,21 +2410,21 @@ namespace
             {
                 const INT Neighbor = McdConvexHullGetVertexNeighbor(Hull, Vertex, i);
                 const FLOAT* Q = Hull->Vertices[Neighbor].Position;
-                const FLOAT NeighborDist = N[0] * Q[0] + Q[2] * N[2] + Q[1] * N[1];
-                if (NeighborDist >= D)
+                const DOUBLE Along = McdDotDown(N, Q);
+                const FLOAT NeighborDist = static_cast<FLOAT>(Along);
+                if (Along >= D)
                 {
                     McdVertexSetAdd(&Set, Neighbor);
                     continue;
                 }
                 if (!(Flags & 1))
                     continue;
-                const FLOAT Span = Dist - NeighborDist;
-                const FLOAT TQ = (Dist - D) / Span;
-                const FLOAT TP = (D - NeighborDist) / Span;
+                const DOUBLE Span = static_cast<DOUBLE>(Dist) - NeighborDist;
+                const DOUBLE TQ = (static_cast<DOUBLE>(Dist) - D) / Span;
+                const DOUBLE TP = (static_cast<DOUBLE>(D) - NeighborDist) / Span;
                 FLOAT* Point = Out + *Count * 3;
-                Point[2] = TP * P[2] + TQ * Q[2];
-                Point[0] = TP * P[0] + TQ * Q[0];
-                Point[1] = TP * P[1] + TQ * Q[1];
+                for (INT a = 0; a < 3; a++)
+                    Point[a] = static_cast<FLOAT>(TP * P[a] + static_cast<FLOAT>(TQ * Q[a]));
                 if (*Count != 0 && McdNearlyEqual3(Point, Point - 3))
                     continue;
                 if (++*Count == Max)
@@ -2426,12 +2450,13 @@ namespace
             for (INT a = 0; a < 3; a++)
                 Edges[i][a] = B[a] - A[a];
         }
-        const FLOAT PlaneD = V[0][0] * TriN[0] + V[0][1] * TriN[1] + V[0][2] * TriN[2] - Fatness;
+        const FLOAT PlaneD = static_cast<FLOAT>(McdDotDown(V[0], TriN) - Fatness);
         INT Vertex;
         // the separating plane is Normal . x = Offset
         FLOAT Offset = -McdConvexHullSupport(Hull, TriN, -1, FLT_MAX, &Vertex);
-        FLOAT Best = Offset + PlaneD;
-        if (Best >= Padding)
+        const DOUBLE Gap0 = static_cast<DOUBLE>(Offset) + PlaneD;
+        FLOAT Best = static_cast<FLOAT>(Gap0);
+        if (Gap0 >= Padding)
             return;
         FLOAT Normal[3] = { TriN[0] * -1.f, TriN[1] * -1.f, TriN[2] * -1.f };
         for (INT i = 0; i < 3; i++)
@@ -2439,28 +2464,30 @@ namespace
             FLOAT Dir[3];
             FLOAT T;
             INT Type;
-            FLOAT Depth = McdSegmentHullPenetration(V[i], Edges[i], 0.f, 1.f, Hull, Dir, &T, &Type) - Fatness;
+            DOUBLE Depth = static_cast<DOUBLE>(McdSegmentHullPenetration(V[i], Edges[i], 0.f, 1.f, Hull, Dir, &T, &Type)) - Fatness;
             // a way out that turns into the triangle along the next edge is shortened by it
-            FLOAT Turn;
+            DOUBLE Turn;
             // the original tests T > 0 || T < 1 here, which only fails when T is NaN
             if (!std::isnan(T))
-                Turn = McdDot(Dir, Edges[(1 << i) & 3]);
-            else if (McdDot(Dir, Edges[i]) >= 0.f)
-                Turn = -McdDot(Dir, Edges[(i + 2) % 3]);
+                Turn = McdDotDown(Dir, Edges[(1 << i) & 3]);
+            else if (McdDot(Dir, Edges[i]) >= 0.)
+                Turn = -McdDotDown(Dir, Edges[(i + 2) % 3]);
             else
-                Turn = McdDot(Dir, Edges[(1 << i) & 3]);
-            if (Turn < 0.f)
+                Turn = McdDotDown(Dir, Edges[(1 << i) & 3]);
+            if (Turn < 0.)
                 Depth = Turn + Depth;
             if (Depth - Best > 2.5e-4f)
             {
                 if (Depth >= Padding)
                     return;
-                Best = Depth;
+                Best = static_cast<FLOAT>(Depth);
                 Normal[0] = Dir[0] * -1.f;
                 Normal[1] = Dir[1] * -1.f;
                 Normal[2] = Dir[2] * -1.f;
-                const FLOAT P[3] = { T * Edges[i][0] + V[i][0], T * Edges[i][1] + V[i][1], T * Edges[i][2] + V[i][2] };
-                Offset = McdDot(P, Normal) + Depth;
+                DOUBLE P[3];
+                for (INT a = 0; a < 3; a++)
+                    P[a] = static_cast<DOUBLE>(T) * Edges[i][a] + V[i][a];
+                Offset = static_cast<FLOAT>(P[2] * Normal[2] + P[1] * Normal[1] + P[0] * Normal[0] + Depth);
             }
         }
         const INT First = Result->ContactCount;
@@ -2482,10 +2509,13 @@ namespace
                 for (; k < 3; k++)
                 {
                     const FLOAT* E = Edges[k];
-                    const FLOAT R[3] = { P[0] - V[k][0], P[1] - V[k][1], P[2] - V[k][2] };
-                    const FLOAT C[3] = { R[1] * E[2] - R[2] * E[1], R[2] * E[0] - R[0] * E[2], R[0] * E[1] - R[1] * E[0] };
-                    const FLOAT Side = C[0] * TriN[0] + C[2] * TriN[2] + C[1] * TriN[1];
-                    if (Side > 0.f || Side * Side < (E[0] * E[0] + E[1] * E[1] + E[2] * E[2]) * Padding * Padding)
+                    const DOUBLE R[3] = { static_cast<DOUBLE>(P[0]) - V[k][0], static_cast<DOUBLE>(P[1]) - V[k][1],
+                        static_cast<DOUBLE>(P[2]) - V[k][2] };
+                    const FLOAT C0 = static_cast<FLOAT>(R[1] * E[2] - R[2] * E[1]);
+                    const FLOAT C1 = static_cast<FLOAT>(R[2] * E[0] - R[0] * E[2]);
+                    const DOUBLE Side = (R[0] * E[1] - R[1] * E[0]) * TriN[2] + static_cast<DOUBLE>(C1) * TriN[1]
+                        + static_cast<DOUBLE>(C0) * TriN[0];
+                    if (Side > 0. || Side * Side < McdDotDown(E, E) * Padding * Padding)
                         break;
                 }
                 if (k != 3)
@@ -2501,46 +2531,49 @@ namespace
             if (!((Tri->Flags >> (i + 2)) & 1))
                 continue;
             FLOAT Dir[3] = { Edges[i][0], Edges[i][1], Edges[i][2] };
-            FLOAT Length = Dir[0] * Dir[0] + Dir[1] * Dir[1] + Dir[2] * Dir[2];
-            if (Length <= 0.f)
+            const DOUBLE LengthSq = McdDot(Dir, Dir);
+            FLOAT Length = 0.f;
+            if (LengthSq > 0.)
+            {
+                Length = static_cast<FLOAT>(sqrt(LengthSq));
+                const DOUBLE Scale = 1. / Length;
+                for (INT a = 0; a < 3; a++)
+                    Dir[a] = static_cast<FLOAT>(Dir[a] * Scale);
+            }
+            else
             {
                 Dir[0] = 1.f;
                 Dir[1] = 0.f;
                 Dir[2] = 0.f;
-                Length = 0.f;
-            }
-            else
-            {
-                Length = sqrtf(Length);
-                const FLOAT Scale = 1.f / Length;
-                Dir[0] = Scale * Dir[0];
-                Dir[1] = Dir[1] * Scale;
-                Dir[2] = Dir[2] * Scale;
             }
             FLOAT Closest[3];
             FLOAT T;
             INT Type;
             FLOAT Span = McdSegmentHullClosest(Hull, V[i], Dir, 0.f, Length, Closest, &T, &Type);
             const INT Dims = (T <= 0.f || T >= Length) ? 0 : 1;
-            FLOAT P[3] = { Dir[0] * T + V[i][0], Dir[1] * T + V[i][1], Dir[2] * T + V[i][2] };
-            const FLOAT Gap[3] = { Closest[0] - P[0], Closest[1] - P[1], Closest[2] - P[2] };
-            if (Gap[0] * Gap[0] + Gap[1] * Gap[1] + Gap[2] * Gap[2] >= Fatness * Fatness + Padding)
+            FLOAT P[3];
+            McdCopy(P, V[i]);
+            McdAddScaled(P, T, Dir);
+            const DOUBLE Gap[3] = { static_cast<DOUBLE>(Closest[0]) - P[0], static_cast<DOUBLE>(Closest[1]) - P[1],
+                static_cast<DOUBLE>(Closest[2]) - P[2] };
+            if (Gap[0] * Gap[0] + Gap[2] * Gap[2] + Gap[1] * Gap[1] >= static_cast<DOUBLE>(Fatness) * Fatness + Padding)
                 continue;
             if (T == 0.f)
             {
                 McdAddScaled(P, Span, Dir);
                 Span = 0.f;
             }
-            FLOAT Separation = Offset - (P[2] * Normal[2] + P[1] * Normal[1] + P[0] * Normal[0]);
-            if (Separation < Padding)
+            const DOUBLE Gap0 = Offset - McdDotDown(P, Normal);
+            const FLOAT Separation = static_cast<FLOAT>(Gap0);
+            if (Gap0 < Padding)
                 McdResultAddContact(P, Normal, Separation, Dims, Type, nullptr, 0.f, TM, Result);
             if (Span > 0.f)
             {
-                Separation = Separation - McdDot(Dir, Normal) * Span;
-                if (Separation < Padding)
+                const DOUBLE Gap1 = Separation - McdDotDown(Dir, Normal) * Span;
+                if (Gap1 < Padding)
                 {
                     McdAddScaled(P, Span, Dir);
-                    McdResultAddContact(P, Normal, Separation, Dims, Type, nullptr, 0.f, TM, Result);
+                    McdResultAddContact(P, Normal, static_cast<FLOAT>(Gap1), Dims, Type, nullptr, 0.f, TM, Result);
                 }
             }
         }
@@ -2588,43 +2621,48 @@ INT McdSphylConvexMeshIntersect(McdModelPair* Pair, McdIntersectResult* Result)
     Result->ContactCount = 0;
     Result->Touch = 0;
     const FLOAT LocalAxis[3] = {
-        TM2[2] * Axis[2] + Axis[0] * TM2[0] + Axis[1] * TM2[1],
-        Axis[1] * TM2[5] + TM2[6] * Axis[2] + Axis[0] * TM2[4],
-        Axis[1] * TM2[9] + Axis[0] * TM2[8] + TM2[10] * Axis[2],
+        static_cast<FLOAT>(McdDot(Axis, TM2)),
+        static_cast<FLOAT>(McdDotSecondLast(Axis, TM2 + 4)),
+        static_cast<FLOAT>(McdDotSecondLast(Axis, TM2 + 8)),
     };
-    const FLOAT D[3] = { TM1[12] - TM2[12], TM1[13] - TM2[13], TM1[14] - TM2[14] };
+    const DOUBLE D[3] = { static_cast<DOUBLE>(TM1[12]) - TM2[12], static_cast<DOUBLE>(TM1[13]) - TM2[13],
+        static_cast<DOUBLE>(TM1[14]) - TM2[14] };
     const FLOAT Origin[3] = {
-        D[1] * TM2[1] + D[2] * TM2[2] + D[0] * TM2[0],
-        D[1] * TM2[5] + D[2] * TM2[6] + D[0] * TM2[4],
-        D[0] * TM2[8] + D[1] * TM2[9] + D[2] * TM2[10],
+        static_cast<FLOAT>(D[0] * TM2[0] + D[2] * TM2[2] + D[1] * TM2[1]),
+        static_cast<FLOAT>(D[0] * TM2[4] + D[2] * TM2[6] + D[1] * TM2[5]),
+        static_cast<FLOAT>(D[2] * TM2[10] + D[1] * TM2[9] + D[0] * TM2[8]),
     };
     FLOAT Closest[3];
     FLOAT T;
     INT Type;
     const FLOAT Span = McdSegmentHullClosest(&Mesh->Hull, Origin, LocalAxis, -Sphyl->HalfHeight, Sphyl->HalfHeight, Closest,
         &T, &Type);
-    FLOAT Normal[3];
-    for (INT i = 0; i < 3; i++)
-        Normal[i] = (LocalAxis[i] * T + Origin[i]) - Closest[i];
-    FLOAT Dist = Normal[0] * Normal[0] + Normal[1] * Normal[1] + Normal[2] * Normal[2];
-    if (Dist <= Padding * Padding)
+    // pc (engine 0x105cf000): the third component of the segment's point is rounded before the hull's is taken from it,
+    // and its square is the unrounded difference by the rounded one
+    const DOUBLE NormalZ = static_cast<DOUBLE>(static_cast<FLOAT>(static_cast<DOUBLE>(LocalAxis[2]) * T + Origin[2])) - Closest[2];
+    const FLOAT RoundZ = static_cast<FLOAT>(NormalZ);
+    FLOAT Normal[3] = { static_cast<FLOAT>(static_cast<DOUBLE>(LocalAxis[0]) * T + Origin[0] - Closest[0]),
+        static_cast<FLOAT>(static_cast<DOUBLE>(LocalAxis[1]) * T + Origin[1] - Closest[1]), RoundZ };
+    DOUBLE Dist = NormalZ * RoundZ + static_cast<DOUBLE>(Normal[1]) * Normal[1] + static_cast<DOUBLE>(Normal[0]) * Normal[0];
+    if (!(Dist > static_cast<DOUBLE>(Padding) * Padding))
         Dist = McdSegmentHullPenetration(Origin, LocalAxis, -Sphyl->HalfHeight, Sphyl->HalfHeight, &Mesh->Hull, Normal, &T, &Type);
     else
     {
-        const FLOAT Inverse = 1.f / sqrtf(Dist);
+        const DOUBLE Inverse = 1. / sqrt(Dist);
+        const FLOAT Scale = static_cast<FLOAT>(Inverse);
         Dist = Inverse * Dist;
-        Normal[0] = Normal[0] * Inverse;
-        Normal[1] = Normal[1] * Inverse;
-        Normal[2] = Normal[2] * Inverse;
+        Normal[0] = Normal[0] * Scale;
+        Normal[1] = Normal[1] * Scale;
+        Normal[2] = Normal[2] * Scale;
     }
-    const FLOAT Separation = Dist - (Sphyl->Radius + Mesh->Fatness);
+    const DOUBLE Separation = Dist - (static_cast<DOUBLE>(Sphyl->Radius) + Mesh->Fatness);
     if (Separation < Padding)
     {
         McdAddScaled(Closest, Mesh->Fatness, Normal);
         Result->Normal[0] = 0.f;
         Result->Normal[1] = 0.f;
         Result->Normal[2] = 0.f;
-        McdResultAddContact(Closest, Normal, Separation, 3, Type, Axis, Span, TM2, Result);
+        McdResultAddContact(Closest, Normal, static_cast<FLOAT>(Separation), 3, Type, Axis, Span, TM2, Result);
     }
     return Result->Touch;
 }
@@ -2646,22 +2684,27 @@ INT McdConvexMeshTriangleListIntersect(McdModelPair* Pair, McdIntersectResult* R
     FLOAT R[3][3];
     for (INT i = 0; i < 3; i++)
         for (INT j = 0; j < 3; j++)
-            R[i][j] = TM2[j * 4] * TM1[i * 4] + TM1[i * 4 + 1] * TM2[j * 4 + 1] + TM2[j * 4 + 2] * TM1[i * 4 + 2];
-    const FLOAT D[3] = { TM2[12] - TM1[12], TM2[13] - TM1[13], TM2[14] - TM1[14] };
-    FLOAT Offset[3];
-    for (INT i = 0; i < 3; i++)
-        Offset[i] = D[1] * TM1[i * 4 + 1] + D[2] * TM1[i * 4 + 2] + D[0] * TM1[i * 4];
-    auto ToMesh = [&R](FLOAT* Out, const FLOAT* In) {
+            R[i][j] = static_cast<FLOAT>(i + 2 * j == 2 ? McdDotSecondLast(TM2 + j * 4, TM1 + i * 4) : McdDotDown(TM2 + j * 4, TM1 + i * 4));
+    const DOUBLE D[3] = { static_cast<DOUBLE>(TM2[12]) - TM1[12], static_cast<DOUBLE>(TM2[13]) - TM1[13],
+        static_cast<DOUBLE>(TM2[14]) - TM1[14] };
+    const FLOAT Offset[3] = {
+        static_cast<FLOAT>(D[0] * TM1[0] + D[2] * TM1[2] + D[1] * TM1[1]),
+        static_cast<FLOAT>(D[0] * TM1[4] + D[2] * TM1[6] + D[1] * TM1[5]),
+        static_cast<FLOAT>(D[2] * TM1[10] + D[1] * TM1[9] + D[0] * TM1[8]),
+    };
+    // Down picks the components whose sum starts from the third product (it only moves the last bit)
+    auto ToMesh = [&R, &Offset](FLOAT* Out, const FLOAT* In, INT Down) {
         for (INT i = 0; i < 3; i++)
-            Out[i] = R[i][1] * In[1] + R[i][2] * In[2] + R[i][0] * In[0];
+            Out[i] = static_cast<FLOAT>(((Down >> i) & 1 ? McdDotDown(R[i], In) : McdDotSecondLast(R[i], In)) + Offset[i]);
     };
     FLOAT Center[3];
     FLOAT Radius;
     McdConvexMeshGetBSphere(Mesh, Center, &Radius);
-    const FLOAT C[3] = { Center[0] - Offset[0], Center[1] - Offset[1], Center[2] - Offset[2] };
+    const DOUBLE C[3] = { static_cast<DOUBLE>(Center[0]) - Offset[0], static_cast<DOUBLE>(Center[1]) - Offset[1],
+        static_cast<DOUBLE>(Center[2]) - Offset[2] };
     FLOAT LocalCenter[3];
     for (INT j = 0; j < 3; j++)
-        LocalCenter[j] = C[0] * R[0][j] + R[1][j] * C[1] + R[2][j] * C[2];
+        LocalCenter[j] = static_cast<FLOAT>(R[2][j] * C[2] + R[1][j] * C[1] + R[0][j] * C[0]);
     // the xbox allocates the triangles on the stack
     TArray<McdUserTriangle> Triangles;
     Triangles.Add(List->MaxTriangles);
@@ -2700,15 +2743,18 @@ INT McdConvexMeshTriangleListIntersect(McdModelPair* Pair, McdIntersectResult* R
         Tri.Normal = N;
         Tri.Data = In.Data;
         Tri.Flags = In.Flags;
-        ToMesh(N, In.Normal);
-        ToMesh(V0, In.Vertices[0]);
-        for (INT i = 0; i < 3; i++)
-            V0[i] += Offset[i];
-        if (!(In.Flags & 2) || (Center[1] - V0[1]) * N[1] + (Center[2] - V0[2]) * N[2] + (Center[0] - V0[0]) * N[0] >= 0.f)
+        N[0] = static_cast<FLOAT>(McdDotSecondLast(R[0], In.Normal));
+        N[1] = static_cast<FLOAT>(McdDotSecondLast(R[1], In.Normal));
+        N[2] = static_cast<FLOAT>(McdDotDown(R[2], In.Normal));
+        ToMesh(V0, In.Vertices[0], 0);
+        if (!(In.Flags & 2)
+            || (static_cast<DOUBLE>(Center[2]) - V0[2]) * N[2] + (static_cast<DOUBLE>(Center[1]) - V0[1]) * N[1]
+                    + (static_cast<DOUBLE>(Center[0]) - V0[0]) * N[0]
+                >= 0.)
         {
             // reversed, so that the normal faces away from the mesh; the flags of the first and last edges swap too
-            ToMesh(V2, In.Vertices[1]);
-            ToMesh(V1, In.Vertices[2]);
+            ToMesh(V2, In.Vertices[1], 4);
+            ToMesh(V1, In.Vertices[2], 0);
             N[0] = N[0] * -1.f;
             N[1] = N[1] * -1.f;
             N[2] = N[2] * -1.f;
@@ -2716,13 +2762,8 @@ INT McdConvexMeshTriangleListIntersect(McdModelPair* Pair, McdIntersectResult* R
         }
         else
         {
-            ToMesh(V1, In.Vertices[1]);
-            ToMesh(V2, In.Vertices[2]);
-        }
-        for (INT i = 0; i < 3; i++)
-        {
-            V2[i] += Offset[i];
-            V1[i] += Offset[i];
+            ToMesh(V1, In.Vertices[1], 1);
+            ToMesh(V2, In.Vertices[2], 1);
         }
         UBOOL bOutside = 0;
         for (INT i = 0; i < 3 && !bOutside; i++)
@@ -2732,13 +2773,11 @@ INT McdConvexMeshTriangleListIntersect(McdModelPair* Pair, McdIntersectResult* R
             continue;
         McdConvexHullTriangleIntersect(&Tri, &Mesh->Hull, Mesh->Fatness, TM1, Padding, Result);
     }
-    const FLOAT LengthSq = Result->Normal[0] * Result->Normal[0] + Result->Normal[1] * Result->Normal[1]
-        + Result->Normal[2] * Result->Normal[2];
+    const DOUBLE LengthSq = McdDotDown(Result->Normal, Result->Normal);
     if (LengthSq <= 1.44e-14f)
         return Result->Touch;
-    const FLOAT Scale = 1.f / sqrtf(LengthSq);
-    Result->Normal[0] = Scale * Result->Normal[0];
-    Result->Normal[1] = Scale * Result->Normal[1];
-    Result->Normal[2] = Scale * Result->Normal[2];
+    const DOUBLE Scale = 1. / sqrt(LengthSq);
+    for (INT i = 0; i < 3; i++)
+        Result->Normal[i] = static_cast<FLOAT>(Scale * Result->Normal[i]);
     return Result->Touch;
 }

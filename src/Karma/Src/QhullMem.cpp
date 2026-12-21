@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <cstring>
 
+#include "PCSort.h"
 #include "Qhull.h"
 
 qhmemT qhmem;
@@ -148,7 +149,7 @@ void qh_meminitbuffers(int tracelevel, int alignment, int numsizes, int bufsize,
 // 0x001d87c0. sorts the sizes and builds the table from a byte size to its free list.
 void qh_memsetup()
 {
-    MeSort(qhmem.sizetable, qhmem.TABLEsize, sizeof(int), qh_intcompare);
+    PCQsort(qhmem.sizetable, qhmem.TABLEsize, sizeof(int), qh_intcompare);
     qhmem.LASTsize = qhmem.sizetable[qhmem.TABLEsize - 1];
     if (qhmem.LASTsize >= qhmem.BUFsize || qhmem.LASTsize >= qhmem.BUFinit)
     {

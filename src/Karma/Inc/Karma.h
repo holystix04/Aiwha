@@ -800,8 +800,6 @@ INT MeAssetDBXMLReadKarma(MeXMLElement* Element, void* Context);
 void MeMatrix4TMCompose(FLOAT* Out, const FLOAT* A, const FLOAT* B);
 // Out is A followed by B for any 4x4 matrices
 void MeMatrix4MultiplyMatrix(FLOAT* Out, const FLOAT* A, const FLOAT* B);
-// qsort with equal elements in the order the pc's runtime leaves them (name invented)
-void MeSort(void* Base, INT Count, INT Width, INT (*Compare)(const void*, const void*));
 void MultiplyMatrix3(const FLOAT* A, const FLOAT* B, FLOAT* Result);
 void MeMatrix4TMTransform(FLOAT* Out, const FLOAT* TM, const FLOAT* V);
 void MeMatrix4TMInverseTransform(FLOAT* Out, const FLOAT* TM, const FLOAT* V);
