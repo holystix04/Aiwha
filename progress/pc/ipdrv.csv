@@ -136,7 +136,7 @@ address,size,status,xbox,how,name
 107048f0,169,same,00233661,calls,FTcpLink::FTcpLink(void)
 10704999,20,library,,,Catch@10704999
 107049ad,30,library,,,Catch@107049ad
-107049d0,172,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: a link on a connected socket; the matcher paired it with the default constructor. nothing on the pc calls it",FTcpLink::FTcpLink(struct FSocketData)
+107049d0,172,changed,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: written in the port: a link on a connected socket; the matcher paired it with the default constructor. nothing on the pc calls it",FTcpLink::FTcpLink(struct FSocketData)
 10704a7c,20,library,,,Catch@10704a7c
 10704a90,30,library,,,Catch@10704a90
 10704ab0,254,changed,002336df,"name: strings +0 -7; calls 3/9; vcalls -0x0 -0xc; code 0.34; reviewed: binds the address getlocalbindaddr gives, where the xbox bound any under system link; both builds log it to GWarn, which our source now does too",virtual FTcpLink::Listen(int)
@@ -165,7 +165,7 @@ address,size,status,xbox,how,name
 10705850,155,same,00234048,name,FUdpLink::FUdpLink(void)
 107058eb,20,library,,,Catch@107058eb
 107058ff,30,library,,,Catch@107058ff
-10705920,70,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: a link on a socket someone else owns. nothing on the pc calls it",FUdpLink::FUdpLink(struct FSocketData)
+10705920,70,changed,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: written in the port: a link on a socket someone else owns. nothing on the pc calls it",FUdpLink::FUdpLink(struct FSocketData)
 10705970,245,changed,002340aa,"name: strings +0 -7; calls 3/6; vcalls -0x0 -0xc; code 0.29; reviewed: binds the address getlocalbindaddr gives, where the xbox bound any under system link",virtual FUdpLink::BindPort(int)
 10705a65,20,library,,,Catch@10705a65
 10705a79,29,library,,,Catch@10705a79
@@ -246,7 +246,7 @@ address,size,status,xbox,how,name
 107071e0,113,same,0023170b,calls,ATcpLink::Opened(void)
 10707260,113,same,00231742,calls,ATcpLink::Closed(void)
 107072e0,168,inline,,inlined into ATcpLink::PollConnections on the Xbox,"ATcpLink::ReceivedBinary(int, unsigned char *)"
-10707390,6,inline,,"in our source, but no Xbox function matched; reviewed: DECLARE_CLASS in our headers makes it",static ATcpLink::StaticClass(void)
+10707390,6,inline,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: DECLARE_CLASS in our headers makes it",static ATcpLink::StaticClass(void)
 107073a0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static ATcpLink::StaticPackageName(void)
 107073b0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static ATcpLink::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 107073e0,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static ATcpLink::operator new(unsigned int, enum EInternal *)"
@@ -637,7 +637,7 @@ address,size,status,xbox,how,name
 10711be0,759,changed,0022bd1b,name: strings +0 -6; calls 20/26; vcalls -0xc -0x0; code 0.45; reviewed: binds getlocalbindaddr's address and lets clients take any port; the xbox gave clients ports from 2000 and bound any under system link,"UTcpNetDriver::InitBase(int, class FNetworkNotify *, class FURL &, class FString &)"
 10711ed7,20,library,,,Catch@10711ed7
 10711eeb,30,library,,,Catch@10711eeb
-10711f10,101,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: the socket's address and port. nothing on the pc calls it",UTcpNetDriver::GetSocketData(void)
+10711f10,101,changed,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: written in the port: the socket's address and port. nothing on the pc calls it",UTcpNetDriver::GetSocketData(void)
 10711f80,300,same,001709ed,calls,TArray::Realloc
 10712080,20,library,,,Catch@10712080
 10712094,29,library,,,Catch@10712094

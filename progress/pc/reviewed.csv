@@ -2191,7 +2191,7 @@ engine.dll,105260a0,changed,"the same legacy triangle, material and version step
 engine.dll,1053d4e0,same,"checked by hand: drops each projector's render info reference and frees the entry, as ours"
 engine.dll,10514a90,same,"checked by hand: cylinder collision unless the owner is a karma ragdoll, as ours"
 engine.dll,10507ed0,same,"checked by hand: clearing removes every director but the scaling ones, as ours"
-engine.dll,104c0de0,same,"checked by hand: UObject::Serialize then the revision dword, as the xbox's 0003ef5d (paired with UVertexStreamBase::Serialize, which calls it); our source has no URenderResource::Serialize"
+engine.dll,104c0de0,same,"checked by hand: UObject::Serialize then the revision dword, as the xbox's 0003ef5d (paired with UVertexStreamBase::Serialize, which calls it); ours is URenderResource::Serialize in UnRenderResource.cpp"
 engine.dll,105199c0,same,"checked by hand: our ConvertLegacyData; the pc adds logs behind a debug flag that is off"
 engine.dll,10518580,same,"checked by hand: the pc adds a log line behind a debug flag that is off"
 engine.dll,10563740,same,"checked by hand: the same profile commands and DEVICE=, NAME=, GAMEPADINDEX= and CURRENT= options as our FProfileManager::Exec"
@@ -2512,9 +2512,7 @@ core.dll,1016f0a0,same,port: FFileManagerWindows::CreateFileReader; the port's f
 core.dll,1016f440,same,port: FFileManagerWindows's file reader; the port's file manager reads through the host
 core.dll,1016f7d0,same,"port: FFileManagerWindows::CreateFileWriter: read-only files made writable, append, no replace, shared read; the port's file manager takes the same flags"
 core.dll,10170ae0,changed,names the version of windows in GMachineOS and GRunningOS and logs it; the xbox names the xbox. written in Core.cpp from the host
-core.dll,10171110,changed,"also logs the page size, processor count and memory (GPageSize, GProcessorCount, GPhysicalMemory) and sets a ctrl-c handler that posts a quit; written in UnMisc.cpp from the host, whose own handlers quit"
-core.dll,10171825,changed,part of appPlatformInit: measures the cpu's speed into GSecondsPerCycle and GMachineCPU; the port's cycles are the host clock's nanoseconds
-core.dll,10171b11,same,"part of appPlatformInit: -CPUSPEED= overrides the measured speed; not ported, since the port's cycle counter is the host clock"
+core.dll,10171110,changed,"with the pieces ghidra split off after each try block: also logs the page size, processor count and memory (GPageSize, GProcessorCount, GPhysicalMemory) and sets a ctrl-c handler that posts a quit; written in UnMisc.cpp from the host, whose own handlers quit. it measures the cpu's speed into GSecondsPerCycle and GMachineCPU, which the port takes from the host clock's nanoseconds, so -CPUSPEED= is not ported"
 core.dll,101725f0,same,port: FFileManagerWindows; the port's file manager has its own
 core.dll,10172b80,same,"port: LoadLibrary of the package's dll; the port's code is linked in, so every package binds, as on the xbox"
 core.dll,101737d0,changed,"RELAUNCH starts the exe again with the arguments, and MEMSTAT and MEMINFO print windows' memory; already in our source, which closes the game for RELAUNCH and leaves out the memory commands"
@@ -2697,11 +2695,6 @@ core.dll,10170250,same,port: part of the pc's pooled allocator over HeapAlloc an
 core.dll,10170390,inline,"FString::Substitute with a number, a helper of Localize's callers; the port formats the string in place"
 core.dll,10170420,inline,"FString::Substitute with a string, a helper of Localize's callers; the port formats the string in place"
 core.dll,101704b0,inline,"FString::Substitute with a string, a helper of Localize's callers; the port formats the string in place"
-core.dll,10171433,same,"part of appPlatformInit (0x10171110), which ghidra splits off: cpu, memory and the file streaming thread; see that row"
-core.dll,10171c8d,same,"part of appPlatformInit (0x10171110), which ghidra splits off: cpu, memory and the file streaming thread; see that row"
-core.dll,10171db7,same,"part of appPlatformInit (0x10171110), which ghidra splits off: cpu, memory and the file streaming thread; see that row"
-core.dll,10171e54,same,"part of appPlatformInit (0x10171110), which ghidra splits off: cpu, memory and the file streaming thread; see that row"
-core.dll,10171ebc,same,"part of appPlatformInit (0x10171110), which ghidra splits off: cpu, memory and the file streaming thread; see that row"
 core.dll,10172770,same,port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files
 core.dll,10174640,library,zlib 1.1.3
 core.dll,10174e60,library,zlib 1.1.3
@@ -3727,8 +3720,6 @@ engine.dll,104b6550,replaced,"renderer: FBspLightVertexStream::GetStreamData and
 engine.dll,104b6660,replaced,"renderer: FBspLightVertexStream::GetStreamData and its helpers, the vertices of the PC's per-light bsp pass; nothing in the port's renderer covers it yet"
 engine.dll,104b6750,inline,compiler-generated deleting destructor
 engine.dll,104b6780,inline,compiler-generated deleting destructor
-engine.dll,104b7ca0,replaced,renderer: the PC's FBspDrawList::Render; UnRenderLevel.cpp's FBspDrawList::Render (the xbox's) draws bsp for the port
-engine.dll,104bbdc0,replaced,renderer: a recursive helper of the PC's Illuminate (dynamic lighting of the level); the port lights through UnRenderLevel.cpp
 engine.dll,104c0ab0,replaced,"renderer: FVertexPool, which pools skinned and dynamic vertex streams into shared d3d buffers; nothing in the port's renderer pools them, each stream is uploaded on its own"
 engine.dll,104c0b20,replaced,"renderer: FVertexPool, which pools skinned and dynamic vertex streams into shared d3d buffers; nothing in the port's renderer pools them, each stream is uploaded on its own"
 engine.dll,104c0e70,replaced,renderer: the d3d vertex and pixel shader resources UHardwareShader makes; the port's HardwareShaderGlsl.cpp stands in for them
@@ -4822,3 +4813,4 @@ engine.dll,10575780,same,"checked by hand: the constraint half of KWorldStep's p
 engine.dll,105762b0,same,"checked by hand: as ours (McdBatchTestBucket, xbox 00082889): the warning once per type pair, the full buffer stop, the per item models and pair, the cache kept unless the pair is new, and the done count"
 engine.dll,10598c10,same,"checked by hand: as ours: a constraint takes one record of force and torque for both bodies; a contact group's contacts take one each and the group gets their sums and the summed normal force"
 engine.dll,1059aff0,changed,"checked by hand: the pc picks the integrator by the kea parameters' cpu field, which MdtWorldCreate sets from an SSE check (1059b530): 2 runs an SSE integrator (1059a650, no row of its own), anything else the plain one (1059ab20) that the xbox always runs. ours always runs the plain one, as the pc does without SSE; the SSE body was not compared"
+core.dll,10109d10,inline,"USystem's vector deleting destructor, made by the compiler: it runs ~USystem over an array or once, then frees"
