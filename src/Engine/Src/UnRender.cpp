@@ -5617,7 +5617,7 @@ static void DrawHelmetHUD(UHelmet* Helmet, UViewport* Viewport, FRenderInterface
         FLOAT Fraction = Item->FractionComplete;
         bReticle = 0;
         APawn* OwnerPawn = Owner->Pawn;
-        if (Item->ActivateItemType != 7 || (Fraction = OwnerPawn->Health / OwnerPawn->MaxHealth) < 1.f)
+        if (Item->ActivateItemType != 7 || !((Fraction = OwnerPawn->Health / OwnerPawn->MaxHealth) >= 1.f))
         {
             DrawProgressRing(Helmet, Util, 400, 300, ArgbColor(0x5cc8f0ff), ArgbColor(0xffc8f0ff), Fraction, 1.f);
             Util->SetIconColor(TargetColor(Fraction));

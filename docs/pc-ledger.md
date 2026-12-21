@@ -398,6 +398,60 @@ of that name with a base the check could compare against:
 - **`FArchiveDummySave` (1).** Only its vtable is left in the PC; every row of it is
   inline.
 
+## Fault lists
+
+`same` says nothing about our source, and reading a function twice still misses faults that
+look right on the page. Some classes of them can be listed by a script instead, from the
+machine code or the decompiled code of every matched function, and each entry then checked
+against ours. The scripts print the game's code, so they are not in the repository. This is
+what each one looks for, so that it can be written again:
+
+- **Sums in 16 bits.** Every add, subtract, shift or multiply on a 16-bit register or
+  memory operand, and every sign or zero extension of a 16-bit result. Ours is wrong where
+  it does the sum in 32 bits and then compares or halves it.
+- **Unsigned compares.** Every `ja`, `jae`, `jb` or `jbe` after an integer `cmp`, less the
+  ones that compare addresses, bound a switch or walk an array. Ours is wrong where the
+  same value is signed and can be negative or zero.
+- **Values that are not numbers.** Every division or inverse root whose operand was not
+  compared with a constant before, followed by the float compares its result reaches. A
+  compare with a value that is not a number leaves `jae` and `ja` untaken and `jb` and
+  `jbe` taken. Ours is wrong where `!(a > b)` is written as `a <= b`, or the other way
+  round. A divisor compared only with another variable still counts as unchecked.
+- **Flag bits.** Every bit a function tests or sets in a flag word, by the name our class
+  layout gives it, against the names our function and what it calls mention; then the same
+  the other way round. A bit that is on one side only is an entry.
+- **The wrong object.** Every member read and every call the PC makes through a named
+  object (`Pawn`, `Enemy`, `Anchor`), with local variables traced back to the member they
+  were read from, against the same pairs in ours; then the other way round. A member that
+  ours reaches, but never through that object, is an entry.
+
+| Class | core | engine | xinterface | xgame | gameplay | ipdrv | ctgame | ctmarkers | Checked | Wrong |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Sums in 16 bits | 22 | in #87 | 0 | 0 | 0 | 2 | in #87 | in #87 | all | 2, in #87 |
+| Unsigned compares | 19 | 19 | 3 | 1 | 0 | 0 | 0 | 0 | all | 0 |
+| Not a number | 1 | 173 | 23 | 0 | 0 | 0 | 15 | 0 | all | 18 functions |
+| Flag bits, PC only | 44 | 51 | 0 | 0 | 0 | 0 | 6 | 0 | all | 0 |
+| Flag bits, ours only | 2 | 39 | 16 | 0 | 0 | 0 | 16 | 2 | all | 0 |
+| Wrong object, PC only | 7 | 116 | 8 | 0 | 1 | 6 | 107 | 6 | all | 1 |
+| Wrong object, ours only | 5 | 178 | 15 | 1 | 0 | 19 | 79 | 2 | all | 0 |
+
+What they leave out:
+
+- A function our source has under another name, unless its comment or the ledger's note
+  gives the PC address. For flag bits that was 335 functions, about half of them library
+  code, constructors and destructors.
+- An object the script cannot name: a parameter, the result of a call, or a structure the
+  decompiler has no type for. In the two DLLs with the game's own code, half the uses have a
+  name. In `engine.dll` it is about one in seven, and nearly half are through `this`.
+- A member that ours names nowhere in the function. There are about 1,300 of these, nearly
+  all of them calls the decompiler only knows by their slot, or by the name another class has
+  for that slot. They were looked through by name, not one by one.
+
+The 18 functions matter only at the edges: a light whose inner radius is its radius, a scene
+action that takes no time, a panner without a rate, a throw without speed. The wrong object
+was `ASquadMarker::GetMarkerSpotLocation`, which asks the actor the marker is anchored to;
+ours asked the marker itself.
+
 ## Other output
 
 `progress/pc/xbox-names.csv` lists Xbox functions whose PC counterpart has a different

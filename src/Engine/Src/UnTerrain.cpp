@@ -454,22 +454,15 @@ static FLOAT LightFalloff(const FVector& ToLight, const FVector& Normal, FLOAT D
 {
     if ((ToLight | Normal) <= 0.f || Radius < Distance)
         return 0.f;
-    FLOAT Atten = 1.f - (Distance - InnerRadius) / (Radius - InnerRadius);
-    if (Atten < 0.f)
-        Atten = 0.f;
-    else if (Atten >= 1.f)
-        Atten = 1.f;
-    FLOAT Value = Atten * 2.f * ((Normal | ToLight) * (1.f / Distance));
-    if (Value < 0.f)
-        Value = 0.f;
-    else if (Value >= 1.f)
-        Value = 1.f;
+    // full on the edge of a light whose inner radius is its radius, where the sum is not a number
+    const FLOAT Atten = Clamp(1.f - (Distance - InnerRadius) / (Radius - InnerRadius), 0.f, 1.f);
+    const FLOAT Value = Clamp(Atten * 2.f * ((Normal | ToLight) * (1.f / Distance)), 0.f, 1.f);
     return Value + Value;
 }
 
 FLOAT FDynamicLight::SampleIntensity(const FVector& Point, const FVector& Normal, UBOOL bShadowed) const
 {
-    const auto Saturate = [](FLOAT V) { return V < 0.f ? 0.f : (V >= 1.f ? 1.f : V); };
+    const auto Saturate = [](FLOAT V) { return Clamp(V, 0.f, 1.f); };
     const BYTE Effect = Actor->LightEffect;
     if (Effect == 19)
     {
@@ -486,7 +479,7 @@ FLOAT FDynamicLight::SampleIntensity(const FVector& Point, const FVector& Normal
         if (Distance >= Radius || bShadowed)
             return 0.f;
         const FLOAT Value = 1.f - (ToLight.X * ToLight.X + ToLight.Y * ToLight.Y) / (Radius * Radius);
-        return (Value > 0.f ? Value : 0.f) * 2.f;
+        return (0.f >= Value ? 0.f : Value) * 2.f;
     }
     if (Effect == 13 || Effect == 20)
     {
@@ -1295,23 +1288,24 @@ static UBOOL LineCheckTriangle(ATerrainInfo* Terrain, INT X, INT Y, const FVecto
 
     const FLOAT   T = ((PlanePoint | Normal) - (End | Normal)) / ((Start - End) | Normal);
     const FVector Hit = End + (Start - End) * T;
-    if (Result.Actor && (Hit - Start).SizeSquared() >= (Result.Location - Start).SizeSquared())
+    // pc (engine 0x105355a0): a line with a place that is not a number misses, here and in the tests below
+    if (Result.Actor && !((Hit - Start).SizeSquared() < (Result.Location - Start).SizeSquared()))
         return 0;
     const FLOAT OneOverLengthSquared = 1.f / Dir.SizeSquared();
     const FLOAT Time = ((Hit - Start) | Dir) * OneOverLengthSquared;
-    if (Time < 0.f || Time > 1.f)
+    if (!(Time >= 0.f && Time <= 1.f))
         return 0;
 
     // inside all three edges, with Extent.X of slack scaled by each edge's length
     const FVector SideNormal = Normal * Sign;
     const FVector EdgeAB = (B - A) ^ SideNormal;
-    if ((Hit | EdgeAB) - (A | EdgeAB) > Extent.X)
+    if (!((Hit | EdgeAB) - (A | EdgeAB) <= Extent.X))
         return 0;
     const FVector EdgeBC = (C - B) ^ SideNormal;
-    if ((Hit | EdgeBC) - (B | EdgeBC) > Extent.X)
+    if (!((Hit | EdgeBC) - (B | EdgeBC) <= Extent.X))
         return 0;
     const FVector EdgeCA = (A - C) ^ SideNormal;
-    if ((Hit | EdgeCA) - (C | EdgeCA) > Extent.X)
+    if (!((Hit | EdgeCA) - (C | EdgeCA) <= Extent.X))
         return 0;
 
     Result.Location = Hit;

@@ -532,7 +532,7 @@ void UStateFlyingAttack::UpdateSelf(FLOAT DeltaTime)
         AddGoal(new(GetOuter()) UGOAL_Shoot(-1));
         AddGoal(new(GetOuter()) UGOAL_Goto(FlyNode, 0.f));
         const FLOAT Left = 3.f - (FlyNode->Location - P->Location).Size() / P->AirSpeed;
-        AddGoal(new(GetOuter()) UGOAL_Sleep(Left > 0.f ? Left : 0.f));
+        AddGoal(new(GetOuter()) UGOAL_Sleep(Max(0.f, Left)));
         AddGoal(new(GetOuter()) UGOAL_Shoot(0));
         AddGoal(new(GetOuter()) UGOAL_TurnTo(Enemy, 1));
         AddGoal(new(GetOuter()) UGOAL_Sleep(PostFirePauseTime));

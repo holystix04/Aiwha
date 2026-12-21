@@ -527,7 +527,7 @@ UBOOL ASquad::AdjustVelocityForSquad(APawn* P, FVector& Dir, const FLOAT& Speed)
             {
                 FLOAT MissSq;
                 const FLOAT Time = ClosestApproach(P->Location - Nearest->Location, Try * Speed - Nearest->Velocity, MissSq);
-                if (!(0.f <= Time) || !(MissSq <= RadiusSq))
+                if (0.f > Time || MissSq > RadiusSq)
                 {
                     P->AvoidanceDir = Try;
                     Dir = Try;
@@ -723,7 +723,7 @@ UBOOL AController::LineOfSightTo(AActor* Other, INT bUseLOSFlag)
     };
     if (Clear(Other->LOSTestLocation()))
         return 1;
-    if (!(1e-4f <= Other->CollisionRadius * Other->CollisionRadius / (Other->Location - View->Location).SizeSquared()))
+    if (1e-4f > Other->CollisionRadius * Other->CollisionRadius / (Other->Location - View->Location).SizeSquared())
         return 0;
 
     // the corners of the target's cylinder. the xbox ranks them by size in world space and only tries the first three.
@@ -1559,9 +1559,8 @@ FVector AActor::CalcTrajectoryVelocity(const FVector& Start, const FVector& Targ
 {
     const FLOAT HalfGravity = CurrentPhysicsVolume->Gravity.Z * -0.5f;
     const FVector Delta = Target - Start;
-    FLOAT Time = std::sqrt(Delta.X * Delta.X + Delta.Y * Delta.Y) / Speed;
-    if (Time < 0.5f)
-        Time = 0.5f;
+    // pc (engine 0x103bc07f): half a second as well when neither the distance nor the speed is anything
+    FLOAT Time = Max(std::sqrt(Delta.X * Delta.X + Delta.Y * Delta.Y) / Speed, 0.5f);
     auto Launch = [&]()
     {
         const FLOAT Scale = 1.f / Time;

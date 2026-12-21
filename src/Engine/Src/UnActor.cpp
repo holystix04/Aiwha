@@ -5258,7 +5258,7 @@ FVector AActor::SuggestFallVelocity(const FVector& Dest, const FVector& Start, F
     FLOAT NewZ = DeltaZ / Time - Time * HalfGravity;
     if (DeltaZ > 0.f && GravityZ <= DefaultGravityZ)
         NewZ += 50.f;
-    if (BaseZ <= NewZ)
+    if (!(BaseZ > NewZ))
     {
         const FLOAT MaxZ = BaseZ + JumpZ;
         if (MaxZ < NewZ)
@@ -5270,10 +5270,8 @@ FVector AActor::SuggestFallVelocity(const FVector& Dest, const FVector& Start, F
     else
     {
         // falling at BaseZ: how long until it reaches the destination's height
-        FLOAT FallTime = (appSqrt(HalfGravity * DeltaZ * 4.f + BaseZ * BaseZ) - BaseZ) / (HalfGravity * 2.f);
-        if (FallTime < 0.05f)
-            FallTime = 0.05f;
-        XYSpeed = XYDist / FallTime < MaxXYSpeed ? XYDist / FallTime : MaxXYSpeed;
+        const FLOAT FallTime = Max((appSqrt(HalfGravity * DeltaZ * 4.f + BaseZ * BaseZ) - BaseZ) / (HalfGravity * 2.f), 0.05f);
+        XYSpeed = XYDist / FallTime >= MaxXYSpeed ? MaxXYSpeed : XYDist / FallTime;
         NewZ = BaseZ;
     }
     return FVector(InvDist * DeltaX * XYSpeed, InvDist * DeltaY * XYSpeed, NewZ);
@@ -6108,7 +6106,8 @@ void ASquadMarker::execGetMarkerSpotLocation(FFrame& Stack, RESULT_DECL)
 {
     P_GET_INT(Index);
     P_FINISH;
-    *(FVector*)Result = GetMarkerSpotLocation(Index);
+    // the actor the marker is anchored to, not the marker (pc 0x104f8570)
+    *(FVector*)Result = Anchor->GetMarkerSpotLocation(Index);
 }
 
 // 0x000e4b7d. the launch velocity along R at the class's Speed, plus 0.4 of P's speed along R and TossZ upwards.

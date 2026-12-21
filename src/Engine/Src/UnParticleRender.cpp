@@ -1268,11 +1268,7 @@ INT URibbonEmitter::RenderParticles(FActorRenderData* Data, FLevelSceneNode* Sce
                         Step = 1.f / Last;
                         Position = Point + SampleBlend;
                     }
-                    U = Step * Position;
-                    if (!(U >= 0.f))
-                        U = 0.f;
-                    else if (U >= 1.f)
-                        U = 1.f;
+                    U = Clamp(Step * Position, 0.f, 1.f);
                 }
                 bFirstSegment = Point == 1 && !bDecaying;
             }
