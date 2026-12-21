@@ -284,7 +284,7 @@ struct FAutopilot
         CoverHas = 0.f;
         LainAt = 0.0;
         LookedAt = 0.0;
-        HarmAt = NextUnmet = StoodTime = DownSince = 0.0;
+        HarmAt = HarmNearAt = KillAt = NextUnmet = StoodTime = DownSince = 0.0;
         Tally = {};
         Tough.clear();
         Big.clear();
@@ -2214,6 +2214,7 @@ struct FAutopilot
         // no path reaches the goal: as far as the links go towards it, which may open what blocks the rest on the way,
         // and the goal is looked at again from there
         if (End && bGoalNoPath)
+        {
             if (ANavigationPoint* Along = LinksLeadNear(Dest))
             {
                 if (Along != End && NoSightSaid.insert(GoalKey + "/links").second)
@@ -2228,6 +2229,7 @@ struct FAutopilot
                     GLog->Logf(TEXT("AT: drive no path to %s and no links towards it: straight on, not back to %s"), GoalKey.c_str(), End->GetName());
                 End = nullptr;
             }
+        }
         // where the paths end short of an exit the game's own icon shows the way out: over crates that only a player
         // climbs (yyy_06b). from a node with a clear way at the height of a jump to a place before it, from where one more
         // jump is enough
@@ -3049,6 +3051,7 @@ struct FAutopilot
     double StoodTime = 0.0;
     INT Thinks = 0, AirThinks = 0; // looks at the level since the last status line, and those with the player in the air
     double HarmAt = 0.0; // when the player or its squad last hurt an enemy
+    double HarmNearAt = 0.0, KillAt = 0.0; // and one within 1500 units of the player, and last killed one
 
     void WatchFoes()
     {
@@ -3074,6 +3077,10 @@ struct FAutopilot
                 if (Hitter && (Hitter == Player || (Hitter->Squad && Hitter->Squad == Player->Squad)))
                 {
                     HarmAt = Now;
+                    if ((Foe->Location - Player->Location).Size() < 1500.f)
+                        HarmNearAt = Now;
+                    if (Foe->Health <= 0.f)
+                        KillAt = Now;
                     (Hitter == Player ? Tally.Dealt : Tally.Squad) += F.Health - Max(Foe->Health, 0.f);
                     if (Foe->Health <= 0.f)
                         (Hitter == Player ? Tally.Killed : Tally.SquadKilled)++;
@@ -3534,8 +3541,10 @@ struct FAutopilot
         }
         else if (Goal.Kind == FGoal::Use && UseSince && !(MarkerPressAt > 0.0 && Now - MarkerPressAt > 1.6))
             Aim = nullptr;
-        // a fight that goes well on the way is no lack of headway, for a while
-        if (HarmAt > 0.0 && Now - HarmAt < 5.0 && FoughtFor < 180.0)
+        // a fight that goes well on the way is no lack of headway, for a while. One at long range that kills nothing is
+        // not going well: on geo_01a the player stood 800 units short of the bacta's marker for four minutes, hitting
+        // droids 2000 to 2600 units off that the level kept sending, and on Tatooine's run 3300 to 4300 off
+        if (HarmAt > 0.0 && Now - HarmAt < 5.0 && FoughtFor < 180.0 && (Now - HarmNearAt < 5.0 || Now - KillAt < 30.0))
         {
             FoughtFor += Now - LastTick;
             GoalBestTime += Now - LastTick;
