@@ -673,8 +673,15 @@ struct FAutoTest
         if (!PC->Pawn && Age >= 12.0 && Now >= NextHealth)
         {
             NextHealth = Now + 3.0;
-            // the team menu takes the pad script's A, whose default is auto select
-            if (strcmp(StateName(PC), "ChooseTeam"))
+            // the team menu takes Enter, whose default is auto select (the pad's A reached it only while a
+            // controller was on, and none is by default); a dead or waiting player presses fire
+            if (!strcmp(StateName(PC), "ChooseTeam"))
+            {
+                GLog->Logf(TEXT("AT: press enter"));
+                Engine->InputEvent(Viewport, 0x0d, 1, 0.f);
+                Engine->InputEvent(Viewport, 0x0d, 5, 0.f);
+            }
+            else
                 PressFire(Engine, Viewport);
         }
         if (!bHost || !Game || !strcmp(StateName(Game), "MatchOver") || Now < NextStep || Age < 16.0)

@@ -315,6 +315,7 @@ const char* port::KeyName(int) { return nullptr; }
 void port::ReadMouseMotion(float& dx, float& dy) { dx = dy = 0.f; }
 void port::ScriptKey(int, bool) {}
 void port::ScriptMotion(float, float) {}
+void port::ScriptText(const char*) {}
 void port::SetMouseCapture(bool) {}
 // no clipboard yet, as no keyboard
 void port::SetClipboardText(const char*) {}

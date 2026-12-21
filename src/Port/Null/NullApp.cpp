@@ -51,6 +51,7 @@ const char* port::KeyName(int) { return nullptr; }
 void port::ReadMouseMotion(float& dx, float& dy) { dx = dy = 0.f; }
 void port::ScriptKey(int, bool) {}
 void port::ScriptMotion(float, float) {}
+void port::ScriptText(const char*) {}
 void port::SetMouseCapture(bool) {}
 bool port::HasFocus(int* changes)
 {
