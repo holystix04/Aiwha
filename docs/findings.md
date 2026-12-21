@@ -557,6 +557,23 @@ Geo_01a has no music on the PC either, whether it is reached from PRO and the br
 Found with `tools/smoke_maps.py --drive --campaign` from `geo_03a` on (god mode on, as in every autopilot run).
 
 - **The menus, round trip.** From the main menu with the smoke profile, LOAD GAME lists the run's `AutoSave` and `QuickSave`. A save is loaded by clicking its row and then SELECT (or by double-clicking it): `CTLoadGameMenu.SaveListOnSelect` only notes the row on the PC, and `SelectCurrentSave` loads only once a row is noted, so SELECT alone does nothing. Both saves load from the menu into `RAS_02C`. The quick save comes back at the position, view, health, progress and inventory the run had when it saved. NEW GAME opens `PRO` and plays its opening. Seen at 1024x768, with no renderer faults in the frames.
+- **How each Geonosis map ended** in the runs of 2026-12-20 (god mode on; a skip is the autopilot's `Darman` after 600 seconds, a fallback is where it could not do what the map wanted):
+
+  | Map | Ended by | Fallbacks |
+  |---|---|---|
+  | `GEO_01C` | own travel | 1 teleport (the sniper ledge) |
+  | `geo_03a` | skip, still making progress | 2 teleport, 3 kill, 1 event (`Wave01Dead`) |
+  | `GEO_03C` | own travel | 4 teleport, 2 kill |
+  | `GEO_03D` | skip | 13 teleport, 3 event, 1 kill |
+  | `GEO_04A` | skip | 1 teleport |
+  | `GEO_04B` | own travel | 2 teleport, 3 kill |
+  | `geo_04c` | skip | 15 teleport, 7 event, 1 kill |
+  | `GEO_04D` | skip | 7 teleport, 2 kill |
+  | `geo_05a` | skip | 13 teleport |
+  | `GEO_05B` | skip | 4 teleport, 1 kill |
+  | `GEO_05C` | skip | 4 teleport |
+
+  No map crashed, logged a critical error or hung, and the player was not downed. Every quick save loaded back at the state it was saved in. `geo_04c` waits for factories behind a breach door that counters open (`ActivateDoorBreach02`); the teleports there did not move the player. On `GEO_05C` the autopilot had nothing left that it saw a script wait for from about 125 seconds on; what the end of that map waits for has not been looked into.
 - **The `geo_03a` intro** holds the player in the `Briefing` state (`PlayerController.PlayerMove` only turns the view) for about 40 seconds, from an `ACTION_Briefing` until one with `bEndBriefing`. The autopilot now waits that out. It also leaves for last a goal whose waiting script goes on to another `ACTION_Briefing` without `bEndBriefing`: taken early, such a goal held the player in place for the rest of the map.
 - **Ammo.** The autopilot never picks up ammo, so on `geo_03a` its DC17m ran dry at about 180 seconds. The DC-15s sidearm alone killed nothing, and every later goal stalled until the map was skipped. It now fills a gun running low with the game's own ammo cheat (`CheatManager.Fierfek`, which calls `AllAmmo`), logs `AT: drive ammo`, and takes the gun up again. The negative counts the state lines show for the sidearm (`DC15s:-35`) are not a fault: recharging ammo counts in `Charge`, and `Ammunition.DeductAmmo` still takes one from the unused `AmmoAmount` for each shot.
 - **Two deaths on `GEO_03C` under god mode** ("Bleed out: 0.00" from `ACTSquadNative::CheckForSquadDeath`) came in runs where the autopilot cost about a second a frame. They have not come again since it costs under a millisecond, and the autopilot now logs what downs the player (`AT: drive player down`). A downed player ends in the death menu, which pauses the game, and the autopilot's skip counts game time, so such a run waits until it is stopped.
