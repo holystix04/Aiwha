@@ -795,7 +795,9 @@ void UNetPendingLevel::NotifyReceivedText(UNetConnection* Connection, const TCHA
         UGameEngine* GameEngine = CastChecked<UGameEngine>(Engine);
         GameEngine->bCheatProtection = Sec & 1;
 
+        // pc (engine 0x105738b0): without the server's address, so the login line starts at the map
         FURL PartialURL(URL);
+        PartialURL.Host = TEXT("");
         // copies of the url have a game= option removed from the original
         for (INT i = URL.Op.Num() - 1; i >= 0; i--)
             if (URL.Op[i].Left(5) == TEXT("game="))
@@ -3545,6 +3547,8 @@ void UNetConnection::SendPackageMap()
         while ((Pos = Filename.InStr(TEXT("\\"))) != -1)
             Filename = Filename.Mid(Pos + 1);
         while ((Pos = Filename.InStr(TEXT(":"))) != -1)
+            Filename = Filename.Mid(Pos + 1);
+        while ((Pos = Filename.InStr(TEXT("/"))) != -1) // pc (engine 0x10569970): the xbox has no "/"
             Filename = Filename.Mid(Pos + 1);
         while ((Pos = Filename.InStr(TEXT("\\"))) != -1)
             Filename = Filename.Mid(Pos + 1);
