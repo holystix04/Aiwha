@@ -932,16 +932,9 @@ const TCHAR* UByteProperty::ImportText(const TCHAR* Buffer, BYTE* Data, INT Port
 // 0x000b511a
 void UObjectProperty::SerializeItem(FArchive& Ar, void* Value, INT MaxReadBytes, UBOOL Unknown) const
 {
-    if (PropertyFlags & CPF_SkipNameTables)
-    {
-        Ar.ArSkipObjectRefs = true;
-        Ar << *static_cast<UObject**>(Value);
-        Ar.ArSkipObjectRefs = false;
-    }
-    else
-    {
-        Ar << *static_cast<UObject**>(Value);
-    }
+    // pc (core 0x10165370): always. the xbox reads past the properties with flag 0x01000000 and leaves them empty
+    // (Actor.Texture, a material's HitDecal, the perches' meshes and the squad's search and destroy rings)
+    Ar << *static_cast<UObject**>(Value);
 }
 
 // 0x000b514b
