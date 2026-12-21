@@ -60,7 +60,7 @@ Working under Wine on 2026-12-20, with CI's MSVC build:
 - the campaign from PRO to the end of GEO_01B by the autopilot in one run, with checkpoints, quick saves and loads; each map ended by its own trigger, with the player put beside a goal nine times on GEO_01A and GEO_01B
 - a save from the load list after a restart, mouse look, movement, quick save and load with real input
 - the keys the game gets: letters by a US, a German and a French layout, the numpad with and without Num Lock, the Windows, menu and ISO keys, and a profile called `Zoé ü`, whose folder has that name on disk
-- FSAA and VSync from the options, and `shot`'s PNG in `ScreenShots`
+- FSAA and VSync from the options, and Print Screen's PNG in `ScreenShots`
 - all eight movies decoded by the release's FFmpeg, picture for picture as by the full one
 - music and effects in the sound that is written
 - LAN games: a Windows server or host with a Linux client, the other way round, and both on Windows; capture the flag and team deathmatch to their ends; the host menu's dedicated server

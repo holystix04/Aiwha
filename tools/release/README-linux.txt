@@ -37,11 +37,18 @@ Starting it
   This has not been tried in Steam yet.
 - Or run aiwha in the game's GameData/System folder.
 
-It starts full screen. Alt+Enter switches between full screen and a window.
+It starts full screen. Alt+Enter switches between full screen and a window. Anti-aliasing (FSAA) is in OPTIONS,
+GRAPHICS, and can be chosen once VSYNC is on.
 
 Saves and settings
 Your saves, profiles and settings are in ~/.local/share/aiwha. The original game's own saves are left alone, and
-the two do not share saves.
+the two do not share saves. The Print Screen key, in play, saves a picture in the ScreenShots folder there.
+
+Playing on a network
+In MULTIPLAYER, LAN, you host a game or join one on your own network; CONNECT TO IP joins one by its address. The
+INTERNET list stays empty. A firewall has to let through UDP 7777 and UDP 11138 to 11237. Choosing a dedicated
+server when you host closes the game and starts it again as a server with no window; its log is Out/server.log in
+~/.local/share/aiwha, and it runs until you end the process named aiwha. Start the game again to join it.
 
 Uninstalling
 In the unpacked folder:
@@ -54,7 +61,6 @@ them too. If you set Steam's launch options, clear them.
 What does not work yet
 - The PC menus and the first level play, with sound, music and movies, and saves load back. The campaign goes on
   from there, but it has not been played through to its end: later levels may have problems.
-- Multiplayer is still being worked on.
 - Starting it from the Steam client has not been tried yet.
 - Controllers are off, as in the PC version, until a setting turns them on and buttons are bound to
   them; https://github.com/holystix04/Aiwha#playing says how. No real controller has been tried.

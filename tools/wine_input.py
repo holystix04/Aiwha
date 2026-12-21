@@ -22,9 +22,9 @@ import sys
 import time
 
 KEYS = {"enter": 0x0D, "esc": 0x1B, "space": 0x20, "tab": 0x09, "back": 0x08, "shift": 0x10, "ctrl": 0x11, "alt": 0x12,
-        "left": 0x25, "up": 0x26, "right": 0x27, "down": 0x28, "win": 0x5B, "menu": 0x5D, "numlock": 0x90,
+        "left": 0x25, "up": 0x26, "right": 0x27, "down": 0x28, "win": 0x5B, "menu": 0x5D, "numlock": 0x90, "print": 0x2C,
         **{f"f{n}": 0x6F + n for n in range(1, 13)}}
-EXTENDED = {0x25, 0x26, 0x27, 0x28, 0x5B, 0x5D, 0x90}
+EXTENDED = {0x25, 0x26, 0x27, 0x28, 0x2C, 0x5B, 0x5D, 0x90}
 PLACES = {"iso": 0x56, **dict(zip((f"pad{n}" for n in range(10)), (0x52, 0x4F, 0x50, 0x51, 0x4B, 0x4C, 0x4D, 0x47, 0x48, 0x49)))}
 KEYUP, EXTENDEDKEY, UNICODE, SCANCODE = 2, 1, 4, 8
 MOVE, LEFTDOWN, LEFTUP, RIGHTDOWN, RIGHTUP, ABSOLUTE = 1, 2, 4, 8, 16, 0x8000
@@ -64,8 +64,8 @@ def place(scan, up):
 def key(vk, up):
     if vk in PLACES:
         return place(PLACES[vk], up)
-    # wine names another code for the menu key than keyboards send
-    scan = 0x5D if vk == KEYS["menu"] else ctypes.windll.user32.MapVirtualKeyW(vk, 0)
+    # for these two the system names another code than keyboards send
+    scan = {KEYS["menu"]: 0x5D, KEYS["print"]: 0x37}.get(vk) or ctypes.windll.user32.MapVirtualKeyW(vk, 0)
     send(Input(1, Either(key=Key(vk, scan, (KEYUP if up else 0) | (EXTENDEDKEY if vk in EXTENDED else 0), 0, None))))
 
 
