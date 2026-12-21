@@ -1570,7 +1570,10 @@ void ACTSquadNative::ResetTethers()
 {
     for (INT i = 1; i < SquadMembers.Num(); i++)
     {
-        ACTBot* Bot = Cast<ACTBot>(SquadMembers[i].Pawn->Controller);
+        // port: the pc (ctgame 0x10004300) does not test the slot, and would crash when a member was destroyed while still
+        // in the squad
+        APawn* Member = SquadMembers[i].Pawn;
+        ACTBot* Bot = Member ? Cast<ACTBot>(Member->Controller) : nullptr;
         if (!Bot)
             continue;
         UStateObject* State = Bot->GetStateObject(UStateTether::StaticClass(), 1);
@@ -1592,7 +1595,12 @@ void ACTSquadNative::ToggleCautious()
     }
     // every member but the leader leapfrogs while cautious
     for (INT i = 1; i < SquadMembers.Num(); i++)
-        static_cast<ACTBot*>(SquadMembers[i].Pawn->Controller)->bLeapFrog = BeCautious;
+    {
+        // port: the pc (ctgame 0x10004670) tests neither the slot nor the controller, as in ResetTethers
+        APawn* Member = SquadMembers[i].Pawn;
+        if (Member && Member->Controller)
+            static_cast<ACTBot*>(Member->Controller)->bLeapFrog = BeCautious;
+    }
     ResetTethers();
 }
 

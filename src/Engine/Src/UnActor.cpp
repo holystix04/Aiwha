@@ -2199,11 +2199,12 @@ void AActor::processHitWall(const FVector& HitNormal, AActor* HitActor, BYTE Unk
     eventHitWall(HitNormal, HitActor, Unknown);
 }
 
-// a bouncing volume throws the actor back up; otherwise a falling actor stops
+// a bouncing volume throws the actor back up; otherwise a falling actor stops. the kill height is the actor's zone's,
+// with no soft kill margin (xbox 0x00114cf8, pc 0x104906c0)
 void AActor::processLanded(const FVector& HitNormal, AActor* HitActor, FLOAT RemainingTime, INT Iterations)
 {
-    if (Level->KillZ > Location.Z)
-        eventFellOutOfWorld(Level->KillZType);
+    if (Region.Zone->KillZ > Location.Z)
+        eventFellOutOfWorld(Region.Zone->KillZType);
     if (bDeleteMe)
         return;
     if (CurrentPhysicsVolume->bBounceVelocity && !CurrentPhysicsVolume->ZoneVelocity.IsZero())
@@ -6220,7 +6221,13 @@ INT AEmitter::UpdateParticleProjectors()
         {
             AProjector* Projector = Cast<AProjector>(Hit->Actor);
             if (Projector && Projector->bProjectParticles && (Projector->ProjectTag == NAME_None || Tag == Projector->ProjectTag))
+            {
+                // port: the pc (engine 0x10479cf0) has no test, and writes a ninth projector past the end of the material.
+                // only the first four are drawn either way
+                if (Count == ARRAY_COUNT(ParticleMaterial->Projectors))
+                    break;
                 Projector->FillParticleProjector(ParticleMaterial, Count++);
+            }
         }
         Mark.Pop();
     }

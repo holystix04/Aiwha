@@ -28,7 +28,7 @@ enum EPropertyFlags : DWORD
     CPF_LoadObjectRef   = 0x00100000, // a string naming an object to load along with it
     CPF_Static          = 0x00200000, // tagged values are only checked against the default ("Static property" in the log)
     CPF_Unknown20000000 = 0x20000000, // not saved and not recorded for undo
-    CPF_SkipNameTables  = 0x01000000, // object reference saved with archive flag 0x17 set, meaning unknown
+    CPF_NoLoadXbox      = 0x01000000, // object reference the xbox leaves out when it loads; the pc loads it like any other
     CPF_EditInline      = 0x04000000,
     CPF_EditInlineNotify = 0x80000000,
 };

@@ -288,153 +288,164 @@ UBOOL UObject::SavePackage(UObject* InOuter, UObject* Base, DWORD TopLevelFlags,
         Error->BeginSlowTask(LocalizeProgress(TEXT("Saving"), TEXT("Engine")), 1);
 
     UBOOL bSuccess = 0;
-    GPeriodicCallbacks.Tick();
-    if (UPackage* Package = Cast<UPackage>(InOuter))
-        Package->PackageFlags |= 1;
-
-    ULinkerSave* Linker = new ULinkerSave(InOuter, Filename, SaveFlags);
+    ULinkerSave* Linker = nullptr;
+    // pc (core 0x101624f7), as the xbox: a save that fails, a file that cannot be opened for one, is a warning and
+    // returns 0; the rest of the function still runs
+    try
     {
-        FArchiveSaveTagExports Tagger(Linker);
-        if (Base)
-            Tagger.Process(Base);
-        else if (SaveFlags & 0x20)
-            TopLevelFlags |= 0x800;
-        if (TopLevelFlags)
-            for (INT i = 0; i < GObjObjects.Num(); i++)
-                if (GObjObjects[i] && (GObjObjects[i]->GetFlags() & TopLevelFlags))
-                    Tagger.Process(GObjObjects[i]);
-    }
-    Phase(0);
-    GPeriodicCallbacks.Tick();
+        GPeriodicCallbacks.Tick();
+        if (UPackage* Package = Cast<UPackage>(InOuter))
+            Package->PackageFlags |= 1;
 
-    {
-        FArchiveTagImports ImportTagger(Linker, nullptr);
-        ImportTagger.Process(InOuter);
-        for (INT i = 0; i < Linker->ExportMap.Num(); i++)
-            FArchiveTagImports(Linker, Linker->ExportMap[i]._Object);
-    }
-    Phase(1);
-
-    // names the file's tables need
-    const auto TagName = [](FName Name) { FName::GetEntry(Name.GetIndex())->Flags |= 0x70010; };
-    for (INT i = 0; i < GObjObjects.Num(); i++)
-    {
-        UObject* Object = GObjObjects[i];
-        if (Object && (Object->GetFlags() & (RF_TagImp | RF_TagExp)))
+        Linker = new ULinkerSave(InOuter, Filename, SaveFlags);
         {
-            TagName(Object->GetFName());
-            if (Object->GetOuter())
-                TagName(Object->GetOuter()->GetFName());
-            if (Object->GetFlags() & RF_TagImp)
+            FArchiveSaveTagExports Tagger(Linker);
+            if (Base)
+                Tagger.Process(Base);
+            else if (SaveFlags & 0x20)
+                TopLevelFlags |= 0x800;
+            if (TopLevelFlags)
+                for (INT i = 0; i < GObjObjects.Num(); i++)
+                    if (GObjObjects[i] && (GObjObjects[i]->GetFlags() & TopLevelFlags))
+                        Tagger.Process(GObjObjects[i]);
+        }
+        Phase(0);
+        GPeriodicCallbacks.Tick();
+
+        {
+            FArchiveTagImports ImportTagger(Linker, nullptr);
+            ImportTagger.Process(InOuter);
+            for (INT i = 0; i < Linker->ExportMap.Num(); i++)
+                FArchiveTagImports(Linker, Linker->ExportMap[i]._Object);
+        }
+        Phase(1);
+
+        // names the file's tables need
+        const auto TagName = [](FName Name) { FName::GetEntry(Name.GetIndex())->Flags |= 0x70010; };
+        for (INT i = 0; i < GObjObjects.Num(); i++)
+        {
+            UObject* Object = GObjObjects[i];
+            if (Object && (Object->GetFlags() & (RF_TagImp | RF_TagExp)))
             {
-                TagName(Object->GetClass()->GetFName());
-                TagName(Object->GetClass()->GetOuter()->GetFName());
+                TagName(Object->GetFName());
+                if (Object->GetOuter())
+                    TagName(Object->GetOuter()->GetFName());
+                if (Object->GetFlags() & RF_TagImp)
+                {
+                    TagName(Object->GetClass()->GetFName());
+                    TagName(Object->GetClass()->GetOuter()->GetFName());
+                }
             }
         }
-    }
-    GPeriodicCallbacks.Tick();
-
-    Linker->Summary.Guid = Guid;
-    Linker->Summary.Generations = Generations;
-    FGenerationInfo NewGeneration;
-    NewGeneration.ExportCount = 0;
-    NewGeneration.NameCount = 0;
-    Linker->Summary.Generations.AddItem(NewGeneration);
-    FArchive& Saver = *Linker;
-    Saver << Linker->Summary;
-
-    for (INT i = 0; i < FName::GetMaxNames(); i++)
-    {
-        FNameEntry* Entry = FName::GetEntry(i);
-        if (Entry && (Entry->Flags & RF_TagExp))
-            Linker->NameMap.AddItem(FName(static_cast<EName>(i)));
-    }
-    Phase(2);
-    GLog->Logf(TEXT("Saving %d exports, %d imports, %d names"), Linker->ExportMap.Num(), Linker->ImportMap.Num(), Linker->NameMap.Num());
-
-    Linker->Summary.NameOffset = Saver.Tell();
-    Linker->Summary.NameCount = Linker->NameMap.Num();
-    for (INT i = 0; i < Linker->NameMap.Num(); i++)
-    {
-        Saver << *FName::GetEntry(Linker->NameMap[i].GetIndex());
-        Linker->NameIndices[Linker->NameMap[i].GetIndex()] = i;
-    }
-
-    for (INT i = 0; i < Linker->ExportMap.Num(); i++)
-        if (Linker->ExportMap[i]._Object)
-            Linker->ObjectIndices[Linker->ExportMap[i]._Object->GetIndex()] = i + 1;
-    for (INT i = 0; i < Linker->ImportMap.Num(); i++)
-        Linker->ObjectIndices[Linker->ImportMap[i].XObject->GetIndex()] = -1 - i;
-    GPeriodicCallbacks.Tick();
-
-    Linker->Summary.ImportOffset = Saver.Tell();
-    Linker->Summary.ImportCount = Linker->ImportMap.Num();
-    for (INT i = 0; i < Linker->ImportMap.Num(); i++)
-    {
-        FObjectImport& Import = Linker->ImportMap[i];
-        if (UObject* Outer = Import.XObject->GetOuter())
-            Import.PackageIndex = Linker->ObjectIndices[Outer->GetIndex()];
-        Saver << Import;
-    }
-    GPeriodicCallbacks.Tick();
-
-    for (INT i = 0; i < Linker->ExportMap.Num(); i++)
-    {
-        FObjectExport& Export = Linker->ExportMap[i];
-        if (!Export._Object)
-            continue;
-        if (!Export._Object->IsA(UClass::StaticClass()))
-            Export.ClassIndex = Linker->ObjectIndices[Export._Object->GetClass()->GetIndex()];
-        if (Export._Object->IsA(UStruct::StaticClass()))
-            if (UStruct* Super = static_cast<UStruct*>(Export._Object)->SuperField)
-                Export.SuperIndex = Linker->ObjectIndices[Super->GetIndex()];
-        if (Export._Object->GetOuter() != InOuter)
-            Export.PackageIndex = Linker->ObjectIndices[Export._Object->GetOuter()->GetIndex()];
-    }
-
-    Linker->Summary.ExportOffset = Saver.Tell();
-    Linker->Summary.ExportCount = Linker->ExportMap.Num();
-    for (INT i = 0; i < Linker->ExportMap.Num(); i++)
-        Saver << Linker->ExportMap[i];
-
-    for (INT i = 0; i < Linker->ExportMap.Num(); i++)
-    {
-        FObjectExport& Export = Linker->ExportMap[i];
-        if (!Export._Object)
-            continue;
-        if (Error)
-            Error->StatusUpdatef(i, Linker->ExportMap.Num(), TEXT(""));
         GPeriodicCallbacks.Tick();
-        Export.SerialOffset = Saver.Tell();
-        Export._Object->Serialize(Saver);
-        Export.SerialSize = Saver.Tell() - Export.SerialOffset;
-    }
 
-    Phase(3);
-    if (MinFileSize)
+        Linker->Summary.Guid = Guid;
+        Linker->Summary.Generations = Generations;
+        FGenerationInfo NewGeneration;
+        NewGeneration.ExportCount = 0;
+        NewGeneration.NameCount = 0;
+        Linker->Summary.Generations.AddItem(NewGeneration);
+        FArchive& Saver = *Linker;
+        Saver << Linker->Summary;
+
+        for (INT i = 0; i < FName::GetMaxNames(); i++)
+        {
+            FNameEntry* Entry = FName::GetEntry(i);
+            if (Entry && (Entry->Flags & RF_TagExp))
+                Linker->NameMap.AddItem(FName(static_cast<EName>(i)));
+        }
+        Phase(2);
+        GLog->Logf(TEXT("Saving %d exports, %d imports, %d names"), Linker->ExportMap.Num(), Linker->ImportMap.Num(), Linker->NameMap.Num());
+
+        Linker->Summary.NameOffset = Saver.Tell();
+        Linker->Summary.NameCount = Linker->NameMap.Num();
+        for (INT i = 0; i < Linker->NameMap.Num(); i++)
+        {
+            Saver << *FName::GetEntry(Linker->NameMap[i].GetIndex());
+            Linker->NameIndices[Linker->NameMap[i].GetIndex()] = i;
+        }
+
+        for (INT i = 0; i < Linker->ExportMap.Num(); i++)
+            if (Linker->ExportMap[i]._Object)
+                Linker->ObjectIndices[Linker->ExportMap[i]._Object->GetIndex()] = i + 1;
+        for (INT i = 0; i < Linker->ImportMap.Num(); i++)
+            Linker->ObjectIndices[Linker->ImportMap[i].XObject->GetIndex()] = -1 - i;
+        GPeriodicCallbacks.Tick();
+
+        Linker->Summary.ImportOffset = Saver.Tell();
+        Linker->Summary.ImportCount = Linker->ImportMap.Num();
+        for (INT i = 0; i < Linker->ImportMap.Num(); i++)
+        {
+            FObjectImport& Import = Linker->ImportMap[i];
+            if (UObject* Outer = Import.XObject->GetOuter())
+                Import.PackageIndex = Linker->ObjectIndices[Outer->GetIndex()];
+            Saver << Import;
+        }
+        GPeriodicCallbacks.Tick();
+
+        for (INT i = 0; i < Linker->ExportMap.Num(); i++)
+        {
+            FObjectExport& Export = Linker->ExportMap[i];
+            if (!Export._Object)
+                continue;
+            if (!Export._Object->IsA(UClass::StaticClass()))
+                Export.ClassIndex = Linker->ObjectIndices[Export._Object->GetClass()->GetIndex()];
+            if (Export._Object->IsA(UStruct::StaticClass()))
+                if (UStruct* Super = static_cast<UStruct*>(Export._Object)->SuperField)
+                    Export.SuperIndex = Linker->ObjectIndices[Super->GetIndex()];
+            if (Export._Object->GetOuter() != InOuter)
+                Export.PackageIndex = Linker->ObjectIndices[Export._Object->GetOuter()->GetIndex()];
+        }
+
+        Linker->Summary.ExportOffset = Saver.Tell();
+        Linker->Summary.ExportCount = Linker->ExportMap.Num();
+        for (INT i = 0; i < Linker->ExportMap.Num(); i++)
+            Saver << Linker->ExportMap[i];
+
+        for (INT i = 0; i < Linker->ExportMap.Num(); i++)
+        {
+            FObjectExport& Export = Linker->ExportMap[i];
+            if (!Export._Object)
+                continue;
+            if (Error)
+                Error->StatusUpdatef(i, Linker->ExportMap.Num(), TEXT(""));
+            GPeriodicCallbacks.Tick();
+            Export.SerialOffset = Saver.Tell();
+            Export._Object->Serialize(Saver);
+            Export.SerialSize = Saver.Tell() - Export.SerialOffset;
+        }
+
+        Phase(3);
+        if (MinFileSize)
+        {
+            BYTE Zero = 0;
+            while (static_cast<DWORD>(Saver.Tell()) < MinFileSize)
+                Saver.Serialize(&Zero, 1);
+        }
+
+        Saver.Seek(Linker->Summary.ExportOffset);
+        for (INT i = 0; i < Linker->ExportMap.Num(); i++)
+            Saver << Linker->ExportMap[i];
+
+        if (SaveFlags & 0x20)
+        {
+            Linker->Summary.Guid.A ^= Linker->Summary.NameCount;
+            Linker->Summary.Guid.B ^= Linker->Summary.ExportCount;
+            Linker->Summary.Guid.C ^= Linker->Summary.ImportCount;
+        }
+        FGenerationInfo& Last = Linker->Summary.Generations.Last();
+        Last.ExportCount = Linker->Summary.ExportCount;
+        Last.NameCount = Linker->Summary.NameCount;
+
+        Saver.Seek(0);
+        Saver << Linker->Summary;
+        bSuccess = 1;
+    }
+    catch (const TCHAR* Message)
     {
-        BYTE Zero = 0;
-        while (static_cast<DWORD>(Saver.Tell()) < MinFileSize)
-            Saver.Serialize(&Zero, 1);
+        if (Error)
+            Error->Logf(NAME_Warning, TEXT("%s"), Message);
     }
-
-    Saver.Seek(Linker->Summary.ExportOffset);
-    for (INT i = 0; i < Linker->ExportMap.Num(); i++)
-        Saver << Linker->ExportMap[i];
-
-    if (SaveFlags & 0x20)
-    {
-        Linker->Summary.Guid.A ^= Linker->Summary.NameCount;
-        Linker->Summary.Guid.B ^= Linker->Summary.ExportCount;
-        Linker->Summary.Guid.C ^= Linker->Summary.ImportCount;
-    }
-    FGenerationInfo& Last = Linker->Summary.Generations.Last();
-    Last.ExportCount = Linker->Summary.ExportCount;
-    Last.NameCount = Linker->Summary.NameCount;
-
-    Saver.Seek(0);
-    Saver << Linker->Summary;
-    bSuccess = 1;
 
     Phase(4);
     delete Linker;

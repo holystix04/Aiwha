@@ -510,12 +510,13 @@ void UObjectProperty::CopyCompleteValue(void* Dest, void* Src, UObject* Subobjec
         return;
     }
 
-    // inline objects are duplicated for the new owner instead of shared
+    // inline objects are duplicated for the new owner instead of shared.
+    // pc (core 0x10166850): next to the owner, in the owner's own outer, not inside it
     for (INT i = 0; i < ArrayDim; i++)
     {
         UObject* Template = static_cast<UObject**>(Src)[i];
         static_cast<UObject**>(Dest)[i] = Template
-            ? StaticConstructObject(Template->GetClass(), SubobjectRoot, NAME_None, 0, Template, GError, SubobjectRoot)
+            ? StaticConstructObject(Template->GetClass(), SubobjectRoot->GetOuter(), NAME_None, 0, Template, GError, SubobjectRoot)
             : nullptr;
     }
 }
@@ -931,16 +932,9 @@ const TCHAR* UByteProperty::ImportText(const TCHAR* Buffer, BYTE* Data, INT Port
 // 0x000b511a
 void UObjectProperty::SerializeItem(FArchive& Ar, void* Value, INT MaxReadBytes, UBOOL Unknown) const
 {
-    if (PropertyFlags & CPF_SkipNameTables)
-    {
-        Ar.ArSkipObjectRefs = true;
-        Ar << *static_cast<UObject**>(Value);
-        Ar.ArSkipObjectRefs = false;
-    }
-    else
-    {
-        Ar << *static_cast<UObject**>(Value);
-    }
+    // pc (core 0x10165370): always. the xbox reads past the properties with flag 0x01000000 and leaves them empty
+    // (Actor.Texture, a material's HitDecal, the perches' meshes and the squad's search and destroy rings)
+    Ar << *static_cast<UObject**>(Value);
 }
 
 // 0x000b514b

@@ -698,7 +698,6 @@ namespace
 
 // ---------------------------------------------------------------------------------------------- mesh data
 
-// 0x00095312
 void KCacheDefaultStaticMeshGeometry(UStaticMesh* Mesh);
 
 namespace
@@ -937,6 +936,7 @@ void UStaticMesh::PostLoad()
     KCacheDefaultStaticMeshGeometry(this);
 }
 
+// 0x00095312. the xbox then serializes the section's push buffer, which the port does not build
 FArchive& operator<<(FArchive& Ar, FStaticMeshSection& S)
 {
     Ar << S.IsStrip << S.FirstIndex << S.MinVertexIndex << S.MaxVertexIndex << S.NumTriangles << S.NumPrimitives;

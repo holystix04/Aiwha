@@ -21,6 +21,7 @@ address,kind,side,value,note
 00124114,callee,ours,UObject::StaticLoadObject,"the xbox calls it through LoadObject<ULevel> (0x0011e27d), a 30-byte wrapper"
 00124114,callee,xbox,FStatGraph::Reset,ours calls it as GStatGraph->Reset()
 00124114,callee,xbox,UCubemapManager::Reset,ours calls it as GCubemapManager->Reset()
+00124114,string,ours,sha1:06cc2abdae,"the pc logs it here too (engine 0x1041f8ff), before the paths warning, as ours; the xbox build does not"
 001266cb,string,xbox,*,the name of a static profiling counter the xbox registers for the client's tick; ours keeps no such counters
 00168b27,constant,ours,*,"ported from the pc (engine 0x103fa7c0): its budgets are out of 128 MB, the xbox's out of 64 MB"
 00182924,callee,xbox,JoinNames,"ours joins the names inline, with the same comma, after a comment naming 0x001828ba"

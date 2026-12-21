@@ -1,0 +1,27 @@
+address,kind,side,value,note
+0007e717,address,ours,0007e717,a function functions.csv lacks: it starts after the previous one's ret (tools/functions_check.py flags the gap)
+0007e781,address,ours,0007e781,a function functions.csv lacks: it starts after the previous one's jmp (tools/functions_check.py flags the gap)
+0007e812,address,ours,0007e812,a function functions.csv lacks: it starts after the previous one's ret (tools/functions_check.py flags the gap)
+0007e829,address,ours,0007e829,a function functions.csv lacks: it starts after the previous one's ret (tools/functions_check.py flags the gap)
+0007e84f,address,ours,0007e84f,a function functions.csv lacks: it starts after the previous one's ret (tools/functions_check.py flags the gap)
+0007e8e7,address,ours,0007e8e7,a function functions.csv lacks: it starts after the previous one's ret (tools/functions_check.py flags the gap)
+0007e8f1,address,ours,0007e8f1,a function functions.csv lacks: it starts after the previous one's ret (tools/functions_check.py flags the gap)
+0007e8fe,address,ours,0007e8fe,a function functions.csv lacks: it starts after the previous one's ret (tools/functions_check.py flags the gap)
+000811a2,constant,ours,20,"the xbox's cylinder drawer (0x00080cb2) walks its table of 20 lines to its end (cmp edi, 0x3d1794); ours passes the count"
+000811fb,duplicate,ours,*,KDrawModelDebug and KDrawModelShape are our wrappers that call it with the console's flags or with the shape only
+0008140c,callee,xbox,MdtBodyGetPosition,"the contact's position, read through 0x00188350 (shared with MdtBodyGetPosition); ours reads Contact->Position"
+0008140c,callee,xbox,MdtContactGetNormal,"ours reads Contact->Normal, the same three floats"
+00082f5b,callee,ours,MdtBodySetInertiaTensor,"the xbox's engine calls its own inlined SSE copy of the library's MdtBodySetInertiaTensor (0x0007eeb5): the same scaling by the unit mass and length (100, 0.01) and the same inverse"
+00082f5b,callee,ours,MeMatrix4MultiplyMatrix,"the xbox inlines the 4x4 product of the part's transform by TM (0x00082fca), the terms added in the same order"
+00083151,callee,xbox,ZeroBox,"FBox(0), out of line on the xbox; ours zeroes the box's fields"
+00084136,address,ours,00084136,a function functions.csv lacks: it starts after the previous one's ret (tools/functions_check.py flags the gap)
+000848c4,callee,ours,MdtBodySetInertiaTensor,"the xbox's engine calls its own inlined SSE copy of the library's MdtBodySetInertiaTensor (0x0007eeb5): the same scaling by the unit mass and length (100, 0.01) and the same inverse"
+00086311,constant,xbox,0.001,"KSettings.Epsilon, loaded from the data (0x00431144); our KSettings starts it at 0.001 as the xbox's data does"
+00086ac8,callee,xbox,Logf,"the xbox writes each line with Logf and no arguments, ours with Log: the same text"
+0008f45a,string,xbox,sha1:578cbb64d1,(same note)
+0008f45a,string,xbox,sha1:9a801b5200,"not a string: the xbox's KSettings floats 0.95 (0x3f733333) at 0x00431130, read as text"
+0008f45a,string,xbox,sha1:c7c2941a0e,"the tag the xbox passes to its malloc wrapper (0x0015d737), which drops it; ours calls appMalloc with none"
+00090a71,string,ours,sha1:6bd2d50051,port: the karma stats line every 30 s
+00090a71,string,ours,sha1:715e26736d,port: the karma stats line every 30 s
+00090a71,string,ours,sha1:a1cb90f81e,port: the karma stats line every 30 s
+00090c0f,callee,ours,MdtBodySetInertiaTensor,"the xbox's engine calls its own inlined SSE copy of the library's MdtBodySetInertiaTensor (0x0007eeb5): the same scaling by the unit mass and length (100, 0.01) and the same inverse"

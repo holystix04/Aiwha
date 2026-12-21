@@ -1,0 +1,13 @@
+address,kind,side,value,note
+000996ef,constant,ours,128,a bit test of the tag's info byte
+000998cb,constant,ours,112,a bit test of the tag's info byte
+000b493f,callee,xbox,InsertZeroed,AddZeroed at the end of the array is the same
+000b4b40,callee,xbox,InsertZeroed,AddZeroed at the end of the array is the same
+000b525b,callee,xbox,TFieldIterator,"the members are walked by hand, supers included"
+000b5a2d,callee,xbox,TFieldIterator,"the members are walked by hand, supers included"
+000c3165,duplicate,ours,FMeshMaterial::operator<< (src/Engine/Inc/UnSkeletalMesh.h:45),both read two ints the same way; the Xbox linker folded them
+000c43c1,callee,xbox,GetExportClassName,ours has it; the check takes the braces of ExportHash{} in the initialiser list for the body
+000c43c1,callee,xbox,GetExportClassPackage,ours has it; the check takes the braces of ExportHash{} in the initialiser list for the body
+000c43c1,callee,xbox,GetLinkerImportName,"ours tests the first import in place, as the PC does (core 0x10142040)"
+000c43c1,callee,xbox,GetPackageLinker,ours has it; the check takes the braces of ExportHash{} in the initialiser list for the body
+000c43c1,callee,xbox,LocalizeError,ours has it; the check takes the braces of ExportHash{} in the initialiser list for the body

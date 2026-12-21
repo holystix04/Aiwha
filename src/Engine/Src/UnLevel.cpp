@@ -74,7 +74,7 @@ Actors:
     if (Ar.Ver() < 0x8b)
     {
         // old packages store the array raw: its count twice, then the elements
-        if (!Ar.ArSkipObjectRefs)
+        if (!Ar.IsTrans())
         {
             INT Num = Actors.Num();
             INT Max = Num;
@@ -90,7 +90,7 @@ Actors:
                 Ar << Actors[i];
         }
     }
-    else if (!Ar.ArSkipObjectRefs)
+    else if (!Ar.IsTrans()) // pc (engine 0x10449515), and the xbox: a transaction leaves the actors out
     {
         Ar << static_cast<TArray<AActor*>&>(Actors);
     }

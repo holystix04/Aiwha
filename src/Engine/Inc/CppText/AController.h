@@ -29,7 +29,6 @@
         if (IsProbing(FName(NAME_MayFall)))
             ProcessEvent(FindFunctionChecked(FName(NAME_MayFall)), nullptr);
     }
-    // 0x001135e8
     // 0x00113675
     UBOOL eventNotifyHitWall(FVector HitNormal, AActor* Wall)
     {
@@ -38,6 +37,7 @@
             ProcessEvent(FindFunctionChecked(FName(NAME_NotifyHitWall)), &Parms);
         return Parms.ReturnValue;
     }
+    // 0x001135e8
     UBOOL eventNotifyLanded(FVector HitNormal)
     {
         struct { FVector HitNormal; UBOOL ReturnValue; } Parms{HitNormal, 0};

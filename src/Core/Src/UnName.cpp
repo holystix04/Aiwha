@@ -108,10 +108,11 @@ FName::FName(const TCHAR* Name, EFindName FindType)
             return;
 
         // a defining add fixes the spelling, and two defining adds must agree on it
+        // pc (core 0x1014ff20): two that do not are an error thrown to the caller, not a fatal one
         if (appStrcmp(Entry->Name, Name) != 0)
         {
             if (Entry->Flags & NF_CaseDefined)
-                appErrorf(TEXT("Mismatched case in name definitions: '%s' and '%s'"), Entry->Name, Name);
+                appThrowf(TEXT("Mismatched case in name definitions: '%s' and '%s'"), Entry->Name, Name);
             appStrcpy(Entry->Name, Name);
         }
         Entry->Flags |= NewFlags;
@@ -184,7 +185,6 @@ void FName::StaticInit()
     Initialized = 1;
 }
 
-// 0x00092950. the xbox totals the table's memory with FArchiveCountMem, which asks its allocator; here the
 // 0x00092712
 void FName::CountMem(FArchive& Ar)
 {
@@ -197,6 +197,7 @@ void FName::CountMem(FArchive& Ar)
     }
 }
 
+// 0x00092950. the xbox totals the table's memory with FArchiveCountMem, which asks its allocator; here the
 // requested and reserved sizes are added up directly. entry 0 is never freed, as on the xbox.
 void FName::StaticExit()
 {
