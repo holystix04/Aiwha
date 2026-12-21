@@ -3840,15 +3840,17 @@ namespace
     // when it lies inside the segment.
     UBOOL McdClosestPointOnSegment(const FLOAT* ToOrigin, const FLOAT* Edge, const FLOAT* Start, FLOAT* Out)
     {
-        const DOUBLE Dot = McdVector3Dot(Edge, ToOrigin);
-        if (Dot <= 0.)
+        const DOUBLE Along = McdVector3Dot(Edge, ToOrigin);
+        if (Along <= 0.)
         {
             Out[0] = Start[0];
             Out[1] = Start[1];
             Out[2] = Start[2];
             return 0;
         }
-        const DOUBLE LengthSquared = McdVector3Dot(Edge, Edge);
+        // pc (engine 0x105be2d0): the first component of the point is not rounded before Start is added
+        const FLOAT Dot = static_cast<FLOAT>(Along);
+        const DOUBLE LengthSquared = McdVector3DotUp(Edge, Edge);
         if (!(Dot < LengthSquared))
         {
             Out[0] = Start[0] + Edge[0];
@@ -3857,8 +3859,9 @@ namespace
             return 0;
         }
         const DOUBLE T = Dot / LengthSquared;
-        for (INT i = 0; i < 3; i++)
-            Out[i] = static_cast<FLOAT>(T * Edge[i] + Start[i]);
+        Out[0] = static_cast<FLOAT>(T * Edge[0] + Start[0]);
+        Out[1] = static_cast<FLOAT>(T * Edge[1]) + Start[1];
+        Out[2] = static_cast<FLOAT>(T * Edge[2]) + Start[2];
         return 1;
     }
 
@@ -3880,9 +3883,9 @@ namespace
         if (Above > Padding)
             return 0;
         // which side of each edge the origin's projection is on
-        const FLOAT Side0 = static_cast<FLOAT>(
-            (McdMul(V1[0], V0[2]) - McdMul(V1[2], V0[0])) * N[1] + (McdMul(V1[1], V0[0]) - McdMul(V1[0], V0[1])) * N[2]
-            + (McdMul(V1[2], V0[1]) - McdMul(V1[1], V0[2])) * N[0]);
+        // pc (engine 0x105bdf50): the first of the three is not rounded
+        const DOUBLE Side0 = (McdMul(V1[0], V0[2]) - McdMul(V1[2], V0[0])) * N[1]
+            + (McdMul(V1[1], V0[0]) - McdMul(V1[0], V0[1])) * N[2] + (McdMul(V1[2], V0[1]) - McdMul(V1[1], V0[2])) * N[0];
         const FLOAT Side1 = static_cast<FLOAT>(
             (McdMul(V2[0], V1[2]) - McdMul(V2[2], V1[0])) * N[1] + (McdMul(V2[1], V1[0]) - McdMul(V2[0], V1[1])) * N[2]
             + (McdMul(V2[2], V1[1]) - McdMul(V2[1], V1[2])) * N[0]);
@@ -3932,9 +3935,11 @@ namespace
         if (McdMul(Radius, Radius) < Best)
             return 0;
         const FLOAT Length = sqrtf(Best);
-        for (INT i = 0; i < 3; i++)
-            Normal[i] = -Position[i];
-        McdVector3Unit(Normal, Length);
+        // pc (engine 0x105be280): only the last component is scaled by the unrounded inverse
+        const DOUBLE Inverse = 1. / Length;
+        Normal[0] = -Position[0] * static_cast<FLOAT>(Inverse);
+        Normal[1] = -Position[1] * static_cast<FLOAT>(Inverse);
+        Normal[2] = static_cast<FLOAT>(-Position[2] * Inverse);
         *Separation = Length - Radius;
         return 1;
     }
@@ -3974,16 +3979,14 @@ namespace
         {
             const McdUserTriangle* Source = &List->Triangles[i];
             FLOAT V[3][3];
+            // pc (engine 0x105bda60): each component is summed in its own order
+            static const INT Last[3][3] = { { 0, 1, 1 }, { 2, 2, 2 }, { 2, 0, 0 } };
             for (INT j = 0; j < 3; j++)
-            {
-                const FLOAT* P = Source->Vertices[j];
                 for (INT k = 0; k < 3; k++)
-                    V[j][k] = static_cast<FLOAT>(McdMul(TM[k], P[0]) + McdMul(TM[4 + k], P[1]) + McdMul(TM[8 + k], P[2]) + TM[12 + k]);
-            }
+                    V[j][k] = static_cast<FLOAT>(McdRotatedComponent(TM, k, Source->Vertices[j], Last[j][k]) + TM[12 + k]);
             FLOAT N[3];
             for (INT k = 0; k < 3; k++)
-                N[k] = static_cast<FLOAT>(McdMul(TM[k], Source->Normal[0]) + McdMul(TM[4 + k], Source->Normal[1])
-                    + McdMul(TM[8 + k], Source->Normal[2]));
+                N[k] = static_cast<FLOAT>(McdRotatedComponent(TM, k, Source->Normal, k == 0 ? 0 : 2));
             McdUserTriangle Triangle;
             Triangle.Vertices[0] = V[0];
             Triangle.Vertices[1] = V[1];
@@ -4020,7 +4023,7 @@ namespace
             Result->ContactCount++;
         }
         FLOAT* RN = Result->Normal;
-        const DOUBLE LengthSquared = McdVector3Dot(RN, RN);
+        const DOUBLE LengthSquared = McdVector3DotUp(RN, RN);
         if (LengthSquared > 0.)
             McdVector3Unit(RN, sqrt(LengthSquared));
         else

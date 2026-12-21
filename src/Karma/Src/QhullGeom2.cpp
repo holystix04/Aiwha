@@ -144,6 +144,8 @@ void qh_detroundoff()
             qh_qh.DISTround = store_(mul_(qh_qh.RANDOMfactor, qh_qh.MAXabs_coord) + qh_qh.DISTround);
         qh_option("Error-roundoff", nullptr, &qh_qh.DISTround);
     }
+    // pc (engine 0x105e90c0): the smallest normal float
+    qh_qh.MINdenom_1 = FLT_MIN;
     qh_qh.MINdenom = qh_qh.MINdenom_1 * qh_qh.MAXabs_coord;
     const DOUBLE mindenom = sqrt(mul_(qh_qh.MINdenom_1, qh_qh.hull_dim));
     qh_qh.MINdenom_1_2 = store_(mindenom);

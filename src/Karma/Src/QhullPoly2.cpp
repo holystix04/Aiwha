@@ -1085,17 +1085,10 @@ void qh_findgood_all(facetT* facetlist)
             {
                 if (!--numgood)
                 {
-                    if (qh_qh.ONLYgood)
-                    {
-                        fprintf(qh_qh.ferr, "qhull warning: good vertex p%d does not match last good facet f%d.  Ignored.\n",
-                                qh_pointid(qh_qh.GOODvertexp), facet->id);
-                        return;
-                    }
-                    else if (qh_qh.GOODvertex > 0)
-                        fprintf(qh_qh.ferr, "qhull warning: point p%d is not a vertex ('QV%d').\n", qh_qh.GOODvertex - 1, qh_qh.GOODvertex - 1);
-                    else
-                        fprintf(qh_qh.ferr, "qhull warning: point p%d is a vertex for every facet ('QV-%d').\n", -qh_qh.GOODvertex - 1,
-                                -qh_qh.GOODvertex - 1);
+                    // pc (engine 0x105dd200): the last good facet always stays good
+                    fprintf(qh_qh.ferr, "qhull warning: good vertex p%d does not match last good facet f%d.  Ignored.\n",
+                            qh_pointid(qh_qh.GOODvertexp), facet->id);
+                    return;
                 }
                 facet->good = False;
             }
@@ -1363,7 +1356,7 @@ void qh_initialhull(setT* vertices)
                     "qhull precision warning: \nThe initial hull is narrow (the cosine of the minimum angle is %.9g).\nA coplanar point may lead to "
                     "a wide facet.  Options 'Qs' (search for best\ninitial hull), 'QbB' (scale to unit box), or 'Qbb' (scale last coordinate)\nmay "
                     "remove this warning.  Use 'Pp' to ignore this warning.\nSee 'Limitations' in qh-impre.htm.\n",
-                    -minangle);
+                    minangle);
     }
     zval_(Zprocessed) = qh_qh.hull_dim + 1;
     qh_checkpolygon(qh_qh.facet_list);
