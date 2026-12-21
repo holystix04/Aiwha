@@ -46,9 +46,15 @@ UBOOL USystem::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
     }
     else if (ParseCommand(&Cmd, TEXT("RELAUNCH")))
     {
+        // pc (core 0x101737d0): the settings are saved and the exe runs again in the base folder, with the rest of
+        // the command as its whole command line, and this game closes. the host menu's dedicated option relaunches as
+        // a server this way.
         GLog->Logf(TEXT("Relaunch: %s"), Cmd);
         GConfig->Flush(0);
-        // port: the game closes as the original does, but does not start itself again
+        // port: the host starts the program, as the pc's ShellExecute of its own exe did, and logs its path in place
+        // of "GetModuleFileName returned"
+        if (!GRelaunchHook || !GRelaunchHook(Cmd))
+            GLog->Logf(NAME_Warning, TEXT("Relaunch: the program could not be started again"));
         appRequestExit(0);
     }
     else if (ParseCommand(&Cmd, TEXT("DEBUG")))

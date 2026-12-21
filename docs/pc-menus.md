@@ -158,8 +158,11 @@ Walked in the port with scripted input on loopback; each of these opens and draw
   details pane the players and settings; choosing a row and JOIN travels to it. The Internet list shows its
   no-servers message, as there is no master server.
 - `MenuCreateGame` and `MenuGameSettings` host a game: BEGIN travels to the map as a listen server, which answers the
-  LAN list. With the dedicated option the menu runs `relaunch <url> -server`, which the port's `RELAUNCH` does not do
-  yet: it only quits.
+  LAN list. With the dedicated option the menu runs `relaunch <url> -server -newwindow -log=server.log`. The PC's
+  `RELAUNCH` (core `101737d0`) saved the settings, ran its exe again in its folder with the rest as the command line
+  and closed the game; the port's does the same through `GRelaunchHook`, which the launcher fills, so the game
+  closes and a server with no window takes its place, writing `server.log` in the user's `Out` folder. The port does not read
+  `-newwindow`.
 - `CTMultiplayerPausePCMenu`, opened with Escape in a game: RETURN TO GAME, ENTER SPECTATOR MODE, OPTIONS
   (`CTGameOptionsPCMenu`), DISCONNECT and QUIT PROGRAM, the last two asking first with `MenuQuestionYesNo`. DISCONNECT
   goes back to `CTMultiplayerPCMenu`; a host's uplink stops answering then. Closing the menu with Escape logs an

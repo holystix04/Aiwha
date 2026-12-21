@@ -23,7 +23,7 @@ This part is for players; the rest of this README is for developers.
 
 **Saves** and settings are in `~/.local/share/aiwha` on Linux and `%APPDATA%\Aiwha` on Windows. The original game's saves are left alone, and the two do not share saves.
 
-**Multiplayer** works on a local network. MULTIPLAYER, LAN, CREATE LAN GAME hosts a game you play in, and JOIN LAN GAME lists the games on your network; CONNECT TO IP joins one by its address, such as `192.168.1.20`. A firewall has to let through UDP 7777 for the game, and UDP 11138 to 11237 for the LAN list. The INTERNET list stays empty: the master server the original used is gone, and the port contacts none. Choosing a dedicated server in CREATE LAN GAME does not work yet; the game closes instead.
+**Multiplayer** works on a local network. MULTIPLAYER, LAN, CREATE LAN GAME hosts a game you play in, and JOIN LAN GAME lists the games on your network; CONNECT TO IP joins one by its address, such as `192.168.1.20`. A firewall has to let through UDP 7777 for the game, and UDP 11138 to 11237 for the LAN list. The INTERNET list stays empty: the master server the original used is gone, and the port contacts none. Choosing a dedicated server in CREATE LAN GAME closes the game and starts it again as a server with no window, as the PC version started its own exe again; the server writes its log to `server.log` in the `Out` folder of the user's folder, keeps running until it is stopped (Ctrl+C, `kill`, or Task Manager on Windows), and the game can be started again to join it.
 
 **A dedicated server** runs from the game's `GameData/System` folder with no window or sound:
 

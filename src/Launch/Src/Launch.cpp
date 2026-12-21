@@ -1,8 +1,16 @@
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <string>
+#include <vector>
+
+#if !defined(_WIN32)
+#include <csignal>
+#include <spawn.h>
+extern char** environ;
+#endif
 
 #include "Core.h"
 #include "FConfigCacheIni.h"
@@ -33,8 +41,8 @@ static std::string FullDir(std::string Dir)
     return Dir;
 }
 
-// port: the folder the program itself is in. installed, that is the game's System folder, as it is for the pc's exe.
-static std::string ProgramDir(const char* Argv0)
+// port: the program itself, as a full path
+static std::string ProgramPath(const char* Argv0)
 {
     std::error_code Error;
     std::filesystem::path Program;
@@ -47,7 +55,13 @@ static std::string ProgramDir(const char* Argv0)
 #endif
     if (Program.empty())
         Program = std::filesystem::absolute(Argv0, Error);
-    return FullDir(Program.parent_path().string());
+    return Program.string();
+}
+
+// port: the folder the program itself is in. installed, that is the game's System folder, as it is for the pc's exe.
+static std::string ProgramDir(const char* Argv0)
+{
+    return FullDir(std::filesystem::path(ProgramPath(Argv0)).parent_path().string());
 }
 
 // port: where saves, profiles and changed settings go when no folder is named: the user's own data folder. the pc keeps
@@ -102,6 +116,102 @@ static std::string PortIniValue(const char* Path, const char* Section, const cha
             return Line.substr(Equals + 1);
     }
     return std::string();
+}
+
+// port: what RELAUNCH needs to start the program again: the program and its folders, which stay off the game's
+// command line
+static std::string GProgramPath, GRelaunchBaseDir, GRelaunchUserDir;
+
+// the words of a command line, split at spaces as a c runtime splits one, a quoted part kept whole without its quotes
+static std::vector<std::string> SplitCommandLine(const char* Text)
+{
+    std::vector<std::string> Words;
+    std::string Word;
+    bool bInWord = false, bQuoted = false;
+    for (const char* C = Text; *C; C++)
+    {
+        if (*C == '"')
+        {
+            bQuoted = !bQuoted;
+            bInWord = true;
+        }
+        else if (!bQuoted && isspace(static_cast<unsigned char>(*C)))
+        {
+            if (bInWord)
+                Words.push_back(Word);
+            Word.clear();
+            bInWord = false;
+        }
+        else
+        {
+            Word += *C;
+            bInWord = true;
+        }
+    }
+    if (bInWord)
+        Words.push_back(Word);
+    return Words;
+}
+
+// port: RELAUNCH's host side. the pc (core 0x101737d0) ran its own exe through ShellExecute in appBaseDir, with what
+// followed RELAUNCH as the whole command line. the port runs itself again in the same game and user folders, named
+// with BASEDIR= and USERDIR= since the port's game folder is not always the program's.
+static UBOOL Relaunch(const TCHAR* Parms)
+{
+    std::vector<std::string> Args = {"BASEDIR=" + GRelaunchBaseDir, "USERDIR=" + GRelaunchUserDir};
+    for (const std::string& Word : SplitCommandLine(Parms))
+        Args.push_back(Word);
+    std::string Shown;
+    for (const std::string& Arg : Args)
+        Shown += " " + Arg;
+    GLog->Logf(TEXT("Relaunching %s%s"), GProgramPath.c_str(), Shown.c_str());
+#if defined(_WIN32)
+    unsigned long Error = 0;
+    const unsigned long Pid = winhost::StartProgram(GProgramPath.c_str(), Args, GRelaunchBaseDir.c_str(), Error);
+    if (!Pid)
+    {
+        GLog->Logf(NAME_Warning, TEXT("Relaunch failed: error %lu"), Error);
+        return 0;
+    }
+    GLog->Logf(TEXT("Relaunched as process %lu"), Pid);
+    return 1;
+#else
+    std::vector<char*> Argv;
+    Argv.push_back(const_cast<char*>(GProgramPath.c_str()));
+    for (std::string& Arg : Args)
+        Argv.push_back(&Arg[0]);
+    Argv.push_back(nullptr);
+    // the new program is on its own: it outlives this one and keeps none of its sockets or other files open
+    posix_spawn_file_actions_t Actions;
+    posix_spawn_file_actions_init(&Actions);
+#if defined(__GLIBC__) && (__GLIBC__ > 2 || __GLIBC_MINOR__ >= 34)
+    posix_spawn_file_actions_addclosefrom_np(&Actions, 3);
+#endif
+    // the game thread blocks signals such as SIGTERM, and the new program would keep them blocked
+    posix_spawnattr_t Attributes;
+    posix_spawnattr_init(&Attributes);
+    sigset_t NoSignals, AllSignals;
+    sigemptyset(&NoSignals);
+    sigfillset(&AllSignals);
+    posix_spawnattr_setsigmask(&Attributes, &NoSignals);
+    posix_spawnattr_setsigdefault(&Attributes, &AllSignals);
+    short Flags = POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF;
+#if defined(POSIX_SPAWN_SETSID)
+    Flags |= POSIX_SPAWN_SETSID;
+#endif
+    posix_spawnattr_setflags(&Attributes, Flags);
+    pid_t Pid = 0;
+    const int Result = posix_spawn(&Pid, GProgramPath.c_str(), &Actions, &Attributes, Argv.data(), environ);
+    posix_spawnattr_destroy(&Attributes);
+    posix_spawn_file_actions_destroy(&Actions);
+    if (Result != 0)
+    {
+        GLog->Logf(NAME_Warning, TEXT("Relaunch failed: %s"), strerror(Result));
+        return 0;
+    }
+    GLog->Logf(TEXT("Relaunched as process %i"), static_cast<INT>(Pid));
+    return 1;
+#endif
 }
 
 // port: an error that stops the port before the game starts. on windows, with no console, a message box shows it.
@@ -249,6 +359,10 @@ static int GameMain(int argc, char** argv)
 #if defined(_WIN32)
     winhost::UseUserFolder(UserDir.c_str());
 #endif
+    GProgramPath = ProgramPath(argv[0]);
+    GRelaunchBaseDir = BaseDir;
+    GRelaunchUserDir = UserDir;
+    GRelaunchHook = Relaunch;
 
     // port: the game's own folders stay as they were installed. only the user's folders are written.
     {
@@ -440,7 +554,8 @@ int main(int argc, char** argv)
             printf("Aiwha %s\n", AIWHA_VERSION);
             return 0;
         }
-        if (!strcmp(argv[i], "-SERVER"))
+        // as ParseParam reads it, whatever its case: the host menu's dedicated server relaunches with -server
+        if (!appStricmp(argv[i], "-SERVER"))
             return GameMain(argc, argv);
     }
     return port::RunApp(GameMain, argc, argv);
