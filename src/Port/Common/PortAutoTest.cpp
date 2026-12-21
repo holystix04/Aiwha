@@ -734,7 +734,7 @@ struct FAutoTest
 
     // AIWHA_AUTOTEST_MODE=smoke, for tools/smoke_maps.py: the map named on the command line (Entry when none is) runs
     // for the test's seconds of game time and nothing is cheated. a menu that pauses the game, as the briefing shown
-    // when loading ends and the hint screens do, gets Enter as a key press. AIWHA_AUTOTEST_SHOTS="5,30" asks for a
+    // when loading ends and the hint screens do, gets Enter as a key press (a driven run lets the credits roll). AIWHA_AUTOTEST_SHOTS="5,30" asks for a
     // frame dump at those game times, and each pausing menu gets one too.
     // with AIWHA_AUTOPILOT=1 the player is driven through the map instead (PortAutopilot.cpp), and a map still
     // running at the end of its time is ended with the level-skip cheat. AIWHA_SMOKE_FOLLOW=1 then follows each
@@ -1009,6 +1009,16 @@ struct FAutoTest
                 bSmokeMenuShot = true;
                 GMetalDumpRequest = true;
                 GLog->Logf(TEXT("AT: smoke shot menu=%s t=%.1f"), MenuName.c_str(), Time);
+            }
+            // a driven run watches the credits to their end: they close by themselves and go to the menus
+            else if (bDrive && MenuName == "CTCreditsMenu" && Now - SmokeMenuSince < 600.0)
+            {
+                if (Now >= SmokeNextPress + 45.0)
+                {
+                    SmokeNextPress = Now;
+                    GMetalDumpRequest = true;
+                    GLog->Logf(TEXT("AT: smoke shot menu=%s after=%.0f"), MenuName.c_str(), Now - SmokeMenuSince);
+                }
             }
             else if (Now >= SmokeNextPress)
             {
