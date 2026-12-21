@@ -1,13 +1,13 @@
 # Our source against the Xbox functions its comments name
 
 Written by `tools/source_check.py --summary`. Counts only: list a file's rows with
-`tools/source_check.py --list --files <path>`. Run on 6169 addresses in comments, 6341 bodies read, 66 declarations with no definition found, 2 comments left above another; 47 rows, 483 settled rows used.
+`tools/source_check.py --list --files <path>`. Run on 6169 addresses in comments, 6341 bodies read, 66 declarations with no definition found, 2 comments left above another; 5 rows, 509 settled rows used.
 
 ## By module
 
 | Module | string | callee | constant | address | duplicate | total |
 |---|---:|---:|---:|---:|---:|---:|
-| src/Engine | 6 | 9 | 17 | 13 | 2 | 47 |
+| src/Engine | 0 | 0 | 0 | 4 | 1 | 5 |
 
 ## By file
 
@@ -18,4 +18,3 @@ Written by `tools/source_check.py --summary`. Counts only: list a file's rows wi
 | src/Engine/Inc/CppText/UMeshInstance.h | 0 | 0 | 0 | 0 | 1 | 1 |
 | src/Engine/Inc/CppText/UNetConnection.h | 0 | 0 | 0 | 1 | 0 | 1 |
 | src/Engine/Inc/CppText/UPawnAudioTable.h | 0 | 0 | 0 | 1 | 0 | 1 |
-| src/Engine/Src/UnKarma.cpp | 6 | 9 | 17 | 9 | 1 | 42 |
