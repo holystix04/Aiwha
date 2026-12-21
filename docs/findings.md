@@ -1245,7 +1245,7 @@ Every RAS map once more, in three campaign runs from `ras_01a`, `RAS_02D` and `R
 
 ## The RAS maps, fifth pass
 
-Runs of 2026-12-21. The first part was run on #151's head (22a317a), as merged. The rules after it were run before and after on two trees: "before" is main after #138 (fe0fa82), and "after" is this branch with main after #138 merged in (8591f4f). Each run is a campaign run from the map itself, with a quick save checked 60 s in, and the time limits of #138: 1000 s for the RAS maps, 700 s for `RAS_01B` and 900 s for `geo_01a`, with #138's grace for a map still meeting goals. No run crashed, logged a critical error or hung, and every quick save loaded back.
+Runs of 2026-12-21. The first part was run on #151's head (22a317a), as merged. The rules after it were run before and after on two trees: "before" is main after #138 (fe0fa82), and "after" is this branch with main after #138 merged in (8591f4f). Each run is a campaign run from the map itself, with a quick save checked 60 s in. The time limits were 1000 s for the RAS maps, 700 s for `RAS_01B` and 900 s for `geo_01a`, with #138's grace for a map still meeting goals. No run crashed, logged a critical error or hung, and every quick save loaded back.
 
 ### Why RAS_03B, RAS_04C and RAS_03C did not end by their own travel
 
@@ -1257,7 +1257,7 @@ None of the three is a regression in the port. In each, the autopilot was at fau
 
 ### Rules, before and after
 
-Three runs each on both trees; "parts lost" and SimErrors are as in the fourth pass, and none of these runs had any.
+Three runs each on both trees. Karma's lost parts and `SimError` lines were counted as in the fourth pass, and only counted. On `RAS_04C` 4, 7 and 4 parts were lost before and 5, 9 and 5 after, and on the other maps no more than one in a run. There was one SimError line in a run of `RAS_04C` before, 20 and 10 in two runs of `geo_01a` before, and none in any run after.
 
 - **The objective tracker does not take over from a nearer goal when no path comes near the tracker's own thing either** (`RAS_01B`, `Trigger12`). Where no chain of links leads near the goal, the walk goes straight on instead of back to a node that is further from the goal (here `PlayerStart1`, the corridor's only node).
 - **Where no path reaches a goal, the walk goes as far as the links go towards it, and the goal is looked at again from there** (`RAS_01B`, `Trigger19`). The links are followed whether or not anything blocks them for now, since what blocks them may open when the player comes near.
@@ -1265,14 +1265,14 @@ Three runs each on both trees; "parts lost" and SimErrors are as in the fourth p
   | `RAS_01B` | Teleports | Time |
   |---|---|---|
   | before | 2, 2, 2 (`Trigger12` and `Trigger19` each time) | 509 s, 427 s, 466 s |
-  | after | FRA_T | FRA_S |
+  | after | 0, 0, 0 | 375 s, 401 s, 412 s |
 
 - **A turret is chosen only if it can turn to the thing to be shot; its fire key is pressed again and again, not held; and a mark it has not harmed in 60 s is let go**, so that #59's 20 s step-down follows. On `RAS_03B` the after runs pass over the missile turret, and the player walks to `Prop2` and shoots it by hand. On `RAS_04C` the cannon brings `Prop7` down.
 
   | Map | Before | After |
   |---|---|---|
-  | `RAS_03B` | skip, skip, skip (1024 s, 1024 s, 1025 s) | FT3B_S |
-  | `RAS_04C` | skip, skip, skip (1024 s, 1024 s, 1024 s) | FT4C_S |
+  | `RAS_03B` | skip, skip, skip (1024 s, 1024 s, 1025 s) | own travel, own travel, own travel (444 s, 374 s, 429 s) |
+  | `RAS_04C` | skip, skip, skip (1024 s, 1024 s, 1024 s) | own travel, own travel, own travel (607 s, 630 s, 647 s) |
 
   Two of the three "before" runs on each map are the main-after-#151 runs from the first part.
 
@@ -1287,11 +1287,17 @@ Three runs each on both trees; "parts lost" and SimErrors are as in the fourth p
 
   The rest of the map's time goes to `Trigger43`, which no path reaches: it takes two teleports and an event fallback in every run, before and after. Then the walk to `Trigger6` is long. The skip in the after runs came while the player was still getting nearer to `Trigger6`.
 
-**How the 90 s limit sits with #138's "only a marker's first order counts".** Both answer a marker ordered over and over, but they act on different things. #138's rule decides only what counts as a goal met for the time limit's grace. The first order of a marker counts; a second order of the same marker does not, so ordering it again cannot stretch the map's time. The 90 s limit acts on the autopilot's own goal. After 90 s from the time the goal was taken up, a fight no longer keeps the goal from ending, no longer holds off the lack-of-headway clock, and no longer sets the order off again. Neither undoes the other. The grace never sees the later orders, and by the time the 90 s are up there are no later orders anyway. In the after runs on `geo_01a` the bacta's marker was ordered at most 12 times, and the map's time was not stretched by it.
+**How the 90 s limit sits with #138's "only a marker's first order counts".** Both answer a marker ordered over and over, but they act on different things. #138's rule decides only what counts as a goal met for the time limit's grace. The first order of a marker counts; a second order of the same marker does not, so ordering it again cannot stretch the map's time. The 90 s limit acts on the autopilot's own goal. Once the player has been at the marker for 90 s, a fight no longer keeps the goal from ending, no longer holds off the lack-of-headway clock, and no longer sets the order off again. Neither undoes the other. The orders again come from the fight after the order, so the 90 s limit makes fewer of them; the grace did not count them before and does not now. In the after runs on `geo_01a` the bacta's marker was ordered at most 12 times, and the map's time was not stretched by it.
 
-### Left as they are
+### Left as they are, and one taken from the campaign agent
 
 - **`ras_01a`'s walk without path nodes stays unmade.** It is an autopilot limit: the way from the torpedo bay up the stair to the upper floor has no path nodes (fourth pass), so the autopilot teleports there.
-- **Two notes from the campaign agent, not made here.**
+- **Notes from the campaign agent.** Of these, only the teleport ring in the `geo_04d` note is taken; the rest are not made here.
   - On `geo_03a`, `SetCharge()` never lets a charge it has given up on come back, unlike the goal choice, which lets a give-up expire after 60 s. An armed charge that had been given up on was then never fired. On main it did not happen in three runs.
-  - On `geo_04d`, #138's grace counts goals met, not getting nearer to the goal, so a long walk to a far trigger can run out of time.
+  - On `geo_04d` the map hung, and more time did not cure it.
+    - In two runs of 1500 s, the teleport into `Trigger6` put the player at the back of the exit lift (`Mover29`). That spot overlaps `PhysicsVolume3` by 11 units. The volume is a thin wall there that blocks players. The lift went up without the player, who was left at the bottom of the shaft until the skip.
+    - With the player put on the lift and left alone, the lift carried it up from three spots clear of that wall, one of them only 2 units clear.
+    - `TeleportInto()` tried rings out to three quarters of the trigger's radius. One more ring, at the full radius, reaches the lift's floor clear of both volumes. With that ring, on main at eed5a76, two runs of 1500 s ended by their own travel (793 s and 887 s). Without it, one run in five did.
+    - Those runs are the campaign agent's. The ring is taken into this pass, but it was tried on no other map. On a map where today's inner rings find no spot, it can change where the player lands. The before and after runs above were not made with it.
+    - Not made here: the walk still pushes against the wall beside the doorway instead of lining up with the opening, so the teleport is still needed. #138's grace counts goals met, not getting nearer to the goal, but changing that alone would not have saved these runs.
+  - On `yyy_04f`, one run in the campaign agent's runs was skipped. The fuel cylinder `StaticProp5` was down to 40 health when the autopilot marked it as not hurt by its shots and left it. After that the only triggers listed were `Trigger18` and `Trigger33`, both as loops, and the player stood without a goal. The player very likely passed `Trigger18` (which makes the cylinder air again) and never went back to `Trigger33` (which makes it solid). This was read from the goal list and not traced. In three more runs the cylinder was destroyed and the map ended by its own travel, so it is an occasional miss: one run in four so far.
