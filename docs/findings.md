@@ -540,7 +540,7 @@ Found while looking for why the squad on `GEO_01C` never left where the map star
 - **The corner move mode** steps out and shoots only on the offensive, and keeps to the corner after a shot. The port also shot on the defensive, and chose a new move mode after every shot.
 - **A squad member on a snipe or grenade marker** drops its old goals after a reflex, such as a dodge or a pain animation (`UStateMarkerAttack`'s `OnResume` slot holds `UStateObject::ClearGoals`).
 - **A destroyed bot** goes through `AActor::Destroy`. The port had it skip to `UObject::Destroy`, because the Xbox function table named 0x0010bcc5 wrongly.
-- **Not in the PC:** the port's `AnswerMelee` (`CTBot.cpp`), with which the player's squad turns on whoever hits it from close by, and after the second hit drops a marker job the player could cancel too.
+- **`AnswerMelee` is gone.** The port had added it (76600b9, 2026-12-12); no Xbox function does it, nor any on the PC. A member of the player's squad hit from within 300 units decided again at once with the attacker as the enemy to take, and after a second hit within 8 seconds dropped a marker job the player could have cancelled. It stood in for what the PC's 6-second memory of who hit a bot now does. Without it, on GEO_01C, a member with no job still turns on a close attacker: mostly before the first blow lands, as it has seen the enemy come, otherwise within 3 seconds. A member at work on a marker does not. The PC turns a member's combat off once the job is underway (`ACTMarker::UnderwayCallback`, PC 0x10001180), so on a door breach it takes note of the attacker, keeps to the job and is hit until the job is done, it goes down, or the player cancels. With `AnswerMelee` it left the breach at the second blow.
 
 Three things can make a ledger row read "same" while the port differs, as it compares the PC with the Xbox and not with the port's source: an override the Xbox linker folded into another class's copy, source that was misread from both, and a hand check that was itself wrong. `CanSeeOrHear`'s row was one of the last kind.
 
@@ -555,6 +555,36 @@ Three things can make a ledger row read "same" while the port differs, as it com
 - **Nothing to see in play:** `FinishAnim` in a controller's state (no script uses it), and `FinishRotation` at exactly half a turn.
 
 This engine has no `FindPathToward`, `FindPathTo`, `FindRandomDest`, `MoveTo`, `StrafeTo`, `SeePawn`, `ShowSelf` or `MakeNoise`. Routes come from `APawn::FindPath` over the levels' region matrices, `MoveToward` only waits for the goals in `ctgame.dll`, and bots hear stimuli.
+
+## The player and the weapons compared with the PC's
+
+The natives of `APlayerController`, `ACTPlayer`, `APawn`, `ACTPawn`, `AController`, the weapons, attachments, projectiles, pickups, turrets, vision modes and `UHelmet` were read function by function. Firing, reloading, zoom, melee, damage and the shields are mostly scripts, which the port runs as they are. Four functions differed:
+
+- **The view no longer sticks to what the crosshair is on.** The Xbox slows the view on an enemy, a squad marker, a panel, a charge or a prop by `XTurnSlowdown` and `XLookUpSlowdown` (`APlayerController::UpdateRotation`, 0x00100891). The PC (0x103f2eb0) has neither, and both read 0 in the PC's settings, so with the PC's data the port stopped the view dead on every such target. Turning with a steady mouse on GEO_01C, the view stopped at the first bacta dispenser and stayed there; now it turns past. The autopilot never showed it, as it sets the view itself. The ledger had paired the function by name only.
+- **Which way a pawn is moving** (`APawn::UpdateMovementAnimation`, PC 0x10488910), and so whether it plays the walk forward, backward or to a side, is judged from the way it means to face (`DesiredRotation`), not from the way it faces at that moment. On GEO_01C that chose another animation in 469 of 3,054 frames of moving pawns. A flying pawn turning in place has its pitch limited by its yaw rate.
+- **`AHUD::Destroy`** (PC 0x104ed690) ends in `AActor`'s, not `UObject`'s.
+- **The jump sound** (`APawn::execPlayJumpSoundOnCurrentMaterial`, PC 0x10484b60) is an owned sound: a server sends it to the other players, and the jumper's own machine plays it itself. The port played it only on the machine the jump ran on. Nothing changes in single player. A first reading passed this one: the two sound calls differ only in their place in the function table.
+
+Measured in the port at 25 to 45 frames a second, against the game's own data (`Properties/properties.u`, laid over the class defaults, and the lengths of the first person animations):
+
+| Weapon | Seconds between shots, data | Shortest measured | Clip | Reload animation | Measured |
+|---|---:|---:|---:|---:|---:|
+| `DC17mBlaster` | 0.100 | 0.100 to 0.138, held | 60 | 1.500 | 1.495 |
+| `SMG` | 0.100 | 0.100 to 0.143, held | 40 | 2.167 | 2.147 |
+| `DC15s` | 0.200 | 0.214 | recharges | - | - |
+| `DC17mSniper` | 1.500 | 1.502 | 5 | 2.600 | 2.600 |
+| `DC17mAntiArmor` | 0.600 | reloads after each | 1 | 1.400 | 1.363 |
+| `Shotgun` | 1.100 | 1.110 | 8 | by the shell | by the shell |
+| `Bowcaster` | 0.750 | 0.752 | 12 | 1.767 | 1.763 |
+| `ConcussionRifle` | 2.000 | 2.011 | 5 | 4.067 | 4.043 |
+| `RocketLauncher` | 4.000 | 4.10 | 5 | 1.700 | not measured |
+
+A shot waits for the first frame after its delay, so a held automatic fires a little slower at a low frame rate. The scripts do that on the PC too. `EliteBeam`'s delay is 0.01 seconds, so it uses one round every frame.
+
+- **Zoom** (field of view, 85 unzoomed): `DC17mBlaster` 50, `DC15s` 65, `Bowcaster` 30, `DC17mSniper` 30 then 10. The view moves at least 7 degrees a frame (`PlayerController.AdjustView`), so zooming takes a set number of frames, not a set time.
+- **Shields** hold 100 and come back at 20 a second; measured 20.0. The recharge starts 3 seconds after a hit, but the script cuts that time down to a whole second of the level's clock (`Pawn.TakeDamage`), so the wait is 2 to 3 seconds. Measured 2.1.
+- **Grenades** leave the hand 0.52 seconds into a throw of 0.97 seconds, at 2,209 units a second: 2,200 along the view and 200 up, as in `GrenadeProj`.
+- **Melee** with the `DC17mBlaster` takes 1.13 seconds, its animation's length.
 
 ## Music on Geo_01a
 

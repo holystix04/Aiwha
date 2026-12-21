@@ -8864,7 +8864,7 @@ address,size,status,xbox,how,name
 103f2e10,101,same,00100860,name,virtual APlayerController::PostScriptDestroyed(void)
 103f2e75,20,library,,,Catch@103f2e75
 103f2e89,30,library,,,Catch@103f2e89
-103f2eb0,1122,same,00100891,name,"APlayerController::UpdateRotation(float, float)"
+103f2eb0,1122,changed,00100891,"name; reviewed: APlayerController::UpdateRotation: the xbox slows the view on enemies, markers, panels, charges and props by XTurnSlowdown and XLookUpSlowdown, and scales the kick by XRecoilMultiplier; the pc does neither. ported. the row had been paired by name only","APlayerController::UpdateRotation(float, float)"
 103f3312,20,library,,,Catch@103f3312
 103f3326,30,library,,,Catch@103f3326
 103f3350,187,same,00100cd7,name,virtual APlayerController::SetAnchor(class ANavigationPoint *)
@@ -11632,7 +11632,7 @@ address,size,status,xbox,how,name
 10488830,174,unused,,nothing reaches it,"APawn::jumpReachable(class FVector const &, int, class AActor *)"
 104888de,20,library,,,Catch@104888de
 104888f2,29,library,,,Catch@104888f2
-10488910,4081,same,000f2179,name,APawn::UpdateMovementAnimation(float)
+10488910,4081,same,000f2179,"name; reviewed: APawn::UpdateMovementAnimation: misread source, corrected: both builds judge the way a pawn moves from DesiredRotation, and limit a turning flyer's pitch by its yaw rate; the port used Rotation and the pitch rate",APawn::UpdateMovementAnimation(float)
 10489901,29,library,,,Catch@10489901
 1048991e,29,library,,,Catch@1048991e
 10489960,401,same,000f18af,name: vcalls -0x0; reviewed: checked by hand,virtual APawn::DebugOutputSelf(class FOutputDevice &)
@@ -12700,7 +12700,7 @@ address,size,status,xbox,how,name
 104ed5b9,20,library,,,Catch@104ed5b9
 104ed5cd,81,library,,,Catch@104ed5cd
 104ed620,109,same,000e49d9,name,"AVolume::execEncompasses(struct FFrame &, void *)"
-104ed690,99,same,000def0b,name,virtual AHUD::Destroy(void)
+104ed690,99,same,000def0b,"name; reviewed: AHUD::Destroy: misread source, corrected: ends with AActor's Destroy, as both builds do; the port called UObject's",virtual AHUD::Destroy(void)
 104ed700,37,same,000def68,name,virtual AActor::GetProjectorBase(void)
 104ed730,326,same,000e4b7d,name,"AProjectile::execGetTossVelocity(struct FFrame &, void *)"
 104ed880,557,same,000e4ebc,name,"AActor::execGetCollisionCenter(struct FFrame &, void *)"
