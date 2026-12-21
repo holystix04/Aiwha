@@ -74,6 +74,13 @@ UBOOL USystem::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
             Ar.Log(TEXT("Unreal crashing with voluntary GPF"));
             *static_cast<volatile INT*>(nullptr) = 123;
         }
+        // port: the game thread stops here for good, for the hang watchdog (AIWHA_WATCHDOG) to find
+        else if (ParseCommand(&Cmd, TEXT("HANG")))
+        {
+            Ar.Log(TEXT("Unreal hanging at your request"));
+            for (;;)
+                appSleep(0.1f);
+        }
         else if (ParseCommand(&Cmd, TEXT("EATMEM")))
         {
             Ar.Log(TEXT("Eating up all available memory"));

@@ -5,6 +5,7 @@
 #include "UnRender.h"
 #include "UnProfile.h"
 #include "PortProfile.h"
+#include "PortWatchdog.h"
 
 void KInitGameKarma();
 void KTermGameKarma();
@@ -1699,6 +1700,8 @@ INT GPortLevelLoads = 0;
 // 0x00124114. checked against the pc (engine 0x1041de70) in full.
 ULevel* UGameEngine::LoadMap(const FURL& URL, UPendingLevel* Pending, const TMap<FString, FString>* TravelInfo, FString& Error, UBOOL Unknown)
 {
+    // port: the hang watchdog gives a load longer
+    FPortWatchdogLoad WatchdogLoad;
     // the xbox logs its allocator's peak use here; the port's allocator keeps none
     GLog->Logf(TEXT("Pre load memory watermark: %d"), 0);
     if (GLevel)
