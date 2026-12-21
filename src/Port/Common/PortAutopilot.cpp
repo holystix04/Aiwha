@@ -230,6 +230,8 @@ struct FAutopilot
         LevelLoad = GPortLevelLoads;
         MapName = Level->GetOuter()->GetName();
         LevelStart = LastProgress = Now;
+        if (Tally.Since > 0.0)
+            SayTally(LastClock - Tally.Since);
         NextThink = NextReport = 0.0;
         bGod = false;
         PossessedSince = 0.0;
@@ -256,6 +258,8 @@ struct FAutopilot
         Foes.clear();
         Hanging.clear();
         Insides.clear();
+        LeftProps.clear();
+        LainAt = 0.0;
         LookedAt = 0.0;
         HarmAt = NextUnmet = StoodTime = DownSince = 0.0;
         Tally = {};
@@ -610,6 +614,9 @@ struct FAutopilot
     // where a wide trigger is touched: its middle, or, where the floor there is out of its height (on a slope), the path
     // node inside it that is nearest its middle
     std::map<AActor*, FVector> Insides;
+    double LastClock = 0.0;
+    std::set<std::string> LeftProps;       // things to shoot that were left once for want of a way in sight of them
+    double LainAt = 0.0;                   // the last look at a player that lies on the ground
     FVector InsideOf(AActor* Trigger)
     {
         auto Known = Insides.find(Trigger);
@@ -983,6 +990,20 @@ struct FAutopilot
         return Best;
     }
 
+    // whether an event sets off more than music: on yyy_06d the trigger by the first turret also turns the next door on,
+    // through a dispatcher that no script waits for
+    bool Moves(FName Event)
+    {
+        for (INT i = 0; Event != NAME_None && i < Level->Actors.Num(); i++)
+        {
+            AActor* Actor = Level->Actors[i];
+            if (Actor && !Actor->bDeleteMe && Actor->Tag == Event &&
+                (Is(Actor, "Dispatcher") || Is(Actor, "Counter") || Is(Actor, "Mover") || Is(Actor, "ActivateItem") || Is(Actor, "SquadMarker") || Is(Actor, "Trigger")))
+                return true;
+        }
+        return false;
+    }
+
     std::vector<FGoal> Wanted()
     {
         std::vector<FGoal> Out;
@@ -1023,7 +1044,7 @@ struct FAutopilot
             for (size_t i = First; Pass == 1 && i < Out.size(); i++)
                 Out[i].bLoops = true;
             for (size_t i = First; Pass == 2 && i < Out.size(); i++)
-                Out[i].bSpare = true;
+                Out[i].bSpare = !Moves(Out[i].Event);
         }
         // what takes so much is there for a turret to shoot
         if (strcmp(StateOf(PC), "PlayerManningTurret"))
@@ -1915,6 +1936,7 @@ struct FAutopilot
         double Since = 0.0;
         FLOAT Last = 0.f, Taken = 0.f, Healed = 0.f, Dealt = 0.f, Squad = 0.f;
         INT Killed = 0, SquadKilled = 0;
+        std::map<std::string, std::pair<INT, FLOAT>> By;
     } Tally;
 
     void WatchTally()
@@ -1926,11 +1948,25 @@ struct FAutopilot
             Tally.Last = Has;
         }
         (Has < Tally.Last ? Tally.Taken : Tally.Healed) += fabsf(Has - Tally.Last);
+        if (Has < Tally.Last - 0.5f)
+        {
+            // whose hits they were, how many and how much together
+            AActor** By = Field<AActor*>(Player, TEXT("LastHitBy"));
+            auto& Hits = Tally.By[By && *By ? (*By)->GetClass()->GetName() : "none"];
+            Hits.first++;
+            Hits.second += Tally.Last - Has;
+        }
         Tally.Last = Has;
-        if (Now - Tally.Since < 60.0)
-            return;
-        GLog->Logf(TEXT("AT: drive tally taken=%.0f regained=%.0f dealt=%.0f squad dealt=%.0f killed=%d squad killed=%d health=%.0f shields=%.0f"), Tally.Taken, Tally.Healed, Tally.Dealt, Tally.Squad, Tally.Killed, Tally.SquadKilled,
-                   Player->Health, Player->Shields);
+        if (Now - Tally.Since >= 60.0)
+            SayTally(Now - Tally.Since);
+    }
+
+    void SayTally(double Seconds)
+    {
+        GLog->Logf(TEXT("AT: drive tally seconds=%.0f taken=%.0f regained=%.0f dealt=%.0f squad dealt=%.0f killed=%d squad killed=%d left=%.0f"), Seconds, Tally.Taken, Tally.Healed, Tally.Dealt, Tally.Squad,
+                   Tally.Killed, Tally.SquadKilled, Tally.Last);
+        for (const auto& Item : Tally.By)
+            GLog->Logf(TEXT("AT: drive tally by %s hits=%d damage=%.0f"), Item.first.c_str(), Item.second.first, Item.second.second);
         Tally = {};
     }
 
@@ -2401,7 +2437,7 @@ struct FAutopilot
     void KillWaitedEnemies()
     {
         static UClass* Damage = Cast<UClass>(UObject::StaticFindObject(UClass::StaticClass(), ANY_PACKAGE, TEXT("DamageType"), 0));
-        INT Count = 0;
+        INT Count = 0, Props = 0;
         auto Kill = [&](AActor* Target, const std::string& Why)
         {
             if (Is(Target, "Pawn"))
@@ -2410,7 +2446,7 @@ struct FAutopilot
                 GLog->Logf(TEXT("AT: drive killed %s %s (%s) at %.0f,%.0f,%.0f dist=%.0f state=%s sight=%d walk=%.0f"), Target->GetClass()->GetName(), Target->GetName(), Why.c_str(), Target->Location.X, Target->Location.Y,
                            Target->Location.Z, (Target->Location - Player->Location).Size(), StateOf(Target), (INT)CanSee(Target, SpotOn(Target)), WalkCost(PlaceOf(Target)));
             Target->eventTakeDamage(1000000.f, Player, Target->Location, FVector(0, 0, 0), Damage, NAME_None);
-            Count++;
+            (Is(Target, "Pawn") ? Count : Props)++;
             if (Alive(Target))
             {
                 INT* PropHealth = Is(Target, "Prop") ? Field<INT>(Target, TEXT("Health")) : nullptr;
@@ -2423,9 +2459,14 @@ struct FAutopilot
             auto Known = Foes.find(Actor);
             return !Is(Actor, "Pawn") || Actor == Goal.Target || Now - LastProgress > 3.0 * KillAfter || (Known != Foes.end() && Known->second.SeenAt > 0.0 && Now - Known->second.SeenAt < 60.0);
         };
-        for (const FGoal& G : Wanted())
+        // and a thing to shoot is let be while the way out can be walked to: the map does not need it
+        const std::vector<FGoal> All = Wanted();
+        bool bWayOut = false;
+        for (const FGoal& G : All)
+            bWayOut = bWayOut || (G.Kind == FGoal::Exit && ComesNear(G));
+        for (const FGoal& G : All)
         {
-            if (G.Kind == FGoal::Kill && Alive(G.Target) && Met(G.Target))
+            if (G.Kind == FGoal::Kill && Alive(G.Target) && Met(G.Target) && (Is(G.Target, "Pawn") || !bWayOut))
                 Kill(G.Target, G.Why);
         }
         // a squad that is shot at breaks off a marker again and again: what is around it goes too
@@ -2439,8 +2480,8 @@ struct FAutopilot
                 Kill(Actor, "round " + GoalKey + "/" + StateOf(Goal.Target));
             }
         }
-        if (Count)
-            Fallback("kill", std::to_string(Count) + " enemies, goal " + (GoalKey.empty() ? "none" : GoalKey));
+        if (Count || Props)
+            Fallback("kill", std::to_string(Count) + " enemies and " + std::to_string(Props) + " things, goal " + (GoalKey.empty() ? "none" : GoalKey));
     }
 
     // ---- each frame
@@ -2478,6 +2519,7 @@ struct FAutopilot
         // tells a new level (UnGame.cpp)
         const double Clock = InLevel->GetLevelInfo()->TimeSeconds;
         const bool bAgain = Clock < Now;
+        LastClock = Now;
         Now = Clock;
         if (InLevel != Level || bAgain || GPortLevelLoads != LevelLoad || MapName != InLevel->GetOuter()->GetName())
             Begin(InLevel);
@@ -2498,6 +2540,11 @@ struct FAutopilot
             WatchTally();
         if (Mortal() && Player && Player->bIncapacitated)
         {
+            // the time on the ground is not time without headway
+            const double Lain = LainAt > 0.0 ? Now - LainAt : 0.0;
+            LainAt = Now;
+            for (double* Since : {&GoalSince, &GoalBestTime, &StuckSince, &NodeSince, &LastProgress})
+                *Since += Lain;
             const bool bAsk = Player->Health < 1.f;
             Stop();
             Key(KEY_Fire, false);
@@ -2506,6 +2553,7 @@ struct FAutopilot
                 AskForRevive();
             return;
         }
+        LainAt = 0.0;
         if (DownSince > 0.0)
         {
             DownSince = 0.0;
@@ -3190,9 +3238,25 @@ struct FAutopilot
         if (Enemy && (Big.count(Enemy) || (static_cast<APawn*>(Enemy)->Health >= 1000.f && Big.insert(Enemy).second)) && Now - HurtAt < 8.0)
             GoalBestTime = Now;
         // where no path leads the level may only be waiting for a scene to end before it opens the way
-        if (Now - GoalBestTime > (bGoalNoPath ? 2.4 * TeleportAfter : TeleportAfter) && !(bThere && Goal.Kind == FGoal::Kill))
+        const double Halted = Now - GoalBestTime;
+        // before a shut door the script that opens it may still be at its lines (the double door of yyy_04f)
+        auto ShutDoor = [&]() { return Route.size() && RouteAt < Route.size() && Is(BlockedBy(Route[RouteAt], 300.f), "Mover"); };
+        if (Halted > (bGoalNoPath ? 2.4 * TeleportAfter : TeleportAfter) && !(bThere && Goal.Kind == FGoal::Kill) && (Halted > 3.6 * TeleportAfter || !ShutDoor()))
         {
             GoalBestTime = Now;
+            // things to shoot that no way leads in sight of are left for a while, all that the same script waits for:
+            // often the fight they belong to has gone by, and the map goes on without them
+            if (Goal.Kind == FGoal::Kill && Is(Goal.Target, "Prop") && LeftProps.insert(GoalKey).second)
+            {
+                const std::string Waits = Goal.Why.substr(0, Goal.Why.find(" <- "));
+                for (const FGoal& G : Wanted())
+                {
+                    if (G.Kind == FGoal::Kill && Is(G.Target, "Prop") && G.Why.compare(0, Waits.size(), Waits) == 0 && LeftProps.insert(KeyOf(G)).second)
+                        Given[KeyOf(G)] = Now;
+                }
+                GiveUp("no way in sight of it");
+                return;
+            }
             // the way out is jumped to only when nothing else is wanted, or from near by (over a pile of crates the
             // player would climb, say): otherwise that would skip what is between
             bool bOnlyExits = true;
