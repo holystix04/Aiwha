@@ -234,13 +234,26 @@ in tenths, rounded, and writes that back; both natives (`GetNormalizedGamma` `10
 | Control | Result |
 |---|---|
 | Alt+Enter | Works: from an 800x600 window to full screen at the desktop's size, and back to 800x600 (`EndFullscreen`), on the offscreen driver |
-| Full screen in a hidden compositor | Not done |
+| Start full screen, first run | Works: an empty user folder on a 3840x2160 desktop starts full screen at 3840x2160 (the port's first run takes the desktop's size) |
+| `PLAYER SETRES 1024x768x32f` | Works: the frame becomes 1024x768 and is shown in the middle of the 16:9 screen with black bars at the sides; the size is saved |
+| Alt+Enter both ways | Works, as a real key press: full screen at 1920x1080 or 1024x768 to a 1280x720 window and back, at the full screen size each time; in a window the menu's list is the window's, full screen the full screen one |
+| Video resolution full screen, APPLY, YES | Works: from 1024x768 to 1280x720, which then fills the 16:9 screen; saved |
+| Video resolution full screen, the countdown runs out | Works: 1152x864 is shown with bars, then the view goes back to 1280x720, and 1280x720 stays saved |
+| Movies, main menu, Options, a briefing and a map (`GEO_01A`) | Right at 1920x1080 and at 1024x768 full screen on the 3840x2160 desktop: the 16:9 size fills the screen, the 4:3 size has bars at the sides, nothing is stretched |
+| The pointer in a window, over bars | Works: the window fills the screen (sway tiles it), and a click on Blur's right arrow and Bloom's left arrow changes them, with the frame at 1920x1080 (scaled by 2) and at 1024x768 (scaled by 2.8125, with bars of 480 pixels) |
+
+The hidden compositor is sway with its headless backend and one 3840x2160 output, in its own runtime folder, with
+`SDL_VIDEO_DRIVER=wayland`; `grim` takes its screen. Keys were sent with `wtype` (it must wait a moment after starting,
+or the game has no keyboard yet when the key comes, and Alt must be pressed as a key, `-P Alt_L`), and the pointer with
+a small client of the wlr virtual pointer protocol. sway sends no motion from such a pointer to a window that has
+locked the pointer, so full screen, where the game holds the mouse, the menus were driven by keys: Up from the first
+row goes round to DONE, which applies a new size.
 
 `AIWHA_KEY_SEQ` now gives the keys it presses the Alt modifier while a scripted `0x12` is held, so
 `0x12@37-38.5,0x0d@37.5-37.8` is Alt+Enter; before, a scripted Enter never carried Alt.
 
 ## Not done
 
-Full screen in a hidden compositor (sway's headless backend is on this machine; not tried), whether a texture detail
-change shows in a level once #46 is in, and the multiplayer screens' BEGIN and dedicated server again (driven with #26
-and #42).
+A click with a real pointer full screen (see "Full screen": the compositor used gives no motion to a locked
+pointer), whether a texture detail change shows in a level once #46 is in, and the multiplayer screens' BEGIN and
+dedicated server again (driven with #26 and #42).
