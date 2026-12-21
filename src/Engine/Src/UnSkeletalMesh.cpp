@@ -2727,7 +2727,8 @@ void USkeletalMesh::GenerateLodModel(INT Index, FLOAT Rate, FLOAT ScreenSize, IN
     }
     else if (Unknown1A0.Num())
     {
-        const INT Kept = Min(appRound(Max(Points.Num() * Rate, static_cast<FLOAT>(Unknown124))), Points.Num());
+        // pc (engine 0x10518f70): never fewer than the mesh's least number of vertices, the field UVertMesh reads too
+        const INT Kept = Min(appRound(Max(Points.Num() * Rate, static_cast<FLOAT>(UnknownC4))), Points.Num());
         for (INT Face = 0; Face < RawFaces.Num(); Face++)
         {
             if (static_cast<INT>(Unknown1A0[Face]) > Kept)
