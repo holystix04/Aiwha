@@ -1,7 +1,7 @@
 # Our source against the Xbox functions its comments name
 
 Written by `tools/source_check.py --summary`. Counts only: list a file's rows with
-`tools/source_check.py --list --files <path>`. Run on 6170 addresses in comments, 6341 bodies read, 66 declarations with no definition found, 0 comments left above another; 0 rows, 522 settled rows used.
+`tools/source_check.py --list --files <path>`. Run on 6170 addresses in comments, 6341 bodies read, 66 declarations with no definition found, 0 comments left above another; 0 rows, 498 settled rows used.
 
 ## By module
 
