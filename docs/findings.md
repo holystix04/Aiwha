@@ -77,6 +77,15 @@ MathEngine's changes:
 - `qh_rand` is a Park-Miller generator seeded with 1.
 - `qh_new_qhull` resets qhull's memory on every call and always traces to stdout and stderr. Karma calls it as `qh_new_qhull(3, Count, Vertices, 0, "qhull s", NULL, stderr)`.
 
+The PC build (engine.dll `0x105d52b0` to `0x105fc610`), read for the sets, memory, options, statistics, output and error code:
+
+- **What the game reaches.** The option string is always `qhull s` and the output file is always null, so `qh_produce_output` (`0x105ec0c0`) and nearly all of qhull's output code never run. A refused set of points goes through `qh_errexit`, which runs the facet and vertex printers and the precision statistics.
+- **Messages.** Port: the PC's `fprintf` for qhull is an empty function (`0x105da050`) and the messages of `user.c` are compiled out, so a PC player's log never has them. Ours prints them to stderr.
+- **How the output code was compared.** The PC's functions ran in an emulator with 512 option strings on small sets of points in 2, 3 and 4 dimensions, and the text each side passes to `fprintf` was compared. What differs comes from pointer sizes, from the hull building code, or from the rounding below.
+- **Statistics.** The PC remembers where the precision and the Voronoi statistics start in the table (`qhstat.precision`, `qhstat.vridges`) and ours left both at 0. The averages are divided in double.
+- **`Qx`.** The option also turns merging on.
+- **Rounding in the output.** Port: `qh_detvnorm`, `qh_printhyperplaneintersection`, `qh_printcentrum` and `qh_printpointvect` round to single at each step, where the PC rounds once at the store. Only the last digits of Voronoi and Geomview output can show it, and the game writes neither.
+
 ## Leftover source paths
 
 Only a few survive in strings:

@@ -21,8 +21,11 @@ namespace
     // inlined on the xbox
     realT qh_stddev(int num, realT tot, realT tot2, realT* ave)
     {
-        *ave = tot / num;
-        return sqrtf(tot2 / num - *ave * *ave);
+        // pc (engine 0x105e8d10): one over the count first, and the average is not rounded
+        const double scale = 1.0 / num;
+        const double average = tot * scale;
+        *ave = static_cast<realT>(average);
+        return static_cast<realT>(sqrt(scale * tot2 - average * average));
     }
 }
 
@@ -36,6 +39,7 @@ void qh_allstatA()
     qh_zdef(wmax, Wvertexmax, "max. distance of an output vertex to a facet", -1);
     qh_zdef(wmin, Wvertexmin, "min. distance of an output vertex to a facet", -1);
     qh_zdef(wmin, Wmindenom, "min. denominator in hyperplane computation", -1);
+    qhstat.precision = qhstat.next;
     qh_zdef(zdoc, Zdoc3, "precision problems", -1);
     qh_zdef(zinc, Zcoplanarridges, "coplanar half ridges in output", -1);
     qh_zdef(zinc, Zconcaveridges, "concave half ridges in output", -1);
@@ -251,6 +255,7 @@ void qh_allstatH()
 // 0x001efab0
 void qh_allstatI()
 {
+    qhstat.vridges = qhstat.next;
     qh_zdef(zdoc, Zdoc11, "Voronoi ridge statistics", -1);
     qh_zdef(zinc, Zridge, "non-simplicial Voronoi vertices for all ridges", -1);
     qh_zdef(wadd, Wridge, "  ave. distance to ridge", Zridge);
@@ -512,11 +517,11 @@ void qh_printstatlevel(FILE* fp, int id, int start)
     else if (qhstat.type[id] >= ZTYPEreal && count == -1)
         fprintf(fp, "%7.2g", qhstat.stats[id].r);
     else if (qhstat.type[id] >= ZTYPEreal && count != -1)
-        fprintf(fp, "%7.2g", qhstat.stats[id].r / qhstat.stats[countid].i);
+        fprintf(fp, "%7.2g", static_cast<double>(qhstat.stats[id].r) / qhstat.stats[countid].i);
     else if (qhstat.type[id] < ZTYPEreal && count == -1)
         fprintf(fp, "%7d", qhstat.stats[id].i);
     else if (qhstat.type[id] < ZTYPEreal && count != -1)
-        fprintf(fp, "%7.3g", static_cast<realT>(qhstat.stats[id].i) / qhstat.stats[countid].i);
+        fprintf(fp, "%7.3g", static_cast<double>(qhstat.stats[id].i) / qhstat.stats[countid].i);
     fprintf(fp, " %s\n", qhstat.doc[id]);
 }
 

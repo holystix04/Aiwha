@@ -219,3 +219,5 @@ engine.dll,103762f0,,"a compiler-generated FRenderResource destructor; not the T
 core.dll,10105060,00076255,"FArchiveCountMem::GetResourceObject: slot 0x60 of the xbox vtable 0x3b5040 holds the folded field getter"
 engine.dll,10595b50,00185e30,"MdtBodySetFastSpinAxis; the xbox takes the arguments in registers"
 engine.dll,105ceb00,,"a dot product of two vectors, not MeVector3Normalize: only McdConvexDistance calls it"
+engine.dll,105eb380,001f1c60,"qh_srand: sets the seed of qh_rand (105eb350); the calls pass took 105da050, the emptied fprintf"
+engine.dll,105d5ab0,001d3440,"qh_setin: walks a set for an element; the calls pass took 105da050, the emptied fprintf"
