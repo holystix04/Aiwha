@@ -1422,6 +1422,64 @@ struct FAutopilot
         return Best;
     }
 
+    // where no path reaches a place: the reached node from which the map's own links lead nearest to it, counting the
+    // links into nodes that are blocked for now. On RAS_01B the way down to Trigger19 goes through Door1, whose trigger
+    // starts the scene that kicks over the crate blocking the links further on; the reached node nearest the place as
+    // the crow flies is a dead end behind the first door. Null when no chain of links leads there at all
+    ANavigationPoint* LinksLeadNear(const FVector& To)
+    {
+        Flood();
+        ANavigationPoint* Last = NodeNear(To);
+        if (!Last || Reached.empty())
+            return nullptr;
+        // backwards from the node by the place, over every link the player's pawn could take were nothing blocked
+        std::map<ANavigationPoint*, std::vector<UReachSpec*>> Into;
+        for (ANavigationPoint* Node = Level->GetLevelInfo()->NavigationPointList; Node; Node = Node->nextNavigationPoint)
+            for (INT i = 0; i < Node->PathList.Num(); i++)
+            {
+                UReachSpec* Spec = Node->PathList[i];
+                if (Spec && Spec->Start && Spec->End && Spec->CanPawnTravelLink(Player))
+                    Into[Spec->End].push_back(Spec);
+            }
+        std::map<ANavigationPoint*, FLOAT> Left;
+        std::multimap<FLOAT, ANavigationPoint*> Open;
+        Left[Last] = 0.f;
+        Open.insert({0.f, Last});
+        while (!Open.empty())
+        {
+            const FLOAT Cost = Open.begin()->first;
+            ANavigationPoint* Node = Open.begin()->second;
+            Open.erase(Open.begin());
+            if (Cost > Left[Node])
+                continue;
+            for (UReachSpec* Spec : Into[Node])
+            {
+                const FLOAT New = Cost + static_cast<FLOAT>(Spec->Distance);
+                auto Known = Left.find(Spec->Start);
+                if (Known == Left.end() || New < Known->second)
+                {
+                    Left[Spec->Start] = New;
+                    Open.insert({New, Spec->Start});
+                }
+            }
+        }
+        ANavigationPoint* Best = nullptr;
+        FLOAT BestLeft = 1e20f;
+        for (const auto& Item : Reached)
+        {
+            auto Known = Left.find(Item.first);
+            if (Known == Left.end())
+                continue;
+            const FLOAT D = Known->second + 0.02f * Item.second.Cost;
+            if (D < BestLeft)
+            {
+                BestLeft = D;
+                Best = Item.first;
+            }
+        }
+        return Best;
+    }
+
     // the nearest path node to a place, for path lengths between places. one with no links is none: a map's player
     // start stands outside the network (GEO_03D's, GEO_04A's), and so do some perches, and FindPath from or to one
     // finds nothing
@@ -1873,8 +1931,15 @@ struct FAutopilot
         // given up on a minute ago at most, as the scripts' goals are: on ras_04d the last terminal's marker was tried
         // while a script still held it Disabled, and the tracker never went back to it once it was on
         const auto GivenLately = [&](const std::string& Key) { auto It = Given.find(Key); return It != Given.end() && Now - It->second < 60.0; };
+        // nor when no path comes near the tracker's thing either, and what the scripts want is nearer: on RAS_01B the
+        // start corridor has no path node, the trigger the scripts want is straight down it, and the tracker's squad
+        // member is a floor below, through the corridor's wall
+        const auto TrackerNoNearer = [&]() {
+            return Best && (PlaceOf(Best->Target) - Player->Location).Size() < (PlaceOf(Marked) - Player->Location).Size() &&
+                   !ComesNear({FGoal::Near, Marked, NAME_None, "objective tracker"});
+        };
         if (!Close && bDest && Marked && (Direct > 400.f || bUse) && (!Best || BestCost > Direct * 1.5f) && !Done.count(Marked) &&
-            !GivenLately(std::string("near ") + Marked->GetName()) && !GivenLately(std::string("use ") + Marked->GetName()))
+            !GivenLately(std::string("near ") + Marked->GetName()) && !GivenLately(std::string("use ") + Marked->GetName()) && !TrackerNoNearer())
         {
             // already heading there: its timers go on, or no fallback would ever come
             if (Goal.Target == Marked && Goal.Why == "objective tracker")
@@ -2065,6 +2130,15 @@ struct FAutopilot
         NodeSince = Now;
         ReachedAt = -1.0;
         ANavigationPoint* End = (Dest - Player->Location).Size() < 200.f ? nullptr : ReachedNear(Dest);
+        // no path reaches the goal: as far as the links go towards it, which may open what blocks the rest on the way,
+        // and the goal is looked at again from there
+        if (End && bGoalNoPath)
+            if (ANavigationPoint* Along = LinksLeadNear(Dest))
+            {
+                if (Along != End && NoSightSaid.insert(GoalKey + "/links").second)
+                    GLog->Logf(TEXT("AT: drive no path to %s: as far as the links go, to %s rather than %s"), GoalKey.c_str(), Along->GetName(), End->GetName());
+                End = Along;
+            }
         // where the paths end short of an exit the game's own icon shows the way out: over crates that only a player
         // climbs (yyy_06b). from a node with a clear way at the height of a jump to a place before it, from where one more
         // jump is enough
@@ -3604,7 +3678,10 @@ struct FAutopilot
                 MarkerUnderwayAt = Now;
             const bool bMarker = Is(Target, "SquadMarker") || bTargeted || bUnderway;
             const double Hold = Is(Target, "ActivateItem") ? 45.0 : 12.0;
-            if (MarkerPressAt > 0.0 && Aim)
+            // a fight after the order holds the goal for the minute and a half a marker is waited for (bWaiting), and no
+            // longer: on geo_01a the player, alone at the bacta's marker, ordered it and then shot droids 3000 units off
+            // for the rest of the map, each shot putting off the goal's end and its lack of headway
+            if (MarkerPressAt > 0.0 && Aim && Now - UseSince < 90.0)
                 MarkerFightAt = Now;
             if (bMarker)
             {
