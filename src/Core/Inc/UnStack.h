@@ -168,6 +168,10 @@ extern Native GNatives[MAX_NATIVES];
 // port: the name of each native with a fixed index outside UObject's operators and functions, for the
 // profiler's script natives zone; null for the rest
 extern const char* GPortNativeNames[MAX_NATIVES];
+// port: a dev aid's hook on script calls (AIWHA_SCRIPT_TRACE, PortAiTrace.cpp), null unless one is asked for. it is
+// called as a script function's statements begin, with its parameters in Locals, and as they end (bEnd), with the
+// parameters as the function left them and its result
+extern void (*GPortScriptCall)(UObject* Object, UFunction* Function, BYTE* Locals, void* Result, UBOOL bEnd);
 extern Native GCasts[MAX_CASTS];
 // the last index registered twice or out of range
 // pc (core 0x1012ef80): starts the script's runaway loop and recursion counts again; the level calls it each tick
