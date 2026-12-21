@@ -119,6 +119,7 @@ enum : INT
     KEY_Enter = 0x0d,
     KEY_Attack = 0x70, // F1, search and destroy
     KEY_FormUp = 0x71, // F2
+    KEY_Recall = 0x73, // F4, takes back every order onto a marker
 };
 
 struct FGoal
@@ -2342,6 +2343,18 @@ struct FAutopilot
         }
     }
 
+    // a squad member holds a marker the player ordered it onto, a turret say
+    bool OnMarker()
+    {
+        for (INT i = 0; Player->Squad && i < Player->Squad->SquadMembers.Num(); i++)
+        {
+            APawn* Member = Player->Squad->SquadMembers[i].Pawn;
+            if (Member && Member != Player && !Member->bDeleteMe && Member->SquadMarker)
+                return true;
+        }
+        return false;
+    }
+
     // how far off the nearest squad member on its feet is, or 1e20 with none
     FLOAT NearestMate()
     {
@@ -3534,6 +3547,8 @@ struct FAutopilot
                     if (Waited > 3.0 && fmod(Waited, 20.0) > 3.0 && fmod(Waited, 20.0) < 3.2 && !Held[KEY_FormUp])
                         GLog->Logf(TEXT("AT: drive orders the squad to form up, %d of %d there"), *Have, *Need);
                     Key(KEY_FormUp, Waited > 3.0 && fmod(Waited, 20.0) > 3.0 && fmod(Waited, 20.0) < 3.2);
+                    // one at a turret stays there until the order is taken back
+                    Key(KEY_Recall, Waited > 3.0 && fmod(Waited, 20.0) > 4.0 && fmod(Waited, 20.0) < 4.2 && OnMarker());
                     bFormedUp = bFormedUp || Waited > 3.0;
                     if (!Since.second && Waited > 90.0)
                     {
@@ -3546,6 +3561,7 @@ struct FAutopilot
                     return;
                 }
                 Key(KEY_FormUp, false);
+                Key(KEY_Recall, false);
                 GLog->Logf(TEXT("AT: drive touched %s"), Target->GetName());
                 Done.insert(Target);
                 Touched[Target].At = Now;
