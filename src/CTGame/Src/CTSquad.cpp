@@ -335,7 +335,11 @@ void ACTSquadNative::AssignMovementRoles(UBOOL bForce)
     }
     if (!Movers.Num())
         return;
-    Sort(&Movers[0], Movers.Num(), [](const FMemberDistance& A, const FMemberDistance& B) { return B.DistSq < A.DistSq ? 1 : -1; });
+    // pc (ctgame 0x10005e10): appQsort, whose comparer (0x100019c0) never answers equal
+    appQsort(&Movers[0], Movers.Num(), sizeof(FMemberDistance), [](const void* A, const void* B)
+    {
+        return static_cast<const FMemberDistance*>(B)->DistSq < static_cast<const FMemberDistance*>(A)->DistSq ? 1 : -1;
+    });
     for (INT i = 0; i < Movers.Num(); i++)
         SquadMembers[Movers[i].Index].MovementRole = static_cast<BYTE>(i + 3);
     ResetTethers();

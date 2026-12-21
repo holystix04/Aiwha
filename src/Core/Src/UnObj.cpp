@@ -2398,7 +2398,8 @@ namespace
             TArray<FObjMemRow>& Rows = Table == 0 ? ClassRows : ObjectRows;
             if (Rows.Num() == 0)
                 continue;
-            qsort(Rows.GetData(), Rows.Num(), sizeof(FObjMemRow), CompareObjMemRows);
+            // pc (core 0x10162b90): the engine's sort (0x10155ea0), not qsort
+            Sort(Rows.GetData(), Rows.Num(), [](const FObjMemRow& A, const FObjMemRow& B) { return CompareObjMemRows(&A, &B); });
             Ar.Logf(Table == 0 ? TEXT("%10s  %10s  %10s  Class") : TEXT("%10s  %10s  %10s  Object"),
                 TEXT("KB Total"), TEXT("KB Res"), TEXT("KB Waste"));
             Ar.Logf(TEXT("%10i  %10i  %10i  TOTAL"), Totals.Total >> 10, Totals.Res >> 10, Totals.Waste >> 10);

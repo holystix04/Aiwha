@@ -2398,8 +2398,9 @@ FCheckResult* ULevel::MultiLineCheck(FMemStack& Mem, const FVector& End, const F
     FCheckResult* Result = nullptr;
     if (NumHits)
     {
+        // pc (engine 0x10444580): appQsort, so hits at the same time keep the order the pc leaves them in
         if (NumHits > 1)
-            qsort(Hits, NumHits, sizeof(FCheckResult), CompareHits);
+            appQsort(Hits, NumHits, sizeof(FCheckResult), CompareHits);
         Result = reinterpret_cast<FCheckResult*>(Mem.PushBytes(NumHits * static_cast<INT>(sizeof(FCheckResult)), 16));
         for (INT i = 0; i < NumHits; i++)
         {
