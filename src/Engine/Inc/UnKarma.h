@@ -8,6 +8,11 @@ class UMaterial;
 // karma works in metres; one is 50 unreal units
 const FLOAT K_ME2UScale = 50.f;
 
+// rotator units to radians and back. karma's own constants, a little off PI / 32768 (9.58738e-05):
+// the xbox and the pc load these two in the ragdoll spin, the hinge and the cone limit
+const FLOAT K_U2Rad = 0.000095875262f;
+const FLOAT K_Rad2U = 10430.2192f;
+
 // 0x0007ea38. a karma transform: the rotation and the position in metres.
 inline void KU2METransform(FLOAT* TM, const FVector& Position, const FRotator& Rotation)
 {
