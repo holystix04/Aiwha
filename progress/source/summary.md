@@ -1,7 +1,7 @@
 # Our source against the Xbox functions its comments name
 
 Written by `tools/source_check.py --summary`. Counts only: list a file's rows with
-`tools/source_check.py --list --files <path>`. Run on 6159 addresses in comments, 6330 bodies read, 66 declarations with no definition found, 18 comments left above another; 653 rows, 64 settled rows used.
+`tools/source_check.py --list --files <path>`. Run on 6159 addresses in comments, 6329 bodies read, 66 declarations with no definition found, 14 comments left above another; 489 rows, 203 settled rows used.
 
 ## By module
 
@@ -10,9 +10,8 @@ Written by `tools/source_check.py --summary`. Counts only: list a file's rows wi
 | src/CTGame | 11 | 10 | 5 | 2 | 6 | 34 |
 | src/CTMarkers | 4 | 1 | 0 | 0 | 2 | 7 |
 | src/Core | 83 | 45 | 30 | 5 | 3 | 166 |
-| src/Engine | 71 | 96 | 75 | 20 | 9 | 271 |
+| src/Engine | 27 | 36 | 27 | 16 | 4 | 110 |
 | src/Karma | 77 | 43 | 37 | 3 | 0 | 160 |
-| src/Port | 1 | 0 | 1 | 0 | 1 | 3 |
 | src/XGame | 1 | 5 | 0 | 0 | 1 | 7 |
 | src/XInterface | 1 | 1 | 0 | 3 | 0 | 5 |
 
@@ -58,35 +57,17 @@ Written by `tools/source_check.py --summary`. Counts only: list a file's rows wi
 | src/Engine/Inc/CppText/UMeshInstance.h | 0 | 0 | 0 | 0 | 1 | 1 |
 | src/Engine/Inc/CppText/UNetConnection.h | 0 | 0 | 0 | 1 | 0 | 1 |
 | src/Engine/Inc/CppText/UPawnAudioTable.h | 0 | 0 | 0 | 1 | 0 | 1 |
-| src/Engine/Inc/CppText/USkeletalMesh.h | 0 | 0 | 0 | 1 | 0 | 1 |
-| src/Engine/Inc/CppText/USkeletalMeshInstance.h | 0 | 0 | 0 | 2 | 0 | 2 |
 | src/Engine/Inc/UnPath.h | 0 | 1 | 0 | 0 | 0 | 1 |
-| src/Engine/Inc/UnRenderResource.h | 3 | 0 | 0 | 0 | 0 | 3 |
 | src/Engine/Src/UnActor.cpp | 13 | 18 | 1 | 0 | 2 | 34 |
-| src/Engine/Src/UnCanvas.cpp | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/Engine/Src/UnEmitter.cpp | 1 | 1 | 0 | 0 | 0 | 2 |
 | src/Engine/Src/UnGame.cpp | 1 | 0 | 0 | 0 | 0 | 1 |
-| src/Engine/Src/UnHardwareShader.cpp | 0 | 1 | 0 | 0 | 0 | 1 |
 | src/Engine/Src/UnKarma.cpp | 6 | 9 | 17 | 9 | 1 | 42 |
 | src/Engine/Src/UnLevel.cpp | 0 | 1 | 2 | 0 | 0 | 3 |
 | src/Engine/Src/UnMatinee.cpp | 2 | 1 | 0 | 0 | 0 | 3 |
 | src/Engine/Src/UnModel.cpp | 0 | 5 | 0 | 0 | 0 | 5 |
-| src/Engine/Src/UnNullDrv.cpp | 1 | 1 | 0 | 0 | 0 | 2 |
 | src/Engine/Src/UnOctree.cpp | 1 | 0 | 1 | 0 | 0 | 2 |
-| src/Engine/Src/UnParticleRender.cpp | 0 | 4 | 0 | 0 | 0 | 4 |
 | src/Engine/Src/UnPath.cpp | 0 | 1 | 5 | 0 | 0 | 6 |
-| src/Engine/Src/UnRender.cpp | 16 | 15 | 33 | 0 | 2 | 66 |
-| src/Engine/Src/UnRenderLevel.cpp | 11 | 15 | 6 | 1 | 2 | 35 |
-| src/Engine/Src/UnRenderUtil.cpp | 0 | 0 | 2 | 0 | 0 | 2 |
-| src/Engine/Src/UnRoQ.cpp | 2 | 0 | 0 | 0 | 0 | 2 |
-| src/Engine/Src/UnShadowBitmap.cpp | 0 | 2 | 0 | 0 | 0 | 2 |
-| src/Engine/Src/UnSkeletalMesh.cpp | 3 | 3 | 1 | 0 | 0 | 7 |
 | src/Engine/Src/UnSquad.cpp | 1 | 0 | 0 | 0 | 0 | 1 |
-| src/Engine/Src/UnStaticMesh.cpp | 2 | 7 | 2 | 0 | 0 | 11 |
 | src/Engine/Src/UnStimulus.cpp | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/Engine/Src/UnTerrain.cpp | 0 | 5 | 0 | 0 | 0 | 5 |
-| src/Engine/Src/UnTex.cpp | 5 | 5 | 3 | 0 | 1 | 14 |
-| src/Engine/Src/UnVertMesh.cpp | 0 | 1 | 0 | 0 | 0 | 1 |
 | src/Karma/Src/McdBatch.cpp | 0 | 0 | 1 | 0 | 0 | 1 |
 | src/Karma/Src/McdTypes.cpp | 1 | 24 | 6 | 1 | 0 | 32 |
 | src/Karma/Src/MdtConstraint.cpp | 0 | 8 | 1 | 0 | 0 | 9 |
@@ -107,7 +88,6 @@ Written by `tools/source_check.py --summary`. Counts only: list a file's rows wi
 | src/Karma/Src/QhullSet.cpp | 0 | 0 | 0 | 1 | 0 | 1 |
 | src/Karma/Src/QhullStat.cpp | 3 | 0 | 1 | 0 | 0 | 4 |
 | src/Karma/Src/QhullUser.cpp | 1 | 0 | 0 | 0 | 0 | 1 |
-| src/Port/Common/UnPortRenderDevice.cpp | 1 | 0 | 1 | 0 | 1 | 3 |
 | src/XGame/Src/DecoText.cpp | 1 | 1 | 0 | 0 | 0 | 2 |
 | src/XGame/Src/DumpCommandlets.cpp | 0 | 0 | 0 | 0 | 1 | 1 |
 | src/XGame/Src/xUtil.cpp | 0 | 4 | 0 | 0 | 0 | 4 |
