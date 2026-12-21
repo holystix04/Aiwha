@@ -1289,10 +1289,10 @@ BYTE UGOAL_TurnTo::UpdateSelf(FLOAT DeltaTime)
     FLOAT Tolerance = 1024.f;
     if (!P->bRotateToDesired && P->bEnableAim && P->MaxAimYaw != 0.f)
         Tolerance = P->MaxAimYaw * 182.04445f;
-    // the yaw difference as a signed 16-bit angle
-    INT Delta = static_cast<SWORD>(P->Rotation.Yaw - P->DesiredRotation.Yaw);
+    // the yaw difference as a signed 16-bit angle, its size as well: exactly half a turn stays -32768 and passes
+    SWORD Delta = static_cast<SWORD>(P->Rotation.Yaw - P->DesiredRotation.Yaw);
     if (Delta < 0)
-        Delta = -Delta;
+        Delta = static_cast<SWORD>(-Delta);
     return Delta < static_cast<INT>(Tolerance) ? GS_Success : GS_InProgress;
 }
 
@@ -1390,9 +1390,10 @@ BYTE UGOAL_MoveAndRotate::UpdateSelf(FLOAT DeltaTime)
     FLOAT Tolerance = 1024.f;
     if (!P->bRotateToDesired && P->bEnableAim && P->MaxAimYaw != 0.f)
         Tolerance = P->MaxAimYaw * 182.04445f;
-    INT Delta = static_cast<SWORD>(P->Rotation.Yaw - P->DesiredRotation.Yaw);
+    // 16 bits throughout, as in UGOAL_TurnTo
+    SWORD Delta = static_cast<SWORD>(P->Rotation.Yaw - P->DesiredRotation.Yaw);
     if (Delta < 0)
-        Delta = -Delta;
+        Delta = static_cast<SWORD>(-Delta);
     if (static_cast<INT>(Tolerance) <= Delta || (!bArrived && Bot->MoveTimer >= -2.f))
         return GS_InProgress;
     Bot->Stop();

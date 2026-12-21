@@ -115,7 +115,7 @@ address,size,status,xbox,how,name
 1000409c,30,library,,,Catch@1000409c
 100040c0,313,same,00202d73,name,ACTSquadNative::CheckForSquadDeath(void)
 10004200,250,same,00202e91,by hand,ACTSquadNative::ClearanceToFire(void)
-10004300,158,same,00202f72,name,ACTSquadNative::ResetTethers(void)
+10004300,158,same,00202f72,name; reviewed: ACTSquadNative::ResetTethers: read again for the crash on an empty squad slot: neither build tests the slot,ACTSquadNative::ResetTethers(void)
 100043a0,266,same,002054a4,name: calls 6/6; reviewed: checked by hand: the xbox inlines AssignMemberIcon and the string assignment,virtual ACTSquadNative::UpdateSquadActionInfo(class APawn *)
 100044b0,440,same,00203017,"name; reviewed: the xbox has the same 1e20 for a member with no enemy; ours had it as 1e10, now fixed",virtual ACTSquadNative::AssignStackingRole(class APawn *)
 10004670,340,same,002050d1,name,ACTSquadNative::ToggleCautious(void)
@@ -402,8 +402,8 @@ address,size,status,xbox,how,name
 1000e1b0,348,same,0020bfee,"name: calls 10/13; reviewed: checked by hand: the xbox inlines the goal constructors. misread source: ours had a second copy, DoMeleeAnim, whose first goal turned aiming on and turning off; removed, both callers use this one","ACTBot::DoMeleeAttack(class AActor *, class UGoalQueue *)"
 1000e310,434,same,0020c0f4,name: calls 8/15; reviewed: checked by hand: the xbox inlines the goal constructors,ACTBot::DoThrowGrenade(class UGoalQueue *)
 1000e4d0,1231,same,0020c242,name; reviewed: checked by hand: the xbox inlines the UGOAL_GotoPointBlind constructor,"ACTBot::DoBumpResponse(class UStimulus *, class UGoalQueue *)"
-1000e9a0,1632,same,0020c625,"name: calls 24/19; reviewed: checked by hand: the xbox inlines StopShooting and the goal constructors, and Clear as PopFront calls","ACTBot::DoStandingDodge(class APawn *, class UGoalQueue *)"
-1000f010,1456,same,0020caa4,name: calls 13/12; reviewed: checked by hand: the pc inlines IsClearTo's two line checks; the xbox inlines Clear and the goal constructors,"ACTBot::DoFlyingDodge(class APawn *, class UGoalQueue *)"
+1000e9a0,1632,same,0020c625,"name: calls 24/19; reviewed: ACTBot::DoStandingDodge: misread source, corrected: the size of the aimer's yaw and pitch offsets stays 16 bits wide on both builds, so an aim exactly half a turn away counts as within MaxDodgeAngle; ours widened it. the xbox inlines StopShooting and the goal constructors, and Clear as PopFront calls","ACTBot::DoStandingDodge(class APawn *, class UGoalQueue *)"
+1000f010,1456,same,0020caa4,"name: calls 13/12; reviewed: ACTBot::DoFlyingDodge: misread source, corrected: as DoStandingDodge, the offsets' sizes stay 16 bits wide. the pc inlines IsClearTo's two line checks; the xbox inlines Clear and the goal constructors","ACTBot::DoFlyingDodge(class APawn *, class UGoalQueue *)"
 1000f5c0,504,same,0020cef2,"name: calls 6/10; reviewed: checked by hand: same parameters, goals and order; the xbox inlines the goal constructors","ACTBot::execAddScriptedGotoGoal(struct FFrame &, void *)"
 1000f7c0,735,same,0020d07c,name: calls 12/20; reviewed: checked by hand: same seven goals in the same order with the same names; the xbox inlines the goal constructors,"ACTBot::execAddScriptedShootGoal(struct FFrame &, void *)"
 1000faa0,197,same,0020d2e2,name: calls 4/5; reviewed: checked by hand: same two goals on the reflex queue; the xbox inlines the goal constructors,"virtual ACTBot::AddReflexAnimGoal(class FName, class FName, int, float, int)"
@@ -1846,7 +1846,7 @@ address,size,status,xbox,how,name
 10033a70,1057,same,002165ab,"name; reviewed: checked by hand: same reachability check each second, berserk or melee animation, swing only inside melee range and facing by 0.5, and the completion test; the pc calls GetAnchor through the vtable",virtual UGOAL_MeleeAttack::PreUpdate(float)
 10033ea0,3,same,00070cad,vtable,virtual UGOAL_MoveAndRotate::GetSubject(void) const
 10033eb0,48,same,0021694a,name,virtual UGOAL_MoveAndRotate::Deactivate(void)
-10033ee0,221,same,00216969,name,virtual UGOAL_MoveAndRotate::UpdateSelf(float)
+10033ee0,221,same,00216969,"name; reviewed: UGOAL_MoveAndRotate::UpdateSelf: misread source, corrected: the yaw difference as in UGOAL_TurnTo, 16 bits throughout",virtual UGOAL_MoveAndRotate::UpdateSelf(float)
 10033fc0,287,same,00216a38,name,virtual UGOAL_MoveAndRotate::OnActivate(void)
 100340e0,133,same,00216b43,"name; reviewed: checked by hand: same timer for loops, animation lookup and IsPlayingAnim result; the xbox inlines IsPlayingAnim",virtual UGOAL_PlayAnim::UpdateSelf(float)
 10034190,114,same,00216bbc,name,"UGOAL_PlayAnim::UGOAL_PlayAnim(class FName, class FName, bool, float, bool, int)"
@@ -1868,7 +1868,7 @@ address,size,status,xbox,how,name
 10034a00,100,same,0021726d,name,virtual UGOAL_TurnTo::OnActivate(void)
 10034a70,4,same,001ffbfb,"vtable; reviewed: the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it",virtual UGOAL_TurnTo::GetSubject(void) const
 10034a80,69,same,002172ca,name,virtual UGOAL_TurnTo::Deactivate(void)
-10034ad0,140,same,002172ff,"name: arguments; reviewed: checked by hand: same tolerance (1024, or MaxAimYaw in rotation units while aiming) and yaw comparison",virtual UGOAL_TurnTo::UpdateSelf(float)
+10034ad0,140,same,002172ff,"name: arguments; reviewed: UGOAL_TurnTo::UpdateSelf: misread source, corrected: the size of the yaw difference stays 16 bits wide on both builds, so exactly half a turn passes as done, as in FinishRotation; ours widened it. same tolerance (1024, or MaxAimYaw in rotation units while aiming)",virtual UGOAL_TurnTo::UpdateSelf(float)
 10034b60,40,same,00217438,name,"virtual UGOAL_UseActor::ModifySquadActionInfo(int &, int &, class FString &)"
 10034b90,17,same,0021738b,vtable; reviewed: the xbox linker shares it with UGOAL_GoThroughDoor's; ours lacked the override and now has it,virtual UGOAL_UseActor::PreUpdate(float)
 10034bb0,27,same,0021739a,name,virtual UGOAL_UseActor::UpdateSelf(float)
