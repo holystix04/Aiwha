@@ -254,6 +254,8 @@ struct FAutopilot
         Unhurt.clear();
         Missed.clear();
         Foes.clear();
+        Hanging.clear();
+        LookedAt = 0.0;
         HarmAt = NextUnmet = StoodTime = DownSince = 0.0;
         Tally = {};
         Tough.clear();
@@ -699,7 +701,8 @@ struct FAutopilot
             // a prop that fires the event when it is broken, such as a window to shoot out
             else if (Is(Actor, "Prop"))
             {
-                if (Alive(Actor) && Actor->bCollideActors)
+                // in no state it takes no damage: a script made it invulnerable (ACTION_MakeInvulnerable) until later
+                if (Alive(Actor) && Actor->bCollideActors && strcmp(StateOf(Actor), Actor->GetClass()->GetName()))
                     Out.push_back({FGoal::Kill, Actor, Event, Here});
             }
             // a droid dispenser: the squad blows it up with a charge, or it is shot to pieces
@@ -1726,6 +1729,30 @@ struct FAutopilot
         Route.push_back(Dest);
     }
 
+    // turns the view as a player's mouse does: a gun's kick springs back to where the view was when it began, and that
+    // moves along with the mouse (APlayerController::UpdateRotation). Left behind, it draws every shot off by degrees.
+    // What the kick added since the last frame is held against, as a player does in a long burst
+    FRotator Looked = FRotator(0, 0, 0);
+    double LookedAt = 0.0;
+    void Look(const FRotator& View)
+    {
+        FRotator Set = View;
+        AWeapon* Gun = Player ? Player->Weapon : nullptr;
+        if (Gun && Gun->bApplyKick)
+        {
+            const INT Pitch = static_cast<SWORD>(PC->Rotation.Pitch - Looked.Pitch), Yaw = static_cast<SWORD>(PC->Rotation.Yaw - Looked.Yaw);
+            if (Now - LookedAt < 0.2 && Abs(Pitch) < 1000 && Abs(Yaw) < 1000)
+            {
+                Set.Pitch -= Pitch;
+                Set.Yaw -= Yaw;
+            }
+            Gun->InitRotation = View;
+        }
+        PC->SetRotation(Set);
+        Looked = Set;
+        LookedAt = Now;
+    }
+
     void Steer(const FVector& Dest, const FRotator& View)
     {
         FVector Dir = Dest - Player->Location;
@@ -2256,6 +2283,38 @@ struct FAutopilot
             It = It->second.Look == FoeLook ? std::next(It) : Foes.erase(It);
     }
 
+    // a pawn that falls without moving hangs in the air: with its box stuck in something it never lands, and one that is
+    // down is then never revived. Says once a minute what a step down meets
+    std::map<AActor*, std::pair<FVector, double>> Hanging;
+    void WatchHanging()
+    {
+        for (auto It = Hanging.begin(); It != Hanging.end();)
+            It = Present(It->first) ? std::next(It) : Hanging.erase(It);
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            APawn* Pawn = Cast<APawn>(Level->Actors[i]);
+            if (!Pawn || Pawn->bDeleteMe)
+                continue;
+            if (Pawn->Physics != 2 /* falling */ || (Hanging.count(Pawn) && (Hanging[Pawn].first - Pawn->Location).Size() > 8.f))
+            {
+                Hanging.erase(Pawn);
+                continue;
+            }
+            auto& Hang = Hanging.insert({Pawn, {Pawn->Location, Now}}).first->second;
+            if (Now - Hang.second < 5.0)
+                continue;
+            Hang.second = Now + 55.0;
+            FCheckResult All(1.f), World(1.f);
+            const FVector Box(Pawn->CollisionRadius, Pawn->CollisionRadius, Pawn->CollisionHeight), To = Pawn->Location - FVector(0, 0, 40.f);
+            Level->SingleLineCheck(All, Pawn, To, Pawn->Location, 0x9f, Box);
+            Level->SingleLineCheck(World, Pawn, To, Pawn->Location, 0x86, Box);
+            GLog->Logf(TEXT("AT: drive hangs %s %s at %.0f,%.0f,%.0f down=%d speed=%.0f base=%s size=%.0fx%.0f collide=%d block=%d a step down meets %s time=%.2f normal=%.2f,%.2f,%.2f, of the world %s time=%.2f normal=%.2f,%.2f,%.2f"),
+                       Pawn->GetClass()->GetName(), Pawn->GetName(), Pawn->Location.X, Pawn->Location.Y, Pawn->Location.Z, (INT)Pawn->IsIncapacitated(), Pawn->Velocity.Size(), Pawn->Base ? Pawn->Base->GetName() : "none",
+                       Pawn->CollisionRadius, Pawn->CollisionHeight, (INT)Pawn->bCollideActors, (INT)Pawn->bBlockActors, Describe(All.Actor).c_str(), All.Time, All.Normal.X, All.Normal.Y, All.Normal.Z, Describe(World.Actor).c_str(),
+                       World.Time, World.Normal.X, World.Normal.Y, World.Normal.Z);
+        }
+    }
+
     // who an enemy that a fallback deals with was, and what it was doing
     void Explain(APawn* Foe, const char* Verb, const std::string& Why)
     {
@@ -2534,6 +2593,7 @@ struct FAutopilot
                 ChooseGoal();
             Guard();
             WatchFoes();
+            WatchHanging();
             WatchFire();
             Enemy = PickEnemy();
             // what the scripts want destroyed is in sight: enemies further off can wait
@@ -2589,7 +2649,7 @@ struct FAutopilot
         else if (Goal.Kind == FGoal::Use && UseSince && !(MarkerPressAt > 0.0 && Now - MarkerPressAt > 1.6))
             Aim = nullptr;
         // a fight that goes well on the way is no lack of headway, for a while
-        if (HurtAt > 0.0 && Now - HurtAt < 5.0 && FoughtFor < 60.0)
+        if (HarmAt > 0.0 && Now - HarmAt < 5.0 && FoughtFor < 180.0)
         {
             FoughtFor += Now - LastTick;
             GoalBestTime += Now - LastTick;
@@ -2644,7 +2704,7 @@ struct FAutopilot
         {
             Stop();
             Key(KEY_Use, false);
-            PC->SetRotation(FRotator(View.Pitch, View.Yaw, 0));
+            Look(FRotator(View.Pitch, View.Yaw, 0));
             return;
         }
         AActor* Target = Goal.Target;
@@ -2729,7 +2789,7 @@ struct FAutopilot
                 Key(KEY_Fire, false);
                 Key(KEY_Jump, bStep && Turn < 0.3);
                 View = FRotator(0, (On - Player->Location).Rotation().Yaw, 0);
-                PC->SetRotation(View);
+                Look(View);
                 Steer(On, View);
                 return;
             }
@@ -2809,7 +2869,7 @@ struct FAutopilot
                 // 9 is a charge that is set: a press fires it. The squad gets a moment to step away
                 View = (Target->Location - Eye()).Rotation();
                 Key(KEY_Use, PC->TargetType == 9 && Now - UseSince > 2.0 && fmod(Now - UseSince, 3.0) < 0.3);
-                PC->SetRotation(FRotator(View.Pitch, View.Yaw, 0));
+                Look(FRotator(View.Pitch, View.Yaw, 0));
                 if (Now - UseSince > 15.0)
                 {
                     Key(KEY_Use, false);
@@ -2825,7 +2885,7 @@ struct FAutopilot
             {
                 // 12 is a turret to mount
                 Key(KEY_Use, PC->TargetType == 12 && fmod(Now - UseSince, 2.0) < 0.3);
-                PC->SetRotation(FRotator(View.Pitch, View.Yaw, 0));
+                Look(FRotator(View.Pitch, View.Yaw, 0));
                 if (Now - UseSince > 12.0)
                 {
                     Key(KEY_Use, false);
@@ -2941,7 +3001,8 @@ struct FAutopilot
                 UseSince = 0.0;
                 if (!BackOff(Aim, View))
                     Stop();
-                // a prop that twenty seconds of fire in sight leaves whole is not one the player breaks: let it be
+                // a prop that twenty seconds of fire in sight leaves whole is not one the player breaks, or not yet: let it
+                // be for a minute
                 INT* Health = Goal.Kind == FGoal::Kill && Aim == Target && Is(Target, "Prop") ? Field<INT>(Target, TEXT("Health")) : nullptr;
                 if (Health && (!PropShotAt || *Health != PropHealth))
                 {
@@ -2951,7 +3012,7 @@ struct FAutopilot
                 else if (Health && Now - PropShotAt > 20.0)
                 {
                     GLog->Logf(TEXT("AT: drive unhurt %s health=%d, a shot meets %s"), Target->GetName(), *Health, Describe(ShotMeets(SpotOn(Target))).c_str());
-                    Done.insert(Target);
+                    Given[GoalKey] = Now;
                     Goal = FGoal();
                     GoalKey.clear();
                     Route.clear();
@@ -3033,7 +3094,7 @@ struct FAutopilot
                 Steer(Now < SideUntil ? Player->Location + SideDir * 200.f : Next, View);
             }
         }
-        PC->SetRotation(FRotator(View.Pitch, View.Yaw, 0));
+        Look(FRotator(View.Pitch, View.Yaw, 0));
 
         // a trigger is met once the engine has the player touching it, whatever the script then does
         if (Goal.Kind == FGoal::Touch)
