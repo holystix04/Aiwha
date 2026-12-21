@@ -235,6 +235,7 @@ struct FAutopilot
         ReachedAt = -1.0;
         Unhurt.clear();
         Tough.clear();
+        Big.clear();
         Untargeted.clear();
         LastEnemy = NextRevive = 0.0;
         ShotAt = nullptr;
@@ -1865,7 +1866,7 @@ struct FAutopilot
     }
 
     // what takes much more than a blaster gives: known by the health it was first seen with
-    std::set<AActor*> Tough;
+    std::set<AActor*> Tough, Big;
     bool IsTough(AActor* Actor)
     {
         if (static_cast<APawn*>(Actor)->Health > 250.f)
@@ -2705,6 +2706,9 @@ struct FAutopilot
         // no headway to the goal: put the player beside it, twice, then try another goal
         // a marker the squad is carrying out is no lack of headway, nor a fight after the order
         if ((MarkerUnderwayAt > 0.0 && Now - MarkerUnderwayAt < 2.0) || (MarkerFightAt > 0.0 && Now - MarkerFightAt < 3.0))
+            GoalBestTime = Now;
+        // nor is a big one that takes minutes to shoot down (a spider droid has 5000 health), while the shots tell
+        if (Enemy && (Big.count(Enemy) || (static_cast<APawn*>(Enemy)->Health >= 1000.f && Big.insert(Enemy).second)) && Now - HurtAt < 8.0)
             GoalBestTime = Now;
         // where no path leads the level may only be waiting for a scene to end before it opens the way
         if (Now - GoalBestTime > (bGoalNoPath ? 2.4 * TeleportAfter : TeleportAfter) && !(bThere && Goal.Kind == FGoal::Kill))
