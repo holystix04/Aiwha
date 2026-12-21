@@ -259,6 +259,8 @@ struct FAutopilot
         Hanging.clear();
         Insides.clear();
         LeftProps.clear();
+        CoverSince = NextCover = DoorAt = 0.0;
+        CoverHas = 0.f;
         LainAt = 0.0;
         LookedAt = 0.0;
         HarmAt = NextUnmet = StoodTime = DownSince = 0.0;
@@ -615,6 +617,7 @@ struct FAutopilot
     // node inside it that is nearest its middle
     std::map<AActor*, FVector> Insides;
     double LastClock = 0.0;
+    double DoorAt = 0.0;                   // when a shut door last stood in the way
     std::set<std::string> LeftProps;       // things to shoot that were left once for want of a way in sight of them
     double LainAt = 0.0;                   // the last look at a player that lies on the ground
     FVector InsideOf(AActor* Trigger)
@@ -1930,6 +1933,87 @@ struct FAutopilot
         return Best;
     }
 
+    // without god mode a player whose shields are gone steps out of the line of fire until they are back: to the nearest
+    // path node that no enemy in sight of the player can see
+    std::vector<FVector> CoverWay;
+    size_t CoverStep = 0;
+    double CoverSince = 0.0, NextCover = 0.0;
+    FLOAT CoverHas = 0.f;
+
+    bool TakeCover(const FRotator& View)
+    {
+        const FLOAT Has = Player->Health + Player->Shields;
+        const bool bHit = Has < CoverHas - 0.5f;
+        CoverHas = Has;
+        if (!CoverSince && bHit && Player->Shields <= 0.f && Now >= NextCover && Player->Physics == 1 /* walking */)
+        {
+            NextCover = Now + 2.0;
+            std::vector<FVector> Eyes;
+            for (INT i = 0; i < Level->Actors.Num(); i++)
+            {
+                APawn* Foe = Cast<APawn>(Level->Actors[i]);
+                if (Foe && !Foe->bDeleteMe && !Foe->bHidden && Foe->Health > 0.f && IsEnemy(Foe) && (Foe->Location - Player->Location).Size() < 6000.f && CanSee(Foe, Foe->Location))
+                    Eyes.push_back(Foe->Location + FVector(0, 0, Foe->BaseEyeHeight));
+            }
+            if (Eyes.empty())
+                return false;
+            Flood();
+            ANavigationPoint* Best = nullptr;
+            FLOAT BestCost = 1800.f;
+            for (const auto& Item : Reached)
+            {
+                if (Item.second.Cost >= BestCost || Is(Item.first, "Door") || Is(Item.first, "LiftCenter"))
+                    continue;
+                bool bSeen = false;
+                for (const FVector& From : Eyes)
+                {
+                    FCheckResult Hit(1.f);
+                    bSeen = bSeen || Level->SingleLineCheck(Hit, Player, Item.first->Location, From, 0x86, FVector(0.f, 0.f, 0.f));
+                }
+                if (bSeen)
+                    continue;
+                Best = Item.first;
+                BestCost = Item.second.Cost;
+            }
+            if (!Best)
+                return false;
+            CoverWay.clear();
+            CoverStep = 0;
+            for (ANavigationPoint* Node = Best; Node;)
+            {
+                CoverWay.insert(CoverWay.begin(), Node->Location);
+                UReachSpec* By = Reached[Node].By;
+                Node = By ? By->Start : nullptr;
+            }
+            CoverSince = Now;
+            GLog->Logf(TEXT("AT: drive cover at %s, %.0f away, from %d enemies, health=%.0f"), Best->GetName(), BestCost, (INT)Eyes.size(), Player->Health);
+        }
+        if (!CoverSince)
+            return false;
+        const double Held = Now - CoverSince;
+        if (Player->Shields >= 0.95f * Player->MaxShields || Held > 15.0)
+        {
+            GLog->Logf(TEXT("AT: drive out of cover after %.0f s, health=%.0f shields=%.0f"), Held, Player->Health, Player->Shields);
+            CoverSince = 0.0;
+            NextCover = Now + 4.0;
+            Route.clear();
+            NextRoute = 0.0;
+            return false;
+        }
+        GoalBestTime += Now - LastClock;
+        UseSince = 0.0;
+        Key(KEY_Use, false);
+        Key(KEY_Jump, false);
+        while (CoverStep < CoverWay.size() && Dist2D(CoverWay[CoverStep], Player->Location) < 60.f)
+            CoverStep++;
+        Look(FRotator(View.Pitch, View.Yaw, 0));
+        if (CoverStep < CoverWay.size())
+            Steer(CoverWay[CoverStep], View);
+        else
+            Stop();
+        return true;
+    }
+
     // what the player takes and what it and its squad deal, each minute
     struct
     {
@@ -2778,6 +2862,9 @@ struct FAutopilot
             PossessedSince = 0.0;
         }
 
+        if (Mortal() && TakeCover(View))
+            return;
+
         if (Goal.Kind == FGoal::None)
         {
             Stop();
@@ -3153,6 +3240,8 @@ struct FAutopilot
                 {
                     NextLook = Now + 3.0;
                     AActor* Block = BlockedBy(Next, 300.f);
+                    if (Is(Block, "Mover"))
+                        DoorAt = Now;
                     if (Block && !Is(Block, "Pawn"))
                         Clear(Block);
                 }
@@ -3160,7 +3249,8 @@ struct FAutopilot
                 if (Now < TightUntil && Now >= NextSide && Now - StuckSince > 1.0 && Dist2D(Next, Player->Location) > 60.f)
                 {
                     NextSide = Now + 2.0;
-                    if (BlockedBy(Next) && !HasToCrouch(Next) && FindSide(Next))
+                    AActor* Block = BlockedBy(Next);
+                    if (Block && !Is(Block, "Mover") && !HasToCrouch(Next) && FindSide(Next))
                         SideUntil = Now + 1.2;
                 }
                 if (HasToCrouch(Next))
@@ -3240,8 +3330,7 @@ struct FAutopilot
         // where no path leads the level may only be waiting for a scene to end before it opens the way
         const double Halted = Now - GoalBestTime;
         // before a shut door the script that opens it may still be at its lines (the double door of yyy_04f)
-        auto ShutDoor = [&]() { return Route.size() && RouteAt < Route.size() && Is(BlockedBy(Route[RouteAt], 300.f), "Mover"); };
-        if (Halted > (bGoalNoPath ? 2.4 * TeleportAfter : TeleportAfter) && !(bThere && Goal.Kind == FGoal::Kill) && (Halted > 3.6 * TeleportAfter || !ShutDoor()))
+        if (Halted > (bGoalNoPath ? 2.4 * TeleportAfter : TeleportAfter) && !(bThere && Goal.Kind == FGoal::Kill) && (Halted > 3.6 * TeleportAfter || !DoorAt || Now - DoorAt > 20.0))
         {
             GoalBestTime = Now;
             // things to shoot that no way leads in sight of are left for a while, all that the same script waits for:
