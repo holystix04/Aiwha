@@ -4,23 +4,23 @@ address,size,status,xbox,how,name
 100011b0,95,inline,,nothing reaches it; reviewed: fills an FPlayAnim with its defaults; our PlayMarkerChannel does it in place,FUN_100011b0
 10001220,159,same,0022908a,"name; reviewed: checked by hand: as ours (FinishSetupMarker); default stance, then channel 3 played with rate 1, alpha 1 and frame -1",virtual AMarkerDemolitionNative::FinishMarker(void)
 10001320,1161,same,00227c7b,"name: calls 20/23; reviewed: checked by hand: the same stages, cues and times as our source (which calls it IsLastStage); the pc's unused Placed name and the order of its calls are the only differences",virtual AMarkerDemolitionNative::Update(void)
-100017c0,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_Goto,FUN_100017c0
-100017f0,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_PlayAnim,FUN_100017f0
-10001820,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_PlaySound,FUN_10001820
-10001850,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_Sleep,FUN_10001850
-10001880,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_WaitForScriptState,FUN_10001880
+100017c0,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_100017c0
+100017f0,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_100017f0
+10001820,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_10001820
+10001850,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_10001850
+10001880,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_10001880
 100018b0,20,same,00227fff,name,virtual AMarkerDisarmTrapNative::Initiate(class APawn *)
 100018d0,155,same,002281ad,name,virtual AMarkerDisarmTrapNative::OnCancel(class APawn *)
 10001970,52,inline,,"nothing reaches it; reviewed: Cast<AActivateTrap>, from our headers' templates",FUN_10001970
-100019b0,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_ChangePhysics,FUN_100019b0
+100019b0,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_100019b0
 10001a20,462,same,00228031,name; reviewed: checked by hand: the same distance test and goals as our source; the code is only laid out differently,"virtual AMarkerDisarmTrapNative::ParticipantResume(class APawn *, class UGoalObject *)"
-10001c00,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_Crouch,FUN_10001c00
-10001c30,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_WaitUntilNear,FUN_10001c30
+10001c00,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_10001c00
+10001c30,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_10001c30
 10001c60,143,same,00228541,name,virtual AMarkerDisarmTrapNative::FinishMarker(void)
 10001cf0,1124,same,0022821f,"name: calls 21/21; reviewed: checked by hand: the same stages as our source; it calls ACTBot::DefaultStance, which our source had named ResetMovement",virtual AMarkerDisarmTrapNative::Update(void)
 10002160,56,same,002285b9,name; reviewed: checked by hand: the 0.95 priority is an immediate on the pc and a constant the xbox features read as a string,virtual AMarkerDoorBreachNative::Initiate(class APawn *)
 100021a0,1310,same,002285ed,"name; reviewed: checked by hand: both builds use 512, -1 and 1e10 here; the xbox's 2.0 is not in its code",virtual AMarkerDoorBreachNative::Update(void)
-100026c0,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_ChangeAimTurn,FUN_100026c0
+100026c0,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_100026c0
 100026f0,178,same,00228a00,name,"virtual AMarkerDoorBreachNative::ParticipantResume(class APawn *, class UGoalObject *)"
 100027b0,70,same,00227c45,vtable,virtual AMarkerHackDoorNative::OnCancel(class APawn *)
 10002800,159,same,0022908a,vtable; reviewed: checked by hand: as ours (FinishSetupMarker); the same code as 0x10001220,virtual AMarkerHackDoorNative::FinishMarker(void)
@@ -43,7 +43,7 @@ address,size,status,xbox,how,name
 10003af0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateMarkerAttack::StaticClass(void)
 10003b00,93,same,0022977c,name,virtual AMarkerWeapon::Initiate(class APawn *)
 10003b60,1366,same,002297d1,name,virtual AMarkerWeapon::Update(void)
-100040c0,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_GotoPointBlind,FUN_100040c0
+100040c0,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_100040c0
 100040f0,17,library,,,_DllMain@12
 10004180,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AExplosiveCharge::StaticPackageName(void)
 10004190,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static AExplosiveCharge::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -52,7 +52,7 @@ address,size,status,xbox,how,name
 10004230,115,inline,,"compiler-generated; reviewed: checked by hand: the constructor DECLARE_CLASS makes, wrongly paired with AActor's; the xbox inlines it",AExplosiveCharge::AExplosiveCharge(void)
 100042b0,159,inline,,compiler-generated,AExplosiveCharge::AExplosiveCharge(class AExplosiveCharge const &)
 10004350,153,inline,,compiler-generated,AExplosiveCharge::operator=(class AExplosiveCharge const &)
-100043f0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AExplosiveCharge,FUN_100043f0
+100043f0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100043f0
 10004420,96,same,00226cd1,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.12; reviewed: checked by hand: compiler-generated deleting destructor,AExplosiveCharge::~AExplosiveCharge (compiler generated)
 10004480,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerDemolitionNative::StaticClass(void)
 10004490,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerDemolitionNative::StaticPackageName(void)
@@ -62,7 +62,7 @@ address,size,status,xbox,how,name
 10004540,19,inline,,compiler-generated,AMarkerDemolitionNative::AMarkerDemolitionNative(void)
 10004560,40,inline,,compiler-generated,AMarkerDemolitionNative::AMarkerDemolitionNative(class AMarkerDemolitionNative const &)
 10004590,34,inline,,compiler-generated,AMarkerDemolitionNative::operator=(class AMarkerDemolitionNative const &)
-100045c0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AMarkerDemolitionNative,FUN_100045c0
+100045c0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100045c0
 100045f0,96,same,00226b33,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.12; reviewed: checked by hand: compiler-generated deleting destructor,AMarkerDemolitionNative::~AMarkerDemolitionNative (compiler generated)
 10004650,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerDisarmTrapNative::StaticClass(void)
 10004660,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerDisarmTrapNative::StaticPackageName(void)
@@ -72,7 +72,7 @@ address,size,status,xbox,how,name
 10004710,19,inline,,compiler-generated,AMarkerDisarmTrapNative::AMarkerDisarmTrapNative(void)
 10004730,40,inline,,compiler-generated,AMarkerDisarmTrapNative::AMarkerDisarmTrapNative(class AMarkerDisarmTrapNative const &)
 10004760,34,inline,,compiler-generated,AMarkerDisarmTrapNative::operator=(class AMarkerDisarmTrapNative const &)
-10004790,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AMarkerDisarmTrapNative,FUN_10004790
+10004790,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10004790
 100047c0,96,same,00226b61,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.12; reviewed: checked by hand: compiler-generated deleting destructor,AMarkerDisarmTrapNative::~AMarkerDisarmTrapNative (compiler generated)
 10004820,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerDoorBreachNative::StaticClass(void)
 10004830,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerDoorBreachNative::StaticPackageName(void)
@@ -82,7 +82,7 @@ address,size,status,xbox,how,name
 100048e0,19,inline,,compiler-generated,AMarkerDoorBreachNative::AMarkerDoorBreachNative(void)
 10004900,76,inline,,compiler-generated,AMarkerDoorBreachNative::AMarkerDoorBreachNative(class AMarkerDoorBreachNative const &)
 10004950,70,inline,,compiler-generated,AMarkerDoorBreachNative::operator=(class AMarkerDoorBreachNative const &)
-100049a0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AMarkerDoorBreachNative,FUN_100049a0
+100049a0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100049a0
 100049d0,96,same,00226b8f,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.12,AMarkerDoorBreachNative::~AMarkerDoorBreachNative (compiler generated)
 10004a30,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerHackDoorNative::StaticClass(void)
 10004a40,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerHackDoorNative::StaticPackageName(void)
@@ -92,7 +92,7 @@ address,size,status,xbox,how,name
 10004af0,19,inline,,compiler-generated,AMarkerHackDoorNative::AMarkerHackDoorNative(void)
 10004b10,26,inline,,compiler-generated,AMarkerHackDoorNative::AMarkerHackDoorNative(class AMarkerHackDoorNative const &)
 10004b30,20,inline,,compiler-generated,AMarkerHackDoorNative::operator=(class AMarkerHackDoorNative const &)
-10004b50,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AMarkerHackDoorNative,FUN_10004b50
+10004b50,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10004b50
 10004b80,96,same,00226bbd,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.12,AMarkerHackDoorNative::~AMarkerHackDoorNative (compiler generated)
 10004be0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerHackTerminalNative::StaticClass(void)
 10004bf0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerHackTerminalNative::StaticPackageName(void)
@@ -102,7 +102,7 @@ address,size,status,xbox,how,name
 10004ca0,19,inline,,compiler-generated,AMarkerHackTerminalNative::AMarkerHackTerminalNative(void)
 10004cc0,26,inline,,compiler-generated,AMarkerHackTerminalNative::AMarkerHackTerminalNative(class AMarkerHackTerminalNative const &)
 10004ce0,20,inline,,compiler-generated,AMarkerHackTerminalNative::operator=(class AMarkerHackTerminalNative const &)
-10004d00,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AMarkerHackTerminalNative,FUN_10004d00
+10004d00,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10004d00
 10004d30,96,same,00226beb,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.12; reviewed: checked by hand: compiler-generated deleting destructor,AMarkerHackTerminalNative::~AMarkerHackTerminalNative (compiler generated)
 10004d90,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerSetProximityMineNative::StaticClass(void)
 10004da0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerSetProximityMineNative::StaticPackageName(void)
@@ -112,7 +112,7 @@ address,size,status,xbox,how,name
 10004e50,19,inline,,compiler-generated,AMarkerSetProximityMineNative::AMarkerSetProximityMineNative(void)
 10004e70,52,inline,,compiler-generated,AMarkerSetProximityMineNative::AMarkerSetProximityMineNative(class AMarkerSetProximityMineNative const &)
 10004eb0,46,inline,,compiler-generated,AMarkerSetProximityMineNative::operator=(class AMarkerSetProximityMineNative const &)
-10004ee0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AMarkerSetProximityMineNative,FUN_10004ee0
+10004ee0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10004ee0
 10004f10,96,same,00226c19,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.12,AMarkerSetProximityMineNative::~AMarkerSetProximityMineNative (compiler generated)
 10004f70,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerTriggerLoop::StaticClass(void)
 10004f80,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerTriggerLoop::StaticPackageName(void)
@@ -122,7 +122,7 @@ address,size,status,xbox,how,name
 10005030,19,inline,,compiler-generated,AMarkerTriggerLoop::AMarkerTriggerLoop(void)
 10005050,64,inline,,compiler-generated,AMarkerTriggerLoop::AMarkerTriggerLoop(class AMarkerTriggerLoop const &)
 10005090,58,inline,,compiler-generated,AMarkerTriggerLoop::operator=(class AMarkerTriggerLoop const &)
-100050d0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AMarkerTriggerLoop,FUN_100050d0
+100050d0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100050d0
 10005100,96,same,00226c47,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.12; reviewed: checked by hand: compiler-generated deleting destructor,AMarkerTriggerLoop::~AMarkerTriggerLoop (compiler generated)
 10005160,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerTurretNative::StaticClass(void)
 10005170,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerTurretNative::StaticPackageName(void)
@@ -132,7 +132,7 @@ address,size,status,xbox,how,name
 10005220,19,inline,,compiler-generated,AMarkerTurretNative::AMarkerTurretNative(void)
 10005240,26,inline,,compiler-generated,AMarkerTurretNative::AMarkerTurretNative(class AMarkerTurretNative const &)
 10005260,20,inline,,compiler-generated,AMarkerTurretNative::operator=(class AMarkerTurretNative const &)
-10005280,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AMarkerTurretNative,FUN_10005280
+10005280,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10005280
 100052b0,96,same,00226c75,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.12; reviewed: checked by hand: compiler-generated deleting destructor,AMarkerTurretNative::~AMarkerTurretNative (compiler generated)
 10005310,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerWeapon::StaticPackageName(void)
 10005320,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static AMarkerWeapon::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -141,7 +141,7 @@ address,size,status,xbox,how,name
 100053c0,19,inline,,compiler-generated,AMarkerWeapon::AMarkerWeapon(void)
 100053e0,136,inline,,compiler-generated,AMarkerWeapon::AMarkerWeapon(class AMarkerWeapon const &)
 10005470,130,inline,,compiler-generated,AMarkerWeapon::operator=(class AMarkerWeapon const &)
-10005500,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AMarkerWeapon,FUN_10005500
+10005500,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10005500
 10005530,96,same,00226ca3,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.12; reviewed: checked by hand: compiler-generated deleting destructor,AMarkerWeapon::~AMarkerWeapon (compiler generated)
 10005590,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateMarkerAttack::StaticPackageName(void)
 100055a0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStateMarkerAttack::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -151,7 +151,7 @@ address,size,status,xbox,how,name
 10005670,79,inline,,"compiler-generated; reviewed: checked by hand: the constructor DECLARE_CLASS makes, wrongly paired with UObject's; the xbox inlines it",UStateMarkerAttack::UStateMarkerAttack(void)
 100056c0,165,inline,,compiler-generated,UStateMarkerAttack::UStateMarkerAttack(class UStateMarkerAttack const &)
 10005770,159,inline,,compiler-generated,UStateMarkerAttack::operator=(class UStateMarkerAttack const &)
-10005810,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateMarkerAttack,FUN_10005810
+10005810,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10005810
 10005840,96,same,00226af1,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18; reviewed: checked by hand: compiler-generated deleting destructor,UStateMarkerAttack::~UStateMarkerAttack (compiler generated)
 100058a0,10,same,00226db3,name: constructor or destructor: calls 1/0; code 0.50; reviewed: checked by hand: DECLARE_CLASS's InternalConstructor,static AExplosiveCharge::InternalConstructor(void *)
 100058b0,10,same,00226cff,name: constructor or destructor: calls 1/2; code 0.20; reviewed: checked by hand: DECLARE_CLASS's InternalConstructor,static AMarkerDemolitionNative::InternalConstructor(void *)
@@ -170,14 +170,14 @@ address,size,status,xbox,how,name
 10005a90,8,same,000c8eb5,vtable,virtual UStateMarkerAttack::UpdatePre(float)
 10005aa0,6,library,,,virtual UStateMarkerAttack::OnResume(void)
 10005ab0,409,same,0022721f,name; reviewed: checked by hand: the same three goals and forced reload as our source,UStateMarkerAttack::DoReload(void)
-10005c70,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_ChangeWeapon,FUN_10005c70
+10005c70,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_10005c70
 10005ca0,379,same,00226e53,name; reviewed: checked by hand: the same as our source; the pc's extra string is part of an address,virtual UStateMarkerAttack::OnActivate(void)
 10005e40,655,same,00227030,name: strings +1 -0; calls 9/7; vcalls +0x4; reviewed: checked by hand: the same distances (850 and 1200 units) and 5 second wait as our source,UStateMarkerAttack::SelectWeapon(void)
 100060d0,20,same,0022720c,"name; reviewed: checked by hand: it calls ACTBot::SetBestEnemy, which our source had named SelectEnemy",UStateMarkerAttack::ChooseEnemy(void)
 100060f0,1804,same,002276da,name: strings +0 -2; floats -3.05185e-05; calls 34/44; reviewed: checked by hand: the pc picks one action where our source builds a mask and tests it in the same order; the xbox's extra strings and 1/32767 come from inlined calls,virtual UStateMarkerAttack::UpdateSelf(float)
-10006800,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_MoveAndRotate,FUN_10006800
-10006830,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_Shoot,FUN_10006830
-10006860,35,inline,,reviewed: compiler-generated deleting destructor of UGOAL_ThrowGrenade,FUN_10006860
+10006800,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_10006800
+10006830,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_10006830
+10006860,35,inline,,"a scalar deleting destructor, made by the compiler",FUN_10006860
 10006890,1395,same,00227315,name: calls 21/24; reviewed: checked by hand: the same answers to each stimulus as our source; the xbox inlines the goals' constructors and ForceReload,virtual UStateMarkerAttack::ProcessStimulus(class UStimulus *)
 10006e24,6,library,,,FUN_10006e24
 10006e2a,6,library,,,FUN_10006e2a
@@ -385,24 +385,24 @@ address,size,status,xbox,how,name
 10007ca0,14,library,,,Unwind@10007ca0
 10007cc0,14,library,,,Unwind@10007cc0
 10007ce0,136,same,002d015e,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10007ce0
-10007d70,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAExplosiveCharge pointer to the class; ours registers classes without one,FUN_10007d70
+10007d70,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10007d70
 10007d80,136,same,002d01c8,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10007d80
-10007e10,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerDemolitionNative pointer to the class; ours registers classes without one,FUN_10007e10
+10007e10,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10007e10
 10007e20,136,same,002d0232,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10007e20
-10007eb0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerDisarmTrapNative pointer to the class; ours registers classes without one,FUN_10007eb0
+10007eb0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10007eb0
 10007ec0,136,same,002d029c,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10007ec0
-10007f50,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerDoorBreachNative pointer to the class; ours registers classes without one,FUN_10007f50
+10007f50,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10007f50
 10007f60,136,same,002d0306,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10007f60
-10007ff0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerHackDoorNative pointer to the class; ours registers classes without one,FUN_10007ff0
+10007ff0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10007ff0
 10008000,136,same,002d0370,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10008000
-10008090,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerHackTerminalNative pointer to the class; ours registers classes without one,FUN_10008090
+10008090,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10008090
 100080a0,136,same,002d03da,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_100080a0
-10008130,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerSetProximityMineNative pointer to the class; ours registers classes without one,FUN_10008130
+10008130,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10008130
 10008140,136,same,002d0444,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10008140
-100081d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerTriggerLoop pointer to the class; ours registers classes without one,FUN_100081d0
+100081d0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_100081d0
 100081e0,136,same,002d04ae,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_100081e0
-10008270,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerTurretNative pointer to the class; ours registers classes without one,FUN_10008270
+10008270,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10008270
 10008280,136,same,002d0518,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10008280
-10008310,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerWeapon pointer to the class; ours registers classes without one,FUN_10008310
+10008310,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10008310
 10008320,136,same,002d0582,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_10008320
-100083b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateMarkerAttack pointer to the class; ours registers classes without one,FUN_100083b0
+100083b0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_100083b0

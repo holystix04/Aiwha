@@ -1,5 +1,5 @@
 address,size,status,xbox,how,name
-10901040,7,inline,,reviewed: a compiler-written base destructor that only puts the base's vtable back; reached from unwind code,FUN_10901040
+10901040,7,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10901040
 10901110,18,inline,,"reviewed: operator new through GMalloc, from Core's headers",FUN_10901110
 10901130,18,inline,,"reviewed: operator delete through GMalloc, from Core's headers",FUN_10901130
 109011f0,48,library,,"reviewed: the compiler's vector destructor iterator, which the exe's d3dx code calls",FUN_109011f0
@@ -81,7 +81,7 @@ address,size,status,xbox,how,name
 10903fe0,136,replaced,,reviewed: the editor's map check list in the windows feedback context; the game has none,FFeedbackContextWindows::MapCheck_Add
 10904068,20,library,,,Catch@10904068
 1090407c,30,library,,,Catch@1090407c
-109040a0,9,inline,,reviewed: a compiler-written destructor of a struct with an FString at +8,FUN_109040a0
+109040a0,9,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_109040a0
 109040b0,1574,changed,,"reviewed: written in the port: PortSetInitialConfiguration (src/Port/Common/PortVideo.cpp), called from main as WinMain calls it; port: no direct3d card test, so the highest section, or the card's own, at the desktop's size",SetInitialConfiguration
 109046d6,17,library,,,Catch@109046d6
 109046e7,8,library,,,Catch@109046e7
@@ -89,7 +89,7 @@ address,size,status,xbox,how,name
 10904700,8,library,,,Catch@10904700
 10904708,20,library,,,Catch@10904708
 1090471c,30,library,,,Catch@1090471c
-10904740,51,inline,,"reviewed: TArray::Empty, an instance of our template",FUN_10904740
+10904740,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10904740
 109047d0,300,inline,,an instance of our TArray template,TArray::Realloc
 109048d0,20,library,,,Catch@109048d0
 109048e4,29,library,,,Catch@109048e4
@@ -99,14 +99,14 @@ address,size,status,xbox,how,name
 10904b10,302,inline,,an instance of our TArray template,TArray::Realloc
 10904c12,20,library,,,Catch@10904c12
 10904c26,29,library,,,Catch@10904c26
-10904c70,89,inline,,"reviewed: TArray<FString>::Empty, an instance of our template",FUN_10904c70
+10904c70,89,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10904c70
 10904d40,26,unused,,nothing reaches it,FUN_10904d40
 10904d60,44,inline,,inlined into TMap::Empty_Section on the Xbox,FUN_10904d60
 10904de0,3506,replaced,,"reviewed: the log window's console commands: SHOWLOG, HIDELOG, TAKEFOCUS, EDITACTOR, EDITDEFAULT, PREFERENCES, COPYACTOR and ACTORINFO open windows property and log windows; the port has none, and nothing in the game needs them",FExecHook::Exec
 10905b92,20,library,,,Catch@10905b92
 10905ba6,29,library,,,Catch@10905ba6
 10905bf0,35,replaced,,"reviewed: WDebugObject's deleting destructor, a property window of the log window's commands",FUN_10905bf0
-10905c20,17,inline,,reviewed: a compiler-written destructor of a struct with an FString at +4,FUN_10905c20
+10905c20,17,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10905c20
 10905c40,35,replaced,,"reviewed: WObjectProperties's deleting destructor, a property window of the log window's commands",FUN_10905c40
 10905c70,35,replaced,,"reviewed: WConfigProperties's deleting destructor, a property window of the log window's commands",FUN_10905c70
 10905ca0,74,inline,,"reviewed: TObjectIterator's operator++, an instance of our template",FUN_10905ca0
@@ -135,13 +135,13 @@ address,size,status,xbox,how,name
 10906e3f,20,library,,,Catch@10906e3f
 10906e53,30,library,,,Catch@10906e53
 10906e80,99,same,00015c0b,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_10906e80
-10906f00,5,inline,,"reviewed: a TMap destructor, an instance of our template",FUN_10906f00
+10906f00,5,inline,,a jump to FUN_10906e80: a thunk the linker or compiler makes,FUN_10906f00
 10906f10,78,inline,,"reviewed: a TMap pair's destructor (an FString key), from our template",FUN_10906f10
 10906f60,34,unused,,nothing reaches it,FUN_10906f60
 10906f90,41,inline,,"reviewed: TArray::Remove's element destructors for a TMap pair, from our template",FUN_10906f90
 10906fc0,88,inline,,"reviewed: TArray::Remove for a TMap's pairs, an instance of our template",FUN_10906fc0
 10907020,99,inline,,"reviewed: TArray::Empty for a TMap's pairs, an instance of our template",FUN_10907020
-10907090,5,inline,,"reviewed: a TMap destructor, an instance of our template",FUN_10907090
+10907090,5,inline,,a jump to FUN_10907020: a thunk the linker or compiler makes,FUN_10907090
 109070a0,78,inline,,"reviewed: a TMap pair's destructor (an FString key), from our template",FUN_109070a0
 109070f0,34,unused,,nothing reaches it,FUN_109070f0
 10907120,41,inline,,inlined into TMap::Empty on the Xbox,FUN_10907120
@@ -180,15 +180,15 @@ address,size,status,xbox,how,name
 109079f1,20,library,,,Catch@109079f1
 10907a05,30,library,,,Catch@10907a05
 10907a30,52,inline,,inlined into FConfigCacheIni::Flush on the Xbox,FUN_10907a30
-10907a70,15,library,,"reviewed: checked by hand: exception unwind for Write's temporary array, named by Write's guard",FUN_10907a70
+10907a70,15,library,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have; reviewed: checked by hand: exception unwind for Write's temporary array, named by Write's guard",FUN_10907a70
 10907a80,812,same,00013c10,name: strings +0 -1; floats -2.0; calls 24/38; vcalls +0x8 -0xc -0x44; code 0.31; reviewed: checked by hand: the pc has no check for an unset settings folder; our launcher sets it before the config cache exists,FConfigFile::Write
 10907dac,20,library,,,Catch@10907dac
 10907dc0,30,library,,,Catch@10907dc0
 10907de0,198,same,000162b7,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,thunk_FUN_000162c4 (ghidra text)
 10907ec0,52,inline,,"reviewed: TMap::Relax, an instance of our template",FUN_10907ec0
 10907f00,256,inline,,"reviewed: TMap::Rehash with FString keys, an instance of our template",FUN_10907f00
-10908010,15,inline,,"reviewed: a TMap's Relax called when it has pairs, an instance of our template",FUN_10908010
-10908020,15,inline,,"reviewed: a TMap's Rehash called when it has pairs, an instance of our template",FUN_10908020
+10908010,15,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10908010
+10908020,15,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10908020
 10908030,66,inline,,"reviewed: TArray::Empty for 12-byte elements with an FString, an instance of our template",FUN_10908030
 10908080,44,inline,,"reviewed: TArray::Remove's element destructors for 12-byte elements with an FString, from our template",FUN_10908080
 109080b0,139,same,00015b69,calls; reviewed: checked by hand: TArray or TMap code from Core's headers; the builds inline GMalloc differently,FUN_109080b0
@@ -301,7 +301,7 @@ address,size,status,xbox,how,name
 1090b660,310,inline,,an instance of our TArray template,TArray::Serialize
 1090b797,20,library,,,Catch@1090b797
 1090b7ab,30,library,,,Catch@1090b7ab
-1090b7d0,1,inline,,"reviewed: an empty destructor, which unwind code calls",FUN_1090b7d0
+1090b7d0,1,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_1090b7d0
 1090b7e0,88,unused,,nothing reaches it,FUN_1090b7e0
 1090b840,51,unused,,nothing reaches it,FUN_1090b840
 1090b880,353,inline,,an instance of our TArray template,TArray::Serialize

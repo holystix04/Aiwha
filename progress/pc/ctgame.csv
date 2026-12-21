@@ -93,7 +93,7 @@ address,size,status,xbox,how,name
 10003570,704,same,00203d9a,"name: vcalls -0x0; reviewed: checked by hand: both builds call AActor::DebugOutputSelf first, inlined on the xbox (our source called UObject's)",virtual ACTSquadNative::DebugOutputSelf(class FOutputDevice &)
 10003830,58,same,00205471,name,"ACTSquadNative::execCompleteWaitFor(struct FFrame &, void *)"
 10003870,110,unused,,"only the editor reaches it (its classes, or virtuals such as PostEditChange); reviewed: editor only: fills the objectives' textures; only PostEditChange calls it, and the port has no editor",ACTSquadNative::UpdateObjectiveTextures(void)
-100038e0,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_100038e0
+100038e0,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_100038e0
 100039e0,302,same,000b2a76,calls,TArray::Realloc
 10003ae2,20,library,,,Catch@10003ae2
 10003af6,29,library,,,Catch@10003af6
@@ -163,46 +163,46 @@ address,size,status,xbox,how,name
 10006e80,294,same,00225265,name; reviewed: checked by hand: the pc unrolls the loop four times,"virtual AMarkerGetBactaNative::SortParticipants(int, int)"
 10006fb0,113,same,00225350,name,virtual AMarkerReviveOther::CompleteMarker(void)
 10007030,216,same,00225385,name,virtual AMarkerReviveOther::Update(void)
-10007110,3,inline,,"reviewed: FMoveMode::Begin, the empty default in our header; reached through the move modes' vtables",FUN_10007110
-10007120,3,inline,,"reviewed: FMoveMode's empty slot +0x08, the default in our header",FUN_10007120
-10007130,3,inline,,"reviewed: FMoveMode::Deactivate, the empty default in our header",FUN_10007130
-10007150,3,inline,,"reviewed: FMoveMode::ExcludedModes, the default in our header, which answers 0",FUN_10007150
-10007160,8,inline,,"reviewed: FMoveMode::CanShoot, the default in our header, which answers 1",FUN_10007160
-10007170,3,inline,,"reviewed: FMoveMode::Activate, the empty default in our header",FUN_10007170
-10007180,8,inline,,"reviewed: FMoveMode::IsValid, the default in our header, which answers 1; reached through the move modes' vtables",FUN_10007180
-10007190,8,inline,,"reviewed: FMoveMode::CanChange, the default in our header, which answers 1; reached through the move modes' vtables",FUN_10007190
+10007110,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007110
+10007120,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007120
+10007130,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007130
+10007150,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007150
+10007160,8,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007160
+10007170,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007170
+10007180,8,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007180
+10007190,8,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007190
 100071b0,15,same,,"reviewed: checked by hand: FMoveModeStandStill::Begin from the vtable, xbox 002176ee in our source: the bot stops",FUN_100071b0
 100071c0,6,same,002176fd,string,FMoveModeStandStill::GetName
-100071d0,6,inline,,"reviewed: FMoveModeStandStill::GetId in our source, which answers 1",FUN_100071d0
+100071d0,6,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_100071d0
 100071f0,6,same,00217703,string,FMoveModeCircleStrafe::GetName
-10007200,6,inline,,"reviewed: FMoveModeCircleStrafe::GetId in our source, which answers 4",FUN_10007200
+10007200,6,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007200
 10007220,6,same,00217709,string,FMoveModeKeepDistance::GetName
-10007230,6,inline,,"reviewed: FMoveModeKeepDistance::GetId in our source, which answers 2",FUN_10007230
+10007230,6,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007230
 10007260,6,same,0021770f,string,FMoveModeAmbush::GetName
-10007270,6,inline,,"reviewed: FMoveModeAmbush::GetId in our source, which answers 0x1000",FUN_10007270
-10007290,3,inline,,reviewed: FMoveModeDodgeLR's Update: FMoveMode's empty default in our header,FUN_10007290
+10007270,6,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007270
+10007290,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007290
 100072a0,6,same,0021771b,string,FMoveModeDodgeLR::GetName
-100072b0,6,inline,,"reviewed: FMoveModeDodgeLR::GetId in our source, which answers 0x20",FUN_100072b0
+100072b0,6,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_100072b0
 100072d0,6,same,00217725,string,FMoveModeStack::GetName
-100072e0,6,inline,,"reviewed: FMoveModeStack::GetId in our source, which answers 0x10000",FUN_100072e0
-10007300,3,inline,,reviewed: FMoveModeCorner's Update: FMoveMode's empty default in our header,FUN_10007300
+100072e0,6,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_100072e0
+10007300,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007300
 10007310,6,same,00217731,string,FMoveModeCorner::GetName
-10007320,6,inline,,"reviewed: FMoveModeCorner::GetId in our source, which answers 0x20000",FUN_10007320
-10007340,3,inline,,reviewed: FMoveModeMeleeAttack's Update: FMoveMode's empty default in our header,FUN_10007340
-10007350,5,inline,,"reviewed: FMoveModeMeleeAttack::CanShoot in our source (xbox 00070cb0), which answers 0",FUN_10007350
-10007360,6,inline,,reviewed: FMoveModeMeleeAttack::GetName in our source,FUN_10007360
-10007370,6,inline,,"reviewed: FMoveModeMeleeAttack::GetId in our source, which answers 0x100",FUN_10007370
-10007380,3,inline,,reviewed: FMoveModeStandStill's Update: FMoveMode's empty default in our header,FUN_10007380
-10007390,3,inline,,reviewed: FMoveModeKeepDistance's Begin: FMoveMode's empty default in our header,FUN_10007390
+10007320,6,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007320
+10007340,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007340
+10007350,5,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007350
+10007360,6,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007360
+10007370,6,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007370
+10007380,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007380
+10007390,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007390
 100073a0,32,same,002257cf,alike,FMoveModeKeepDistance::Update
-100073c0,3,inline,,reviewed: FMoveModeCircleStrafe's Begin: FMoveMode's empty default in our header,FUN_100073c0
+100073c0,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_100073c0
 100073d0,41,same,,"reviewed: checked by hand: FMoveModeFollow::IsValid from the vtable, xbox 002257f5 in our source: a follow goal, and the enemy unseen or beyond the ready distance",FUN_100073d0
 10007400,23,same,,"reviewed: checked by hand: FMoveModeFollow::CanChange from the vtable, xbox 0022581a in our source: no critical goal",FUN_10007400
 10007420,15,same,,"reviewed: checked by hand: FMoveModeMeleeAttack::Deactivate from the vtable, xbox 00225831 in our source: the goals cleared (UGoalQueue::Clear)",FUN_10007420
-10007430,3,inline,,"reviewed: FMoveModeAmbush's and its base's empty Activate, the default in our header",FUN_10007430
+10007430,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007430
 10007440,36,same,,"reviewed: checked by hand: FMoveModeAmbush::Deactivate from the vtable, xbox 00225840 in our source: the node released, the goals cleared, dodging allowed",FUN_10007440
 10007470,11,same,,"reviewed: checked by hand: FMoveModeSnipe::Activate from the vtable, xbox 00225864 in our source: FinishedMovement set",FUN_10007470
-10007480,3,inline,,reviewed: FMoveModeSnipe's slot +0x08: FMoveMode's empty default in our header,FUN_10007480
+10007480,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10007480
 10007490,36,same,,"reviewed: checked by hand: FMoveModeSnipe::Deactivate from the vtable, xbox 0022586f in our source: the cover given up",FUN_10007490
 100074c0,32,same,,"reviewed: checked by hand: FMoveModeSnipe::Update from the vtable, xbox 00225874 in our source: turning on and Stop",FUN_100074c0
 100074e0,16,same,,"reviewed: checked by hand: FMoveModeAmbush::CanShoot from the vtable, xbox 00225893 in our source: FinishedMovement",FUN_100074e0
@@ -251,16 +251,16 @@ address,size,status,xbox,how,name
 10007ec0,80,inline,,compiler-generated; reviewed: compiler-generated destructor of UGOAL_ThrowGrenade,virtual UGOAL_ThrowGrenade::~UGOAL_ThrowGrenade(void)
 10007f10,59,inline,,inlined into FMoveModeSnipe::Begin on the Xbox,UGOAL_ThrowGrenade::UGOAL_ThrowGrenade(class FName)
 10007f50,3,inline,,"reviewed: answers 1, as UGoalObject::IsLatent in our header does; UGOAL_ThrowGrenade does not override it in our source",virtual UGOAL_ThrowGrenade::IsLatent(void) const
-10007f60,93,inline,,reviewed: compiler-generated deleting destructor of UGOAL_ThrowGrenade,FUN_10007f60
+10007f60,93,inline,,"a vector deleting destructor, made by the compiler",FUN_10007f60
 10007fc0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_TurnTo::StaticClass(void)
 10007fd0,38,inline,,inlined into FMoveModeSnipe::Begin on the Xbox,"static UGOAL_TurnTo::operator new(unsigned int, class UObject *, class FName, unsigned long)"
 10008000,80,same,0020002d,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.10,virtual UGOAL_TurnTo::~UGOAL_TurnTo(void)
 10008050,128,same,00207492,calls,"UGOAL_TurnTo::UGOAL_TurnTo(class AActor *, bool)"
 100080d0,93,same,0020002d,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_TurnTo::~UGOAL_TurnTo (compiler generated)
 10008140,6,same,00217999,string,FMoveModeFollow::GetName
-10008150,6,inline,,"reviewed: FMoveModeFollow::GetId in our source, which answers 0x800",FUN_10008150
+10008150,6,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10008150
 10008170,6,same,002179a5,string,FMoveModeSnipe::GetName
-10008180,6,inline,,"reviewed: FMoveModeSnipe::GetId in our source, which answers 0x200",FUN_10008180
+10008180,6,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10008180
 10008190,84,same,00225959,"by hand; reviewed: checked by hand: it is FMoveModeCircleStrafe::Update, the xbox's 00225959, with MoveWithinRangeOfPoint inlined; the similarity pass paired it with KeepDistance's, whose pc function 100073a0 is not in the function list",FMoveModeCircleStrafe::Update
 100081f0,20,same,,"reviewed: checked by hand: FMoveModeDodgeLR::CanChange from the vtable, xbox 0022598f in our source: when the goals have run out",FUN_100081f0
 10008210,1252,same,00225b27,alike: vcalls -0xb0; code 0.54; reviewed: checked by hand: FMoveModeDodgeLR::Begin; the xbox inlines the UGOAL_TurnTo constructor,FMoveModeDodgeLR::Begin
@@ -410,7 +410,7 @@ address,size,status,xbox,how,name
 1000fbe0,617,same,0020e959,"name: vcalls -0x0; reviewed: checked by hand: same lines in the same order; the xbox formats the focus and move target names in place. both call AActor::DebugOutputSelf, our source called UObject's and now calls AActor's",virtual ACTBot::DebugOutputSelf(class FOutputDevice &)
 1000fe50,75,same,00066711,calls,TArray::FindItem
 1000fec0,95,unused,,nothing reaches it; reviewed: not needed: nothing references it; fills a small defaulted struct,FUN_1000fec0
-1000ffe0,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_1000ffe0
+1000ffe0,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_1000ffe0
 10010020,51,same,0002d8fc,calls,FString::~FString
 10010060,300,same,001709ed,calls,TArray::Realloc
 10010160,20,library,,,Catch@10010160
@@ -513,7 +513,7 @@ address,size,status,xbox,how,name
 10018180,103,inline,,compiler-generated,AActivateDoor::AActivateDoor(void)
 100181f0,113,inline,,compiler-generated,AActivateDoor::AActivateDoor(class AActivateDoor const &)
 10018270,107,inline,,compiler-generated,AActivateDoor::operator=(class AActivateDoor const &)
-100182e0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AActivateDoor,FUN_100182e0
+100182e0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100182e0
 10018310,96,same,00201524,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.12,AActivateDoor::~AActivateDoor (compiler generated)
 10018370,51,same,001ff5d0,name,"AActivateTrap::execIncrementRadiusTrapReferences(struct FFrame &, void *)"
 100183b0,51,same,001ff5fd,name,"AActivateTrap::execDecrementRadiusTrapReferences(struct FFrame &, void *)"
@@ -525,7 +525,7 @@ address,size,status,xbox,how,name
 100184b0,115,inline,,compiler-generated,AActivateTrap::AActivateTrap(void)
 10018530,243,inline,,compiler-generated,AActivateTrap::AActivateTrap(class AActivateTrap const &)
 10018630,237,inline,,compiler-generated,AActivateTrap::operator=(class AActivateTrap const &)
-10018720,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AActivateTrap,FUN_10018720
+10018720,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10018720
 10018750,96,same,00201552,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.12,AActivateTrap::~AActivateTrap (compiler generated)
 100187b0,113,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; calls the script event DepleteBacta",ABactaDispenser::DepleteBacta(void)
 10018830,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static ABactaDispenser::StaticClass(void)
@@ -536,7 +536,7 @@ address,size,status,xbox,how,name
 100188f0,115,inline,,compiler-generated,ABactaDispenser::ABactaDispenser(void)
 10018970,168,inline,,compiler-generated,ABactaDispenser::ABactaDispenser(class ABactaDispenser const &)
 10018a20,162,inline,,compiler-generated,ABactaDispenser::operator=(class ABactaDispenser const &)
-10018ad0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of ABactaDispenser,FUN_10018ad0
+10018ad0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10018ad0
 10018b00,96,same,00201589,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.12,ABactaDispenser::~ABactaDispenser (compiler generated)
 10018b60,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AHackTerminal::StaticClass(void)
 10018b70,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AHackTerminal::StaticPackageName(void)
@@ -546,7 +546,7 @@ address,size,status,xbox,how,name
 10018c20,115,inline,,compiler-generated,AHackTerminal::AHackTerminal(void)
 10018ca0,120,inline,,compiler-generated,AHackTerminal::AHackTerminal(class AHackTerminal const &)
 10018d20,114,inline,,compiler-generated,AHackTerminal::operator=(class AHackTerminal const &)
-10018da0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AHackTerminal,FUN_10018da0
+10018da0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10018da0
 10018dd0,96,same,002015b7,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.12,AHackTerminal::~AHackTerminal (compiler generated)
 10018e30,57,same,001ff62a,name,"ACTBot::execMaxAimError(struct FFrame &, void *)"
 10018e70,166,same,001ff65d,name,"ACTBot::execEnableState(struct FFrame &, void *)"
@@ -571,7 +571,7 @@ address,size,status,xbox,how,name
 10019240,19,inline,,inlined into ACTPlayer::InternalConstructor (compiler generated) on the Xbox,ACTPlayer::ACTPlayer(void)
 10019260,192,inline,,compiler-generated,ACTPlayer::ACTPlayer(class ACTPlayer const &)
 10019320,186,inline,,compiler-generated,ACTPlayer::operator=(class ACTPlayer const &)
-100193e0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of ACTPlayer,FUN_100193e0
+100193e0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100193e0
 10019410,96,same,002016aa,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.14,ACTPlayer::~ACTPlayer (compiler generated)
 10019470,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AFactory::StaticClass(void)
 10019480,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AFactory::StaticPackageName(void)
@@ -589,7 +589,7 @@ address,size,status,xbox,how,name
 100195f0,19,inline,,compiler-generated,ACTGameInfo::ACTGameInfo(void)
 10019610,26,inline,,compiler-generated,ACTGameInfo::ACTGameInfo(class ACTGameInfo const &)
 10019630,20,inline,,compiler-generated,ACTGameInfo::operator=(class ACTGameInfo const &)
-10019650,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of ACTGameInfo,FUN_10019650
+10019650,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10019650
 10019680,96,same,002016d8,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.14,ACTGameInfo::~ACTGameInfo (compiler generated)
 100196e0,47,inline,,compiler-generated,FSquadAssignment::operator=(struct FSquadAssignment const &)
 10019710,88,same,001ff7bc,name,"ACTSquadNative::execUpdateVoice(struct FFrame &, void *)"
@@ -614,7 +614,7 @@ address,size,status,xbox,how,name
 10019ba0,19,inline,,compiler-generated,ACTTeamInfo::ACTTeamInfo(void)
 10019bc0,79,inline,,compiler-generated,ACTTeamInfo::ACTTeamInfo(class ACTTeamInfo const &)
 10019c10,262,inline,,compiler-generated,ACTTeamInfo::operator=(class ACTTeamInfo const &)
-10019d20,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of ACTTeamInfo,FUN_10019d20
+10019d20,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10019d20
 10019d50,96,same,002010fc,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.12,ACTTeamInfo::~ACTTeamInfo (compiler generated)
 10019db0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static ASpawnPoint::StaticPackageName(void)
 10019dc0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static ASpawnPoint::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -631,7 +631,7 @@ address,size,status,xbox,how,name
 10019f70,19,inline,,compiler-generated,ACTMarker::ACTMarker(void)
 10019f90,26,inline,,compiler-generated,ACTMarker::ACTMarker(class ACTMarker const &)
 10019fb0,20,inline,,compiler-generated,ACTMarker::operator=(class ACTMarker const &)
-10019fd0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of ACTMarker,FUN_10019fd0
+10019fd0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10019fd0
 1001a000,96,same,00201495,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.14,ACTMarker::~ACTMarker (compiler generated)
 1001a060,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerGetBactaNative::StaticClass(void)
 1001a070,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerGetBactaNative::StaticPackageName(void)
@@ -642,7 +642,7 @@ address,size,status,xbox,how,name
 1001a130,19,inline,,compiler-generated,AMarkerGetBactaNative::AMarkerGetBactaNative(void)
 1001a150,26,inline,,compiler-generated,AMarkerGetBactaNative::AMarkerGetBactaNative(class AMarkerGetBactaNative const &)
 1001a170,20,inline,,compiler-generated,AMarkerGetBactaNative::operator=(class AMarkerGetBactaNative const &)
-1001a190,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AMarkerGetBactaNative,FUN_1001a190
+1001a190,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001a190
 1001a1c0,96,same,002014c8,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.12,AMarkerGetBactaNative::~AMarkerGetBactaNative (compiler generated)
 1001a220,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AMarkerReviveOther::StaticPackageName(void)
 1001a230,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static AMarkerReviveOther::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -651,7 +651,7 @@ address,size,status,xbox,how,name
 1001a2c0,19,inline,,compiler-generated,AMarkerReviveOther::AMarkerReviveOther(void)
 1001a2e0,40,inline,,compiler-generated,AMarkerReviveOther::AMarkerReviveOther(class AMarkerReviveOther const &)
 1001a310,34,inline,,compiler-generated,AMarkerReviveOther::operator=(class AMarkerReviveOther const &)
-1001a340,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AMarkerReviveOther,FUN_1001a340
+1001a340,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001a340
 1001a370,96,same,002014f6,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.12,AMarkerReviveOther::~AMarkerReviveOther (compiler generated)
 1001a3d0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static ACTPawn::StaticPackageName(void)
 1001a3e0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static ACTPawn::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -660,7 +660,7 @@ address,size,status,xbox,how,name
 1001a490,79,inline,,compiler-generated,ACTPawn::ACTPawn(void)
 1001a4e0,119,inline,,compiler-generated,ACTPawn::ACTPawn(class ACTPawn const &)
 1001a560,65,inline,,compiler-generated,ACTPawn::operator=(class ACTPawn const &)
-1001a5b0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of ACTPawn,FUN_1001a5b0
+1001a5b0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001a5b0
 1001a5e0,96,same,0020116c,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.33,ACTPawn::~ACTPawn (compiler generated)
 1001a640,6,inline,,inlined into AMarkerWeapon::Update on the Xbox,static AKnockoverProp::StaticClass(void)
 1001a650,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static AKnockoverProp::StaticPackageName(void)
@@ -670,7 +670,7 @@ address,size,status,xbox,how,name
 1001a700,19,inline,,compiler-generated,AKnockoverProp::AKnockoverProp(void)
 1001a720,65,inline,,compiler-generated,AKnockoverProp::AKnockoverProp(class AKnockoverProp const &)
 1001a770,59,inline,,compiler-generated,AKnockoverProp::operator=(class AKnockoverProp const &)
-1001a7b0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AKnockoverProp,FUN_1001a7b0
+1001a7b0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001a7b0
 1001a7e0,96,same,002011ae,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.12,AKnockoverProp::~AKnockoverProp (compiler generated)
 1001a840,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UCTDamageType::StaticClass(void)
 1001a850,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UCTDamageType::StaticPackageName(void)
@@ -680,7 +680,7 @@ address,size,status,xbox,how,name
 1001a900,19,inline,,inlined into UCTDamageType::InternalConstructor (compiler generated) on the Xbox,UCTDamageType::UCTDamageType(void)
 1001a920,26,inline,,compiler-generated,UCTDamageType::UCTDamageType(class UCTDamageType const &)
 1001a940,20,inline,,compiler-generated,UCTDamageType::operator=(class UCTDamageType const &)
-1001a960,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UCTDamageType,FUN_1001a960
+1001a960,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001a960
 1001a990,93,same,00200d0b,vtable: constructor or destructor: calls 2/5; vcalls -0xc -0x1c; code 0.17,UCTDamageType::~UCTDamageType (compiler generated)
 1001a9f0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UCTDamageMelee::StaticClass(void)
 1001aa00,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UCTDamageMelee::StaticPackageName(void)
@@ -690,7 +690,7 @@ address,size,status,xbox,how,name
 1001aaa0,19,inline,,inlined into UCTDamageMelee::InternalConstructor (compiler generated) on the Xbox,UCTDamageMelee::UCTDamageMelee(void)
 1001aac0,26,inline,,compiler-generated,UCTDamageMelee::UCTDamageMelee(class UCTDamageMelee const &)
 1001aae0,20,inline,,compiler-generated,UCTDamageMelee::operator=(class UCTDamageMelee const &)
-1001ab00,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UCTDamageMelee,FUN_1001ab00
+1001ab00,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001ab00
 1001ab30,93,same,002011dc,vtable: constructor or destructor: calls 2/5; vcalls -0xc -0x1c; code 0.17,UCTDamageMelee::~UCTDamageMelee (compiler generated)
 1001ab90,19,inline,,compiler-generated,FFootstepSoundInfo::operator=(struct FFootstepSoundInfo const &)
 1001abb0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UFootstepInfo::StaticClass(void)
@@ -701,7 +701,7 @@ address,size,status,xbox,how,name
 1001ac20,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGoalQueue::operator new(unsigned int, enum EInternal *)"
 1001ac30,52,inline,,compiler-generated,UGoalQueue::UGoalQueue(class UGoalQueue const &)
 1001ac70,46,inline,,compiler-generated,UGoalQueue::operator=(class UGoalQueue const &)
-1001aca0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGoalQueue,FUN_1001aca0
+1001aca0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001aca0
 1001acd0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGoalObject::StaticClass(void)
 1001ace0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGoalObject::StaticPackageName(void)
 1001acf0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGoalObject::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -709,7 +709,7 @@ address,size,status,xbox,how,name
 1001ad30,12,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; sets the goal in progress and calls OnActivate",UGoalObject::Activate(void)
 1001ad40,98,inline,,compiler-generated,UGoalObject::UGoalObject(class UGoalObject const &)
 1001adb0,86,inline,,compiler-generated,UGoalObject::operator=(class UGoalObject const &)
-1001ae10,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGoalObject,FUN_1001ae10
+1001ae10,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001ae10
 1001ae40,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_ChangeAimTurn::StaticPackageName(void)
 1001ae50,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_ChangeAimTurn::operator new(unsigned int, enum EInternal *)"
 1001ae60,180,unused,,"in our headers; reviewed: not needed: exported, but nothing in the pc's files calls it; a ChangeAimTurn goal at a point; our header has the actor one, which is the one used","UGOAL_ChangeAimTurn::UGOAL_ChangeAimTurn(class FVector const &, int, int, int, int)"
@@ -717,7 +717,7 @@ address,size,status,xbox,how,name
 1001afa0,100,inline,,inlined into UGOAL_ChangeAimTurn::InternalConstructor (compiler generated) on the Xbox,UGOAL_ChangeAimTurn::UGOAL_ChangeAimTurn(void)
 1001b010,141,inline,,in our headers,UGOAL_ChangeAimTurn::UGOAL_ChangeAimTurn(class UGOAL_ChangeAimTurn const &)
 1001b0a0,135,inline,,compiler-generated,UGOAL_ChangeAimTurn::operator=(class UGOAL_ChangeAimTurn const &)
-1001b130,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_ChangeAimTurn,FUN_1001b130
+1001b130,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001b130
 1001b160,22,inline,,compiler-generated,FPhysicsData::operator=(struct FPhysicsData const &)
 1001b180,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_ChangePhysics::StaticPackageName(void)
 1001b190,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_ChangePhysics::operator new(unsigned int, enum EInternal *)"
@@ -725,7 +725,7 @@ address,size,status,xbox,how,name
 1001b1f0,42,inline,,inlined into UGOAL_ChangePhysics::InternalConstructor (compiler generated) on the Xbox,UGOAL_ChangePhysics::UGOAL_ChangePhysics(void)
 1001b220,50,inline,0020716f,"name: calls 1/0; arguments; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_ChangePhysics::UGOAL_ChangePhysics(class UGOAL_ChangePhysics const &)
 1001b260,44,inline,,compiler-generated,UGOAL_ChangePhysics::operator=(class UGOAL_ChangePhysics const &)
-1001b290,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_ChangePhysics,FUN_1001b290
+1001b290,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001b290
 1001b2c0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_ChangeWeapon::StaticClass(void)
 1001b2d0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_ChangeWeapon::StaticPackageName(void)
 1001b2e0,38,inline,,inlined into UStateMarkerAttack::OnShutdown on the Xbox; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_ChangeWeapon::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -737,7 +737,7 @@ address,size,status,xbox,how,name
 1001b400,42,inline,,inlined into UGOAL_ChangeWeapon::InternalConstructor (compiler generated) on the Xbox,UGOAL_ChangeWeapon::UGOAL_ChangeWeapon(void)
 1001b430,39,inline,00220957,"name: calls 1/0; code 0.54; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_ChangeWeapon::UGOAL_ChangeWeapon(class UGOAL_ChangeWeapon const &)
 1001b460,33,inline,,compiler-generated,UGOAL_ChangeWeapon::operator=(class UGOAL_ChangeWeapon const &)
-1001b490,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_ChangeWeapon,FUN_1001b490
+1001b490,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001b490
 1001b4c0,93,same,001ffb71,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_ChangeWeapon::~UGOAL_ChangeWeapon (compiler generated)
 1001b520,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_CheckCorpse::StaticClass(void)
 1001b530,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_CheckCorpse::StaticPackageName(void)
@@ -748,14 +748,14 @@ address,size,status,xbox,how,name
 1001b620,42,inline,,inlined into UGOAL_CheckCorpse::InternalConstructor (compiler generated) on the Xbox,UGOAL_CheckCorpse::UGOAL_CheckCorpse(void)
 1001b650,51,inline,,in our headers,UGOAL_CheckCorpse::UGOAL_CheckCorpse(class UGOAL_CheckCorpse const &)
 1001b690,45,inline,,compiler-generated,UGOAL_CheckCorpse::operator=(class UGOAL_CheckCorpse const &)
-1001b6c0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_CheckCorpse,FUN_1001b6c0
+1001b6c0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001b6c0
 1001b6f0,93,same,001ffb9f,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_CheckCorpse::~UGOAL_CheckCorpse (compiler generated)
 1001b750,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_Crouch::StaticPackageName(void)
 1001b760,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_Crouch::operator new(unsigned int, enum EInternal *)"
 1001b770,42,inline,,inlined into UGOAL_Crouch::InternalConstructor (compiler generated) on the Xbox,UGOAL_Crouch::UGOAL_Crouch(void)
 1001b7a0,45,inline,002071ba,"name: calls 1/0; code 0.58; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_Crouch::UGOAL_Crouch(class UGOAL_Crouch const &)
 1001b7d0,39,inline,,compiler-generated,UGOAL_Crouch::operator=(class UGOAL_Crouch const &)
-1001b800,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_Crouch,FUN_1001b800
+1001b800,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001b800
 1001b830,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_ExecuteMarker::StaticClass(void)
 1001b840,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_ExecuteMarker::StaticPackageName(void)
 1001b850,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_ExecuteMarker::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -766,21 +766,21 @@ address,size,status,xbox,how,name
 1001b930,42,inline,,inlined into UGOAL_ExecuteMarker::InternalConstructor (compiler generated) on the Xbox,UGOAL_ExecuteMarker::UGOAL_ExecuteMarker(void)
 1001b960,69,inline,,compiler-generated,UGOAL_ExecuteMarker::UGOAL_ExecuteMarker(class UGOAL_ExecuteMarker const &)
 1001b9b0,63,inline,,compiler-generated,UGOAL_ExecuteMarker::operator=(class UGOAL_ExecuteMarker const &)
-1001b9f0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_ExecuteMarker,FUN_1001b9f0
+1001b9f0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001b9f0
 1001ba20,93,same,001ffbff,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_ExecuteMarker::~UGOAL_ExecuteMarker (compiler generated)
 1001ba80,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_FinishingMove::StaticPackageName(void)
 1001ba90,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_FinishingMove::operator new(unsigned int, enum EInternal *)"
 1001baa0,42,inline,,inlined into UGOAL_FinishingMove::InternalConstructor (compiler generated) on the Xbox,UGOAL_FinishingMove::UGOAL_FinishingMove(void)
 1001bad0,117,inline,,in our headers,UGOAL_FinishingMove::UGOAL_FinishingMove(class UGOAL_FinishingMove const &)
 1001bb50,111,inline,,compiler-generated,UGOAL_FinishingMove::operator=(class UGOAL_FinishingMove const &)
-1001bbc0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_FinishingMove,FUN_1001bbc0
+1001bbc0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001bbc0
 1001bbf0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_Follow::StaticPackageName(void)
 1001bc00,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_Follow::operator new(unsigned int, enum EInternal *)"
 1001bc10,87,same,002164da,name,"UGOAL_Follow::UGOAL_Follow(class AActor *, float, float)"
 1001bc70,42,inline,,inlined into UGOAL_Follow::InternalConstructor (compiler generated) on the Xbox,UGOAL_Follow::UGOAL_Follow(void)
 1001bca0,217,inline,,in our headers,UGOAL_Follow::UGOAL_Follow(class UGOAL_Follow const &)
 1001bd80,213,inline,,compiler-generated,UGOAL_Follow::operator=(class UGOAL_Follow const &)
-1001be60,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_Follow,FUN_1001be60
+1001be60,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001be60
 1001be90,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_SquadFollow::StaticClass(void)
 1001bea0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_SquadFollow::StaticPackageName(void)
 1001beb0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_SquadFollow::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -790,7 +790,7 @@ address,size,status,xbox,how,name
 1001bfa0,42,inline,,inlined into UGOAL_SquadFollow::InternalConstructor (compiler generated) on the Xbox,UGOAL_SquadFollow::UGOAL_SquadFollow(void)
 1001bfd0,25,inline,002232e1,"name: arguments; code 0.09; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_SquadFollow::UGOAL_SquadFollow(class UGOAL_SquadFollow const &)
 1001bff0,19,inline,,compiler-generated,UGOAL_SquadFollow::operator=(class UGOAL_SquadFollow const &)
-1001c010,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_SquadFollow,FUN_1001c010
+1001c010,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001c010
 1001c040,93,same,001ffc92,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.14,UGOAL_SquadFollow::~UGOAL_SquadFollow (compiler generated)
 1001c0a0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_FollowLink::StaticPackageName(void)
 1001c0b0,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_FollowLink::operator new(unsigned int, enum EInternal *)"
@@ -800,14 +800,14 @@ address,size,status,xbox,how,name
 1001c150,3,same,00047d0a,vtable,virtual UGOAL_FollowLink::IsLatent(void) const
 1001c160,141,inline,,in our headers,UGOAL_FollowLink::UGOAL_FollowLink(class UGOAL_FollowLink const &)
 1001c1f0,135,inline,,compiler-generated,UGOAL_FollowLink::operator=(class UGOAL_FollowLink const &)
-1001c280,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_FollowLink,FUN_1001c280
+1001c280,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001c280
 1001c2b0,93,same,001ffcc7,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_FollowLink::~UGOAL_FollowLink (compiler generated)
 1001c310,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_GetBacta::StaticPackageName(void)
 1001c320,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_GetBacta::operator new(unsigned int, enum EInternal *)"
 1001c330,42,inline,,inlined into UGOAL_GetBacta::InternalConstructor (compiler generated) on the Xbox,UGOAL_GetBacta::UGOAL_GetBacta(void)
 1001c360,39,inline,,in our headers,UGOAL_GetBacta::UGOAL_GetBacta(class UGOAL_GetBacta const &)
 1001c390,33,inline,,compiler-generated,UGOAL_GetBacta::operator=(class UGOAL_GetBacta const &)
-1001c3c0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_GetBacta,FUN_1001c3c0
+1001c3c0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001c3c0
 1001c3f0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_GoThroughDoor::StaticClass(void)
 1001c400,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_GoThroughDoor::StaticPackageName(void)
 1001c410,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_GoThroughDoor::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -819,7 +819,7 @@ address,size,status,xbox,how,name
 1001c500,42,inline,,inlined into UGOAL_GoThroughDoor::InternalConstructor (compiler generated) on the Xbox,UGOAL_GoThroughDoor::UGOAL_GoThroughDoor(void)
 1001c530,39,inline,,compiler-generated,UGOAL_GoThroughDoor::UGOAL_GoThroughDoor(class UGOAL_GoThroughDoor const &)
 1001c560,33,inline,,compiler-generated,UGOAL_GoThroughDoor::operator=(class UGOAL_GoThroughDoor const &)
-1001c590,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_GoThroughDoor,FUN_1001c590
+1001c590,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001c590
 1001c5c0,93,same,001ffd27,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_GoThroughDoor::~UGOAL_GoThroughDoor (compiler generated)
 1001c620,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_Goto::StaticPackageName(void)
 1001c630,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_Goto::operator new(unsigned int, enum EInternal *)"
@@ -829,7 +829,7 @@ address,size,status,xbox,how,name
 1001c6b0,42,inline,,inlined into UGOAL_Goto::InternalConstructor (compiler generated) on the Xbox,UGOAL_Goto::UGOAL_Goto(void)
 1001c6e0,128,inline,,in our headers,UGOAL_Goto::UGOAL_Goto(class UGOAL_Goto const &)
 1001c760,122,inline,,compiler-generated,UGOAL_Goto::operator=(class UGOAL_Goto const &)
-1001c7e0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_Goto,FUN_1001c7e0
+1001c7e0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001c7e0
 1001c810,93,same,001ffd55,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_Goto::~UGOAL_Goto (compiler generated)
 1001c870,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_GotoCautious::StaticClass(void)
 1001c880,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_GotoCautious::StaticPackageName(void)
@@ -842,7 +842,7 @@ address,size,status,xbox,how,name
 1001c910,42,inline,,inlined into UGOAL_GotoPointBlind::InternalConstructor (compiler generated) on the Xbox,UGOAL_GotoPointBlind::UGOAL_GotoPointBlind(void)
 1001c940,73,inline,002072dd,"name: calls 1/0; arguments; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_GotoPointBlind::UGOAL_GotoPointBlind(class UGOAL_GotoPointBlind const &)
 1001c990,67,inline,,compiler-generated,UGOAL_GotoPointBlind::operator=(class UGOAL_GotoPointBlind const &)
-1001c9e0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_GotoPointBlind,FUN_1001c9e0
+1001c9e0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001c9e0
 1001ca10,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_GotoSpecial::StaticClass(void)
 1001ca20,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_GotoSpecial::StaticPackageName(void)
 1001ca30,38,inline,,inlined into UGOAL_GotoCautious::UpdateSelf on the Xbox,"static UGOAL_GotoSpecial::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -853,14 +853,14 @@ address,size,status,xbox,how,name
 1001cae0,42,inline,,inlined into UGOAL_GotoSpecial::InternalConstructor (compiler generated) on the Xbox,UGOAL_GotoSpecial::UGOAL_GotoSpecial(void)
 1001cb10,110,inline,,in our headers,UGOAL_GotoSpecial::UGOAL_GotoSpecial(class UGOAL_GotoSpecial const &)
 1001cb80,104,inline,,compiler-generated,UGOAL_GotoSpecial::operator=(class UGOAL_GotoSpecial const &)
-1001cbf0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_GotoSpecial,FUN_1001cbf0
+1001cbf0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001cbf0
 1001cc20,93,same,001ffdb1,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_GotoSpecial::~UGOAL_GotoSpecial (compiler generated)
 1001cc80,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_HealOther::StaticPackageName(void)
 1001cc90,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_HealOther::operator new(unsigned int, enum EInternal *)"
 1001cca0,42,inline,,inlined into UGOAL_HealOther::InternalConstructor (compiler generated) on the Xbox,UGOAL_HealOther::UGOAL_HealOther(void)
 1001ccd0,57,inline,,in our headers,UGOAL_HealOther::UGOAL_HealOther(class UGOAL_HealOther const &)
 1001cd10,51,inline,,compiler-generated,UGOAL_HealOther::operator=(class UGOAL_HealOther const &)
-1001cd50,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_HealOther,FUN_1001cd50
+1001cd50,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001cd50
 1001cd80,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_JumpTo::StaticClass(void)
 1001cd90,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_JumpTo::StaticPackageName(void)
 1001cda0,38,inline,,inlined into UGOAL_Follow::UpdateSelf on the Xbox; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_JumpTo::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -873,7 +873,7 @@ address,size,status,xbox,how,name
 1001cee0,42,inline,,inlined into UGOAL_JumpTo::InternalConstructor (compiler generated) on the Xbox,UGOAL_JumpTo::UGOAL_JumpTo(void)
 1001cf10,93,inline,,in our headers,UGOAL_JumpTo::UGOAL_JumpTo(class UGOAL_JumpTo const &)
 1001cf70,87,inline,,compiler-generated,UGOAL_JumpTo::operator=(class UGOAL_JumpTo const &)
-1001cfd0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_JumpTo,FUN_1001cfd0
+1001cfd0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001cfd0
 1001d000,93,same,001ffe0d,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_JumpTo::~UGOAL_JumpTo (compiler generated)
 1001d060,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_LaunchMissiles::StaticClass(void)
 1001d070,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_LaunchMissiles::StaticPackageName(void)
@@ -884,7 +884,7 @@ address,size,status,xbox,how,name
 1001d140,3,same,00047d0a,vtable,virtual UGOAL_LaunchMissiles::IsLatent(void) const
 1001d150,25,inline,,compiler-generated,UGOAL_LaunchMissiles::UGOAL_LaunchMissiles(class UGOAL_LaunchMissiles const &)
 1001d170,19,inline,,compiler-generated,UGOAL_LaunchMissiles::operator=(class UGOAL_LaunchMissiles const &)
-1001d190,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_LaunchMissiles,FUN_1001d190
+1001d190,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001d190
 1001d1c0,93,same,001ffe3b,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_LaunchMissiles::~UGOAL_LaunchMissiles (compiler generated)
 1001d220,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_ManTurret::StaticClass(void)
 1001d230,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_ManTurret::StaticPackageName(void)
@@ -895,14 +895,14 @@ address,size,status,xbox,how,name
 1001d320,42,inline,,inlined into UGOAL_ManTurret::InternalConstructor (compiler generated) on the Xbox,UGOAL_ManTurret::UGOAL_ManTurret(void)
 1001d350,78,inline,,in our headers,UGOAL_ManTurret::UGOAL_ManTurret(class UGOAL_ManTurret const &)
 1001d3a0,72,inline,,compiler-generated,UGOAL_ManTurret::operator=(class UGOAL_ManTurret const &)
-1001d3f0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_ManTurret,FUN_1001d3f0
+1001d3f0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001d3f0
 1001d420,93,same,001ffe69,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_ManTurret::~UGOAL_ManTurret (compiler generated)
 1001d480,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_MeleeAttack::StaticPackageName(void)
 1001d490,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_MeleeAttack::operator new(unsigned int, enum EInternal *)"
 1001d4a0,42,inline,,inlined into UGOAL_MeleeAttack::InternalConstructor (compiler generated) on the Xbox,UGOAL_MeleeAttack::UGOAL_MeleeAttack(void)
 1001d4d0,57,inline,00218807,"name: calls 1/0; arguments; code 0.56; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_MeleeAttack::UGOAL_MeleeAttack(class UGOAL_MeleeAttack const &)
 1001d510,51,inline,,compiler-generated,UGOAL_MeleeAttack::operator=(class UGOAL_MeleeAttack const &)
-1001d550,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_MeleeAttack,FUN_1001d550
+1001d550,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001d550
 1001d580,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_MoveAndRotate::StaticClass(void)
 1001d590,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_MoveAndRotate::StaticPackageName(void)
 1001d5a0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_MoveAndRotate::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -913,7 +913,7 @@ address,size,status,xbox,how,name
 1001d760,100,inline,,inlined into UGOAL_MoveAndRotate::InternalConstructor (compiler generated) on the Xbox,UGOAL_MoveAndRotate::UGOAL_MoveAndRotate(void)
 1001d7d0,127,inline,00213dd5,"name: calls 1/0; arguments; code 0.59; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_MoveAndRotate::UGOAL_MoveAndRotate(class UGOAL_MoveAndRotate const &)
 1001d850,121,inline,,compiler-generated,UGOAL_MoveAndRotate::operator=(class UGOAL_MoveAndRotate const &)
-1001d8d0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_MoveAndRotate,FUN_1001d8d0
+1001d8d0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001d8d0
 1001d900,93,same,001ffec5,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_MoveAndRotate::~UGOAL_MoveAndRotate (compiler generated)
 1001d960,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_PlayAnim::StaticPackageName(void)
 1001d970,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_PlayAnim::operator new(unsigned int, enum EInternal *)"
@@ -921,7 +921,7 @@ address,size,status,xbox,how,name
 1001d9d0,42,inline,,inlined into UGOAL_PlayAnim::InternalConstructor (compiler generated) on the Xbox,UGOAL_PlayAnim::UGOAL_PlayAnim(void)
 1001da00,96,inline,,in our headers,UGOAL_PlayAnim::UGOAL_PlayAnim(class UGOAL_PlayAnim const &)
 1001da60,90,inline,,compiler-generated,UGOAL_PlayAnim::operator=(class UGOAL_PlayAnim const &)
-1001dac0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_PlayAnim,FUN_1001dac0
+1001dac0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001dac0
 1001daf0,93,same,001ffef3,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_PlayAnim::~UGOAL_PlayAnim (compiler generated)
 1001db50,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_PlaySound::StaticPackageName(void)
 1001db60,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_PlaySound::operator new(unsigned int, enum EInternal *)"
@@ -930,14 +930,14 @@ address,size,status,xbox,how,name
 1001dc30,42,inline,,inlined into UGOAL_PlaySound::InternalConstructor (compiler generated) on the Xbox,UGOAL_PlaySound::UGOAL_PlaySound(void)
 1001dc60,87,inline,,in our headers,UGOAL_PlaySound::UGOAL_PlaySound(class UGOAL_PlaySound const &)
 1001dcc0,81,inline,,compiler-generated,UGOAL_PlaySound::operator=(class UGOAL_PlaySound const &)
-1001dd20,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_PlaySound,FUN_1001dd20
+1001dd20,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001dd20
 1001dd50,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_Shoot::StaticPackageName(void)
 1001dd60,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_Shoot::operator new(unsigned int, enum EInternal *)"
 1001dd70,67,inline,,in our headers; reviewed: UGOAL_Shoot's constructor from a time in our header (xbox 00226e2d),UGOAL_Shoot::UGOAL_Shoot(float)
 1001ddc0,42,inline,,inlined into UGOAL_Shoot::InternalConstructor (compiler generated) on the Xbox,UGOAL_Shoot::UGOAL_Shoot(void)
 1001ddf0,39,inline,002073ea,"name: calls 1/0; arguments; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_Shoot::UGOAL_Shoot(class UGOAL_Shoot const &)
 1001de20,33,inline,,compiler-generated,UGOAL_Shoot::operator=(class UGOAL_Shoot const &)
-1001de50,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_Shoot,FUN_1001de50
+1001de50,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001de50
 1001de80,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_Sleep::StaticPackageName(void)
 1001de90,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_Sleep::operator new(unsigned int, enum EInternal *)"
 1001dea0,80,same,001fff84,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.10,virtual UGOAL_Sleep::~UGOAL_Sleep(void)
@@ -945,14 +945,14 @@ address,size,status,xbox,how,name
 1001df00,42,inline,,inlined into UGOAL_Sleep::InternalConstructor (compiler generated) on the Xbox,UGOAL_Sleep::UGOAL_Sleep(void)
 1001df30,33,inline,00217140,"name: calls 1/0; code 0.58; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_Sleep::UGOAL_Sleep(class UGOAL_Sleep const &)
 1001df60,27,inline,,compiler-generated,UGOAL_Sleep::operator=(class UGOAL_Sleep const &)
-1001df80,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_Sleep,FUN_1001df80
+1001df80,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001df80
 1001dfb0,93,same,001fff84,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_Sleep::~UGOAL_Sleep (compiler generated)
 1001e010,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_ThrowGrenade::StaticPackageName(void)
 1001e020,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_ThrowGrenade::operator new(unsigned int, enum EInternal *)"
 1001e030,39,inline,00207450,"name: calls 1/0; arguments; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_ThrowGrenade::UGOAL_ThrowGrenade(class UGOAL_ThrowGrenade const &)
 1001e060,33,inline,,compiler-generated,UGOAL_ThrowGrenade::operator=(class UGOAL_ThrowGrenade const &)
 1001e090,25,unused,,"nothing reaches it; reviewed: not needed: exported, but nothing in the pc's files calls it; the compiler's wrapper that constructs a ThrowGrenade goal with its default animation",UGOAL_ThrowGrenade::`default ctor closure'(void)
-1001e0b0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_ThrowGrenade,FUN_1001e0b0
+1001e0b0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001e0b0
 1001e0e0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_Trigger::StaticClass(void)
 1001e0f0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_Trigger::StaticPackageName(void)
 1001e100,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_Trigger::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -963,7 +963,7 @@ address,size,status,xbox,how,name
 1001e1e0,42,inline,,inlined into UGOAL_Trigger::InternalConstructor (compiler generated) on the Xbox,UGOAL_Trigger::UGOAL_Trigger(void)
 1001e210,33,inline,00213e37,"name: calls 1/0; code 0.58; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_Trigger::UGOAL_Trigger(class UGOAL_Trigger const &)
 1001e240,27,inline,,compiler-generated,UGOAL_Trigger::operator=(class UGOAL_Trigger const &)
-1001e260,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_Trigger,FUN_1001e260
+1001e260,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001e260
 1001e290,93,same,001fffff,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_Trigger::~UGOAL_Trigger (compiler generated)
 1001e2f0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_TurnTo::StaticPackageName(void)
 1001e300,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_TurnTo::operator new(unsigned int, enum EInternal *)"
@@ -972,7 +972,7 @@ address,size,status,xbox,how,name
 1001e400,100,inline,,inlined into UGOAL_TurnTo::InternalConstructor (compiler generated) on the Xbox,UGOAL_TurnTo::UGOAL_TurnTo(void)
 1001e470,117,inline,002148c3,"name: calls 1/0; arguments; code 0.50; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_TurnTo::UGOAL_TurnTo(class UGOAL_TurnTo const &)
 1001e4f0,111,inline,,compiler-generated,UGOAL_TurnTo::operator=(class UGOAL_TurnTo const &)
-1001e560,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_TurnTo,FUN_1001e560
+1001e560,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001e560
 1001e590,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_UseActor::StaticClass(void)
 1001e5a0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_UseActor::StaticPackageName(void)
 1001e5b0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_UseActor::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -983,7 +983,7 @@ address,size,status,xbox,how,name
 1001e690,42,inline,,inlined into UGOAL_UseActor::InternalConstructor (compiler generated) on the Xbox,UGOAL_UseActor::UGOAL_UseActor(void)
 1001e6c0,33,inline,,compiler-generated,UGOAL_UseActor::UGOAL_UseActor(class UGOAL_UseActor const &)
 1001e6f0,27,inline,,compiler-generated,UGOAL_UseActor::operator=(class UGOAL_UseActor const &)
-1001e710,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_UseActor,FUN_1001e710
+1001e710,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001e710
 1001e740,93,same,0020005b,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_UseActor::~UGOAL_UseActor (compiler generated)
 1001e7a0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_WaitForEvent::StaticClass(void)
 1001e7b0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_WaitForEvent::StaticPackageName(void)
@@ -994,13 +994,13 @@ address,size,status,xbox,how,name
 1001e880,3,same,00047d0a,vtable,virtual UGOAL_WaitForEvent::IsLatent(void) const
 1001e890,51,inline,,in our headers,UGOAL_WaitForEvent::UGOAL_WaitForEvent(class UGOAL_WaitForEvent const &)
 1001e8d0,45,inline,,compiler-generated,UGOAL_WaitForEvent::operator=(class UGOAL_WaitForEvent const &)
-1001e900,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_WaitForEvent,FUN_1001e900
+1001e900,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001e900
 1001e930,93,same,00200089,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_WaitForEvent::~UGOAL_WaitForEvent (compiler generated)
 1001e990,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_WaitForLanding::StaticPackageName(void)
 1001e9a0,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_WaitForLanding::operator new(unsigned int, enum EInternal *)"
 1001e9b0,25,inline,,compiler-generated,UGOAL_WaitForLanding::UGOAL_WaitForLanding(class UGOAL_WaitForLanding const &)
 1001e9d0,19,inline,,compiler-generated,UGOAL_WaitForLanding::operator=(class UGOAL_WaitForLanding const &)
-1001e9f0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_WaitForLanding,FUN_1001e9f0
+1001e9f0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001e9f0
 1001ea20,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_WaitForScriptState::StaticClass(void)
 1001ea30,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_WaitForScriptState::StaticPackageName(void)
 1001ea40,38,inline,,inlined into AMarkerHackDoorNative::Update on the Xbox; reviewed: DECLARE_CLASS in our headers makes it,"static UGOAL_WaitForScriptState::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1011,7 +1011,7 @@ address,size,status,xbox,how,name
 1001eb10,3,same,00047d0a,vtable,virtual UGOAL_WaitForScriptState::IsLatent(void) const
 1001eb20,39,inline,002174e3,"name: calls 1/0; arguments; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_WaitForScriptState::UGOAL_WaitForScriptState(class UGOAL_WaitForScriptState const &)
 1001eb50,33,inline,,compiler-generated,UGOAL_WaitForScriptState::operator=(class UGOAL_WaitForScriptState const &)
-1001eb80,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_WaitForScriptState,FUN_1001eb80
+1001eb80,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001eb80
 1001ebb0,93,same,002000e5,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_WaitForScriptState::~UGOAL_WaitForScriptState (compiler generated)
 1001ec10,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_WaitUntilNear::StaticClass(void)
 1001ec20,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UGOAL_WaitUntilNear::StaticPackageName(void)
@@ -1022,7 +1022,7 @@ address,size,status,xbox,how,name
 1001ecf0,3,same,00047d0a,vtable,virtual UGOAL_WaitUntilNear::IsLatent(void) const
 1001ed00,39,inline,0021756e,"name: calls 1/0; arguments; reviewed: checked by hand: compiler-generated copy constructor, paired by name with the xbox's ordinary constructor",UGOAL_WaitUntilNear::UGOAL_WaitUntilNear(class UGOAL_WaitUntilNear const &)
 1001ed30,33,inline,,compiler-generated,UGOAL_WaitUntilNear::operator=(class UGOAL_WaitUntilNear const &)
-1001ed60,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_WaitUntilNear,FUN_1001ed60
+1001ed60,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001ed60
 1001ed90,93,same,00200113,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UGOAL_WaitUntilNear::~UGOAL_WaitUntilNear (compiler generated)
 1001edf0,3,inline,,compiler-generated,FIdleAnimInfo::FIdleAnimInfo(void)
 1001ee00,19,inline,,compiler-generated,FIdleAnimInfo::operator=(struct FIdleAnimInfo const &)
@@ -1034,7 +1034,7 @@ address,size,status,xbox,how,name
 1001ee90,3,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static ULocalSituation::operator new(unsigned int, enum EInternal *)"
 1001eea0,70,inline,,compiler-generated,ULocalSituation::ULocalSituation(class ULocalSituation const &)
 1001eef0,64,inline,,compiler-generated,ULocalSituation::operator=(class ULocalSituation const &)
-1001ef30,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of ULocalSituation,FUN_1001ef30
+1001ef30,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001ef30
 1001ef60,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UACTION_MoveToPoint::StaticClass(void)
 1001ef70,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UACTION_MoveToPoint::StaticPackageName(void)
 1001ef80,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UACTION_MoveToPoint::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1043,7 +1043,7 @@ address,size,status,xbox,how,name
 1001f020,19,inline,,inlined into UACTION_MoveToPoint::InternalConstructor (compiler generated) on the Xbox,UACTION_MoveToPoint::UACTION_MoveToPoint(void)
 1001f040,70,inline,,compiler-generated,UACTION_MoveToPoint::UACTION_MoveToPoint(class UACTION_MoveToPoint const &)
 1001f090,64,inline,,compiler-generated,UACTION_MoveToPoint::operator=(class UACTION_MoveToPoint const &)
-1001f0d0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UACTION_MoveToPoint,FUN_1001f0d0
+1001f0d0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001f0d0
 1001f100,93,same,00200da0,vtable: constructor or destructor: calls 2/4; vcalls -0xc -0x1c; code 0.17,UACTION_MoveToPoint::~UACTION_MoveToPoint (compiler generated)
 1001f160,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStanceDefault::StaticClass(void)
 1001f170,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStanceDefault::StaticPackageName(void)
@@ -1053,7 +1053,7 @@ address,size,status,xbox,how,name
 1001f220,19,inline,,inlined into UStanceDefault::InternalConstructor (compiler generated) on the Xbox,UStanceDefault::UStanceDefault(void)
 1001f240,26,inline,,compiler-generated,UStanceDefault::UStanceDefault(class UStanceDefault const &)
 1001f260,20,inline,,compiler-generated,UStanceDefault::operator=(class UStanceDefault const &)
-1001f280,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStanceDefault,FUN_1001f280
+1001f280,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001f280
 1001f2b0,96,same,00200dce,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.17,UStanceDefault::~UStanceDefault (compiler generated)
 1001f310,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStanceEngageTarget::StaticPackageName(void)
 1001f320,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStanceEngageTarget::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1062,7 +1062,7 @@ address,size,status,xbox,how,name
 1001f3c0,19,inline,,inlined into UStanceEngageTarget::InternalConstructor (compiler generated) on the Xbox,UStanceEngageTarget::UStanceEngageTarget(void)
 1001f3e0,26,inline,,compiler-generated,UStanceEngageTarget::UStanceEngageTarget(class UStanceEngageTarget const &)
 1001f400,20,inline,,compiler-generated,UStanceEngageTarget::operator=(class UStanceEngageTarget const &)
-1001f420,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStanceEngageTarget,FUN_1001f420
+1001f420,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001f420
 1001f450,96,same,00200dfc,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.17,UStanceEngageTarget::~UStanceEngageTarget (compiler generated)
 1001f4b0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStanceFormUp::StaticPackageName(void)
 1001f4c0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStanceFormUp::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1071,7 +1071,7 @@ address,size,status,xbox,how,name
 1001f560,19,inline,,inlined into UStanceFormUp::InternalConstructor (compiler generated) on the Xbox,UStanceFormUp::UStanceFormUp(void)
 1001f580,26,inline,,compiler-generated,UStanceFormUp::UStanceFormUp(class UStanceFormUp const &)
 1001f5a0,20,inline,,compiler-generated,UStanceFormUp::operator=(class UStanceFormUp const &)
-1001f5c0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStanceFormUp,FUN_1001f5c0
+1001f5c0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001f5c0
 1001f5f0,96,same,00200e40,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.17,UStanceFormUp::~UStanceFormUp (compiler generated)
 1001f650,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStanceFormUpTight::StaticClass(void)
 1001f660,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStanceFormUpTight::StaticPackageName(void)
@@ -1081,7 +1081,7 @@ address,size,status,xbox,how,name
 1001f700,19,inline,,inlined into UStanceFormUpTight::InternalConstructor (compiler generated) on the Xbox,UStanceFormUpTight::UStanceFormUpTight(void)
 1001f720,26,inline,,compiler-generated,UStanceFormUpTight::UStanceFormUpTight(class UStanceFormUpTight const &)
 1001f740,20,inline,,compiler-generated,UStanceFormUpTight::operator=(class UStanceFormUpTight const &)
-1001f760,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStanceFormUpTight,FUN_1001f760
+1001f760,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001f760
 1001f790,96,same,00200e61,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.17,UStanceFormUpTight::~UStanceFormUpTight (compiler generated)
 1001f7f0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStanceHold::StaticClass(void)
 1001f800,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStanceHold::StaticPackageName(void)
@@ -1091,7 +1091,7 @@ address,size,status,xbox,how,name
 1001f8b0,19,inline,,inlined into UStanceHold::InternalConstructor (compiler generated) on the Xbox,UStanceHold::UStanceHold(void)
 1001f8d0,26,inline,,compiler-generated,UStanceHold::UStanceHold(class UStanceHold const &)
 1001f8f0,20,inline,,compiler-generated,UStanceHold::operator=(class UStanceHold const &)
-1001f910,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStanceHold,FUN_1001f910
+1001f910,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001f910
 1001f940,96,same,00200ea5,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.17,UStanceHold::~UStanceHold (compiler generated)
 1001f9a0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStanceHoldLoose::StaticClass(void)
 1001f9b0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStanceHoldLoose::StaticPackageName(void)
@@ -1101,7 +1101,7 @@ address,size,status,xbox,how,name
 1001fa50,19,inline,,inlined into UStanceHoldLoose::InternalConstructor (compiler generated) on the Xbox,UStanceHoldLoose::UStanceHoldLoose(void)
 1001fa70,26,inline,,compiler-generated,UStanceHoldLoose::UStanceHoldLoose(class UStanceHoldLoose const &)
 1001fa90,20,inline,,compiler-generated,UStanceHoldLoose::operator=(class UStanceHoldLoose const &)
-1001fab0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStanceHoldLoose,FUN_1001fab0
+1001fab0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001fab0
 1001fae0,96,same,00200ec6,vtable: constructor or destructor: calls 2/3; vcalls -0xc -0x1c; code 0.17,UStanceHoldLoose::~UStanceHoldLoose (compiler generated)
 1001fb40,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStancePreviousOrder::StaticPackageName(void)
 1001fb50,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStancePreviousOrder::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1110,7 +1110,7 @@ address,size,status,xbox,how,name
 1001fbf0,19,inline,,inlined into UStancePreviousOrder::InternalConstructor (compiler generated) on the Xbox,UStancePreviousOrder::UStancePreviousOrder(void)
 1001fc10,26,inline,,compiler-generated,UStancePreviousOrder::UStancePreviousOrder(class UStancePreviousOrder const &)
 1001fc30,20,inline,,compiler-generated,UStancePreviousOrder::operator=(class UStancePreviousOrder const &)
-1001fc50,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStancePreviousOrder,FUN_1001fc50
+1001fc50,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001fc50
 1001fc80,96,same,00200ef4,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.17,UStancePreviousOrder::~UStancePreviousOrder (compiler generated)
 1001fce0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStanceSearchAndDestroy::StaticPackageName(void)
 1001fcf0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStanceSearchAndDestroy::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1119,7 +1119,7 @@ address,size,status,xbox,how,name
 1001fd90,19,inline,,inlined into UStanceSearchAndDestroy::InternalConstructor (compiler generated) on the Xbox,UStanceSearchAndDestroy::UStanceSearchAndDestroy(void)
 1001fdb0,26,inline,,compiler-generated,UStanceSearchAndDestroy::UStanceSearchAndDestroy(class UStanceSearchAndDestroy const &)
 1001fdd0,20,inline,,compiler-generated,UStanceSearchAndDestroy::operator=(class UStanceSearchAndDestroy const &)
-1001fdf0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStanceSearchAndDestroy,FUN_1001fdf0
+1001fdf0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001fdf0
 1001fe20,96,same,00200f22,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.17,UStanceSearchAndDestroy::~UStanceSearchAndDestroy (compiler generated)
 1001fe80,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStanceSecurePosition::StaticPackageName(void)
 1001fe90,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStanceSecurePosition::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1128,7 +1128,7 @@ address,size,status,xbox,how,name
 1001ff30,19,inline,,inlined into UStanceSecurePosition::InternalConstructor (compiler generated) on the Xbox,UStanceSecurePosition::UStanceSecurePosition(void)
 1001ff50,26,inline,,compiler-generated,UStanceSecurePosition::UStanceSecurePosition(class UStanceSecurePosition const &)
 1001ff70,20,inline,,compiler-generated,UStanceSecurePosition::operator=(class UStanceSecurePosition const &)
-1001ff90,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStanceSecurePosition,FUN_1001ff90
+1001ff90,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_1001ff90
 1001ffc0,96,same,00200f50,vtable: constructor or destructor: calls 2/1; vcalls -0xc -0x1c; code 0.17,UStanceSecurePosition::~UStanceSecurePosition (compiler generated)
 10020020,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateObject::StaticPackageName(void)
 10020030,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStateObject::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1155,7 +1155,7 @@ address,size,status,xbox,how,name
 10020230,19,inline,,inlined into UStateObject::InternalConstructor (compiler generated) on the Xbox,UStateObject::UStateObject(void)
 10020250,56,inline,,compiler-generated,UStateObject::UStateObject(class UStateObject const &)
 10020290,50,inline,,compiler-generated,UStateObject::operator=(class UStateObject const &)
-100202d0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateObject,FUN_100202d0
+100202d0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100202d0
 10020300,93,same,002001af,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.14,UStateObject::~UStateObject (compiler generated)
 10020360,6,inline,,inlined into 002d0582 on the Xbox; reviewed: DECLARE_CLASS in our headers makes it,static UStateAbstractAttack::StaticClass(void)
 10020370,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateAbstractAttack::StaticPackageName(void)
@@ -1167,7 +1167,7 @@ address,size,status,xbox,how,name
 10020450,19,inline,,inlined into UStateAbstractAttack::InternalConstructor (compiler generated) on the Xbox,UStateAbstractAttack::UStateAbstractAttack(void)
 10020470,271,inline,,compiler-generated,UStateAbstractAttack::UStateAbstractAttack(class UStateAbstractAttack const &)
 10020580,259,inline,,compiler-generated,UStateAbstractAttack::operator=(class UStateAbstractAttack const &)
-10020690,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateAbstractAttack,FUN_10020690
+10020690,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10020690
 100206c0,93,same,002001e6,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateAbstractAttack::~UStateAbstractAttack (compiler generated)
 10020720,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateAttack::StaticClass(void)
 10020730,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateAttack::StaticPackageName(void)
@@ -1178,7 +1178,7 @@ address,size,status,xbox,how,name
 10020800,19,inline,,inlined into UStateAttack::InternalConstructor (compiler generated) on the Xbox,UStateAttack::UStateAttack(void)
 10020820,25,inline,,compiler-generated,UStateAttack::UStateAttack(class UStateAttack const &)
 10020840,19,inline,,compiler-generated,UStateAttack::operator=(class UStateAttack const &)
-10020860,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateAttack,FUN_10020860
+10020860,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10020860
 10020890,93,same,00200207,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateAttack::~UStateAttack (compiler generated)
 100208f0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateBattleDroidAttack::StaticClass(void)
 10020900,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateBattleDroidAttack::StaticPackageName(void)
@@ -1188,7 +1188,7 @@ address,size,status,xbox,how,name
 100209a0,19,inline,,inlined into UStateBattleDroidAttack::InternalConstructor (compiler generated) on the Xbox,UStateBattleDroidAttack::UStateBattleDroidAttack(void)
 100209c0,57,inline,,compiler-generated,UStateBattleDroidAttack::UStateBattleDroidAttack(class UStateBattleDroidAttack const &)
 10020a00,51,inline,,compiler-generated,UStateBattleDroidAttack::operator=(class UStateBattleDroidAttack const &)
-10020a40,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateBattleDroidAttack,FUN_10020a40
+10020a40,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10020a40
 10020a70,96,same,00200235,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateBattleDroidAttack::~UStateBattleDroidAttack (compiler generated)
 10020ad0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateBerserk::StaticClass(void)
 10020ae0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateBerserk::StaticPackageName(void)
@@ -1198,7 +1198,7 @@ address,size,status,xbox,how,name
 10020b80,19,inline,,inlined into UStateBerserk::InternalConstructor (compiler generated) on the Xbox,UStateBerserk::UStateBerserk(void)
 10020ba0,57,inline,,compiler-generated,UStateBerserk::UStateBerserk(class UStateBerserk const &)
 10020be0,51,inline,,compiler-generated,UStateBerserk::operator=(class UStateBerserk const &)
-10020c20,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateBerserk,FUN_10020c20
+10020c20,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10020c20
 10020c50,96,same,00200263,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateBerserk::~UStateBerserk (compiler generated)
 10020cb0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateDroidekaAttack::StaticClass(void)
 10020cc0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateDroidekaAttack::StaticPackageName(void)
@@ -1208,7 +1208,7 @@ address,size,status,xbox,how,name
 10020d60,19,inline,,inlined into UStateDroidekaAttack::InternalConstructor (compiler generated) on the Xbox,UStateDroidekaAttack::UStateDroidekaAttack(void)
 10020d80,25,inline,,compiler-generated,UStateDroidekaAttack::UStateDroidekaAttack(class UStateDroidekaAttack const &)
 10020da0,19,inline,,compiler-generated,UStateDroidekaAttack::operator=(class UStateDroidekaAttack const &)
-10020dc0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateDroidekaAttack,FUN_10020dc0
+10020dc0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10020dc0
 10020df0,93,same,00200291,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateDroidekaAttack::~UStateDroidekaAttack (compiler generated)
 10020e50,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateDroneAttack::StaticClass(void)
 10020e60,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateDroneAttack::StaticPackageName(void)
@@ -1218,7 +1218,7 @@ address,size,status,xbox,how,name
 10020f00,19,inline,,inlined into UStateDroneAttack::InternalConstructor (compiler generated) on the Xbox,UStateDroneAttack::UStateDroneAttack(void)
 10020f20,60,inline,,compiler-generated,UStateDroneAttack::UStateDroneAttack(class UStateDroneAttack const &)
 10020f60,54,inline,,compiler-generated,UStateDroneAttack::operator=(class UStateDroneAttack const &)
-10020fa0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateDroneAttack,FUN_10020fa0
+10020fa0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10020fa0
 10020fd0,96,same,002002bf,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateDroneAttack::~UStateDroneAttack (compiler generated)
 10021030,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateFlyingAttack::StaticClass(void)
 10021040,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateFlyingAttack::StaticPackageName(void)
@@ -1228,7 +1228,7 @@ address,size,status,xbox,how,name
 100210e0,19,inline,,inlined into UStateFlyingAttack::InternalConstructor (compiler generated) on the Xbox,UStateFlyingAttack::UStateFlyingAttack(void)
 10021100,155,inline,,compiler-generated,UStateFlyingAttack::UStateFlyingAttack(class UStateFlyingAttack const &)
 100211a0,149,inline,,compiler-generated,UStateFlyingAttack::operator=(class UStateFlyingAttack const &)
-10021240,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateFlyingAttack,FUN_10021240
+10021240,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10021240
 10021270,96,same,002002ed,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateFlyingAttack::~UStateFlyingAttack (compiler generated)
 100212d0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateGeonosianWarriorAttack::StaticClass(void)
 100212e0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateGeonosianWarriorAttack::StaticPackageName(void)
@@ -1238,7 +1238,7 @@ address,size,status,xbox,how,name
 10021380,19,inline,,inlined into UStateGeonosianWarriorAttack::InternalConstructor (compiler generated) on the Xbox,UStateGeonosianWarriorAttack::UStateGeonosianWarriorAttack(void)
 100213a0,129,inline,,compiler-generated,UStateGeonosianWarriorAttack::UStateGeonosianWarriorAttack(class UStateGeonosianWarriorAttack const &)
 10021430,123,inline,,compiler-generated,UStateGeonosianWarriorAttack::operator=(class UStateGeonosianWarriorAttack const &)
-100214b0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateGeonosianWarriorAttack,FUN_100214b0
+100214b0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100214b0
 100214e0,96,same,0020031b,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateGeonosianWarriorAttack::~UStateGeonosianWarriorAttack (compiler generated)
 10021540,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateHeavyAttack::StaticClass(void)
 10021550,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateHeavyAttack::StaticPackageName(void)
@@ -1248,7 +1248,7 @@ address,size,status,xbox,how,name
 100215f0,19,inline,,inlined into UStateHeavyAttack::InternalConstructor (compiler generated) on the Xbox,UStateHeavyAttack::UStateHeavyAttack(void)
 10021610,120,inline,,compiler-generated,UStateHeavyAttack::UStateHeavyAttack(class UStateHeavyAttack const &)
 10021690,114,inline,,compiler-generated,UStateHeavyAttack::operator=(class UStateHeavyAttack const &)
-10021710,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateHeavyAttack,FUN_10021710
+10021710,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10021710
 10021740,96,same,00200349,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateHeavyAttack::~UStateHeavyAttack (compiler generated)
 100217a0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateSimpleAttack::StaticClass(void)
 100217b0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateSimpleAttack::StaticPackageName(void)
@@ -1258,7 +1258,7 @@ address,size,status,xbox,how,name
 10021850,19,inline,,inlined into UStateSimpleAttack::InternalConstructor (compiler generated) on the Xbox,UStateSimpleAttack::UStateSimpleAttack(void)
 10021870,25,inline,,compiler-generated,UStateSimpleAttack::UStateSimpleAttack(class UStateSimpleAttack const &)
 10021890,19,inline,,compiler-generated,UStateSimpleAttack::operator=(class UStateSimpleAttack const &)
-100218b0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateSimpleAttack,FUN_100218b0
+100218b0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100218b0
 100218e0,93,same,00200377,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateSimpleAttack::~UStateSimpleAttack (compiler generated)
 10021940,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateSpiderDroidAttack::StaticClass(void)
 10021950,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateSpiderDroidAttack::StaticPackageName(void)
@@ -1268,7 +1268,7 @@ address,size,status,xbox,how,name
 100219f0,79,inline,,inlined into UStateSpiderDroidAttack::InternalConstructor (compiler generated) on the Xbox,UStateSpiderDroidAttack::UStateSpiderDroidAttack(void)
 10021a40,191,inline,,compiler-generated,UStateSpiderDroidAttack::UStateSpiderDroidAttack(class UStateSpiderDroidAttack const &)
 10021b00,187,inline,,compiler-generated,UStateSpiderDroidAttack::operator=(class UStateSpiderDroidAttack const &)
-10021bc0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateSpiderDroidAttack,FUN_10021bc0
+10021bc0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10021bc0
 10021bf0,96,same,002003a5,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateSpiderDroidAttack::~UStateSpiderDroidAttack (compiler generated)
 10021c50,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateSquadAttack::StaticClass(void)
 10021c60,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateSquadAttack::StaticPackageName(void)
@@ -1284,7 +1284,7 @@ address,size,status,xbox,how,name
 10021dc0,19,inline,,inlined into UStateStationaryAttack::InternalConstructor (compiler generated) on the Xbox,UStateStationaryAttack::UStateStationaryAttack(void)
 10021de0,25,inline,,compiler-generated,UStateStationaryAttack::UStateStationaryAttack(class UStateStationaryAttack const &)
 10021e00,19,inline,,compiler-generated,UStateStationaryAttack::operator=(class UStateStationaryAttack const &)
-10021e20,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateStationaryAttack,FUN_10021e20
+10021e20,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10021e20
 10021e50,93,same,002003d3,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateStationaryAttack::~UStateStationaryAttack (compiler generated)
 10021eb0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateTrandoshanAttack::StaticClass(void)
 10021ec0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateTrandoshanAttack::StaticPackageName(void)
@@ -1294,7 +1294,7 @@ address,size,status,xbox,how,name
 10021f60,76,inline,,inlined into UStateTrandoshanAttack::InternalConstructor (compiler generated) on the Xbox,UStateTrandoshanAttack::UStateTrandoshanAttack(void)
 10021fb0,144,inline,,compiler-generated,UStateTrandoshanAttack::UStateTrandoshanAttack(class UStateTrandoshanAttack const &)
 10022040,138,inline,,compiler-generated,UStateTrandoshanAttack::operator=(class UStateTrandoshanAttack const &)
-100220d0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateTrandoshanAttack,FUN_100220d0
+100220d0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100220d0
 10022100,96,same,00200401,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateTrandoshanAttack::~UStateTrandoshanAttack (compiler generated)
 10022160,6,inline,,inlined into AMarkerTurretNative::Update on the Xbox,static UStateTurretAttack::StaticClass(void)
 10022170,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateTurretAttack::StaticPackageName(void)
@@ -1304,7 +1304,7 @@ address,size,status,xbox,how,name
 10022210,19,inline,,inlined into UStateTurretAttack::InternalConstructor (compiler generated) on the Xbox,UStateTurretAttack::UStateTurretAttack(void)
 10022230,84,inline,,compiler-generated,UStateTurretAttack::UStateTurretAttack(class UStateTurretAttack const &)
 10022290,78,inline,,compiler-generated,UStateTurretAttack::operator=(class UStateTurretAttack const &)
-100222e0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateTurretAttack,FUN_100222e0
+100222e0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100222e0
 10022310,96,same,0020042f,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateTurretAttack::~UStateTurretAttack (compiler generated)
 10022370,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateWookieeAttack::StaticClass(void)
 10022380,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateWookieeAttack::StaticPackageName(void)
@@ -1314,7 +1314,7 @@ address,size,status,xbox,how,name
 10022420,19,inline,,inlined into UStateWookieeAttack::InternalConstructor (compiler generated) on the Xbox,UStateWookieeAttack::UStateWookieeAttack(void)
 10022440,25,inline,,compiler-generated,UStateWookieeAttack::UStateWookieeAttack(class UStateWookieeAttack const &)
 10022460,19,inline,,compiler-generated,UStateWookieeAttack::operator=(class UStateWookieeAttack const &)
-10022480,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateWookieeAttack,FUN_10022480
+10022480,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10022480
 100224b0,93,same,0020045d,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateWookieeAttack::~UStateWookieeAttack (compiler generated)
 10022510,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateDispensing::StaticClass(void)
 10022520,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateDispensing::StaticPackageName(void)
@@ -1325,7 +1325,7 @@ address,size,status,xbox,how,name
 100225f0,19,inline,,inlined into UStateDispensing::InternalConstructor (compiler generated) on the Xbox,UStateDispensing::UStateDispensing(void)
 10022610,62,inline,,compiler-generated,UStateDispensing::UStateDispensing(class UStateDispensing const &)
 10022650,50,inline,,compiler-generated,UStateDispensing::operator=(class UStateDispensing const &)
-10022690,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateDispensing,FUN_10022690
+10022690,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10022690
 100226c0,93,same,0020048b,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.18,UStateDispensing::~UStateDispensing (compiler generated)
 10022720,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateFreakOut::StaticClass(void)
 10022730,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateFreakOut::StaticPackageName(void)
@@ -1335,7 +1335,7 @@ address,size,status,xbox,how,name
 100227d0,19,inline,,inlined into UStateFreakOut::InternalConstructor (compiler generated) on the Xbox,UStateFreakOut::UStateFreakOut(void)
 100227f0,86,inline,,compiler-generated,UStateFreakOut::UStateFreakOut(class UStateFreakOut const &)
 10022850,74,inline,,compiler-generated,UStateFreakOut::operator=(class UStateFreakOut const &)
-100228a0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateFreakOut,FUN_100228a0
+100228a0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100228a0
 100228d0,93,same,002004b9,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.18,UStateFreakOut::~UStateFreakOut (compiler generated)
 10022930,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateIdle::StaticClass(void)
 10022940,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateIdle::StaticPackageName(void)
@@ -1345,7 +1345,7 @@ address,size,status,xbox,how,name
 100229e0,10,same,002004e7,name,static UStateIdle::InternalConstructor(void *)
 100229f0,68,inline,,compiler-generated,UStateIdle::UStateIdle(class UStateIdle const &)
 10022a40,56,inline,,compiler-generated,UStateIdle::operator=(class UStateIdle const &)
-10022a80,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateIdle,FUN_10022a80
+10022a80,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10022a80
 10022ab0,93,same,002206be,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.18,UStateIdle::~UStateIdle (compiler generated)
 10022b10,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateIdleSquad::StaticClass(void)
 10022b20,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateIdleSquad::StaticPackageName(void)
@@ -1355,7 +1355,7 @@ address,size,status,xbox,how,name
 10022bc0,19,inline,,inlined into UStateIdleSquad::InternalConstructor (compiler generated) on the Xbox,UStateIdleSquad::UStateIdleSquad(void)
 10022be0,98,inline,,compiler-generated,UStateIdleSquad::UStateIdleSquad(class UStateIdleSquad const &)
 10022c50,86,inline,,compiler-generated,UStateIdleSquad::operator=(class UStateIdleSquad const &)
-10022cb0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateIdleSquad,FUN_10022cb0
+10022cb0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10022cb0
 10022ce0,93,same,002004f1,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.18,UStateIdleSquad::~UStateIdleSquad (compiler generated)
 10022d40,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateInvestigate::StaticClass(void)
 10022d50,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateInvestigate::StaticPackageName(void)
@@ -1365,7 +1365,7 @@ address,size,status,xbox,how,name
 10022df0,19,inline,,inlined into UStateInvestigate::InternalConstructor (compiler generated) on the Xbox,UStateInvestigate::UStateInvestigate(void)
 10022e10,92,inline,,compiler-generated,UStateInvestigate::UStateInvestigate(class UStateInvestigate const &)
 10022e70,80,inline,,compiler-generated,UStateInvestigate::operator=(class UStateInvestigate const &)
-10022ec0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateInvestigate,FUN_10022ec0
+10022ec0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10022ec0
 10022ef0,93,same,0020051f,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.18,UStateInvestigate::~UStateInvestigate (compiler generated)
 10022f50,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateMarker::StaticPackageName(void)
 10022f60,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStateMarker::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1374,7 +1374,7 @@ address,size,status,xbox,how,name
 10022ff0,19,inline,,inlined into UStateMarker::InternalConstructor (compiler generated) on the Xbox,UStateMarker::UStateMarker(void)
 10023010,68,inline,,compiler-generated,UStateMarker::UStateMarker(class UStateMarker const &)
 10023060,56,inline,,compiler-generated,UStateMarker::operator=(class UStateMarker const &)
-100230a0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateMarker,FUN_100230a0
+100230a0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100230a0
 100230d0,93,same,0020054d,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.18,UStateMarker::~UStateMarker (compiler generated)
 10023130,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStatePatrol::StaticClass(void)
 10023140,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStatePatrol::StaticPackageName(void)
@@ -1384,7 +1384,7 @@ address,size,status,xbox,how,name
 100231e0,19,inline,,inlined into UStatePatrol::InternalConstructor (compiler generated) on the Xbox,UStatePatrol::UStatePatrol(void)
 10023200,104,inline,,compiler-generated,UStatePatrol::UStatePatrol(class UStatePatrol const &)
 10023270,92,inline,,compiler-generated,UStatePatrol::operator=(class UStatePatrol const &)
-100232d0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStatePatrol,FUN_100232d0
+100232d0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100232d0
 10023300,93,same,0020057b,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.18,UStatePatrol::~UStatePatrol (compiler generated)
 10023360,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateRetreat::StaticClass(void)
 10023370,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateRetreat::StaticPackageName(void)
@@ -1394,7 +1394,7 @@ address,size,status,xbox,how,name
 10023410,76,inline,,inlined into UStateRetreat::InternalConstructor (compiler generated) on the Xbox,UStateRetreat::UStateRetreat(void)
 10023460,92,inline,,compiler-generated,UStateRetreat::UStateRetreat(class UStateRetreat const &)
 100234c0,80,inline,,compiler-generated,UStateRetreat::operator=(class UStateRetreat const &)
-10023510,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateRetreat,FUN_10023510
+10023510,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10023510
 10023540,93,same,002005a9,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.18,UStateRetreat::~UStateRetreat (compiler generated)
 100235a0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateScriptWrapper::StaticPackageName(void)
 100235b0,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStateScriptWrapper::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1403,7 +1403,7 @@ address,size,status,xbox,how,name
 10023640,19,inline,,inlined into UStateScriptWrapper::InternalConstructor (compiler generated) on the Xbox,UStateScriptWrapper::UStateScriptWrapper(void)
 10023660,74,inline,,compiler-generated,UStateScriptWrapper::UStateScriptWrapper(class UStateScriptWrapper const &)
 100236b0,62,inline,,compiler-generated,UStateScriptWrapper::operator=(class UStateScriptWrapper const &)
-100236f0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateScriptWrapper,FUN_100236f0
+100236f0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100236f0
 10023720,93,same,002005d7,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.18,UStateScriptWrapper::~UStateScriptWrapper (compiler generated)
 10023780,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateShutdown::StaticClass(void)
 10023790,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateShutdown::StaticPackageName(void)
@@ -1414,7 +1414,7 @@ address,size,status,xbox,how,name
 10023860,19,inline,,inlined into UStateShutdown::InternalConstructor (compiler generated) on the Xbox,UStateShutdown::UStateShutdown(void)
 10023880,92,inline,,compiler-generated,UStateShutdown::UStateShutdown(class UStateShutdown const &)
 100238e0,80,inline,,compiler-generated,UStateShutdown::operator=(class UStateShutdown const &)
-10023930,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateShutdown,FUN_10023930
+10023930,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10023930
 10023960,93,same,0020061b,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateShutdown::~UStateShutdown (compiler generated)
 100239c0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateAsleep::StaticClass(void)
 100239d0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateAsleep::StaticPackageName(void)
@@ -1424,7 +1424,7 @@ address,size,status,xbox,how,name
 10023a70,19,inline,,inlined into UStateAsleep::InternalConstructor (compiler generated) on the Xbox,UStateAsleep::UStateAsleep(void)
 10023a90,25,inline,,compiler-generated,UStateAsleep::UStateAsleep(class UStateAsleep const &)
 10023ab0,19,inline,,compiler-generated,UStateAsleep::operator=(class UStateAsleep const &)
-10023ad0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateAsleep,FUN_10023ad0
+10023ad0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10023ad0
 10023b00,93,same,0020063c,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStateAsleep::~UStateAsleep (compiler generated)
 10023b60,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStatePerched::StaticClass(void)
 10023b70,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStatePerched::StaticPackageName(void)
@@ -1434,7 +1434,7 @@ address,size,status,xbox,how,name
 10023c10,19,inline,,inlined into UStatePerched::InternalConstructor (compiler generated) on the Xbox,UStatePerched::UStatePerched(void)
 10023c30,51,inline,,compiler-generated,UStatePerched::UStatePerched(class UStatePerched const &)
 10023c70,45,inline,,compiler-generated,UStatePerched::operator=(class UStatePerched const &)
-10023ca0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStatePerched,FUN_10023ca0
+10023ca0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10023ca0
 10023cd0,93,same,0020066a,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStatePerched::~UStatePerched (compiler generated)
 10023d30,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateSquad::StaticPackageName(void)
 10023d40,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStateSquad::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1443,7 +1443,7 @@ address,size,status,xbox,how,name
 10023dd0,19,inline,,inlined into UStateSquad::InternalConstructor (compiler generated) on the Xbox,UStateSquad::UStateSquad(void)
 10023df0,68,inline,,compiler-generated,UStateSquad::UStateSquad(class UStateSquad const &)
 10023e40,56,inline,,compiler-generated,UStateSquad::operator=(class UStateSquad const &)
-10023e80,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateSquad,FUN_10023e80
+10023e80,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10023e80
 10023eb0,93,same,00200698,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.18,UStateSquad::~UStateSquad (compiler generated)
 10023f10,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateTether::StaticPackageName(void)
 10023f20,38,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStateTether::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -1453,7 +1453,7 @@ address,size,status,xbox,how,name
 10023fe0,19,inline,,inlined into UStateTether::InternalConstructor (compiler generated) on the Xbox,UStateTether::UStateTether(void)
 10024000,68,inline,,compiler-generated,UStateTether::UStateTether(class UStateTether const &)
 10024050,56,inline,,compiler-generated,UStateTether::operator=(class UStateTether const &)
-10024090,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateTether,FUN_10024090
+10024090,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10024090
 100240c0,93,same,002006dc,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.18,UStateTether::~UStateTether (compiler generated)
 10024120,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateWander::StaticClass(void)
 10024130,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStateWander::StaticPackageName(void)
@@ -1463,7 +1463,7 @@ address,size,status,xbox,how,name
 100241d0,19,inline,,inlined into UStateWander::InternalConstructor (compiler generated) on the Xbox,UStateWander::UStateWander(void)
 100241f0,62,inline,,compiler-generated,UStateWander::UStateWander(class UStateWander const &)
 10024230,50,inline,,compiler-generated,UStateWander::operator=(class UStateWander const &)
-10024270,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateWander,FUN_10024270
+10024270,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10024270
 100242a0,93,same,0020070a,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.18,UStateWander::~UStateWander (compiler generated)
 10024620,17,inline,,"nothing reaches it; reviewed: copies array elements, from our headers' templates",FUN_10024620
 10024640,32,inline,,"nothing reaches it; reviewed: copies array elements, from our headers' templates",FUN_10024640
@@ -1608,23 +1608,23 @@ address,size,status,xbox,how,name
 10025e60,137,inline,,in our headers,TArray::Remove
 10025ee9,20,library,,,Catch@10025ee9
 10025efd,30,library,,,Catch@10025efd
-10025f40,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_10025f40
-10025f80,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_10025f80
-10025fc0,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_10025fc0
-10026000,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_10026000
-10026040,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_10026040
-10026080,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_10026080
-100260c0,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_100260c0
+10025f40,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10025f40
+10025f80,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10025f80
+10025fc0,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10025fc0
+10026000,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10026000
+10026040,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10026040
+10026080,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10026080
+100260c0,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_100260c0
 10026100,149,same,0020112a,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.25,virtual ASpawnPoint::~ASpawnPoint(void)
-100261a0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of ASpawnPoint,FUN_100261a0
+100261a0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100261a0
 100261d0,96,same,0020112a,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.20,ASpawnPoint::~ASpawnPoint (compiler generated)
 10026230,51,inline,,"nothing reaches it; reviewed: a TArray's destructor, from our headers' templates",FUN_10026230
 10026270,133,same,0020120a,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.25,virtual UGOAL_GotoCautious::~UGOAL_GotoCautious(void)
-10026300,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UGOAL_GotoCautious,FUN_10026300
+10026300,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10026300
 10026330,93,same,0020120a,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.20,UGOAL_GotoCautious::~UGOAL_GotoCautious (compiler generated)
-10026390,51,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_10026390
+10026390,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10026390
 100263d0,142,same,00201350,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.25,virtual UStateSquadAttack::~UStateSquadAttack(void)
-10026460,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UStateSquadAttack,FUN_10026460
+10026460,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10026460
 10026490,96,same,00201350,vtable: constructor or destructor: calls 2/2; vcalls +0xc -0x1c; code 0.20,UStateSquadAttack::~UStateSquadAttack (compiler generated)
 10026580,78,inline,,"nothing reaches it; reviewed: a TArray taking over another's memory, from our headers' templates",FUN_10026580
 100265d0,78,inline,,"nothing reaches it; reviewed: a TArray taking over another's memory, from our headers' templates",FUN_100265d0
@@ -1646,19 +1646,19 @@ address,size,status,xbox,how,name
 10026bd0,100,inline,,"nothing reaches it; reviewed: TArray::SetSize, from our headers' templates",FUN_10026bd0
 10026c40,279,same,00200ff1,name: constructor or destructor: calls 2/2; arguments; vcalls -0xc -0x1c; code 0.17,virtual ACTBot::~ACTBot(void)
 10026d60,19,inline,,compiler-generated,ACTBot::ACTBot(void)
-10026d80,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of ACTBot,FUN_10026d80
+10026d80,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10026d80
 10026db0,96,same,00200ff1,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.12,ACTBot::~ACTBot (compiler generated)
 10026e10,218,same,00201075,name: constructor or destructor: arguments,virtual AFactory::~AFactory(void)
 10026ef0,19,inline,,compiler-generated,AFactory::AFactory(void)
-10026f10,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of AFactory,FUN_10026f10
+10026f10,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10026f10
 10026f40,96,same,00201075,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.17,AFactory::~AFactory (compiler generated)
 10026fa0,148,same,00201096,name: constructor or destructor: calls 2/4; arguments; vcalls -0xc -0x1c; code 0.17,virtual APawnFactory::~APawnFactory(void)
 10027040,19,inline,,compiler-generated,APawnFactory::APawnFactory(void)
-10027060,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of APawnFactory,FUN_10027060
+10027060,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10027060
 10027090,96,same,00201096,vtable: constructor or destructor: calls 2/4; vcalls -0xc -0x1c; code 0.20,APawnFactory::~APawnFactory (compiler generated)
 100270f0,149,same,00201706,name: constructor or destructor: arguments,virtual ACTSquadNative::~ACTSquadNative(void)
 10027190,19,inline,,compiler-generated,ACTSquadNative::ACTSquadNative(void)
-100271b0,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of ACTSquadNative,FUN_100271b0
+100271b0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_100271b0
 100271e0,96,same,00201706,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.20,ACTSquadNative::~ACTSquadNative (compiler generated)
 10027240,19,inline,,compiler-generated,ASpawnPoint::ASpawnPoint(void)
 10027260,3,inline,,compiler-generated,FFootstepSoundMap::FFootstepSoundMap(void)
@@ -1666,7 +1666,7 @@ address,size,status,xbox,how,name
 100272b0,42,inline,,inlined into UGOAL_GotoCautious::InternalConstructor (compiler generated) on the Xbox,UGOAL_GotoCautious::UGOAL_GotoCautious(void)
 100272e0,134,same,00201249,name: constructor or destructor: arguments,virtual UIdleInfo::~UIdleInfo(void)
 10027370,19,inline,,inlined into UIdleInfo::InternalConstructor (compiler generated) on the Xbox,UIdleInfo::UIdleInfo(void)
-10027390,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UIdleInfo,FUN_10027390
+10027390,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10027390
 100273c0,93,same,00201249,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.20,UIdleInfo::~UIdleInfo (compiler generated)
 10027420,19,inline,,inlined into UStateSquadAttack::InternalConstructor (compiler generated) on the Xbox,UStateSquadAttack::UStateSquadAttack(void)
 10027440,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of FFootstepSoundMap,FUN_10027440
@@ -1700,7 +1700,7 @@ address,size,status,xbox,how,name
 100289b0,365,inline,,compiler-generated,ASpawnPoint::ASpawnPoint(class ASpawnPoint const &)
 10028b20,310,inline,,compiler-generated,ASpawnPoint::operator=(class ASpawnPoint const &)
 10028c60,27,inline,,compiler-generated,FFootstepSoundMap::operator=(struct FFootstepSoundMap const &)
-10028ca0,5,inline,,"reviewed: a jump to TArray<FFootstepSoundMap>'s destructor, from our headers' templates",thunk_FUN_10027d50
+10028ca0,5,inline,,a jump to FUN_10027d50: a thunk the linker or compiler makes,thunk_FUN_10027d50
 10028cb0,184,inline,,in our headers,UGOAL_GotoCautious::UGOAL_GotoCautious(class UGOAL_GotoCautious const &)
 10028d70,127,inline,,compiler-generated,UGOAL_GotoCautious::operator=(class UGOAL_GotoCautious const &)
 10028df0,46,inline,,compiler-generated,UIdleInfo::operator=(class UIdleInfo const &)
@@ -1713,7 +1713,7 @@ address,size,status,xbox,how,name
 100299c0,40,inline,,compiler-generated,FFootstepSoundMap::FFootstepSoundMap(struct FFootstepSoundMap const &)
 100299f0,94,same,00201784,name: constructor or destructor: calls 3/2; arguments,virtual UFootstepInfo::~UFootstepInfo(void)
 10029a50,19,inline,,inlined into UFootstepInfo::InternalConstructor (compiler generated) on the Xbox,UFootstepInfo::UFootstepInfo(void)
-10029a70,34,inline,,nothing reaches it; reviewed: compiler-generated deleting destructor of UFootstepInfo,FUN_10029a70
+10029a70,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10029a70
 10029aa0,93,same,00201784,vtable: constructor or destructor: calls 2/2; vcalls -0xc -0x1c; code 0.12,UFootstepInfo::~UFootstepInfo (compiler generated)
 10029b00,103,inline,,compiler-generated,UIdleInfo::UIdleInfo(class UIdleInfo const &)
 10029b70,135,inline,,"nothing reaches it; reviewed: TArray::operator=, from our headers' templates",FUN_10029b70
@@ -2592,208 +2592,208 @@ address,size,status,xbox,how,name
 100489d0,14,library,,,Unwind@100489d0
 100489de,14,library,,,Unwind@100489de
 10048a00,136,same,002cd48e,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AActivateDoor; same class size (0x378), cast flags and class flags as the xbox",FUN_10048a00
-10048a90,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAActivateDoor pointer to the class; ours registers classes without one,FUN_10048a90
+10048a90,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10048a90
 10048aa0,136,same,002cd4f8,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AActivateTrap; same class size (0x3d0), cast flags and class flags as the xbox",FUN_10048aa0
-10048b30,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAActivateTrap pointer to the class; ours registers classes without one,FUN_10048b30
-10048b40,21,inline,,"reviewed: a static initializer: AActivateTrap's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_10048b40
+10048b30,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10048b30
+10048b40,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_10048b40
 10048b60,136,same,002cd576,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ABactaDispenser; same class size (0x3bc), cast flags and class flags as the xbox",FUN_10048b60
-10048bf0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassABactaDispenser pointer to the class; ours registers classes without one,FUN_10048bf0
+10048bf0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10048bf0
 10048c00,136,same,002cd5e0,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AHackTerminal; same class size (0x3ac), cast flags and class flags as the xbox",FUN_10048c00
-10048c90,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAHackTerminal pointer to the class; ours registers classes without one,FUN_10048c90
+10048c90,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10048c90
 10048ca0,136,same,002cd64a,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTBot; same class size (0x4e8), cast flags and class flags as the xbox",FUN_10048ca0
-10048d30,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTBot pointer to the class; ours registers classes without one,FUN_10048d30
-10048d40,21,inline,,"reviewed: a static initializer: ACTBot's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_10048d40
+10048d30,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10048d30
+10048d40,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_10048d40
 10048d60,136,same,002cd6c9,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTPlayer; same class size (0x8fc), cast flags and class flags as the xbox",FUN_10048d60
-10048df0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTPlayer pointer to the class; ours registers classes without one,FUN_10048df0
-10048e00,21,inline,,"reviewed: a static initializer: ACTPlayer's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_10048e00
+10048df0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10048df0
+10048e00,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_10048e00
 10048e20,136,same,,"made by IMPLEMENT_CLASS; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AFactory, as the other classes' that the ledger paired",FUN_10048e20
-10048eb0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAFactory pointer to the class; ours registers classes without one,FUN_10048eb0
+10048eb0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10048eb0
 10048ec0,134,same,002cd7b2,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of APawnFactory; same class size (0x310), cast flags and class flags as the xbox",FUN_10048ec0
-10048f50,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAPawnFactory pointer to the class; ours registers classes without one,FUN_10048f50
+10048f50,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10048f50
 10048f60,136,same,002cd81c,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTGameInfo; same class size (0x434), cast flags and class flags as the xbox",FUN_10048f60
-10048ff0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTGameInfo pointer to the class; ours registers classes without one,FUN_10048ff0
+10048ff0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10048ff0
 10049000,136,same,002cd887,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTSquadNative; same class size (0x368), cast flags and class flags as the xbox",FUN_10049000
-10049090,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTSquadNative pointer to the class; ours registers classes without one,FUN_10049090
-100490a0,21,inline,,"reviewed: a static initializer: ACTSquadNative's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_100490a0
+10049090,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049090
+100490a0,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_100490a0
 100490c0,136,same,002cd905,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTTeamInfo; same class size (0x2f4), cast flags and class flags as the xbox",FUN_100490c0
-10049150,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTTeamInfo pointer to the class; ours registers classes without one,FUN_10049150
+10049150,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049150
 10049160,136,same,002cd96f,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ASpawnPoint; same class size (0x2bc), cast flags and class flags as the xbox",FUN_10049160
-100491f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassASpawnPoint pointer to the class; ours registers classes without one,FUN_100491f0
+100491f0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_100491f0
 10049200,136,same,002cd9d9,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTMarker; same class size (0x388), cast flags and class flags as the xbox",FUN_10049200
-10049290,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTMarker pointer to the class; ours registers classes without one,FUN_10049290
-100492a0,21,inline,,"reviewed: a static initializer: ACTMarker's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_100492a0
+10049290,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049290
+100492a0,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_100492a0
 100492c0,134,same,002cda57,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AMarkerGetBactaNative; same class size (0x388), cast flags and class flags as the xbox",FUN_100492c0
-10049350,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerGetBactaNative pointer to the class; ours registers classes without one,FUN_10049350
+10049350,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049350
 10049360,137,same,002cdac1,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AMarkerReviveOther; same class size (0x38c), cast flags and class flags as the xbox",FUN_10049360
-100493f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMarkerReviveOther pointer to the class; ours registers classes without one,FUN_100493f0
+100493f0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_100493f0
 10049400,136,same,002cdb2f,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ACTPawn; same class size (0x680), cast flags and class flags as the xbox",FUN_10049400
-10049490,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassACTPawn pointer to the class; ours registers classes without one,FUN_10049490
+10049490,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049490
 100494a0,136,same,002cdb9a,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of AKnockoverProp; same class size (0x380), cast flags and class flags as the xbox",FUN_100494a0
-10049530,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAKnockoverProp pointer to the class; ours registers classes without one,FUN_10049530
+10049530,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049530
 10049540,133,same,002cdc04,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UCTDamageType; same class size (0x70), cast flags and class flags as the xbox",FUN_10049540
-100495d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUCTDamageType pointer to the class; ours registers classes without one,FUN_100495d0
+100495d0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_100495d0
 100495e0,131,same,002cdc6b,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UCTDamageMelee; same class size (0x70), cast flags and class flags as the xbox",FUN_100495e0
-10049670,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUCTDamageMelee pointer to the class; ours registers classes without one,FUN_10049670
+10049670,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049670
 10049680,133,same,002cdcd2,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UFootstepInfo; same class size (0x30), cast flags and class flags as the xbox",FUN_10049680
-10049710,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUFootstepInfo pointer to the class; ours registers classes without one,FUN_10049710
+10049710,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049710
 10049720,133,same,002cdd36,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGoalQueue; same class size (0x38), cast flags and class flags as the xbox",FUN_10049720
-100497b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGoalQueue pointer to the class; ours registers classes without one,FUN_100497b0
-100497c0,21,inline,,"reviewed: a static initializer: UGoalQueue's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_100497c0
+100497b0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_100497b0
+100497c0,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_100497c0
 100497e0,131,same,002cddae,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGoalObject; same class size (0x4c), cast flags and class flags as the xbox",FUN_100497e0
-10049870,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGoalObject pointer to the class; ours registers classes without one,FUN_10049870
+10049870,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049870
 10049880,131,same,002cde15,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ChangeAimTurn; same class size (0x70), cast flags and class flags as the xbox",FUN_10049880
-10049910,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ChangeAimTurn pointer to the class; ours registers classes without one,FUN_10049910
+10049910,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049910
 10049920,131,same,002cde7c,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ChangePhysics; same class size (0x70), cast flags and class flags as the xbox",FUN_10049920
-100499b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ChangePhysics pointer to the class; ours registers classes without one,FUN_100499b0
+100499b0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_100499b0
 100499c0,131,same,002cdee3,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ChangeWeapon; same class size (0x54), cast flags and class flags as the xbox",FUN_100499c0
-10049a50,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ChangeWeapon pointer to the class; ours registers classes without one,FUN_10049a50
+10049a50,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049a50
 10049a60,131,same,002cdf4a,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_CheckCorpse; same class size (0x54), cast flags and class flags as the xbox",FUN_10049a60
-10049af0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_CheckCorpse pointer to the class; ours registers classes without one,FUN_10049af0
+10049af0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049af0
 10049b00,131,same,002cdfb1,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Crouch; same class size (0x50), cast flags and class flags as the xbox",FUN_10049b00
-10049b90,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Crouch pointer to the class; ours registers classes without one,FUN_10049b90
+10049b90,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049b90
 10049ba0,131,same,002ce018,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ExecuteMarker; same class size (0x58), cast flags and class flags as the xbox",FUN_10049ba0
-10049c30,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ExecuteMarker pointer to the class; ours registers classes without one,FUN_10049c30
+10049c30,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049c30
 10049c40,131,same,002ce07f,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_FinishingMove; same class size (0x70), cast flags and class flags as the xbox",FUN_10049c40
-10049cd0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_FinishingMove pointer to the class; ours registers classes without one,FUN_10049cd0
+10049cd0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049cd0
 10049ce0,131,same,002ce0e6,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Follow; same class size (0x78), cast flags and class flags as the xbox",FUN_10049ce0
-10049d70,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Follow pointer to the class; ours registers classes without one,FUN_10049d70
+10049d70,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049d70
 10049d80,131,same,002ce14d,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_SquadFollow; same class size (0x78), cast flags and class flags as the xbox",FUN_10049d80
-10049e10,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_SquadFollow pointer to the class; ours registers classes without one,FUN_10049e10
+10049e10,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049e10
 10049e20,131,same,002ce1b4,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_FollowLink; same class size (0x70), cast flags and class flags as the xbox",FUN_10049e20
-10049eb0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_FollowLink pointer to the class; ours registers classes without one,FUN_10049eb0
+10049eb0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049eb0
 10049ec0,131,same,002ce21b,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GetBacta; same class size (0x54), cast flags and class flags as the xbox",FUN_10049ec0
-10049f50,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GetBacta pointer to the class; ours registers classes without one,FUN_10049f50
+10049f50,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049f50
 10049f60,131,same,002ce282,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GoThroughDoor; same class size (0x54), cast flags and class flags as the xbox",FUN_10049f60
-10049ff0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GoThroughDoor pointer to the class; ours registers classes without one,FUN_10049ff0
+10049ff0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10049ff0
 1004a000,131,same,002ce2e9,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Goto; same class size (0x70), cast flags and class flags as the xbox",FUN_1004a000
-1004a090,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Goto pointer to the class; ours registers classes without one,FUN_1004a090
+1004a090,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a090
 1004a0a0,131,same,002ce350,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GotoCautious; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004a0a0
-1004a130,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GotoCautious pointer to the class; ours registers classes without one,FUN_1004a130
+1004a130,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a130
 1004a140,131,same,002ce3b7,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GotoPointBlind; same class size (0x60), cast flags and class flags as the xbox",FUN_1004a140
-1004a1d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GotoPointBlind pointer to the class; ours registers classes without one,FUN_1004a1d0
+1004a1d0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a1d0
 1004a1e0,131,same,002ce41e,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_GotoSpecial; same class size (0x58), cast flags and class flags as the xbox",FUN_1004a1e0
-1004a270,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_GotoSpecial pointer to the class; ours registers classes without one,FUN_1004a270
+1004a270,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a270
 1004a280,131,same,002ce485,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_HealOther; same class size (0x58), cast flags and class flags as the xbox",FUN_1004a280
-1004a310,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_HealOther pointer to the class; ours registers classes without one,FUN_1004a310
+1004a310,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a310
 1004a320,131,same,002ce4ec,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_JumpTo; same class size (0x64), cast flags and class flags as the xbox",FUN_1004a320
-1004a3b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_JumpTo pointer to the class; ours registers classes without one,FUN_1004a3b0
+1004a3b0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a3b0
 1004a3c0,131,same,002ce553,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_LaunchMissiles; same class size (0x4c), cast flags and class flags as the xbox",FUN_1004a3c0
-1004a450,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_LaunchMissiles pointer to the class; ours registers classes without one,FUN_1004a450
+1004a450,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a450
 1004a460,131,same,002ce5ba,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ManTurret; same class size (0x54), cast flags and class flags as the xbox",FUN_1004a460
-1004a4f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ManTurret pointer to the class; ours registers classes without one,FUN_1004a4f0
+1004a4f0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a4f0
 1004a500,131,same,002ce621,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_MeleeAttack; same class size (0x60), cast flags and class flags as the xbox",FUN_1004a500
-1004a590,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_MeleeAttack pointer to the class; ours registers classes without one,FUN_1004a590
+1004a590,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a590
 1004a5a0,131,same,002ce688,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_MoveAndRotate; same class size (0x74), cast flags and class flags as the xbox",FUN_1004a5a0
-1004a630,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_MoveAndRotate pointer to the class; ours registers classes without one,FUN_1004a630
+1004a630,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a630
 1004a640,131,same,002ce6ef,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_PlayAnim; same class size (0x60), cast flags and class flags as the xbox",FUN_1004a640
-1004a6d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_PlayAnim pointer to the class; ours registers classes without one,FUN_1004a6d0
+1004a6d0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a6d0
 1004a6e0,131,same,002ce756,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_PlaySound; same class size (0x64), cast flags and class flags as the xbox",FUN_1004a6e0
-1004a770,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_PlaySound pointer to the class; ours registers classes without one,FUN_1004a770
+1004a770,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a770
 1004a780,131,same,002ce7bd,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Shoot; same class size (0x54), cast flags and class flags as the xbox",FUN_1004a780
-1004a810,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Shoot pointer to the class; ours registers classes without one,FUN_1004a810
+1004a810,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a810
 1004a820,131,same,002ce824,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Sleep; same class size (0x50), cast flags and class flags as the xbox",FUN_1004a820
-1004a8b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Sleep pointer to the class; ours registers classes without one,FUN_1004a8b0
+1004a8b0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a8b0
 1004a8c0,131,same,002ce88b,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_ThrowGrenade; same class size (0x54), cast flags and class flags as the xbox",FUN_1004a8c0
-1004a950,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_ThrowGrenade pointer to the class; ours registers classes without one,FUN_1004a950
+1004a950,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a950
 1004a960,131,same,002ce8f2,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_Trigger; same class size (0x50), cast flags and class flags as the xbox",FUN_1004a960
-1004a9f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_Trigger pointer to the class; ours registers classes without one,FUN_1004a9f0
+1004a9f0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004a9f0
 1004aa00,131,same,002ce959,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_TurnTo; same class size (0x70), cast flags and class flags as the xbox",FUN_1004aa00
-1004aa90,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_TurnTo pointer to the class; ours registers classes without one,FUN_1004aa90
+1004aa90,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004aa90
 1004aaa0,131,same,002ce9c0,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_UseActor; same class size (0x50), cast flags and class flags as the xbox",FUN_1004aaa0
-1004ab30,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_UseActor pointer to the class; ours registers classes without one,FUN_1004ab30
+1004ab30,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004ab30
 1004ab40,131,same,002cea27,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_WaitForEvent; same class size (0x54), cast flags and class flags as the xbox",FUN_1004ab40
-1004abd0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_WaitForEvent pointer to the class; ours registers classes without one,FUN_1004abd0
+1004abd0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004abd0
 1004abe0,131,same,002cea8e,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_WaitForLanding; same class size (0x4c), cast flags and class flags as the xbox",FUN_1004abe0
-1004ac70,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_WaitForLanding pointer to the class; ours registers classes without one,FUN_1004ac70
+1004ac70,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004ac70
 1004ac80,131,same,002ceaf5,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_WaitForScriptState; same class size (0x54), cast flags and class flags as the xbox",FUN_1004ac80
-1004ad10,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_WaitForScriptState pointer to the class; ours registers classes without one,FUN_1004ad10
+1004ad10,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004ad10
 1004ad20,131,same,002ceb5c,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UGOAL_WaitUntilNear; same class size (0x54), cast flags and class flags as the xbox",FUN_1004ad20
-1004adb0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUGOAL_WaitUntilNear pointer to the class; ours registers classes without one,FUN_1004adb0
+1004adb0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004adb0
 1004adc0,133,same,002cebc3,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UIdleInfo; same class size (0x38), cast flags and class flags as the xbox",FUN_1004adc0
-1004ae50,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUIdleInfo pointer to the class; ours registers classes without one,FUN_1004ae50
+1004ae50,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004ae50
 1004ae60,133,same,002cec27,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of ULocalSituation; same class size (0x44), cast flags and class flags as the xbox",FUN_1004ae60
-1004aef0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassULocalSituation pointer to the class; ours registers classes without one,FUN_1004aef0
+1004aef0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004aef0
 1004af00,133,same,002cec8b,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UACTION_MoveToPoint; same class size (0x4c), cast flags and class flags as the xbox",FUN_1004af00
-1004af90,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUACTION_MoveToPoint pointer to the class; ours registers classes without one,FUN_1004af90
+1004af90,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004af90
 1004afa0,136,same,002cecf2,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceDefault; same class size (0x80), cast flags and class flags as the xbox",FUN_1004afa0
-1004b030,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceDefault pointer to the class; ours registers classes without one,FUN_1004b030
+1004b030,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b030
 1004b040,136,same,002ced5c,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceEngageTarget; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b040
-1004b0d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceEngageTarget pointer to the class; ours registers classes without one,FUN_1004b0d0
+1004b0d0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b0d0
 1004b0e0,136,same,002cedc6,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceFormUp; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b0e0
-1004b170,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceFormUp pointer to the class; ours registers classes without one,FUN_1004b170
+1004b170,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b170
 1004b180,134,same,002cee30,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceFormUpTight; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b180
-1004b210,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceFormUpTight pointer to the class; ours registers classes without one,FUN_1004b210
+1004b210,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b210
 1004b220,136,same,002cee9a,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceHold; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b220
-1004b2b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceHold pointer to the class; ours registers classes without one,FUN_1004b2b0
+1004b2b0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b2b0
 1004b2c0,134,same,002cef04,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceHoldLoose; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b2c0
-1004b350,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceHoldLoose pointer to the class; ours registers classes without one,FUN_1004b350
+1004b350,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b350
 1004b360,136,same,002cef6e,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStancePreviousOrder; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b360
-1004b3f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStancePreviousOrder pointer to the class; ours registers classes without one,FUN_1004b3f0
+1004b3f0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b3f0
 1004b400,136,same,002cefd8,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceSearchAndDestroy; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b400
-1004b490,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceSearchAndDestroy pointer to the class; ours registers classes without one,FUN_1004b490
+1004b490,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b490
 1004b4a0,136,same,002cf042,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStanceSecurePosition; same class size (0x80), cast flags and class flags as the xbox",FUN_1004b4a0
-1004b530,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStanceSecurePosition pointer to the class; ours registers classes without one,FUN_1004b530
+1004b530,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b530
 1004b540,133,same,002cf0ac,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateObject; same class size (0x34), cast flags and class flags as the xbox",FUN_1004b540
-1004b5d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateObject pointer to the class; ours registers classes without one,FUN_1004b5d0
+1004b5d0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b5d0
 1004b5e0,131,same,002cf110,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateAbstractAttack; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004b5e0
-1004b670,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateAbstractAttack pointer to the class; ours registers classes without one,FUN_1004b670
+1004b670,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b670
 1004b680,131,same,002cf177,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateAttack; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004b680
-1004b710,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateAttack pointer to the class; ours registers classes without one,FUN_1004b710
+1004b710,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b710
 1004b720,134,same,002cf1de,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateBattleDroidAttack; same class size (0x88), cast flags and class flags as the xbox",FUN_1004b720
-1004b7b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateBattleDroidAttack pointer to the class; ours registers classes without one,FUN_1004b7b0
+1004b7b0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b7b0
 1004b7c0,134,same,002cf248,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateBerserk; same class size (0x88), cast flags and class flags as the xbox",FUN_1004b7c0
-1004b850,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateBerserk pointer to the class; ours registers classes without one,FUN_1004b850
+1004b850,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b850
 1004b860,131,same,002cf2b2,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateDroidekaAttack; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004b860
-1004b8f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateDroidekaAttack pointer to the class; ours registers classes without one,FUN_1004b8f0
+1004b8f0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b8f0
 1004b900,134,same,002cf319,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateDroneAttack; same class size (0x84), cast flags and class flags as the xbox",FUN_1004b900
-1004b990,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateDroneAttack pointer to the class; ours registers classes without one,FUN_1004b990
+1004b990,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004b990
 1004b9a0,134,same,002cf383,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateFlyingAttack; same class size (0x9c), cast flags and class flags as the xbox",FUN_1004b9a0
-1004ba30,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateFlyingAttack pointer to the class; ours registers classes without one,FUN_1004ba30
+1004ba30,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004ba30
 1004ba40,134,same,002cf3ed,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateGeonosianWarriorAttack; same class size (0x94), cast flags and class flags as the xbox",FUN_1004ba40
-1004bad0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateGeonosianWarriorAttack pointer to the class; ours registers classes without one,FUN_1004bad0
+1004bad0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004bad0
 1004bae0,134,same,002cf457,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateHeavyAttack; same class size (0x98), cast flags and class flags as the xbox",FUN_1004bae0
-1004bb70,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateHeavyAttack pointer to the class; ours registers classes without one,FUN_1004bb70
+1004bb70,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004bb70
 1004bb80,131,same,002cf4c1,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateSimpleAttack; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004bb80
-1004bc10,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateSimpleAttack pointer to the class; ours registers classes without one,FUN_1004bc10
+1004bc10,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004bc10
 1004bc20,134,same,002cf528,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateSpiderDroidAttack; same class size (0xac), cast flags and class flags as the xbox",FUN_1004bc20
-1004bcb0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateSpiderDroidAttack pointer to the class; ours registers classes without one,FUN_1004bcb0
+1004bcb0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004bcb0
 1004bcc0,134,same,002cf592,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateSquadAttack; same class size (0x84), cast flags and class flags as the xbox",FUN_1004bcc0
-1004bd50,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateSquadAttack pointer to the class; ours registers classes without one,FUN_1004bd50
+1004bd50,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004bd50
 1004bd60,131,same,002cf5fc,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateStationaryAttack; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004bd60
-1004bdf0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateStationaryAttack pointer to the class; ours registers classes without one,FUN_1004bdf0
+1004bdf0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004bdf0
 1004be00,134,same,002cf663,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateTrandoshanAttack; same class size (0xa0), cast flags and class flags as the xbox",FUN_1004be00
-1004be90,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateTrandoshanAttack pointer to the class; ours registers classes without one,FUN_1004be90
+1004be90,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004be90
 1004bea0,134,same,002cf6cd,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateTurretAttack; same class size (0x8c), cast flags and class flags as the xbox",FUN_1004bea0
-1004bf30,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateTurretAttack pointer to the class; ours registers classes without one,FUN_1004bf30
+1004bf30,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004bf30
 1004bf40,131,same,002cf737,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateWookieeAttack; same class size (0x7c), cast flags and class flags as the xbox",FUN_1004bf40
-1004bfd0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateWookieeAttack pointer to the class; ours registers classes without one,FUN_1004bfd0
+1004bfd0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004bfd0
 1004bfe0,131,same,002cf79e,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateDispensing; same class size (0x34), cast flags and class flags as the xbox",FUN_1004bfe0
-1004c070,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateDispensing pointer to the class; ours registers classes without one,FUN_1004c070
+1004c070,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c070
 1004c080,131,same,002cf805,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateFreakOut; same class size (0x44), cast flags and class flags as the xbox",FUN_1004c080
-1004c110,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateFreakOut pointer to the class; ours registers classes without one,FUN_1004c110
+1004c110,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c110
 1004c120,131,same,002cf86c,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateIdle; same class size (0x38), cast flags and class flags as the xbox",FUN_1004c120
-1004c1b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateIdle pointer to the class; ours registers classes without one,FUN_1004c1b0
+1004c1b0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c1b0
 1004c1c0,131,same,002cf8d3,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateIdleSquad; same class size (0x4c), cast flags and class flags as the xbox",FUN_1004c1c0
-1004c250,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateIdleSquad pointer to the class; ours registers classes without one,FUN_1004c250
+1004c250,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c250
 1004c260,131,same,002cf93a,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateInvestigate; same class size (0x40), cast flags and class flags as the xbox",FUN_1004c260
-1004c2f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateInvestigate pointer to the class; ours registers classes without one,FUN_1004c2f0
+1004c2f0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c2f0
 1004c300,131,same,002cf9a1,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateMarker; same class size (0x38), cast flags and class flags as the xbox",FUN_1004c300
-1004c390,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateMarker pointer to the class; ours registers classes without one,FUN_1004c390
+1004c390,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c390
 1004c3a0,131,same,002cfa08,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStatePatrol; same class size (0x40), cast flags and class flags as the xbox",FUN_1004c3a0
-1004c430,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStatePatrol pointer to the class; ours registers classes without one,FUN_1004c430
+1004c430,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c430
 1004c440,131,same,002cfa6f,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateRetreat; same class size (0x48), cast flags and class flags as the xbox",FUN_1004c440
-1004c4d0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateRetreat pointer to the class; ours registers classes without one,FUN_1004c4d0
+1004c4d0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c4d0
 1004c4e0,131,same,002cfad6,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateScriptWrapper; same class size (0x3c), cast flags and class flags as the xbox",FUN_1004c4e0
-1004c570,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateScriptWrapper pointer to the class; ours registers classes without one,FUN_1004c570
+1004c570,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c570
 1004c580,131,same,002cfb3d,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateShutdown; same class size (0x3c), cast flags and class flags as the xbox",FUN_1004c580
-1004c610,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateShutdown pointer to the class; ours registers classes without one,FUN_1004c610
+1004c610,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c610
 1004c620,131,same,002cfba4,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateAsleep; same class size (0x3c), cast flags and class flags as the xbox",FUN_1004c620
-1004c6b0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateAsleep pointer to the class; ours registers classes without one,FUN_1004c6b0
+1004c6b0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c6b0
 1004c6c0,131,same,002cfc0b,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStatePerched; same class size (0x4c), cast flags and class flags as the xbox",FUN_1004c6c0
-1004c750,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStatePerched pointer to the class; ours registers classes without one,FUN_1004c750
+1004c750,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c750
 1004c760,131,same,002cfc72,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateSquad; same class size (0x38), cast flags and class flags as the xbox",FUN_1004c760
-1004c7f0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateSquad pointer to the class; ours registers classes without one,FUN_1004c7f0
+1004c7f0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c7f0
 1004c800,131,same,002cfcd9,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateTether; same class size (0x38), cast flags and class flags as the xbox",FUN_1004c800
-1004c890,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateTether pointer to the class; ours registers classes without one,FUN_1004c890
+1004c890,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c890
 1004c8a0,131,same,002cfd40,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateWander; same class size (0x34), cast flags and class flags as the xbox",FUN_1004c8a0
-1004c930,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassUStateWander pointer to the class; ours registers classes without one,FUN_1004c930
+1004c930,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c930

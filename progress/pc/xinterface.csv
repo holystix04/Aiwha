@@ -126,7 +126,7 @@ address,size,status,xbox,how,name
 10705bf0,192,same,00244ee9,name,AMenuBase::FillInDefaultProperties(void)
 10705c9f,20,library,,,Catch@10705c9f
 10705cb3,30,library,,,Catch@10705cb3
-10705cf0,17,inline,,"reviewed: FStringOutputDevice's destructor, which the compiler writes; ours has the class in Core's header",FUN_10705cf0
+10705cf0,17,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10705cf0
 10705d30,196,same,0023a8de,name; reviewed: checked by hand: the differences are build differences,"AMenuBase::DrawMenuSpriteScaled(class UCanvas *, struct FMenuSprite *, struct AMenuBase::FSpriteLayoutInfo &)"
 10705df4,20,library,,,Catch@10705df4
 10705e08,29,library,,,Catch@10705e08
@@ -630,9 +630,9 @@ address,size,status,xbox,how,name
 10715c90,146,inline,,in our headers,TArray::Remove
 10715d22,20,library,,,Catch@10715d22
 10715d36,29,library,,,Catch@10715d36
-10715d90,51,inline,,"reviewed: TArray's destructor, an instance of our template",FUN_10715d90
+10715d90,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10715d90
 10715dd0,51,unused,,nothing reaches it,FUN_10715dd0
-10715e10,51,inline,,"reviewed: TArray's destructor, an instance of our template",FUN_10715e10
+10715e10,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10715e10
 10715e50,89,inline,,"reviewed: TArray<FString>'s destructor, an instance of our template",FUN_10715e50
 10715ec0,91,inline,,"reviewed: a TArray destructor, an instance of our template: destroys each 0x1e4-byte element",FUN_10715ec0
 10715f40,78,unused,,nothing reaches it,FUN_10715f40
@@ -645,10 +645,10 @@ address,size,status,xbox,how,name
 107161e0,108,unused,,nothing reaches it,FUN_107161e0
 10716250,106,unused,,nothing reaches it,FUN_10716250
 107162c0,106,unused,,nothing reaches it,FUN_107162c0
-10716330,5,inline,,reviewed: a jump to TArray<FString>'s destructor (10715e50),FUN_10716330
+10716330,5,inline,,a jump to FUN_10715e50: a thunk the linker or compiler makes,FUN_10716330
 10716340,165,same,00239ffb,name: constructor or destructor: calls 3/1; arguments,virtual APreCacheGame::~APreCacheGame(void)
 107163f0,19,same,00239fe9,name,APreCacheGame::APreCacheGame(void)
-10716410,34,unused,,nothing reaches it,FUN_10716410
+10716410,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10716410
 10716440,96,same,00239ffb,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.20,APreCacheGame::~APreCacheGame (compiler generated)
 107164a0,12,inline,,compiler-generated,FMenuButtonEnum::FMenuButtonEnum(void)
 107164b0,79,inline,,compiler-generated,FMenuButtonEnum::~FMenuButtonEnum(void)
@@ -659,39 +659,39 @@ address,size,status,xbox,how,name
 107165e0,80,inline,,compiler-generated,FMenuStringList::~FMenuStringList(void)
 10716630,534,same,000610e0,name: constructor or destructor: calls 8/1; arguments; vcalls +0xc +0x1c; code 0.04,virtual AMenuBase::~AMenuBase(void)
 10716850,584,same,00061101,calls: constructor or destructor: calls 10/0; code 0.13,AMenuBase::AMenuBase(void)
-10716aa0,34,unused,,nothing reaches it,FUN_10716aa0
+10716aa0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10716aa0
 10716ad0,96,same,000610e0,vtable: constructor or destructor: calls 2/1; code 0.33,AMenuBase::~AMenuBase (compiler generated)
 10716b30,511,same,0006131c,name: constructor or destructor: calls 13/1; arguments; vcalls +0xc +0x1c; code 0.04,virtual AMenuTemplate::~AMenuTemplate(void)
 10716d30,805,same,0006130a,calls: constructor or destructor: calls 21/1; code 0.04,AMenuTemplate::AMenuTemplate(void)
-10717060,34,unused,,nothing reaches it,FUN_10717060
+10717060,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10717060
 10717090,96,same,0006131c,vtable: constructor or destructor: calls 2/1; code 0.33,AMenuTemplate::~AMenuTemplate (compiler generated)
 107170f0,233,same,00061411,name: constructor or destructor: calls 2/1; arguments,virtual AMenuTemplateTitled::~AMenuTemplateTitled(void)
 107171e0,334,same,000613ff,calls: constructor or destructor: calls 1/1; code 0.20,AMenuTemplateTitled::AMenuTemplateTitled(void)
-10717330,34,unused,,nothing reaches it,FUN_10717330
+10717330,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10717330
 10717360,96,same,00061411,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.54,AMenuTemplateTitled::~AMenuTemplateTitled (compiler generated)
 107173c0,113,same,0023a091,name: constructor or destructor: calls 3/1; arguments,virtual AMenuTemplateTitledA::~AMenuTemplateTitledA(void)
 10717440,143,same,0023a07f,calls: constructor or destructor: calls 2/1; code 0.25,AMenuTemplateTitledA::AMenuTemplateTitledA(void)
-107174d0,34,unused,,nothing reaches it,FUN_107174d0
+107174d0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_107174d0
 10717500,96,same,0023a091,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.33,AMenuTemplateTitledA::~AMenuTemplateTitledA (compiler generated)
 10717560,113,same,0006149d,name: constructor or destructor: calls 3/1; arguments,virtual AMenuTemplateTitledB::~AMenuTemplateTitledB(void)
 107175e0,143,same,0006148b,calls: constructor or destructor: calls 2/1; code 0.25,AMenuTemplateTitledB::AMenuTemplateTitledB(void)
-10717670,34,unused,,nothing reaches it,FUN_10717670
+10717670,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10717670
 107176a0,96,same,0006149d,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.33,AMenuTemplateTitledB::~AMenuTemplateTitledB (compiler generated)
 10717700,113,same,00061529,name: constructor or destructor: calls 3/1; arguments,virtual AMenuTemplateTitledBA::~AMenuTemplateTitledBA(void)
 10717780,131,same,00061517,calls: constructor or destructor: calls 2/1; code 0.25,AMenuTemplateTitledBA::AMenuTemplateTitledBA(void)
-10717810,34,unused,,nothing reaches it,FUN_10717810
+10717810,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10717810
 10717840,96,same,00061529,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.33,AMenuTemplateTitledBA::~AMenuTemplateTitledBA (compiler generated)
 107178a0,113,same,0023a176,name: constructor or destructor: calls 3/1; arguments,virtual AMenuTemplateTitledBXA::~AMenuTemplateTitledBXA(void)
 10717920,131,same,0023a164,calls: constructor or destructor: calls 2/1; code 0.25,AMenuTemplateTitledBXA::AMenuTemplateTitledBXA(void)
-107179b0,34,unused,,nothing reaches it,FUN_107179b0
+107179b0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_107179b0
 107179e0,96,same,0023a176,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.33,AMenuTemplateTitledBXA::~AMenuTemplateTitledBXA (compiler generated)
 10717a40,186,same,0023a201,name: constructor or destructor: calls 2/1; arguments,virtual AMenuVirtualKeyboard::~AMenuVirtualKeyboard(void)
 10717b00,226,same,0023a197,name: constructor or destructor: calls 1/1; code 0.50,AMenuVirtualKeyboard::AMenuVirtualKeyboard(void)
-10717bf0,34,unused,,nothing reaches it,FUN_10717bf0
+10717bf0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10717bf0
 10717c20,96,same,0023a201,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.54,AMenuVirtualKeyboard::~AMenuVirtualKeyboard (compiler generated)
 10717c80,113,same,0023a2d1,name: constructor or destructor: calls 3/1; arguments,virtual AMenuTemplateTitledBX::~AMenuTemplateTitledBX(void)
 10717d00,131,same,0023a2bf,calls: constructor or destructor: calls 2/1; code 0.25,AMenuTemplateTitledBX::AMenuTemplateTitledBX(void)
-10717d90,34,unused,,nothing reaches it,FUN_10717d90
+10717d90,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10717d90
 10717dc0,96,same,0023a2d1,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.33,AMenuTemplateTitledBX::~AMenuTemplateTitledBX (compiler generated)
 10717e20,92,unused,,nothing reaches it,FUN_10717e20
 10717e80,105,unused,,nothing reaches it,FUN_10717e80
@@ -1214,26 +1214,26 @@ address,size,status,xbox,how,name
 1071cd30,8,library,,,Unwind@1071cd30
 1071cd38,14,library,,,Unwind@1071cd38
 1071cd50,136,same,002d0cbc,string,FUN_1071cd50
-1071cde0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAPreCacheGame pointer to the class; ours registers classes without one,FUN_1071cde0
-1071cdf0,21,inline,,"reviewed: a static initializer: APreCacheGame's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_1071cdf0
+1071cde0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1071cde0
+1071cdf0,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_1071cdf0
 1071ce10,136,same,002d0d3b,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071ce10
-1071cea0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuBase pointer to the class; ours registers classes without one,FUN_1071cea0
-1071ceb0,21,inline,,"reviewed: a static initializer: AMenuBase's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_1071ceb0
+1071cea0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1071cea0
+1071ceb0,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_1071ceb0
 1071ced0,134,same,002d0dba,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071ced0
-1071cf60,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplate pointer to the class; ours registers classes without one,FUN_1071cf60
+1071cf60,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1071cf60
 1071cf70,134,same,002d0e25,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071cf70
-1071d000,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitled pointer to the class; ours registers classes without one,FUN_1071d000
+1071d000,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1071d000
 1071d010,134,same,002d0e90,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d010
-1071d0a0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledA pointer to the class; ours registers classes without one,FUN_1071d0a0
+1071d0a0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1071d0a0
 1071d0b0,134,same,002d0efb,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d0b0
-1071d140,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledB pointer to the class; ours registers classes without one,FUN_1071d140
+1071d140,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1071d140
 1071d150,134,same,002d0f66,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d150
-1071d1e0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledBA pointer to the class; ours registers classes without one,FUN_1071d1e0
+1071d1e0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1071d1e0
 1071d1f0,134,same,002d0fd1,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d1f0
-1071d280,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledBXA pointer to the class; ours registers classes without one,FUN_1071d280
+1071d280,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1071d280
 1071d290,134,same,002d103c,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d290
-1071d320,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuVirtualKeyboard pointer to the class; ours registers classes without one,FUN_1071d320
-1071d330,21,inline,,"reviewed: a static initializer: AMenuVirtualKeyboard's native table hooked up to its class (UClass::RegisterNatives), as our IMPLEMENT_NATIVE_TABLE does",FUN_1071d330
+1071d320,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1071d320
+1071d330,21,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_1071d330
 1071d350,134,same,002d10bb,string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor; same class size and flags as the xbox,FUN_1071d350
-1071d3e0,11,inline,,reviewed: a static initializer: IMPLEMENT_CLASS's exported autoclassAMenuTemplateTitledBX pointer to the class; ours registers classes without one,FUN_1071d3e0
+1071d3e0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1071d3e0
 1071d3f0,11,inline,,reviewed: a static destructor IMPLEMENT_CLASS's class object registers with atexit,FUN_1071d3f0

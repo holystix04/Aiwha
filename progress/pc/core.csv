@@ -123,7 +123,7 @@ address,size,status,xbox,how,name
 10101af0,111,same,00052953,alike,FArchive::operator=(class FArchive const &)
 10101b60,15,unused,,nothing reaches it,FUN_10101b60
 10101b70,13,inline,,compiler-generated,FCompactIndex::operator=(class FCompactIndex const &)
-10101ba0,17,inline,,reviewed: frees memory through GMalloc; appFree in our headers,FUN_10101ba0
+10101ba0,17,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10101ba0
 10101c10,9,inline,,inlined into UCanvas::execWrapStringToArray on the Xbox,FString::operator[](int)
 10101c20,9,inline,,in our headers; reviewed: in our headers now: FString::operator[],FString::operator[](int) const
 10101c30,3,inline,,in our headers,FString::GetCharArray(void)
@@ -133,7 +133,7 @@ address,size,status,xbox,how,name
 10101cd0,7,inline,,"compiler-generated; reviewed: FBufferReader's destructor, which the compiler writes; ours has the class in the engine (UnPendingLevel.cpp)",virtual FBufferReader::~FBufferReader(void)
 10101ce0,39,same,00052aa5,name,FBufferReader::FBufferReader(class FBufferReader const &)
 10101d10,33,unused,,nothing reaches it,FUN_10101d10
-10101d40,90,inline,,reviewed: compiler-generated vector deleting destructor,FUN_10101d40
+10101d40,90,inline,,"a vector deleting destructor, made by the compiler",FUN_10101d40
 10101dc0,16,inline,,in our headers,TArray<char>::TArray<char>(void)
 10101dd0,30,inline,,in our headers,"TArray<char>::TArray<char>(char *, int)"
 10101df0,5,inline,,in our headers,TArray<char>::TArray<char>(enum ENoInit)
@@ -188,11 +188,11 @@ address,size,status,xbox,how,name
 10102470,25,inline,,compiler-generated,FArchiveDummySave::FArchiveDummySave(class FArchiveDummySave const &)
 10102490,19,inline,,compiler-generated,FArchiveDummySave::operator=(class FArchiveDummySave const &)
 101024b0,33,unused,,nothing reaches it,FUN_101024b0
-101024e0,90,inline,,reviewed: compiler-generated vector deleting destructor,FUN_101024e0
+101024e0,90,inline,,"a vector deleting destructor, made by the compiler",FUN_101024e0
 10102550,20,inline,,compiler-generated,FFileManager::FFileManager(void)
 10102570,78,same,00011093,name: vcalls -0x4; reviewed: same calls and fields up to inlining; the builds compile it differently,"virtual FArchive::SerializeBits(void *, int)"
 101025c0,13,same,000110dd,name: arguments; reviewed: same calls and fields up to inlining; the builds compile it differently,"virtual FArchive::SerializeInt(unsigned long &, unsigned long)"
-10102600,89,inline,,reviewed: compiler-generated vector deleting destructor,FUN_10102600
+10102600,89,inline,,"a vector deleting destructor, made by the compiler",FUN_10102600
 10102660,18,inline,00198ead,calls: calls 0/2; arguments; vcalls -0x8; code 0.13; reviewed: FString::operator* from our headers,FString::operator*(void) const
 10102680,38,same,000371c7,name: calls 2/1; arguments; reviewed: same calls; the builds inline different FString and TArray helpers,FString::operator*=(class FString const &)
 101026b0,58,unused,,nothing reaches it,FString::operator<=(char const *) const
@@ -218,7 +218,7 @@ address,size,status,xbox,how,name
 10102b90,276,inline,00015a5f,"calls: calls 0/2; arguments; reviewed: TArray<char>::Realloc, from our headers' templates; the builds keep separate copies","TArray<char>::Realloc(int, int)"
 10102c79,20,library,,,Catch@10102c79
 10102c8d,29,library,,,Catch@10102c8d
-10102ce0,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10102ce0
+10102ce0,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10102ce0
 10102d20,299,inline,,inlined into TArray::AddItem on the Xbox,TArray::Realloc
 10102e1f,20,library,,,Catch@10102e1f
 10102e33,28,library,,,Catch@10102e33
@@ -228,14 +228,14 @@ address,size,status,xbox,how,name
 10102f90,24,same,0003ed9b,string,FUN_10102f90
 10102fb0,24,same,0003edb2,string,FUN_10102fb0
 10102fd0,6,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_10102fd0
-10102fe0,5,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_10102fe0
-10102ff0,8,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_10102ff0
-10103000,5,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_10103000
+10102fe0,5,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10102fe0
+10102ff0,8,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10102ff0
+10103000,5,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10103000
 10103010,7,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_10103010
-10103020,5,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_10103020
-10103030,5,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_10103030
-10103040,5,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_10103040
-10103050,5,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_10103050
+10103020,5,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10103020
+10103030,5,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10103030
+10103040,5,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10103040
+10103050,5,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10103050
 10103060,88,same,0007d3ed,name,FString::MakeCharArray(void)
 101030c0,16,same,0022ed41,calls,FString::FString(void)
 101030d0,177,same,000111ae,"calls: calls 3/3; vcalls -0x8 -0x4; reviewed: checked by hand: FString from a string, copied unless told to borrow it; our FString always copies, which behaves the same","FString::FString(char const *, bool)"
@@ -329,7 +329,7 @@ address,size,status,xbox,how,name
 10104b8f,29,library,,,Catch@10104b8f
 10104be0,15,unused,,nothing reaches it,FUN_10104be0
 10104bf0,15,unused,,nothing reaches it,FUN_10104bf0
-10104c00,1,inline,,reviewed: an empty function,FUN_10104c00
+10104c00,1,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_10104c00
 10104c10,22,inline,,compiler-generated,FNameEntry::operator=(struct FNameEntry const &)
 10104c30,10,unused,,nothing reaches it,FName::operator+(void) const
 10104c40,10,unused,,nothing reaches it,FName::operator!(void) const
@@ -381,7 +381,7 @@ address,size,status,xbox,how,name
 10105080,86,inline,,compiler-generated; reviewed: compiler-generated member-wise copy; the xbox inlines it,FArchiveCountMem::FArchiveCountMem(class FArchiveCountMem const &)
 101050e0,80,inline,,compiler-generated,FArchiveCountMem::operator=(class FArchiveCountMem const &)
 10105130,33,unused,,nothing reaches it,FUN_10105130
-10105160,93,inline,,reviewed: compiler-generated vector deleting destructor,FUN_10105160
+10105160,93,inline,,"a vector deleting destructor, made by the compiler",FUN_10105160
 101051c0,45,inline,,in our headers,FFrame::FFrame(struct FFrame const &)
 101051f0,39,inline,,compiler-generated,FFrame::operator=(struct FFrame const &)
 10105220,77,inline,,in our headers,FStateFrame::FStateFrame(struct FStateFrame const &)
@@ -398,8 +398,8 @@ address,size,status,xbox,how,name
 101053f0,18,inline,,compiler-generated; reviewed: checked by hand: in our headers; the xbox inlines it everywhere,UField::UField(void)
 10105410,33,inline,,compiler-generated; reviewed: compiler-generated member-wise copy; the xbox inlines it,UField::UField(class UField const &)
 10105440,27,inline,,compiler-generated,UField::operator=(class UField const &)
-10105460,33,unused,,nothing reaches it,FUN_10105460
-10105490,90,inline,,reviewed: compiler-generated vector deleting destructor,FUN_10105490
+10105460,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10105460
+10105490,90,inline,,"a vector deleting destructor, made by the compiler",FUN_10105490
 101054f0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UStruct::StaticClass(void)
 10105500,6,inline,,made by DECLARE_CLASS,static UStruct::StaticPackageName(void)
 10105510,35,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UStruct::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -451,7 +451,7 @@ address,size,status,xbox,how,name
 10105930,10,same,00026ba8,name,static UPackage::InternalConstructor(void *)
 10105940,51,inline,,compiler-generated; reviewed: compiler-generated member-wise copy; the xbox inlines it,UPackage::UPackage(class UPackage const &)
 10105980,45,inline,,compiler-generated,UPackage::operator=(class UPackage const &)
-101059b0,33,unused,,nothing reaches it,FUN_101059b0
+101059b0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_101059b0
 101059e0,90,same,00026bb2,vtable: constructor or destructor: code 0.33,UPackage::~UPackage_deleting
 10105a40,6,inline,,inlined into 002c9ede on the Xbox,static USubsystem::StaticClass(void)
 10105a50,6,inline,,made by DECLARE_CLASS,static USubsystem::StaticPackageName(void)
@@ -465,8 +465,8 @@ address,size,status,xbox,how,name
 10105b50,3,inline,,"in our headers; reviewed: in our headers now: USubsystem's GetMemory slot, 0 by default",virtual USubsystem::GetMemory(void) const
 10105b60,39,inline,,compiler-generated,USubsystem::USubsystem(class USubsystem const &)
 10105b90,19,inline,,compiler-generated,USubsystem::operator=(class USubsystem const &)
-10105bb0,33,unused,,nothing reaches it,FUN_10105bb0
-10105be0,90,inline,,reviewed: compiler-generated vector deleting destructor,FUN_10105be0
+10105bb0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10105bb0
+10105be0,90,inline,,"a vector deleting destructor, made by the compiler",FUN_10105be0
 10105c40,6,inline,,inlined into 002ca8a7 on the Xbox,static UCommandlet::StaticClass(void)
 10105c50,6,inline,,made by DECLARE_CLASS,static UCommandlet::StaticPackageName(void)
 10105c60,35,inline,,made by DECLARE_CLASS,"static UCommandlet::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -480,8 +480,8 @@ address,size,status,xbox,how,name
 10105d60,18,inline,,compiler-generated,ULanguage::ULanguage(void)
 10105d80,33,inline,,compiler-generated,ULanguage::ULanguage(class ULanguage const &)
 10105db0,27,inline,,compiler-generated,ULanguage::operator=(class ULanguage const &)
-10105dd0,33,unused,,nothing reaches it,FUN_10105dd0
-10105e00,90,inline,,reviewed: compiler-generated vector deleting destructor,FUN_10105e00
+10105dd0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10105dd0
+10105e00,90,inline,,"a vector deleting destructor, made by the compiler",FUN_10105e00
 10105e60,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UTextBuffer::StaticClass(void)
 10105e70,6,inline,,made by DECLARE_CLASS,static UTextBuffer::StaticPackageName(void)
 10105e80,35,inline,,made by DECLARE_CLASS,"static UTextBuffer::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -525,11 +525,11 @@ address,size,status,xbox,how,name
 101067a0,13,inline,001983f6,calls: arguments; code 0.00; reviewed: UClass::GetDefaultActor from our headers; the xbox pair (TArray::FindItem) is wrong,UClass::GetDefaultActor(void) const
 101067b0,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_101067b0
 10106840,121,same,000235fb,calls,FArchiveCountMem::Find
-101068c0,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_101068c0
-10106900,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10106900
-10106940,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10106940
-10106980,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10106980
-101069c0,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_101069c0
+101068c0,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_101068c0
+10106900,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10106900
+10106940,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10106940
+10106980,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10106980
+101069c0,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_101069c0
 10106a00,103,same,00099d16,calls,TFieldIterator<UFunction>::TFieldIterator
 10106a80,85,unused,,nothing reaches it,FUN_10106a80
 10106ae0,33,inline,,"reviewed: an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it",FUN_10106ae0
@@ -588,38 +588,38 @@ address,size,status,xbox,how,name
 10107e20,130,same,00026934,name: constructor or destructor: code 0.50,virtual UStruct::~UStruct(void)
 10107eb0,26,same,0009a1a0,name,UStruct::UStruct(void)
 10107ed0,48,same,0002697f,name,virtual UStruct::GetNameCPP(void) const
-10107f00,33,unused,,nothing reaches it,FUN_10107f00
+10107f00,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10107f00
 10107f30,90,same,000269af,vtable: constructor or destructor: code 0.33,UStruct::~UStruct_deleting
 10107f90,79,same,0009a1ed,name,virtual UFunction::~UFunction(void)
 10107fe0,32,inline,,inlined into UFunction::InternalConstructor on the Xbox,UFunction::UFunction(void)
-10108000,33,unused,,nothing reaches it,FUN_10108000
+10108000,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10108000
 10108030,93,same,0009a1cc,vtable: constructor or destructor: code 0.33,UFunction::~UFunction_deleting
 10108090,79,same,000269d0,name,virtual UState::~UState(void)
-101080e0,33,unused,,nothing reaches it,FUN_101080e0
-10108110,93,inline,,reviewed: compiler-generated vector deleting destructor,FUN_10108110
+101080e0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_101080e0
+10108110,93,inline,,"a vector deleting destructor, made by the compiler",FUN_10108110
 10108170,130,same,00026a5b,name: constructor or destructor: code 0.50,virtual UEnum::~UEnum(void)
 10108200,26,same,00026a29,calls,UEnum::UEnum(void)
-10108220,33,unused,,nothing reaches it,FUN_10108220
+10108220,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10108220
 10108250,90,same,00026a3a,vtable: constructor or destructor: code 0.33,UEnum::~UEnum_deleting
 101082b0,593,same,00026aa2,name: constructor or destructor: code 0.08,virtual UClass::~UClass(void)
 10108510,112,same,00026b19,name,virtual UClass::GetNameCPP(void) const
 10108580,139,unused,,nothing reaches it,UClass::HasNativesToExport(void)
-10108620,33,unused,,nothing reaches it,FUN_10108620
+10108620,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10108620
 10108650,93,same,00026b87,vtable: constructor or destructor: code 0.33,UClass::~UClass_deleting
 101086b0,130,same,0009b1b0,name: constructor or destructor: code 0.50,virtual UConst::~UConst(void)
 10108740,26,same,0009b175,name,UConst::UConst(void)
-10108760,33,unused,,nothing reaches it,FUN_10108760
+10108760,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10108760
 10108790,90,same,0009b18f,vtable: constructor or destructor: code 0.33,UConst::~UConst_deleting
 101087f0,307,same,00026c2c,name: constructor or destructor: code 0.38,virtual UCommandlet::~UCommandlet(void)
-10108930,33,unused,,nothing reaches it,FUN_10108930
+10108930,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10108930
 10108960,93,same,00026c0b,vtable: constructor or destructor: code 0.33,UCommandlet::~UCommandlet_deleting
-101089d0,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_101089d0
+101089d0,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_101089d0
 10108a10,137,same,00026cf5,name,virtual UTextBuffer::~UTextBuffer(void)
-10108aa0,33,unused,,nothing reaches it,FUN_10108aa0
-10108ad0,90,inline,,reviewed: compiler-generated vector deleting destructor,FUN_10108ad0
+10108aa0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10108aa0
+10108ad0,90,inline,,"a vector deleting destructor, made by the compiler",FUN_10108ad0
 10108b30,145,same,000b3116,name,virtual UHelloWorldCommandlet::~UHelloWorldCommandlet(void)
 10108bd0,18,same,000b30e3,name,UHelloWorldCommandlet::UHelloWorldCommandlet(void)
-10108bf0,33,unused,,nothing reaches it,FUN_10108bf0
+10108bf0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10108bf0
 10108c20,93,same,000b30f5,vtable: constructor or destructor: code 0.33,UHelloWorldCommandlet::~UHelloWorldCommandlet_deleting
 10108c80,78,inline,,"reviewed: a TArray taking over another's memory, from our headers' templates",FUN_10108c80
 10108cd0,78,unused,,nothing reaches it,FUN_10108cd0
@@ -657,8 +657,8 @@ address,size,status,xbox,how,name
 101098f0,632,inline,,compiler-generated,UCommandlet::operator=(class UCommandlet const &)
 10109b70,45,inline,,compiler-generated,UTextBuffer::operator=(class UTextBuffer const &)
 10109ba0,318,inline,,"compiler-generated; reviewed: DECLARE_CLASS in our headers makes it; GSys's vtable reaches it, which the reachability pass does not see",virtual USystem::~USystem(void)
-10109ce0,33,unused,,nothing reaches it,FUN_10109ce0
-10109d10,90,inline,,"reviewed: USystem's vector deleting destructor, made by the compiler: it runs ~USystem over an array or once, then frees",FUN_10109d10
+10109ce0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10109ce0
+10109d10,90,inline,,"a vector deleting destructor, made by the compiler",FUN_10109d10
 10109d70,51,inline,,compiler-generated,UHelloWorldCommandlet::operator=(class UHelloWorldCommandlet const &)
 10109ee0,157,inline,000279ec,calls: calls 5/5; code 0.20; reviewed: compiler-generated member-wise copy,FRegistryObjectInfo::FRegistryObjectInfo(class FRegistryObjectInfo const &)
 10109f80,125,inline,,compiler-generated,FPreferencesInfo::FPreferencesInfo(class FPreferencesInfo const &)
@@ -699,8 +699,8 @@ address,size,status,xbox,how,name
 1010ab00,73,same,00099676,name,UProperty::ShouldSerializeValue(class FArchive &) const
 1010ab50,89,inline,,compiler-generated,UProperty::UProperty(class UProperty const &)
 1010abb0,77,inline,,compiler-generated,UProperty::operator=(class UProperty const &)
-1010ac00,33,unused,,nothing reaches it,FUN_1010ac00
-1010ac30,90,inline,,reviewed: compiler-generated vector deleting destructor,FUN_1010ac30
+1010ac00,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010ac00
+1010ac30,90,inline,,"a vector deleting destructor, made by the compiler",FUN_1010ac30
 1010acb0,6,inline,,inlined into USoundBanter::PostLoad on the Xbox,static UByteProperty::StaticClass(void)
 1010acc0,6,inline,,made by DECLARE_CLASS,static UByteProperty::StaticPackageName(void)
 1010acd0,35,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,"static UByteProperty::operator new(unsigned int, class UObject *, class FName, unsigned long)"
@@ -711,7 +711,7 @@ address,size,status,xbox,how,name
 1010adb0,6,same,00032743,vtable,virtual UByteProperty::GetElementSize(void) const
 1010adc0,33,inline,,in our headers,UByteProperty::UByteProperty(class UByteProperty const &)
 1010adf0,83,inline,,compiler-generated,UByteProperty::operator=(class UByteProperty const &)
-1010ae50,33,unused,,nothing reaches it,FUN_1010ae50
+1010ae50,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010ae50
 1010ae80,90,same,0007c070,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UByteProperty::~UByteProperty
 1010aee0,6,inline,,made by DECLARE_CLASS,static UIntProperty::StaticClass(void)
 1010aef0,6,inline,,made by DECLARE_CLASS,static UIntProperty::StaticPackageName(void)
@@ -723,7 +723,7 @@ address,size,status,xbox,how,name
 1010afe0,6,same,0003b049,vtable,virtual UIntProperty::GetElementSize(void) const
 1010aff0,25,inline,,compiler-generated,UIntProperty::UIntProperty(class UIntProperty const &)
 1010b010,77,inline,,compiler-generated,UIntProperty::operator=(class UIntProperty const &)
-1010b060,33,unused,,nothing reaches it,FUN_1010b060
+1010b060,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010b060
 1010b090,90,same,0003afbe,vtable: constructor or destructor: code 0.33,UIntProperty::~UIntProperty_deleting
 1010b0f0,102,unused,,nothing reaches it,FUN_1010b0f0
 1010b160,6,inline,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: StaticClass from DECLARE_CLASS in our headers; the xbox inlines it",static UBoolProperty::StaticClass(void)
@@ -740,7 +740,7 @@ address,size,status,xbox,how,name
 1010b2a0,11,unused,,nothing reaches it,UBoolProperty::GetBitMask(void) const
 1010b2b0,33,inline,,in our headers,UBoolProperty::UBoolProperty(class UBoolProperty const &)
 1010b2e0,83,inline,,compiler-generated,UBoolProperty::operator=(class UBoolProperty const &)
-1010b340,33,unused,,nothing reaches it,FUN_1010b340
+1010b340,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010b340
 1010b370,90,same,00052db0,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UBoolProperty::~UBoolProperty
 1010b3d0,6,inline,,inlined into UInput::FindAxisName on the Xbox,static UFloatProperty::StaticClass(void)
 1010b3e0,6,inline,,made by DECLARE_CLASS,static UFloatProperty::StaticPackageName(void)
@@ -752,7 +752,7 @@ address,size,status,xbox,how,name
 1010b4d0,6,same,0003b049,vtable,virtual UFloatProperty::GetElementSize(void) const
 1010b4e0,25,inline,,compiler-generated,UFloatProperty::UFloatProperty(class UFloatProperty const &)
 1010b500,77,inline,,compiler-generated,UFloatProperty::operator=(class UFloatProperty const &)
-1010b550,33,unused,,nothing reaches it,FUN_1010b550
+1010b550,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010b550
 1010b580,90,same,00052dfe,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UFloatProperty::~UFloatProperty
 1010b5e0,6,inline,,inlined into ExportTravelActor on the Xbox,static UObjectProperty::StaticClass(void)
 1010b5f0,6,inline,,made by DECLARE_CLASS,static UObjectProperty::StaticPackageName(void)
@@ -764,7 +764,7 @@ address,size,status,xbox,how,name
 1010b6e0,6,same,0003b049,vtable,virtual UObjectProperty::GetElementSize(void) const
 1010b6f0,33,inline,,in our headers,UObjectProperty::UObjectProperty(class UObjectProperty const &)
 1010b720,83,inline,,compiler-generated,UObjectProperty::operator=(class UObjectProperty const &)
-1010b780,33,unused,,nothing reaches it,FUN_1010b780
+1010b780,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010b780
 1010b7b0,90,same,0009511e,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UObjectProperty::~UObjectProperty
 1010b810,6,inline,,made by DECLARE_CLASS,static UClassProperty::StaticClass(void)
 1010b820,6,inline,,made by DECLARE_CLASS,static UClassProperty::StaticPackageName(void)
@@ -776,7 +776,7 @@ address,size,status,xbox,how,name
 1010b920,3,same,000b3ea9,name,virtual UClassProperty::GetID(void) const
 1010b930,45,inline,,compiler-generated,UClassProperty::UClassProperty(class UClassProperty const &)
 1010b960,27,inline,,compiler-generated,UClassProperty::operator=(class UClassProperty const &)
-1010b980,33,unused,,nothing reaches it,FUN_1010b980
+1010b980,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010b980
 1010b9b0,90,same,000b3eac,vtable: constructor or destructor: code 0.33,UClassProperty::~UClassProperty_deleting
 1010ba10,6,inline,,made by DECLARE_CLASS,static UNameProperty::StaticClass(void)
 1010ba20,6,inline,,made by DECLARE_CLASS,static UNameProperty::StaticPackageName(void)
@@ -788,7 +788,7 @@ address,size,status,xbox,how,name
 1010bb10,6,same,0003b049,vtable,virtual UNameProperty::GetElementSize(void) const
 1010bb20,25,inline,,compiler-generated,UNameProperty::UNameProperty(class UNameProperty const &)
 1010bb40,77,inline,,compiler-generated,UNameProperty::operator=(class UNameProperty const &)
-1010bb90,33,unused,,nothing reaches it,FUN_1010bb90
+1010bb90,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010bb90
 1010bbc0,90,same,0003b04d,vtable: constructor or destructor: code 0.33,UNameProperty::~UNameProperty_deleting
 1010bc20,6,inline,,made by DECLARE_CLASS,static UStrProperty::StaticClass(void)
 1010bc30,6,inline,,made by DECLARE_CLASS,static UStrProperty::StaticPackageName(void)
@@ -800,7 +800,7 @@ address,size,status,xbox,how,name
 1010bd20,6,same,0003b195,vtable,virtual UStrProperty::GetElementSize(void) const
 1010bd30,25,inline,,compiler-generated,UStrProperty::UStrProperty(class UStrProperty const &)
 1010bd50,77,inline,,compiler-generated,UStrProperty::operator=(class UStrProperty const &)
-1010bda0,33,unused,,nothing reaches it,FUN_1010bda0
+1010bda0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010bda0
 1010bdd0,90,same,0003b0fa,vtable: constructor or destructor: code 0.33,UStrProperty::~UStrProperty_deleting
 1010be30,6,inline,,inlined into AMenuBase::FindStructProperty on the Xbox,static UArrayProperty::StaticClass(void)
 1010be40,6,inline,,made by DECLARE_CLASS,static UArrayProperty::StaticPackageName(void)
@@ -812,7 +812,7 @@ address,size,status,xbox,how,name
 1010bf30,6,same,0003b195,vtable,virtual UArrayProperty::GetElementSize(void) const
 1010bf40,33,inline,,compiler-generated,UArrayProperty::UArrayProperty(class UArrayProperty const &)
 1010bf70,83,inline,,compiler-generated,UArrayProperty::operator=(class UArrayProperty const &)
-1010bfd0,33,unused,,nothing reaches it,FUN_1010bfd0
+1010bfd0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010bfd0
 1010c000,90,same,0003b199,vtable: constructor or destructor: code 0.33,UArrayProperty::~UArrayProperty_deleting
 1010c060,6,inline,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: StaticClass from DECLARE_CLASS in our headers; the xbox inlines it",static UMapProperty::StaticClass(void)
 1010c070,6,inline,,made by DECLARE_CLASS,static UMapProperty::StaticPackageName(void)
@@ -824,7 +824,7 @@ address,size,status,xbox,how,name
 1010c160,6,same,000b3f29,name,virtual UMapProperty::GetElementSize(void) const
 1010c170,39,inline,,compiler-generated,UMapProperty::UMapProperty(class UMapProperty const &)
 1010c1a0,89,inline,,compiler-generated,UMapProperty::operator=(class UMapProperty const &)
-1010c200,33,unused,,nothing reaches it,FUN_1010c200
+1010c200,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010c200
 1010c230,90,same,000b3f2d,vtable: constructor or destructor: code 0.33,UMapProperty::~UMapProperty_deleting
 1010c290,6,inline,,inlined into AMenuBase::FindStructProperty on the Xbox,static UStructProperty::StaticClass(void)
 1010c2a0,6,inline,,made by DECLARE_CLASS,static UStructProperty::StaticPackageName(void)
@@ -837,7 +837,7 @@ address,size,status,xbox,how,name
 1010c3a0,7,same,000951da,name,virtual UStructProperty::GetAlign(void) const
 1010c3b0,33,inline,,in our headers,UStructProperty::UStructProperty(class UStructProperty const &)
 1010c3e0,83,inline,,compiler-generated,UStructProperty::operator=(class UStructProperty const &)
-1010c440,33,unused,,nothing reaches it,FUN_1010c440
+1010c440,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010c440
 1010c470,90,same,000951e1,vtable: constructor or destructor: calls 2/2; vcalls -0x1c; code 0.18,UStructProperty::~UStructProperty
 1010c4d0,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UDelegateProperty::StaticClass(void)
 1010c4e0,6,inline,,made by DECLARE_CLASS,static UDelegateProperty::StaticPackageName(void)
@@ -849,7 +849,7 @@ address,size,status,xbox,how,name
 1010c5d0,6,same,0003b195,vtable,virtual UDelegateProperty::GetElementSize(void) const
 1010c5e0,33,inline,,compiler-generated,UDelegateProperty::UDelegateProperty(class UDelegateProperty const &)
 1010c610,83,inline,,compiler-generated,UDelegateProperty::operator=(class UDelegateProperty const &)
-1010c670,33,unused,,nothing reaches it,FUN_1010c670
+1010c670,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010c670
 1010c6a0,90,same,000b3faa,vtable: constructor or destructor: code 0.33,UDelegateProperty::~UDelegateProperty_deleting
 1010c700,42,same,00011619,calls,UObject::IsA(class UClass *) const
 1010c730,38,inline,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: in our headers; the xbox inlines it everywhere",UObject::IsA(class FName) const
@@ -873,13 +873,13 @@ address,size,status,xbox,how,name
 1010cb70,212,same,000b60bf,name,UExporter::StaticConstructor(void)
 1010cc44,20,library,,,Catch@1010cc44
 1010cc58,29,library,,,Catch@1010cc58
-1010cc80,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_1010cc80
+1010cc80,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_1010cc80
 1010cd10,121,inline,00023037,"calls: arguments; code 0.00; reviewed: TObjectIterator<UClass>::operator++, from our headers; the xbox pair (UStruct::IsChildOf) is wrong",UStruct::IsChildOf (ghidra text)
 1010cd90,301,inline,,an instance of our TArray template,TArray::Realloc
 1010ce91,20,library,,,Catch@1010ce91
 1010cea5,28,library,,,Catch@1010cea5
 1010cef0,135,same,000b61f2,calls,FUN_1010cef0
-1010cf80,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_1010cf80
+1010cf80,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_1010cf80
 1010cfd0,137,inline,,in our headers,TArray::Remove
 1010d059,20,library,,,Catch@1010d059
 1010d06d,29,library,,,Catch@1010d06d
@@ -919,10 +919,10 @@ address,size,status,xbox,how,name
 1010dd90,101,unused,,nothing reaches it,FUN_1010dd90
 1010de00,150,inline,,"reviewed: an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it",FUN_1010de00
 1010dea0,92,inline,,compiler-generated; reviewed: compiler-generated destructor,virtual UExporter::~UExporter(void)
-1010df00,33,unused,,nothing reaches it,FUN_1010df00
-1010df30,90,unused,,"only the editor reaches it (its classes, or virtuals such as PostEditChange)",FUN_1010df30
+1010df00,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010df00
+1010df30,90,inline,,"a vector deleting destructor, made by the compiler",FUN_1010df30
 1010df90,79,inline,,compiler-generated; reviewed: DECLARE_CLASS in our headers makes it,virtual UObjectExporterT3D::~UObjectExporterT3D(void)
-1010dfe0,33,unused,,nothing reaches it,FUN_1010dfe0
+1010dfe0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010dfe0
 1010e010,90,same,000b6366,vtable: constructor or destructor: calls 2/1; vcalls -0x1c; code 0.12,UObjectExporterT3D::~UObjectExporterT3D_deleting
 1010e070,19,inline,,compiler-generated,FPropertyInstance::operator=(struct FPropertyInstance const &)
 1010e090,18,inline,,in our headers,UExporter::UExporter(void)
@@ -961,7 +961,7 @@ address,size,status,xbox,how,name
 1010ee60,450,same,000b65d9,name,UFactory::StaticConstructor(void)
 1010f022,20,library,,,Catch@1010f022
 1010f036,29,library,,,Catch@1010f036
-1010f060,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_1010f060
+1010f060,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_1010f060
 1010f0c0,299,inline,,inlined into UFactory::StaticImportObject on the Xbox,TArray::Realloc
 1010f1bf,20,library,,,Catch@1010f1bf
 1010f1d3,28,library,,,Catch@1010f1d3
@@ -971,8 +971,8 @@ address,size,status,xbox,how,name
 1010f4d0,62,unused,,nothing reaches it,FUN_1010f4d0
 1010f540,62,unused,,nothing reaches it,FUN_1010f540
 1010f580,239,inline,,compiler-generated; reviewed: compiler-generated destructor,virtual UFactory::~UFactory(void)
-1010f670,33,unused,,nothing reaches it,FUN_1010f670
-1010f6a0,90,unused,,"only the editor reaches it (its classes, or virtuals such as PostEditChange)",FUN_1010f6a0
+1010f670,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1010f670
+1010f6a0,90,inline,,"a vector deleting destructor, made by the compiler",FUN_1010f6a0
 1010f700,38,same,000b6832,name,UFactory::UFactory(void)
 1010f730,1498,same,000b6858,name,"static UFactory::StaticImportObject(class ULevel *, class UClass *, class UObject *, class FName, unsigned long, char const *, class UObject *, class UFactory *, char const *, class FFeedbackContext *)"
 1010fd19,20,library,,,Catch@1010fd19
@@ -1041,10 +1041,10 @@ address,size,status,xbox,how,name
 10110c90,4,inline,,inlined into UFileChannel::ReceivedBunch on the Xbox,FBitReader::GetData(void)
 10110ca0,105,inline,,inlined into AActor::ProcessDemoRecFunction on the Xbox,virtual FBitWriter::~FBitWriter(void)
 10110d10,33,unused,,nothing reaches it,FUN_10110d10
-10110d40,90,inline,,reviewed: compiler-generated vector deleting destructor,FUN_10110d40
+10110d40,90,inline,,"a vector deleting destructor, made by the compiler",FUN_10110d40
 10110da0,105,inline,,inlined into UNetConnection::ReceivedRawPacket on the Xbox,virtual FBitReader::~FBitReader(void)
 10110e10,33,unused,,nothing reaches it,FUN_10110e10
-10110e40,90,inline,,reviewed: compiler-generated vector deleting destructor,FUN_10110e40
+10110e40,90,inline,,"a vector deleting destructor, made by the compiler",FUN_10110e40
 10110ea0,183,same,00168909,name,"FBitReader::SetData(struct FBitReader &, int)"
 10110f57,20,library,,,Catch@10110f57
 10110f6b,28,library,,,Catch@10110f6b
@@ -1419,7 +1419,7 @@ address,size,status,xbox,how,name
 1011d180,38,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_1011d180
 1011d1b0,36,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_1011d1b0
 1011d1e0,15,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_1011d1e0
-1011d1f0,8,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_1011d1f0
+1011d1f0,8,inline,,passes the call on to a member's virtual: a body from a class declaration,FUN_1011d1f0
 1011d210,162,same,000996ef,name,FPropertyTag::SerializeTaggedProperty
 1011d2b2,20,library,,,Catch@1011d2b2
 1011d2c6,29,library,,,Catch@1011d2c6
@@ -1539,10 +1539,10 @@ address,size,status,xbox,how,name
 10121420,106,same,00099cdf,name,virtual UConst::Serialize(class FArchive &)
 1012148a,20,library,,,Catch@1012148a
 1012149e,29,library,,,Catch@1012149e
-101214e0,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_101214e0
-10121520,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10121520
-10121560,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10121560
-101215a0,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_101215a0
+101214e0,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_101214e0
+10121520,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10121520
+10121560,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10121560
+101215a0,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_101215a0
 101215e0,49,unused,,nothing reaches it,FUN_101215e0
 10121670,108,same,00023768,calls,TFieldIterator<UProperty>::TFieldIterator
 101216f0,86,unused,,nothing reaches it,FUN_101216f0
@@ -1563,7 +1563,7 @@ address,size,status,xbox,how,name
 10121e3f,20,library,,,Catch@10121e3f
 10121e53,28,library,,,Catch@10121e53
 10121ea0,135,same,0009b018,calls,FUN_10121ea0
-10121f30,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10121f30
+10121f30,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10121f30
 10121f70,74,same,00023808,calls,FUN_10121f70
 10122000,301,inline,,an instance of our TArray template; reviewed: from our headers' templates,TArray::Realloc
 10122101,20,library,,,Catch@10122101
@@ -1600,12 +1600,12 @@ address,size,status,xbox,how,name
 10122e40,51,inline,,compiler-generated; reviewed: compiler-generated destructor,FPackageFileSummary::~FPackageFileSummary(void)
 10122e80,313,same,00026f53,name: constructor or destructor: code 0.23,virtual ULinker::~ULinker(void)
 10122fc0,104,same,00026fcd,name,ULinker::ULinker(void)
-10123030,33,unused,,nothing reaches it,FUN_10123030
+10123030,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10123030
 10123060,93,same,0002701f,vtable: constructor or destructor: code 0.33,ULinker::~ULinker_deleting
 101230c0,167,same,0002714f,name,virtual ULinkerLoad::~ULinkerLoad(void)
 10123170,173,same,,compiler-generated; reviewed: checked by hand: as our source; the xbox inlines it everywhere,ULinkerLoad::ULinkerLoad(void)
-10123220,33,unused,,nothing reaches it,FUN_10123220
-10123250,93,inline,,reviewed: compiler-generated vector deleting destructor,FUN_10123250
+10123220,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_10123220
+10123250,93,inline,,"a vector deleting destructor, made by the compiler",FUN_10123250
 101232b0,49,unused,,nothing reaches it,FUN_101232b0
 101232f0,556,same,0009a225,name,"virtual UStruct::SerializeBin(class FArchive &, unsigned char *, int)"
 10123514,20,library,,,Catch@10123514
@@ -1775,10 +1775,10 @@ address,size,status,xbox,how,name
 1012921e,28,library,,,Catch@1012921e
 10129240,26,same,000c1bf1,calls,UPackageMap::GetMaxObjectIndex(void) const
 10129260,59,same,000c1c06,name,virtual UPackageMap::SupportsPackage(class UObject *)
-101292a0,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_101292a0
+101292a0,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_101292a0
 101292e0,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_101292e0
-10129320,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10129320
-10129360,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10129360
+10129320,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10129320
+10129360,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10129360
 101293f0,78,same,000b6120,calls,FUN_101293f0
 10129440,78,same,000c1c37,calls,AActor::FindActorChannel
 101294e0,299,inline,,inlined into 0009fad7 on the Xbox,TArray::Realloc
@@ -1794,15 +1794,15 @@ address,size,status,xbox,how,name
 10129a41,20,library,,,Catch@10129a41
 10129a55,29,library,,,Catch@10129a55
 10129aa0,135,inline,,"reviewed: an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it",FUN_10129aa0
-10129b30,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10129b30
+10129b30,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10129b30
 10129b70,311,same,000c1c7d,calls,TArray::Realloc
 10129c7c,20,library,,,Catch@10129c7c
 10129c90,29,library,,,Catch@10129c90
 10129ce0,135,same,000c2077,calls,FUN_10129ce0
-10129d70,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10129d70
+10129d70,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10129d70
 10129db0,135,same,00099e36,calls,FUN_10129db0
 10129e40,52,inline,,"reviewed: an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it",FUN_10129e40
-10129e80,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10129e80
+10129e80,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10129e80
 10129ec0,137,same,0009fad7,calls,TArray::Remove
 10129f49,20,library,,,Catch@10129f49
 10129f5d,29,library,,,Catch@10129f5d
@@ -1865,7 +1865,7 @@ address,size,status,xbox,how,name
 1012b810,134,inline,,"reviewed: a TMap's destructor, from our headers' templates",FUN_1012b810
 1012b8a0,73,unused,,nothing reaches it,FUN_1012b8a0
 1012b8f0,134,inline,,"reviewed: a TMap's destructor, from our headers' templates",FUN_1012b8f0
-1012b980,15,inline,,"reviewed: an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it",FUN_1012b980
+1012b980,15,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_1012b980
 1012b990,78,unused,,nothing reaches it,FUN_1012b990
 1012b9e0,100,inline,,"reviewed: TArray::Remove, from our headers' templates",FUN_1012b9e0
 1012ba50,78,inline,,"reviewed: a TArray taking over another's memory, from our headers' templates",FUN_1012ba50
@@ -1951,7 +1951,7 @@ address,size,status,xbox,how,name
 1012e1e0,86,inline,,compiler-generated,FClassNetCache::operator=(class FClassNetCache const &)
 1012e240,109,inline,,compiler-generated,FPackageInfo::operator=(class FPackageInfo const &)
 1012e2b0,265,same,000589b0,calls: constructor or destructor: code 0.46,virtual UPackageMap::~UPackageMap(void)
-1012e3c0,33,unused,,nothing reaches it,FUN_1012e3c0
+1012e3c0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1012e3c0
 1012e3f0,90,same,000589f6,vtable: constructor or destructor: code 0.33,UPackageMap::~UPackageMap_deleting
 1012e450,81,unused,,nothing reaches it,"operator<<(class FArchive &, class FClassNetCache &)"
 1012e4a1,20,library,,,Catch@1012e4a1
@@ -2334,9 +2334,9 @@ address,size,status,xbox,how,name
 1013ea60,92,same,000c31d3,name,ULinkerSave::Destroy
 1013eabc,20,library,,,Catch@1013eabc
 1013ead0,28,library,,,Catch@1013ead0
-1013eaf0,8,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_1013eaf0
-1013eb00,8,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_1013eb00
-1013eb10,8,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_1013eb10
+1013eaf0,8,inline,,passes the call on to a member's virtual: a body from a class declaration,FUN_1013eaf0
+1013eb00,8,inline,,passes the call on to a member's virtual: a body from a class declaration,FUN_1013eb00
+1013eb10,8,inline,,passes the call on to a member's virtual: a body from a class declaration,FUN_1013eb10
 1013ec20,29,unused,,nothing reaches it,FUN_1013ec20
 1013ec40,15,unused,,nothing reaches it,FUN_1013ec40
 1013ecb0,17,unused,,nothing reaches it,FUN_1013ecb0
@@ -2394,7 +2394,7 @@ address,size,status,xbox,how,name
 10140750,11,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_10140750
 10140760,62,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_10140760
 101407a0,59,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_101407a0
-101407e0,33,inline,,reviewed: compiler-generated deleting destructor,FUN_101407e0
+101407e0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_101407e0
 10140810,234,inline,,"reviewed: an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it",FUN_10140810
 10140900,62,unused,,nothing reaches it,FUN_10140900
 10140940,62,unused,,nothing reaches it,FUN_10140940
@@ -2802,7 +2802,7 @@ address,size,status,xbox,how,name
 10154d8b,20,library,,,Catch@10154d8b
 10154d9f,28,library,,,Catch@10154d9f
 10154dc0,49,unused,,nothing reaches it,FUN_10154dc0
-10154e00,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10154e00
+10154e00,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_10154e00
 10154e40,274,same,00023667,calls,FObjectProfiler::Add
 10154f90,79,same,000237c1,alike,TMap::Find
 10154fe0,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_10154fe0
@@ -2815,9 +2815,9 @@ address,size,status,xbox,how,name
 10155360,299,inline,,"inlined into operator<<(FArchive&, TArray<INT>&) on the Xbox",TArray::Realloc
 1015545f,20,library,,,Catch@1015545f
 10155473,28,library,,,Catch@10155473
-101554d0,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_101554d0
+101554d0,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_101554d0
 10155510,135,same,00024e59,calls,TMap::TMap
-101555a0,49,inline,,"reviewed: TArray::Empty, from our headers' templates",FUN_101555a0
+101555a0,49,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_101555a0
 101555e0,121,same,000238c0,calls,FUN_101555e0
 10155670,332,inline,,inlined into 00016ec7 on the Xbox,TArray::Realloc
 10155791,20,library,,,Catch@10155791
@@ -2925,7 +2925,7 @@ address,size,status,xbox,how,name
 10159140,68,unused,,nothing reaches it,FUN_10159140
 10159190,101,unused,,nothing reaches it,FUN_10159190
 10159260,54,inline,,inlined into UObject::StartObjectProfile on the Xbox,FUN_10159260
-101592a0,1,inline,,"reviewed: a virtual member of one of core's archive, linker or output classes, unnamed in the pc's exports; our source has the class",FUN_101592a0
+101592a0,1,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_101592a0
 101592b0,134,inline,,"reviewed: a TMap's destructor, from our headers' templates",FUN_101592b0
 10159340,73,unused,,nothing reaches it,FUN_10159340
 10159390,134,inline,,"reviewed: a TMap's destructor, from our headers' templates",FUN_10159390
@@ -2959,7 +2959,7 @@ address,size,status,xbox,how,name
 1015a150,20,library,,,Catch@1015a150
 1015a164,52,library,,,Catch@1015a164
 1015a1a0,59,same,0002313a,name,"UObject::SetLinker(class ULinkerLoad *, int)"
-1015a1e0,5,unused,,nothing reaches it,thunk_FUN_101592b0
+1015a1e0,5,inline,,a jump to FUN_101592b0: a thunk the linker or compiler makes,thunk_FUN_101592b0
 1015a1f0,131,same,00025413,calls,ShowClasses
 1015a280,38,same,00025482,calls,FObjMemRow::FObjMemRow
 1015a2b0,18,unused,,nothing reaches it,FUN_1015a2b0
@@ -3054,15 +3054,15 @@ address,size,status,xbox,how,name
 1015c770,86,same,00201621,calls,FUN_1015c770
 1015c7d0,83,unused,,nothing reaches it,FUN_1015c7d0
 1015c890,154,same,000260e2,calls,TMap::Set
-1015c960,33,unused,,nothing reaches it,FUN_1015c960
-1015c990,90,inline,,reviewed: compiler-generated vector deleting destructor,FUN_1015c990
+1015c960,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1015c960
+1015c990,90,inline,,"a vector deleting destructor, made by the compiler",FUN_1015c990
 1015c9f0,130,same,00026dde,name,virtual UBitArray::~UBitArray(void)
 1015ca80,17,same,00026e25,name,UBitArray::UBitArray(void)
 1015caa0,147,same,000f43da,name,UBitArray::UBitArray(unsigned long)
 1015cb33,20,library,,,Catch@1015cb33
 1015cb47,29,library,,,Catch@1015cb47
 1015cb70,39,inline,,compiler-generated,UBitArray::operator=(class UBitArray const &)
-1015cba0,33,unused,,nothing reaches it,FUN_1015cba0
+1015cba0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1015cba0
 1015cbd0,90,same,00026e36,vtable: constructor or destructor: code 0.33,UBitArray::~UBitArray_deleting
 1015cc30,79,same,00026e8f,name,virtual UBitMatrix::~UBitMatrix(void)
 1015cc80,23,same,00026e57,name,UBitMatrix::UBitMatrix(void)
@@ -3071,8 +3071,8 @@ address,size,status,xbox,how,name
 1015cd22,20,library,,,Catch@1015cd22
 1015cd36,53,library,,,Catch@1015cd36
 1015cd70,45,inline,,compiler-generated,UBitMatrix::operator=(class UBitMatrix const &)
-1015cda0,33,unused,,nothing reaches it,FUN_1015cda0
-1015cdd0,90,inline,,reviewed: compiler-generated vector deleting destructor,FUN_1015cdd0
+1015cda0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1015cda0
+1015cdd0,90,inline,,"a vector deleting destructor, made by the compiler",FUN_1015cdd0
 1015ce30,79,inline,,compiler-generated; reviewed: DECLARE_CLASS in our headers makes it,virtual UBitArray2D::~UBitArray2D(void)
 1015ce80,23,same,00026ec7,name,UBitArray2D::UBitArray2D(void)
 1015cea0,37,same,000f4433,name,"UBitArray2D::UBitArray2D(unsigned long, unsigned long)"
@@ -3080,11 +3080,11 @@ address,size,status,xbox,how,name
 1015cf22,20,library,,,Catch@1015cf22
 1015cf36,53,library,,,Catch@1015cf36
 1015cf70,45,inline,,compiler-generated,UBitArray2D::operator=(class UBitArray2D const &)
-1015cfa0,33,unused,,nothing reaches it,FUN_1015cfa0
-1015cfd0,90,inline,,reviewed: compiler-generated vector deleting destructor,FUN_1015cfd0
+1015cfa0,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1015cfa0
+1015cfd0,90,inline,,"a vector deleting destructor, made by the compiler",FUN_1015cfd0
 1015d030,185,unused,,nothing reaches it,FUN_1015d030
 1015d0f0,18,unused,,nothing reaches it,FUN_1015d0f0
-1015d110,33,inline,,reviewed: compiler-generated deleting destructor,FUN_1015d110
+1015d110,33,inline,,"a scalar deleting destructor, made by the compiler",FUN_1015d110
 1015d140,79,inline,,"reviewed: an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it",FUN_1015d140
 1015d190,780,same,0002621e,string: calls 8/8; reviewed: same calls and fields up to inlining; the builds compile it differently,LoadLocalizedStruct
 1015d48c,20,library,,,Catch@1015d48c
@@ -3523,11 +3523,11 @@ address,size,status,xbox,how,name
 1016b1d0,27,inline,,compiler-generated,FOutputDeviceAnsiError::FOutputDeviceAnsiError(class FOutputDeviceAnsiError const &)
 1016b1f0,21,inline,,compiler-generated,FOutputDeviceAnsiError::operator=(class FOutputDeviceAnsiError const &)
 1016b2c0,112,same,,reviewed: port: part of the pc's pooled allocator over HeapAlloc and its stats; the port allocates through the host,FUN_1016b2c0
-1016b330,1,same,,reviewed: port: part of the pc's pooled allocator; the port allocates through the host,FUN_1016b330
+1016b330,1,same,,"trivial (empty, or returns a constant): a body from a class declaration; reviewed: port: part of the pc's pooled allocator; the port allocates through the host",FUN_1016b330
 1016b340,63,same,0003b453,"calls: vcalls -0x40; code 0.00; reviewed: port: the pc's allocator start-up over a heap of its own; the port allocates through the host, as it does for the xbox's",FMallocXBContiguous::Init
 1016b380,13,same,,reviewed: port: part of the pc's pooled allocator; the port allocates through the host,FUN_1016b380
 1016b390,43,same,,reviewed: port: part of the pc's pooled allocator; the port allocates through the host,FUN_1016b390
-1016b3c0,1,same,,reviewed: port: part of the pc's pooled allocator; the port allocates through the host,FUN_1016b3c0
+1016b3c0,1,same,,"trivial (empty, or returns a constant): a body from a class declaration; reviewed: port: part of the pc's pooled allocator; the port allocates through the host",FUN_1016b3c0
 1016b3d0,39,unused,,nothing reaches it,FUN_1016b3d0
 1016b410,109,same,0003b4a0,name,appRequestExit(int)
 1016b47d,20,library,,,Catch@1016b47d
@@ -3585,8 +3585,8 @@ address,size,status,xbox,how,name
 1016c441,20,library,,,Catch@1016c441
 1016c455,28,library,,,Catch@1016c455
 1016c480,83,same,,reviewed: port: cpuid for appPlatformInit's cpu detection; the port asks the host,FUN_1016c480
-1016c520,1,inline,,reviewed: an empty function,FUN_1016c520
-1016c530,1,inline,,reviewed: an empty function,FUN_1016c530
+1016c520,1,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_1016c520
+1016c530,1,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_1016c530
 1016c540,3,unused,,nothing reaches it,"appContiguousMalloc(unsigned long, unsigned long)"
 1016c550,1,unused,,nothing reaches it,"appContiguousFree(void *, unsigned long)"
 1016c560,3,unused,,nothing reaches it,appContiguousSize(void *)
@@ -3605,7 +3605,7 @@ address,size,status,xbox,how,name
 1016d0af,20,library,,,Catch@1016d0af
 1016d0c3,29,library,,,Catch@1016d0c3
 1016d0f0,18,same,,reviewed: port: part of the pc's pooled allocator; the port allocates through the host,FUN_1016d0f0
-1016d110,8,same,,reviewed: port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files,FUN_1016d110
+1016d110,8,same,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have; reviewed: port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files",FUN_1016d110
 1016d120,59,unused,,nothing reaches it,FUN_1016d120
 1016d160,124,same,000119a3,alike,FFileManagerGeneric::FileSize
 1016d1dc,20,library,,,Catch@1016d1dc
@@ -3652,7 +3652,7 @@ address,size,status,xbox,how,name
 1016efa0,65,same,,reviewed: port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files,FUN_1016efa0
 1016eff0,69,same,,reviewed: port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files,FUN_1016eff0
 1016f040,48,same,,reviewed: port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files,FUN_1016f040
-1016f070,5,same,,reviewed: port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files,FUN_1016f070
+1016f070,5,same,,"trivial (empty, or returns a constant): a body from a class declaration; reviewed: port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files",FUN_1016f070
 1016f080,20,same,,reviewed: port: part of the windows file manager and its archives; FileManagerPosix does this with the host's files,FUN_1016f080
 1016f0a0,405,same,00012d6a,string: strings +0 -1; calls 2/8; vcalls +0x10 -0x58 -0x0 -0xc; code 0.22; reviewed: port: FFileManagerWindows::CreateFileReader; the port's file manager opens through the host,FFileManagerWindows::CreateFileReader
 1016f235,20,library,,,Catch@1016f235
@@ -4603,33 +4603,33 @@ address,size,status,xbox,how,name
 1017f7b0,29,same,002c8a8c,string,FUN_1017f7b0
 1017f7d0,22,library,,reviewed: compiler-generated: sets up a global at start,FUN_1017f7d0
 1017f7f0,97,same,002cafa3,alike,FUN_1017f7f0
-1017f860,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_1017f860
-1017f870,20,inline,,reviewed: registers the class's natives at start; ours registers them from its native tables,FUN_1017f870
+1017f860,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1017f860
+1017f870,20,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_1017f870
 1017f890,100,same,002cb01c,string,FUN_1017f890
-1017f900,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_1017f900
-1017f910,20,inline,,reviewed: registers the class's natives at start; ours registers them from its native tables,FUN_1017f910
+1017f900,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1017f900
+1017f910,20,inline,,registers the class's natives at start; ours registers them from its native tables,FUN_1017f910
 1017f930,100,same,002cb098,string,FUN_1017f930
-1017f9a0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_1017f9a0
+1017f9a0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1017f9a0
 1017f9b0,97,same,002cb66b,alike,FUN_1017f9b0
-1017fa20,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_1017fa20
+1017fa20,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1017fa20
 1017fa30,96,same,002cb6d0,string,FUN_1017fa30
-1017fa90,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_1017fa90
+1017fa90,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1017fa90
 1017faa0,97,same,002cb737,alike,FUN_1017faa0
-1017fb10,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_1017fb10
+1017fb10,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1017fb10
 1017fb20,97,same,002ca281,alike,FUN_1017fb20
-1017fb90,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_1017fb90
+1017fb90,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1017fb90
 1017fba0,96,same,002ca2e6,alike,FUN_1017fba0
-1017fc00,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_1017fc00
+1017fc00,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1017fc00
 1017fc10,103,same,002ca34d,alike,FUN_1017fc10
-1017fc80,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_1017fc80
+1017fc80,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1017fc80
 1017fc90,99,inline,002ca3bb,alike: code 0.33; reviewed: IMPLEMENT_CLASS in our source makes it; UClass is 0x114 bytes on the pc and 0xec on the xbox,FUN_1017fc90
-1017fd00,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_1017fd00
+1017fd00,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1017fd00
 1017fd10,103,same,002ca425,alike,FUN_1017fd10
-1017fd80,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_1017fd80
+1017fd80,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1017fd80
 1017fd90,96,same,002ca493,alike,FUN_1017fd90
-1017fdf0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_1017fdf0
+1017fdf0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1017fdf0
 1017fe00,97,same,002cc472,string,FUN_1017fe00
-1017fe70,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_1017fe70
+1017fe70,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1017fe70
 1017fe80,29,library,,reviewed: compiler-generated: sets up a global at start,FUN_1017fe80
 1017fea0,33,library,,reviewed: compiler-generated: sets up a global at start,FUN_1017fea0
 1017fed0,32,library,,reviewed: compiler-generated: sets up a global at start,FUN_1017fed0
@@ -4760,61 +4760,61 @@ address,size,status,xbox,how,name
 10182290,12,library,,reviewed: compiler-generated: sets up a global at start,FUN_10182290
 101822a0,12,library,,reviewed: compiler-generated: sets up a global at start,FUN_101822a0
 101822b0,96,same,002c230e,alike,FUN_101822b0
-10182310,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182310
+10182310,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182310
 10182320,96,same,002c2375,alike,FUN_10182320
-10182380,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182380
+10182380,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182380
 10182390,96,same,002c23d9,alike,FUN_10182390
-101823f0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_101823f0
+101823f0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_101823f0
 10182400,100,same,002c2440,alike,FUN_10182400
-10182470,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182470
+10182470,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182470
 10182480,100,same,002c24a8,alike,FUN_10182480
-101824f0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_101824f0
+101824f0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_101824f0
 10182500,100,same,002c2513,alike,FUN_10182500
-10182570,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182570
+10182570,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182570
 10182580,97,same,002c257e,alike,FUN_10182580
-101825f0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_101825f0
+101825f0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_101825f0
 10182600,96,same,002c25e3,alike,FUN_10182600
-10182660,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182660
+10182660,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182660
 10182670,97,same,002c2647,alike,FUN_10182670
-101826e0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_101826e0
+101826e0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_101826e0
 101826f0,96,same,002c26ac,string,FUN_101826f0
-10182750,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182750
+10182750,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182750
 10182760,96,same,002c2710,string,FUN_10182760
-101827c0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_101827c0
+101827c0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_101827c0
 101827d0,96,same,002c2777,string,FUN_101827d0
-10182830,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182830
+10182830,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182830
 10182840,100,same,002cb103,alike,FUN_10182840
-101828b0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_101828b0
+101828b0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_101828b0
 101828c0,100,same,002cb16b,alike,FUN_101828c0
-10182930,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182930
+10182930,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182930
 10182940,100,same,002cb1d6,alike,FUN_10182940
-101829b0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_101829b0
+101829b0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_101829b0
 101829c0,100,same,002cb241,alike,FUN_101829c0
-10182a30,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182a30
+10182a30,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182a30
 10182a40,100,same,002cb2ac,alike,FUN_10182a40
-10182ab0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182ab0
+10182ab0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182ab0
 10182ac0,100,same,002cb317,alike,FUN_10182ac0
-10182b30,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182b30
+10182b30,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182b30
 10182b40,100,same,002cb382,alike,FUN_10182b40
-10182bb0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182bb0
+10182bb0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182bb0
 10182bc0,96,same,002cb3ed,alike,FUN_10182bc0
-10182c20,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182c20
+10182c20,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182c20
 10182c30,100,same,002cb454,alike,FUN_10182c30
-10182ca0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182ca0
+10182ca0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182ca0
 10182cb0,100,same,002cb4bf,alike,FUN_10182cb0
-10182d20,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182d20
+10182d20,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182d20
 10182d30,100,same,002cb52a,alike,FUN_10182d30
-10182da0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182da0
+10182da0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182da0
 10182db0,100,same,002cb595,alike,FUN_10182db0
-10182e20,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182e20
+10182e20,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182e20
 10182e30,100,same,002cb600,alike,FUN_10182e30
-10182ea0,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182ea0
+10182ea0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182ea0
 10182eb0,11,library,,reviewed: compiler-generated: sets up a global at start,FUN_10182eb0
 10182ec0,22,library,,reviewed: compiler-generated: sets up a global at start,FUN_10182ec0
 10182ee0,22,library,,reviewed: compiler-generated: sets up a global at start,FUN_10182ee0
 10182f00,22,library,,reviewed: compiler-generated: sets up a global at start,FUN_10182f00
 10182f20,97,same,002c88d6,alike,FUN_10182f20
-10182f90,11,inline,,reviewed: IMPLEMENT_CLASS in our source makes it: the class's autoclass pointer,FUN_10182f90
+10182f90,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10182f90
 10182fa0,10,library,,reviewed: compiler-generated: destroys a global object at exit,FUN_10182fa0
 10182fb0,10,library,,reviewed: compiler-generated: destroys a global object at exit,FUN_10182fb0
 10182fc0,10,library,,reviewed: compiler-generated: destroys a global object at exit,FUN_10182fc0
