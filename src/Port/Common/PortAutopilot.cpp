@@ -128,7 +128,7 @@ struct FAutopilot
     APawn* Player = nullptr;
     bool Held[256] = {};
 
-    double Now = 0.0, LevelStart = 0.0, LastProgress = 0.0, NextThink = 0.0, NextReport = 0.0, NextGodCheck = 0.0;
+    double Now = 0.0, LevelStart = 0.0, LastProgress = 0.0, NextThink = 0.0, NextReport = 0.0, NextGodCheck = 0.0, NextAmmoCheck = 0.0;
     bool bGod = false, bWasDown = false;
     std::string MapName;
     std::map<std::string, INT> Fallbacks;
@@ -899,6 +899,26 @@ struct FAutopilot
             {
                 Viewport->Exec(TEXT("TheMatulaakLives"), *GLog);
                 GLog->Logf(TEXT("AT: drive god again=%d"), (INT)PC->bGodMode);
+            }
+            // nor does it go looking for ammo: when a gun with ammo of its own (not the recharging sidearm) runs low it
+            // has it filled with the game's ammo cheat (CheatManager.Fierfek, AllAmmo), and takes up its first gun
+            // again if it had fallen back to the sidearm
+            if (Now >= NextAmmoCheck)
+            {
+                NextAmmoCheck = Now + 2.0;
+                for (AInventory* Item = Player->Inventory; Item; Item = Item->Inventory)
+                {
+                    AWeapon* Gun = Is(Item, "Weapon") ? (AWeapon*)Item : nullptr;
+                    AAmmunition* Ammo = Gun ? Gun->AmmoType : nullptr;
+                    if (!Ammo || Ammo->bIsRecharge || Gun->InventoryGroup < 1 || Gun->InventoryGroup > 4 || Ammo->AmmoAmount * 4 >= Ammo->MaxAmmo)
+                        continue;
+                    GLog->Logf(TEXT("AT: drive ammo %s %d/%d holding %s"), Gun->GetName(), Ammo->AmmoAmount, Ammo->MaxAmmo,
+                               Player->Weapon ? Player->Weapon->GetName() : TEXT("none"));
+                    Viewport->Exec(TEXT("Fierfek"), *GLog);
+                    if (Player->Weapon && Player->Weapon->AmmoType && Player->Weapon->AmmoType->bIsRecharge)
+                        Viewport->Exec(*FString::Printf(TEXT("SwitchWeapon %d"), (INT)Gun->InventoryGroup), *GLog);
+                    break;
+                }
             }
         }
         // what it holds on to may have been destroyed and freed since the last frame: only an actor still in the
