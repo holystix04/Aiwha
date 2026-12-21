@@ -41,6 +41,8 @@
 
 void PortAutopilotKey(UEngine* Engine, UViewport* Viewport, INT Key, UBOOL bDown);
 
+extern INT GPortLevelLoads;
+
 namespace
 {
 
@@ -142,6 +144,7 @@ struct FAutopilot
     UEngine* Engine = nullptr;
     UViewport* Viewport = nullptr;
     ULevel* Level = nullptr;
+    INT LevelLoad = -1;
     APlayerController* PC = nullptr;
     APawn* Player = nullptr;
     bool Held[256] = {};
@@ -157,7 +160,7 @@ struct FAutopilot
     double GoalSince = 0.0, GoalBestTime = 0.0, UseSince = 0.0, InsideSince = 0.0, MarkerPressAt = 0.0, MarkerUnderwayAt = 0.0, MarkerFightAt = 0.0, PropShotAt = 0.0;
     INT PropHealth = 0;
     FLOAT GoalBest = 1e10f;
-    INT GoalTeleports = 0;
+    INT GoalTeleports = 0, TeleportsRefused = 0;
     std::map<std::string, double> Given; // goals given up on, and when
     std::set<AActor*> Guarded;            // friends kept alive
     std::set<AActor*> Done;               // goals met: a trigger touched, a thing used. scripts that wait in a loop want them again
@@ -170,7 +173,7 @@ struct FAutopilot
 
     std::vector<FVector> Route;
     size_t RouteAt = 0;
-    double NextRoute = 0.0, NodeSince = 0.0, JumpUntil = 0.0;
+    double NextRoute = 0.0, NodeSince = 0.0, JumpUntil = 0.0, PossessedSince = 0.0;
     FLOAT NodeBest = 1e10f;
     FVector StuckAt = FVector(0, 0, 0);
     double StuckSince = 0.0, CrouchUntil = 0.0, TightUntil = 0.0, SideUntil = 0.0, NextSide = 0.0, NextLook = 0.0, NextAgain = 0.0;
@@ -212,10 +215,12 @@ struct FAutopilot
     {
         ReleaseAll();
         Level = NewLevel;
+        LevelLoad = GPortLevelLoads;
         MapName = Level->GetOuter()->GetName();
         LevelStart = LastProgress = Now;
         NextThink = NextReport = 0.0;
         bGod = false;
+        PossessedSince = 0.0;
         Waiting.clear();
         LastWants.clear();
         Fallbacks.clear();
@@ -1647,7 +1652,16 @@ struct FAutopilot
 
     void Stop() { Key(KEY_Forward, false), Key(KEY_Back, false), Key(KEY_Left, false), Key(KEY_Right, false); }
 
-    bool Teleport(const FVector& Where) { return Place(Player, Where); }
+    // a spot refused (SetLocation fails where the player would not fit) is only counted; the one taken is logged
+    bool Teleport(const FVector& Where)
+    {
+        const bool bPlaced = Place(Player, Where);
+        if (bPlaced)
+            GLog->Logf(TEXT("AT: drive teleported to %.0f,%.0f,%.0f after %d refused, now at %.0f,%.0f,%.0f"), Where.X, Where.Y, Where.Z + 40.f, TeleportsRefused,
+                       Player->Location.X, Player->Location.Y, Player->Location.Z);
+        TeleportsRefused = bPlaced ? 0 : TeleportsRefused + 1;
+        return bPlaced;
+    }
 
     static bool Place(APawn* Pawn, const FVector& Where)
     {
@@ -2015,6 +2029,12 @@ struct FAutopilot
             {
                 G.Target->eventTakeDamage(1000000.f, Player, G.Target->Location, FVector(0, 0, 0), Damage, NAME_None);
                 Count++;
+                if (Alive(G.Target))
+                {
+                    INT* PropHealth = Is(G.Target, "Prop") ? Field<INT>(G.Target, TEXT("Health")) : nullptr;
+                    GLog->Logf(TEXT("AT: drive kill left %s whole: state %s health %d"), G.Target->GetName(), StateOf(G.Target),
+                               PropHealth ? *PropHealth : (Is(G.Target, "Pawn") ? (INT)static_cast<APawn*>(G.Target)->Health : -1));
+                }
             }
         }
         // a squad that is shot at breaks off a marker again and again: what is around it goes too
@@ -2063,11 +2083,13 @@ struct FAutopilot
         Engine = InEngine;
         Viewport = InViewport;
         // the map's own clock, so a run with AIWHA_FIXED_STEP plays the same map in less real time. a map started again
-        // (a load, or a new level where the last one was in memory) turns it back
+        // (a load, or a new level where the last one was in memory) turns it back. A map opened again has the last
+        // one's name, and now and then its level is allocated where the last one was: the engine's count of loads
+        // tells a new level (UnGame.cpp)
         const double Clock = InLevel->GetLevelInfo()->TimeSeconds;
         const bool bAgain = Clock < Now;
         Now = Clock;
-        if (InLevel != Level || bAgain || MapName != InLevel->GetOuter()->GetName())
+        if (InLevel != Level || bAgain || GPortLevelLoads != LevelLoad || MapName != InLevel->GetOuter()->GetName())
             Begin(InLevel);
         PC = Viewport->Actor;
         Player = PC ? PC->Pawn : nullptr;
@@ -2193,10 +2215,11 @@ struct FAutopilot
         if (Now >= NextReport)
         {
             NextReport = Now + 10.0;
-            GLog->Logf(TEXT("AT: drive status t=%.0f pos=%.0f,%.0f,%.0f health=%.0f goal=%s enemy=%s%s steps=%d stalled=%.0f weapon=%s/%d/%d pcstate=%s"), Now - LevelStart, Player->Location.X,
+            GLog->Logf(TEXT("AT: drive status t=%.0f pos=%.0f,%.0f,%.0f health=%.0f goal=%s enemy=%s%s steps=%d stalled=%.0f weapon=%s/%d/%d pcstate=%s base=%s"), Now - LevelStart, Player->Location.X,
                        Player->Location.Y, Player->Location.Z, Player->Health, GoalKey.empty() ? "none" : (GoalKey + (Goal.Kind == FGoal::Use ? std::string("/") + StateOf(Goal.Target) : "")).c_str(), Enemy ? Enemy->GetClass()->GetName() : "none",
                        Enemy ? (" (" + std::to_string((INT)static_cast<APawn*>(Enemy)->Health) + " health, " + std::to_string((INT)(Enemy->Location - Player->Location).Size()) + " away)").c_str() : "", ProgressSteps,
-                       Stalled, Player->Weapon ? Player->Weapon->GetClass()->GetName() : "none", RoundsFor("DC17mBlasterAmmo"), RoundsFor("DC17mAntiArmorAmmo"), StateOf(PC));
+                       Stalled, Player->Weapon ? Player->Weapon->GetClass()->GetName() : "none", RoundsFor("DC17mBlasterAmmo"), RoundsFor("DC17mAntiArmorAmmo"), StateOf(PC),
+                       Player->Base ? Player->Base->GetName() : TEXT("none"));
         }
 
         // fallbacks for when the scripts stop moving
@@ -2266,6 +2289,22 @@ struct FAutopilot
         {
             Key(KEY_Fire, false);
             FightSince = 0.0;
+        }
+        // a scavenger droid on its head (the controller's state PlayerPossessed, where AltFire is Fire): it strikes at
+        // the droid with taps of fire, as a player does. God mode keeps the drill from ending it, so it would wait for ever
+        if (!strcmp(StateOf(PC), "PlayerPossessed"))
+        {
+            if (!PossessedSince)
+            {
+                PossessedSince = Now;
+                GLog->Logf(TEXT("AT: drive has a scavenger droid on its head"));
+            }
+            Key(KEY_Fire, fmod(Now - PossessedSince, 0.4) < 0.2);
+        }
+        else if (PossessedSince)
+        {
+            GLog->Logf(TEXT("AT: drive threw off the droid after %.1fs"), Now - PossessedSince);
+            PossessedSince = 0.0;
         }
 
         if (Goal.Kind == FGoal::None)
@@ -2733,12 +2772,10 @@ struct FAutopilot
             {
                 Fallback("teleport", GoalKey + " from " + std::to_string((INT)Player->Location.X) + "," + std::to_string((INT)Player->Location.Y) + "," +
                                          std::to_string((INT)Player->Location.Z) + " dist " + std::to_string((INT)Dist));
-                if (Goal.Kind == FGoal::Touch || Goal.Kind == FGoal::Exit)
-                {
-                    TeleportInto(Target);
-                }
-                else
-                    TeleportNear(Target);
+                const bool bMoved = Goal.Kind == FGoal::Touch || Goal.Kind == FGoal::Exit ? TeleportInto(Target) : TeleportNear(Target);
+                if (!bMoved)
+                    GLog->Logf(TEXT("AT: drive teleport found no spot: %d refused"), TeleportsRefused);
+                TeleportsRefused = 0;
                 BringSquad();
                 Route.clear();
                 GoalBest = 1e10f;
