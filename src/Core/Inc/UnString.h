@@ -35,6 +35,9 @@ FLOAT appAtof(const TCHAR* Str);
 INT appStrnicmp(const TCHAR* A, const TCHAR* B, INT Count);
 // pc (core 0x101100e0)
 INT appStrncmp(const TCHAR* A, const TCHAR* B, INT Count);
+// 0x0003adbb, pc (core 0x10110120): the C library's qsort. PCQsort leaves equal items in the order the PC's does.
+typedef int (*QSORT_COMPARE)(const void* A, const void* B);
+void appQsort(void* Base, INT Num, INT Width, QSORT_COMPARE Compare);
 // pc (core 0x10110350): appends Src while the whole string stays under MaxLen characters; always terminated
 TCHAR* appStrncat(TCHAR* Dest, const TCHAR* Src, INT MaxLen);
 // pc (core 0x10148810): 0 when Str starts with Prefix, ignoring case as appToUpper does; otherwise the

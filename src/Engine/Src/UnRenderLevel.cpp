@@ -9,6 +9,7 @@
 #include <arm_neon.h>
 #endif
 #include "PortProfile.h"
+#include "PCSort.h"
 
 
 // 0x004aacac: wraps at 0x1000, which marks a query that was never issued
@@ -2417,8 +2418,8 @@ namespace
                 Triangle.Index[2] = In[2];
                 Triangle.Key = Max(Max(DistanceKey(In[2]), DistanceKey(In[1])), DistanceKey(In[0]));
             }
-            // 0x0019e85f
-            qsort(Triangles, Section.NumTriangles, sizeof(FSortedTriangle), CompareSortedTriangles);
+            // 0x0019e85f. pc (engine 0x104c1540): the engine's sort (0x104c1850), not qsort
+            Sort(Triangles, Section.NumTriangles, [](const FSortedTriangle& A, const FSortedTriangle& B) { return CompareSortedTriangles(&A, &B); });
             _WORD* Out = static_cast<_WORD*>(Data);
             const _WORD Offset = static_cast<_WORD>(BaseVertex - Section.MinVertexIndex);
             for (INT t = 0; t < Section.NumTriangles; t++, Out += 3)
@@ -4483,7 +4484,8 @@ namespace
                     Key = First;
                 Triangle.Key = Key;
             }
-            qsort(Triangles, Section.NumTriangles, sizeof(FSortedTriangle), CompareSortedTriangles);
+            // pc (engine 0x104b28c0): the C library's qsort, called directly
+            PCQsort(Triangles, Section.NumTriangles, sizeof(FSortedTriangle), CompareSortedTriangles);
             for (INT t = 0; t < Section.NumTriangles; t++, Out += 3)
             {
                 const FSortedTriangle& Triangle = Triangles[t];

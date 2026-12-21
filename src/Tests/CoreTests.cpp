@@ -1095,6 +1095,23 @@ namespace
         PCQsort(&One, 1, sizeof(One), [](const void*, const void*) { return 1; });
         PCQsort(nullptr, 0, sizeof(One), [](const void*, const void*) { return 1; });
         Check(One == 5, "a single item stays");
+
+        // a line check's hits are sorted by time with appQsort, as the PC's MultiLineCheck does; hits at the same time
+        // come out in the order the PC's qsort leaves them in, which is not the order they went in
+        const FLOAT Times[4] = { 0.5f, 0.25f, 0.5f, 0.5f };
+        FCheckResult Hits[4];
+        for (INT i = 0; i < 4; i++)
+        {
+            Hits[i].Time = Times[i];
+            Hits[i].Item = i;
+        }
+        appQsort(Hits, 4, sizeof(FCheckResult), [](const void* A, const void* B) {
+            const FLOAT TimeA = static_cast<const FCheckResult*>(A)->Time;
+            const FLOAT TimeB = static_cast<const FCheckResult*>(B)->Time;
+            return TimeA < TimeB ? -1 : TimeA > TimeB ? 1 : 0;
+        });
+        Check(Hits[0].Item == 1 && Hits[1].Item == 2 && Hits[2].Item == 3 && Hits[3].Item == 0,
+            "hits at the same time come out in the PC's order");
     }
 }
 
