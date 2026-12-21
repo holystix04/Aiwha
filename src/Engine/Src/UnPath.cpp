@@ -37,7 +37,8 @@ void FSortedPathList::addPath(ANavigationPoint* Node, INT NewDist)
     for (INT i = numPoints - 1; i > Pos; i--)
     {
         Path[i] = Path[i - 1];
-        Dist[i] = Dist[i - 1];
+        // pc (engine 0x104e42e0): a distance that moves down passes through a float, which keeps 24 bits of it
+        Dist[i] = appRound(static_cast<FLOAT>(Dist[i - 1]));
     }
     Path[Pos] = Node;
     Dist[Pos] = NewDist;

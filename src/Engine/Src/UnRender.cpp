@@ -648,10 +648,10 @@ FPlane FGetHSV(BYTE Hue, BYTE Saturation, BYTE Brightness)
     return FPlane(((1.f - R) * Sat + R) * Bright, ((1.f - G) * Sat + G) * Bright, ((1.f - B) * Sat + B) * Bright, 1.f);
 }
 
-// 0x001606b3
+// 0x001606b3, pc (engine 0x10338480): green counts three times, red twice and blue once
 FLOAT PaletteBrightness(FColor C)
 {
-    return (C.G * 1.5f + C.R + C.R + C.B) * 0.00065104169f;
+    return (C.G * 3.f + C.R + C.R + C.B) * 0.00065104169f;
 }
 
 static FPlane NormalizedRGB(FColor C)

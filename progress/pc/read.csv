@@ -1404,6 +1404,7 @@ engine,1030b2d0,"APawn::execSetAnchor(struct FFrame &, void *)",#61,as ours
 engine,1030b330,"APawn::execStopTalking(struct FFrame &, void *)",#108,as ours
 engine,1030b370,"APawn::execSetTeamIndex(struct FFrame &, void *)",#108,as ours
 engine,1030b570,"AShadowProjector::execUpdateShadow(struct FFrame &, void *)",#109,as ours
+engine,1030d9f0,virtual ULevelSummary::PostLoad(void),#114,as ours
 engine,1030dba0,virtual UCombiner::RequiredUVStreams(void),#112,as ours
 engine,103120c0,"UGameEngine::execGetLocalizedKeyName(struct FFrame &, void *)",#25,fixed
 engine,103135e0,virtual UCombiner::MaterialUSize(void),#112,as ours
@@ -1567,6 +1568,7 @@ engine,10334c90,UCubemapManager::UCubemapManager(void),#112,as ours
 engine,103350b0,FUN_103350b0,#108,as ours
 engine,103357d0,FUN_103357d0,#108,as ours
 engine,10335980,FUN_10335980,#108,as ours
+engine,10338480,FColor::FBrightness(void) const,#111,fixed
 engine,10339f30,FMeshAnimSeq::GetCycleRate(void) const,#104,as ours
 engine,1033bed0,AActor::KSkelConvulse(void),#108,as ours
 engine,1033c0d0,AActor::Tick(float),#108,as ours
@@ -1661,6 +1663,7 @@ engine,1034c160,APawn::UseWoundedAnims(void) const,#108,as ours
 engine,1034c2c0,ATurret::ReserveFor(class APawn *),#108,as ours
 engine,1034c3c0,ATurret::IsAvailableFor(class APawn *),#108,as ours
 engine,1034e890,UConsole::ManageMenuBackgroundMusic(class AMenu *),#107,as ours
+engine,1034ea10,UConsole::UpdateLoadingProgress(float),#114,as ours
 engine,1034ebb0,UConsole::RestartMenuBackgroundMusic(int),#107,as ours
 engine,10354d70,"UStimulus::UStimulus(enum EStimulusType, class FVector const &, class APawn *, class AActor *, int)",#64,as ours
 engine,10354dc0,UStimulus::Ref(void),#64,as ours
@@ -1677,7 +1680,7 @@ engine,10355120,"virtual UEngine::SetClientTravel(class UPlayer *, char const *,
 engine,10355130,virtual UEngine::DisplayError(char const *),#108,as ours
 engine,10355140,"virtual UEngine::PlayMovie(char const *, bool, bool, bool, bool, bool)",#108,as ours
 engine,103551c0,virtual UEngine::CanDisplayError(void) const,#108,as ours
-engine,10355a40,UGameEngine::InitLevelLoadingInfo(void),#108,as ours
+engine,10355a40,UGameEngine::InitLevelLoadingInfo(void),#108 #114,as ours
 engine,10355e70,UViewport::IsRealtime(void),#25,as ours
 engine,10358e80,"FAbstractSource::Matches(class AActor *, class USound *) const",#108 #107,as ours
 engine,10358eb0,virtual FAbstractSource::Clear(void),#108 #107,as ours
@@ -2421,6 +2424,11 @@ engine,103eb260,"virtual UCanvas::DrawRotatedTile(float, float, float, class UMa
 engine,103eb590,"virtual UCanvas::DrawCubemap(class UMaterial *, float, float, float, float)",#112,as ours
 engine,103eb6e0,GetCDKeyHash(void),#108,as ours
 engine,103eb700,GetCDKeyResponse(char const *),#108,as ours
+engine,103eb7c0,UConsole::PauseLevelMusic(void),#114,as ours
+engine,103eb7d0,"UConsole::execPauseLevelMusic(struct FFrame &, void *)",#114,as ours
+engine,103eb870,"UConsole::execCreateLoadingMenu(struct FFrame &, void *)",#114,as ours
+engine,103eb9b0,"UConsole::execDestroyLoadingMenu(struct FFrame &, void *)",#114,as ours
+engine,103eba80,"UConsole::execCleanupMenus(struct FFrame &, void *)",#114,as ours
 engine,103ebb50,UConsole::StartMenuBackgroundMusic(class USound *),#107,as ours
 engine,103ebbdf,Catch@103ebbdf,#107,as ours
 engine,103ebbf3,Catch@103ebbf3,#107,as ours
@@ -2430,7 +2438,7 @@ engine,103ebca3,Catch@103ebca3,#107,as ours
 engine,103ebcd0,UConsole::IsMenuBackgroundMusicPlaying(class USound *),#107,as ours
 engine,103ebd46,Catch@103ebd46,#107,as ours
 engine,103ebd5a,Catch@103ebd5a,#107,as ours
-engine,103ebd90,UConsole::ResumeLevelMusic(void),#107,as ours
+engine,103ebd90,UConsole::ResumeLevelMusic(void),#107 #114,as ours
 engine,103ebda0,"UConsole::execIsMenuBackgroundMusicPlaying(struct FFrame &, void *)",#107,as ours
 engine,103ebe38,Catch@103ebe38,#107,as ours
 engine,103ebe4c,Catch@103ebe4c,#107,as ours
@@ -2438,6 +2446,7 @@ engine,103ebe70,"UConsole::execStartMenuBackgroundMusic(struct FFrame &, void *)
 engine,103ebf04,Catch@103ebf04,#107,as ours
 engine,103ebf18,Catch@103ebf18,#107,as ours
 engine,103ebf40,"UConsole::execStopMenuBackgroundMusic(struct FFrame &, void *)",#107,as ours
+engine,103ec010,"UConsole::execResumeLevelMusic(struct FFrame &, void *)",#114,as ours
 engine,103ec0b0,"AController::execSetEnemy(struct FFrame &, void *)",#62,as ours
 engine,103ec180,virtual AController::LocalPlayerController(void),#64,as ours
 engine,103ec190,virtual AController::AppearsDead(void) const,#62,as ours
@@ -2497,7 +2506,7 @@ engine,103ef2f0,"APlayerController::execGetFreeDiscBlocks(struct FFrame &, void 
 engine,103ef3c0,"APlayerController::execGetSaveGameDiscBlocksRequired(struct FFrame &, void *)",#95,as ours
 engine,103ef480,"APlayerController::execGetProfileDiscBlocksRequired(struct FFrame &, void *)",#95,as ours
 engine,103ef540,"APlayerController::execGetXboxLiveDiscBlocksRequired(struct FFrame &, void *)",#95,as ours
-engine,103ef600,"APlayerController::execIsLevelLoading(struct FFrame &, void *)",#108,as ours
+engine,103ef600,"APlayerController::execIsLevelLoading(struct FFrame &, void *)",#108 #114,as ours
 engine,103ef6a0,"AController::execStopWaiting(struct FFrame &, void *)",#62,as ours
 engine,103ef760,"AController::execWeaponFired(struct FFrame &, void *)",#62,as ours
 engine,103ef800,"AController::execAddController(struct FFrame &, void *)",#62,as ours
@@ -2532,8 +2541,8 @@ engine,103f1010,"APlayerController::execIsFullscreen(struct FFrame &, void *)",#
 engine,103f10e0,"APlayerController::execUseControllerConfig(struct FFrame &, void *)",#108,as ours
 engine,103f11c0,"APlayerController::execResetKeyboard(struct FFrame &, void *)",#108,as ours
 engine,103f1290,"APlayerController::execConsoleCommand(struct FFrame &, void *)",#108,as ours
-engine,103f13f0,"APlayerController::execPlayMovie(struct FFrame &, void *)",#108,as ours
-engine,103f15a0,"APlayerController::execIsMoviePlaying(struct FFrame &, void *)",#108,as ours
+engine,103f13f0,"APlayerController::execPlayMovie(struct FFrame &, void *)",#108 #114,as ours
+engine,103f15a0,"APlayerController::execIsMoviePlaying(struct FFrame &, void *)",#108 #114,as ours
 engine,103f1600,"APlayerController::execStartScreenFade(struct FFrame &, void *)",#108,as ours
 engine,103f16f0,"APlayerController::execNoHUDArms(struct FFrame &, void *)",#108,as ours
 engine,103f17e0,"APlayerController::execPassOnTacticalIntensity(struct FFrame &, void *)",#108,as ours
@@ -2569,7 +2578,7 @@ engine,103f3a50,APlayerController::GetGameInviteTimeout(void),#108,as ours
 engine,103f3a80,APlayerController::SetGameInviteTimeout(float),#108,as ours
 engine,103f3ad0,APlayerController::GetNextMatchmakingQueryTime(void),#108,as ours
 engine,103f3b00,APlayerController::SetNextMatchmakingQueryTime(float),#108,as ours
-engine,103f3b50,"APlayerController::execGetNewLoadingHint(struct FFrame &, void *)",#108,as ours
+engine,103f3b50,"APlayerController::execGetNewLoadingHint(struct FFrame &, void *)",#108 #114,as ours
 engine,103f3d20,"APlayerController::execGetCurrentMapName(struct FFrame &, void *)",#108,as ours
 engine,103f3e60,"APlayerController::execExitLevel(struct FFrame &, void *)",#108,as ours
 engine,103f3fe0,"APlayerController::execGetMissionStart(struct FFrame &, void *)",#108,as ours
@@ -2579,7 +2588,7 @@ engine,103f42e0,"APlayerController::execGetMultiplayerPauseMenuClass(struct FFra
 engine,103f43b0,"APlayerController::execGetTeamMenuClass(struct FFrame &, void *)",#108,as ours
 engine,103f4480,"APlayerController::execGetProfileMenuClass(struct FFrame &, void *)",#108,as ours
 engine,103f4550,"APlayerController::execGetControllerLayoutMenuClass(struct FFrame &, void *)",#108,as ours
-engine,103f4620,"APlayerController::execGetLoadingMenuClass(struct FFrame &, void *)",#108,as ours
+engine,103f4620,"APlayerController::execGetLoadingMenuClass(struct FFrame &, void *)",#108 #114,as ours
 engine,103f46f0,"APlayerController::execUpdateURL(struct FFrame &, void *)",#108,as ours
 engine,103f48f0,"APlayerController::execGetEntryLevel(struct FFrame &, void *)",#108,as ours
 engine,103f49a0,"APlayerController::execSetViewTarget(struct FFrame &, void *)",#108,as ours
@@ -2601,20 +2610,20 @@ engine,103f6510,"APlayerController::execPropagateBadCDKey(struct FFrame &, void 
 engine,103f65d0,"APlayerController::execPropagateMissingContent(struct FFrame &, void *)",#108,as ours
 engine,103f66b0,"APlayerController::execGetDefaultURL(struct FFrame &, void *)",#108,as ours
 engine,103f6da0,virtual UConvexVolume::Serialize(class FArchive &),#95,as ours
-engine,103f6e60,UEngine::StaticConstructor(void),#108,as ours
-engine,103f6f20,virtual UEngine::Flush(int),#108,as ours
+engine,103f6e60,UEngine::StaticConstructor(void),#108 #114,as ours
+engine,103f6f20,virtual UEngine::Flush(int),#108 #114,as ours
 engine,103f6fc0,virtual UEngine::UpdateGamma(void),#25,as ours
-engine,103f7040,virtual UEngine::RestoreGamma(void),#108,as ours
+engine,103f7040,virtual UEngine::RestoreGamma(void),#108 #114,as ours
 engine,103f70c0,virtual UEngine::GetMaxTickRate(void),#25,port:
 engine,103f70e0,"virtual UEngine::SetProgress(char const *, char const *, float)",#108,as ours
-engine,103f70f0,"virtual UEngine::Key(class UViewport *, enum EInputKey, unsigned short)",#108,as ours
-engine,103f71a0,"virtual UEngine::InputEvent(class UViewport *, enum EInputKey, enum EInputAction, float)",#108,as ours
+engine,103f70f0,"virtual UEngine::Key(class UViewport *, enum EInputKey, unsigned short)",#108 #114,as ours
+engine,103f71a0,"virtual UEngine::InputEvent(class UViewport *, enum EInputKey, enum EInputAction, float)",#108 #114,as ours
 engine,103f7220,FUN_103f7220,#108,as ours
-engine,103f77e0,virtual UEngine::InitAudio(void),#108 #107,as ours
-engine,103f7920,virtual UEngine::Serialize(class FArchive &),#108,as ours
+engine,103f77e0,virtual UEngine::InitAudio(void),#108 #107 #114,as ours
+engine,103f7920,virtual UEngine::Serialize(class FArchive &),#108 #114,as ours
 engine,103f8ba0,virtual UEngine::Init(void),#25,as ours
 engine,103f9260,virtual UEngine::Destroy(void),#25,as ours
-engine,103f9350,"virtual UEngine::Exec(char const *, class FOutputDevice &)",#108,as ours
+engine,103f9350,"virtual UEngine::Exec(char const *, class FOutputDevice &)",#108 #114,as ours
 engine,103fa420,ATerrainInfo::HeightmapToWorld(class FVector const &),#109,as ours
 engine,103fa4d0,ATerrainInfo::WorldToHeightmap(class FVector const &),#109,as ours
 engine,103fa7c0,FMemStats::SetBudget(void),#25,fixed
@@ -2697,41 +2706,42 @@ engine,10413690,"UFrameFX::AccumulateWorkingTarget(class UViewport *, class FRen
 engine,10413e50,"UFrameFX::DrawAccumulator(class UViewport *, class FRenderInterface *)",#48 #112,fixed
 engine,104149d0,"UFrameFX::MipWorkingTarget(class UViewport *, class FRenderInterface *)",#112,as ours
 engine,10414c20,FUN_10414c20,#108,as ours
-engine,10414cb0,virtual UGameEngine::ChallengeResponse(int),#108,as ours
-engine,10414d50,FUN_10414d50,#108,as ours
-engine,10414dd0,FUN_10414dd0,#108,as ours
-engine,10414e30,"virtual UGameEngine::SetDemoParameters(float, float, int)",#108,as ours
-engine,10414e70,virtual UGameEngine::Destroy(void),#108,as ours
-engine,10415060,virtual UGameEngine::CancelPending(void),#108,as ours
+engine,10414cb0,virtual UGameEngine::ChallengeResponse(int),#108 #114,as ours
+engine,10414d50,FUN_10414d50,#108 #114,as ours
+engine,10414dd0,FUN_10414dd0,#108 #114,as ours
+engine,10414e30,"virtual UGameEngine::SetDemoParameters(float, float, int)",#108 #114,as ours
+engine,10414e70,virtual UGameEngine::Destroy(void),#108 #114,as ours
+engine,10415060,virtual UGameEngine::CancelPending(void),#108 #114,as ours
 engine,10415170,FUN_10415170,#25,port:
 engine,10415190,FLoadTimer::Lap,#25,port:
 engine,104151f0,FLoadTimer::LapString,#25,port:
 engine,10415240,"virtual UGameEngine::Key(class UViewport *, enum EInputKey, unsigned short)",#25,as ours
 engine,104152b0,"virtual UGameEngine::MousePosition(class UViewport *, unsigned long, float, float)",#25,as ours
-engine,104153d0,"virtual UGameEngine::InputEvent(class UViewport *, enum EInputKey, enum EInputAction, float)",#25,as ours
-engine,10415ca0,UGameEngine::GetLocalizedKeyName(unsigned char),#108,as ours
-engine,10415ce0,"UGameEngine::PickRandomLoadingHint(class FString &, class FString &, int &)",#108,as ours
-engine,10415e00,virtual UGameEngine::CanDisplayError(void) const,#108,as ours
-engine,10415e20,virtual UGameEngine::DisplayError(char const *),#108,as ours
+engine,104153d0,"virtual UGameEngine::InputEvent(class UViewport *, enum EInputKey, enum EInputAction, float)",#25 #114,as ours
+engine,10415ca0,UGameEngine::GetLocalizedKeyName(unsigned char),#108 #114,as ours
+engine,10415ce0,"UGameEngine::PickRandomLoadingHint(class FString &, class FString &, int &)",#108 #114,as ours
+engine,10415e00,virtual UGameEngine::CanDisplayError(void) const,#108 #114,as ours
+engine,10415e20,virtual UGameEngine::DisplayError(char const *),#108 #114,as ours
 engine,10415fb0,virtual UGameEngine::UpdateConnectingMessage(void),#25,as ours
 engine,10416130,"virtual UGameEngine::BuildServerMasterMap(class UNetDriver *, class ULevel *)",#99,as ours
 engine,104162a0,virtual UGameEngine::Serialize(class FArchive &),#95,as ours
 engine,10416360,MatchViewportsToActors,#25,as ours
 engine,10416490,virtual UGameEngine::NotifyLevelChange(void),#95,as ours
-engine,104169b0,"virtual UGameEngine::MouseDelta(class UViewport *, unsigned long, float, float)",#108,as ours
+engine,104169b0,"virtual UGameEngine::MouseDelta(class UViewport *, unsigned long, float, float)",#108 #114,as ours
 engine,10416ac0,TFieldIterator<UProperty>::TFieldIterator,#95,as ours
-engine,10416e80,UGameEngine::UnloadHints(void),#108,as ours
-engine,10416ec0,virtual UGameEngine::UpdateProgress(void),#108,fixed
-engine,104170a0,"virtual UGameEngine::PlayMovie(char const *, bool, bool, bool, bool, bool)",#108,fixed
-engine,10417190,FUN_10417190,#108,as ours
-engine,10417260,FUN_10417260,#108,as ours
-engine,10417310,"virtual UGameEngine::SetProgress(char const *, char const *, float)",#108,as ours
+engine,10416e80,UGameEngine::UnloadHints(void),#108 #114,as ours
+engine,10416ec0,virtual UGameEngine::UpdateProgress(void),#108 #114,fixed
+engine,104170a0,"virtual UGameEngine::PlayMovie(char const *, bool, bool, bool, bool, bool)",#108 #114,fixed
+engine,10417190,FUN_10417190,#108 #114,as ours
+engine,10417210,FEngineFeedbackContext::SetProgress,#114,as ours
+engine,10417260,FUN_10417260,#108 #114,as ours
+engine,10417310,"virtual UGameEngine::SetProgress(char const *, char const *, float)",#108 #114,as ours
 engine,10417450,ExportTravel,#95,as ours
-engine,104176c0,FUN_104176c0,#108,as ours
+engine,104176c0,FUN_104176c0,#108 #114,as ours
 engine,10417790,"virtual UGameEngine::SetClientTravel(class UPlayer *, char const *, int, enum ETravelType)",#95,as ours
 engine,10417880,virtual UGameEngine::GetMaxTickRate(void),#99,as ours
 engine,10417a80,virtual UGameEngine::SaveGame(char const *),#95,as ours
-engine,10418230,UGameEngine::LoadHints(void),#108,as ours
+engine,10418230,UGameEngine::LoadHints(void),#108 #114,as ours
 engine,104185b0,virtual UGameEngine::UnloadCurrentMap(void),#25 #95,port:
 engine,10419230,"virtual UGameEngine::Draw(class UViewport *, int, unsigned char *, int *)",#25,fixed
 engine,1041b920,virtual UGameEngine::Init(void),#25,port:
@@ -2798,6 +2808,17 @@ engine,1043a1a0,"UHelmet::DoHelmetFX(class UViewport *, class FRenderInterface *
 engine,1043a8a0,"virtual UInput::Exec(char const *, class FOutputDevice &)",#25,as ours
 engine,1043ba20,"virtual UInput::ExecInputCommands(char const *, class FOutputDevice &)",#25,as ours
 engine,1043c440,"virtual UInput::ReadInput(float, class FOutputDevice &)",#25,as ours
+engine,1043ca30,"virtual UInteraction::NativeMessage(class FString, float)",#114,as ours
+engine,1043ca40,"virtual UInteraction::NativeKeyType(unsigned char &, char)",#114,as ours
+engine,1043ca50,"virtual UInteraction::NativeKeyEvent(unsigned char &, unsigned char &, float)",#114,as ours
+engine,1043ca60,virtual UInteraction::NativeTick(float),#114,as ours
+engine,1043ca70,virtual UInteraction::NativePreRender(class UCanvas *),#114,as ours
+engine,1043ca80,virtual UInteraction::NativePostRender(class UCanvas *),#114,as ours
+engine,1043ca90,"UInteraction::execInitialize(struct FFrame &, void *)",#114,as ours
+engine,1043cb60,"UInteraction::execConsoleCommand(struct FFrame &, void *)",#114,as ours
+engine,1043cc70,"UInteraction::execWorldToScreen(struct FFrame &, void *)",#114,as ours
+engine,1043cef0,"UInteraction::execScreenToWorld(struct FFrame &, void *)",#114,as ours
+engine,1043d290,"UInteractionMaster::Exec(char const *, class FOutputDevice &)",#114,as ours
 engine,1043d2c0,"UInteractionMaster::execTravel(struct FFrame &, void *)",#25,as ours
 engine,1043d3a0,"UInteractionMaster::MasterProcessKeyType(class UViewport *, enum EInputKey, char)",#25,port:
 engine,1043d5b0,"UInteractionMaster::MasterProcessKeyEvent(class UViewport *, enum EInputKey, enum EInputAction, float)",#25,port:
@@ -2961,7 +2982,22 @@ engine,1046b8d0,virtual AMover::PreRaytrace(void),#81 #91,as ours
 engine,1046b9a0,virtual AMover::SetWorldRaytraceKey(void),#81 #91,as ours
 engine,1046bb10,virtual AMover::SetBrushRaytraceKey(void),#81 #91,as ours
 engine,1046bc70,virtual AMover::PostRaytrace(void),#81 #91,as ours
+engine,1046bf30,virtual UMovie::Destroy(void),#114,as ours
+engine,1046c4f0,virtual UMovieTexture::Destroy(void),#114,as ours
+engine,1046c520,virtual UMovieTexture::PostEditChange(void),#114,as ours
+engine,1046c570,virtual FMovie::RenderToTexture(class UTexture *),#114,as ours
+engine,1046c700,virtual UMovie::Serialize(class FArchive &),#114,as ours
+engine,1046c730,"UMovie::execPause(struct FFrame &, void *)",#114,as ours
+engine,1046c830,"UMovie::execIsPaused(struct FFrame &, void *)",#114,as ours
+engine,1046c910,"UMovie::execStopNow(struct FFrame &, void *)",#114,as ours
+engine,1046c9e0,"UMovie::execStopAtEnd(struct FFrame &, void *)",#114,as ours
+engine,1046cab0,"UMovie::execIsPlaying(struct FFrame &, void *)",#114,as ours
+engine,1046cb90,"UMovie::execGetWidth(struct FFrame &, void *)",#114,as ours
+engine,1046cc70,"UMovie::execGetHeight(struct FFrame &, void *)",#114,as ours
+engine,1046cd50,virtual UMovieTexture::ConstantTimeTick(void),#114,as ours
+engine,1046cd90,"UMovieTexture::execInitializeMovie(struct FFrame &, void *)",#114,as ours
 engine,1046ce60,"UMovie::execPlay(struct FFrame &, void *)",#25,fixed
+engine,1046d310,virtual UMovieTexture::InitMovie(void),#114,as ours
 engine,1046d8d0,ANavigationPoint::ReleaseNode(class APawn *),#61,as ours
 engine,1046d910,ANavigationPoint::PlayerReleaseNode(class APawn *),#61,as ours
 engine,1046d950,"ANavigationPoint::execReleaseNode(struct FFrame &, void *)",#61,as ours
@@ -3349,7 +3385,7 @@ engine,104e1430,virtual URibbonEmitter::UpdateParticles(float),#104,as ours
 engine,104e3e50,APawn::ValidAnchor(void),#61,as ours
 engine,104e3f60,FSortedPathList::findStartAnchor(class APawn *),#21 #61,as ours
 engine,104e4130,"FSortedPathList::findBestEnd(class APawn *, class FVector const &)",#61,as ours
-engine,104e42e0,"FSortedPathList::addPath(class ANavigationPoint *, int)",#61,as ours
+engine,104e42e0,"FSortedPathList::addPath(class ANavigationPoint *, int)",#61 #111,fixed
 engine,104e43d0,virtual APawn::GetAnchor(void),#61,as ours
 engine,104e4740,virtual ATurret::GetAnchor(void),#61 #91,as ours
 engine,104e4780,virtual UMatAction::PostLoad(void),#81,as ours
@@ -3758,10 +3794,19 @@ engine,1055a410,"virtual UTrailEmitter::SpawnParticle(int, float, int, int, clas
 engine,1055a660,virtual UTrailEmitter::CleanUp(void),#21 #104,as ours
 engine,1055a720,"virtual UTrailEmitter::UpdateParticle(float, int)",#104,as ours
 engine,1055ad10,virtual UTrailEmitter::Initialize(int),#104,as ours
+engine,1055c360,static FURL::StaticInit(void),#114,as ours
+engine,1055c540,static FURL::StaticExit(void),#114,as ours
+engine,1055c690,FURL::IsInternal(void) const,#114,as ours
 engine,1055c710,FURL::IsLocalInternal(void) const,#21,as ours
 engine,1055c7b0,FURL::String(int) const,#21,as ours
+engine,1055c9a0,"FURL::SaveURLConfig(char const *, char const *, char const *) const",#114,as ours
+engine,1055ca90,FURL::HasOption(char const *) const,#114,as ours
+engine,1055cb50,"FURL::GetOption(char const *, char const *) const",#114,as ours
+engine,1055cd50,FURL::RemoveOption(char const *),#114,as ours
 engine,1055ce40,FURL::FURL(char const *),#21,as ours
 engine,1055cf20,"operator<<(class FArchive &, class FURL &)",#95,as ours
+engine,1055cfe0,FURL::AddOption(char const *),#114,as ours
+engine,1055d120,"FURL::LoadURLConfig(char const *, char const *)",#114,as ours
 engine,1055d1e0,"FURL::FURL(class FURL const *, char const *, enum ETravelType)",#21,as ours
 engine,1055de50,virtual UVertMeshInstance::GetRenderBoundingSphere(class AActor const *),#109,as ours
 engine,1055e260,virtual UVertMeshInstance::SetMesh(class UMesh *),#109,as ours
@@ -3874,6 +3919,7 @@ engine,1056b5a0,UDemoRecDriver::SpawnDemoRecSpectator(class UNetConnection *),#9
 engine,1056b8c0,virtual UPackageMapLevel::CanSerializeObject(class UObject *),#99,as ours
 engine,1056b910,"virtual UPackageMapLevel::SerializeObject(class FArchive &, class UClass *, class UObject *&)",#21 #99,as ours
 engine,1056c0f0,virtual UActorChannel::Serialize(class FArchive &),#21,as ours
+engine,1056c150,UDemoPlayPendingLevel::Tick,#114,as ours
 engine,1056c1f0,UNetDriver::UNetDriver(void),#21,as ours
 engine,1056c3f0,virtual UNetDriver::NotifyActorDestroyed(class AActor *),#99,as ours
 engine,1056c5f0,FUN_1056c5f0,#108,as ours
@@ -4002,17 +4048,50 @@ gameplay,10001530,UScriptedAction::GetActionActor(void),#12 #100,fixed
 gameplay,10002320,"UACTION_EnableAIVoice::execInitActionFor(struct FFrame &, void *)",#91 #100,as ours
 gameplay,100025d0,"virtual AScriptedSequence::RenderEditorSelected(class FLevelSceneNode *, class FRenderInterface *, class FDynamicActor *)",#100,as ours
 gameplay,10002bd0,virtual UScriptedAction::GetDescription(void) const,#100,as ours
+ipdrv,10701000,UHTTPDownload::StaticConstructor,#113,as ours
+ipdrv,10701190,UHTTPDownload::TrySkipFile,#113,as ours
+ipdrv,10701250,UHTTPDownload::Destroy,#113,as ours
 ipdrv,107015d0,FUN_107015d0,#17,fixed
 ipdrv,10701690,getlocalhostaddr,#17,fixed
 ipdrv,10701990,getlocalbindaddr,#17,fixed
+ipdrv,10701af0,URLEncode,#113,as ours
 ipdrv,10701c40,UHTTPDownload::ReceiveFile,#17,as ours
+ipdrv,10701f10,UHTTPDownload::FetchData,#113,as ours
+ipdrv,107024d0,UHTTPDownload::Serialize,#113,as ours
+ipdrv,107026b0,UHTTPDownload::Tick,#113,as ours
 ipdrv,107030a0,"AInternetLink::execIsDataPending(struct FFrame &, void *)",#99,as ours
 ipdrv,10703180,"AInternetLink::execParseURL(struct FFrame &, void *)",#99,as ours
 ipdrv,10703460,"AInternetLink::execGetLastError(struct FFrame &, void *)",#99,as ours
+ipdrv,10703600,virtual FTcpLink::WaitForConnections(int),#113,as ours
+ipdrv,10703750,virtual FTcpLink::Close(int),#113,as ours
+ipdrv,107037b0,"virtual FTcpLink::PeekData(unsigned char *&, int &)",#113,as ours
+ipdrv,107037d0,virtual FArchiveTcpReader::AtEnd(void),#113,as ours
+ipdrv,107037e0,"virtual FArchiveTcpWriter::Serialize(void *, int)",#113,as ours
+ipdrv,10703840,virtual FArchiveTcpWriter::Flush(void),#113,as ours
 ipdrv,107038e0,"virtual FUdpLink::SendTo(struct FIpAddr, unsigned char *, int)",#17,as ours
+ipdrv,107039a0,virtual FUdpLink::Poll(void),#113,as ours
+ipdrv,10703b30,"virtual FArchiveUdpReader::Serialize(void *, int)",#113,as ours
+ipdrv,10703b80,virtual FArchiveUdpReader::AtEnd(void),#113,as ours
 ipdrv,10703b90,"FArchiveUdpWriter::FArchiveUdpWriter(class FUdpLink *, struct FIpAddr)",#17,as ours
+ipdrv,10703c40,"virtual FArchiveUdpWriter::Serialize(void *, int)",#113,as ours
+ipdrv,10703ca0,virtual FArchiveUdpWriter::Flush(void),#113,as ours
 ipdrv,10703d10,virtual FArchiveUdpWriter::Tell(void),#17,fixed
+ipdrv,10703e00,FSocketData::UpdateFromSocket(void),#113,as ours
+ipdrv,10703ec0,virtual FArchiveUdpReader::GetMaxSerializeSize(void),#113,as ours
+ipdrv,10703ff0,virtual FInternetLink::HasBudgetToRecv(void),#113,as ours
 ipdrv,10704020,FInternetLink::FInternetLink(struct FSocketData),#17,fixed
+ipdrv,107040e0,virtual FTcpLink::InternalDataAvailable(void),#113,as ours
+ipdrv,107040f0,virtual FTcpLink::HasBudgetToRecv(void),#113,as ours
+ipdrv,10704120,virtual FTcpLink::HasSendPending(void),#113,as ours
+ipdrv,10704160,virtual FTcpLink::DataAvailable(void),#113,as ours
+ipdrv,10704180,virtual FTcpLink::OnResolved(struct FIpAddr),#113,as ours
+ipdrv,10704190,virtual FTcpLink::OnResolveFailed(void),#113,as ours
+ipdrv,107041a0,virtual FTcpLink::OnIncomingConnection(struct FSocketData),#113,as ours
+ipdrv,107041b0,virtual FTcpLink::OnConnectionSucceeded(void),#113,as ours
+ipdrv,107041c0,virtual FTcpLink::OnConnectionFailed(void),#113,as ours
+ipdrv,107041d0,virtual FTcpLink::OnClosed(void),#113,as ours
+ipdrv,107041e0,virtual FTcpLink::OnDataReceived(void),#113,as ours
+ipdrv,10704250,AInternetLink::ResolveFailed(void),#113,as ours
 ipdrv,10704450,virtual AInternetLink::Destroy(void),#99,as ours
 ipdrv,107044f0,"AInternetLink::execIpAddrToString(struct FFrame &, void *)",#99,as ours
 ipdrv,10704620,"AInternetLink::execStringToIpAddr(struct FFrame &, void *)",#99,as ours
@@ -4022,37 +4101,83 @@ ipdrv,107049d0,FTcpLink::FTcpLink(struct FSocketData),#17,fixed
 ipdrv,10704ab0,virtual FTcpLink::Listen(int),#17,as ours
 ipdrv,10704be0,virtual FTcpLink::Poll(int),#17,as ours
 ipdrv,10704f50,virtual FTcpLink::ReceivePendingData(void),#17,as ours
+ipdrv,10705120,virtual FTcpLink::Resolve(char const *),#113,as ours
 ipdrv,10705200,virtual FTcpLink::Connect(struct FIpAddr),#17,as ours
 ipdrv,10705390,virtual FTcpLink::SendPendingData(void),#17,as ours
 ipdrv,107054e0,"virtual FTcpLink::Send(unsigned char *, int)",#17,as ours
+ipdrv,10705680,"virtual FTcpLink::Recv(unsigned char *, int)",#113,as ours
+ipdrv,10705730,virtual FArchiveTcpReader::CompletePacketsAvailable(void),#113,as ours
 ipdrv,10705760,FArchiveTcpWriter::FArchiveTcpWriter(class FTcpLink *),#17,as ours
 ipdrv,107057f0,virtual FArchiveTcpWriter::~FArchiveTcpWriter(void),#17,as ours
 ipdrv,10705920,FUdpLink::FUdpLink(struct FSocketData),#17,fixed
+ipdrv,10705970,virtual FUdpLink::BindPort(int),#113,as ours
+ipdrv,10705b00,AInternetLink::Resolved(struct FIpAddr const &),#113,as ours
 ipdrv,10705d70,"virtual AInternetLink::Tick(float, enum ELevelTick)",#99,as ours
 ipdrv,10705f00,"AInternetLink::execResolve(struct FFrame &, void *)",#99,as ours
+ipdrv,107061f0,"virtual FArchiveTcpReader::Serialize(void *, int)",#113,as ours
 ipdrv,107063e0,FArchiveTcpReader::FArchiveTcpReader(class FTcpLink *),#17,as ours
+ipdrv,10706410,virtual FArchiveTcpReader::GetMaxSerializeSize(void),#113,as ours
 ipdrv,10706420,virtual FArchiveTcpReader::ReceiveDataFromLink(void),#17,as ours
 ipdrv,107065a0,virtual FArchiveTcpReader::~FArchiveTcpReader(void),#17,as ours
 ipdrv,10706650,virtual FTcpLink::SetLinkMode(enum ETcpLinkMode),#17,as ours
 ipdrv,107067b0,FIpAddr::operator==(struct FIpAddr &),#17,fixed
 ipdrv,107067d0,"operator<<(class FArchive &, struct FIpAddr &)",#17,fixed
 ipdrv,10706840,FArchiveTcpSocket::SetArVer(int),#17,fixed
+ipdrv,107071e0,ATcpLink::Opened(void),#113,as ours
+ipdrv,10707260,ATcpLink::Closed(void),#113,as ours
+ipdrv,10707830,virtual AMasterServerLink::Poll(int),#113,as ours
+ipdrv,10707b50,AMasterServerUplink::Refresh(void),#113,as ours
+ipdrv,10707e60,"AServerQueryClient::delegateOnPingTimeout(int, unsigned char)",#113,as ours
+ipdrv,107082b0,"AMasterServerClient::delegateOnQueryFinished(unsigned char, int)",#113,as ours
+ipdrv,10708ae0,"AMasterServerLink::GetMasterServer(class FString &, int &)",#113,as ours
+ipdrv,10708bd0,"AServerQueryClient::delegateOnReceivedPingInfo(int, unsigned char, struct FServerResponseLine const &)",#113,as ours
+ipdrv,10708ca0,"operator<<(class FArchive &, struct FQueryData &)",#113,as ours
+ipdrv,10708cd0,AMasterServerClient::delegateOnReceivedServer(struct FServerResponseLine const &),#113,as ours
+ipdrv,10708d80,"AMasterServerClient::delegateOnReceivedMOTDData(unsigned char, class FString const &)",#113,as ours
+ipdrv,10709970,virtual AServerQueryClient::Poll(int),#113,as ours
+ipdrv,107099f0,virtual AServerQueryClient::Destroy(void),#113,as ours
+ipdrv,10709a20,virtual AServerQueryClient::PostScriptDestroyed(void),#113,as ours
 ipdrv,10709ac0,FMasterServerClientLink::OnResolved,#17,as ours
+ipdrv,10709b60,FMasterServerClientLink::OnConnectionSucceeded,#113,as ours
+ipdrv,10709b80,"AMasterServerLink::execPoll(struct FFrame &, void *)",#113,as ours
 ipdrv,10709c50,virtual AMasterServerClient::Poll(int),#17,as ours
+ipdrv,10709cf0,virtual AMasterServerClient::Destroy(void),#113,as ours
+ipdrv,10709d40,virtual AMasterServerClient::PostScriptDestroyed(void),#113,as ours
+ipdrv,10709d90,"AMasterServerClient::execStop(struct FFrame &, void *)",#113,as ours
+ipdrv,10709de0,"AMasterServerClient::execLaunchAutoUpdate(struct FFrame &, void *)",#113,port:
+ipdrv,10709f20,FMasterServerClientLink::OnConnectionFailed,#113,as ours
 ipdrv,10709f70,FMasterServerClientLink::OnResolveFailed,#17,as ours
+ipdrv,10709fd0,FMasterServerClientLink::OnClosed,#113,as ours
 ipdrv,1070a4d0,FServerQueryLink::Poll,#17,as ours
+ipdrv,1070a710,FServerQueryLink::PingServer,#113,as ours
 ipdrv,1070a8c0,FServerQueryLink::CancelPings,#17,as ours
+ipdrv,1070a960,AServerQueryClient::Init(void),#113,as ours
 ipdrv,1070aa00,"AServerQueryClient::execPingServer(struct FFrame &, void *)",#17,as ours
 ipdrv,1070abb0,"AServerQueryClient::execCancelPings(struct FFrame &, void *)",#17,as ours
+ipdrv,1070abf0,FMasterServerClientLink::OnDataReceived,#113,fixed
+ipdrv,1070b7b0,WriteAutoPatchFile,#113,as ours
+ipdrv,1070bcd0,AMasterServerClient::Init(void),#113,as ours
 ipdrv,1070bd40,"AMasterServerClient::execStartQuery(struct FFrame &, void *)",#17,as ours
+ipdrv,1070bdd0,FServerQueryLink::OnReceivedData,#113,as ours
 ipdrv,1070d2c0,"GameSpyMgr::GameSpyMgr(class UEngine *, int)",#17,fixed
 ipdrv,1070d340,GameSpyMgr::GetLocalID(void),#17,fixed
 ipdrv,1070d350,"GameSpyMgr::SetUplinkCB(void (__cdecl *)(int, bool, void *), void *)",#17,fixed
 ipdrv,1070d4b0,"AMasterServerUplink::execGameSpyUnRegister(struct FFrame &, void *)",#17,fixed
+ipdrv,1070d4f0,"AMasterServerUplink::execGameSpyThink(struct FFrame &, void *)",#113,as ours
 ipdrv,1070d560,virtual AMasterServerUplink::Poll(int),#17,as ours
+ipdrv,1070d600,virtual AMasterServerUplink::PostScriptDestroyed(void),#113,as ours
+ipdrv,1070d7d0,FMasterServerUplinkLink::FindClient,#113,as ours
+ipdrv,1070d940,FUN_1070d940,#113,as ours
+ipdrv,1070da40,virtual AMasterServerUplink::Destroy(void),#113,as ours
 ipdrv,1070dc10,FMasterServerUplinkLink::ClientAuthFailed,#17,fixed
 ipdrv,1070de10,FUN_1070de10,#17,fixed
 ipdrv,1070df90,"AMasterServerUplink::execGameSpyRegister(struct FFrame &, void *)",#17,fixed
+ipdrv,1070e250,"AMasterServerUplink::execReconnect(struct FFrame &, void *)",#113,as ours
+ipdrv,1070e2e0,"AMasterServerUplink::execLogStatLine(struct FFrame &, void *)",#113,as ours
+ipdrv,1070e3b0,FMasterServerUplinkLink::Poll,#113,as ours
+ipdrv,1070e440,FMasterServerUplinkLink::CheckOutstandingChallenges,#113,as ours
+ipdrv,1070e6a0,FMasterServerUplinkLink::CheckRefresh,#113,as ours
+ipdrv,1070e9c0,FUN_1070e9c0,#113,as ours
 ipdrv,1070ea10,FMasterServerUplinkLink::ChallengeClient,#17,as ours
 ipdrv,1070f100,virtual ATcpLink::PostScriptDestroyed(void),#99,as ours
 ipdrv,1070f1a0,"ATcpLink::execBindPort(struct FFrame &, void *)",#99,as ours
@@ -4071,12 +4196,18 @@ ipdrv,107104b0,ATcpLink::CheckConnectionQueue(void),#17 #99,as ours
 ipdrv,107107b0,ATcpLink::PollConnections(void),#99,as ours
 ipdrv,10710a10,"virtual ATcpLink::Tick(float, enum ELevelTick)",#99,as ours
 ipdrv,10710c00,virtual UTcpipConnection::Destroy(void),#99,as ours
+ipdrv,10710c80,UTcpipConnection::AjaxSocket(void),#113,as ours
 ipdrv,10710ca0,virtual UTcpipConnection::LowLevelGetRemoteAddress(void),#17 #99,as ours
 ipdrv,10710d40,virtual UTcpipConnection::LowLevelGetRemoteAddressUInt(void),#17,fixed
 ipdrv,10710d50,virtual UTcpipConnection::LowLevelDescribe(void),#17 #99,as ours
+ipdrv,10710e80,"virtual UTcpNetDriver::Exec(char const *, class FOutputDevice &)",#113,as ours
+ipdrv,10710ec0,virtual UTcpNetDriver::PreServerTravel(void),#113,as ours
 ipdrv,10710ed0,virtual UTcpNetDriver::LowLevelGetNetworkNumber(void),#99,as ours
 ipdrv,10710f60,virtual UTcpNetDriver::LowLevelDestroy(void),#99,as ours
+ipdrv,10711030,UTcpNetDriver::GetServerConnection(void),#113,as ours
 ipdrv,10711040,UTcpNetDriver::StaticConstructor(void),#99,as ours
+ipdrv,107111d0,"BytesToString(unsigned char const *, int, class FString &)",#113,as ours
+ipdrv,10711310,"StringToBytes(unsigned char *, int, class FString const &)",#113,as ours
 ipdrv,10711540,"UTcpipConnection::UTcpipConnection(unsigned int, class UNetDriver *, struct sockaddr_in, enum EConnectionState, int, class FURL const &)",#99,as ours
 ipdrv,107116f0,"virtual UTcpipConnection::LowLevelSend(void *, int)",#99,as ours
 ipdrv,10711be0,"UTcpNetDriver::InitBase(int, class FNetworkNotify *, class FURL &, class FString &)",#99,as ours
@@ -4093,8 +4224,20 @@ ipdrv,10713940,"AUdpLink::execSendBinary(struct FFrame &, void *)",#99,as ours
 ipdrv,10713ae0,"AUdpLink::execReadText(struct FFrame &, void *)",#99,as ours
 ipdrv,10713d30,"AUdpLink::execReadBinary(struct FFrame &, void *)",#99,as ours
 ipdrv,10713fe0,"virtual AUdpLink::Tick(float, enum ELevelTick)",#99,as ours
+ipdrv,107141d0,SocketError,#113,port:
+ipdrv,107144b0,AddressesMatch,#113,as ours
+ipdrv,107144e0,AddressesMatchIp,#113,as ours
+ipdrv,10714520,IpSetBytes,#113,as ours
+ipdrv,10714550,IpSetInt,#113,as ours
 ipdrv,10714560,IpString,#17,as ours
+ipdrv,10714680,SetNonBlocking,#113,as ours
+ipdrv,107146a0,SetSocketReuseAddr,#113,as ours
+ipdrv,107146d0,SetSocketLinger,#113,fixed
+ipdrv,10714700,AActor::GetPlayerPawn,#113,as ours
+ipdrv,10714710,FSocketData::GetString(int),#113,as ours
+ipdrv,107147d0,FIpAddr::GetSockAddr(void),#113,as ours
 ipdrv,10714820,FUN_10714820,#45,fixed
+ipdrv,10714900,InitSockets,#113,port:
 windrv,111016a0,"virtual UWindowsClient::CreateSaveContainer(class FString, class FString &)",#95,as ours
 windrv,11101770,"virtual UWindowsClient::GetSaveContainer(class FString, class FString &)",#95,as ours
 windrv,11102f10,"virtual UWindowsClient::GetSavesAndContainers(class FString, class TArray<class FString> &, class TArray<class FString> &)",#95,as ours

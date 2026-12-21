@@ -476,11 +476,16 @@ python3 tools/pc_read.py --top 40 engine          # more classes, of one binary
 python3 tools/pc_read.py --unread AActor engine   # the unread functions of a class
 python3 tools/pc_read.py --add 104 "as ours" engine:1043fb30 engine:10562040-10563740
 python3 tools/pc_read.py --check                  # the file is sorted and agrees with the ledger
+python3 tools/pc_read.py --merge                  # settle a conflict in read.csv
 ```
 
 - **Every pull request that reads our source against the PC adds its functions**, with `--add`. A range
   takes every row of the ledger inside it. A row that is there already keeps its old numbers and gets
   the new one too, and stays `fixed` if it was.
+- **A conflict in `read.csv` is settled with `--merge`**, never by hand: several readers add rows to the
+  one sorted file. Leave git's markers in it, run the command, then `git add`. It writes the rows of
+  both sides, one for each function, with the pull requests of both and the higher verdict, and checks
+  the result. `--merge OURS THEIRS` does the same with two copies of the file.
 - "Code of the game" in the report is the `same` and `changed` rows, and the `inline` ones our source
   has a body for. Left out are what the compiler or a macro makes: constructors, destructors,
   `StaticClass`, class registration, event wrappers, instances of the container templates. A
