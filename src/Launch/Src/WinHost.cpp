@@ -21,6 +21,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <vector>
 
 namespace
 {
@@ -167,6 +168,46 @@ void winhost::ShowError(const char* Text)
 {
     if (!GHasOutput)
         ShowBox(Text);
+}
+
+// a word of a command line, quoted as windows's c runtime reads it back: backslashes before a quote are doubled
+static std::string QuoteArg(const std::string& Arg)
+{
+    if (!Arg.empty() && Arg.find_first_of(" \t\"") == std::string::npos)
+        return Arg;
+    std::string Quoted = "\"";
+    size_t Slashes = 0;
+    for (char C : Arg)
+    {
+        if (C == '\\')
+        {
+            Slashes++;
+            continue;
+        }
+        Quoted.append(C == '"' ? Slashes * 2 + 1 : Slashes, '\\');
+        Slashes = 0;
+        Quoted += C;
+    }
+    Quoted.append(Slashes * 2, '\\');
+    return Quoted + "\"";
+}
+
+unsigned long winhost::StartProgram(const char* Program, const std::vector<std::string>& Args, const char* Dir, unsigned long& Error)
+{
+    std::string CommandLine = QuoteArg(Program);
+    for (const std::string& Arg : Args)
+        CommandLine += " " + QuoteArg(Arg);
+    STARTUPINFOA Startup = {};
+    Startup.cb = sizeof(Startup);
+    PROCESS_INFORMATION Process = {};
+    if (!CreateProcessA(Program, &CommandLine[0], nullptr, nullptr, FALSE, 0, nullptr, Dir, &Startup, &Process))
+    {
+        Error = GetLastError();
+        return 0;
+    }
+    CloseHandle(Process.hThread);
+    CloseHandle(Process.hProcess);
+    return Process.dwProcessId;
 }
 
 #endif

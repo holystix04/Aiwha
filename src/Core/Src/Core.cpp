@@ -220,6 +220,7 @@ FString appClipboardPaste()
 
 UBOOL (*GMessageBoxHook)(INT Type, const TCHAR* Text) = nullptr;
 UBOOL (*GLaunchURLHook)(const TCHAR* URL, const TCHAR* Parms) = nullptr;
+UBOOL (*GRelaunchHook)(const TCHAR* Parms) = nullptr;
 
 // pc (core 0x1016b7d0)
 UBOOL appMsgf(INT Type, const TCHAR* Fmt, ...)

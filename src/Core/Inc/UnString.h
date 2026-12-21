@@ -195,6 +195,10 @@ extern UBOOL (*GMessageBoxHook)(INT Type, const TCHAR* Text);
 void appLaunchURL(const TCHAR* URL, const TCHAR* Parms = nullptr, FString* Error = nullptr);
 // port only: the host's opener; true when the URL was handed on
 extern UBOOL (*GLaunchURLHook)(const TCHAR* URL, const TCHAR* Parms);
+// port only: the host starts the program again in its base folder with Parms as its command line, for RELAUNCH
+// (core 0x101737d0), where the pc ran its exe again through ShellExecute; true when it was started. unset (tests),
+// RELAUNCH only closes the game.
+extern UBOOL (*GRelaunchHook)(const TCHAR* Parms);
 // pc (core 0x1016b9c0): whether a debugger is attached
 UBOOL appIsDebuggerPresent();
 // pc (core 0x1016bab0): seconds from a millisecond clock, cheaper than appSeconds
