@@ -5,16 +5,20 @@
 
 // ---------------------------------------------------------------------------------------------- math
 
-// 0x0018c8f0
+// 0x0018c8f0. pc (engine 0x105fba80): every element is summed in doubles and rounded once, in this order.
 void MeMatrix4TMCompose(FLOAT* Out, const FLOAT* A, const FLOAT* B)
 {
     for (INT Row = 0; Row < 4; Row++)
     {
         for (INT Col = 0; Col < 3; Col++)
         {
-            Out[Row * 4 + Col] = A[Row * 4] * B[Col] + A[Row * 4 + 1] * B[4 + Col] + A[Row * 4 + 2] * B[8 + Col];
+            const DOUBLE X = static_cast<DOUBLE>(A[Row * 4]) * B[Col];
+            const DOUBLE Y = static_cast<DOUBLE>(A[Row * 4 + 1]) * B[4 + Col];
+            const DOUBLE Z = static_cast<DOUBLE>(A[Row * 4 + 2]) * B[8 + Col];
+            DOUBLE Sum = Row == 0 ? Y + X + Z : Col == 0 ? X + Z + Y : Z + Y + X;
             if (Row == 3)
-                Out[Row * 4 + Col] += B[12 + Col];
+                Sum += B[12 + Col];
+            Out[Row * 4 + Col] = static_cast<FLOAT>(Sum);
         }
         Out[Row * 4 + 3] = Row == 3 ? 1.f : 0.f;
     }

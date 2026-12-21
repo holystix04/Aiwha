@@ -1886,7 +1886,7 @@ engine.dll,105c9470,same,checked by hand: the karma library as the xbox's; the x
 engine.dll,105c9cf0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
 engine.dll,105cda10,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
 engine.dll,105ce760,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
-engine.dll,105ceb00,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
+engine.dll,105ceb00,library,"the karma physics library (MathEngine): the dot product of two vectors, which only McdConvexDistance (105ce760) calls; src/Karma has it inline there"
 engine.dll,105d5400,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
 engine.dll,105d64a0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
 engine.dll,105d8ed0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
@@ -3667,7 +3667,7 @@ engine.dll,10593450,library,"the karma physics library (MathEngine): an unnamed 
 engine.dll,10593670,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
 engine.dll,10594040,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
 engine.dll,10594180,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
-engine.dll,10595b50,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
+engine.dll,10595b50,same,"checked by hand: MdtBodySetFastSpinAxis; the scale of the axis is compared with zero and rounded as the pc does"
 engine.dll,10596770,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
 engine.dll,10597730,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
 engine.dll,10597f70,library,"the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently"
