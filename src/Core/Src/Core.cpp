@@ -115,8 +115,11 @@ FFeedbackContext*   GWarn  = &WarnStdout;
 FOutputDevice*      GLogDetail = &LogStdout;
 UBOOL               GIsCriticalError;
 
+// pc (core 0x10149240, 0x10149270)
 void FOutputDevice::Log(const TCHAR* Text)
 {
+    if (FName::SafeSuppressed(NAME_Log))
+        return;
     Serialize(Text, NAME_Log);
 }
 
