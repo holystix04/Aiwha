@@ -14,3 +14,8 @@
     void ChooseEnemy();
     // 0x0022721f. CT's name. stands to reload with the upper body only.
     void DoReload();
+    // 0x00226adb; the pc's is ctmarkers 0x10005640. red, as every attack state.
+    FColor DebugColor() const override { return UStateAbstractAttack::DebugColor(); }
+    // pc: the slot holds UStateObject::ClearGoals (ctgame 0x1003e400). a reflex, a dodge or a pain animation, came between
+    // the goals and what they were for.
+    void OnResume() override { ClearGoals(); }

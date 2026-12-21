@@ -215,7 +215,7 @@ public:
         if (Hit.Actor)
         {
             State->ForceMoveModeDecision = 1;
-            GLog->Logf(TEXT("Illegal StrafeDirection/StrafeDist combination on CoverPoint %s"), Cover->GetName());
+            GWarn->Logf(TEXT("Illegal StrafeDirection/StrafeDist combination on CoverPoint %s"), Cover->GetName());
         }
     }
     // 0x00225893
@@ -289,7 +289,10 @@ public:
         ANavigationPoint* Node = Bot->GetReservedCombatNode();
         APawn* P = Bot->Pawn;
         if (!Node)
+        {
             State->ForceMoveModeDecision = 1;
+            return;
+        }
         INT Role;
         if (!P->Squad || (Role = P->Squad->GetCombatRole(P)) == 2)
         {
@@ -353,7 +356,7 @@ public:
         if (Bot->GetReservedCover())
         {
             Bot->Run(1);
-            if (!Bot->DoCornerShot(7, nullptr) && !State->InOffensiveMode)
+            if (!State->InOffensiveMode || Bot->DoCornerShot(7, nullptr))
                 return;
         }
         State->ForceMoveModeDecision = 1;
@@ -733,17 +736,6 @@ UBOOL ACTBot::DoCornerShot(INT Dir, UGoalQueue* Queue)
     return 1;
 }
 
-void ACTBot::DoMeleeAnim(AActor* Target, UGoalQueue* Queue)
-{
-    if (!Queue)
-        Queue = CurrentState->Goals;
-    Stop();
-    Queue->AddGoal(new(GetOuter()) UGOAL_ChangeAimTurn(Focus, 1, 0, 0, 0));
-    Queue->AddGoal(new(GetOuter()) UGOAL_TurnTo(Target, 1));
-    Queue->AddGoal(new(GetOuter()) UGOAL_PlayAnim(NAME_MeleeAttack, NAME_None, 0, 1e10f, 0, 3));
-    Queue->AddGoal(new(GetOuter()) UGOAL_ChangeAimTurn(Focus, 1, 1, 0, 0));
-}
-
 void ACTBot::DoThrowGrenade(UGoalQueue* Queue)
 {
     if (!Queue)
@@ -781,7 +773,7 @@ UBOOL UStateAbstractAttack::PerformManeuver(INT Maneuver)
         if (Enemy->IsA(ACTPawn::StaticClass()))
             AddGoal(new(Bot->GetOuter()) UGOAL_FinishingMove(static_cast<ACTPawn*>(Enemy)));
         else
-            Bot->DoMeleeAnim(Enemy, nullptr);
+            Bot->DoMeleeAttack(Enemy, nullptr);
         break;
     case 0x10:
         Bot->DoStep(3, 1, nullptr);
@@ -890,9 +882,8 @@ UBOOL ACTBot::CanPerceive(APawn* Other)
         return 0;
     if (!Other->Visibility)
         return 0;
-    // port: the xbox notices who hit it for 0.1 s, but decides only about once a second, so most hits went unnoticed and
-    // an enemy out of view kept hitting. the player's squad remembers for 3 s.
-    if (Other == Pawn->LastHitBy && Level->TimeSeconds - Pawn->LastHitLocalTime < (InPlayersSquad(Pawn) ? 3.f : 0.1f))
+    // pc (ctgame 0x10011900): who hit it is noticed for 6 s, for 0.1 s on the xbox.
+    if (Other == Pawn->LastHitBy && Level->TimeSeconds - Pawn->LastHitLocalTime < 6.f)
         return 1;
     const FLOAT DX = Other->Location.X - Pawn->Location.X;
     const FLOAT DY = Other->Location.Y - Pawn->Location.Y;
@@ -907,7 +898,8 @@ UBOOL ACTBot::HasPathTo(APawn* Other)
 {
     ANavigationPoint* Start = Pawn->GetAnchor();
     ANavigationPoint* End = Other->GetAnchor();
-    return Start && End && Level->Reachable(Start, End, Pawn, 0);
+    // or to a node next to it
+    return Start && End && Level->GetReachableNeighbor(Start, End, Pawn) != nullptr;
 }
 
 void ULocalSituation::Update(ACTBot* Bot, FLOAT Radius)
@@ -970,7 +962,7 @@ void ULocalSituation::Update(ACTBot* Bot, FLOAT Radius)
             else if (Relation == 2)
             {
                 TotalAllies++;
-                if (DistSq < 1000000.f)
+                if (DistSq < 1048576.f)
                     AlliesNearby++;
             }
         }

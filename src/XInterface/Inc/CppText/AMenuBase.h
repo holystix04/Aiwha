@@ -216,6 +216,7 @@
     };
 
     // 0x0023dc72. sizes the menu to the canvas, draws each pass of widgets, then moves the mouse to a deferred focus.
+    // 0x0023df85 is the virtual entry, the pc's NativeDrawMenu, and only jumps here.
     void DrawMenu(UCanvas* Canvas, UBOOL bInFocus) override;
     // 0x0023da6c. draws the widgets of pass Pass in Data; returns whether a later pass has any.
     UBOOL DrawMenu(UCanvas* Canvas, UStruct* Struct, BYTE* Data, INT Pass);

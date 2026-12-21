@@ -10,3 +10,5 @@
     void SortPlayerList() {}
     void LoadWeaponList() {}
     void LoadMutatorList() {}
+    // 0x00052bf0 (empty); the pc's is xgame 0x107040d0. nothing to load again.
+    void LanguageChange() override {}

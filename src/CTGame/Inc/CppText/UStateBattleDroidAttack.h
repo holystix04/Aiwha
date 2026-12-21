@@ -4,3 +4,5 @@
     UBOOL OnActivate() override;
     // 0x00218054
     void UpdateSelf(FLOAT DeltaTime) override;
+    // 0x0021a5e3; the pc's is 0x100365c0. as UStateAttack's.
+    UBOOL OnShutdown() override { return UStateAbstractAttack::OnShutdown(); }

@@ -6,3 +6,5 @@
     FLOAT EstimateUtility(ACTBot* InBot, const ULocalSituation* Situation) override;
     // 0x0021896a
     void UpdateSelf(FLOAT DeltaTime) override;
+    // pc (ctgame 0x10037000): takes no stimulus.
+    UBOOL ProcessStimulus(UStimulus* Stimulus) override { return 0; }

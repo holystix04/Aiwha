@@ -489,7 +489,7 @@ UBOOL ACTBot::FindLegalMoveDirectionAway(const FVector& From, FVector& OutDir, F
     return 0;
 }
 
-void ACTBot::DoMeleeAttack(APawn* Target, UGoalQueue* Queue)
+void ACTBot::DoMeleeAttack(AActor* Target, UGoalQueue* Queue)
 {
     if (!Queue)
         Queue = CurrentState->Goals;
@@ -1195,7 +1195,7 @@ ANavigationPoint* ACTBot::FindBestIdleCover(const FVector& Focus, FLOAT Radius, 
     if (!Start)
         return nullptr;
     const FLOAT RadiusSq = Radius * Radius;
-    FLOAT BestScore = 1e10f;
+    FLOAT BestScore = 1e20f;
     ANavigationPoint* Best = nullptr;
     for (ANavigationPoint* Nav = Level->NavigationPointList; Nav; Nav = Nav->nextNavigationPoint)
     {
@@ -1237,8 +1237,8 @@ static FLOAT IdleCombatPointCost(const ACTBot* Bot, const ANavigationPoint* Nav,
     if (!Bot->PreventTether)
         Cost = (Nav->Location - Location).SizeSquared();
     else if ((Nav->Location - Bot->PreventTether->Location).SizeSquared() > Bot->PreventRange * Bot->PreventRange)
-        return 1e10f;
-    return Nav->referenceCount ? 1e10f : Cost;
+        return 1e20f;
+    return Nav->referenceCount ? 1e20f : Cost;
 }
 
 ANavigationPoint* ACTBot::FindClosestIdleCombatPoint(const FVector& Location, FLOAT Radius)
@@ -1246,7 +1246,7 @@ ANavigationPoint* ACTBot::FindClosestIdleCombatPoint(const FVector& Location, FL
     ANavigationPoint* Start = Pawn->GetAnchor();
     if (!Start)
         return nullptr;
-    FLOAT BestCost = 1e10f;
+    FLOAT BestCost = 1e20f;
     ANavigationPoint* Best = nullptr;
     for (ANavigationPoint* Nav = Level->NavigationPointList; Nav; Nav = Nav->nextNavigationPoint)
     {
@@ -1269,7 +1269,7 @@ ANavigationPoint* ACTBot::FindClosestCombatPoint(const FVector& Focus, const FVe
     ANavigationPoint* Start = Pawn->GetAnchor();
     if (!Start)
         return nullptr;
-    FLOAT BestCost = 1e10f;
+    FLOAT BestCost = 1e20f;
     ANavigationPoint* Best = nullptr;
     const FVector PawnFromFocus = Pawn->Location - Focus;
     const FLOAT PawnDistSq = PawnFromFocus.SizeSquared();
@@ -1286,7 +1286,7 @@ ANavigationPoint* ACTBot::FindClosestCombatPoint(const FVector& Focus, const FVe
         if (!((PawnFromFocus | NavFromFocus) > 0.f))
             continue;
         // 0x0020a1ac
-        const FLOAT Cost = !Nav->referenceCount && InsidePreventTether(Nav) ? (Nav->Location - Location).SizeSquared() : 1e10f;
+        const FLOAT Cost = !Nav->referenceCount && InsidePreventTether(Nav) ? (Nav->Location - Location).SizeSquared() : 1e20f;
         if (Cost < BestCost)
         {
             BestCost = Cost;
@@ -1354,7 +1354,7 @@ ANavigationPoint* ACTBot::FindNearestNavNode(const FVector& Location, UClass* Cl
             return nullptr;
     }
     ANavigationPoint* Best = nullptr;
-    FLOAT BestDist = 1e10f;
+    FLOAT BestDist = 1e20f;
     const FLOAT RadiusSq = Radius * Radius;
     for (ANavigationPoint* Nav = Level->NavigationPointList; Nav; Nav = Nav->nextNavigationPoint)
     {
@@ -1520,7 +1520,7 @@ void ACTBot::UpdateCombat(FLOAT DeltaSeconds)
                 if (Enemy->IsA(ACTPawn::StaticClass()))
                     ReflexGoals->AddGoal(new(GetOuter()) UGOAL_FinishingMove(static_cast<ACTPawn*>(Enemy)));
                 else
-                    DoMeleeAnim(Enemy, ReflexGoals);
+                    DoMeleeAttack(Enemy, ReflexGoals);
                 return;
             }
             SetFocus(Enemy);
@@ -1955,8 +1955,7 @@ void ACTBot::Destroy()
         delete StrongestStimulus;
     StrongestStimulus = nullptr;
     States.Empty();
-    // faithful: goes straight to UObject's, past AActor's.
-    UObject::Destroy();
+    AActor::Destroy();
 }
 
 // 0x0020e959

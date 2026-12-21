@@ -488,7 +488,7 @@ ctgame.dll,10008210,same,checked by hand: FMoveModeDodgeLR::Begin; the xbox inli
 ctgame.dll,10008700,same,checked by hand: FMoveModeFollow::Activate; the xbox inlines UGoalQueue::Clear
 ctgame.dll,10008790,same,"checked by hand: FMoveModeFollow::Update from the vtable, xbox 002259a3 in our source: the follow goal's Update, which the pc inlines"
 ctgame.dll,10008800,same,checked by hand: FMoveModeMeleeAttack::Activate; the xbox inlines the goal constructors
-ctgame.dll,10008f80,same,checked by hand: FMoveModeAmbush::Begin; both builds return once a defensive bot is sent back to its cover (our source carried on to lean or step)
+ctgame.dll,10008f80,same,checked by hand: FMoveModeAmbush::Begin; both builds return once a defensive bot is sent back to its cover (our source carried on to lean or step); the illegal strafe line goes to GWarn
 ctgame.dll,100094d0,same,checked by hand: FMoveModeCorner::Activate; the xbox inlines the goal constructors
 ctgame.dll,100096e0,same,"checked by hand: FMoveModeCorner::Deactivate from the vtable, xbox 00225af6 in our source: the cover given up, idle 2, turning on"
 ctgame.dll,10009850,inline,appSqrt from Core's headers; nothing calls this copy
@@ -547,7 +547,7 @@ ctgame.dll,1000d940,same,"checked by hand: our DoStep, the xbox's 0020bcbd, whic
 ctgame.dll,1000dc00,unused,"not needed: a step without the shot that nothing in the pc release calls or imports; the name pass paired it with the xbox's 0020bcbd, which is the pc's DoStepAndShoot"
 ctgame.dll,1000ddc0,inline,FDist from Core's headers; nothing calls this copy
 ctgame.dll,1000df10,same,checked by hand: our DoLean; the xbox inlines the goal constructors
-ctgame.dll,1000e1b0,same,checked by hand: the xbox inlines the goal constructors
+ctgame.dll,1000e1b0,same,"checked by hand: the xbox inlines the goal constructors. misread source: ours had a second copy, DoMeleeAnim, whose first goal turned aiming on and turning off; removed, both callers use this one"
 ctgame.dll,1000e310,same,checked by hand: the xbox inlines the goal constructors
 ctgame.dll,1000e4d0,same,checked by hand: the xbox inlines the UGOAL_GotoPointBlind constructor
 ctgame.dll,1000e9a0,same,"checked by hand: the xbox inlines StopShooting and the goal constructors, and Clear as PopFront calls"
@@ -559,7 +559,7 @@ ctgame.dll,1000fb70,same,checked by hand: the xbox inlines the UGOAL_Sleep const
 ctgame.dll,1000fbe0,same,"checked by hand: same lines in the same order; the xbox formats the focus and move target names in place. both call AActor::DebugOutputSelf, our source called UObject's and now calls AActor's"
 ctgame.dll,1000fec0,unused,not needed: nothing references it; fills a small defaulted struct
 ctgame.dll,100113c0,same,"checked by hand: same test for a grenade to throw back (-1.2 and -0.5 of the height, 3 radii, 0.75 facing), same dive goals; the xbox inlines SetPawnIdle, StopShooting and the goal constructors"
-ctgame.dll,10011900,same,"checked by hand: the pc's CanSeeOrHear is our CanPerceive; same blind-enemies, visibility, 0.1 s last-hit and auto-detect radius tests; the pc inlines IsClearTo's line check, and its CanSeeEnemy is our CanSeeOrRemember"
+ctgame.dll,10011900,changed,"written from the pc: CanSeeOrHear (our CanPerceive) notices who hit the pawn for 6 seconds, the xbox for 0.1; the earlier hand check read 0.1 for both, and the port had 3 s for the player's squad only. the rest is the same: blind enemies, visibility, the auto-detect radius, and CanSeeEnemy is our CanSeeOrRemember"
 ctgame.dll,10011de0,same,"checked by hand: -1 when not reachable, else FindPath and GenerateGoalsFromPath with 1e20; the float differs only in how it is loaded"
 ctgame.dll,10011ee0,same,"checked by hand: same filters and score (cover fit, radius, far side over 200 units scored 4 times, prevent tether one way); the pc calls GetAnchor through the vtable where the xbox inlines it"
 ctgame.dll,10012310,same,"checked by hand: same filters and score (combat node 4 times or 0.9 for a teammate's, plus 360000, 4 times with a stacker); the pc calls GetAnchor through the vtable. both start the best score at 1e20, our source had 1e10 and now has 1e20"
@@ -1085,7 +1085,7 @@ ctgame.dll,10034e00,inline,UGOAL_WaitForScriptState's constructor in our header 
 ctgame.dll,10034e40,inline,UGOAL_WaitUntilNear's constructor in our header (xbox 0021756e)
 ctgame.dll,10035330,unused,"not needed: exported, but nothing in the pc's files calls it; drops the goals queued behind the head"
 ctgame.dll,10035390,same,checked by hand: same loop over the head goal with the same results for each status; the vcall offsets differ by the two virtuals the pc's UGoalObject has more
-ctgame.dll,10035540,same,"checked by hand: the pc's Assess is our Update; same counts, melee-only rule, additional targets and suggested enemy. both builds post stimulus 0x15 from the spotted enemy and skip everything under bBlindAI; our source posted it from the bot and still took the suggested enemy, both corrected"
+ctgame.dll,10035540,same,"checked by hand: the pc's Assess is our Update; same counts, melee-only rule, additional targets and suggested enemy. both builds post stimulus 0x15 from the spotted enemy and skip everything under bBlindAI; our source posted it from the bot and still took the suggested enemy, both corrected. misread source: allies count within 1024 units in both builds, ours had 1000; corrected"
 ctgame.dll,10035c10,unused,"not needed: exported, but nothing in the pc's files calls it; leaves the offensive mode for 2 s"
 ctgame.dll,10035d40,same,checked by hand: same change of move mode by id; the xbox-only strings are the move mode table addresses read as text
 ctgame.dll,10035e60,unused,"not needed: exported, but nothing in the pc's files calls it; the maneuvers a cover point allows"
@@ -1097,7 +1097,7 @@ ctgame.dll,10036560,same,"checked by hand: a jump to UStateAbstractAttack::OnAct
 ctgame.dll,10036590,same,"checked by hand: SetEnemy(GetBestEnemy()), our SetBestEnemy"
 ctgame.dll,100365e0,same,"checked by hand: same enemy choice, focus, idle state, spotted cue and maneuver time; the xbox inlines SetPawnIdle"
 ctgame.dll,100366b0,same,"checked by hand: same choice among melee, combat node, approach, step, stand and crouch, and the same goals for each; the xbox inlines StopShooting and the goal constructors"
-ctgame.dll,10037000,same,"checked by hand: calls UStimulus::Group, drops the result and returns 0, as the xbox's shared function does"
+ctgame.dll,10037000,same,"checked by hand: calls UStimulus::Group, drops the result and returns 0, as the xbox's shared function does; a lost override with no effect, now declared"
 ctgame.dll,10037010,same,"checked by hand: melee goal when the enemy's anchor is reachable, else turn, emote and 1 s sleep; the xbox inlines StopShooting and the goal constructors"
 ctgame.dll,10037310,same,"checked by hand: same idle state 3, ground speed 495, other attack states disabled, berserk finishing move, knives drawn and the weapon tossed; the xbox inlines SetPawnIdle and the ChangedWeapon event"
 ctgame.dll,100376c0,same,checked by hand: the xbox inlines SetFocus and eventChangeAnimation
@@ -4648,3 +4648,21 @@ ctgame.dll,1001e680,same,"the goal's own subject, for the squad's assignments an
 ctgame.dll,1001eb00,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
 ctgame.dll,1002b400,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
 ctgame.dll,10034a70,same,"the goal's own subject, for the squad's assignments and the debug output. the xbox linker shares it with the other goals'; ours lacked the override and now has it"
+ctgame.dll,10012840,same,"misread source: the best score starts at 1e20 in both builds, ours had 1e10; corrected, no visible change"
+ctgame.dll,10014410,same,"misread source: the best cost starts at 1e20 in both builds, ours had 1e10; corrected, no visible change"
+ctgame.dll,10012bc0,same,"misread source: a node that is held or outside the tether costs 1e20 in both builds, ours had 1e10; corrected, no visible change"
+ctgame.dll,10012aa0,same,"misread source: a node that is held or outside the tether costs 1e20 in both builds, ours (inline in FindClosestCombatPoint) had 1e10; corrected, no visible change"
+ctgame.dll,10013f90,same,"misread source: the best cost starts at 1e20 in both builds, ours had 1e10; corrected, no visible change"
+ctgame.dll,10012e00,same,"misread source: the best distance starts at 1e20 in both builds, ours had 1e10; corrected, no visible change"
+ctgame.dll,10015ea0,same,misread source: both builds end with AActor::Destroy; ours went to UObject::Destroy because the xbox function table had the wrong name for 0010bcc5; corrected in both
+ctgame.dll,1000a260,same,"misread source: both builds ask GetReachableNeighbor (our HasPathTo asked Reachable only, so a melee bot gave up on an enemy one node off its paths); corrected"
+ctgame.dll,10007540,same,"misread source: both builds shoot round the corner only on the offensive, and decide again only when that failed or there is no cover; ours shot on the defensive too and decided again after every shot; corrected"
+ctgame.dll,10008b60,same,misread source: both builds stop here without a node; ours went on and read through it; corrected
+ctgame.dll,100365c0,same,"calls UStateAbstractAttack::OnShutdown and returns 1, which is what ours inherited; a lost override with no effect, now declared"
+ctgame.dll,100376a0,same,"calls UStateAbstractAttack::OnShutdown and returns 1, which is what ours inherited; a lost override with no effect, now declared"
+ctgame.dll,1003fb80,same,"calls UStateAbstractAttack::OnShutdown and returns 1, which is what ours inherited; a lost override with no effect, now declared"
+ctmarkers.dll,10005640,same,"the red of every attack state, which ours inherited; a lost override with no effect, now declared"
+ctgame.dll,1003e400,same,"UStateMarkerAttack's OnResume slot holds this too, as the stationary and idle squad states' do; ours lacked the override (a lost override), so a mate at a snipe or grenade marker went on with old goals after a dodge or a pain animation; corrected"
+xgame.dll,107040d0,same,"empty: there is nothing localized to load again; a lost override, ours loaded it again on a language change; corrected, no visible change"
+ipdrv.dll,10707400,unused,"not needed: answers 1, but no code in the pc's files calls AActor's slot 0xd0, so a link ticks by the same rule as any actor"
+xinterface.dll,1070b4a0,same,"a jump to DrawMenu. the pc's AMenu has two entries, this virtual one, which UGameEngine::UpdateProgress calls for the loading menu, and the exec; ours made DrawMenu itself the virtual, so nothing is lost"
