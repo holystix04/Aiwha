@@ -2,6 +2,7 @@
 // faces and wants to face, its focus, move target, state and first goals.
 #include "EngineClasses.h"
 #include "UnEngineGlobals.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -559,21 +560,26 @@ void RunAiTrace(UViewport* Viewport)
     // AIWHA_AI_TRACE_NAMEREF=<name>[,<name>...]: once, every object of the map (actors, the actions of its scripts, volumes,
     // markers) with a name or string property that holds that name, ignoring case: who sends or waits for an event that
     // no actor's Event names, such as one a script's action triggers or a console command causes
+    // a list of names separated by commas, in capitals
+    auto Split = [](const char* Text)
+    {
+        std::vector<FString> Out;
+        for (const char* Item = Text; *Item;)
+        {
+            const char* End = strchr(Item, ',');
+            const std::string One(Item, End ? End - Item : strlen(Item));
+            if (!One.empty())
+                Out.push_back(FString(One.c_str()).Caps());
+            Item = End ? End + 1 : Item + One.size();
+        }
+        return Out;
+    };
     static const char* RefName = getenv("AIWHA_AI_TRACE_NAMEREF");
     static bool bRefDumped = false;
     if (RefName && !bRefDumped && Now > 2.f)
     {
         bRefDumped = true;
-        // several names may be given, separated by commas
-        std::vector<FString> Names;
-        for (const char* Item = RefName; *Item;)
-        {
-            const char* End = strchr(Item, ',');
-            const std::string One(Item, End ? End - Item : strlen(Item));
-            if (!One.empty())
-                Names.push_back(FString(One.c_str()).Caps());
-            Item = End ? End + 1 : Item + One.size();
-        }
+        const std::vector<FString> Names = Split(RefName);
         UObject* Map = Viewport->Actor->XLevel->GetOuter();
         INT Found = 0;
         for (INT i = 0; i < GObjObjects.Num(); i++)
@@ -600,15 +606,24 @@ void RunAiTrace(UViewport* Viewport)
                     if (!bHit)
                         continue;
                     Found++;
-                    UObject* Outer = O->GetOuter();
-                    GLog->Logf(TEXT("AIN: %s (%s) in %s: %s[%d] = %s"), O->GetName(), O->GetClass()->GetName(), Outer ? Outer->GetName() : TEXT("none"),
-                        P->GetName(), Index, *Value);
+                    // an action is named with the sequence that holds it and its place there
+                    FString Where = O->GetOuter() ? O->GetOuter()->GetName() : TEXT("none");
+                    ULevel* Level = Viewport->Actor->XLevel;
+                    for (INT a = 0; a < Level->Actors.Num(); a++)
+                    {
+                        TArray<UObject*>* Actions = Level->Actors[a] ? TraceField<TArray<UObject*>>(Level->Actors[a], TEXT("Actions")) : nullptr;
+                        INT At = INDEX_NONE;
+                        if (Actions && Actions->FindItem(O, At))
+                            Where = FString::Printf(TEXT("%s action %d"), Level->Actors[a]->GetName(), At);
+                    }
+                    GLog->Logf(TEXT("AIN: %s (%s) in %s: %s[%d] = %s"), O->GetName(), O->GetClass()->GetName(), *Where, P->GetName(), Index, *Value);
                 }
             }
         }
         GLog->Logf(TEXT("AIN: %d references to %s"), Found, RefName);
     }
-    // AIWHA_AI_TRACE_SCRIPT=<scripted sequence>: once, its actions in order with their properties; then, every ten
+    // AIWHA_AI_TRACE_SCRIPT=<scripted sequence or action class>[,...]: once, the actions of those sequences, or of every
+    // sequence with such an action, in order with their properties; then, every ten
     // seconds, which action each controller running it is at and in what state
     static const char* ScriptName = getenv("AIWHA_AI_TRACE_SCRIPT");
     static bool bScriptDumped = false;
@@ -616,6 +631,14 @@ void RunAiTrace(UViewport* Viewport)
     static TArray<AActor*> ScriptsMatched; // the sequences found by name or by an action's class
     if (ScriptName && Now > 2.f)
     {
+        static const std::vector<FString> Wanted = Split(ScriptName);
+        auto Listed = [](const TCHAR* Name)
+        {
+            for (const FString& One : Wanted)
+                if (!appStricmp(Name, *One))
+                    return true;
+            return false;
+        };
         ULevel* Level = Viewport->Actor->XLevel;
         for (INT i = 0; i < Level->Actors.Num(); i++)
         {
@@ -624,9 +647,9 @@ void RunAiTrace(UViewport* Viewport)
                 continue;
             // the sequence of that name, or every sequence with an action of that class
             TArray<UObject*>* Actions = TraceField<TArray<UObject*>>(A, TEXT("Actions"));
-            bool bMatch = !appStricmp(A->GetName(), *FString(ScriptName));
+            bool bMatch = Listed(A->GetName());
             for (INT j = 0; !bMatch && Actions && j < Actions->Num(); j++)
-                bMatch = (*Actions)[j] && !appStricmp((*Actions)[j]->GetClass()->GetName(), *FString(ScriptName));
+                bMatch = (*Actions)[j] && Listed((*Actions)[j]->GetClass()->GetName());
             if (bMatch)
                 ScriptsMatched.AddUniqueItem(A);
             if (!bScriptDumped && bMatch)
