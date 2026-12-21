@@ -1538,7 +1538,7 @@ void AHUD::Destroy()
         delete TextureMovie->Movie->FMovie;
         TextureMovie->Movie->FMovie = nullptr;
     }
-    UObject::Destroy();
+    AActor::Destroy();
 }
 
 AHUD::AHUD()
