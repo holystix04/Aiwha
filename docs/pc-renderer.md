@@ -38,7 +38,7 @@ material and collects them (`0x100099f0` and its nine siblings):
 
 | Material | PC path | Port |
 |---|---|---|
-| `Shader` | `SetShaderMaterial` (`0x100114e0`): diffuse, opacity, specular (cubemap or 2D), specularity mask, self illumination and its mask, detail, and the bump mapped env passes. Falls back to more passes when the card has too few stages ("multipass specular", "multipass SelfIllumination") | `Flatten` and `FlattenShaderEnv`: the same inputs in one pass of the fixed function shader |
+| `Shader` | `SetShaderMaterial` (`0x100114e0`): diffuse, opacity, specular (cubemap or 2D), specularity mask, self illumination and its mask, detail, and the bump mapped env passes. Falls back to more passes when the card has too few stages ("multipass specular", "multipass SelfIllumination") | `Flatten` and `FlattenShaderEnv`: the same inputs in one pass of the fixed function shader, in the order of the PC's stages (see "A material's stages") |
 | `Combiner` | `SetSimpleMaterial` (`0x10013360`) with `HandleCombinedMaterial` (`0x1000a310`): the combiner's colour and alpha operations, its mask (a bitmap, the vertex colour, a constant, or either input's alpha), `Modulate2X`/`4X`, `InvertMask` | One pass: `CombineOp`, `AlphaOp`, `MaskSource` |
 | `ConstantMaterial`, `BitmapMaterial` | `SetSimpleMaterial` | `Flatten` |
 | `TerrainMaterial` | `SetTerrainMaterial` (`0x10013bc0`), by the render method the engine picks. Method 1, with pixel shaders and three layers: a ps.1.1 shader with the weights in one map's red, green and blue. Method 0, one or two opaque layers: one pass of texture stages, each layer times its own weight map. Both sum the layers, multiply 2X by the vertex lighting, and replace on the first pass and add after it, fogged to black. (The shader for four layers exists, but `GetRenderCaps` never reports more than three.) Method 2, a transparent layer: blended by its alpha map | Up to three layers a pass, as the PC, summed by the fixed function shader: method 0 each by its own map's alpha, method 1 by the first map's red, green and blue. Method 2 blends one layer by its alpha map. The port reports pixel shader version 0, so the engine picks method 0, see the gaps |
@@ -63,6 +63,41 @@ which the port follows:
   the engine gives each decoration the terrain's light where it stands, and each mesh particle its colour. Inside a
   shader's or a combiner's input a `ColorModifier` or `FinalBlend` does nothing; a `TexModifier` keeps its coordinates.
 
+### A material's stages
+
+The set-up functions were read again in full, stage by stage, and the port's one pass does the same sums in the same
+order, holding each stage's result to 0 to 1 as the card did. All of this is from the PC's code; there is no picture of
+the PC to compare with. What the port had otherwise is under "Checked".
+
+- **Alpha test**: a pixel is kept when its alpha is above the reference, not at it. A texture that is the whole material
+  is tested above 127 when masked and above 0 when it has alpha, and writes depth both ways.
+- **Combiners** (`0x1000a310`): operation 4 is `Material2` less `Material1`, and 6 is `Material2` plus `Material1` times
+  `Material2`'s alpha. The inputs change places when `Material2` is no bitmap or is the inverted mask. The vertex
+  lighting multiplies the result under `LightBothMaterials`, and leaves its alpha alone; without it only the first input
+  is lit, alpha and all. So a masked shader over a `LightBothMaterials` combiner is not thinned by the vertices' alpha.
+- **Self illumination** (`0x100114e0`): with no mask it takes the diffuse's place, unlit. A bitmap mask lays it over the
+  lit colour and leaves its own alpha. A mask of another kind makes a pass of its own, which the detail and env stages
+  that follow are part of.
+- **Opacity** replaces the alpha, whatever it was, and a shader with one draws no detail texture.
+- **Env maps** (`0x100105b0`) are the only way a shader's `Specular` is drawn, and only with bump mapping on: with
+  `BumpmappingQuality` 0 the engine turns the cubemap manager off (`engine.dll` `0x104b213e`), the driver takes the shader
+  as done and nothing reflects. Every quality preset of the release's `System.ini` has 0; only the sections for three
+  named cards have 1 or 2, and the menu sets it. The static diffuse pass takes the shader's `DiffuseEnvMap` and the static
+  specular pass its `Specular`; every other pass, and any without its map, takes the manager's. The combined types do
+  the static diffuse and then the static specular pass, the second at quality 2 only. The real time diffuse type's env map
+  stands for the lighting.
+- **A specular mask is inverted by the bump stage** before it: the stage's alpha is one less the bump map's (which has
+  none, so 1) plus one less the mask's. A shader with an opacity keeps the alpha as it is. With no mask the reflection is
+  added times the vertex lighting, doubled under `SpecularBumpX2`, or plainly under `SpecularInTheDark`.
+- **`ColorModifier` and `FinalBlend`**: of several colour modifiers the innermost's colour counts, and the two-sided flag
+  of any; of several final blends the outermost.
+- **Projectors** (`0x1000df70`): each fade is a stage that takes one alpha: the vertices' for a static projector, the
+  gradient's, the attenuation's, and the surface's own when the projector is static or has `bProjectOnAlpha`.
+- **A terrain layer of method 2** (`0x10013bc0`) takes the weight map's alpha, times the texture's when the texture is
+  flagged as transparent, and not the vertices'.
+- A material that cannot be set up is drawn as one pass of the default texture. None of the game's shaders is one:
+  no opacity or mask in the packages is of a kind the driver refuses.
+
 The final blend of every path is `ApplyFinalBlend` (`0x100045d0`), and the pass list is sent by
 `SetMaterialBlending` (`0x1001ed70`). Particle blending, by `ParticleBlending`: none is one/zero, regular is source
 alpha, modulated is destination colour times source colour (2X), translucent is one/one, alpha blend is
@@ -81,7 +116,8 @@ the class and needs none.
   times its colour, and point and spot lights with an attenuation fitted to the engine's falloff at the near and far
   side of the lit object's sphere (at least 0.1 and 0.05 of the radius, at most 0.95 and 0.9 of it, the constant term
   at least 0.01, twice the engine's linear falloff). The port's `FitLight` uses the same constants (it was written
-  from the Xbox's, which match).
+  from the Xbox's, which match). It takes four lights and drops any past them, and `SetShaderLight` (`0x1001a260`), which
+  only the hardware shaders read, takes eight; the static meshes and the mesh particles pass every light they have.
 - `SetAmbientLight` (`0x1001f760`), `EnableLighting` (`0x1001f800`) and `SetGlobalColor` (`0x1001f930`) set the
   ambient, the lighting switch with its light map and lit sphere, and the texture factor colour. The port does the
   same in its fixed function vertex program.
@@ -319,6 +355,17 @@ in the sections above.
 12. Settings that do not apply to OpenGL or that the release leaves off, in the table above.
 
 ## Checked
+
+- The materials' stages (see "A material's stages"): a camera taken to one spot for each material of `geo_01c`, `geo_05a`,
+  `ras_01b`, `ras_02b`, `ras_03a`, `yyy_06a`, `yyy_35a` and `dm_canyon`, before and after, with bump mapping at 0 and, on
+  three of the maps, at 2. What changed: the floors of `ras_03a` and `geo_01c` reflect less or, at 0, not at all; the bacta
+  and grenade dispensers' lights show when off (`ras_02b`); the tactical screens over the bridge's consoles show
+  (`ras_03a`); the hall's lamps are full bright; the tree plates of `yyy_35a` keep their shape. Not seen, as no map toured
+  shows one: the subtracting combiners of a hacked console, nested combiners in the arena's rezzing droids, projectors on masked
+  surfaces, a terrain layer of method 2, and a mesh lit by five lights. The Metal backend has the same change, not compiled.
+- The helmet's glass: the PC gives it the scene as its self illumination (`engine.dll` `0x104129e0`), so it is unlit. The
+  port gave it as the specular, so the vertices lit the glass, and with bump mapping on it was dimmed again. The HUD's text
+  and the visor's lights behind it are brighter on every map.
 
 - The filtering settings: `geo_03a` and `yyy_01b` before and after. Receding floor textures are sharper with the
   -0.5 default bias, as the PC sets it. Checked by eye on frames; the PC's own picture could not be compared.

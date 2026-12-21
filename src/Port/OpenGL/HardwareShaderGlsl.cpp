@@ -700,7 +700,7 @@ bool TranslateHardwareShaderGlsl(const std::string& VertexText, const std::strin
     OutFragment += Registers();
     OutFragment += PixelBody;
     if (bAlphaTest)
-        OutFragment += "    if (r0.w < u_aref)\n        discard;\n";
+        OutFragment += "    if (r0.w <= u_aref)\n        discard;\n";
     OutFragment += "    gl_FragColor = r0;\n}\n";
     return true;
 }

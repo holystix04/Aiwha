@@ -1727,7 +1727,8 @@ namespace
         if (GFrameHelmetGlass && GFrameHelmetGlass->Diffuse != GFrameSceneProxy)
         {
             GFrameHelmetGlass->Diffuse = GFrameSceneProxy;
-            GFrameHelmetGlass->Specular = GFrameSceneProxy;
+            // pc (engine 0x104129e0): the self illumination, so the glass is unlit. it was the specular here
+            GFrameHelmetGlass->SelfIllumination = GFrameSceneProxy;
             GFrameHelmetGlass->Opacity = GFrameSceneProxy;
         }
 
