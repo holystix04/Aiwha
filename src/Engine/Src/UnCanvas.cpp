@@ -154,12 +154,31 @@ void UCanvas::DrawTextJustified(BYTE Justification, FLOAT X1, FLOAT Y1, FLOAT X2
     OrgY = static_cast<FLOAT>(OldOrgY);
 }
 
+// port: see the header
+void UCanvas::PortWholeView(const std::function<void()>& Draw)
+{
+    const INT LayoutX = SizeX;
+    // before the first Update there is no util, and nothing draws
+    if (!pCanvasUtil || LayoutX >= Viewport->SizeX)
+    {
+        Draw();
+        return;
+    }
+    const FLOAT OldClipX = ClipX;
+    SizeX = Viewport->SizeX;
+    ClipX = static_cast<FLOAT>(SizeX);
+    pCanvasUtil->PortOnScreen(Draw);
+    SizeX = LayoutX;
+    ClipX = OldClipX;
+}
+
 // 0x000d9dc8. sizes the canvas to the viewport and points the canvas util at its render target.
 void UCanvas::Update()
 {
     eventReset();
     // port: on a screen wider than 4:3 the 2D lays out in the share of the view a 4:3 screen gives it, like the
-    // camera's Hor+ view, and the canvas util re-anchors it across the real width.
+    // camera's Hor+ view, and the canvas util re-anchors it across the real width. the pc (engine 0x103e5500) lays out
+    // over the whole view at every size, which the menus still do (PortWholeView).
     INT LayoutW = Viewport->SizeX;
     const FLOAT ScreenAspect = PortScreenAspect(Viewport);
     if (ScreenAspect > 4.f / 3.f + 0.01f)

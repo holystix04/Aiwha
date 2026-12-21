@@ -45,6 +45,11 @@
     virtual void DrawTextJustified(BYTE Justification, FLOAT X1, FLOAT Y1, FLOAT X2, FLOAT Y2, const TCHAR* Fmt, ...);
     virtual void SetClip(INT X, INT Y, INT XL, INT YL);
 
+    // port: runs Draw with the canvas laid out over the whole view, as the pc's Update (engine 0x103e5500) leaves it at
+    // every size. the menus take this: their layout is in shares of the canvas, so on a wide screen it stretches as the
+    // pc's does. the rest of the 2D keeps the 4:3 layout width that Update gives it.
+    void PortWholeView(const std::function<void()>& Draw);
+
 private:
     // Center is a justification: 0 left, 1 centred, 2 right
     void WrappedPrint(UBOOL Draw, INT& XL, INT& YL, UFont* Font, FLOAT ScaleX, FLOAT ScaleY, INT Center, const TCHAR* Text);

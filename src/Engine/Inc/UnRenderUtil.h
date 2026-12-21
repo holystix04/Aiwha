@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include "UnRenDev.h"
 
 class UMaterial;
@@ -98,26 +99,17 @@ public:
 
     static UBOOL CheckIfCubemap(UMaterial* InMaterial);
 
-    // port: re-anchors 2D on screens wider than the xbox's. the canvas lays out in a 4:3 width. pieces that touch
-    // (or in a menu, sit close on one text row) join into one block, and each block moves to the left edge, the centre or the right edge by where its middle
-    // falls. a piece or block that spans the width stretches instead. in a stretched block the frame (pieces at the
-    // edges or across the width) follows the stretch, wide frame pieces stretching and the rest moving with it, and
-    // the other pieces that touch form sub-blocks that keep their shape. blocks come from the last presented frame's
-    // pieces, since a piece is placed before the rest of the frame is drawn. only the UCanvas's util turns it on
-    // (PortLayoutW > 0).
+    // port: re-anchors 2D on screens wider than the xbox's. the canvas lays out in a 4:3 width. pieces that touch join
+    // into one block, and each block moves to the left edge, the centre or the right edge by where its middle falls. a
+    // piece or block that spans the width stretches instead. in a stretched block the frame (pieces at the edges or
+    // across the width) follows the stretch, wide frame pieces stretching and the rest moving with it, and the other
+    // pieces that touch form sub-blocks that keep their shape. blocks come from the last presented frame's pieces,
+    // since a piece is placed before the rest of the frame is drawn. only the UCanvas's util turns it on (PortLayoutW
+    // > 0), and not for the menus, which stretch over the whole view (UCanvas::PortWholeView).
     struct FPortRect
     {
         FLOAT X1, Y1, X2, Y2;
-        // menus draw on layer 1 and the rest on 0; pieces and blocks join and place only within their layer, so a
-        // dialog over the hud does not pull the hud's pieces into its block
-        INT Layer = 0;
     };
-    INT PortLayer = 0;
-    void PortSetLayer(INT Layer)
-    {
-        PortEndDraw();
-        PortLayer = Layer;
-    }
     FLOAT PortLayoutW = 0.f;
     FLOAT PortScreenW = 0.f;
     // first vertex and primitive count of the draw in progress
@@ -126,12 +118,10 @@ public:
     // while measuring, draws only widen the extent and are dropped. in a group, every draw takes one placement.
     UBOOL PortMeasuring = 0;
     UBOOL PortInGroup = 0;
-    // while collecting, draws only keep their piece for the blocks and are dropped
-    UBOOL PortCollecting = 0;
     FPortRect PortExtent = {0.f, 0.f, 0.f, 0.f};
     FLOAT PortGroupShift = 0.f;
     UBOOL PortGroupStretch = 0;
-    // the pieces the blocks are built from (a collect's, or the presented frame's), and the blocks with their shifts
+    // the pieces the blocks are built from (the presented frame's), and the blocks with their shifts
     TArray<FPortRect> PortPieces;
     TArray<FPortRect> PortBlocks;
     TArray<FLOAT> PortBlockShifts;
@@ -147,47 +137,20 @@ public:
         UBOOL bKeepShape;
     };
     TArray<FPortPlaced> PortPlaced;
-    // a full screen picture drawn in a layer since the blocks were last built: the blocks over it keep their place on
-    // the stretched picture (move their middle with the stretch) rather than going to an edge or the centre
-    UBOOL PortBackdropSeen[2] = {0, 0};
-    void PortNoteBackdrop(const FPortRect& Piece)
-    {
-        if (Piece.Layer >= 0 && Piece.Layer < 2 && Piece.X2 - Piece.X1 >= PortLayoutW * 0.9f && Piece.Y2 - Piece.Y1 >= PortLayoutW * 0.75f * 0.9f)
-            PortBackdropSeen[Piece.Layer] = 1;
-    }
     UBOOL PortSkipped = 0;
 
     // the size to lay out in, and on a new frame the blocks from the frame before
     void PortSetLayout(FLOAT LayoutW, FLOAT ScreenW);
     void PortBuildBlocks();
-    void PortRecord(const FPortRect& Piece);
     FLOAT PortThirdsShift(FLOAT X1, FLOAT X2) const;
     UBOOL PortIsFrame(const FPortRect& Piece) const;
     // bKeepShape: a string or a box of pieces, which never stretches in a stretched block
     void PortPlace(const FPortRect& Piece, UBOOL bKeepShape, FLOAT& Shift, UBOOL& bStretch);
     void PortFind(const FPortRect& Piece, UBOOL bKeepShape, FLOAT& Shift, UBOOL& bStretch) const;
     void PortEndDraw();
-    // a screen x back to the layout, for the pointer: through the last frame's block under it, else by thirds,
-    // where the gaps the thirds leave between them clamp to their edges
-    FLOAT PortScreenToLayoutX(FLOAT X, FLOAT Y) const;
     // at a present: whether to hide the frame, since most of its 2D sits elsewhere than its own blocks put it, as
     // on the first frame of a new screen. never two frames in a row.
     UBOOL PortTakeSkip();
-    // runs Draw unseen and builds the blocks from what it draws, for a screen whose first frame must already be
-    // placed right, like a loading menu drawn once while the engine does not tick
-    template <typename F> void PortCollect(F&& Draw)
-    {
-        if (PortLayoutW <= 0.f)
-            return;
-        PortEndDraw();
-        PortPieces.Empty();
-        PortBackdropSeen[0] = PortBackdropSeen[1] = 0;
-        PortCollecting = 1;
-        Draw();
-        PortEndDraw();
-        PortCollecting = 0;
-        PortBuildBlocks();
-    }
     // runs Draw so that everything it draws moves as one piece
     template <typename F> void PortGroup(F&& Draw)
     {
@@ -198,17 +161,12 @@ public:
         }
         PortEndDraw();
         PortMeasuring = 1;
-        PortExtent = {1e30f, 1e30f, -1e30f, -1e30f, PortLayer};
+        PortExtent = {1e30f, 1e30f, -1e30f, -1e30f};
         Draw();
         PortEndDraw();
         PortMeasuring = 0;
         if (PortExtent.X1 > PortExtent.X2)
             return;
-        if (PortCollecting)
-        {
-            PortRecord(PortExtent);
-            return;
-        }
         PortPlace(PortExtent, 1, PortGroupShift, PortGroupStretch);
         PortInGroup = 1;
         Draw();
@@ -226,7 +184,7 @@ public:
             Draw();
             return;
         }
-        if (PortCollecting || PortMeasuring)
+        if (PortMeasuring)
             return;
         PortSetLayout(PortScreenW, PortScreenW);
         Draw();

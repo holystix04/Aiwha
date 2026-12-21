@@ -38,6 +38,20 @@ The port does the same in `PortSetInitialConfiguration` (`src/Port/Common/PortVi
 1024x768, and so is the window's when the section's does not fit on the desktop. Checked: an empty user folder starts
 with the highest settings at the desktop size, the graphics menu shows them, and a second start leaves them alone.
 
+## On a wide screen
+
+The PC lays its menus out over the whole view: `UCanvas::Update` (`engine.dll` `103e5500`) gives the canvas the
+viewport's size, and `AMenuBase::DrawMenu` (`xinterface.dll` `1070af50`) places every widget in shares of it. So on a
+16:9 screen the pictures, the boxes and the text are all a third wider than at 4:3, and nothing moves against its
+neighbours. Past 2 to 1 `DrawMenu` stops widening the text and the pictures drawn at their own size, such as the main
+menu's logo, while the boxes and backgrounds go on (looked at in 2560x1080). The port does the same
+(`UCanvas::PortWholeView`, around each place the engine draws a menu), and the pointer's place on the screen is its
+place in the menu. Only the HUD differs from the PC on a wide screen: it keeps its 4:3 shapes, with its parts moved to
+the edges or the centre (`FCanvasUtil`'s `Port` functions).
+
+Checked at 1280x720, 1920x1080, 1024x768 and 1280x1024: the start, profile and name screens, the main menu, the four
+option screens reached by clicks, the quit question, a briefing, a movie, and the HUD and pause menu in `geo_01a`.
+
 ## Screens
 
 ### Start and main menu

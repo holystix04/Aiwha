@@ -2271,9 +2271,7 @@ void UGameEngine::UpdateProgress()
             Viewport->SizeX = Client->WindowedViewportX;
             Viewport->SizeY = Client->WindowedViewportY;
         }
-        // port: an unseen pass first, so the menu is re-anchored by its own blocks and not the last screen's
-        Viewport->Canvas->pCanvasUtil->PortCollect([&] { Console->LoadingMenu->DrawMenu(Viewport->Canvas, 1); });
-        Console->LoadingMenu->DrawMenu(Viewport->Canvas, 1);
+        Viewport->Canvas->PortWholeView([&] { Console->LoadingMenu->DrawMenu(Viewport->Canvas, 1); });
         Viewport->Canvas->Flush();
         Viewport->Unknown184 = 0;
         Viewport->Unknown88 = SavedX;
@@ -2576,7 +2574,7 @@ void UGameEngine::Draw(UViewport* Viewport, UBOOL Blit, BYTE* HitData, INT* HitS
         bLocked = Viewport->Lock(HitData, HitSize);
         if (bLocked)
         {
-            Console->CurMenu->eventDrawMenu(Viewport->Canvas, 1);
+            Viewport->Canvas->PortWholeView([&] { Console->CurMenu->eventDrawMenu(Viewport->Canvas, 1); });
             Viewport->Canvas->Flush();
             Viewport->Unknown184 = 0;
         }
