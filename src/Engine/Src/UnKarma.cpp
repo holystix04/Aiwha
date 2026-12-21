@@ -3294,8 +3294,9 @@ McdGeometry* KGetActorGeometry(AActor* Actor)
                 Elem.Length = Actor->CollisionHeight * 0.04f - Elem.Radius;
                 if (Elem.Length < 0.f)
                 {
+                    // the offset keeps the negative length (pc engine 0x1058ab27)
+                    Elem.TM.M[3][2] = Elem.Length;
                     Elem.Length = 0.f;
-                    Elem.TM.M[3][2] = 0.f;
                 }
                 else
                 {

@@ -1628,7 +1628,7 @@ address,size,status,xbox,how,name
 10123b70,154,same,0009a683,name,virtual UState::Serialize(class FArchive &)
 10123c0a,20,library,,,Catch@10123c0a
 10123c1e,29,library,,,Catch@10123c1e
-10123c40,81,same,0009a6ea,"calls: arguments; code 0.00; reviewed: checked by hand: looks the name up in the first VfHash up the state chain; exported, but no pc binary imports it",UState::FindStruct(class FName) const
+10123c40,81,same,0009a6ea,"calls: arguments; code 0.00; reviewed: checked by hand: our UState::FindHashedStruct: looks the name up in the first VfHash up the state chain; core calls it itself, no other pc binary imports it",UState::FindStruct(class FName) const
 10123ca0,278,same,0009a732,"calls: strings +1 -0; calls 5/4; code 0.44; reviewed: checked by hand: the pc logs a found native to GNull, and in the editor checks only with -checkbind; the game is the same","UClass::FindNativeFunc(char const *, int)"
 10123db6,20,library,,,Catch@10123db6
 10123dca,29,library,,,Catch@10123dca
@@ -3803,7 +3803,7 @@ address,size,status,xbox,how,name
 10177e90,157,same,00021934,calls: calls 2/1; reviewed: checked by hand: zlib 1.1.3 _tr_stored_block in both; the pc calls copy_block twice where the xbox inlined one,_tr_stored_block
 10177f30,495,same,000219c1,calls,_tr_align
 10178120,476,same,00021b86,alike,_tr_flush_block
-10178330,18,library,,reviewed: zlib 1.1.3: zcalloc,FUN_10178330
+10178330,18,library,,"reviewed: zlib 1.1.3: zcalloc: calls calloc; our ZALLOC did not clear the memory, which showed only in the partial output of corrupt data (our-source fix)",FUN_10178330
 10178350,9,library,,"reviewed: zlib 1.1.3: zcfree, the free deflateInit2_ and inflateInit2_ install when the caller gives none",FUN_10178350
 10178360,110,same,0001fce8,alike,inflate_blocks_reset
 101783d0,146,same,0001fd4d,calls,inflate_blocks_new

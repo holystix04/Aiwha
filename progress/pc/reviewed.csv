@@ -1844,7 +1844,7 @@ engine.dll,10589060,same,checked by hand: the karma library as the xbox's; the b
 engine.dll,10589110,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
 engine.dll,1058a580,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
 engine.dll,1058a780,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
-engine.dll,1058a8d0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
+engine.dll,1058a8d0,same,"checked by hand: the karma library as the xbox's; the builds inline different helpers. our-source fix, both builds: with bUseAltKarmaPrim, a capsule whose length comes out negative keeps that length as its vertical offset (0x1058ab27), where ours took 0"
 engine.dll,1058b290,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
 engine.dll,1058b5c0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
 engine.dll,1058b8f0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
@@ -2132,7 +2132,7 @@ core.dll,10120d00,same,same calls and fields up to inlining; the builds compile 
 core.dll,10123170,same,checked by hand: as our source; the xbox inlines it everywhere
 core.dll,10123590,same,same calls and fields up to inlining; the builds compile it differently
 core.dll,10123a50,same,checked by hand: as our source; the xbox inlines it everywhere
-core.dll,10123c40,same,"checked by hand: looks the name up in the first VfHash up the state chain; exported, but no pc binary imports it"
+core.dll,10123c40,same,"checked by hand: our UState::FindHashedStruct: looks the name up in the first VfHash up the state chain; core calls it itself, no other pc binary imports it"
 core.dll,10123ca0,same,"checked by hand: the pc logs a found native to GNull, and in the editor checks only with -checkbind; the game is the same"
 core.dll,10124020,same,same calls and fields up to inlining; the builds compile it differently
 core.dll,101242f0,same,same calls and fields up to inlining; the builds compile it differently
@@ -2459,7 +2459,7 @@ core.dll,10174fd0,library,zlib 1.1.3
 core.dll,10175160,library,zlib 1.1.3
 core.dll,10175370,library,zlib 1.1.3
 core.dll,10177ab0,library,zlib 1.1.3
-core.dll,10178330,library,zlib 1.1.3: zcalloc
+core.dll,10178330,library,"zlib 1.1.3: zcalloc: calls calloc; our ZALLOC did not clear the memory, which showed only in the partial output of corrupt data (our-source fix)"
 core.dll,1017a4e2,library,c runtime: exception unwinding
 core.dll,1017a586,library,c runtime: exception unwinding
 core.dll,1017a7ae,library,c runtime: exception unwinding
@@ -4779,6 +4779,9 @@ engine.dll,104bb240,same,"MergeLightMap: the table of 256 colours by fixed point
 engine.dll,104be710,same,"FDynamicLight::Update: every light type as ours; the texture palette's index rounds down in both builds (0x104bebf2), ours rounded to nearest: corrected"
 engine.dll,103a8df0,same,"FFrameGrid::UpdateSimulation: as ours, but the count of drops rounds down in both builds, ours rounded to nearest: corrected"
 engine.dll,1043cb60,same,"read against our source: UInteraction::execConsoleCommand, the warning about a missing master goes to GWarn in both builds (0x1043cbd8); ours wrote it to GLog"
+engine.dll,10443820,same,"checked by hand; port: packs the list only when an actor slot was emptied since the last packing"
+engine.dll,10363390,same,"checked by hand; port: searches from the end; an actor is listed once, so the index is the same"
+engine.dll,10589690,same,"checked by hand; port: with no debug draw flags the walk over the constraints is skipped, as it draws nothing"
 core.dll,1015db60,same,"read against our source: UObject::PostLoad marks only ACTION_ShowPrompt objects for text by their own name (0x1015dbca), in both builds; ours had the test inverted"
 core.dll,1015d4d0,same,"read against our source: UObject::LoadLocalized takes a placed object's text from the file of the package that holds it (0x1015d577), in both builds; ours always took the class's package"
 core.dll,10169ac0,changed,"ported: a cycle clock runs on the frame's record from tick to tick; the retail xbox build has it compiled out"

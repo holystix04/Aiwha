@@ -65,8 +65,8 @@ struct z_stream
     int data_type;
 };
 
-// 0x00020669
-static void* ZALLOC(uInt Items, uInt Size) { return malloc((size_t)Items * Size); }
+// 0x00020669. pc (core 0x10178330): cleared memory
+static void* ZALLOC(uInt Items, uInt Size) { return calloc(Items, Size); }
 // 0x00020678
 static void ZFREE(void* Ptr) { free(Ptr); }
 
