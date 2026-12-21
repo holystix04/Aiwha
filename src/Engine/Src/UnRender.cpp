@@ -1333,7 +1333,8 @@ namespace
         // 0x001a29ea
         void Simulate(FLOAT Delta)
         {
-            for (INT Drops = appRound(DropRate * Delta); Drops > 0; Drops--)
+            // pc (engine 0x103a8df0): rounded down
+            for (INT Drops = appFloor(DropRate * Delta); Drops > 0; Drops--)
             {
                 const INT X = appRand() % (SizeX - 2) + 1;
                 const INT Y = appRand() % (SizeY - 2) + 1;

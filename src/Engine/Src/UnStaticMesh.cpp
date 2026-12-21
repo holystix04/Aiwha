@@ -347,10 +347,10 @@ void AFluidSurfaceInfo::UpdateSimulation(FLOAT DeltaTime)
         AActor* Other = Touching[i];
         if (Other && Other->bDisturbFluidSurface && !Other->bDeleteMe)
         {
-            const FMatrix M = WorldToLocal();
-            const FVector V = Other->Velocity;
-            const FLOAT X = V.X * M.M[0][0] + V.Y * M.M[1][0] + V.Z * M.M[2][0];
-            const FLOAT Y = V.X * M.M[0][1] + V.Y * M.M[1][1] + V.Z * M.M[2][1];
+            // pc (engine 0x1040b0b0): only turned to the surface's axes; its draw scale has no part in the speed
+            const FCoords Local = ToLocal();
+            const FLOAT X = Other->Velocity | Local.XAxis;
+            const FLOAT Y = Other->Velocity | Local.YAxis;
             const FLOAT Speed = appSqrt(X * X + Y * Y);
             FluidPling(this, Other->Location, RippleVelocityFactor * Speed, Other->CollisionRadius);
         }
