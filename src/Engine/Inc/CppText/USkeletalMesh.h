@@ -1,6 +1,6 @@
-    // 0x00167ba4. makes one lod model from the raw mesh; a zero Rate removes the last one.
     // 0x001675b5. rebuilds the raw arrays from the data of an old package.
     void ConvertLegacyData();
+    // 0x00167ba4. makes one lod model from the raw mesh; a zero Rate removes the last one.
     void GenerateLodModel(INT Index, FLOAT Rate, FLOAT ScreenSize, INT MaxInfluences, UBOOL bReorder);
     INT                             Unknown124;
     TLazyArray<FVector>             Points;

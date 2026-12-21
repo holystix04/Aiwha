@@ -489,7 +489,7 @@ void FActorRenderData::Update()
     }
 }
 
-// 0x0010c3d5 helper: the glow added to the zones' ambient light
+// a helper of 0x0010c3d5: the glow added to the zones' ambient light
 static FLOAT ActorAmbientGlow(AActor* Actor)
 {
     AActor* LightActor = Actor;
