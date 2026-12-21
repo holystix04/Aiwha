@@ -1433,11 +1433,30 @@ void PortSaveStateCommand(UEngine* Engine, const char* Command)
         Squad += Text;
     }
     INT Actors = 0;
+    // every pawn a player controller holds: what GameInfo.Login needs to hand a loaded save's player back
+    // (no Player on the controller, health above 0, OwnerName the URL's Name)
+    std::string Players;
     for (INT i = 0; i < Game->GLevel->Actors.Num(); i++)
-        Actors += Game->GLevel->Actors[i] && !Game->GLevel->Actors[i]->bDeleteMe;
+    {
+        AActor* Actor = Game->GLevel->Actors[i];
+        Actors += Actor && !Actor->bDeleteMe;
+        APawn* Other = Cast<APawn>(Actor);
+        APlayerController* Owner = Other && !Other->bDeleteMe ? Cast<APlayerController>(Other->Controller) : nullptr;
+        if (!Owner)
+            continue;
+        char Text[200];
+        snprintf(Text, sizeof(Text), "%s%s:%s owner=%s health=%.0f player=%s%s", Players.empty() ? "" : " ", Other->GetName(), Owner->GetName(),
+            *Other->OwnerName, Other->Health, Owner->Player ? Owner->Player->GetName() : "none", Owner == PC ? " (viewport's)" : "");
+        Players += Text;
+    }
     // the difficulty in force, as the game options' SetDifficultyLevel leaves it on the player
     const FLOAT* Damage = FieldPtr<FLOAT>(PC, TEXT("DifficultyDamageModifier"));
     const BYTE* MeleeHelp = FieldPtr<BYTE>(PC, TEXT("MeleeAimingHelp"));
+    // what the controls change: the view's pitch, the weapon in hand, crouching and the field of view
+    GLog->Logf(TEXT("SaveState: %s controls pitch=%d weapon=%s crouch=%d fov=%.1f"), Command + (strncmp(Command, "STATE ", 6) ? 0 : 6),
+        PC->Rotation.Pitch & 0xffff, Pawn && Pawn->Weapon ? Pawn->Weapon->GetClass()->GetName() : TEXT("none"),
+        Pawn ? (INT)Pawn->bIsCrouched : -1, PC->FovAngle);
+    GLog->Logf(TEXT("SaveState: %s players %s"), Command + (strncmp(Command, "STATE ", 6) ? 0 : 6), Players.c_str());
     GLog->Logf(TEXT("SaveState: %s difficulty damage=%.2f melee help=%d"), Command + (strncmp(Command, "STATE ", 6) ? 0 : 6),
         Damage ? *Damage : -1.f, MeleeHelp ? (INT)*MeleeHelp : -1);
     GLog->Logf(TEXT("SaveState: %s profile=%s map=%s pos=%.0f,%.0f,%.0f yaw=%d health=%.0f shields=%.0f progress=%d time=%.1f actors=%d items=[%s] squad=[%s]"),

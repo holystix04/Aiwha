@@ -97,6 +97,10 @@ int KeyHeld(int key);
 const char* KeyName(int key);
 // the mouse's movement since the last read, in the host's raw counts (right and down positive)
 void ReadMouseMotion(float& dx, float& dy);
+// dev aid: a scripted key or mouse button (0x01, 0x02, 0x04) held down until it is let go, and scripted mouse motion
+// in raw counts, as a player's hands would give them
+void ScriptKey(int key, bool down);
+void ScriptMotion(float dx, float dy);
 // captured, the pointer is hidden and held in the window, and only motion is read
 void SetMouseCapture(bool capture);
 // the system clipboard's text, in UTF-8: replaced, and read (empty when it holds no text)

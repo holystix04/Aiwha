@@ -247,10 +247,11 @@ On Windows, `aiwha.exe` opens no console of its own. Its log goes to the console
 
 `AIWHA_*` environment variables turn on the development aids, each described where it is read in `src/Port`.
 
-Two traps in `AIWHA_EXEC_SEQ` (the console commands, clicks and keys a run is driven with, in `UnPortClient.cpp`):
+Traps and aids in `AIWHA_EXEC_SEQ` (the console commands, clicks and keys a run is driven with, in `UnPortClient.cpp`):
 
 - Its items go to the engine, which answers few console commands itself. Those the viewport or the player answers, such as `SETRES`, `AA`, `QuickSave` or a cheat, need `PLAYER` before them (`PLAYER SETRES 1280x720w`). An item nobody answers logs an `ExecSeq` warning.
-- `AIWHA_KEY_SEQ` presses keys at the SDL level, as typing would; a scripted `0x12` (Alt) held at the same time gives the others the Alt modifier, so `0x12@40-41,0x0d@40.3-40.5` is Alt+Enter. `KEY` in `AIWHA_EXEC_SEQ` is let go at once by the port's sweep of keys the keyboard no longer holds, so it cannot hold a movement key down.
+- `AIWHA_KEY_SEQ` presses keys at the SDL level, as typing would; a scripted `0x12` (Alt) held at the same time gives the others the Alt modifier, so `0x12@40-41,0x0d@40.3-40.5` is Alt+Enter. `KEY` in `AIWHA_EXEC_SEQ` is let go at once by the port's sweep of keys the keyboard no longer holds, so it cannot hold a movement key down. For that use `HOLD <key>` and `RELEASE <key>`, which hold a key as a player does until the release, `0x01`, `0x02` and `0x04` being the left, right and middle mouse buttons (`HOLD 0x57@62,RELEASE 0x57@65` walks forward for three seconds). `LOOK <x> <y>` moves the mouse by that many counts while playing, as `AIWHA_MOTION_SEQ` does; a negative `y` looks up.
+- `STATE <label>` logs what a check needs: the view's pitch, the weapon in hand, crouching and the field of view; every pawn a player controller holds, with its `OwnerName` and whether the controller has a viewport; the difficulty; and the place, health, items and squad. A loaded save gives the player back only to the pawn whose `OwnerName` is the URL's `Name`, so a map started from the command line for a save check needs `?Name=<profile>`.
 - Its times are real seconds from the first frame, as are those of `AIWHA_KEY_SEQ` and `AIWHA_MOUSE_SEQ` (which count from the program's start, about a second earlier). `AIWHA_AUTOTEST` and `AIWHA_SERVERTEST` count game seconds, which a slow load or a paused game holds back.
 
 ### Multiplayer

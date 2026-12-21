@@ -181,7 +181,7 @@ is the game's data, the same on the PC.
 | SAVE GAME: DELETE | Asks first; YES removes that save's folder and nothing else |
 | LOAD GAME (main menu): DELETE | The same |
 | LOAD GAME: pick a row by mouse, SELECT | Works: that save loads, and `STATE` reads the player back where it was saved |
-| LOAD GAME: Up and Down | Did not move the selection from the first row; Enter then loaded the first save. Mouse selection works. Not judged against the PC: the list's keys are the menu script's, and the scroll area's native key handling (`xinterface.dll` `10710530`) is reviewed as the same as the port's |
+| LOAD GAME: Up and Down | Works, as the PC's script does; what this row first saw was the pointer resting over the first row. See the third pass |
 | Dates in the lists | The save file's time. A copy made without keeping times shows the copy's time |
 
 ### Profiles
@@ -252,8 +252,110 @@ row goes round to DONE, which applies a new size.
 `AIWHA_KEY_SEQ` now gives the keys it presses the Alt modifier while a scripted `0x12` is held, so
 `0x12@37-38.5,0x0d@37.5-37.8` is Alt+Enter; before, a scripted Enter never carried Alt.
 
+## Third pass: the bindings in play, the lists' keys, texture detail and melee help
+
+On `main` after #53 and #54, on `geo_03a.ctm?Name=Audit` with the profile loaded, from about 60 s in (the player is
+free once the opening scene ends). `AIWHA_EXEC_SEQ` gained `HOLD`, `RELEASE` and `LOOK` for this (see the README), and
+`STATE` logs the pitch, the weapon, crouching, the field of view and the pawns player controllers hold.
+
+### A held key moves the player
+
+It does. W held for three seconds, from `AIWHA_KEY_SEQ` or `HOLD`, moved the player about 480 units on `geo_03a`. The
+held W that did nothing before was pressed on `GEO_01A` during its opening ride, when the player has no control.
+
+### Every default binding
+
+The bindings are the PC's `System/user.ini`, section `[Engine.Input]`. A new profile's `User.ini` only overlays that
+file, and it binds no key of its own. "Seen" comes from `STATE` (position, yaw and pitch in engine units, the weapon,
+ammunition, field of view), from the log, or from a frame.
+
+| Key | Command in `user.ini` | Pressed | Seen |
+|---|---|---|---|
+| W, Up | `MoveForward` | held 3 s | about 480 units forward |
+| S, Down | `MoveBackward` | held | backward |
+| A, Left / D, Right | `StrafeLeft` / `StrafeRight` | held | sideways |
+| Shift | `Walking` | held with W for 1 s | about 176 units, against about 420 without it |
+| Space | `Jump` | pressed | up about 91 units, then down |
+| C | `Duck` | held | crouched while held (lower view), up on release |
+| PageUp / PageDown | `TurnRight` / `TurnLeft` | held | yaw turns |
+| Insert / Delete | `LookUp` / `LookDown` | held | pitch changes |
+| Home / End | `CenterView \| ACTOR ALIGN SNAPTOFLOOR ...` | pressed | pitch back to 0 |
+| Mouse X / Y | `Axis aMouseX` / `aMouseY` | `LOOK 200 0`, `LOOK 0 -150` | yaw turned about 18,100; the view pitched up |
+| (mouse, inverted) | `InvertLook` typed, then `LOOK 0 -100` | | pitched down by 9,066, as much as it pitched up before |
+| (mouse, sensitivity) | `SetSensitivity 9` typed (default 3), then `LOOK 100 0` | | turned 27,197, three times the 9,066 at 3 |
+| 1, NumPad1 | `SwitchWeapon 4` | pressed | DC15s in hand |
+| 2, NumPad2 | `SwitchWeapon 1` | pressed | DC17m back in hand |
+| 3, 4, 5 | `SwitchWeapon 2`, `3`, `5` | pressed | no change: those groups are empty this early in the level (NumPad3 to 5 not pressed) |
+| Wheel up / down, Slash | `NextWeapon` / `PrevWeapon` | turned, pressed | the weapon changes |
+| Tab | `ToggleWeapon` | pressed | no change. In a lone game the PC's script switches to group 5, or from 5 back to 1, and group 5 is empty here |
+| Left mouse | `Fire \| onrelease StopFire` | held | the ammunition count drops (300 to 292) |
+| R | `ForceReload` | pressed | the reload is played |
+| E | `AltFire` | pressed | the melee strike is played |
+| Right mouse | `ThrowGrenade` | held 0.3 s, and 1 s | a thermal detonator thrown each time (2 to 1); the log has the enemy it killed and the squad it hurt |
+| Q | `SwitchGrenade 6` | pressed | the grenade shown on the HUD changes |
+| Z, middle mouse | `fov 0` | pressed twice | field of view 85, 50, 85 |
+| X | `ToggleHeadlamp` | pressed twice | low-light vision on, then off |
+| F, Enter | `Use \| onrelease StopUse` | pressed with nothing to use in reach | no change; not tried on a door or a panel |
+| F1 | `SetStanceOffensive` | pressed | the hand signal, and the voice line `D38_SearchAndDestroy` |
+| F2 | `SetStanceDefensive` | pressed | `D38_FormUp` |
+| F3 | `SquadEngage` | pressed | the hand signal, `D38_SecurePosition` |
+| F4 | `CancelAllMarkers` | pressed | the hand signal, no voice line: the squad's `CancelAllMarkers` (ctgame `10002a90`, reviewed same) calls out only when a member holds a marker, and none did |
+| F5 | `QuickSave` | pressed | `Audit_QuickSave` written |
+| F9 | `QuickLoad` | pressed | the quick save loaded, the player where it was saved (see below) |
+| Ctrl | `ShowGameStats` | pressed | no visible change. In a lone game the PC's script only flips the HUD's current-objective flag (`ToggleCurrentObjective`) |
+| Backslash, Equals, Minus | `ChangeHud`, `GrowHUD`, `ShrinkHUD` | pressed | no change. The PC's scripts have no command of these names, so the PC does nothing either |
+| LeftBracket / RightBracket | `InventoryPrevious` / `InventoryNext` | pressed | no visible change: they select a powerup, and there is none to select |
+| V | `SpeechMenuToggle` | pressed twice | no menu; the script logs that the player has no voice type, its own way out in a lone game |
+| T / Y | `Talk` / `TeamTalk` | pressed | nothing: the PC's console script opens a chat line only in a network game |
+| F7 | `SwitchTeam` | pressed | no change in a lone game |
+| F8 | `ToggleSpectatorMode` | pressed twice | no change in a lone game |
+| PrintScrn | `shot` | pressed | `ScreenShots/Shot00000.png` written beside the copy's `System` folder |
+| ~ | the console key | pressed, then Escape | the console opened over the top half, and closed |
+| Escape, Pause | `ShowMenu` | pressed, then Escape | the pause menu opened, and closed. Closing it with Escape logs a script warning, `Console.Menuing.KeyEvent` reading a menu that is gone (not compared with the PC) |
+
+A quick load gives the player back. The engine script's `GameInfo.Login` hands a loaded save's player controller back
+only when the pawn's `OwnerName` is the `Name=` in the URL. A map started from the command line without `?Name=` is
+owned by "Player", so a quick load as "Audit" got a fresh player at the start. With `?Name=Audit`, as the menus start
+the campaign, the player came back where it was saved, with the same yaw and health.
+
+### The lists' Up and Down
+
+| List | Result |
+|---|---|
+| LOAD GAME | Works. With AutoSave, `Geonosis_0` and `Geonosis_1` listed, Down three times, then Up, then Enter loaded `Geonosis_0`. The PC's `CTLoadGameMenu` takes its PC path (`IsOnConsole`, core `10137300`, is 0 on the PC). With nothing selected, Down focuses the first row; it moves from the row drawn as focused; from the last row it goes to SELECT. The first pass saw no movement because the pointer was resting over the first row, which keeps the focus there |
+| SAVE GAME | The same script and natives as LOAD GAME |
+| Profiles | Works: Down moves through the profiles |
+| Multiplayer: servers, maps | `MenuLanGames`, the GameSpy browsers, `MenuCreateGame` and `MenuSelectMaps` have no Up or Down of their own (the browsers' key handler takes R, J, F and S only), so the keys reach the scroll area's native (`xinterface.dll` `10710530`) and the native focus walk, all reviewed same. The map lists moved by keyboard in the second pass; the server list was not run, as it needs a server |
+
+The new profile's name screen: Enter after typing the name. The name box has no select handler of its own. The edit
+box's native (`1070fd50`, same) moves the focus down with `FocusOnNextWidget` (`1070e190`, `1070f260`, same). BACK
+and OK sit mirror-placed below the box, equally far from it, so the nearest one is a tie and rounding picks it. At
+1024x768 the first Enter lands on OK and the second makes the profile. At 1280x720 it lands on BACK, and a second Enter
+leaves without making one. The PC runs the same widget walk on the same coordinates, so this is not a difference in
+the port.
+
+### Texture detail in a level
+
+Changed from HIGH to LOWEST in the pause menu's Options › Graphics, then DONE, which asks, and YES. All five
+`TextureDetail*` keys were saved as `Lower`. The textures did not change at once: frames of the same still view before
+the change and after YES match, and a sharpness measure (the spread of a Laplacian over the same crop) read 0.0402
+both times. After the same map was opened again they were plainly softer, and the measure read 0.0266. So on the port
+a texture change shows at the next map.
+
+In the PC's `CTGraphicsOptionsPCMenu`, texture quality is an option that is applied (it shows APPLY). It is not one of
+the two options (4 and 8) that raise the notice saying the game must be restarted for the change to take effect. So
+the menu presents it as taking effect when applied. The change goes through `SetTextureDetail` (engine `103edfb0`,
+reviewed same), which only stores the new levels on the client, and nothing in the menu's scripts asks the renderer
+to drop its textures. Whether the PC's Direct3D device reloads its textures at once on its own was not checked.
+
+### Melee aiming help
+
+`MeleeAimingHelp` is a config byte on the player in the PC's Engine package, and the game's ini gives `0.75`. A byte
+property reads its text with `UByteProperty::ImportText` (core `10167da0`, reviewed same), which takes the leading
+digits as a whole number, so `0.75` becomes 0. The PC reads 0 at every difficulty too.
+
 ## Not done
 
 A click with a real pointer full screen (see "Full screen": the compositor used gives no motion to a locked
-pointer), whether a texture detail change shows in a level once #46 is in, and the multiplayer screens' BEGIN and
-dedicated server again (driven with #26 and #42).
+pointer), and the multiplayer screens' BEGIN and dedicated server again (driven with #26 and #42). Use on a door or a
+panel. The server list's keys with a server listed.

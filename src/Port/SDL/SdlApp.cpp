@@ -718,11 +718,40 @@ bool port::QuitRequested()
     return GQuitRequested;
 }
 
+// dev aid: the keys and mouse buttons AIWHA_EXEC_SEQ's HOLD holds (UnPortClient.cpp), until its RELEASE
+static bool GScriptKeys[256];
+static int GScriptButtons;
+
+void port::ScriptKey(int key, bool down)
+{
+    if (key <= 0 || key >= 256)
+        return;
+    std::lock_guard<std::mutex> Guard(GInputLock);
+    GScriptKeys[key] = down;
+    const int Button = key == 0x01 ? MOUSE_Left : key == 0x02 ? MOUSE_Right : key == 0x04 ? MOUSE_Middle : 0;
+    if (Button)
+    {
+        // the buttons are read with the pointer, as the host's are
+        GScriptButtons = down ? GScriptButtons | Button : GScriptButtons & ~Button;
+        return;
+    }
+    if (GKeyQueue.size() < 512)
+        GKeyQueue.push_back({down ? KEY_Down : KEY_Up, key, false});
+}
+
+void port::ScriptMotion(float dx, float dy)
+{
+    std::lock_guard<std::mutex> Guard(GInputLock);
+    GMotionX += dx;
+    GMotionY += dy;
+}
+
 void port::ReadMouse(MouseState* state)
 {
     {
         std::lock_guard<std::mutex> Guard(GInputLock);
         *state = GMouse;
+        state->Buttons |= GScriptButtons;
         GMouse.Wheel = 0;
     }
     // dev aid: AIWHA_MOUSE_SEQ="0.5,0.4@30-31,0.5,0.4:l@31-31.2" puts the pointer at x,y of the image between two
@@ -830,6 +859,8 @@ bool port::ReadKeyEvent(KeyEvent* event)
 
 int port::KeyHeld(int key)
 {
+    if (key > 0 && key < 256 && GScriptKeys[key])
+        return 1;
     for (const FKeySeqItem& Item : KeySequence())
     {
         if (Item.Key == key && Item.Down)
