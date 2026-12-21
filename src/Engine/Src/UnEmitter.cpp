@@ -83,6 +83,8 @@ INT USkeletalMeshInstance::GetMeshJointsAndNormals(AActor* Owner, TArray<FVector
     USkeletalMesh* SkelMesh = static_cast<USkeletalMesh*>(Mesh);
     if (SkelMesh->LODModels.Num() == 0)
     {
+        // pc (engine 0x10509c10): the last mesh's joints are dropped, so no particle spawns on them
+        Result->Empty();
         GLog->Logf(TEXT("Error - no prepared LOD model data available to extract joint positions from."));
         return 0;
     }

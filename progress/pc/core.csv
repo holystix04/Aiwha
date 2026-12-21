@@ -1425,7 +1425,7 @@ address,size,status,xbox,how,name
 1011d2c6,29,library,,,Catch@1011d2c6
 1011d2f0,7,inline,,"reviewed: an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it",FUN_1011d2f0
 1011d300,51,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: as our source; the xbox inlines it everywhere","UField::UField(enum ENativeConstructor, class UClass *, char const *, char const *, unsigned long)"
-1011d340,46,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: as our source; the xbox inlines it everywhere","UField::UField(enum EStaticConstructor, char const *, char const *, unsigned long)"
+1011d340,46,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: a constructor our source does not have; ours builds its core classes with the others","UField::UField(enum EStaticConstructor, char const *, char const *, unsigned long)"
 1011d370,25,same,00099768,name,virtual UField::GetOwnerClass(void)
 1011d390,1,same,00052bf0,vtable,virtual UField::Bind(void)
 1011d3a0,74,same,0009977a,name,virtual UField::PostLoad(void)
@@ -1522,7 +1522,7 @@ address,size,status,xbox,how,name
 101208b5,44,library,,,Catch@101208b5
 10120980,33,inline,,reviewed: compiler-generated deleting destructor,FUN_10120980
 101209b0,98,same,00099bc2,calls,"UStruct::UStruct(enum ENativeConstructor, int, char const *, char const *, unsigned long, class UStruct *)"
-10120a20,86,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: as our source; the xbox inlines it everywhere","UStruct::UStruct(enum EStaticConstructor, int, char const *, char const *, unsigned long)"
+10120a20,86,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: a constructor our source does not have; ours builds its core classes with the others","UStruct::UStruct(enum EStaticConstructor, int, char const *, char const *, unsigned long)"
 10120a80,130,same,00099c1b,name,UStruct::UStruct(class UStruct *)
 10120b10,79,same,00099c8a,name,virtual UClass::PostLoad(void)
 10120b5f,20,library,,,Catch@10120b5f
@@ -1621,7 +1621,7 @@ address,size,status,xbox,how,name
 1012396d,53,library,,,Catch@1012396d
 101239c0,35,same,0009a5f0,name,UState::UState(class UState *)
 101239f0,89,same,0009a60f,alike,"UState::UState(enum ENativeConstructor, int, char const *, char const *, unsigned long, class UState *)"
-10123a50,129,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: as our source; the xbox inlines it everywhere","UState::UState(enum EStaticConstructor, int, char const *, char const *, unsigned long)"
+10123a50,129,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: a constructor our source does not have; ours builds its core classes with the others","UState::UState(enum EStaticConstructor, int, char const *, char const *, unsigned long)"
 10123ae0,94,same,0009a660,name,virtual UState::Destroy(void)
 10123b3e,20,library,,,Catch@10123b3e
 10123b52,29,library,,,Catch@10123b52
@@ -1701,7 +1701,7 @@ address,size,status,xbox,how,name
 10126200,1388,same,0009bb55,"name: calls 20/17; reviewed: checked by hand: as ours, with the <Super>Defaults classes from the Properties package; the pc keeps Dependencies and PackageImports, which we read and discard, since nothing in the game reads them",virtual UClass::Serialize(class FArchive &)
 1012676c,20,library,,,Catch@1012676c
 10126780,52,library,,,Catch@10126780
-101267c0,354,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: as our source; the xbox inlines it everywhere",UClass::UClass(class UClass *)
+101267c0,354,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: a constructor our source does not have; ours builds its core classes with the others",UClass::UClass(class UClass *)
 10126922,20,library,,,Catch@10126922
 10126936,51,library,,,Catch@10126936
 10126970,270,unused,,nothing reaches it,UClass::AddSubclass(class UClass *)
@@ -2783,7 +2783,7 @@ address,size,status,xbox,how,name
 101546d0,50,inline,,inlined into ALevelInfo::Reachable on the Xbox,"UBitArray2D::Get(unsigned long, unsigned long)"
 10154710,77,inline,,inlined into ConnectRegions on the Xbox,"UBitArray2D::Set(unsigned long, unsigned long, int)"
 10154760,136,same,000a60ac,name,UBitArray2D::DebugPrint(void)
-10154800,83,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: as our source; the xbox inlines it everywhere","UObject::UObject(enum EStaticConstructor, char const *, char const *, unsigned long)"
+10154800,83,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: a constructor our source does not have; ours builds its core classes with the others","UObject::UObject(enum EStaticConstructor, char const *, char const *, unsigned long)"
 10154860,50,same,000230f5,calls,UObject::GetPackage(void)
 101548a0,29,same,00023172,name: code 0.20; reviewed: same calls and fields up to inlining; the builds compile it differently,virtual UObject::IsDefaultValue(struct FPropertyInstance const &)
 101548c0,77,same,00022d33,name; reviewed: same calls and fields up to inlining; the builds compile it differently,"UObject::FindFunction(class FName, int)"
@@ -3178,7 +3178,7 @@ address,size,status,xbox,how,name
 10160c50,130,same,00028bef,name: code 0.50; reviewed: same calls and strings; editor and commandlet export code,UTextBufferFactory::FactoryCreateText
 10160cd2,20,library,,,Catch@10160cd2
 10160ce6,29,library,,,Catch@10160ce6
-10160d10,99,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: as our source; the xbox inlines it everywhere","UObject::UObject(enum EInPlaceConstructor, class UClass *, class UObject *, class FName, unsigned long)"
+10160d10,99,same,,"in our source, but no Xbox function matched; nothing reaches it; reviewed: checked by hand: a constructor our source does not have; ours builds its core classes with the others","UObject::UObject(enum EInPlaceConstructor, class UClass *, class UObject *, class FName, unsigned long)"
 10160d73,20,library,,,Catch@10160d73
 10160d87,29,library,,,Catch@10160d87
 10160db0,1082,same,00028c2e,name,"UObject::SaveConfig(unsigned long, char const *, char const *)"

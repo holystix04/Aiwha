@@ -251,7 +251,8 @@ ULinkerLoad::ULinkerLoad(UObject* InParent, const TCHAR* InFilename, DWORD InLoa
     {
         // the xbox asks before loading old packages; with no one to ask, the port refuses
         GWarn->Logf(LocalizeError(TEXT("OldVersion"), TEXT("Core")), *Filename);
-        appThrowf(LocalizeError(TEXT("Aborted"), TEXT("Core")));
+        // pc (core 0x10142040): the error is the version's own, not the one for a broken file
+        appThrowf(TEXT("%s"), LocalizeError(TEXT("OldVersion"), TEXT("Core")));
     }
 
     ImportMap.Empty(Summary.ImportCount);
