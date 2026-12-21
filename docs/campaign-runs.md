@@ -115,9 +115,9 @@ On the main menu the game's own heap holds steady at 313 MB, measured in a separ
 
 ## Also seen
 
-- **One Karma `SimError`,** with one `BADCHOL`, on `yyy_04f` at 45 seconds, in the fight at the first door. The earlier run had one on `yyy_05b`. This build has #135 and #160, so none was expected.
+- **One Karma `SimError`,** with one `BADCHOL`, on `yyy_04f` at 45 seconds, in the fight at the first door. The earlier run had one on `yyy_05b`. This build has #135 and #160, so none was expected. It is the PC's own fault, and #135 only makes it rarer: see [findings.md](findings.md#the-droid-that-breaks-karmas-solver-on-yyy_04f).
   - It is rare and not new with #160: the first minute of `yyy_04f` gave it in 1 of 12 runs on `58949aa`, which is before #160. With #160 (`eed5a76`), 1 of 3 whole runs of the map had it, and 1 of 11 different runs of the first minute.
-  - In that last run, which also logged the objects involved, it was a single battle droid falling apart: 12 bodies and 21 constraints, one body spinning at 263 radians a second. The game then stops that droid's parts, as the PC's does, and plays on.
+  - In that last run, which also logged the objects involved, it was a single battle droid falling apart: 12 bodies and 21 constraints, one body spinning at 263 radians a second. The game then removes that droid, as the PC's does, and plays on.
   - That run can be repeated. At a fixed step a run's random numbers come only from the second it starts in, and with the clock held at 1797876620 it gives the same error at 23.7 seconds. Why the droid's constraints fail there is not known.
 - **One OpenAL error,** "Invalid Value" before `PlaySound`. In the earlier run it came on `pro`; this time `pro` had none and it came on `yyy_06a`, at about 805 seconds, in a fight. The log does not name the call that left it.
 - **No death under god mode.** The earlier run had one on `geo_05a`, most likely from a mover that crushed the player. It did not come back.
