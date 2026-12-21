@@ -2028,6 +2028,12 @@ struct FAutopilot
             {
                 G.Target->eventTakeDamage(1000000.f, Player, G.Target->Location, FVector(0, 0, 0), Damage, NAME_None);
                 Count++;
+                if (Alive(G.Target))
+                {
+                    INT* PropHealth = Is(G.Target, "Prop") ? Field<INT>(G.Target, TEXT("Health")) : nullptr;
+                    GLog->Logf(TEXT("AT: drive kill left %s whole: state %s health %d"), G.Target->GetName(), StateOf(G.Target),
+                               PropHealth ? *PropHealth : (Is(G.Target, "Pawn") ? (INT)static_cast<APawn*>(G.Target)->Health : -1));
+                }
             }
         }
         // a squad that is shot at breaks off a marker again and again: what is around it goes too
