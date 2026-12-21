@@ -156,7 +156,7 @@ ctest --test-dir build
 
 On Windows, use `cmake -S . -B build -A x64`, with `-T ClangCL` for clang-cl.
 
-For finding faults, `-DAIWHA_ASAN=ON` builds with AddressSanitizer and `-DAIWHA_UBSAN=ON` with UndefinedBehaviorSanitizer (GCC and Clang, best each in its own build folder). Run it with `ASAN_OPTIONS=detect_leaks=0`, since the engine leaves much of its memory to the end of the process. It stops at the first fault it finds; add `halt_on_error=0` to go on past one. UndefinedBehaviorSanitizer logs each fault and goes on; `UBSAN_OPTIONS=print_stacktrace=1` adds the stack. A sanitized game runs several times slower.
+For finding faults, `-DAIWHA_ASAN=ON` builds with AddressSanitizer and `-DAIWHA_UBSAN=ON` with UndefinedBehaviorSanitizer (GCC and Clang, best each in its own build folder). Run it with `ASAN_OPTIONS=detect_leaks=0`, since the engine leaves much of its memory to the end of the process. It stops at the first fault it finds; add `halt_on_error=0` to go on past one. UndefinedBehaviorSanitizer logs each fault and goes on, and leaves out its vptr check, which the engine's objects cannot pass, since they are made in raw memory and get their virtual table later; `UBSAN_OPTIONS=print_stacktrace=1` adds the stack. A sanitized game runs several times slower.
 
 If SDL3, OpenAL Soft or libvorbis is not installed, add `-DAIWHA_FETCH_DEPS=ON` to download and build them. Without SDL3, or with `-DAIWHA_HEADLESS=ON`, the game builds with no window or sound, which is enough for a server. Without OpenAL Soft or libvorbis, the PC version is silent.
 
