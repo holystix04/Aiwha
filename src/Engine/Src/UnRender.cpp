@@ -5919,7 +5919,7 @@ void FPlayerSceneNode::Render(FRenderInterface* RI)
             if (Viewport->Actor->myHUD)
             {
                 Viewport->Actor->myHUD->eventPostRender(Viewport->Canvas);
-                Viewport->Actor->myHUD->eventPostRenderMenus(Viewport->Canvas);
+                Viewport->Canvas->PortWholeView([&] { Viewport->Actor->myHUD->eventPostRenderMenus(Viewport->Canvas); });
             }
             Viewport->Canvas->Flush();
             GUglyHackFlags &= ~1;
@@ -5973,7 +5973,7 @@ void FPlayerSceneNode::Render(FRenderInterface* RI)
         Actor->myHUD->eventPostRender(Viewport->Canvas);
     }
     if (Actor->myHUD)
-        Actor->myHUD->eventPostRenderMenus(Viewport->Canvas);
+        Viewport->Canvas->PortWholeView([&] { Actor->myHUD->eventPostRenderMenus(Viewport->Canvas); });
     if (Actor->RendMap == 8)
         DrawOverdrawLegend(Viewport, RI);
     if (bUseFrameFX && !FSAA)

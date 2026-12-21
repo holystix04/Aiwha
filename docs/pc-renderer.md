@@ -141,7 +141,8 @@ it premultiplied, and an alpha blended entry (2) fades to black in fog, where a 
 - The frame targets, the camera's wide view and the 2D layout take their size from the viewport. Before, they took
   the client's windowed size, as the Xbox did, which full screen need not have: the port starts full screen at the
   desktop's size and keeps a 1024x768 window, so the world was drawn at 1024x768 in the 4:3 view and stretched over
-  the screen.
+  the screen. The menus are laid out over the whole view, as on the PC
+  ([pc-menus.md](pc-menus.md), "On a wide screen").
 - `Init` reads `CanDoDistortionEffects` from `[WinDrv.WindowsClient]`: 1 lets the vision modes use their full
   distortion shaders (`URenderDevice` `0x60`), -1 forbids them, anything else leaves what the card's caps decided.
   The port always allows them and does not read the key, which the release's ini does not set.

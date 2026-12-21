@@ -2837,16 +2837,9 @@ void AMenuBase::DrawMenu(UCanvas* Canvas, UBOOL bInFocus)
     NormalToScreenScaleY = Canvas->ClipY * ResScaleY;
     ScreenToNormalScaleX = 1.f / NormalToScreenScaleX;
     ScreenToNormalScaleY = 1.f / NormalToScreenScaleY;
-    // port: a menu re-anchors on a wide screen apart from the hud under it
-    FCanvasUtil* Util = Canvas->pCanvasUtil;
-    const INT OldLayer = Util ? Util->PortLayer : 0;
-    if (Util)
-        Util->PortSetLayer(1);
     for (INT Pass = 0; DrawMenu(Canvas, GetClass(), (BYTE*)this, Pass); Pass++)
     {
     }
-    if (Util)
-        Util->PortSetLayer(OldLayer);
     // the pc (0x1070af50) draws its own cursor, and the widget under it takes the focus. the xbox has an empty function.
     const UBOOL bCursor = bShowMouseCursor && !bHideMouseCursor && bInFocus;
     if (bCursor && !GIsLoadingLevel && MouseCursorTexture)

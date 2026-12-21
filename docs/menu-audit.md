@@ -78,7 +78,7 @@ PC wrote.
 | APPLY, NO | Works: back to 1024x768 |
 | APPLY, the countdown runs out | Works: back to 1024x768 |
 | DONE with a new size not applied | Works: DONE applies it and asks with the same countdown |
-| A wide size (`PLAYER SETRES 1280x720w`, `1920x1080w`) | Draws at that size, but see the fault below. The offscreen desktop is 4:3, so the list itself offers no wide size here |
+| A wide size (`PLAYER SETRES 1280x720w`, `1920x1080w`) | Draws at that size, and is right since the fault below was fixed. The offscreen desktop is 4:3, so the list itself offers no wide size here |
 | Full screen (`PLAYER TOGGLEFULLSCREEN`) | Works: full screen is the desktop's 1024x768, and toggling back returns to 1920x1080 in a window |
 | SET RECOMMENDED | Not done |
 
@@ -132,13 +132,15 @@ Closing the pause menu with Escape logs `Accessed None: CurMenu` from `Console.M
 
 ## Faults
 
-1. **The menus at a wide size come apart** (engine, the 2D layout that #48 adds to `UCanvas::Update` in
-   `src/Engine/Src/UnCanvas.cpp`). Steps: in the menus, `PLAYER SETRES 1280x720w` (or `1920x1080w`), open OPTIONS. The
-   main menu still looks right, but on the option screens the pieces of one widget land in different places: the
-   tabs' highlight bars start to the right of their labels (the first letter of GAME sits outside its bar), the
-   panel's fill shows darker vertical bands near both sides and a band outside its right edge, and the value boxes
-   stand away from their arrows. At 640x480 and 1024x768 (4:3) every screen is right. Left for the agent who owns
-   that layout.
+1. **The menus at a wide size came apart** (engine, the 2D layout of `UCanvas::Update` in
+   `src/Engine/Src/UnCanvas.cpp`; fixed since). Steps: in the menus, `PLAYER SETRES 1280x720w` (or `1920x1080w`), open
+   OPTIONS. The main menu still looks right, but on the option screens the pieces of one widget land in different
+   places: the tabs' highlight bars start to the right of their labels (the first letter of GAME sits outside its
+   bar), the panel's fill shows darker vertical bands near both sides and a band outside its right edge, and the value
+   boxes stand away from their arrows. At 640x480 and 1024x768 (4:3) every screen is right. The fault was older than
+   #48: the port moved touching pieces of 2D in blocks, which suited the HUD but not a screen whose panels and tabs
+   all touch. The menus now stretch over the whole view, as the PC's do ([pc-menus.md](pc-menus.md), "On a wide
+   screen").
 
 No fault in the port's own code (`src/Port`) was found in what this pass reached.
 

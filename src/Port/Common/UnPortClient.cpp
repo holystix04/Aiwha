@@ -1281,11 +1281,8 @@ void UPortViewport::PumpPCMessages()
         return;
     HostMouseX = Mouse.X;
     HostMouseY = Mouse.Y;
-    FLOAT X = Mouse.X * Client->ImageX - Unknown88;
+    const FLOAT X = Mouse.X * Client->ImageX - Unknown88;
     const FLOAT Y = Mouse.Y * Client->ImageY - Unknown8C;
-    // the 2D is laid out in a 4:3 width and re-anchored on a wide screen
-    if (Canvas && Canvas->pCanvasUtil)
-        X = Canvas->pCanvasUtil->PortScreenToLayoutX(X, Y);
     if (X != WindowsMouseX || Y != WindowsMouseY)
         Client->Engine->MousePosition(this, Mouse.Buttons, X, Y);
 }
