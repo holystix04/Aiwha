@@ -1909,7 +1909,7 @@ struct FAutopilot
                     {
                         const FVector Front = At + FRotator(0, (k % 16) * 4096, 0).Vector() * (150.f + 50.f * static_cast<FLOAT>(k / 16));
                         Level->SingleLineCheck(Hit, Player, Front - FVector(0.f, 0.f, 250.f), Front, 0x86, FVector(20.f, 20.f, 2.f));
-                        if (!Hit.Actor || Hit.Location.Z < Top - 95.f || Hit.Location.Z > Floor + 95.f)
+                        if (!Hit.Actor || Hit.Location.Z < Top - 105.f || Hit.Location.Z > Floor + 105.f)
                             continue;
                         Level->SingleLineCheck(Hit, Player, At, Front, 0x86, FVector(20.f, 20.f, 20.f));
                         if (Hit.Actor && Hit.Actor != Icon)
@@ -3250,6 +3250,9 @@ struct FAutopilot
                 Key(KEY_Use, false);
                 GLog->Logf(TEXT("AT: drive revived %s up=%d after %.1f s targettype=%d"), Target->GetClass()->GetName(), (INT)bUp, Now - UseSince, (INT)PC->TargetType);
                 NextRevive = Now + (bUp ? 0.0 : 30.0);
+                // time spent on the squad is no standstill
+                if (bUp)
+                    HarmAt = Now;
                 Goal = FGoal();
                 GoalKey.clear();
                 return;
