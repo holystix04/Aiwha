@@ -291,6 +291,13 @@ struct FAutopilot
         GLog->Logf(TEXT("AT: drive level %s"), MapName.c_str());
     }
 
+    // in the player's list of what it touches, as ServerUse walks it
+    bool Touches(AActor* Actor)
+    {
+        INT Index = 0;
+        return Player && Player->Touching.FindItem(Actor, Index);
+    }
+
     bool Alive(AActor* Actor)
     {
         if (!Actor || Actor->bDeleteMe)
@@ -1819,7 +1826,9 @@ struct FAutopilot
         // a charge that is set is nothing to stand beside
         if (Marked && Marked->SquadMarker && !strcmp(StateOf(Marked->SquadMarker), "Completed"))
             Marked = nullptr;
-        const bool bUse = Marked && (Is(Marked, "UseTrigger") || Is(Marked, "SquadMarker") || (Is(Marked, "ActivateItem") && BoolOf(Marked, TEXT("bIsUsable"))));
+        // a pickup is used too: touching it gives only more of what the player already carries (Pickup.Touch)
+        const bool bUse = Marked && (Is(Marked, "UseTrigger") || Is(Marked, "SquadMarker") || Is(Marked, "Pickup") ||
+                                     (Is(Marked, "ActivateItem") && BoolOf(Marked, TEXT("bIsUsable"))));
         // given up on a minute ago at most, as the scripts' goals are: on ras_04d the last terminal's marker was tried
         // while a script still held it Disabled, and the tracker never went back to it once it was on
         const auto GivenLately = [&](const std::string& Key) { auto It = Given.find(Key); return It != Given.end() && Now - It->second < 60.0; };
@@ -3277,6 +3286,8 @@ struct FAutopilot
                           : Goal.Kind == FGoal::Use && IsSet(Target) ? (CanSee(Target, Target->Location) && !Untargeted.count(Target) ? 900.f : 250.f)
                           // CTPlayer.SelectTargetType offers a turret within 160 units of it or 128 of its gunner's spot
                           : Goal.Kind == FGoal::Use && Is(Target, "Turret") ? 150.f
+                          // PlayerController.ServerUse takes a pickup only from what the pawn touches
+                          : Goal.Kind == FGoal::Use && Is(Target, "Pickup") ? 0.f
                           : Goal.Kind == FGoal::Use ? 110.f + Target->CollisionRadius
                           : Goal.Kind == FGoal::Revive ? 110.f + Target->CollisionRadius
                           : Goal.Kind == FGoal::Near ? 200.f
@@ -3316,7 +3327,8 @@ struct FAutopilot
                 SeenSince = Now;
         }
         const bool bThere = Goal.Kind == FGoal::See ? bSeen : Goal.Kind != FGoal::Touch && Goal.Kind != FGoal::Exit &&
-                            (Dist < Reach || (Is(Target, "Turret") && Goal.Kind == FGoal::Use && (PlaceOf(Target) - Player->Location).Size() < 100.f) || (Goal.Kind == FGoal::Near && Flat < 260.f && fabsf(Target->Location.Z - Player->Location.Z) < 300.f)) &&
+                            (Dist < Reach || (Is(Target, "Turret") && Goal.Kind == FGoal::Use && (PlaceOf(Target) - Player->Location).Size() < 100.f) ||
+                             (Is(Target, "Pickup") && Goal.Kind == FGoal::Use && Touches(Target)) || (Goal.Kind == FGoal::Near && Flat < 260.f && fabsf(Target->Location.Z - Player->Location.Z) < 300.f)) &&
                             (Goal.Kind != FGoal::Kill || (Is(Target, "Prop") ? CanHit(Target) : CanSee(Target, Target->Location)));
 
         // shots at a thing that do nothing hit something nearer, such as the sill below the eye's line: up to what the
@@ -3443,6 +3455,24 @@ struct FAutopilot
                         Done.insert(Target);
                     Goal = FGoal();
                     GoalKey.clear();
+                }
+                return;
+            }
+            if (Is(Target, "Pickup"))
+            {
+                // CTPlayer.Use passes a press on to ServerUse only when the player's target is none of the things a
+                // press goes to instead (an enemy, 7, has the squad engage it); looking at the pickup makes it the
+                // target (6). Taken, it is gone
+                View = (Target->Location - Eye()).Rotation();
+                PC->SetRotation(FRotator(View.Pitch, View.Yaw, 0));
+                const BYTE Type = PC->TargetType;
+                Key(KEY_Use, (Type == 0 || Type == 1 || Type == 6 || Type == 10) && fmod(Now - UseSince, 1.0) < 0.3);
+                if (Now - UseSince > 8.0)
+                {
+                    Key(KEY_Use, false);
+                    GLog->Logf(TEXT("AT: drive untaken %s targettype=%d"), Target->GetName(), (INT)Type);
+                    GiveUp("not taken");
+                    UseSince = 0.0;
                 }
                 return;
             }
