@@ -2220,6 +2220,14 @@ struct FAutopilot
                     GLog->Logf(TEXT("AT: drive no path to %s: as far as the links go, to %s rather than %s"), GoalKey.c_str(), Along->GetName(), End->GetName());
                 End = Along;
             }
+            // and no chain of links leads there either: not back to a node that leaves the player further from the goal
+            // than it already is, but straight on (RAS_01B's start corridor, where the only node is the player start)
+            else if (Off(End, Dest) > Dist2D(Player->Location, Dest) + 3.f * fabsf(Player->Location.Z - Dest.Z))
+            {
+                if (NoSightSaid.insert(GoalKey + "/straight").second)
+                    GLog->Logf(TEXT("AT: drive no path to %s and no links towards it: straight on, not back to %s"), GoalKey.c_str(), End->GetName());
+                End = nullptr;
+            }
         // where the paths end short of an exit the game's own icon shows the way out: over crates that only a player
         // climbs (yyy_06b). from a node with a clear way at the height of a jump to a place before it, from where one more
         // jump is enough
