@@ -34,13 +34,13 @@ namespace
         return Result;
     }
 
-    // 0x000c559d
+    // 0x000c559d, pc FRangeVector::operator* (core 0x1011f4d0). both builds make Z out of Y's range.
     FRangeVector RangeScale(const FRangeVector& A, FLOAT Scale)
     {
         FRangeVector Result;
         Result.X = SortedRange(A.X.Min * Scale, A.X.Max * Scale);
         Result.Y = SortedRange(A.Y.Min * Scale, A.Y.Max * Scale);
-        Result.Z = SortedRange(A.Z.Min * Scale, A.Z.Max * Scale);
+        Result.Z = SortedRange(A.Y.Min * Scale, A.Y.Max * Scale);
         return Result;
     }
 

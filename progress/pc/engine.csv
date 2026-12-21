@@ -9423,7 +9423,7 @@ address,size,status,xbox,how,name
 1040b030,62,same,000a2bdf,vtable,virtual AFluidSurfaceInfo::Spawned(void)
 1040b06e,20,library,,,Catch@1040b06e
 1040b082,30,library,,,Catch@1040b082
-1040b0b0,2439,same,000a2be4,"name: floats +9.58753e-05 +0.3 +0.259807; calls 5/4; vcalls +0xe4; reviewed: same in game. the noise count rounds down, the same as truncation for counts that are not negative. constants 6, 4 and 2 match. the pc adds an editor-only test ripple (GIsEditor and bit 0x2ac&1). editor-only, not ported",AFluidSurfaceInfo::UpdateSimulation(float)
+1040b0b0,2439,same,000a2be4,"name: floats +9.58753e-05 +0.3 +0.259807; calls 5/4; vcalls +0xe4; reviewed: same in game. the noise count rounds down, the same as truncation for counts that are not negative. constants 6, 4 and 2 match. the pc adds an editor-only test ripple (GIsEditor and bit 0x2ac&1). editor-only, not ported. our-source fix: the step's cycles go into the count of the Simulate record (0x1040ba46); ours put them into its last shown time",AFluidSurfaceInfo::UpdateSimulation(float)
 1040b4e8,20,library,,,Catch@1040b4e8
 1040b4fc,30,library,,,Catch@1040b4fc
 1040ba70,374,same,000a3914,name,"virtual AFluidSurfaceInfo::Tick(float, enum ELevelTick)"

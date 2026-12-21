@@ -161,6 +161,7 @@ core,1011d690,virtual UFunction::PostLoad(void),#119,as ours
 core,1011e480,virtual ULinkerLoad::operator<<(class FName &),#95,as ours
 core,1011f150,FRangeVector::operator+(class FRangeVector const &) const,#119,as ours
 core,1011f230,FRangeVector::operator-(class FRangeVector const &) const,#119,as ours
+core,1011f4d0,FRangeVector::operator*(float) const,#119,fixed
 core,1011fa30,FBox::operator+=(class FVector const &),#119,as ours
 core,1011fb40,FBox::operator+=(class FBox const &),#119,as ours
 core,1011fc40,FBox::TransformBy(class FCoords const &) const,#119,as ours
@@ -3158,7 +3159,7 @@ engine,1040aeb0,virtual AFluidSurfaceInfo::PostLoad(void),#109,as ours
 engine,1040af30,virtual AFluidSurfaceInfo::PostEditChange(void),#109,as ours
 engine,1040afb0,virtual AFluidSurfaceInfo::PostEditMove(void),#109,as ours
 engine,1040b030,virtual AFluidSurfaceInfo::Spawned(void),#74 #109,as ours
-engine,1040b0b0,AFluidSurfaceInfo::UpdateSimulation(float),#25 #74 #109,fixed
+engine,1040b0b0,AFluidSurfaceInfo::UpdateSimulation(float),#25 #74 #109 #119,fixed
 engine,1040ba70,"virtual AFluidSurfaceInfo::Tick(float, enum ELevelTick)",#74 #109,as ours
 engine,1040bc20,virtual AFluidSurfaceOscillator::PostEditChange(void),#109,as ours
 engine,1040bd40,virtual AFluidSurfaceOscillator::Destroy(void),#109,as ours

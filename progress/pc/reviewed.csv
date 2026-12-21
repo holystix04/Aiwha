@@ -2935,7 +2935,7 @@ engine.dll,10407500,same,"editor-only: ATerrainInfo::CheckForErrors runs the sam
 engine.dll,104077d0,same,"editor-only: ANavigationPoint::CheckForErrors runs the same map checks"
 engine.dll,10407c70,same,"serialiser: UFluidSurfacePrimitive::Serialize only calls UPrimitive::Serialize. the xbox's 0x000a0a50 jumps there"
 engine.dll,1040a3a0,same,"checked by hand: AFluidSurfaceInfo::Pling uses the same radius test (> 0.01), hex row spacing (0.866025) and reciprocal square root. the pc calls PlingVertex out of line"
-engine.dll,1040b0b0,same,"same in game. the noise count rounds down, the same as truncation for counts that are not negative. constants 6, 4 and 2 match. the pc adds an editor-only test ripple (GIsEditor and bit 0x2ac&1). editor-only, not ported"
+engine.dll,1040b0b0,same,"same in game. the noise count rounds down, the same as truncation for counts that are not negative. constants 6, 4 and 2 match. the pc adds an editor-only test ripple (GIsEditor and bit 0x2ac&1). editor-only, not ported. our-source fix: the step's cycles go into the count of the Simulate record (0x1040ba46); ours put them into its last shown time"
 engine.dll,10410570,same,"collision: FPoly::SplitWithPlaneFast uses the same +-0.25 thresholds and the same split"
 engine.dll,1043f3b0,same,"collision: ULevel::FindSpot is the same in game. under GIsEditor the pc scales the extent by 1.1 (editor-only)"
 engine.dll,10443280,same,"same in game. editor-only: the pc skips the guards under GIsEditor and calls CleanupDestroyed(1) rather than queueing the actor on the deleted list, and notifies GWindowManager. GLevelsToCompact is a port optimisation already noted in our source"
@@ -4783,3 +4783,4 @@ core.dll,1015db60,same,"read against our source: UObject::PostLoad marks only AC
 core.dll,1015d4d0,same,"read against our source: UObject::LoadLocalized takes a placed object's text from the file of the package that holds it (0x1015d577), in both builds; ours always took the class's package"
 core.dll,10169ac0,changed,"ported: a cycle clock runs on the frame's record from tick to tick; the retail xbox build has it compiled out"
 core.dll,10124310,same,"our-source fix: the parameter loop ends at the first child that is no property; ours went on past it"
+core.dll,1011f4d0,same,"our-source fix: read against our RangeScale: X and Y scale by themselves, but Z is made from Y's range (0x1011f4d9), in both builds. ours scaled Z's. UParticleEmitter::UpdateParticles calls it for the moving start location (0x10476fe3)"

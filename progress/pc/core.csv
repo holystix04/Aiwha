@@ -1497,7 +1497,7 @@ address,size,status,xbox,how,name
 1011f230,215,same,000c54df,calls,FRangeVector::operator-(class FRangeVector const &) const
 1011f310,224,unused,,nothing reaches it,FRangeVector::operator+(class FVector const &) const
 1011f3f0,224,unused,,nothing reaches it,FRangeVector::operator-(class FVector const &) const
-1011f4d0,212,same,000c559d,calls,FRangeVector::operator*(float) const
+1011f4d0,212,same,000c559d,"calls; reviewed: our-source fix: read against our RangeScale: X and Y scale by themselves, but Z is made from Y's range (0x1011f4d9), in both builds. ours scaled Z's. UParticleEmitter::UpdateParticles calls it for the moving start location (0x10476fe3)",FRangeVector::operator*(float) const
 1011f5b0,225,unused,,nothing reaches it,FRangeVector::operator/(float) const
 1011f6a0,215,unused,,nothing reaches it,FRangeVector::operator*(class FRangeVector const &) const
 1011f780,200,unused,,nothing reaches it,FRangeVector::operator-(void) const
