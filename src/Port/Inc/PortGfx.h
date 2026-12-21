@@ -171,6 +171,7 @@ struct DrawState
     bool MaskEmission;  // lit: the combiner mask's alpha keeps that much of the texture unlit
     bool EmissiveColorEnable; // a constant self illumination with no mask replaces the colour, unlit
     float EmissiveColor[3];
+    bool Wireframe;     // a shader's Wireframe: the triangles' edges are drawn as lines, as d3d's wireframe fill mode
     VertexWork Work;   // last: see DrawStateBytes
 };
 
@@ -207,6 +208,19 @@ void SetSampling(const Sampling& sampling);
 // 2 so the game builds the next frame while the gpu draws the last (more frames a second, one frame more lag)
 bool FramesAheadAvailable();
 void SetFramesAhead(int frames);
+// multisampling of the frame the game draws, from the client's FSAA level: 0 or 1 for none. SupportsSamples says
+// which counts the backend can make (false before Open); the frame is made again with a new count at the next
+// BeginFrame, and a count it cannot make draws without multisampling.
+bool SupportsSamples(int samples);
+void SetSamples(int samples);
+// d3d's multisample antialiasing render state: whether draws into a multisampled frame use its samples
+void SetAntiAliasing(bool on);
+// copies the frame drawn so far, resolved when it is multisampled, into a render target, scaled to its size
+void CopyBackBuffer(void* target);
+// the size of the frame the game draws, and its pixels as last drawn: rows from the top, four bytes each in
+// d3d's order (b, g, r, a), without the gamma applied as it is shown. false when there is no frame.
+void BackBufferSize(int& width, int& height);
+bool ReadBackBuffer(void* pixels, int width, int height);
 // at a level change: memory the backend keeps for deferred deletion is freed now
 void ReleaseFreed();
 void BeginFrame();
@@ -271,6 +285,10 @@ void ResizeRenderTarget(void* target, int width, int height);
 void DestroyRenderTarget(void* target);
 void SetRenderTarget(void* target);
 void* RenderTargetColor(void* target);
+// a render target whose colour is a cube map of size by size faces; its colour is sampled as any cube texture.
+// SetCubeRenderTargetFace draws into one face (0 to 5: +x, -x, +y, -y, +z, -z), with the target's own depth.
+void* CreateCubeRenderTarget(int size);
+void SetCubeRenderTargetFace(void* target, int face);
 void Draw(const DrawState& state, const Geometry& geometry);
 // counts the samples drawn between begin and end. slots run below MaxQueries; a result is readable once its frame is done.
 constexpr int MaxQueries = 0x1000;

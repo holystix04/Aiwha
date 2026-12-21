@@ -19,6 +19,7 @@
 #include <unordered_set>
 #include <vector>
 #include "PortProfile.h"
+#include "UnZlib.h"
 
 using namespace port::gfx;
 
@@ -112,6 +113,9 @@ struct FFlatMaterial
     // a lit root combiner without LightBothMaterials keeps its mask's share unlit (mask, or Material1 for the mask ops)
     bool bMaskEmission = false;
     float EmissiveColor[3] = {0.f, 0.f, 0.f};
+    // a shader's or particle material's Wireframe, which the engine's wire views set: drawn in d3d's wireframe fill
+    // mode
+    bool bWireframe = false;
 };
 
 // 0x0025f022's d3d light for a slot: 0 none (a shader light), 1 point 1 / (a0 + a1 d + a2 d^2) within range,
@@ -363,6 +367,8 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
     {
         if (Shader->TwoSided)
             Out.TwoSided = true;
+        if (Shader->Wireframe)
+            Out.bWireframe = true;
         if (!Out.bHasBlend)
         {
             switch (Shader->OutputBlending)
@@ -495,6 +501,8 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
     {
         Out.bHasBlend = true;
         Out.TwoSided = Particle->RenderTwoSided != 0;
+        if (Particle->Wireframe)
+            Out.bWireframe = true;
         Out.DepthTest = Particle->ZTest != 0;
         Out.DepthWrite = Particle->ZWrite != 0;
         if (Particle->AlphaTest)
@@ -903,6 +911,15 @@ public:
         }
     }
     UBOOL SetRenderTarget(FRenderTarget* RenderTarget, UBOOL bOwnDepthBuffer) override;
+    UBOOL SetCubeRenderTarget(FDynamicCubemap* Cubemap, INT Face, INT Unknown) override;
+    // as d3d's multisample antialiasing state, which the engine turns on for the world when the client has FSAA
+    void SetAntiAliasing(INT Level) override { port::gfx::SetAntiAliasing(Level != 0); }
+    // the scene drawn multisampled into the back buffer, resolved into the frame effects' target
+    void CopyBackBufferToTarget(FAuxRenderTarget* Target) override
+    {
+        if (Target)
+            port::gfx::CopyBackBuffer(TargetHandle(Target));
+    }
     void SetViewport(INT X, INT Y, INT Width, INT Height) override
     {
         State.ViewX = X;
@@ -1351,6 +1368,8 @@ private:
     void FillHwConstants(port::gfx::HwDrawState& Hw);
     std::unordered_map<QWORD, void*> RenderTargets;
     std::unordered_map<QWORD, std::pair<INT, INT>> RenderTargetSizes;
+    // cube maps drawn into with SetCubeRenderTarget, by the cube map's cache id; sampled in place of its faces
+    std::unordered_map<QWORD, void*> CubeTargets;
 
     const BYTE* Indices = nullptr;
     void* IndexGpu = nullptr; // the backend's copy of a kept index buffer
@@ -1397,6 +1416,74 @@ private:
 
 // the interface whose push buffer cache hears about freed push buffers
 FPortRenderInterface* GPushBufferOwner = nullptr;
+// port: a screenshot as a png. the pc's render device wrote the back buffer as a bmp; a png is a quarter of the size
+// and opens anywhere. Bgra is rows from the top, four bytes a pixel; alpha is left out.
+static bool WriteScreenshotPng(const TCHAR* Path, INT Width, INT Height, const BYTE* Bgra)
+{
+    static DWORD CrcTable[256];
+    if (!CrcTable[1])
+    {
+        for (DWORD n = 0; n < 256; n++)
+        {
+            DWORD c = n;
+            for (INT k = 0; k < 8; k++)
+                c = (c & 1) ? 0xedb88320u ^ (c >> 1) : c >> 1;
+            CrcTable[n] = c;
+        }
+    }
+    // each row starts with filter 1 (each byte less the one a pixel before it), which keeps the deflated image small
+    const INT Row = Width * 3 + 1;
+    std::vector<BYTE> Raw(static_cast<size_t>(Row) * Height);
+    for (INT y = 0; y < Height; y++)
+    {
+        BYTE* Out = &Raw[static_cast<size_t>(y) * Row];
+        const BYTE* In = Bgra + static_cast<size_t>(y) * Width * 4;
+        Out[0] = 1;
+        BYTE Last[3] = {0, 0, 0};
+        for (INT x = 0; x < Width; x++)
+        {
+            const BYTE Rgb[3] = {In[x * 4 + 2], In[x * 4 + 1], In[x * 4 + 0]};
+            for (INT c = 0; c < 3; c++)
+            {
+                Out[1 + x * 3 + c] = static_cast<BYTE>(Rgb[c] - Last[c]);
+                Last[c] = Rgb[c];
+            }
+        }
+    }
+    DWORD Packed = static_cast<DWORD>(Raw.size() + Raw.size() / 1000 + 64);
+    std::vector<BYTE> Deflated(Packed);
+    if (ZlibCompress2(Deflated.data(), &Packed, Raw.data(), static_cast<DWORD>(Raw.size()), 6) != 0)
+        return false;
+    FArchive* Ar = GFileManager->CreateFileWriter(Path, 0, GLogDetail);
+    if (!Ar)
+        return false;
+    const auto Chunk = [&](const char* Type, const BYTE* Data, DWORD Bytes)
+    {
+        BYTE Head[8] = {BYTE(Bytes >> 24), BYTE(Bytes >> 16), BYTE(Bytes >> 8), BYTE(Bytes), BYTE(Type[0]), BYTE(Type[1]), BYTE(Type[2]), BYTE(Type[3])};
+        DWORD Crc = 0xffffffffu;
+        for (INT i = 4; i < 8; i++)
+            Crc = CrcTable[(Crc ^ Head[i]) & 0xff] ^ (Crc >> 8);
+        for (DWORD i = 0; i < Bytes; i++)
+            Crc = CrcTable[(Crc ^ Data[i]) & 0xff] ^ (Crc >> 8);
+        Crc ^= 0xffffffffu;
+        BYTE Tail[4] = {BYTE(Crc >> 24), BYTE(Crc >> 16), BYTE(Crc >> 8), BYTE(Crc)};
+        Ar->Serialize(Head, 8);
+        if (Bytes)
+            Ar->Serialize(const_cast<BYTE*>(Data), Bytes);
+        Ar->Serialize(Tail, 4);
+    };
+    static const BYTE Signature[8] = {0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a};
+    Ar->Serialize(const_cast<BYTE*>(Signature), 8);
+    const BYTE Header[13] = {BYTE(Width >> 24), BYTE(Width >> 16), BYTE(Width >> 8), BYTE(Width), BYTE(Height >> 24), BYTE(Height >> 16), BYTE(Height >> 8),
+        BYTE(Height), 8, 2, 0, 0, 0};
+    Chunk("IHDR", Header, sizeof(Header));
+    Chunk("IDAT", Deflated.data(), Packed);
+    Chunk("IEND", nullptr, 0);
+    const UBOOL bOk = !Ar->IsError();
+    delete Ar;
+    return bOk != 0;
+}
+
 void PortPushBufferFreed(const void* Data)
 {
     if (GPushBufferOwner)
@@ -1531,15 +1618,26 @@ public:
         port::gfx::SetVSync(UseVSync != 0);
         GConfig->SetBool(GetClass()->GetPathName(), TEXT("UseVSync"), UseVSync);
     }
+    // the levels the graphics menu offers (SupportsFSAALevel): those the backend can multisample the frame with
+    INT DoesSupportFSAA(INT Level) override
+    {
+        return Level == 0 || port::gfx::SupportsSamples(Level) ? Level : 0;
+    }
     FRenderInterface* Lock(UViewport* Viewport, BYTE* HitData, INT* HitSize) override
     {
         LockedViewport = Viewport;
+        // the client's FSAA level multisamples the frame. port: in a window as well, where the pc took it in full
+        // screen only; the port's full screen is a window over the desktop.
+        if (Viewport && Viewport->GetOuter())
+            port::gfx::SetSamples(static_cast<UClient*>(Viewport->GetOuter())->FSAA);
         RenderInterface->Reset();
         // a split screen view draws into its own part of the window
         RenderInterface->SetViewport(Viewport->Unknown88, Viewport->Unknown8C, Viewport->SizeX, Viewport->SizeY);
         // the game locks more than once per frame, and only the last present ends it
         if (!bFrameOpen)
         {
+            // waits for the gpu to finish older frames
+            FPortZone Wait(PZ_Present);
             port::gfx::BeginFrame();
             bFrameOpen = 1;
         }
@@ -1556,13 +1654,62 @@ public:
         RenderInterface->DrawCalls = 0;
         // a frame whose 2D mostly sits elsewhere than its own blocks put it stays hidden (widescreen re-anchoring)
         FCanvasUtil* CanvasUtil = Viewport && Viewport->Canvas ? Viewport->Canvas->pCanvasUtil : nullptr;
+        FPortZone Swap(PZ_Present);
         port::gfx::EndFrame(!(CanvasUtil && CanvasUtil->PortTakeSkip()));
         bFrameOpen = 0;
     }
-    void ReadPixels(UViewport* Viewport, FColor* Pixels) override {}
+    // the back buffer as last drawn, at the viewport's size (d3ddrv 0x100157b0)
+    void ReadPixels(UViewport* Viewport, FColor* Pixels) override
+    {
+        int Width = 0, Height = 0;
+        port::gfx::BackBufferSize(Width, Height);
+        if (!Viewport || !Pixels || Viewport->SizeX != Width || Viewport->SizeY != Height || !port::gfx::ReadBackBuffer(Pixels, Width, Height))
+            return;
+        for (INT i = 0; i < Width * Height; i++)
+            Pixels[i].A = 0xff;
+    }
     void SetEmulationMode(INT Mode) override {}
     FRenderCaps* GetRenderCaps() override { return &Caps; }
-    void TakeScreenshot(const TCHAR* Name, UViewport* Viewport, INT Width, INT Height) override {}
+    // the shot command and its key: the frame last drawn, without the gamma it is shown with, as the pc's screenshot of
+    // its back buffer was. port: a png in the user's folder, ScreenShots/Shot00000.png and on (or the name given to
+    // shot), where the pc wrote a bmp beside the game.
+    void TakeScreenshot(const TCHAR* Name, UViewport* Viewport, INT Width, INT Height) override
+    {
+        int FrameW = 0, FrameH = 0;
+        port::gfx::BackBufferSize(FrameW, FrameH);
+        if (FrameW <= 0 || FrameH <= 0)
+            return;
+        std::vector<BYTE> Pixels(static_cast<size_t>(FrameW) * FrameH * 4);
+        if (!port::gfx::ReadBackBuffer(Pixels.data(), FrameW, FrameH))
+            return;
+        // the user's folder is the one Out is in
+        FString Folder = GOutDir;
+        while (Folder.Len() && (Folder.Right(1) == TEXT("/") || Folder.Right(1) == TEXT("\\")))
+            Folder = Folder.Left(Folder.Len() - 1);
+        const INT Slash = Max(Folder.InStr(TEXT("/"), 1), Folder.InStr(TEXT("\\"), 1));
+        Folder = (Slash >= 0 ? Folder.Left(Slash + 1) : FString()) + TEXT("ScreenShots/");
+        GFileManager->MakeDirectory(*Folder, 1);
+        // a name given to shot stays a plain file name
+        FString Base;
+        for (const TCHAR* At = Name; At && *At; At++)
+            if (appIsAlnum(*At) || *At == '_' || *At == '-')
+                Base += FString::Printf(TEXT("%c"), *At);
+        if (!Base.Len())
+            Base = TEXT("Shot");
+        static INT Next = 0;
+        FString Path;
+        for (; Next < 100000; Next++)
+        {
+            Path = Folder + FString::Printf(TEXT("%s%05i.png"), *Base, Next);
+            if (GFileManager->FileSize(*Path) < 0)
+                break;
+        }
+        Next++;
+        if (WriteScreenshotPng(*Path, FrameW, FrameH, Pixels.data()))
+            GLog->Logf(TEXT("Screenshot: %s"), *Path);
+        else
+            GLog->Logf(TEXT("Screenshot: could not write %s"), *Path);
+    }
     UBOOL SupportsTextureFormat(BYTE Format) override { return 1; }
 };
 
@@ -1633,6 +1780,27 @@ UBOOL FPortRenderInterface::SetRenderTarget(FRenderTarget* RenderTarget, UBOOL b
         State.ViewH = RenderTarget->GetHeight();
         port::gfx::SetViewport(0, 0, State.ViewW, State.ViewH);
     }
+    return 1;
+}
+
+// as d3ddrv's SetCubeRenderTarget (0x1001be90): draws go into one face of a dynamic cube map, with the cube map's own
+// depth, until the next SetRenderTarget. the faces drawn are what the cube map samples from then on.
+UBOOL FPortRenderInterface::SetCubeRenderTarget(FDynamicCubemap* Cubemap, INT Face, INT Unknown)
+{
+    // FDynamicCubemap (UnTex.cpp) derives from FCubemap alone, so the pointer is the cube map's
+    FCubemap* Cube = reinterpret_cast<FCubemap*>(Cubemap);
+    if (!Cube || Face < 0 || Face > 5)
+        return 0;
+    void*& Handle = CubeTargets[Cube->GetCacheId()];
+    if (!Handle)
+        Handle = port::gfx::CreateCubeRenderTarget(Cube->GetWidth());
+    if (!Handle)
+        return 0;
+    State.Target = Handle;
+    port::gfx::SetCubeRenderTargetFace(Handle, Face);
+    State.ViewX = State.ViewY = 0;
+    State.ViewW = State.ViewH = Cube->GetWidth();
+    port::gfx::SetViewport(0, 0, State.ViewW, State.ViewH);
     return 1;
 }
 
@@ -1780,6 +1948,20 @@ void FPortRenderInterface::FlushResource(QWORD CacheId)
         }
         RenderTargets.erase(Target);
         RenderTargetSizes.erase(CacheId);
+    }
+    const auto Cube = CubeTargets.find(CacheId);
+    if (Cube != CubeTargets.end())
+    {
+        if (Cube->second)
+        {
+            if (State.Target == Cube->second)
+                State.Target = nullptr;
+            for (auto& Saved : Stack)
+                if (Saved.Target == Cube->second)
+                    Saved.Target = nullptr;
+            port::gfx::DestroyRenderTarget(Cube->second);
+        }
+        CubeTargets.erase(Cube);
     }
     StreamCache.erase(CacheId);
     IndexCache.erase(CacheId);
@@ -2777,6 +2959,10 @@ void* FPortRenderInterface::ResolveCubemap(FBaseTexture* Base)
     FCubemap* Cube = Base ? Base->GetCubemapInterface() : nullptr;
     if (!Cube)
         return nullptr;
+    // a cube map drawn into is sampled as drawn
+    const auto Drawn = CubeTargets.find(Base->GetCacheId());
+    if (Drawn != CubeTargets.end() && Drawn->second)
+        return port::gfx::RenderTargetColor(Drawn->second);
     FCachedTexture& Cached = TextureCache[Base->GetCacheId()];
     if (Cached.Revision == Base->GetRevision())
         return Cached.Handle;
@@ -2978,6 +3164,7 @@ void FPortRenderInterface::FillDrawState(port::gfx::DrawState& Draw)
     Draw.IgnoreTextureAlpha = State.Material.bIgnoreTextureAlpha;
     Draw.EmissiveColorEnable = State.Material.bEmissiveColor;
     memcpy(Draw.EmissiveColor, State.Material.EmissiveColor, sizeof(Draw.EmissiveColor));
+    Draw.Wireframe = State.Material.bWireframe;
 }
 
 namespace {

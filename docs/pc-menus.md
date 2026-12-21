@@ -98,7 +98,7 @@ back, and leaves the options that need a restart.
 | Bloom effects | `SetBloomQuality` | | Checked, applied |
 | Projectors, squad shadows | `EnableProjectors`, `EnableShadows` | | Applied by the engine |
 | VSync | `EnableVSync` (`UseVSync`) | Only in full screen. A window always waited for the display | Checked, saved. Applied in a window as well |
-| FSAA | `SetFSAALevel`, offered when `SupportsFSAALevel` says so and VSync is on | Multisampling, in full screen only | Not done: the port's renderer has no multisampling, so the menu offers only NONE |
+| FSAA | `SetFSAALevel`, offered when `SupportsFSAALevel` says so and VSync is on | Multisampling, in full screen only | Multisampling with the levels the graphics driver takes (often 2X, 4X and 8X), in a window as well. Takes effect at the next frame |
 
 **Controls** (`CTControlsOptionsPCMenu`, `CTMapKeyMenu`). Two pages of actions (NEXT SET). Clicking an action opens
 `CTMapKeyMenu`, which takes the next key or button (Esc, Pause, Tab and the console key cannot be bound), and ACCEPT
@@ -173,7 +173,6 @@ Walked in the port with scripted input on loopback; each of these opens and draw
 
 ## What the renderer lacks
 
-- Multisampling, for the FSAA option.
 - The render device's other ini settings are not offered in any menu. The port reads `UseTrilinear`,
   `LevelOfAnisotropy`, `DetailTexMipBias`, `DefaultTexMipBias` and `ReduceMouseLag`; the rest do not apply to
   OpenGL or are off in the release. [pc-renderer.md](pc-renderer.md) lists each and what the PC did with it.

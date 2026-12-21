@@ -374,7 +374,7 @@ static int GameMain(int argc, char** argv)
         if (Game.size() > 10 && !appStricmp(Game.c_str() + Game.size() - 10, "/GameData/"))
             Game = FullDir(Game + "..");
         appPortProtectFolder(Game.c_str());
-        for (const char* Folder : {"Save", "Out", "Cache"})
+        for (const char* Folder : {"Save", "Out", "Cache", "ScreenShots"})
             appPortWritableFolder((UserDir + Folder).c_str());
     }
 

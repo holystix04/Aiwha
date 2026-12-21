@@ -694,6 +694,16 @@ bool port::gfx::IsFullscreen()
 bool port::gfx::FramesAheadAvailable() { return false; }
 void port::gfx::SetFramesAhead(int frames) {}
 void port::gfx::ReleaseFreed() {}
+// port: the unsupported mac backend has no multisampling, screenshots or cube render targets (stubs, not built or run
+// with them)
+bool port::gfx::SupportsSamples(int) { return false; }
+void port::gfx::SetSamples(int) {}
+void port::gfx::SetAntiAliasing(bool) {}
+void port::gfx::CopyBackBuffer(void*) {}
+void port::gfx::BackBufferSize(int& width, int& height) { width = height = 0; }
+bool port::gfx::ReadBackBuffer(void*, int, int) { return false; }
+void* port::gfx::CreateCubeRenderTarget(int) { return nullptr; }
+void port::gfx::SetCubeRenderTargetFace(void*, int) {}
 
 // port: the unsupported mac backend shows the frame as drawn
 void port::gfx::SetGamma(float) {}
