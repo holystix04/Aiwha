@@ -6504,7 +6504,7 @@ void UInteraction::execConsoleCommand(FFrame& Stack, RESULT_DECL)
     P_FINISH;
     if (!Master)
     {
-        GLog->Logf(TEXT("Attempt to execute a console command through an Interaction that is without a master"));
+        GWarn->Logf(TEXT("Attempt to execute a console command through an Interaction that is without a master"));
         return;
     }
     // the output goes to the owning viewport, or the master's first one

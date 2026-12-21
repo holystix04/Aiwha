@@ -864,6 +864,28 @@ namespace
         UObject::StaticExit();
         Check(!GObjInitialized, "object system closed");
     }
+
+    // pc (core 0x10169ac0): the frame's record is timed from tick to tick
+    void TestStats()
+    {
+        FStatRecord& Frame = FStatRecord::Main();
+        const FStats Old = GStats;
+        GStats = FStats();
+        // shows each frame as it is
+        GStats.Unknown4 = 0.f;
+        GStats.Tick();
+        GStats.Tick();
+        const DWORD Start = appCycles();
+        while (appCycles() - Start < 2000000)
+        {
+        }
+        Frame.Count = 3;
+        GStats.Tick();
+        const DOUBLE Seconds = Frame.Pad1 * GSecondsPerCycle;
+        Check(Seconds >= 0.002 && Seconds < 2.0, "a frame's time is counted");
+        Check(Frame.Pad2 == 3 && Frame.Count == 0, "a frame's counts are shown");
+        GStats = Old;
+    }
 }
 
 int main()
@@ -899,6 +921,7 @@ int main()
     TestProtectedFolders();
     TestPackageSearch();
     TestMath();
+    TestStats();
     TestNativeLayouts();
     TestLoadEngine();
     TestLoadGamePackages();

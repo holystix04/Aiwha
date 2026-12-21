@@ -2298,7 +2298,7 @@ core.dll,1016a4b0,same,same calls; the stats files differ only in inlined FStrin
 core.dll,1016a620,same,checked by hand: FString::ReplaceMark with a float for the stats files
 core.dll,1016a6b0,same,checked by hand: FString::ReplaceMark with a float for the stats files
 core.dll,1016a740,same,same calls; the stats files differ only in inlined FString code
-core.dll,1016aa20,same,same calls; the stats files differ only in inlined FString code
+core.dll,1016aa20,same,"our-source fix: the stats file goes to the output folder, which ours had left out"
 core.dll,1016acb0,same,same calls; the stats files differ only in inlined FString code
 core.dll,1016b340,same,"port: the pc's allocator start-up over a heap of its own; the port allocates through the host, as it does for the xbox's"
 core.dll,1016b4b0,same,"port: windows' text for an error code; only the windows launcher calls it, which src/Launch replaces"
@@ -2935,7 +2935,7 @@ engine.dll,10407500,same,"editor-only: ATerrainInfo::CheckForErrors runs the sam
 engine.dll,104077d0,same,"editor-only: ANavigationPoint::CheckForErrors runs the same map checks"
 engine.dll,10407c70,same,"serialiser: UFluidSurfacePrimitive::Serialize only calls UPrimitive::Serialize. the xbox's 0x000a0a50 jumps there"
 engine.dll,1040a3a0,same,"checked by hand: AFluidSurfaceInfo::Pling uses the same radius test (> 0.01), hex row spacing (0.866025) and reciprocal square root. the pc calls PlingVertex out of line"
-engine.dll,1040b0b0,same,"same in game. the noise count rounds down, the same as truncation for counts that are not negative. constants 6, 4 and 2 match. the pc adds an editor-only test ripple (GIsEditor and bit 0x2ac&1). editor-only, not ported"
+engine.dll,1040b0b0,same,"same in game. the noise count rounds down, the same as truncation for counts that are not negative. constants 6, 4 and 2 match. the pc adds an editor-only test ripple (GIsEditor and bit 0x2ac&1). editor-only, not ported. our-source fix: the step's cycles go into the count of the Simulate record (0x1040ba46); ours put them into its last shown time"
 engine.dll,10410570,same,"collision: FPoly::SplitWithPlaneFast uses the same +-0.25 thresholds and the same split"
 engine.dll,1043f3b0,same,"collision: ULevel::FindSpot is the same in game. under GIsEditor the pc scales the extent by 1.1 (editor-only)"
 engine.dll,10443280,same,"same in game. editor-only: the pc skips the guards under GIsEditor and calls CleanupDestroyed(1) rather than queueing the actor on the deleted list, and notifies GWindowManager. GLevelsToCompact is a port optimisation already noted in our source"
@@ -4778,3 +4778,9 @@ engine.dll,10551c30,changed,"UEnvLightmap::UEnvLightmap: the pc makes it 256 tex
 engine.dll,104bb240,same,"MergeLightMap: the table of 256 colours by fixed point steps and the clamped add, as ours AddLightColor; the steps round down in both builds, ours rounded to nearest: corrected"
 engine.dll,104be710,same,"FDynamicLight::Update: every light type as ours; the texture palette's index rounds down in both builds (0x104bebf2), ours rounded to nearest: corrected"
 engine.dll,103a8df0,same,"FFrameGrid::UpdateSimulation: as ours, but the count of drops rounds down in both builds, ours rounded to nearest: corrected"
+engine.dll,1043cb60,same,"read against our source: UInteraction::execConsoleCommand, the warning about a missing master goes to GWarn in both builds (0x1043cbd8); ours wrote it to GLog"
+core.dll,1015db60,same,"read against our source: UObject::PostLoad marks only ACTION_ShowPrompt objects for text by their own name (0x1015dbca), in both builds; ours had the test inverted"
+core.dll,1015d4d0,same,"read against our source: UObject::LoadLocalized takes a placed object's text from the file of the package that holds it (0x1015d577), in both builds; ours always took the class's package"
+core.dll,10169ac0,changed,"ported: a cycle clock runs on the frame's record from tick to tick; the retail xbox build has it compiled out"
+core.dll,10124310,same,"our-source fix: the parameter loop ends at the first child that is no property; ours went on past it"
+core.dll,1011f4d0,same,"our-source fix: read against our RangeScale: X and Y scale by themselves, but Z is made from Y's range (0x1011f4d9), in both builds. ours scaled Z's. UParticleEmitter::UpdateParticles calls it for the moving start location (0x10476fe3)"
