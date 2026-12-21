@@ -355,7 +355,7 @@ MeXMLInput* MeXMLInputCreate(MeFile* File)
     Input->Column = 1;
     Input->PushbackCount = 0;
     Input->EndOfFile = 0;
-    strcpy(Input->Error, "No error found");
+    strcpy(Input->Error, "No error found\n");
     Input->UserData = nullptr;
     return Input;
 }
