@@ -86,7 +86,7 @@ address,size,status,xbox,how,name
 10002250,57,inline,,compiler-generated,UACTION_WaitForEvent::operator=(class UACTION_WaitForEvent const &)
 10002290,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10002290
 100022c0,93,same,0020188f,vtable: constructor or destructor: calls 2/4; vcalls -0xc -0x1c; code 0.17,UACTION_WaitForEvent::~UACTION_WaitForEvent (compiler generated)
-10002320,115,same,00223d17,name,"UACTION_EnableAIVoice::execInitActionFor(struct FFrame &, void *)"
+10002320,115,same,00223d17,"name; reviewed: read against our source: UACTION_EnableAIVoice::execInitActionFor, as ours","UACTION_EnableAIVoice::execInitActionFor(struct FFrame &, void *)"
 10002430,81,inline,,nothing reaches it; reviewed: TFieldIterator<UProperty> in our headers,FUN_10002430
 10002500,17,inline,,"nothing reaches it; reviewed: copies array elements, from our headers' templates",FUN_10002500
 10002550,10,same,002019b5,name: constructor or destructor: code 0.50,static AScriptedController::InternalConstructor(void *)

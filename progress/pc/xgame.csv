@@ -142,7 +142,7 @@ address,size,status,xbox,how,name
 10704110,1,inline,,"inlined into UDumpMutatorListCommandlet::Main on the Xbox; reviewed: empty on the pc: the list writer behind a dump commandlet, compiled out. an empty function in our header",static UxUtil::GenerateMutatorList(char const *)
 10704150,1,inline,,"in our headers; reviewed: empty on the pc, and nothing calls it. an empty function in our header",UxUtil::GetPlayerList(void)
 10704160,1,inline,,"in our headers; reviewed: empty on the pc, and nothing calls it. an empty function in our header",UxUtil::SortPlayerList(void)
-10704170,153,same,0015d875,name,"UxUtil::execCheckLoadLimits(struct FFrame &, void *)"
+10704170,153,same,0015d875,"name; reviewed: read against our source: UxUtil::execCheckLoadLimits: reads its two parameters and does nothing, as ours","UxUtil::execCheckLoadLimits(struct FFrame &, void *)"
 10704209,20,library,,,Catch@10704209
 1070421d,30,library,,,Catch@1070421d
 10704240,131,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: reads one parameter and does nothing, as our source does; the xbox folded it into 0015d8d7","UxUtil::execGetPlayerRecord(struct FFrame &, void *)"
@@ -151,15 +151,15 @@ address,size,status,xbox,how,name
 10704300,131,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: reads one parameter and does nothing, as our source does; the xbox folded it into 0015d8d7","UxUtil::execGetRandPlayerRecord(struct FFrame &, void *)"
 10704383,20,library,,,Catch@10704383
 10704397,30,library,,,Catch@10704397
-107043c0,150,same,0015d978,name,"UxUtil::execFindPlayerRecord(struct FFrame &, void *)"
+107043c0,150,same,0015d978,"name; reviewed: read against our source: UxUtil::execFindPlayerRecord: reads its parameter and does nothing, as ours","UxUtil::execFindPlayerRecord(struct FFrame &, void *)"
 10704456,20,library,,,Catch@10704456
 1070446a,30,library,,,Catch@1070446a
-10704490,131,same,0015d8d7,name,"UxUtil::execLoadPlayerRecordResources(struct FFrame &, void *)"
+10704490,131,same,0015d8d7,"name; reviewed: read against our source: UxUtil::execLoadPlayerRecordResources: reads its parameter and does nothing, as ours","UxUtil::execLoadPlayerRecordResources(struct FFrame &, void *)"
 10704513,20,library,,,Catch@10704513
 10704527,30,library,,,Catch@10704527
 10704550,1,inline,,"in our headers; reviewed: empty on the pc, and nothing calls it. an empty function in our header",UxUtil::LoadWeaponList(void)
 10704560,1,inline,,"in our headers; reviewed: empty on the pc, and nothing calls it. an empty function in our header",UxUtil::LoadMutatorList(void)
-10704670,111,same,0015d91c,name,"UxUtil::execGetDamagedContentCount(struct FFrame &, void *)"
+10704670,111,same,0015d91c,"name; reviewed: read against our source: UxUtil::execGetDamagedContentCount, as ours","UxUtil::execGetDamagedContentCount(struct FFrame &, void *)"
 107046df,20,library,,,Catch@107046df
 107046f3,29,library,,,Catch@107046f3
 10704720,200,same,0015e2af,name: calls 3/3; reviewed: checked by hand: the same as our source,"UxUtil::execGetDamagedContentName(struct FFrame &, void *)"
@@ -181,7 +181,7 @@ address,size,status,xbox,how,name
 10705070,88,same,0015e38a,calls; reviewed: checked by hand: TArray<FMutatorRecord>'s destructor from the array template,FUN_10705070
 10705100,65,inline,,"nothing reaches it; reviewed: TArray<FString>::AddItem, from our headers' templates",FUN_10705100
 10705150,121,same,0015ee9d,alike: calls 3/3; reviewed: checked by hand: TArray<FString>::AddUniqueItem from the array template,FUN_10705150
-107051d0,670,same,0015db31,calls,ParseDecoText
+107051d0,670,same,0015db31,"calls; reviewed: read against our source: ParseDecoText, ours UDecoText::Parse",ParseDecoText
 1070546e,20,library,,,Catch@1070546e
 10705482,30,library,,,Catch@10705482
 107054b0,608,changed,0015dd68,name: strings +0 -2; calls 10/19; vcalls -0x10 -0xc -0x0; code 0.32; reviewed: reads the text from the language's file or the .int one only; the xbox also searches the downloaded content on T:. our source already did what the pc does,"UxUtil::LoadDecoText(char const *, int)"
@@ -205,8 +205,8 @@ address,size,status,xbox,how,name
 10706400,1154,same,0015f362,"calls: calls 35/44; vcalls +0xc -0x8 -0x4; code 0.56; reviewed: checked by hand: our LoadRecords; both builds compare the language with strcmp, where our source ignored case",CacheFileData
 10706882,20,library,,,Catch@10706882
 10706896,30,library,,,Catch@10706896
-107068c0,97,same,0015f9f0,calls,UCacheGameTypes::LoadGameList
-10706930,97,same,0015fa35,string,UCacheMaps::LoadMapList
+107068c0,97,same,0015f9f0,"calls; reviewed: read against our source: UCacheGameTypes::LoadGameList: XGameList.int, as ours",UCacheGameTypes::LoadGameList
+10706930,97,same,0015fa35,"string; reviewed: read against our source: UCacheMaps::LoadMapList: XMapList.int, as ours",UCacheMaps::LoadMapList
 107069a0,206,same,0015fa7a,"by hand; reviewed: checked by hand: wrongly paired: it is our CreateGameTypeCache, the xbox's 0015fa7a, and does the same",AMenuBase::CacheGet
 10706a6e,20,library,,,Catch@10706a6e
 10706a82,29,library,,,Catch@10706a82
