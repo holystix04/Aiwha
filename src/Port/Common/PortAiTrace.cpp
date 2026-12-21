@@ -998,6 +998,72 @@ void RunDownTest(UViewport* Viewport, ALevelInfo* Info)
 
 }
 
+// AIWHA_NEAR_TRACE=<actor or x,y,z>:<radius>[;...]: at 2 s and every 10 s after, each actor whose collision box (or,
+// without one, whose place) is within the radius of the point, with its collision and how it is drawn; after the first
+// list only what changed, and what went. To see what stands in a way the map means to be shut, and when it goes
+void NearTrace(ULevel* Level, const char* Spec, FLOAT Now)
+{
+    static std::map<std::string, std::map<AActor*, std::string>> Seen;
+    for (const char* Item = Spec; *Item;)
+    {
+        const char* End = strchr(Item, ';');
+        const std::string One(Item, End ? End - Item : strlen(Item));
+        Item = End ? End + 1 : Item + One.size();
+        const size_t Colon = One.rfind(':');
+        if (Colon == std::string::npos)
+            continue;
+        const std::string Where = One.substr(0, Colon);
+        const FLOAT Radius = static_cast<FLOAT>(atof(One.c_str() + Colon + 1));
+        FVector Point(0, 0, 0);
+        if (sscanf(Where.c_str(), "%f,%f,%f", &Point.X, &Point.Y, &Point.Z) != 3)
+        {
+            AActor* Named = nullptr;
+            for (INT i = 0; i < Level->Actors.Num() && !Named; i++)
+                if (Level->Actors[i] && !strcmp(Level->Actors[i]->GetName(), Where.c_str()))
+                    Named = Level->Actors[i];
+            if (!Named)
+                continue;
+            Point = Named->Location;
+        }
+        std::map<AActor*, std::string>& Was = Seen[One];
+        const bool bFirst = Was.empty();
+        std::map<AActor*, std::string> Now_;
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            AActor* A = Level->Actors[i];
+            if (!A || A->bDeleteMe || A->IsA(ANavigationPoint::StaticClass()))
+                continue;
+            FLOAT Dist = (A->Location - Point).Size();
+            if (A->bCollideActors && A->GetPrimitive())
+            {
+                const FBox Box = A->GetPrimitive()->GetCollisionBoundingBox(A);
+                if (Box.IsValid)
+                {
+                    const FVector Near(Clamp(Point.X, Box.Min.X, Box.Max.X), Clamp(Point.Y, Box.Min.Y, Box.Max.Y), Clamp(Point.Z, Box.Min.Z, Box.Max.Z));
+                    Dist = Min(Dist, (Near - Point).Size());
+                }
+            }
+            if (Dist > Radius)
+                continue;
+            const FStateFrame* Frame = A->GetStateFrame();
+            const FString Line = FString::Printf(TEXT("%s (%s) at %.0f,%.0f,%.0f, %.0f from it: collides %d blocks actors %d players %d, hidden %d, draw %d %s, state %s, physics %d, tag %s event %s"),
+                A->GetName(), A->GetClass()->GetName(), A->Location.X, A->Location.Y, A->Location.Z, Dist, (INT)A->bCollideActors, (INT)A->bBlockActors,
+                (INT)A->bBlockPlayers, (INT)A->bHidden, (INT)A->DrawType, A->StaticMesh ? A->StaticMesh->GetName() : TEXT("-"),
+                Frame && Frame->StateNode ? Frame->StateNode->GetName() : TEXT("none"), (INT)A->Physics, *A->Tag, *A->Event);
+            Now_[A] = std::string(*Line);
+        }
+        for (const auto& [A, Line] : Now_)
+            if (bFirst || !Was.count(A) || Was[A] != Line)
+                GLog->Logf(TEXT("AIN2: %.1f near %s: %s"), Now, Where.c_str(), Line.c_str());
+        for (const auto& [A, Line] : Was)
+            if (A && !Now_.count(A))
+                GLog->Logf(TEXT("AIN2: %.1f near %s: gone: %s"), Now, Where.c_str(), Line.c_str());
+        Was = Now_;
+        if (Was.empty())
+            Was[nullptr] = "";
+    }
+}
+
 void RunAiTrace(UViewport* Viewport)
 {
     if (!Viewport || !Viewport->Actor || !Viewport->Actor->XLevel)
@@ -1020,6 +1086,13 @@ void RunAiTrace(UViewport* Viewport)
     static const char* FallDepth = getenv("AIWHA_FALL_TRACE");
     if (FallDepth)
         WatchFall(Viewport->Actor->Pawn, atof(FallDepth) > 0.0 ? static_cast<FLOAT>(atof(FallDepth)) : 400.f, Info->TimeSeconds);
+    static const char* NearSpec = getenv("AIWHA_NEAR_TRACE");
+    static FLOAT NextNear = 2.f;
+    if (NearSpec && Info->TimeSeconds >= NextNear)
+    {
+        NextNear = Info->TimeSeconds + 10.f;
+        NearTrace(Viewport->Actor->XLevel, NearSpec, Info->TimeSeconds);
+    }
     static const char* PathPairs = getenv("AIWHA_PATH_WHY");
     static FLOAT NextPathWhy = 2.f;
     if (PathPairs && Info->TimeSeconds >= NextPathWhy && Viewport->Actor->Pawn)
