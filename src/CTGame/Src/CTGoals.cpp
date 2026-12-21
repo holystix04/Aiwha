@@ -1027,7 +1027,14 @@ static void PortTracePlanFailure(AController* Bot, const FVector& Destination, A
         INT Which = 0;
         while (Which < 5 && !PortGoalChain(Queues[Which], Failing, Chain, 0))
             Which++;
-        GLog->Logf(TEXT("PLAN:   asked by the %s goals: %s"), Which < 5 ? Names[Which] : TEXT("(none found)"), *Chain);
+        GLog->Logf(TEXT("PLAN:   asked by the %s goals: %s, in the state %s"), Which < 5 ? Names[Which] : TEXT("(none found)"), *Chain,
+                   CTBot->CurrentState ? CTBot->CurrentState->GetClass()->GetName() : TEXT("none"));
+        ACTSquadNative* Squad = P->Squad ? Cast<ACTSquadNative>(P->Squad) : nullptr;
+        GLog->Logf(TEXT("PLAN:   tether target %s (%s) at %s; squad stance %d, objective %d, next goto %d, latest goto point %s"),
+                   CTBot->TetherTarget ? CTBot->TetherTarget->GetName() : TEXT("none"), CTBot->TetherTarget ? CTBot->TetherTarget->GetClass()->GetName() : TEXT("-"),
+                   CTBot->TetherTarget && CTBot->TetherTarget->GetAnchor() ? CTBot->TetherTarget->GetAnchor()->GetName() : TEXT("none"),
+                   Squad ? (INT)Squad->StanceType : -1, Squad ? Squad->CurrentObjective : -1, Squad ? Squad->NextGoto : -1,
+                   Squad && Squad->LatestGotoPoint ? Squad->LatestGotoPoint->GetName() : TEXT("none"));
     }
     const FVector Around = Anchor ? Destination : P->Location;
     TArray<ANavigationPoint*> Near;
