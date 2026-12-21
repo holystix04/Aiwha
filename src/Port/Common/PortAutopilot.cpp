@@ -33,16 +33,30 @@ void PortAutopilotKey(UEngine* Engine, UViewport* Viewport, INT Key, UBOOL bDown
 namespace
 {
 
+// a class's property by name, looked up once per class and name: FindField walks every property of the class, and the
+// goal search asks of every actor many times a second. The names are string literals, so their address is the key
+UProperty* PropertyOf(UClass* Class, const TCHAR* Name)
+{
+    static std::map<std::pair<UClass*, const TCHAR*>, UProperty*> Known;
+    const auto Key = std::make_pair(Class, Name);
+    auto Found = Known.find(Key);
+    if (Found != Known.end())
+        return Found->second;
+    UProperty* Property = FindField<UProperty>(Class, Name);
+    Known[Key] = Property;
+    return Property;
+}
+
 template <typename T>
 T* Field(UObject* Object, const TCHAR* Name)
 {
-    UProperty* Property = Object ? FindField<UProperty>(Object->GetClass(), Name) : nullptr;
+    UProperty* Property = Object ? PropertyOf(Object->GetClass(), Name) : nullptr;
     return Property ? reinterpret_cast<T*>(reinterpret_cast<BYTE*>(Object) + Property->Offset) : nullptr;
 }
 
 INT BoolOf(UObject* Object, const TCHAR* Name)
 {
-    UBoolProperty* Property = Object ? FindField<UBoolProperty>(Object->GetClass(), Name) : nullptr;
+    UBoolProperty* Property = Object ? Cast<UBoolProperty>(PropertyOf(Object->GetClass(), Name)) : nullptr;
     if (!Property)
         return -1;
     return (*reinterpret_cast<DWORD*>(reinterpret_cast<BYTE*>(Object) + Property->Offset) & Property->BitMask()) ? 1 : 0;
@@ -96,6 +110,7 @@ struct FGoal
     AActor* Target = nullptr;
     FName Event = NAME_None; // the event the goal is for, for the event fallback
     std::string Why;
+    bool bHolds = false; // the script it is for then holds the player in place (a briefing): left for last
 };
 
 const char* KindName(FGoal::EKind Kind)
@@ -114,7 +129,7 @@ struct FAutopilot
     bool Held[256] = {};
 
     double Now = 0.0, LevelStart = 0.0, LastProgress = 0.0, NextThink = 0.0, NextReport = 0.0, NextGodCheck = 0.0;
-    bool bGod = false;
+    bool bGod = false, bWasDown = false;
     std::string MapName;
     std::map<std::string, INT> Fallbacks;
     INT ProgressSteps = 0;
@@ -293,7 +308,7 @@ struct FAutopilot
                 continue;
             }
             // a prop that fires the event when it is destroyed (DestroyedState.Event), such as a window to shoot out
-            if (UStructProperty* State = FindField<UStructProperty>(Actor->GetClass(), TEXT("DestroyedState")))
+            if (UStructProperty* State = Cast<UStructProperty>(PropertyOf(Actor->GetClass(), TEXT("DestroyedState"))))
             {
                 UNameProperty* Fires = FindField<UNameProperty>(State->Struct, TEXT("Event"));
                 if (Fires && *reinterpret_cast<FName*>(reinterpret_cast<BYTE*>(Actor) + State->Offset + Fires->Offset) == Event)
@@ -366,6 +381,21 @@ struct FAutopilot
     }
 
     // what one scripted controller waits for
+    // whether a script, from where it is, goes on to put the player in the Briefing state
+    bool Holds(AActor* Controller)
+    {
+        AActor** Script = Field<AActor*>(Controller, TEXT("SequenceScript"));
+        TArray<UObject*>* Actions = Script && *Script ? Field<TArray<UObject*>>(*Script, TEXT("Actions")) : nullptr;
+        INT* At = Field<INT>(Controller, TEXT("ActionNum"));
+        for (INT j = At ? *At : 0; Actions && j < Actions->Num(); j++)
+        {
+            UObject* Action = (*Actions)[j];
+            if (Action && Is(Action, "ACTION_Briefing") && BoolOf(Action, TEXT("bEndBriefing")) != 1)
+                return true;
+        }
+        return false;
+    }
+
     void Waits(AActor* Controller, INT Depth, const std::string& Why, std::vector<FGoal>& Out, std::set<INT>& Seen)
     {
         UObject** Current = Field<UObject*>(Controller, TEXT("CurrentAction"));
@@ -375,8 +405,15 @@ struct FAutopilot
         if (Is(Action, "ACTION_WaitForEvent"))
         {
             FName* Event = Field<FName>(Action, TEXT("ExternalEvent"));
+            const size_t First = Out.size();
             if (Event)
                 Providers(*Event, Depth, Why + " wait " + **Event, Out, Seen);
+            // a script that goes on to hold the player in place (ACTION_Briefing, not one that ends a briefing) is
+            // most often the level's last scene, which other scripts have to have set up first: on geo_03a the ledge
+            // at the end holds the player, and the exit beside it opens only after a dialog further back
+            if (Holds(Controller))
+                for (size_t k = First; k < Out.size(); k++)
+                    Out[k].bHolds = true;
         }
         else if (Is(Action, "ACTION_WaitForPlayer"))
         {
@@ -578,6 +615,8 @@ struct FAutopilot
             // the way out only when the scripts want nothing else: it is often open long before the level is done
             if (G.Kind == FGoal::Exit)
                 Cost += 1e9f;
+            else if (G.bHolds)
+                Cost += 5e8f;
             if (Cost < BestCost)
             {
                 BestCost = Cost;
@@ -822,6 +861,17 @@ struct FAutopilot
             Begin(InLevel);
         PC = Viewport->Actor;
         Player = PC ? PC->Pawn : nullptr;
+        // the player going down is a finding: what hit it last, and where it stood
+        if (Player && (Player->Health <= 0.f || Player->bIncapacitated) != bWasDown)
+        {
+            bWasDown = !bWasDown;
+            UObject** Type = Field<UObject*>(Player, TEXT("LastHitDamageType"));
+            AActor** By = Field<AActor*>(Player, TEXT("LastHitBy"));
+            GLog->Logf(TEXT("AT: drive player %s health=%.1f god=%d hit=%s by=%s physics=%d volume=%s base=%s at %.0f,%.0f,%.0f"), bWasDown ? TEXT("down") : TEXT("up"),
+                       Player->Health, (INT)PC->bGodMode, Type && *Type ? (*Type)->GetName() : TEXT("none"), By && *By ? (*By)->GetName() : TEXT("none"),
+                       (INT)Player->Physics, Player->CurrentPhysicsVolume ? Player->CurrentPhysicsVolume->GetName() : TEXT("none"), Player->Base ? Player->Base->GetName() : TEXT("none"),
+                       Player->Location.X, Player->Location.Y, Player->Location.Z);
+        }
         // a cinematic or a scripted view owns the player for a while: let go of the keys
         if (!Player || Player->Health <= 0.f || (PC->ViewTarget && PC->ViewTarget != Player && PC->ViewTarget != PC))
         {
@@ -1182,5 +1232,21 @@ void PortAutopilotSummary()
 
 void PortAutopilotTick(UEngine* Engine, UViewport* Viewport, ULevel* Level)
 {
+    // what the aid itself costs, logged every ten seconds: it must not be what slows a map down
+    static double Spent = 0.0, Worst = 0.0, NextCostLog = 0.0;
+    static INT Ticks = 0;
+    const double Start = appSeconds();
     GAutopilot.Tick(Engine, Viewport, Level);
+    const double Took = appSeconds() - Start;
+    Spent += Took;
+    Worst = Took > Worst ? Took : Worst;
+    Ticks++;
+    if (Start >= NextCostLog)
+    {
+        if (NextCostLog > 0.0)
+            GLog->Logf(TEXT("AT: drive cost ticks=%d mean=%.2fms worst=%.1fms"), Ticks, Ticks ? Spent * 1000.0 / Ticks : 0.0, Worst * 1000.0);
+        NextCostLog = Start + 10.0;
+        Spent = Worst = 0.0;
+        Ticks = 0;
+    }
 }
