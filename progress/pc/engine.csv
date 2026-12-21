@@ -2873,7 +2873,7 @@ address,size,status,xbox,how,name
 10338300,16,inline,,inlined into AMenuBase::FillInDefaultProperties on the Xbox,FColor::operator==(class FColor const &) const
 10338310,22,unused,,nothing reaches it,FColor::operator!=(class FColor const &) const
 10338330,96,same,00042244,calls,FColor::operator+=(class FColor)
-10338390,199,same,,"reviewed: checked by hand: the per-channel colour lerp, xbox 0x001436ed (the same code, both truncate with _ftol); ours is LerpColor in UnRenderLevel.cpp, which rounds instead","FColor::InterpolateTo(class FColor const &, float) const"
+10338390,199,same,,"reviewed: checked by hand: the per-channel colour lerp, xbox 0x001436ed (the same code, both truncate with _ftol); ours is LerpColor in UnRenderLevel.cpp","FColor::InterpolateTo(class FColor const &, float) const"
 10338460,23,unused,,nothing reaches it,FColor::Brightness(void) const
 10338480,48,same,001606b3,alike,FColor::FBrightness(void) const
 103384b0,3,unused,,nothing reaches it,FColor::TrueColor(void) const
@@ -16098,7 +16098,7 @@ address,size,status,xbox,how,name
 105addf0,16,same,001881f0,calls,McdModelGetMaterial
 105ade60,11,same,00188200,calls,McdModelGetSortKey
 105adea0,70,same,00189090,calls,McdGeometryInit
-105adef0,60,library,001890e0,"calls; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",McdGeometryDestroyDefault
+105adef0,60,library,001890e0,"calls; reviewed: karma: McdGeometryDestroyDefault, the same",McdGeometryDestroyDefault
 105adf50,12,inline,,inlined into KGMDestroyGeometry on the Xbox,FUN_105adf50
 105adf60,13,same,00189130,calls,McdGeometryIncrementReferenceCount
 105adf70,13,same,00189140,calls,McdGeometryDecrementReferenceCount
@@ -16107,7 +16107,7 @@ address,size,status,xbox,how,name
 105adfe0,27,same,00189190,calls,McdGeometryGetLineSegIntersect
 105ae030,40,same,001891b0,calls,McdGeometryGetBSphere
 105ae0a0,30,same,001891e0,calls,McdGeometryGetMassProperties
-105ae0c0,40,library,,"reviewed: the karma physics library (MathEngine): a helper McdAggregateDebugDraw calls, which the xbox's (0018a810) does in place; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105ae0c0
+105ae0c0,40,library,,"reviewed: karma: McdGeometryDebugDraw, which the xbox inlines into McdAggregateDebugDraw; the same",FUN_105ae0c0
 105ae0f0,258,same,0018ca50,alike,McdInit
 105ae290,138,same,0018cb60,calls,McdTerm
 105ae320,30,same,0018cbf0,calls,McdFrameworkAddHook
@@ -16136,8 +16136,8 @@ address,size,status,xbox,how,name
 105af740,10,same,001b3690,by hand,McdModelGetAngularVelocityPtr
 105af750,10,inline,,inlined into McdGeometryInstanceSetGeometry on the Xbox,FUN_105af750
 105af760,31,same,001898c0,calls,McdAggregateGetElementGeometry
-105af780,29,library,001898e0,"calls; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",McdAggregateGetElementTransformPtr
-105af7a0,72,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105af7a0
+105af780,29,library,001898e0,"calls; reviewed: karma: McdAggregateGetElementTransformPtr, the same",McdAggregateGetElementTransformPtr
+105af7a0,72,library,,"reviewed: karma: McdAggregateDestroy (xbox 0x00189900), the same",FUN_105af7a0
 105af7f0,550,same,00189950,by hand,McdAggregateGetAABB
 105afa20,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_105afa20
 105afa30,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_105afa30
@@ -16167,7 +16167,7 @@ address,size,status,xbox,how,name
 105b0eb0,111,same,0018a990,alike,McdModelPairContainerRemovePair
 105b0fa0,33,same,0018e210,calls,McdModelPairCreate
 105b0fd0,41,inline,,inlined into McdModelPairCreate on the Xbox,FUN_105b0fd0
-105b1000,6,library,,,thunk_FUN_105f85c0
+105b1000,6,library,,"reviewed: karma: McdModelPairDestroy, a jump to the memory interface's Destroy; the same",thunk_FUN_105f85c0
 105b1010,24,same,0018e1f0,calls,McdModelPairGetModels
 105b10e0,96,same,0018e5b0,alike,McdHello
 105b1140,54,same,0018e610,calls,McdGoodbye
@@ -16217,16 +16217,16 @@ address,size,status,xbox,how,name
 105b24e0,635,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b24e0
 105b2760,1145,same,001b1b60,calls,McdContactSimplify
 105b2be0,179,unused,,nothing reaches it,FUN_105b2be0
-105b2ca0,30,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b2ca0
+105b2ca0,30,unused,,"reviewed: karma: the sweep space's deleting destructor, only in its vtable; nothing makes a space (105b2be0, 105b2d10 and 105b2eb0 are not reached)",FUN_105b2ca0
 105b2cc0,48,same,000115f7,calls,??_H@YGXPAXIHP6EPAX0@Z@Z (ghidra text)
-105b2cf0,21,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b2cf0
+105b2cf0,21,unused,,reviewed: karma: the sweep space's destructor; nothing makes a space,FUN_105b2cf0
 105b2d10,59,unused,,nothing reaches it,FUN_105b2d10
 105b2eb0,383,unused,,nothing reaches it,FUN_105b2eb0
 105b3030,550,same,001d2f10,calls,McdSweepSpaceRemove
 105b3260,127,same,001d2e90,calls,McdSweepSpaceSetActive
 105b32e0,41,unused,,nothing reaches it,FUN_105b32e0
 105b3330,43,inline,,inlined into McdSweepSpaceSetActive on the Xbox,FUN_105b3330
-105b3360,108,library,,"reviewed: the karma physics library (MathEngine): a helper 105b2250 calls; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_105b3360
+105b3360,108,library,,"reviewed: karma: McdSweepSpacePairIsEnabled, the same; it asks only for models in a space, and nothing makes a space",FUN_105b3360
 105b33d0,309,unused,,nothing reaches it,FUN_105b33d0
 105b3510,16,same,001d2e20,calls,McdSweepSpaceGetPairs
 105b3e50,74,same,001d2e30,calls,McdSweepSpaceBeginChanges
@@ -16455,10 +16455,10 @@ address,size,status,xbox,how,name
 105cc240,275,same,0018b550,alike,McdConvexMeshTransformBox
 105cc360,37,same,0018b760,alike,McdConvexMeshGetBSphere
 105cc390,25,same,0018b790,by hand,McdConvexMeshMaximumPoint
-105cc3d0,24,unused,,nothing reaches it,FUN_105cc3d0
+105cc3d0,24,same,,"nothing reaches it; reviewed: checked by hand: a convex mesh's edge count of a face; KConvexDraw's second half (1057b857) calls it, and ours asks the hull directly (McdConvexHullGetFaceEdgeCount)",FUN_105cc3d0
 105cc3f0,10,inline,,inlined into McdConvexMeshLineSegIntersect on the Xbox,FUN_105cc3f0
-105cc440,29,unused,,nothing reaches it,FUN_105cc440
-105cc4a0,10,unused,,nothing reaches it,FUN_105cc4a0
+105cc440,29,same,,"nothing reaches it; reviewed: checked by hand: a convex mesh's vertex of a face; KConvexDraw's second half (1057b857) calls it, and ours asks the hull directly (McdConvexHullGetFaceVertex)",FUN_105cc440
+105cc4a0,10,same,,"nothing reaches it; reviewed: checked by hand: a convex mesh's face count; KConvexDraw's second half (1057b857) calls it, and ours reads Hull.NumFaces",FUN_105cc4a0
 105cc4b0,3,inline,,"trivial (empty, or returns a constant): a body from a class declaration",FUN_105cc4b0
 105cc4c0,75,same,0018df20,calls,McdConvexMeshConvexMeshRegisterInteraction
 105cc510,75,same,0018df70,calls,McdConvexMeshPlaneRegisterInteraction
@@ -17302,28 +17302,28 @@ address,size,status,xbox,how,name
 1060da20,369,unused,,nothing reaches it,FUN_1060da20
 1060dba0,1872,unused,,nothing reaches it,FUN_1060dba0
 1060e310,397,unused,,nothing reaches it,FUN_1060e310
-1060e630,85,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e630
+1060e630,85,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: the string gets more room; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e630
 1060e685,32,library,,,Catch@1060e685
-1060e6ae,111,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e6ae
+1060e6ae,111,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: the rest of 1060e630, after its catch; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e6ae
 1060e71d,48,library,,,Catch@1060e71d
-1060e760,38,library,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e760
-1060e790,193,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e790
-1060e870,50,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e870
-1060e8b0,14,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e8b0
-1060e8c0,30,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e8c0
-1060e8e0,181,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e8e0
-1060e9b0,166,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060e9b0
+1060e760,38,unused,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have; reviewed: the C++ library's std::string and length_error, compiled from its headers: the string's destructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e760
+1060e790,193,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: makes room for a length; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e790
+1060e870,50,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: logic_error's destructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e870
+1060e8b0,14,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: what(); only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e8b0
+1060e8c0,30,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: logic_error's deleting destructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e8c0
+1060e8e0,181,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: erases a part; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e8e0
+1060e9b0,166,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: assigns a part of another string; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060e9b0
 1060ea60,42,unused,,nothing reaches it,FUN_1060ea60
 1060ea90,159,unused,,nothing reaches it,FUN_1060ea90
 1060eb60,42,unused,,nothing reaches it,FUN_1060eb60
 1060eb90,42,unused,,nothing reaches it,FUN_1060eb90
 1060ebf0,95,unused,,nothing reaches it,FUN_1060ebf0
-1060ec70,30,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060ec70
-1060ec90,50,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060ec90
-1060ecd0,42,library,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have; reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060ecd0
+1060ec70,30,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: length_error's deleting destructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060ec70
+1060ec90,50,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: length_error's destructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060ec90
+1060ecd0,42,unused,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have; reviewed: the C++ library's std::string and length_error, compiled from its headers: a vector member's destructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060ecd0
 1060ed40,122,unused,,nothing reaches it,FUN_1060ed40
-1060edc0,101,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060edc0
-1060ee30,25,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_1060ee30
+1060edc0,101,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: logic_error's copy constructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060edc0
+1060ee30,25,unused,,"reviewed: the C++ library's std::string and length_error, compiled from its headers: length_error's copy constructor; only functions nothing reaches use it (10614540, 1061cac0)",FUN_1060ee30
 1060eec0,58,unused,,nothing reaches it,FUN_1060eec0
 1060ef00,5953,unused,,nothing reaches it,FUN_1060ef00
 10610710,48,unused,,nothing reaches it,FUN_10610710
@@ -17664,7 +17664,7 @@ address,size,status,xbox,how,name
 10624fc0,230,same,001ca360,calls,MeIDPoolRequestID
 106250b0,64,same,001ca440,alike,MeIDPoolReturnID
 106250f0,51,same,001ca480,calls,MeIDPoolReset
-10625130,25,library,,"reviewed: the karma physics library (MathEngine): an unnamed part of it; src/Karma has the xbox's build of the library, which inlines or shapes its helpers differently",FUN_10625130
+10625130,25,library,,"reviewed: karma: MeIDPoolDestroy, the same",FUN_10625130
 10625160,9,library,,,Unwind@10625160
 10625180,10,library,,,FUN_10625180
 10625190,9,library,,,Unwind@10625190
