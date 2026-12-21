@@ -1,14 +1,14 @@
 # Our source against the Xbox functions its comments name
 
 Written by `tools/source_check.py --summary`. Counts only: list a file's rows with
-`tools/source_check.py --list --files <path>`. Run on 6165 addresses in comments, 6336 bodies read, 66 declarations with no definition found, 6 comments left above another; 222 rows, 378 settled rows used.
+`tools/source_check.py --list --files <path>`. Run on 6165 addresses in comments, 6336 bodies read, 66 declarations with no definition found, 6 comments left above another; 221 rows, 379 settled rows used.
 
 ## By module
 
 | Module | string | callee | constant | address | duplicate | total |
 |---|---:|---:|---:|---:|---:|---:|
 | src/Core | 84 | 45 | 30 | 5 | 3 | 167 |
-| src/Engine | 8 | 14 | 18 | 13 | 2 | 55 |
+| src/Engine | 7 | 14 | 18 | 13 | 2 | 54 |
 
 ## By file
 
@@ -37,7 +37,6 @@ Written by `tools/source_check.py --summary`. Counts only: list a file's rows wi
 | src/Engine/Inc/CppText/UMeshInstance.h | 0 | 0 | 0 | 0 | 1 | 1 |
 | src/Engine/Inc/CppText/UNetConnection.h | 0 | 0 | 0 | 1 | 0 | 1 |
 | src/Engine/Inc/CppText/UPawnAudioTable.h | 0 | 0 | 0 | 1 | 0 | 1 |
-| src/Engine/Src/UnGame.cpp | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/Engine/Src/UnKarma.cpp | 6 | 9 | 17 | 9 | 1 | 42 |
 | src/Engine/Src/UnModel.cpp | 0 | 5 | 0 | 0 | 0 | 5 |
 | src/Engine/Src/UnOctree.cpp | 1 | 0 | 1 | 0 | 0 | 2 |

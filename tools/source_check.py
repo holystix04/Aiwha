@@ -39,8 +39,8 @@ It is a pointer to where to read, not a verdict.
 
 A row a reader has settled goes in progress/source/settled/<area>.csv, one file per reading
 area so that two readers never edit one file (address, kind, side, value, note), where value is
-the row's value as listed (a string's is its sha1:hash) or * for every row of that kind on that
-address. Rows are kept sorted by address, kind, side and value: --sort-settled sorts them, and a
+the row's value as listed (a string's is its sha1:hash, a duplicate's leaves out the line
+numbers) or * for every row of that kind on that address. Rows are kept sorted by address, kind, side and value: --sort-settled sorts them, and a
 file out of order is reported. Settled rows are left out of the report; a settled row that
 matches nothing is listed so it can be removed. --strict exits 1 while any row shown (after
 --files, --kind and --functions) or any stale settled row is left.
@@ -821,10 +821,21 @@ class Check:
 
 # --- output -----------------------------------------------------------------------------------
 
+# a duplicate row names the other functions with their file and line; the line moves with any edit
+# above it, so the key leaves it out (a settled value may still carry it)
+LINE_NUMBER = re.compile(r":\d+\)")
+
+
 def value_key(row):
     if row["kind"] == "string":
         return "sha1:" + hashlib.sha1(row["value"].encode()).hexdigest()[:10]
+    if row["kind"] == "duplicate":
+        return LINE_NUMBER.sub(")", row["value"])
     return row["value"]
+
+
+def settled_value(s):
+    return LINE_NUMBER.sub(")", s["value"]) if s["kind"] == "duplicate" else s["value"]
 
 
 def settled_order(r):
@@ -871,7 +882,7 @@ def apply_settled(rows, settled):
         hit = False
         for k, s in enumerate(settled):
             if s["address"].lower() == row["address"] and s["kind"] == row["kind"] and \
-                    s["side"] in (row["side"], "*") and s["value"] in (value_key(row), "*"):
+                    s["side"] in (row["side"], "*") and settled_value(s) in (value_key(row), "*"):
                 used[k] = hit = True
         if not hit:
             keep.append(row)

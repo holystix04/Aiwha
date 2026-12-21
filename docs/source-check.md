@@ -105,6 +105,7 @@ address,kind,side,value,note
 - `value` is one of:
   - the row's value as `--list` prints it;
   - for a string, its `key` from the report (`sha1:...`);
+  - for a duplicate, the value without its line numbers: `PlaneFromPoints (src/Engine/Src/UnRenderLevel.cpp)`. A value that still carries them matches as well, so the row does not go stale when that code moves;
   - `*`, for every row of that kind and side on the address.
 - `side` may be `*` too.
 - Each file's rows are sorted by address, kind, side and value. `--sort-settled` sorts every file, and a run reports a file that is out of order or has a malformed row.
