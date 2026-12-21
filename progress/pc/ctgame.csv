@@ -18,6 +18,7 @@ address,size,status,xbox,how,name
 10001860,69,same,0020241f,name,virtual ACTMarker::FinishMarker(void)
 100018b0,6,library,,,virtual ACTSquadNative::Spawned(void)
 10001970,38,same,002024e8,name,virtual ACTSquadNative::AssignStanceIcon(class APawn *)
+100019c0,29,new,,,FUN_100019c0
 100019e0,29,inline,,"nothing reaches it; reviewed: copies array elements, from our headers' templates",FUN_100019e0
 10001a40,13,same,00202524,name,ACTSquadNative::SetCommandedEnemy(class APawn *)
 10001a50,46,same,00202531,"name; reviewed: checked by hand: the pc ends in a jump to CancelMarker, which the comparison did not count as a virtual call",virtual ACTSquadNative::IncapMaintainOrders(class APawn *)
@@ -1799,7 +1800,7 @@ address,size,status,xbox,how,name
 1002f730,26,inline,,"nothing reaches it; reviewed: zeroes new array elements, from our headers' templates; nothing calls this copy",FUN_1002f730
 1002f750,155,same,00224081,name,virtual UGOAL_GotoCautious::PreUpdate(float)
 1002f7f0,493,same,0022410c,name,virtual UGOAL_GotoCautious::UpdateSelf(float)
-1002f9e0,53,inline,,"nothing reaches it; reviewed: a TArray's destructor, from our headers' templates",FUN_1002f9e0
+1002f9e0,53,inline,,"reviewed: a TArray's destructor, from our headers' templates",FUN_1002f9e0
 1002fad0,137,same,002242aa,name,"UGOAL_GotoCautious::UGOAL_GotoCautious(class ANavigationPoint *, float)"
 1002fb60,126,unused,,"in our headers; reviewed: not needed: exported, but nothing in the pc's files calls it; a GotoCautious goal that matches the node's orientation","UGOAL_GotoCautious::UGOAL_GotoCautious(class ANavigationPoint *, bool)"
 1002fbe0,118,unused,,"in our headers; reviewed: not needed: exported, but nothing in the pc's files calls it; a GotoCautious goal to a point","UGOAL_GotoCautious::UGOAL_GotoCautious(class FVector const &, float)"
@@ -2370,6 +2371,12 @@ address,size,status,xbox,how,name
 10047070,9,library,,,Unwind@10047070
 10047090,8,library,,,Unwind@10047090
 100470b0,8,library,,,Unwind@100470b0
+100470d0,10,library,,,FUN_100470d0
+100470e0,10,library,,,FUN_100470e0
+100470f0,10,library,,,FUN_100470f0
+10047100,10,library,,,FUN_10047100
+10047110,10,library,,,FUN_10047110
+10047120,10,library,,,FUN_10047120
 10047130,9,library,,,Unwind@10047130
 10047150,14,library,,,Unwind@10047150
 10047170,8,library,,,Unwind@10047170
@@ -2394,8 +2401,14 @@ address,size,status,xbox,how,name
 100473d0,9,library,,,Unwind@100473d0
 100473f0,14,library,,,Unwind@100473f0
 10047410,14,library,,,Unwind@10047410
+10047430,10,library,,,FUN_10047430
+10047440,10,library,,,FUN_10047440
+10047450,10,library,,,FUN_10047450
+10047460,10,library,,,FUN_10047460
+10047470,10,library,,,FUN_10047470
 10047480,14,library,,,Unwind@10047480
 100474a0,8,library,,,Unwind@100474a0
+100474c0,10,library,,,FUN_100474c0
 100474d0,14,library,,,Unwind@100474d0
 100474de,14,library,,,Unwind@100474de
 100474ec,14,library,,,Unwind@100474ec
@@ -2517,6 +2530,19 @@ address,size,status,xbox,how,name
 10048200,8,library,,,Unwind@10048200
 10048220,8,library,,,Unwind@10048220
 10048240,8,library,,,Unwind@10048240
+10048260,10,library,,,FUN_10048260
+10048270,10,library,,,FUN_10048270
+10048280,10,library,,,FUN_10048280
+10048290,10,library,,,FUN_10048290
+100482a0,10,library,,,FUN_100482a0
+100482b0,10,library,,,FUN_100482b0
+100482c0,10,library,,,FUN_100482c0
+100482d0,10,library,,,FUN_100482d0
+100482e0,10,library,,,FUN_100482e0
+100482f0,10,library,,,FUN_100482f0
+10048300,10,library,,,FUN_10048300
+10048310,10,library,,,FUN_10048310
+10048320,10,library,,,FUN_10048320
 10048330,9,library,,,Unwind@10048330
 10048339,14,library,,,Unwind@10048339
 10048360,8,library,,,Unwind@10048360
@@ -2536,6 +2562,7 @@ address,size,status,xbox,how,name
 10048439,14,library,,,Unwind@10048439
 10048460,9,library,,,Unwind@10048460
 10048469,11,library,,,Unwind@10048469
+10048480,10,library,,,FUN_10048480
 10048490,9,library,,,Unwind@10048490
 100484b0,8,library,,,Unwind@100484b0
 100484d0,8,library,,,Unwind@100484d0
@@ -2560,6 +2587,7 @@ address,size,status,xbox,how,name
 100486ae,14,library,,,Unwind@100486ae
 100486bc,14,library,,,Unwind@100486bc
 100486ca,14,library,,,Unwind@100486ca
+100486f0,10,library,,,FUN_100486f0
 10048700,9,library,,,Unwind@10048700
 10048720,8,library,,,Unwind@10048720
 10048740,14,library,,,Unwind@10048740
@@ -2575,6 +2603,7 @@ address,size,status,xbox,how,name
 100487f6,14,library,,,Unwind@100487f6
 10048804,14,library,,,Unwind@10048804
 10048820,14,library,,,Unwind@10048820
+10048840,10,library,,,FUN_10048840
 10048850,14,library,,,Unwind@10048850
 1004885e,14,library,,,Unwind@1004885e
 10048880,14,library,,,Unwind@10048880
@@ -2797,3 +2826,104 @@ address,size,status,xbox,how,name
 1004c890,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c890
 1004c8a0,131,same,002cfd40,"string; reviewed: checked by hand: IMPLEMENT_CLASS static constructor of UStateWander; same class size (0x34), cast flags and class flags as the xbox",FUN_1004c8a0
 1004c930,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_1004c930
+1004c940,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004c940
+1004c950,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004c950
+1004c960,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004c960
+1004c970,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004c970
+1004c980,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004c980
+1004c990,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004c990
+1004c9a0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004c9a0
+1004c9b0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004c9b0
+1004c9c0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004c9c0
+1004c9d0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004c9d0
+1004c9e0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004c9e0
+1004c9f0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004c9f0
+1004ca00,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ca00
+1004ca10,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ca10
+1004ca20,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ca20
+1004ca30,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ca30
+1004ca40,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ca40
+1004ca50,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ca50
+1004ca60,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ca60
+1004ca70,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ca70
+1004ca80,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ca80
+1004ca90,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ca90
+1004caa0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004caa0
+1004cab0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cab0
+1004cac0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cac0
+1004cad0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cad0
+1004cae0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cae0
+1004caf0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004caf0
+1004cb00,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cb00
+1004cb10,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cb10
+1004cb20,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cb20
+1004cb30,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cb30
+1004cb40,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cb40
+1004cb50,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cb50
+1004cb60,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cb60
+1004cb70,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cb70
+1004cb80,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cb80
+1004cb90,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cb90
+1004cba0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cba0
+1004cbb0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cbb0
+1004cbc0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cbc0
+1004cbd0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cbd0
+1004cbe0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cbe0
+1004cbf0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cbf0
+1004cc00,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cc00
+1004cc10,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cc10
+1004cc20,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cc20
+1004cc30,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cc30
+1004cc40,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cc40
+1004cc50,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cc50
+1004cc60,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cc60
+1004cc70,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cc70
+1004cc80,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cc80
+1004cc90,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cc90
+1004cca0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cca0
+1004ccb0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ccb0
+1004ccc0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ccc0
+1004ccd0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ccd0
+1004cce0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cce0
+1004ccf0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ccf0
+1004cd00,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cd00
+1004cd10,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cd10
+1004cd20,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cd20
+1004cd30,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cd30
+1004cd40,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cd40
+1004cd50,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cd50
+1004cd60,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cd60
+1004cd70,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cd70
+1004cd80,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cd80
+1004cd90,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cd90
+1004cda0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cda0
+1004cdb0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cdb0
+1004cdc0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cdc0
+1004cdd0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cdd0
+1004cde0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cde0
+1004cdf0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cdf0
+1004ce00,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ce00
+1004ce10,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ce10
+1004ce20,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ce20
+1004ce30,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ce30
+1004ce40,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ce40
+1004ce50,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ce50
+1004ce60,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ce60
+1004ce70,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ce70
+1004ce80,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ce80
+1004ce90,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ce90
+1004cea0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cea0
+1004ceb0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ceb0
+1004cec0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cec0
+1004ced0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004ced0
+1004cee0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cee0
+1004cef0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cef0
+1004cf00,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cf00
+1004cf10,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cf10
+1004cf20,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cf20
+1004cf30,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cf30
+1004cf40,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cf40
+1004cf50,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cf50
+1004cf60,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cf60
+1004cf70,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cf70
+1004cf80,10,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_1004cf80

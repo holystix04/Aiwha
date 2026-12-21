@@ -74,6 +74,8 @@ address,size,status,xbox,how,name
 10003050,94,replaced,,,GameSpyMgr::~GameSpyMgr(void)
 100030ae,20,library,,,Catch@100030ae
 100030c2,30,library,,,Catch@100030c2
+10003100,375,replaced,,,FUN_10003100
+100032a0,109,replaced,,,FUN_100032a0
 10003310,129,replaced,,,FUN_10003310
 100033a0,32,replaced,,,FUN_100033a0
 100034a0,25,replaced,,,FUN_100034a0
@@ -89,10 +91,13 @@ address,size,status,xbox,how,name
 10003800,102,replaced,,,FUN_10003800
 10003870,66,replaced,,,FUN_10003870
 100039c0,162,replaced,,,FUN_100039c0
+10003a70,26,replaced,,,FUN_10003a70
+10003a90,16,replaced,,,FUN_10003a90
 10003aa0,47,replaced,,,FUN_10003aa0
 10003ad0,35,replaced,,,FUN_10003ad0
 10003b00,57,replaced,,,FUN_10003b00
 10003b40,78,replaced,,,FUN_10003b40
+10003b90,25,replaced,,,FUN_10003b90
 10003bb0,44,replaced,,,FUN_10003bb0
 10003be0,49,replaced,,,FUN_10003be0
 10003c20,63,replaced,,,FUN_10003c20
@@ -112,6 +117,8 @@ address,size,status,xbox,how,name
 10004160,481,replaced,,,FUN_10004160
 10004350,59,replaced,,,FUN_10004350
 10004390,31,replaced,,,FUN_10004390
+100043b0,20,replaced,,,FUN_100043b0
+100043d0,26,replaced,,,FUN_100043d0
 100043f0,8,replaced,,,FUN_100043f0
 10004400,114,replaced,,,FUN_10004400
 10004480,12,replaced,,,FUN_10004480
@@ -120,6 +127,7 @@ address,size,status,xbox,how,name
 100044e0,12,replaced,,,FUN_100044e0
 100044f0,8,replaced,,,FUN_100044f0
 10004510,18,replaced,,,FUN_10004510
+10004530,20,replaced,,,FUN_10004530
 10004550,47,replaced,,,FUN_10004550
 10004580,119,replaced,,,FUN_10004580
 10004600,65,replaced,,,FUN_10004600
@@ -133,6 +141,7 @@ address,size,status,xbox,how,name
 10004a40,115,replaced,,,FUN_10004a40
 10004b40,64,replaced,,,FUN_10004b40
 10004b80,76,replaced,,,FUN_10004b80
+10004c20,84,replaced,,,FUN_10004c20
 10004db0,79,replaced,,,FUN_10004db0
 10005170,169,replaced,,,FUN_10005170
 10005220,293,replaced,,,FUN_10005220
@@ -220,7 +229,10 @@ address,size,status,xbox,how,name
 10009840,140,replaced,,,FUN_10009840
 100098d0,103,replaced,,,FUN_100098d0
 10009940,26,replaced,,,FUN_10009940
+10009960,84,replaced,,,FUN_10009960
 100099c0,161,replaced,,,FUN_100099c0
+10009a70,135,replaced,,,FUN_10009a70
+10009b00,98,replaced,,,FUN_10009b00
 10009b70,85,replaced,,,FUN_10009b70
 10009be0,45,replaced,,,FUN_10009be0
 10009c10,71,replaced,,,FUN_10009c10
@@ -329,8 +341,12 @@ address,size,status,xbox,how,name
 1000dc60,9,library,,,Unwind@1000dc60
 1000dc69,9,library,,,Unwind@1000dc69
 1000dc72,26,library,,,Unwind@1000dc72
+1000dca0,10,library,,,FUN_1000dca0
 1000dcb0,9,library,,,Unwind@1000dcb0
 1000dcb9,9,library,,,Unwind@1000dcb9
+1000dcd0,10,library,,,FUN_1000dcd0
+1000dce0,10,library,,,FUN_1000dce0
+1000dcf0,10,library,,,FUN_1000dcf0
 1000dd00,12,library,,,Unwind@1000dd00
 1000dd20,9,library,,,Unwind@1000dd20
 1000dd29,9,library,,,Unwind@1000dd29
@@ -340,6 +356,8 @@ address,size,status,xbox,how,name
 1000dd72,9,library,,,Unwind@1000dd72
 1000dd7b,9,library,,,Unwind@1000dd7b
 1000dd84,26,library,,,Unwind@1000dd84
+1000ddb0,10,library,,,FUN_1000ddb0
+1000ddc0,10,library,,,FUN_1000ddc0
 1000ddd0,9,library,,,Unwind@1000ddd0
 1000ddd9,9,library,,,Unwind@1000ddd9
 1000dde2,9,library,,,Unwind@1000dde2
@@ -352,4 +370,8 @@ address,size,status,xbox,how,name
 1000de21,9,library,,,Unwind@1000de21
 1000de2a,9,library,,,Unwind@1000de2a
 1000de33,9,library,,,Unwind@1000de33
+1000de50,10,library,,,FUN_1000de50
+1000de60,10,library,,,FUN_1000de60
+1000de70,10,library,,,FUN_1000de70
+1000de80,10,library,,,FUN_1000de80
 1000de90,12,library,,,Unwind@1000de90

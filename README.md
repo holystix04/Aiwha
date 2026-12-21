@@ -86,22 +86,22 @@ The PC ledger compares every function of the PC release with the Xbox executable
 <!-- pc-ledger -->
 | Binary | Same | Review | Changed | New | Unused | Inline | Replaced | Library |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `core.dll` | 1,357 | 0 | 36 | 3 | 519 | 1,150 | 0 | 1,824 |
-| `engine.dll` | 5,462 | 0 | 106 | 0 | 2,328 | 4,840 | 305 | 9,914 |
-| `ctgame.dll` | 1,122 | 0 | 1 | 0 | 54 | 1,076 | 0 | 545 |
-| `ctmarkers.dll` | 83 | 0 | 0 | 0 | 0 | 117 | 0 | 207 |
-| `gameplay.dll` | 38 | 0 | 3 | 0 | 0 | 94 | 0 | 211 |
-| `ipdrv.dll` | 194 | 0 | 43 | 0 | 0 | 279 | 0 | 729 |
-| `xgame.dll` | 65 | 0 | 3 | 0 | 0 | 100 | 0 | 264 |
-| `xinterface.dll` | 211 | 0 | 13 | 0 | 49 | 187 | 0 | 778 |
+| `core.dll` | 1,357 | 1 | 36 | 12 | 516 | 1,150 | 0 | 2,215 |
+| `engine.dll` | 5,552 | 7 | 106 | 157 | 2,220 | 4,879 | 305 | 12,003 |
+| `ctgame.dll` | 1,122 | 0 | 1 | 1 | 54 | 1,076 | 0 | 674 |
+| `ctmarkers.dll` | 83 | 0 | 0 | 0 | 0 | 117 | 0 | 218 |
+| `gameplay.dll` | 38 | 0 | 3 | 0 | 0 | 94 | 0 | 217 |
+| `ipdrv.dll` | 194 | 0 | 43 | 4 | 0 | 279 | 0 | 809 |
+| `xgame.dll` | 65 | 0 | 3 | 8 | 0 | 100 | 0 | 290 |
+| `xinterface.dll` | 211 | 0 | 13 | 2 | 49 | 187 | 0 | 920 |
 | `SWRepublicCommando.exe` | 43 | 0 | 9 | 1 | 27 | 70 | 28 | 1,142 |
-| `d3ddrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,219 | 681 |
-| `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,740 | 614 |
-| `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 140 | 182 |
-| `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 255 | 99 |
-| **Total** | **8,575** | **0** | **214** | **4** | **2,977** | **7,913** | **3,687** | **17,190** |
+| `d3ddrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,268 | 739 |
+| `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,794 | 658 |
+| `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 143 | 213 |
+| `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 267 | 109 |
+| **Total** | **8,665** | **8** | **214** | **185** | **2,866** | **7,952** | **3,805** | **20,207** |
 
-By size, the game binaries' code is same 61.6%, inline 17.3%, review 0.0%, changed 8.3%, new 0.1%, unused 12.8%. 7,721 of the Xbox executable's 12,356 game functions (71.3% of its bytes) have a PC counterpart.
+By size, the game binaries' code is same 61.5%, inline 17.0%, review 0.4%, changed 8.1%, new 1.7%, unused 11.4%. 7,822 of the Xbox executable's 12,356 game functions (73.6% of its bytes) have a PC counterpart.
 <!-- /pc-ledger -->
 
 `same` is an automatic judgement and can be wrong. `review` rows are waiting for a person to look at them. Most are differences in how the two builds were compiled, not in what the code does.

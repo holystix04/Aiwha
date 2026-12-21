@@ -39,7 +39,7 @@ with that environment's Python.
 | `unused` | As `new`, or as an unmatched function our source has, but nothing the game runs reaches it. Either nothing reaches it at all, or only the editor does, or only the binaries the port replaces do. The `how` column says which. |
 | `inline` | A function from our headers, or one the compiler generates (copy constructor, `operator=`, the static constructor `IMPLEMENT_CLASS` makes), that the Xbox build inlined everywhere. This includes PC functions whose matched callers only match their Xbox counterparts once the function is inlined into them. With no Xbox counterpart, a few kinds are `inline` by name alone: an instance of one of our templates (`TArray`, `TMap` and the like); `StaticClass`, `StaticPackageName` and `operator new`, which `DECLARE_CLASS` writes; a compiler-generated destructor; and `Class::X` where our headers declare `Class::eventX`, the event wrapper. An unnamed function with no Xbox counterpart is also `inline` by its code's shape: a vector or scalar deleting destructor; a trivial body of up to 12 bytes (`ret`, or a constant returned); a jump thunk of up to 8 bytes; a forwarder that passes the call on to a member's virtual; one only exception unwinding calls; and the two start-up initialisers `IMPLEMENT_CLASS` makes, one that only stores the class into its exported `autoclass` pointer and one that only stores the native table and jumps to `RegisterNatives`. Hand rows the shape rules settle the same way are redundant: `--redundant` lists them. |
 | `replaced` | It is in a binary the port replaces with its own code: `d3ddrv.dll`, `windrv.dll`, `alaudio.dll` and `gamespymgr.dll`. Also set by hand on engine code only the PC's renderer needs, which the port's renderer does its own way: the light map scene nodes, the fluid surface's and frame grid's vertex fills, the vertex streams, `FRenderInterface` and the null render device (see `docs/pc-renderer.md`). |
-| `library` | Exception-handling funclets, import thunks, the C runtime's start-up code, and the D3DX library in the exe. |
+| `library` | Exception-handling funclets, import thunks, the C runtime's start-up code, the destructors of global objects that start-up code registers with `atexit`, and the D3DX library in the exe. |
 
 The code-shape rules can hide two kinds of real difference:
 
@@ -104,9 +104,14 @@ called, or editor only, the graph agreed on all 54. Those rows are now `unused` 
 
 The function lists come from Ghidra, which misses functions that only a data pointer
 reaches, such as the methods of classes whose vtables are not exported (the AI's move
-modes). A relocated pointer from data to code that no listed function covers, aligned on 16
-bytes as the builds start functions, is added as a function. What is not aligned is an
-exception handler's unwind code.
+modes), or that code only names as an address (a callback pushed as an argument, a
+function pointer stored into a structure). A relocated pointer to code that no listed
+function covers, aligned on 16 bytes as the builds start functions, is added as a function
+when it lies in data, or in code as an instruction's immediate operand (`push`, `mov r, imm`,
+`mov [mem], imm`). Other relocated words in code are jump tables and the like, and what is
+not aligned is an exception handler's unwind code. A function whose address is pushed just
+before a call to `atexit` (or `_onexit`) is the compiler's destructor for a global object, so
+it is `library`.
 
 ## The game's exe
 

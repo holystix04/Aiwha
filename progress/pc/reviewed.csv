@@ -266,12 +266,6 @@ gameplay.dll,10003040,inline,"TArray::operator=, from our headers' templates"
 gameplay.dll,10003788,library,c runtime: array unwinding
 gameplay.dll,100038f8,library,c runtime: the dll's entry point
 gameplay.dll,10003a4e,library,c runtime
-gameplay.dll,100042e0,library,compiler-generated: destroys a class object at exit
-gameplay.dll,100042f0,library,compiler-generated: destroys a class object at exit
-gameplay.dll,10004300,library,compiler-generated: destroys a class object at exit
-gameplay.dll,10004310,library,compiler-generated: destroys a class object at exit
-gameplay.dll,10004320,library,compiler-generated: destroys a class object at exit
-gameplay.dll,10004330,library,compiler-generated: destroys a class object at exit
 xgame.dll,10701020,same,checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too
 xgame.dll,107010f0,inline,frees memory through GMalloc; appFree in our headers
 xgame.dll,10701140,inline,compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet
@@ -1911,7 +1905,7 @@ engine.dll,105f49f0,same,checked by hand: qhull as the xbox's; the pc build leav
 engine.dll,105f58b0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
 engine.dll,105f5da0,same,checked by hand: qhull as the xbox's; the pc build leaves out some of qhull's trace and error printing
 engine.dll,105f8b50,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
-engine.dll,105f9880,same,checked by hand: the debug drawing as the xbox's; the colours are made differently
+engine.dll,105f9880,same,"checked by hand: MeWarning, the same 22 bytes as the xbox's 0x00186e00: its arguments passed on to the warning handler. it had been paired with KDrawSphere"
 engine.dll,105fc0c0,same,checked by hand: the karma library as the xbox's; the builds inline different helpers
 engine.dll,105fec10,same,checked by hand: as the xbox's; the strings differ in callees one build inlines
 engine.dll,105ff730,same,checked by hand: the karma library as the xbox's; the xbox build passes arguments in registers
@@ -2465,79 +2459,6 @@ core.dll,1017a586,library,c runtime: exception unwinding
 core.dll,1017a7ae,library,c runtime: exception unwinding
 core.dll,1017a9fe,library,c runtime
 core.dll,10182070,library,compiler-generated: sets up global objects at start
-core.dll,10182fa0,library,compiler-generated: destroys a global object at exit
-core.dll,10182fb0,library,compiler-generated: destroys a global object at exit
-core.dll,10182fc0,library,compiler-generated: destroys a global object at exit
-core.dll,10182fd0,library,compiler-generated: destroys a global object at exit
-core.dll,10182fe0,library,compiler-generated: destroys a global object at exit
-core.dll,10182ff0,library,compiler-generated: destroys a global object at exit
-core.dll,10183000,library,compiler-generated: destroys a global object at exit
-core.dll,10183010,library,compiler-generated: destroys a global object at exit
-core.dll,10183020,library,compiler-generated: destroys a global object at exit
-core.dll,10183030,library,compiler-generated: destroys a global object at exit
-core.dll,10183040,library,compiler-generated: destroys a global object at exit
-core.dll,10183050,library,compiler-generated: destroys a global object at exit
-core.dll,10183060,library,compiler-generated: destroys a global object at exit
-core.dll,10183070,library,compiler-generated: destroys a global object at exit
-core.dll,10183080,library,compiler-generated: destroys a global object at exit
-core.dll,10183090,library,compiler-generated: destroys a global object at exit
-core.dll,101830a0,library,compiler-generated: destroys a global object at exit
-core.dll,101830b0,library,compiler-generated: destroys a global object at exit
-core.dll,101830c0,library,compiler-generated: destroys a global object at exit
-core.dll,10183110,library,compiler-generated: destroys a global object at exit
-core.dll,10183120,library,compiler-generated: destroys a global object at exit
-core.dll,10183130,library,compiler-generated: destroys a global object at exit
-core.dll,10183140,library,compiler-generated: destroys a global object at exit
-core.dll,10183150,library,compiler-generated: destroys a global object at exit
-core.dll,10183160,library,compiler-generated: destroys a global object at exit
-core.dll,10183170,library,compiler-generated: destroys a global object at exit
-core.dll,10183180,library,compiler-generated: destroys a global object at exit
-core.dll,10183190,library,compiler-generated: destroys a global object at exit
-core.dll,101831a0,library,compiler-generated: destroys a global object at exit
-core.dll,101831b0,library,compiler-generated: destroys a global object at exit
-core.dll,101831c0,library,compiler-generated: destroys a global object at exit
-core.dll,101831d0,library,compiler-generated: frees a global array at exit
-core.dll,10183210,library,compiler-generated: frees a global array at exit
-core.dll,10183250,library,compiler-generated: destroys a global object at exit
-core.dll,10183260,library,compiler-generated: destroys a global object at exit
-core.dll,10183270,library,compiler-generated: destroys a global object at exit
-core.dll,10183280,library,compiler-generated: frees a global array at exit
-core.dll,101832c0,library,compiler-generated: frees a global array at exit
-core.dll,10183300,library,compiler-generated: frees a global array at exit
-core.dll,10183340,library,compiler-generated: frees a global array at exit
-core.dll,10183380,library,compiler-generated: frees a global array at exit
-core.dll,101833c0,library,compiler-generated: frees a global array at exit
-core.dll,10183400,library,compiler-generated: destroys a global object at exit
-core.dll,10183410,library,compiler-generated: destroys a global object at exit
-core.dll,10183420,library,compiler-generated: destroys a global object at exit
-core.dll,10183430,library,compiler-generated: destroys a global object at exit
-core.dll,10183440,library,compiler-generated: destroys a global object at exit
-core.dll,10183450,library,compiler-generated: destroys a global object at exit
-core.dll,10183460,library,compiler-generated: destroys a global object at exit
-core.dll,10183470,library,compiler-generated: destroys a global object at exit
-core.dll,10183480,library,compiler-generated: destroys a global object at exit
-core.dll,10183490,library,compiler-generated: destroys a global object at exit
-core.dll,101834a0,library,compiler-generated: destroys a global object at exit
-core.dll,101834b0,library,compiler-generated: destroys a global object at exit
-core.dll,101834c0,library,compiler-generated: destroys a global object at exit
-core.dll,101834d0,library,compiler-generated: destroys a global object at exit
-core.dll,101834e0,library,compiler-generated: destroys a global object at exit
-core.dll,101834f0,library,compiler-generated: destroys a global object at exit
-core.dll,10183500,library,compiler-generated: destroys a global object at exit
-core.dll,10183510,library,compiler-generated: destroys a global object at exit
-core.dll,10183520,library,compiler-generated: destroys a global object at exit
-core.dll,10183530,library,compiler-generated: destroys a global object at exit
-core.dll,10183540,library,compiler-generated: destroys a global object at exit
-core.dll,10183550,library,compiler-generated: destroys a global object at exit
-core.dll,10183560,library,compiler-generated: destroys a global object at exit
-core.dll,10183570,library,compiler-generated: destroys a global object at exit
-core.dll,10183580,library,compiler-generated: destroys a global object at exit
-core.dll,10183590,library,compiler-generated: destroys a global object at exit
-core.dll,101835a0,library,compiler-generated: destroys a global object at exit
-core.dll,10183640,library,compiler-generated: destroys a global object at exit
-core.dll,10183650,library,compiler-generated: destroys a global object at exit
-core.dll,10183660,library,compiler-generated: destroys a global object at exit
-core.dll,10183670,library,compiler-generated: destroys a global object at exit
 core.dll,10105d10,inline,DECLARE_CLASS in our headers makes it
 core.dll,1010df90,inline,DECLARE_CLASS in our headers makes it
 core.dll,1015ce30,inline,DECLARE_CLASS in our headers makes it
@@ -4006,34 +3927,6 @@ engine.dll,1064e1a0,library,compiler-generated: sets up a global at start
 engine.dll,1064e1b0,library,compiler-generated: sets up a global at start
 engine.dll,1064e1c0,library,compiler-generated: sets up a global at start
 engine.dll,1064e1d0,library,compiler-generated: sets up a global at start
-engine.dll,1064efc0,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f010,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f020,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f030,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f040,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f100,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f150,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f280,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f350,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f390,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f3f0,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f470,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f520,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f590,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f5a0,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f5d0,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f730,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f770,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f8d0,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f8e0,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f8f0,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f900,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f910,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f920,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f930,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f940,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f950,library,compiler-generated: destroys a global object at exit
-engine.dll,1064f980,library,compiler-generated: destroys a global object at exit
 engine.dll,10567e40,same,"checked by hand: UNetPendingLevel's NotifyGetLevel through its FNetworkNotify vtable (1067d70c), which returns null as ours; misnamed TrySkipFile by the source match"
 engine.dll,106054f0,same,"checked by hand: the karma library's box writer, as the xbox's; the xbox build passes arguments in registers"
 engine.dll,10605550,same,"checked by hand: the karma library's cylinder writer, as the xbox's; the xbox build passes arguments in registers"
@@ -4651,3 +4544,5 @@ engine.dll,103d7c20,same,"FSoundData::CheckForDownSample, written from the pc's 
 engine.dll,103d8880,same,"FSoundData::Load, written from the pc's code in UnAudio.cpp: loads the lazy data, stores GetPeriod as the sound's duration, then CheckForDownSample. USound::Data is an FSoundData now. seen running under gdb as geo_01a's sounds load"
 engine.dll,103de950,same,"UViewport::SetDrag, written from the pc's code in UnIn.cpp: the first mouse press and the last release go to the engine's MouseDelta, which captures and frees the mouse in a window. the port's UpdatePCInput calls it as windrv's window procedure (0x11108760) does. not seen running: the smoke runs press no mouse buttons"
 engine.dll,103e24d0,same,"UClient::Destroy, written from the pc's code in UnTex.cpp: clears UTexture::__Client, then UObject::Destroy; the port's client calls it from its own Destroy. seen running under gdb at shutdown"
+engine.dll,1059a650,same,"checked by hand (#35): the integrator the pc runs when its SSE check (1059b530) sets the kea parameters' cpu field to 2; x87 code that computes what the plain one (1059ab20, ours) does, term for term, so ours, which always runs the plain one, gives the same physics. it had no row until pushed addresses counted"
+engine.dll,1057b857,same,"checked by hand: the rest of KConvexDraw (1057b820), which ghidra ends after 55 bytes; together they are the xbox's 0x00080e7b"

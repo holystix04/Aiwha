@@ -279,11 +279,12 @@ xbox,xbox_name,pc_name
 0007f218,AKConstraint::eventKForceExceed,AKConstraint::KForceExceed(float)
 0007f262,MstBridgeCreate,KBridgeCreate
 0007f2f4,KIsUniformScale,FVector::IsUniform(void) const
-000804e6,KDrawSphyl,KConvexDraw
-00080ab6,KDrawBox,KAggregateDraw
-00080cb2,KDrawCylinder,KSphylDraw
-00080e7b,KDrawConvexMesh,KCylinderDraw
-000810e2,KDrawAggregate,KBoxDraw
+000802d4,KDrawSphere,KSphereDraw
+000804e6,KDrawSphyl,KSphylDraw
+00080ab6,KDrawBox,KBoxDraw
+00080cb2,KDrawCylinder,KCylinderDraw
+00080e7b,KDrawConvexMesh,KConvexDraw
+000810e2,KDrawAggregate,KAggregateDraw
 000811a2,KDrawGeometry,KGeometryDraw
 0008140c,KDrawConstraint,KConstraintDraw
 000827f8,KGetActorModels,GetModels
@@ -773,7 +774,6 @@ xbox,xbox_name,pc_name
 001840d2,ASceneManager::SamplePathSegment,"FMatineeTools::GetSamples(class ASceneManager *, class UMatAction *, class TArray<class FVector> *)"
 001843b3,,FMatineeTools::FMatineeTools(void)
 00184400,USubActionOrientation::GetOrientationDesc,FMatineeTools::GetOrientationDesc(int)
-00186e00,MeWarning,KSphereDraw
 00192220,thunk_FUN_001895b0 (ghidra text),TArray::Realloc
 001983f6,TArray::FindItem,UClass::GetDefaultActor(void) const
 001985b7,,TArray::Realloc

@@ -292,6 +292,7 @@ address,size,status,xbox,how,name
 100039dc,6,library,,,MSVCR71.DLL::terminate
 100039e4,59,library,,,__SEH_prolog
 10003a1f,17,library,,,__SEH_epilog
+10003a30,6,library,,,FUN_10003a30
 10003a36,6,library,,,MSVCR71.DLL::type_info::~type_info
 10003a3c,6,library,,,MSVCR71.DLL::__dllonexit
 10003a48,6,library,,,MSVCR71.DLL::initterm
@@ -314,6 +315,8 @@ address,size,status,xbox,how,name
 10003c40,8,library,,,Unwind@10003c40
 10003c60,8,library,,,Unwind@10003c60
 10003c80,9,library,,,Unwind@10003c80
+10003ca0,10,library,,,FUN_10003ca0
+10003cb0,10,library,,,FUN_10003cb0
 10003cc0,12,library,,,Unwind@10003cc0
 10003ccc,14,library,,,Unwind@10003ccc
 10003cda,32,library,,,Unwind@10003cda
@@ -339,9 +342,12 @@ address,size,status,xbox,how,name
 10004210,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_10004210
 10004220,116,same,002d00f7,string,FUN_10004220
 100042a0,11,inline,,IMPLEMENT_CLASS makes it: the class's autoclass pointer,FUN_100042a0
-100042e0,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_100042e0
-100042f0,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_100042f0
-10004300,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_10004300
-10004310,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_10004310
-10004320,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_10004320
-10004330,11,library,,reviewed: compiler-generated: destroys a class object at exit,FUN_10004330
+100042b0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_100042b0
+100042c0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_100042c0
+100042d0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_100042d0
+100042e0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_100042e0
+100042f0,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_100042f0
+10004300,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10004300
+10004310,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10004310
+10004320,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10004320
+10004330,11,library,,compiler-generated: destroys a global object at exit (atexit registers it),FUN_10004330

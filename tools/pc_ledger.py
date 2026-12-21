@@ -244,16 +244,26 @@ class Binary:
                     self.ranges[t] = []
                     self.gname[t] = f"FUN_{t:08x}"
         self.merged = self._merge_splits()
-        # functions only pointers in data reach, such as the methods of classes whose vtables
-        # are not exported (the move modes): a relocated pointer from outside .text to code no
-        # function Ghidra found covers. The builds start functions on 16 bytes; what is not
-        # aligned is an exception handler's unwind code
+        # functions only pointers reach, such as the methods of classes whose vtables are not
+        # exported (the move modes), or ones code pushes or stores as an address (xinterface's
+        # AMenuBase::NextRight): a relocated pointer to code no function Ghidra found covers.
+        # The builds start functions on 16 bytes; what is not aligned is an exception
+        # handler's unwind code
         spans = sorted((lo, hi) for rs in self.ranges.values() for lo, hi in rs)
         los = [lo for lo, _ in spans]
+        self.at_exit = set()
         for site in self.reloc_sites():
             t = self.image.u32(site)
-            if self.text[0] <= site < self.text[1] or not self.text[0] <= t < self.text[1] or t % 16 or \
-                    t in self.size:
+            if not self.text[0] <= t < self.text[1] or t % 16:
+                continue
+            # from code, only an instruction's operand counts: a switch's jump table also sits in .text
+            if self.text[0] <= site < self.text[1]:
+                operand = self._immediate_operand(site)
+                if not operand:
+                    continue
+                if operand == "push" and self._registers_at_exit(site + 4):
+                    self.at_exit.add(t)
+            if t in self.size:
                 continue
             k = bisect.bisect_right(los, t) - 1
             if k < 0 or not spans[k][0] <= t <= spans[k][1]:
@@ -265,6 +275,25 @@ class Binary:
         self._feat = {}
         self._guard = {}
         self.demangled = {}
+
+    def _immediate_operand(self, site):
+        """"push" or "mov" when the four bytes at site are the immediate of a push or a mov
+        (to a register or to memory), else None."""
+        b = lambda k: self.image.read(site - k, 1)[0]
+        if b(1) == 0x68:
+            return "push"
+        if 0xB8 <= b(1) <= 0xBF or (b(6) == 0xC7 and b(5) == 0x05) or (b(3) == 0xC7 and b(2) & 0xC0 == 0x40) or \
+                (b(4) == 0xC7 and b(3) == 0x44 and b(2) == 0x24):
+            return "mov"
+        return None
+
+    def _registers_at_exit(self, va):
+        """Whether one of the few instructions from va calls the C runtime's atexit: a global
+        object's destructor, which the compiler registers when it constructs the object."""
+        for i in codefeat._md.disasm(self.image.read(va, 48), va, 6):
+            if i.mnemonic == "call" and i.op_str.startswith("0x"):
+                return self.gname.get(int(i.op_str, 16), "") in ("_atexit", "atexit", "__onexit", "_onexit")
+        return False
 
     def vtable(self, cls, stops=None):
         stops = stops if stops is not None else self.vtable_stops
@@ -802,7 +831,10 @@ class Ledger:
         return out
 
     def compiled(self, b, a):
-        """("inline", why) for code the compiler writes, known by its shape, or None."""
+        """("inline", why) for code the compiler writes, known by its shape, ("library", why) for a
+        global object's destructor the start-up code registers with atexit, or None."""
+        if a in b.at_exit:
+            return "library", "compiler-generated: destroys a global object at exit (atexit registers it)"
         callees = self.callee_names(b, a)
         size = b.size[a] or b.features(a).size
         ins = [f"{i.mnemonic} {i.op_str}".strip() for i in codefeat._md.disasm(b.image.read(a, 32), a, 3)]
@@ -1204,7 +1236,7 @@ def write(ledger):
                     if unused:
                         status, how = unused[0], (f"{how}; {unused[1]}" if how else unused[1])
             if (b.name, a) in reviewed:
-                if reviewed[(b.name, a)][0] == status and status == "inline" and how and \
+                if reviewed[(b.name, a)][0] == status and status in ("inline", "library") and how and \
                         ledger.compiled(b, a) == (status, how):
                     REDUNDANT.append((b.name, a))
                 status, note = reviewed[(b.name, a)]
