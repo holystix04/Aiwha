@@ -1,5 +1,6 @@
 add_library(Core STATIC
     Src/Core.cpp
+    Src/PCSort.cpp
     Src/PortProfile.cpp
     Src/PortWatchdog.cpp
     Src/UnBits.cpp
