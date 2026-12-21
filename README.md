@@ -250,6 +250,7 @@ On Windows, `aiwha.exe` opens no console of its own. Its log goes to the console
 Two traps in `AIWHA_EXEC_SEQ` (the console commands, clicks and keys a run is driven with, in `UnPortClient.cpp`):
 
 - Its items go to the engine, which answers few console commands itself. Those the viewport or the player answers, such as `SETRES`, `AA`, `QuickSave` or a cheat, need `PLAYER` before them (`PLAYER SETRES 1280x720w`). An item nobody answers logs an `ExecSeq` warning.
+- `AIWHA_KEY_SEQ` presses keys at the SDL level, as typing would; a scripted `0x12` (Alt) held at the same time gives the others the Alt modifier, so `0x12@40-41,0x0d@40.3-40.5` is Alt+Enter. `KEY` in `AIWHA_EXEC_SEQ` is let go at once by the port's sweep of keys the keyboard no longer holds, so it cannot hold a movement key down.
 - Its times are real seconds from the first frame, as are those of `AIWHA_KEY_SEQ` and `AIWHA_MOUSE_SEQ` (which count from the program's start, about a second earlier). `AIWHA_AUTOTEST` and `AIWHA_SERVERTEST` count game seconds, which a slow load or a paused game holds back.
 
 ### Multiplayer
