@@ -459,6 +459,21 @@ static void RunExecSequence(UEngine* Engine)
             PressStep = 1;
             PressAt = appSeconds() + 0.15;
         }
+        else if ((Items[Next].second.compare(0, 5, "HOLD ") == 0 || Items[Next].second.compare(0, 8, "RELEASE ") == 0) && Viewport)
+        {
+            // "HOLD k" holds a key or a mouse button (0x01, 0x02, 0x04) down at the host, as a hand would, until
+            // "RELEASE k"; the sweep of keys the keyboard no longer holds leaves it alone, where KEY's press is let go
+            const bool bDown = Items[Next].second[0] == 'H';
+            const std::string Name = Items[Next].second.substr(bDown ? 5 : 8);
+            port::ScriptKey(Name.size() == 1 ? toupper(static_cast<unsigned char>(Name[0])) : static_cast<INT>(strtol(Name.c_str(), nullptr, 0)), bDown);
+        }
+        else if (Items[Next].second.compare(0, 5, "LOOK ") == 0)
+        {
+            // "LOOK dx dy" moves the mouse by that many raw counts, once, as the host's relative motion
+            FLOAT X = 0.f, Y = 0.f;
+            sscanf(Items[Next].second.c_str() + 5, "%f %f", &X, &Y);
+            port::ScriptMotion(X, Y);
+        }
         else if (Items[Next].second.compare(0, 4, "KEY ") == 0 && Viewport)
         {
             const std::string Name = Items[Next].second.substr(4);
