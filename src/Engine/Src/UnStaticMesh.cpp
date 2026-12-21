@@ -421,7 +421,8 @@ void AFluidSurfaceInfo::UpdateSimulation(FLOAT DeltaTime)
             StoreVertex(Index, Laplacian);
         }
     }
-    GEngineStats.StatPhysics_Fluid_Simulate.Pad1 += appCycles() - StartCycles;
+    // pc (engine 0x1040ba46): the cycles go into the record's count, not its time
+    GEngineStats.StatPhysics_Fluid_Simulate.Count += appCycles() - StartCycles;
 }
 
 void AFluidSurfaceInfo::PostEditChange()

@@ -721,7 +721,8 @@ void UClass::ResetConfig()
     }
 }
 
-// 0x000263cf
+// 0x000263cf, pc (core 0x1015d4d0). a placed object's text is in the file of the package that holds it (a map's own .int),
+// under the object's name; a class's defaults are in its package's file, under the class's name.
 void UObject::LoadLocalized()
 {
     if (!(GetClass()->ClassFlags & CLASS_Localized))
@@ -730,7 +731,7 @@ void UObject::LoadLocalized()
     if (GetIndex() != INDEX_NONE && (GetFlags() & RF_PerObjectLocalized) && GetOuter()->GetOuter())
         LoadLocalizedStruct(GetClass(), GetOuter()->GetName(), GetOuter()->GetOuter()->GetName(), GetName(), reinterpret_cast<BYTE*>(this));
     else
-        LoadLocalizedStruct(GetClass(), GetClass()->GetOuter()->GetName(),
+        LoadLocalizedStruct(GetClass(), GetIndex() != INDEX_NONE ? GetOuter()->GetName() : GetClass()->GetOuter()->GetName(),
             GetIndex() != INDEX_NONE ? GetName() : GetClass()->GetName(), nullptr, reinterpret_cast<BYTE*>(this));
 }
 
@@ -1263,14 +1264,14 @@ void UFunction::Serialize(FArchive& Ar)
 
     if (Ar.IsLoading())
     {
-        // the parameters are the leading properties among the children
+        // the parameters are the properties before the first child that is none (pc core 0x10124310)
         NumParms = 0;
         ParmsSize = 0;
         ReturnValueOffset = 0xFFFF;
         for (UField* Field = Children; Field; Field = Field->Next)
         {
             if (!Field->IsA(UProperty::StaticClass()))
-                continue;
+                break;
             UProperty* Property = static_cast<UProperty*>(Field);
             if (!(Property->PropertyFlags & CPF_Parm))
                 break;
