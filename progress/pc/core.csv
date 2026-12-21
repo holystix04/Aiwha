@@ -1497,7 +1497,7 @@ address,size,status,xbox,how,name
 1011f230,215,same,000c54df,calls,FRangeVector::operator-(class FRangeVector const &) const
 1011f310,224,unused,,nothing reaches it,FRangeVector::operator+(class FVector const &) const
 1011f3f0,224,unused,,nothing reaches it,FRangeVector::operator-(class FVector const &) const
-1011f4d0,212,same,000c559d,calls,FRangeVector::operator*(float) const
+1011f4d0,212,same,000c559d,"calls; reviewed: our-source fix: read against our RangeScale: X and Y scale by themselves, but Z is made from Y's range (0x1011f4d9), in both builds. ours scaled Z's. UParticleEmitter::UpdateParticles calls it for the moving start location (0x10476fe3)",FRangeVector::operator*(float) const
 1011f5b0,225,unused,,nothing reaches it,FRangeVector::operator/(float) const
 1011f6a0,215,unused,,nothing reaches it,FRangeVector::operator*(class FRangeVector const &) const
 1011f780,200,unused,,nothing reaches it,FRangeVector::operator-(void) const
@@ -1639,7 +1639,7 @@ address,size,status,xbox,how,name
 10124190,143,changed,,"in our source, but no Xbox function matched; reviewed: written in the port: UClass::IsUselessName",UClass::IsUselessName(char const *) const
 10124220,195,same,0009ae1e,name,"UStruct::StructCompare(void const *, void const *)"
 101242f0,25,same,0009a1ba,name: arguments; vcalls +0x88; code 0.33; reviewed: same calls and fields up to inlining; the builds compile it differently,UFunction::UFunction(class UFunction *)
-10124310,367,same,0009ae9c,name,virtual UFunction::Serialize(class FArchive &)
+10124310,367,same,0009ae9c,name; reviewed: our-source fix: the parameter loop ends at the first child that is no property; ours went on past it,virtual UFunction::Serialize(class FArchive &)
 1012446c,20,library,,,Catch@1012446c
 10124480,29,library,,,Catch@10124480
 101244b0,170,unused,,nothing reaches it,UFunction::GetReturnProperty(void)
@@ -3089,7 +3089,7 @@ address,size,status,xbox,how,name
 1015d190,780,same,0002621e,string: calls 8/8; reviewed: same calls and fields up to inlining; the builds compile it differently,LoadLocalizedStruct
 1015d48c,20,library,,,Catch@1015d48c
 1015d4a0,29,library,,,Catch@1015d4a0
-1015d4d0,221,same,000263cf,name,UObject::LoadLocalized(void)
+1015d4d0,221,same,000263cf,"name; reviewed: read against our source: UObject::LoadLocalized takes a placed object's text from the file of the package that holds it (0x1015d577), in both builds; ours always took the class's package",UObject::LoadLocalized(void)
 1015d5ad,20,library,,,Catch@1015d5ad
 1015d5c1,52,library,,,Catch@1015d5c1
 1015d600,62,same,00026486,name,virtual UObject::LanguageChange(void)
@@ -3110,7 +3110,7 @@ address,size,status,xbox,how,name
 1015db10,33,inline,,in our headers,UBitArray2D::UBitArray2D(class UBitArray2D const &)
 1015db40,10,same,00027af5,by hand,ULinkerSave::InternalConstructor (ghidra text)
 1015db50,10,same,00027aff,by hand,UObject::PostLoad
-1015db60,149,same,00027387,name,virtual UObject::PostLoad(void)
+1015db60,149,same,00027387,"name; reviewed: read against our source: UObject::PostLoad marks only ACTION_ShowPrompt objects for text by their own name (0x1015dbca), in both builds; ours had the test inverted",virtual UObject::PostLoad(void)
 1015dbf5,20,library,,,Catch@1015dbf5
 1015dc09,53,library,,,Catch@1015dc09
 1015dc40,181,same,000273dc,name: calls 3/3; reviewed: same calls and fields up to inlining; the builds compile it differently,virtual UObject::GetDescription(void) const
@@ -3509,7 +3509,7 @@ address,size,status,xbox,how,name
 10169a40,41,same,0005fe0c,name,FStats::FStats(void)
 10169a70,43,inline,,"reviewed: an unnamed helper inside core.dll (template, header inline, maths or archive code), reached only from the functions that call it",FUN_10169a70
 10169aa0,21,same,0005fe5d,name,FStats::Clear(void)
-10169ac0,766,same,0005fe72,name,FStats::Tick(void)
+10169ac0,766,changed,0005fe72,name; reviewed: ported: a cycle clock runs on the frame's record from tick to tick; the retail xbox build has it compiled out,FStats::Tick(void)
 10169dd0,549,same,00060063,calls: calls 6/6; reviewed: checked by hand: FStatRecord's dotted name from its parents as our GetFullName,FStatRecord::FullName(void) const
 1016a000,481,same,00060192,string: calls 10/8; reviewed: same calls; the stats files differ only in inlined FString code,FStatRecord::StatText(void) const
 1016a1f0,694,same,000602c1,name; reviewed: same calls; the stats files differ only in inlined FString code,"FStats::SaveContextData(class FArchive &, class FString const &)"
@@ -3518,7 +3518,7 @@ address,size,status,xbox,how,name
 1016a620,140,same,0006049d,calls: calls 2/3; reviewed: checked by hand: FString::ReplaceMark with a float for the stats files,FUN_1016a620
 1016a6b0,139,same,000604f9,calls: calls 2/2; reviewed: checked by hand: FString::ReplaceMark with a float for the stats files,FUN_1016a6b0
 1016a740,735,same,00060551,string: calls 7/8; reviewed: same calls; the stats files differ only in inlined FString code,FStats::SaveStatData(class FArchive &)
-1016aa20,642,same,000606cb,name: calls 9/9; reviewed: same calls; the stats files differ only in inlined FString code,"FStats::SaveStatsToFile(class FString const &, class FString const &, class FString const &)"
+1016aa20,642,same,000606cb,"name: calls 9/9; reviewed: our-source fix: the stats file goes to the output folder, which ours had left out","FStats::SaveStatsToFile(class FString const &, class FString const &, class FString const &)"
 1016acb0,1193,same,0006083a,name: calls 15/14; reviewed: same calls; the stats files differ only in inlined FString code,"FStats::SaveHistoryToFile(class FString const &, class FString const &)"
 1016b190,22,unused,,nothing reaches it,FOutputDeviceAnsiError::LocalPrint(char const *)
 1016b1b0,17,inline,,compiler-generated,FOutputDeviceAnsiError::FOutputDeviceAnsiError(void)
