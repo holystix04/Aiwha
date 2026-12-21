@@ -86,6 +86,15 @@ namespace
             Out[i] = In[i];
     }
 
+    // one component of V through the transform's rotation, the product of V's component Last added last (name invented)
+    DOUBLE McdRotatedComponent(const FLOAT* TM, INT Component, const FLOAT* V, INT Last)
+    {
+        const INT A = (1 << Last) & 3;
+        const INT B = (1 << A) & 3;
+        return static_cast<DOUBLE>(TM[A * 4 + Component]) * V[A] + static_cast<DOUBLE>(TM[B * 4 + Component]) * V[B]
+            + static_cast<DOUBLE>(TM[Last * 4 + Component]) * V[Last];
+    }
+
     // 0x00187590. a point through the transform.
     void McdTransformPoint(const FLOAT* TM, const FLOAT* In, FLOAT* Out)
     {
@@ -5531,19 +5540,9 @@ namespace
         if (!McdCylinderClipSegment(Dir, Origin, &T0, &T1, Radius, HalfHeight, Scale))
             return;
         if (T0 > Lo)
-        {
-            FLOAT* P = *End;
-            *End += 3;
-            for (INT i = 0; i < 3; i++)
-                P[i] = static_cast<FLOAT>(static_cast<FLOAT>(McdMul(T0, Dir[i])) + Origin[i]);
-        }
+            McdEdgePointAdd(Origin, Dir, T0, End, 0);
         if (T1 < Hi)
-        {
-            FLOAT* P = *End;
-            *End += 3;
-            for (INT i = 0; i < 3; i++)
-                P[i] = static_cast<FLOAT>(static_cast<FLOAT>(McdMul(T1, Dir[i])) + Origin[i]);
-        }
+            McdEdgePointAdd(Origin, Dir, T1, End, 0);
     }
 
     // 0x001c2fb0. name invented. the same edge's part inside the cylinder: both its ends.
@@ -5552,14 +5551,8 @@ namespace
     {
         if (!McdCylinderClipSegment(Dir, Origin, &Lo, &Hi, Radius, HalfHeight, Scale))
             return;
-        const FLOAT Ends[2] = { Lo, Hi };
-        for (INT k = 0; k < 2; k++)
-        {
-            FLOAT* P = *End;
-            *End += 3;
-            for (INT i = 0; i < 3; i++)
-                P[i] = static_cast<FLOAT>(static_cast<DOUBLE>(Ends[k]) * Dir[i] + Origin[i]);
-        }
+        McdEdgePointAdd(Origin, Dir, Lo, End, 0);
+        McdEdgePointAdd(Origin, Dir, Hi, End, 0);
     }
 
     // 0x001c3190. name invented. the cylinder, placed by Rel in the box's frame, stood in for by four lines along its
@@ -5848,27 +5841,29 @@ namespace
             return 0;
         // the box's feature by the normal's zero components (signed), the cylinder's as in McdCylinderPlaneIntersect
         const INT BoxDims = (Normal[0] < 1e-4f) + (Normal[1] < 1e-4f) + (Normal[2] < 1e-4f);
-        FLOAT Along = Rel[10] * Normal[2] + Rel[9] * Normal[1] + Rel[8] * Normal[0];
-        Along = Along * Along;
+        // pc (engine 0x105c56c0): the sums are only rounded where they are kept
+        const DOUBLE Along = McdVector3Dot(Rel + 8, Normal);
         INT CylinderDims;
-        if (Along > 0.999999f)
+        if (Along * Along > 0.999999f)
             CylinderDims = 2;
         else
-            CylinderDims = Along < 1e-6f ? 3 : 1;
-        McdTransformVector(TM1, Normal, Result->Normal);
+            CylinderDims = Along * Along < 1e-6f ? 3 : 1;
+        for (INT i = 0; i < 3; i++)
+            Result->Normal[i] = static_cast<FLOAT>(McdRotatedComponent(TM1, i, Normal, i == 0 ? 0 : 1));
         Result->ContactCount = 0;
         McdContact* Contact = Result->Contacts;
         for (const FLOAT* P = Points[0]; P != End; P += 3)
         {
             if (Result->ContactCount >= Result->ContactMaxCount)
                 break;
-            const FLOAT D = static_cast<FLOAT>(McdMul(Normal[0], P[0]) + McdMul(Normal[1], P[1]) + McdMul(Normal[2], P[2]) - Separation);
+            const DOUBLE D = McdVector3DotSecondLast(Normal, P) - Separation;
             if (!(D < McdMul(Depth, 0.01f)))
                 continue;
-            McdTransformPoint(TM1, P, Contact->Position);
+            for (INT i = 0; i < 3; i++)
+                Contact->Position[i] = static_cast<FLOAT>(McdRotatedComponent(TM1, i, P, i == 0 ? 2 : 0) + TM1[12 + i]);
             // the xbox shifts the cylinder's dimension by 2 where the other tests shift by 8
             Contact->Dims = static_cast<_WORD>(CylinderDims << 2 | BoxDims);
-            Contact->Separation = D;
+            Contact->Separation = static_cast<FLOAT>(D);
             Contact->Normal[0] = Result->Normal[0];
             Contact->Normal[1] = Result->Normal[1];
             Contact->Normal[2] = Result->Normal[2];
