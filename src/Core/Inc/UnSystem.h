@@ -32,6 +32,8 @@ public:
     USystem();
     void StaticConstructor();
     UBOOL Exec(const TCHAR* Cmd, FOutputDevice& Ar) override;
+    // pc (core 0x1016b5a0); the xbox's has the base's 0
+    DWORD GetMemory() const override;
 
     INT             Unknown2C; // set to 1 by the constructor; nothing in Core reads it
     INT             PurgeCacheDays;

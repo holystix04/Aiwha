@@ -288,11 +288,15 @@ class Binary:
         return None
 
     def _registers_at_exit(self, va):
-        """Whether one of the few instructions from va calls the C runtime's atexit: a global
-        object's destructor, which the compiler registers when it constructs the object."""
-        for i in codefeat._md.disasm(self.image.read(va, 48), va, 6):
-            if i.mnemonic == "call" and i.op_str.startswith("0x"):
-                return self.gname.get(int(i.op_str, 16), "") in ("_atexit", "atexit", "__onexit", "_onexit")
+        """Whether the next call from va is the C runtime's atexit, with nothing else pushed
+        first: a global object's destructor, which the compiler registers when it constructs
+        the object. A static record's constructor may store a dozen fields in between."""
+        for i in codefeat._md.disasm(self.image.read(va, 160), va, 16):
+            if i.mnemonic == "push":
+                return False
+            if i.mnemonic == "call":
+                return i.op_str.startswith("0x") and \
+                    self.gname.get(int(i.op_str, 16), "") in ("_atexit", "atexit", "__onexit", "_onexit")
         return False
 
     def vtable(self, cls, stops=None):

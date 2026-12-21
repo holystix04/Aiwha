@@ -120,7 +120,7 @@ address,size,status,xbox,how,name
 109061fd,8,library,,,Catch@109061fd
 10906205,20,library,,,Catch@10906205
 10906219,30,library,,,Catch@10906219
-10906370,1849,new,,"reviewed: not written: the main loop's destructor writes -BENCHMARK's results (the frame times and stats to ..\Benchmark\*.csv and .log); a developer's tool, with -SECONDS=",CMainLoopDtor
+10906370,1849,replaced,,"reviewed: the windows launcher's main loop destructor: with -BENCHMARK it writes UT2003's benchmark results (the frame times, machine strings and a score to ..\Benchmark\CSVs, Results and Logs, benchmark.log and lowframerate.log, and copies ut2003.log), then detaches the log window and frees the loop. the port's main loop in Launch.cpp keeps no frame times, so -BENCHMARK is not ported (see MainLoop's row)",CMainLoopDtor
 10906aac,17,library,,,Catch@10906aac
 10906abd,7,library,,,Catch@10906abd
 10906ac4,23,library,,,Catch@10906ac4

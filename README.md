@@ -86,22 +86,22 @@ The PC ledger compares every function of the PC release with the Xbox executable
 <!-- pc-ledger -->
 | Binary | Same | Review | Changed | New | Unused | Inline | Replaced | Library |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `core.dll` | 1,357 | 1 | 36 | 12 | 516 | 1,150 | 0 | 2,215 |
-| `engine.dll` | 5,557 | 7 | 109 | 156 | 2,220 | 4,879 | 298 | 12,003 |
-| `ctgame.dll` | 1,122 | 0 | 1 | 1 | 54 | 1,076 | 0 | 674 |
+| `core.dll` | 1,364 | 0 | 36 | 0 | 516 | 1,151 | 3 | 2,217 |
+| `engine.dll` | 5,658 | 0 | 109 | 0 | 2,220 | 4,895 | 299 | 12,048 |
+| `ctgame.dll` | 1,123 | 0 | 1 | 0 | 54 | 1,076 | 0 | 674 |
 | `ctmarkers.dll` | 83 | 0 | 0 | 0 | 0 | 117 | 0 | 218 |
 | `gameplay.dll` | 38 | 0 | 3 | 0 | 0 | 94 | 0 | 217 |
-| `ipdrv.dll` | 194 | 0 | 43 | 4 | 0 | 279 | 0 | 809 |
-| `xgame.dll` | 65 | 0 | 3 | 8 | 0 | 100 | 0 | 290 |
-| `xinterface.dll` | 211 | 0 | 13 | 2 | 49 | 187 | 0 | 920 |
-| `SWRepublicCommando.exe` | 43 | 0 | 9 | 1 | 27 | 70 | 28 | 1,142 |
+| `ipdrv.dll` | 198 | 0 | 43 | 0 | 0 | 279 | 0 | 809 |
+| `xgame.dll` | 73 | 0 | 3 | 0 | 0 | 100 | 0 | 290 |
+| `xinterface.dll` | 213 | 0 | 13 | 0 | 49 | 187 | 0 | 920 |
+| `SWRepublicCommando.exe` | 43 | 0 | 9 | 0 | 27 | 70 | 29 | 1,142 |
 | `d3ddrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,268 | 739 |
 | `windrv.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 1,794 | 658 |
 | `alaudio.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 143 | 213 |
 | `gamespymgr.dll` | 0 | 0 | 0 | 0 | 0 | 0 | 267 | 109 |
-| **Total** | **8,670** | **8** | **217** | **184** | **2,866** | **7,952** | **3,798** | **20,207** |
+| **Total** | **8,793** | **0** | **217** | **0** | **2,866** | **7,969** | **3,803** | **20,254** |
 
-By size, the game binaries' code is same 61.3%, inline 16.9%, review 0.4%, changed 8.3%, new 1.7%, unused 11.4%. 7,822 of the Xbox executable's 12,356 game functions (73.6% of its bytes) have a PC counterpart.
+By size, the game binaries' code is same 63.2%, inline 17.0%, review 0.0%, changed 8.4%, new 0.0%, unused 11.4%. 7,931 of the Xbox executable's 12,356 game functions (74.8% of its bytes) have a PC counterpart.
 <!-- /pc-ledger -->
 
 `same` is an automatic judgement and can be wrong. `review` rows are waiting for a person to look at them. Most are differences in how the two builds were compiled, not in what the code does.

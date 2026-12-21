@@ -47,7 +47,7 @@ address,size,status,xbox,how,name
 107024d0,110,same,0022a1a0,name,UHTTPDownload::Serialize
 1070253e,20,library,,,Catch@1070253e
 10702552,30,library,,,Catch@10702552
-107025d0,10,new,,,FUN_107025d0
+107025d0,10,same,0022a286,by hand,UHTTPDownload::InternalConstructor
 107025e0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_107025e0
 10702610,148,inline,,reviewed: compiler-generated destructor of UHTTPDownload,FUN_10702610
 107026b0,2235,changed,0022a3d4,name: strings +0 -5; calls 55/63; code 0.58; reviewed: binds the address getlocalbindaddr gives; the xbox bound any address under system link,UHTTPDownload::Tick
@@ -652,17 +652,17 @@ address,size,status,xbox,how,name
 10712460,1476,same,0022c9a0,name: calls 26/26; reviewed: checked by hand: the same as our source,virtual UTcpNetDriver::TickDispatch(float)
 10712a2a,20,library,,,Catch@10712a2a
 10712a3e,29,library,,,Catch@10712a3e
-10712a90,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for UCompressCommandlet,FUN_10712a90
+10712a90,19,inline,00026782,calls; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for UCompressCommandlet,UCommandlet::UCommandlet
 10712ab0,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10712ab0
 10712ae0,81,inline,,reviewed: compiler-generated destructor of UCompressCommandlet,FUN_10712ae0
-10712b70,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for UDecompressCommandlet,FUN_10712b70
+10712b70,19,inline,,inlined into UDecompressCommandlet::InternalConstructor on the Xbox; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for UDecompressCommandlet,FUN_10712b70
 10712b90,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10712b90
 10712bc0,81,inline,,reviewed: compiler-generated destructor of UDecompressCommandlet,FUN_10712bc0
 10712c20,541,same,0022d1aa,"name: calls 14/16; vcalls +0x0; code 0.40; reviewed: checked by hand: the same; its last message goes to GWarn on both, which our source now does too",UDecompressCommandlet::Main
 10712e3d,20,library,,,Catch@10712e3d
 10712e51,30,library,,,Catch@10712e51
-10712ea0,10,new,,,FUN_10712ea0
-10712eb0,10,new,,,FUN_10712eb0
+10712ea0,10,same,0022d182,by hand,UCompressCommandlet::InternalConstructor
+10712eb0,10,same,0022d196,by hand,UDecompressCommandlet::InternalConstructor
 10712f00,124,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10712f00
 10712f80,100,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10712f80
 10713000,105,inline,,"reviewed: TArray or TMap code, from our headers' templates",FUN_10713000
@@ -709,7 +709,7 @@ address,size,status,xbox,how,name
 10714750,37,same,00234ded,calls,FIpAddr::FIpAddr(struct sockaddr_in)
 10714780,71,inline,,"inlined into FUdpLink::SendTo on the Xbox; reviewed: FIpAddr::GetString, our IpAddrString; the matcher paired it with FString::Caps",FIpAddr::GetString(int)
 107147d0,76,same,00234e10,name; reviewed: checked by hand: the pc's FIpAddr::GetSockAddr is our GetSockAddr; the same,FIpAddr::GetSockAddr(void)
-10714820,221,new,,,FUN_10714820
+10714820,221,same,,"reviewed: the host lookup thread FResolveInfo starts, written from the pc's code as ResolveThread in UnSocket.cpp; the port runs it on a std::thread",FUN_10714820
 10714900,273,changed,00234a65,name: strings +3 -0; calls 4/0; vcalls +0xc +0x0; code 0.00; reviewed: starts winsock and sets the network state to 1; the xbox only reported whether its network stack started,InitSockets
 10714a11,20,library,,,Catch@10714a11
 10714a25,30,library,,,Catch@10714a25

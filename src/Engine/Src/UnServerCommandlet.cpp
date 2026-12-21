@@ -2,6 +2,17 @@
 #include "UnEngineGlobals.h"
 #include "FConfigCacheIni.h"
 
+// 0x000a3bca, the pc's 0x103f7220: the server logs to stdout and loads lazily, as a server and neither client
+// nor editor
+void UServerCommandlet::StaticConstructor()
+{
+    LogToStdout = 1;
+    IsServer = 1;
+    IsClient = 0;
+    IsEditor = 0;
+    LazyLoad = 1;
+}
+
 // 0x000a3db2
 INT UServerCommandlet::Main(const TCHAR* Parms)
 {

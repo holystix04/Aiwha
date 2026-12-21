@@ -1,37 +1,37 @@
 address,size,status,xbox,how,name
-10701000,19,new,,,FUN_10701000
+10701000,19,same,00060a95,by hand,FUN_10701000
 10701020,151,same,000b2776,name; reviewed: checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too,UDumpGameListCommandlet::Main
 107010b7,20,library,,,Catch@107010b7
 107010cb,30,library,,,Catch@107010cb
 107010f0,18,inline,,nothing reaches it; reviewed: frees memory through GMalloc; appFree in our headers,FUN_107010f0
-10701140,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701140
+10701140,19,inline,000b27f3,calls; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,UDumpGameListCommandlet::UDumpGameListCommandlet (compiler generated)
 10701160,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10701160
 10701190,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_10701190
-107011f0,10,new,,,FUN_107011f0
-10701200,19,new,,,FUN_10701200
+107011f0,10,same,000b285e,by hand,UDumpGameListCommandlet::InternalConstructor (compiler generated)
+10701200,19,same,00060a95,by hand,FUN_10701200
 10701220,223,same,000a941c,"name: calls 2/6; code 0.25; reviewed: checked by hand: reads two tokens and passes them to UxUtil::GenerateMapList, which is empty on the pc too",UDumpMapListCommandlet::Main
 107012ff,20,library,,,Catch@107012ff
 10701313,30,library,,,Catch@10701313
-10701370,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701370
+10701370,19,inline,000a94e2,calls; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,UDumpMapListCommandlet::UDumpMapListCommandlet (compiler generated)
 10701390,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10701390
 107013c0,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_107013c0
-10701420,10,new,,,FUN_10701420
-10701430,19,new,,,FUN_10701430
+10701420,10,same,000a954d,by hand,UDumpMapListCommandlet::InternalConstructor (compiler generated)
+10701430,19,same,00060a95,by hand,FUN_10701430
 10701450,151,same,00060aa6,name; reviewed: checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too,UDumpMutatorListCommandlet::Main
 107014e7,20,library,,,Catch@107014e7
 107014fb,30,library,,,Catch@107014fb
-10701550,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701550
+10701550,19,inline,00060b23,calls; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,UDumpMutatorListCommandlet::UDumpMutatorListCommandlet (compiler generated)
 10701570,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10701570
 107015a0,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_107015a0
-10701600,10,new,,,FUN_10701600
-10701610,19,new,,,FUN_10701610
+10701600,10,same,00060b8e,by hand,UDumpMutatorListCommandlet::InternalConstructor (compiler generated)
+10701610,19,same,00060a95,by hand,FUN_10701610
 10701630,151,same,000a46d1,name; reviewed: checked by hand: reads a token and passes it to a UxUtil function that is empty on the pc too,UDumpWeaponListCommandlet::Main
 107016c7,20,library,,,Catch@107016c7
 107016db,30,library,,,Catch@107016db
-10701730,19,inline,,reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,FUN_10701730
+10701730,19,inline,000a474e,calls; reviewed: compiler-generated: the constructor DECLARE_CLASS makes for a dump commandlet,UDumpWeaponListCommandlet::UDumpWeaponListCommandlet (compiler generated)
 10701750,34,inline,,"a scalar deleting destructor, made by the compiler",FUN_10701750
 10701780,81,inline,,reviewed: compiler-generated: a dump commandlet's destructor,FUN_10701780
-107017e0,10,new,,,FUN_107017e0
+107017e0,10,same,000a47b9,by hand,UDumpWeaponListCommandlet::InternalConstructor (compiler generated)
 107017f0,17,library,,,_DllMain@12
 10701810,29,inline,,"nothing reaches it; reviewed: copies array elements, from our headers' templates",FUN_10701810
 10701900,6,inline,,made by DECLARE_CLASS; reviewed: DECLARE_CLASS in our headers makes it,static UDecoText::StaticClass(void)
