@@ -80,13 +80,12 @@
     FMatrix GetBoneCoords(FName BoneName, INT Space);
     // 0x00048391
     FVector GetBonePosition(FName BoneName, INT Space);
-    // 0x0004acaa. name invented.
     // 0x00047ede
     void Serialize(FArchive& Ar) override;
+    // 0x0004acaa. the pc's name.
     INT GetMeshJointsAndNormals(AActor* Owner, TArray<FVector>* Result, INT Unused);
     // 0x0004c082
     void GetFrame(AActor* Owner, FLevelSceneNode* SceneNode, FVector* Verts, INT Size, INT& LODRequest, DWORD TaskFlag);
-    // 0x00041fba
     // 0x000443d8
     INT GetSkinnedVertexCount();
     // 0x000483bb
@@ -95,6 +94,7 @@
     void DrawImpostor(FActorRenderData* Data, FLevelSceneNode* SceneNode, FRenderInterface* RI, TMemLink<FDynamicLight*>* Lights);
     // 0x0004d6d3
     void Render(FActorRenderData* Data, FLevelSceneNode* SceneNode, TMemLink<FDynamicLight*>* Lights, TMemLink<FProjectorRenderInfo*>* Projectors, FRenderInterface* RI) override;
+    // 0x00041fba
     FBox GetRenderBoundingBox(const AActor* Owner) override { return BoundingBox; }
     // 0x00095059
     FSphere GetRenderBoundingSphere(const AActor* Owner) override { return BoundingSphere; }

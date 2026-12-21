@@ -822,7 +822,7 @@ UTexture* BaseTextureOf(UMaterial* Material)
     return Cast<UTexture>(Material);
 }
 
-// 0x0027622c and 0x0027256f: the shader's detail or else its base texture's, at coordinates scaled by the detail scale
+// the detail parts of 0x0027622c and 0x0027256f: the shader's detail or else its base texture's, at coordinates scaled by the detail scale
 void ResolveDetail(UMaterial* Material, FFlatMaterial& Out)
 {
     UClient* Client = UTexture::__Client;

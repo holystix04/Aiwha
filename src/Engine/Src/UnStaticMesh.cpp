@@ -315,7 +315,8 @@ void AFluidSurfaceInfo::RebuildBuffers()
         ? static_cast<FLOAT>(FluidYSize - 1) * FluidGridSpacing * 0.8660249710083008f * 0.5f
         : static_cast<FLOAT>(FluidYSize - 1) * FluidGridSpacing * 0.5f;
     FluidOrigin = FVector(-HalfX, -HalfY, 0.f);
-    FBox Box;
+    // both builds start from an empty box (pc engine 0x1040aae0)
+    FBox Box(nullptr, 0);
     Box += FVector(-HalfX, -HalfY, -5.f);
     Box += FVector(HalfX, HalfY, 5.f);
     FluidBoundingBox = Box;
@@ -513,7 +514,7 @@ UBOOL UFluidSurfacePrimitive::PointCheck(FCheckResult& Result, AActor* Owner, co
     World.IsValid = 1;
     const FMatrix ToLocal = Owner->WorldToLocal();
     const FVector Corners[2] = { World.Min, World.Max };
-    FBox Local;
+    FBox Local(nullptr, 0);
     for (INT X = 0; X < 2; X++)
         for (INT Y = 0; Y < 2; Y++)
             for (INT Z = 0; Z < 2; Z++)

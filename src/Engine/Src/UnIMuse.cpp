@@ -75,7 +75,8 @@ USound* USoundMultiple::SelectSound(BYTE Campaign, INT Flags)
             if (Sounds[i] && Sounds[i]->CanSelect(bInBattle, Campaign))
                 TotalLikelihood += Sounds[i]->Likelihood;
     }
-    const FLOAT Pick = appFrand() * TotalLikelihood;
+    // both builds roll the pick with the seeded generator, appSRand (pc engine 0x103d1f80).
+    const FLOAT Pick = appSRand() * TotalLikelihood;
     FLOAT Sum = 0.f;
     RenderedSound = Sounds[0];
     for (INT i = 0; i < Sounds.Num(); i++)
@@ -555,7 +556,8 @@ static void ScheduleOverlay(UBOOL bStartupDelay)
     if (!State || !State->CurrentOverlayMultiSound || State->mCurrentEpisode || State->CurrentBattleTrio || !GIMusePlayerPawn ||
         GIMusePlayerPawn->AppearsDead())
         return;
-    const FLOAT Spread = appFrand() * static_cast<FLOAT>(State->mMaxOverlayTime - State->mMinOverlayTime);
+    // both builds roll the wait with appSRand (pc engine 0x103ab5e0).
+    const FLOAT Spread = appSRand() * static_cast<FLOAT>(State->mMaxOverlayTime - State->mMinOverlayTime);
     State->mNextOverlayTime = static_cast<INT>(appSeconds() + static_cast<DOUBLE>(State->mMinOverlayTime) + Spread);
     if (bStartupDelay)
         State->mNextOverlayTime += State->mOverlayStartupDelay;
