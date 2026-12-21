@@ -315,6 +315,7 @@ core,10116020,FBox::GetCenter(void) const,#125,as ours
 core,10116090,FBox::GetExtent(void) const,#125,as ours
 core,101160e0,"FBox::GetCenterAndExtents(class FVector &, class FVector &) const",#119,as ours
 core,101161a0,FBox::Intersect(class FBox const &) const,#125,as ours
+core,10116410,"operator<<(class FArchive &, class CBox &)",#132,as ours
 core,10116520,FGlobalMath::SinTab(int),#125,as ours
 core,10116540,FGlobalMath::CosTab(int),#125,as ours
 core,10116590,FGlobalMath::CosFloat(float),#125,as ours
@@ -375,6 +376,7 @@ core,10120b10,virtual UClass::PostLoad(void),#119,as ours
 core,10120c00,virtual UClass::IsDefaultValue(struct FPropertyInstance const &),#119,as ours
 core,10120d00,"virtual UStruct::SerializeExpr(int &, class FArchive &)",#90,as ours
 core,10121420,virtual UConst::Serialize(class FArchive &),#119,as ours
+core,10121750,TFieldIterator::TFieldIterator_UStruct,#132,as ours
 core,10121ea0,FUN_10121ea0,#125,as ours
 core,10121f70,FUN_10121f70,#125,as ours
 core,10123170,ULinkerLoad::ULinkerLoad(void),#22,as ours
@@ -415,6 +417,7 @@ core,10129190,UPackageMap::CopyPackages(class UPackageMap *),#119,as ours
 core,10129240,UPackageMap::GetMaxObjectIndex(void) const,#119,as ours
 core,10129260,virtual UPackageMap::SupportsPackage(class UObject *),#119,as ours
 core,101293f0,FUN_101293f0,#125,as ours
+core,10129440,AActor::FindActorChannel,#132,as ours
 core,10129ce0,FUN_10129ce0,#125,as ours
 core,10129db0,FUN_10129db0,#125,as ours
 core,1012b180,FClassNetCache::GetFromField(class UObject *),#125,as ours
@@ -676,6 +679,7 @@ core,10139d20,"UObject::execGetStateName(struct FFrame &, void *)",#90,as ours
 core,10139d80,"UObject::execIsA(struct FFrame &, void *)",#90,as ours
 core,10139e40,"virtual UObject::ProcessDelegate(class FName, struct FScriptDelegate *, void *, void *)",#90,as ours
 core,10139f10,FUN_10139f10,#125,as ours
+core,10139ff0,TFieldIterator::TFieldIterator_UProperty,#132,as ours
 core,1013a0c0,virtual UObject::GotoState(class FName),#90,as ours
 core,1013a3c0,"UObject::execDynArrayElement(struct FFrame &, void *)",#90,as ours
 core,1013a4f0,"UObject::execGotoLabel(struct FFrame &, void *)",#90,as ours
@@ -892,6 +896,7 @@ core,10153550,virtual UObject::IsRuntimeStatic(void),#95,as ours
 core,10153560,UObject::ConditionalRegister(void),#119,as ours
 core,10153610,static UObject::StaticTick(void),#119,as ours
 core,101536c0,UObject::ConditionalShutdownAfterError(void),#119,as ours
+core,10153930,static UObject::DumpObjectHistogram(void),#132,as ours
 core,10153940,"static UObject::SafeLoadError(unsigned long, char const *, char const *, ...)",#128,as ours
 core,10153ae0,static UObject::GetTransientPackage(void),#119,as ours
 core,10153b00,FUN_10153b00,#22,as ours
@@ -965,6 +970,7 @@ core,1015b660,virtual UObject::Destroy(void),#90 #124,as ours
 core,1015b760,virtual UObject::~UObject(void),#90,as ours
 core,1015b8d0,static UObject::ProcessRegistrants(void),#119,as ours
 core,1015ba40,static UObject::CountMem(class FArchiveCountMem &),#128,as ours
+core,1015bab0,static UObject::ResetObjectHistogram(void),#132,as ours
 core,1015bb10,FArchiveSaveTagExports::Process,#90,as ours
 core,1015bd30,FUN_1015bd30,#90,as ours
 core,1015be30,FArchiveTagImports::operator_name,#125,as ours
@@ -1191,8 +1197,10 @@ core,1016c2c0,appUserName(void),#22,port:
 core,1016c370,appPackage(void),#27,fixed
 core,1016c480,FUN_1016c480,#22,port:
 core,1016c580,virtual FOutputDeviceAnsiError::HandleError(void),#22,port:
+core,1016c630,TAllocProfile::Dump5000,#132,port:
 core,1016c7a0,FUN_1016c7a0,#22,port:
 core,1016c930,FUN_1016c930,#22,port:
+core,1016c9a0,TAllocProfile::Reset5000,#132,port:
 core,1016cad0,"virtual FOutputDeviceAnsiError::Serialize(char const *, enum EName)",#22,port:
 core,1016cbf0,FUN_1016cbf0,#22,port:
 core,1016cc90,FMallocXBContiguous::FMallocXBContiguous,#22,port:
@@ -2770,6 +2778,7 @@ engine,10375640,UFont::RemapChar(unsigned short),#112,as ours
 engine,10375670,"UFont::GetCharSize(char, int &, int &)",#112,as ours
 engine,10376e40,FUN_10376e40,#108,as ours
 engine,10377e00,FUN_10377e00,#108,as ours
+engine,1037b470,TArray_FParticle::Set,#132,as ours
 engine,1037c120,virtual UVertexBuffer::Serialize(class FArchive &),#123,port:
 engine,1037c200,virtual UVertexStreamVECTOR::Serialize(class FArchive &),#123,port:
 engine,1037c2c0,virtual UVertexStreamCOLOR::Serialize(class FArchive &),#123,port:
@@ -4165,6 +4174,7 @@ engine,1046b8d0,virtual AMover::PreRaytrace(void),#81 #91,as ours
 engine,1046b9a0,virtual AMover::SetWorldRaytraceKey(void),#81 #91 #134,as ours
 engine,1046bb10,virtual AMover::SetBrushRaytraceKey(void),#81 #91,as ours
 engine,1046bc70,virtual AMover::PostRaytrace(void),#81 #91,as ours
+engine,1046bee0,virtual FMovie::Serialize(class FArchive &),#132,as ours
 engine,1046bf30,virtual UMovie::Destroy(void),#114 #119,as ours
 engine,1046c090,virtual FRoQMovie::Play(int),#119 #123,as ours
 engine,1046c110,virtual FRoQMovie::Pause(int),#119 #123,as ours
@@ -5042,8 +5052,11 @@ engine,1051bf30,"virtual USpriteEmitter::FillVertexBuffer(class FSpriteParticleV
 engine,1051eb00,FBspVertexStream::GetStreamData,#127,as ours
 engine,1051ece0,"virtual USpriteEmitter::RenderParticles(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)",#30 #104,fixed
 engine,1051f170,FStatGraph::Rescale,#123,as ours
+engine,1051f300,TMap_FString_INT::Find,#132,as ours
+engine,1051f400,TMap_FString_Bar::Find,#132,as ours
 engine,1051f680,FStatGraph::RemoveStat(class FString),#123,as ours
 engine,1051f950,FUN_1051f950,#108,as ours
+engine,1051fc20,TMap_FString_Bar::Set,#132,as ours
 engine,1051ff90,"FStatGraph::AddLine(class FString, class FColor, float, float)",#21,as ours
 engine,105200f0,"FStatGraph::AddLineAutoRange(class FString, class FColor)",#21,as ours
 engine,105201c0,FStatGraph::Reset(void),#21,as ours
@@ -5410,7 +5423,7 @@ engine,1056ec00,UActorChannel::ReplicateActor(void),#21 #99,as ours
 engine,1056fa40,UNetConnection::ReceivedPacket(struct FBitReader &),#21 #99,as ours
 engine,105702d0,"virtual UNetConnection::SendAck(int, int)",#99,as ours
 engine,10570540,FCodecBWT::Encode,#21 #99,as ours
-engine,10570780,FCodecBWT::CompareCompressPosition,#99,not compared
+engine,10570780,FCodecBWT::CompareCompressPosition,#99 #132,as ours
 engine,105707e0,FCodecBWT::Decode,#21 #99 #134,fixed
 engine,10570a40,FCodecHuffman::Decode,#21 #99 #134,fixed
 engine,10570bd0,FUN_10570bd0,#29 #134,as ours
