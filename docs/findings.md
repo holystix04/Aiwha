@@ -637,20 +637,20 @@ Found with `tools/smoke_maps.py --drive` on every Kashyyyk map (god mode on, as 
   |---|---|---|---|---|---|
   | `yyy_01briefing` | own travel to `YYY_01B` | 48 s | none | - | 0 |
   | `yyy_01b` | own travel to `YYY_01C` | 216 s | 2 ammo, 1 kill, 1 teleport | 1 Snipe, 1 HackDoor, 1 Demolition | 5 |
-  | `yyy_01c` | own travel to `YYY_01D` | 154 s | 2 ammo | 2 Demolition | 0 |
+  | `yyy_01c` | own travel to `YYY_01D` | 128 s | 2 ammo | 2 Demolition | 0 |
   | `yyy_01d` | own travel to `YYY_01E` | 288 s | 2 ammo, 2 teleport | 1 HackDoor, 1 HackTerminal, 1 Demolition | 0 |
-  | `yyy_01e` | own travel to `YYY_35A` | 549 s | 7 ammo, 1 guard, 2 kill, 2 teleport | 2 DoorBreach, 1 HackTerminal, 1 Demolition | 3 |
+  | `yyy_01e` | own travel to `YYY_35A` | 456 s | 6 ammo, 1 guard, 2 teleport | 2 DoorBreach, 1 HackTerminal, 1 Demolition | 5 |
   | `yyy_35a` | own travel to `YYY_35B` | 188 s | 3 ammo | 2 DisarmTrap, 1 Demolition | 0 |
   | `yyy_35b` | own travel to `YYY_35C` | 609 s | 5 ammo, 1 kill | 1 SetProximityMine, 9 Demolition | 11 |
   | `yyy_35c` | own travel to `YYY_04A` | 517 s | 10 ammo, 4 kill | 3 Demolition, 1 HackDoor, 1 HackTerminal | 3 |
   | `yyy_04a` | own travel to `YYY_04B` | 48 s * | none | - | 0 |
   | `yyy_04b` | own travel to `YYY_04C` | 412 s * | 3 ammo, 1 kill, 4 teleport | 1 DoorBreach | 3 |
   | `yyy_04c` | own travel to `YYY_04E` | 235 s * | 2 ammo | 1 Demolition | 0 |
-  | `yyy_04e` | own travel to `YYY_04F` | 155 s | 3 ammo | 1 DoorBreach | 0 |
+  | `yyy_04e` | own travel to `YYY_04F` | 121 s | 1 ammo | 1 DoorBreach | 0 |
   | `yyy_04f` | own travel to `YYY_05A` | 343 s | 3 ammo, 2 kill, 1 teleport | 3 Demolition | 1 |
   | `yyy_05a` | own travel to `YYY_05B` | 103 s * | 1 ammo | 1 Demolition | 0 |
   | `yyy_05b` | own travel to `YYY_05C` | 331 s | 5 ammo, 1 kill | 2 HackTerminal | 2 |
-  | `yyy_05c` | own travel to `YYY_05D` | 389 s | 4 ammo | 2 DoorBreach, 1 HackDoor | 1 |
+  | `yyy_05c` | own travel to `YYY_05D` | 266 s | 4 ammo | 3 DoorBreach | 1 |
   | `yyy_05d` | own travel to `YYY_05E` | 606 s | 6 ammo, 1 kill, 3 teleport | 4 Demolition, 1 DoorBreach, 2 HackTerminal | 5 |
   | `yyy_05e` | own travel to `YYY_05F` | 261 s * | 2 ammo | 1 HackTerminal, 2 Demolition | 1 |
   | `yyy_05f` | own travel to `YYY_06A` | 354 s * | 3 ammo, 1 guard, 1 kill | 1 HackTerminal | 3 |
@@ -658,10 +658,10 @@ Found with `tools/smoke_maps.py --drive` on every Kashyyyk map (god mode on, as 
   | `yyy_06b` | own travel to `YYY_06C` | 703 s | 12 ammo, 1 kill, 1 teleport | 2 DoorBreach, 1 HackDoor, 2 HackTerminal | 10 |
   | `yyy_06c` | own travel to `YYY07Briefing` | 590 s | 6 ammo, 1 kill, 2 teleport | 1 Demolition, 1 DoorBreach | 7 |
   | `yyy07briefing` | own travel to `YYY_06D` | 34 s * | none | - | 0 |
-  | `yyy_06d` | own travel to `EPILOGUE` | 823 s * | 3 ammo, 1 event, 3 kill, 2 teleport | 6 DoorBreach | 5 |
-  | `epilogue` | own travel to `Entry` | 88 s | none | - | 0 |
+  | `yyy_06d` | own travel to `EPILOGUE` | 992 s | 20 ammo, 3 kill | 5 DoorBreach, 2 HackDoor | 6 |
+  | `epilogue` | own travel to `Entry` | 88 s * | none | - | 0 |
 
-  No map was ended by the level cheat, crashed or hung in these runs. Three teleports pass over a real part of a map. On `yyy_06c`, 5600 units from the ambush to `Trigger7` at the lift shaft, taken when nothing the scripts wanted could be walked to for a minute; then 4100 units to a squad member who was down. On `yyy_06d`, 3600 units to `PawnFactory2`. The way to `Trigger7` is there: an earlier run, stopped before its end, breached `MarkerDoorBreach3` and hacked `MarkerHackDoor4` far to the south, and could then walk to the trigger. Later versions of the autopilot do not go for that door from the ambush, and why has not been found.
+  No map was ended by the level cheat, crashed or hung in the runs of this table. The runs vary, though: another one of `yyy_06d`, one small change before the last, was cut off by its limit of 1100 seconds at the last turret. Two teleports pass over a real part of a map, both on `yyy_06c`: 5600 units from the ambush to `Trigger7` at the lift shaft, taken when nothing the scripts wanted could be walked to for a minute, and 4100 units to a squad member who was down. The way to `Trigger7` is there: an earlier run, stopped before its end, breached `MarkerDoorBreach3` and hacked `MarkerHackDoor4` far to the south, and could then walk to the trigger. Later versions of the autopilot do not go for that door from the ambush, and why has not been found.
 
 - **Mission failed, and god mode.** On `yyy_05f` and `yyy_01e` a script waits for Tarfful's death, then says the mission is lost, fades the screen to (230, 242, 255) and hurts the player for 10000 (`ACTION_HurtActor` on `PlayerCommando`). God mode keeps the player alive, so a run goes on behind a screen of one pale colour, with no helmet, to the map's end. That screen is the map's own, not a fault of the renderer. The autopilot now keeps such a friend alive and logs it (`fallback guard`).
 - **A line of sight trigger wants the player to look.** On `yyy_01e` two scenes go on only once the player sees Grievous, and then Tarfful, through a window (`LineOfSightTrigger`: `SeenActor` within `MaxViewDist` and `MaxViewAngle`, with nothing between). Standing in the right place is not enough. The autopilot now goes to the nearest path node with that view and looks at it.
