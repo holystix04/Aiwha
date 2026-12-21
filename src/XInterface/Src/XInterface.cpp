@@ -601,7 +601,7 @@ void AMenuBase::FocusOnWidget(FMenuActiveWidget* Widget, UStructProperty* Prop, 
                 MouseY = (Area.Y2 + Area.Y1) * CanvasSizeY * 0.5f;
                 // edit boxes put the cursor near their right end
                 if (IsMenuClass(Widget, FName(NAME_MenuEditBox)))
-                    MouseX += (Area.X2 - Area.X1) * CanvasSizeX * 0.45f;
+                    MouseX = (FLOAT)((Area.X2 - Area.X1) * CanvasSizeX * 0.45 + MouseX);
                 SetMousePos((INT)MouseX, (INT)MouseY);
             }
         }
@@ -1498,7 +1498,7 @@ void AMenuBase::execHandleInputMouseDown(FFrame& Stack, RESULT_DECL)
     if (WidgetInFocus && bDoubleClick)
         DispatchCallback(WidgetInFocus->OnDoubleClick, FName(TEXT("OnDoubleClick"), FNAME_Add),
             StructInFocus ? StructInFocus->GetFName() : FName(NAME_None), WidgetInFocus->ContextID);
-    // only scroll bars and binding boxes repeat while the button is held
+    // scroll bars and binding boxes do not repeat while the button is held
     if (StructInFocus)
     {
         if (!IsMenuClass(StructInFocus, FName(NAME_MenuScrollBar)) && !IsMenuClass(StructInFocus, FName(NAME_MenuBindingBox)))
@@ -1576,9 +1576,10 @@ UBOOL AMenuBase::HandleMouseMove(UStruct* Struct, BYTE* Data, FLOAT X, FLOAT Y, 
         const FRenderBounds& A = W->ActiveArea;
         return !W->bHidden && !W->bDisabled && (!bMouseOver || !W->bNoMouseOverFocus) && A.X1 <= X && X <= A.X2 && A.Y1 <= Y && Y <= A.Y2;
     };
-    for (FBaseFirstPropertyIterator It(Struct); It; ++It)
+    // the most derived class first, not in the order they are drawn
+    for (TFieldIterator<UProperty> It(Struct); It; ++It)
     {
-        if ((*It)->Category == FName(NAME_MenuDefault))
+        if (It->Category == FName(NAME_MenuDefault))
             continue;
         UStructProperty* Prop = Cast<UStructProperty>(*It);
         if (!Prop)
@@ -2451,7 +2452,8 @@ void AMenuBase::TickHelpText(FLOAT DeltaTime)
     }
     if (HelpTextState == 2 && (!W || !*(*W->HelpText)))
     {
-        HelpTextStateDelays[3] = Default->HelpTextStateDelays[3];
+        // the time left of the state it leaves, on both (pc 0x1071142f, xbox 0x23f5a8)
+        HelpTextStateDelays[2] = Default->HelpTextStateDelays[2];
         HelpTextState = 3;
     }
     HelpTextStateDelays[HelpTextState] -= DeltaTime;
@@ -2722,15 +2724,16 @@ void AMenuBase::PostScriptDestroyed()
     for (TFieldIterator<UProperty> It(GetClass()); It; ++It)
     {
         UStructProperty* Prop = Cast<UStructProperty>(*It);
-        if (!Prop || !IsMenuClass(Prop, FName(NAME_MenuActor)))
+        // the menus of the layers; an actor widget's actor is left alone
+        if (!Prop || !IsMenuClass(Prop, FName(NAME_MenuLayer)))
             continue;
         for (INT i = 0; i < Prop->ArrayDim; i++)
         {
-            FMenuActor* MenuActor = (FMenuActor*)((BYTE*)this + Prop->Offset + i * Prop->GetElementSize());
-            if (MenuActor->Actor)
+            FMenuLayer* MenuLayer = (FMenuLayer*)((BYTE*)this + Prop->Offset + i * Prop->GetElementSize());
+            if (MenuLayer->Layer)
             {
-                XLevel->DestroyActor(MenuActor->Actor, 0);
-                MenuActor->Actor = NULL;
+                XLevel->DestroyActor(MenuLayer->Layer, 0);
+                MenuLayer->Layer = NULL;
             }
         }
     }
@@ -2844,9 +2847,7 @@ void AMenuBase::DrawMenu(UCanvas* Canvas, UBOOL bInFocus)
     const UBOOL bCursor = bShowMouseCursor && !bHideMouseCursor && bInFocus;
     if (bCursor && !GIsLoadingLevel && MouseCursorTexture)
     {
-        const FColor OldColor = Canvas->DrawColor;
         const FPlane OldModulate = Canvas->ColorModulate;
-        const BYTE OldStyle = Canvas->Style;
         Canvas->DrawColor = FColor(255, 255, 255, 255);
         Canvas->ColorModulate = FPlane(1.f, 1.f, 1.f, 1.f);
         Canvas->Style = 5; // STY_Alpha
@@ -2854,9 +2855,8 @@ void AMenuBase::DrawMenu(UCanvas* Canvas, UBOOL bInFocus)
         Canvas->DrawTile(MouseCursorTexture, MouseX + Canvas->OrgX, MouseY + Canvas->OrgY, USize * ResScaleX * MouseCursorScale,
             VSize * ResScaleY * MouseCursorScale, 0.f, 0.f, (FLOAT)(USize - 1), (FLOAT)(VSize - 1), Canvas->Z, MenuColorPlane(Canvas->DrawColor),
             FPlane(0.f, 0.f, 0.f, 0.f));
+        // the colour and the style stay as the cursor left them
         Canvas->ColorModulate = OldModulate;
-        Canvas->DrawColor = OldColor;
-        Canvas->Style = OldStyle;
     }
     if (!bDeferAutoFocus)
     {
@@ -3646,13 +3646,14 @@ void AMenuBase::DrawMenuText(UCanvas* Canvas, FMenuText* MenuText, FRenderBounds
             else
             {
                 INT Start = 1;
-                for (;;)
+                while (Start < Work.Len())
                 {
-                    while (Start < Work.Len() && isspace(static_cast<BYTE>((*Work)[Start])))
+                    if (isspace(static_cast<BYTE>((*Work)[Start])))
                         Start++;
-                    if ((*Work)[Start] != '\\' || Work.Len() - 1 <= Start || (*Work)[Start + 1] != 't')
+                    else if ((*Work)[Start] == '\\' && Start < Work.Len() - 1 && (*Work)[Start + 1] == 't')
+                        Start += 2;
+                    else
                         break;
-                    Start += 2;
                 }
                 if (Work.Len() <= Start)
                 {
