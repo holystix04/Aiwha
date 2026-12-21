@@ -173,7 +173,7 @@ struct FAutopilot
 
     std::vector<FVector> Route;
     size_t RouteAt = 0;
-    double NextRoute = 0.0, NodeSince = 0.0, JumpUntil = 0.0;
+    double NextRoute = 0.0, NodeSince = 0.0, JumpUntil = 0.0, PossessedSince = 0.0;
     FLOAT NodeBest = 1e10f;
     FVector StuckAt = FVector(0, 0, 0);
     double StuckSince = 0.0, CrouchUntil = 0.0, TightUntil = 0.0, SideUntil = 0.0, NextSide = 0.0, NextLook = 0.0, NextAgain = 0.0;
@@ -220,6 +220,7 @@ struct FAutopilot
         LevelStart = LastProgress = Now;
         NextThink = NextReport = 0.0;
         bGod = false;
+        PossessedSince = 0.0;
         Waiting.clear();
         LastWants.clear();
         Fallbacks.clear();
@@ -2280,6 +2281,22 @@ struct FAutopilot
         {
             Key(KEY_Fire, false);
             FightSince = 0.0;
+        }
+        // a scavenger droid on its head (the controller's state PlayerPossessed, where AltFire is Fire): it strikes at
+        // the droid with taps of fire, as a player does. God mode keeps the drill from ending it, so it would wait for ever
+        if (!strcmp(StateOf(PC), "PlayerPossessed"))
+        {
+            if (!PossessedSince)
+            {
+                PossessedSince = Now;
+                GLog->Logf(TEXT("AT: drive has a scavenger droid on its head"));
+            }
+            Key(KEY_Fire, fmod(Now - PossessedSince, 0.4) < 0.2);
+        }
+        else if (PossessedSince)
+        {
+            GLog->Logf(TEXT("AT: drive threw off the droid after %.1fs"), Now - PossessedSince);
+            PossessedSince = 0.0;
         }
 
         if (Goal.Kind == FGoal::None)
