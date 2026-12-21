@@ -364,8 +364,8 @@ void main()
         }
         else if (particleMode == 1)
         {
-            c.rgb = mix(v.color.rgb, c.rgb, v.color.a);
-            light.rgb = vec3(modulate2x == 1 ? 2.0 : 1.0);
+            c = mix(v.color, c, v.color.a);
+            light = vec4(vec3(modulate2x == 1 ? 2.0 : 1.0), 1.0);
         }
         else if (sMaskFromBase == 2)
             light.a = c.a;
@@ -1660,7 +1660,7 @@ void UploadTexture(void* texture, int mip, int width, int height, const void* da
     Upload(static_cast<FTexture*>(texture), mip, -1, width, height, data, bytesPerRow);
 }
 
-void* CreateCubeTexture(Format format, int size)
+void* CreateCubeTexture(Format format, int size, int mips)
 {
     FGlCall Call("CreateCubeTexture");
     if (!GReady)
@@ -1670,14 +1670,14 @@ void* CreateCubeTexture(Format format, int size)
     Texture->Format = InternalFormat(format);
     Texture->Width = Texture->Height = size;
     glCreateTextures(GL_TEXTURE_CUBE_MAP, 1, &Texture->Name);
-    glTextureStorage2D(Texture->Name, 1, Texture->Format, size, size);
+    glTextureStorage2D(Texture->Name, std::max(mips, 1), Texture->Format, size, size);
     return Texture;
 }
 
-void UploadCubeFace(void* texture, int face, int size, const void* data, int bytesPerRow)
+void UploadCubeFace(void* texture, int face, int mip, int size, const void* data, int bytesPerRow)
 {
     FGlCall Call("UploadCubeFace");
-    Upload(static_cast<FTexture*>(texture), 0, face, size, size, data, bytesPerRow);
+    Upload(static_cast<FTexture*>(texture), mip, face, size, size, data, bytesPerRow);
 }
 
 void DestroyTexture(void* texture)

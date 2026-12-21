@@ -313,8 +313,8 @@ fragment float4 fs(VOut i [[stage_in]], constant FU& u [[buffer(0)]], texture2d<
         }
         else if (u.particleMode == 1)
         {
-            c.rgb = mix(i.color.rgb, c.rgb, i.color.a);
-            light.rgb = float3(u.modulate2x == 1 ? 2.0 : 1.0);
+            c = mix(i.color, c, i.color.a);
+            light = float4(float3(u.modulate2x == 1 ? 2.0 : 1.0), 1.0);
         }
         else if (u.sMaskFromBase == 2)
             light.a = c.a;
@@ -1171,7 +1171,7 @@ void port::gfx::DrawHw(const HwDrawState& state, Prim prim, const float* inputs,
     }
 }
 
-void* port::gfx::CreateCubeTexture(Format format, int size)
+void* port::gfx::CreateCubeTexture(Format format, int size, int mips)
 {
     MTLPixelFormat Pixel = MTLPixelFormatBGRA8Unorm;
     if (format == Format::DXT1)
@@ -1180,16 +1180,17 @@ void* port::gfx::CreateCubeTexture(Format format, int size)
         Pixel = MTLPixelFormatBC2_RGBA;
     else if (format == Format::DXT5)
         Pixel = MTLPixelFormatBC3_RGBA;
-    MTLTextureDescriptor* Desc = [MTLTextureDescriptor textureCubeDescriptorWithPixelFormat:Pixel size:size mipmapped:NO];
+    MTLTextureDescriptor* Desc = [MTLTextureDescriptor textureCubeDescriptorWithPixelFormat:Pixel size:size mipmapped:mips > 1];
+    Desc.mipmapLevelCount = mips;
     Desc.usage = MTLTextureUsageShaderRead;
     id<MTLTexture> Texture = [GMetalDevice newTextureWithDescriptor:Desc];
     return (__bridge_retained void*)Texture;
 }
 
-void port::gfx::UploadCubeFace(void* texture, int face, int size, const void* data, int bytesPerRow)
+void port::gfx::UploadCubeFace(void* texture, int face, int mip, int size, const void* data, int bytesPerRow)
 {
     id<MTLTexture> Texture = (__bridge id<MTLTexture>)texture;
-    [Texture replaceRegion:MTLRegionMake2D(0, 0, size, size) mipmapLevel:0 slice:face withBytes:data bytesPerRow:bytesPerRow bytesPerImage:0];
+    [Texture replaceRegion:MTLRegionMake2D(0, 0, size, size) mipmapLevel:mip slice:face withBytes:data bytesPerRow:bytesPerRow bytesPerImage:0];
 }
 
 void port::gfx::DestroyTexture(void* texture)
