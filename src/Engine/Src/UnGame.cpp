@@ -53,11 +53,16 @@ namespace
     class FArchiveCountMem : public FArchive
     {
     public:
-        explicit FArchiveCountMem(UObject* Object = nullptr)
+        // counting, with the object kept for the render resources that ask for it (pc 0x10105060, the xbox's slot 0x60)
+        explicit FArchiveCountMem(UObject* InObject = nullptr)
+            : Object(InObject)
         {
+            ArIsCountingMem = 1;
             if (Object)
                 Object->Serialize(*this);
         }
+
+        UObject* GetResourceObject() override { return Object; }
 
         // 0x00023bb2
         void CountBytes(void* Data, DWORD Max) override
@@ -102,6 +107,7 @@ namespace
             To.Slack += Count.Slack;
         }
 
+        UObject*  Object;
         FMemCount Total{};
         INT       NumCategories = 0;
         char      Categories[6]{};

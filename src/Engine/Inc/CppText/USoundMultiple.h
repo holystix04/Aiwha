@@ -49,3 +49,6 @@
     USound* GetRenderedSound() override { return RenderedSound; }
     // 0x00071d13
     void ResetTotalLikelihood(UBOOL bForce) override;
+    // 0x00070685, pc 0x103d0910. UObject's: both skip USound's, whose unregister goes by GetHandle, the rendered
+    // member's, and would free that member's buffer.
+    void Destroy() override { UObject::Destroy(); }

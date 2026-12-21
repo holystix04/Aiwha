@@ -54,3 +54,5 @@
     INT* GetOptimizedRepList(BYTE* Recent, void* Retire, INT* Ptr, UPackageMap* Map, UActorChannel* Channel) override;
     // 0x0004c097
     void PostLoad() override;
+    // 0x00052bf0, pc 0x1043de60. the level info touches no volumes.
+    void SetVolumes() override {}

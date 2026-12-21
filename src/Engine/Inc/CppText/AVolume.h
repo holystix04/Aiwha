@@ -8,3 +8,5 @@
     void PostBeginPlay() override;
     // xbox slot 0x1cc
     UBOOL IsVolumeBrush() const override { return 1; }
+    // 0x00052bf0, pc 0x1043de50. a volume touches no other volumes.
+    void SetVolumes() override {}
