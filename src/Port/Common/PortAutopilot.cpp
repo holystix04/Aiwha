@@ -162,7 +162,8 @@ struct FAutopilot
     std::set<AActor*> Guarded;            // friends kept alive
     std::set<AActor*> Done;               // goals met: a trigger touched, a thing used. scripts that wait in a loop want them again
     struct FTouched { double At = 0.0; INT Times = 0; };
-    double PropSince = 0.0;               // when it began to shoot at a thing in sight
+    AActor* PropShot = nullptr;           // the thing in sight it shoots at, and since when
+    double PropSince = 0.0;
     std::map<AActor*, FTouched> Touched;  // when each trigger was last touched, and how often
     std::map<std::string, double> EventsCaused;
 
@@ -223,6 +224,7 @@ struct FAutopilot
         Given.clear();
         Done.clear();
         Touched.clear();
+        PropShot = nullptr;
         Guarded.clear();
         Lookouts.clear();
         EventsCaused.clear();
@@ -1288,9 +1290,10 @@ struct FAutopilot
             if (G.Kind != FGoal::Kill || G.bSpare || !Is(G.Target, "Prop") || Done.count(G.Target) || (Given.count(KeyOf(G)) && Now - Given[KeyOf(G)] < 60.0) ||
                 (G.Target->Location - Player->Location).Size() > PropRange || !CanSee(G.Target, SpotOn(G.Target)))
                 continue;
-            if (Goal.Target != G.Target)
+            if (Goal.Target != G.Target || PropShot != G.Target)
             {
                 SetGoal(G, WalkCost(PlaceOf(G.Target)), "what is in sight");
+                PropShot = G.Target;
                 PropSince = Now;
             }
             else if (Now - PropSince > 60.0)
@@ -1397,9 +1400,10 @@ struct FAutopilot
             // the way out only when the scripts want nothing else: it is often open long before the level is done
             if (G.Kind == FGoal::Exit)
                 Cost += 1e9f;
-            else if (G.bHolds || G.bLoops)
+            else if (G.bHolds)
                 Cost += 5e8f;
-            if (G.bSpare)
+            // after a way out that can be walked to
+            if (G.bSpare || G.bLoops)
                 Cost += 2e9f;
             // what no path comes near (behind a sealed door, up a tree) comes after a way out that can be walked to
             if (!ComesNear(G))
@@ -2602,7 +2606,7 @@ struct FAutopilot
             bool bOnlyExits = true;
             if (Goal.Kind == FGoal::Exit)
                 for (const FGoal& G : Wanted())
-                    bOnlyExits = bOnlyExits && G.Kind == FGoal::Exit;
+                    bOnlyExits = bOnlyExits && (G.Kind == FGoal::Exit || G.bLoops || G.bSpare);
             if (GoalTeleports++ < 2 && (Goal.Kind != FGoal::Exit || bOnlyExits || Dist < 2000.f))
             {
                 Fallback("teleport", GoalKey + " from " + std::to_string((INT)Player->Location.X) + "," + std::to_string((INT)Player->Location.Y) + "," +
