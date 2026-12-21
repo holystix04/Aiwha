@@ -1912,6 +1912,41 @@ struct FAutopilot
                 ANavigationPoint* End = ReachedNear(PlaceOf(Best->Target));
                 GLog->Logf(TEXT("AT: drive nopath to %s: %d nodes reached, the nearest %s at %.0f,%.0f,%.0f is %.0f off"), KeyOf(*Best).c_str(), (INT)Reached.size(), End ? End->GetName() : "none",
                            End ? End->Location.X : 0.f, End ? End->Location.Y : 0.f, End ? End->Location.Z : 0.f, End ? Off(End, PlaceOf(Best->Target)) : -1.f);
+                // the walk starts nowhere, or next to nowhere: what Flood asked of the nodes by the player, the nearest
+                // first, and why the links out of what it reached were not taken
+                if (Reached.size() < 3)
+                {
+                    for (const auto& Item : Reached)
+                        for (INT j = 0; j < Item.first->PathList.Num(); j++)
+                        {
+                            UReachSpec* Spec = Item.first->PathList[j];
+                            if (!Spec || !Spec->End)
+                                continue;
+                            GLog->Logf(TEXT("AT: drive nowhere: reached %s, its link to %s flags 0x%x: end blocked %d, end radius %.0f, jump %d, may travel %d"), Item.first->GetName(),
+                                       Spec->End->GetName(), Spec->reachFlags, (INT)Spec->End->bBlocked, Spec->End->CollisionRadius, (INT)Spec->bJump,
+                                       (INT)Spec->CanPawnTravelLink(Player));
+                        }
+                    ANavigationPoint* Anchor = Player->GetAnchor();
+                    GLog->Logf(TEXT("AT: drive nowhere at %.0f,%.0f,%.0f physics %d base %s, anchor %s"), Player->Location.X, Player->Location.Y, Player->Location.Z,
+                               (INT)Player->Physics, Player->Base ? Player->Base->GetName() : "none", Anchor ? Anchor->GetName() : "none");
+                    std::multimap<FLOAT, ANavigationPoint*> Near;
+                    for (ANavigationPoint* Node = Level->GetLevelInfo()->NavigationPointList; Node; Node = Node->nextNavigationPoint)
+                        Near.insert({(Node->Location - Player->Location).Size(), Node});
+                    INT Shown = 0;
+                    for (const auto& Item : Near)
+                    {
+                        if (++Shown > 8)
+                            break;
+                        ANavigationPoint* Node = Item.second;
+                        FCheckResult Hit(1.f);
+                        Level->SingleLineCheck(Hit, Player, Node->Location, Player->Location, 0x86, FVector(8.f, 8.f, 8.f));
+                        // Flood seeds from those under 1500 by its measure, with links, in sight
+                        const FLOAT Measure = Item.first + 2.f * fabsf(Node->Location.Z - Player->Location.Z);
+                        GLog->Logf(TEXT("AT: drive nowhere: %s (%s) %.0f away (measure %.0f), %.0f below, links %d, blocked %d, line %s%s, reached %d"), Node->GetName(),
+                                   Node->GetClass()->GetName(), Item.first, Measure, Player->Location.Z - Node->Location.Z, Node->PathList.Num(), (INT)Node->bBlocked,
+                                   Hit.Actor && Hit.Actor != Node ? "blocked by " : "clear", Hit.Actor && Hit.Actor != Node ? Hit.Actor->GetName() : "", (INT)Reached.count(Node));
+                    }
+                }
                 // what could be worked, and why it was not
                 for (INT i = 0; i < Level->Actors.Num(); i++)
                 {
