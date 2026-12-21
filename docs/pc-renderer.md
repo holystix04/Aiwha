@@ -49,6 +49,20 @@ material and collects them (`0x100099f0` and its nine siblings):
 | `HardwareShader` | `SetProgrammableVertexShader` (`0x1001fff0`), `SetShaderConstants` (`0x1001c260`): the material's vs.1.x and ps.1.x text, with the `{NAME}` macros expanded (`ExpandMacros`, `0x1002d300`), assembled by D3DX and created on the device; vertex constants filled from the engine's list of constant kinds | Translated to GLSL (`src/Port/OpenGL/HardwareShaderGlsl.cpp`); the same constant kinds |
 | `ShowMaterialAlpha` | Draws the inner material's alpha as colour | Not handled; an editor aid |
 
+Vertex colour, 2X and a `ColorModifier` in `SetShaderMaterial` and `SetSimpleMaterial` (stages set up by `0x1000a310`),
+which the port follows:
+
+- The vertex colour is a stage of its own, there only while `EnableLighting` has dynamic or static lighting on: the
+  colour doubles there under `Modulate2X`, or in the lightmap's stage. An unlit draw of a texture or a constant shows
+  that alone, whatever the vertices hold. With no such stage (a wire shader) the vertex colour shows as it is.
+  `ParticleMaterial` always takes the vertex colour, or the global one.
+- A bitmap as a shader's `Opacity` replaces the alpha, the vertices' included; `VertexColor` there takes the
+  vertices' alpha even in an unlit draw.
+- A `ColorModifier` outside the material is one more constant stage after the lighting, doubling again under
+  `Modulate2X`. It reads the texture factor, which `SetGlobalColor` (`0x1001f930`) replaces until the next material: so
+  the engine gives each decoration the terrain's light where it stands, and each mesh particle its colour. Inside a
+  shader's or a combiner's input a `ColorModifier` or `FinalBlend` does nothing; a `TexModifier` keeps its coordinates.
+
 The final blend of every path is `ApplyFinalBlend` (`0x100045d0`), and the pass list is sent by
 `SetMaterialBlending` (`0x1001ed70`). Particle blending, by `ParticleBlending`: none is one/zero, regular is source
 alpha, modulated is destination colour times source colour (2X), translucent is one/one, alpha blend is
@@ -298,7 +312,9 @@ in the sections above.
     4.1, one run each), and precaching its textures takes about 0.3 seconds more. The texture detail setting is
     followed as a texture is uploaded, and no longer decides which mips can be read later. `Flush` drops the uploaded
     textures, as the PC's (`d3ddrv.dll` `0x100168f0`) frees every resource it holds, so a new setting shows at the next
-    `flush` or level change. The menu's texture quality only sets the levels (`SetTextureDetail`) and says it needs a
+    `flush` or level change. The PC's driver does not look at the setting when it binds a texture: `0x1001a420` uploads
+    again only when the texture's revision differs, and the first mip (which the setting moves) is asked for only
+    inside the upload (`0x1002dc80`). The menu's texture quality only sets the levels (`SetTextureDetail`) and says it needs a
     restart, as on the PC.
 12. Settings that do not apply to OpenGL or that the release leaves off, in the table above.
 
@@ -349,11 +365,15 @@ in the sections above.
 - Water: the only fluid surface of `dm_detention` and `ctf_detention` is the trash pit's (`FluidSurfaceInfo2`, 55 by
   64, `Trash_Shader`: a reflection cube map as the diffuse, `SwampWater`'s alpha as the opacity). It is drawn every
   frame and its noise runs (heights up to about 5). Its `FluidColor` is not set, so its vertices are black, and their
-  alpha comes only from the wave height (`AlphaHeightScale` 10, `AlphaMax` 128; seen up to 47 of 255). In the port it
-  barely shows: `show fluid` changes about 0.4% of the pixels. With `AlphaHeightScale` raised to 400 by `set`, dark
-  moving ripples cover the pit's floor and stop at its walls. Shots and a player falling in did not reach it (the
-  heights did not jump), so the ripple from a hit was not seen. Whether the PC multiplies a shader's diffuse by the
-  vertex colour, which would show it as faintly as the port does, is not known. The wire view draws no grid for it.
+  alpha comes only from the wave height (`AlphaHeightScale` 10, `AlphaMax` 128; seen up to 53 of 255). The PC uses
+  neither here (see "Vertex colour" above): it shows the cube map at full strength with `SwampWater`'s alpha, and the
+  waves move only the reflection. The port multiplied both in and did not draw a cube map as a base texture, so the
+  pit barely showed; it now draws it as the PC. In the wire view the PC draws the surface too, with lines in the
+  vertex colour, which is black in this pit; so does the port.
+- Ripples in that pit: a shot reaches it (`TakeDamage` calls `Pling`), but the map gives its shots a radius of 2 units
+  (`ShootRadius`) on a grid of 24, and `PlingVertex` (`engine.dll` `10409c50`) moves only vertices inside the radius,
+  so about one shot in forty moves one vertex. A touch makes a ripple only for an actor with `bDisturbFluidSurface`,
+  which in the game's scripts only `GrenadeProj` sets, so a player falling in makes none. The PC's code is the same.
 - The decoration layers of `yyy_35a`, `yyy_35b` and `yyy_35c` (palms, bushes, clusters, vines and plates): with
   `set PortClient DecoLayers False` and back, they go and come back; they stand on the terrain, and the vines hang from
   the inverted terrain above. Two runs of each map, at the start of `yyy_35a` and from one place over the terrain of

@@ -77,7 +77,8 @@ struct VertexWork
     float LocalToCamera[16];
     float CameraToWorld[16];
     float Eye[3];            // the camera in world space
-    int ColorSource;         // 0 white, 1 diffuse, 2 specular with full alpha, 3 GlobalColor
+    int ColorSource;         // 0 white, 1 diffuse, 2 specular with full alpha, 3 GlobalColor, 4 white with the diffuse alpha
+    bool OpaqueVertex;       // the colour above, with full alpha
     float GlobalColor[4];    // rgba
     bool Lit;                // dynamic lighting replaces the colour's rgb
     bool StaticAdd;          // the colour's rgb adds to the ambient first
@@ -133,6 +134,9 @@ struct DrawState
     float FogStart, FogEnd;
     float FogColor[3];
     bool Modulate2X;
+    int Modifier;            // a constant scale of the shaded colour: 0 none, 1 before Detail, 2 after everything but fog
+    float ModifierColor[4];
+    void* BaseCube;          // the base texture as a cube map, in place of Texture, at the DiffuseEnv coordinates
     bool ClampU, ClampV;
     Blend BlendMode;
     bool DepthTest, DepthWrite;
