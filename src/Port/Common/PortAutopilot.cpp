@@ -128,6 +128,7 @@ struct FGoal
     std::string Why;
     bool bSpare = false; // the level goes on without it: only the music waits for it, or it is a searchlight's alarm
     bool bHolds = false; // the script it is for then holds the player in place (a briefing): left for last
+    bool bLoops = false; // the script it is for goes back to the same wait after it: a switch, not a step on the way
 };
 
 const char* KindName(FGoal::EKind Kind)
@@ -160,6 +161,8 @@ struct FAutopilot
     std::map<std::string, double> Given; // goals given up on, and when
     std::set<AActor*> Guarded;            // friends kept alive
     std::set<AActor*> Done;               // goals met: a trigger touched, a thing used. scripts that wait in a loop want them again
+    struct FTouched { double At = 0.0; INT Times = 0; };
+    std::map<AActor*, FTouched> Touched;  // when each trigger was last touched, and how often
     std::map<std::string, double> EventsCaused;
 
     std::vector<FVector> Route;
@@ -218,6 +221,7 @@ struct FAutopilot
         GoalKey.clear();
         Given.clear();
         Done.clear();
+        Touched.clear();
         Guarded.clear();
         Lookouts.clear();
         EventsCaused.clear();
@@ -712,6 +716,37 @@ struct FAutopilot
         return false;
     }
 
+    // whether a script goes back to the wait it is at, or to before it, without another wait on the way
+    bool GoesBack(AActor* Controller)
+    {
+        AActor** Script = Field<AActor*>(Controller, TEXT("SequenceScript"));
+        TArray<UObject*>* Actions = Script && *Script ? Field<TArray<UObject*>>(*Script, TEXT("Actions")) : nullptr;
+        INT* At = Field<INT>(Controller, TEXT("ActionNum"));
+        for (INT j = At ? *At + 1 : 0; At && Actions && j < Actions->Num(); j++)
+        {
+            UObject* Action = (*Actions)[j];
+            if (!Action || Is(Action, "ACTION_WaitForEvent"))
+                return false;
+            if (Is(Action, "ACTION_GotoAction"))
+            {
+                INT* To = Field<INT>(Action, TEXT("ActionNumber"));
+                return To && *To <= *At;
+            }
+            if (Is(Action, "ACTION_GotoLabel"))
+            {
+                FString* To = Field<FString>(Action, TEXT("LabelName"));
+                for (INT k = 0; To && k <= *At; k++)
+                {
+                    FString* Label = (*Actions)[k] && Is((*Actions)[k], "ACTION_Label") ? Field<FString>((*Actions)[k], TEXT("LabelName")) : nullptr;
+                    if (Label && *Label == *To)
+                        return true;
+                }
+                return false;
+            }
+        }
+        return false;
+    }
+
     void Waits(AActor* Controller, INT Depth, const std::string& Why, std::vector<FGoal>& Out, std::set<INT>& Seen)
     {
         UObject** Current = Field<UObject*>(Controller, TEXT("CurrentAction"));
@@ -782,8 +817,10 @@ struct FAutopilot
     {
         std::vector<FGoal> Out;
         std::set<INT> Seen;
-        // the scripts that only change the music come last: what they alone wait for holds nothing up
-        for (INT Pass = 0; Pass < 2; Pass++)
+        // the scripts that go round in a circle come after those that go on (on yyy_04f one makes the last target
+        // solid at the window it is shot from, another makes it air again below, and both wait again), and those that
+        // only change the music come last: what they alone wait for holds nothing up
+        for (INT Pass = 0; Pass < 3; Pass++)
         {
             const size_t First = Out.size();
             for (INT i = 0; i < Level->Actors.Num(); i++)
@@ -794,7 +831,8 @@ struct FAutopilot
                 if (Is(Actor, "ScriptedController"))
                 {
                     AActor** Script = Field<AActor*>(Actor, TEXT("SequenceScript"));
-                    if ((Script && *Script && Is(*Script, "IMuseTrigger")) == (Pass == 1))
+                    const bool bMusic = Script && *Script && Is(*Script, "IMuseTrigger");
+                    if (Pass == (bMusic ? 2 : GoesBack(Actor) ? 1 : 0))
                         Waits(Actor, 0, std::string("script ") + (Script && *Script ? (*Script)->GetName() : "?"), Out, Seen);
                 }
                 else if (Pass == 0 && Is(Actor, "Teleporter"))
@@ -805,6 +843,8 @@ struct FAutopilot
                 }
             }
             for (size_t i = First; Pass == 1 && i < Out.size(); i++)
+                Out[i].bLoops = true;
+            for (size_t i = First; Pass == 2 && i < Out.size(); i++)
                 Out[i].bSpare = true;
         }
         // what takes so much is there for a turret to shoot
@@ -1193,6 +1233,22 @@ struct FAutopilot
             LastWants = Wants;
             GLog->Logf(TEXT("AT: drive wants %d: %s"), (INT)Goals.size(), Wants.substr(0, 900).c_str());
         }
+        // a trigger that fires each time and was touched before a script came to wait for it is touched again. Not for a
+        // script that goes round in a circle, which would wait for it for ever
+        for (const FGoal& G : Goals)
+        {
+            auto Was = G.Kind == FGoal::Touch && !G.bLoops && !G.bSpare && Done.count(G.Target) ? Touched.find(G.Target) : Touched.end();
+            if (Was == Touched.end() || Was->second.Times >= 3 || Now - Was->second.At < 20.0 || !G.Target->bCollideActors || !Is(G.Target, "Trigger") ||
+                BoolOf(G.Target, TEXT("bTriggerOnceOnly")) != 0 || BoolOf(G.Target, TEXT("bInitiallyActive")) != 1)
+                continue;
+            INT Index = 0;
+            if (!Player->Touching.FindItem(G.Target, Index))
+            {
+                Done.erase(G.Target);
+                Given.erase(KeyOf(G));
+                GLog->Logf(TEXT("AT: drive touches %s again"), G.Target->GetName());
+            }
+        }
         // a squad member that is down is seen to once nothing shoots
         if (Goal.Kind == FGoal::Revive)
         {
@@ -1290,7 +1346,7 @@ struct FAutopilot
             // the way out only when the scripts want nothing else: it is often open long before the level is done
             if (G.Kind == FGoal::Exit)
                 Cost += 1e9f;
-            else if (G.bHolds)
+            else if (G.bHolds || G.bLoops)
                 Cost += 5e8f;
             if (G.bSpare)
                 Cost += 2e9f;
@@ -1658,11 +1714,11 @@ struct FAutopilot
         }
     }
 
-    // the nearest squad member that is down and that the player can walk to
+    // the nearest squad member that is down and not far off, or wherever it is once all of them are
     AActor* Downed()
     {
         AActor* Best = nullptr;
-        FLOAT BestCost = 5000.f;
+        FLOAT BestCost = NoneUp() ? 1e9f : 5000.f;
         for (INT i = 0; Player->Squad && i < Player->Squad->SquadMembers.Num(); i++)
         {
             APawn* Member = Player->Squad->SquadMembers[i].Pawn;
@@ -2456,6 +2512,8 @@ struct FAutopilot
             {
                 GLog->Logf(TEXT("AT: drive touched %s"), Target->GetName());
                 Done.insert(Target);
+                Touched[Target].At = Now;
+                Touched[Target].Times++;
                 Goal = FGoal();
                 GoalKey.clear();
                 Route.clear();
