@@ -2427,7 +2427,9 @@ struct FAutopilot
     }
 
     // into a trigger from above, since starting inside one never touches it: over floor that lies within the trigger's
-    // height, its middle first, then rings out to most of its radius. A wide trigger's middle can hang over a drop
+    // height, its middle first, then rings out to its edge. A wide trigger's middle can hang over a drop. The ring at the
+    // edge is geo_04d's: there the ring inside it puts the player against a thin wall at the back of the exit lift, and
+    // the lift goes up without it
     bool TeleportInto(AActor* Target)
     {
         const FLOAT Top = Target->CollisionHeight + Player->CollisionHeight + 20.f;
@@ -2435,7 +2437,7 @@ struct FAutopilot
         // a spot clear of the volumes that block players first, and one inside them only if there is no other (GEO_04D's
         // exit lift is set off from inside one)
         for (INT Pass = 0; Pass < 2; Pass++)
-            for (INT Ring = 0; Ring <= 3; Ring++)
+            for (INT Ring = 0; Ring <= 4; Ring++)
             {
                 const FLOAT Out = Target->CollisionRadius * 0.25f * Ring;
                 for (INT Angle = 0; Angle < (Ring ? 8 : 1); Angle++)

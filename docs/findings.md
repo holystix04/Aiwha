@@ -1242,3 +1242,56 @@ Every RAS map once more, in three campaign runs from `ras_01a`, `RAS_02D` and `R
   - Along the room's north wall, the level's own geometry climbs at about 1 in 2. It runs west along y -5600 from z -640 at x -7800 to z 160 at x -9600, then east along y -5400 from z 160 up to z 1152 at x -7600. 1152 is the upper floor's height, and that floor runs on at y -5000 to -5200.
   - `RisingTorp` (`Mover6`) lifts a torpedo only 110 units and is not part of the way. `Mover3` (`TorpBayAccess`) is a door into the bay, which `Trigger18` beside it opens.
   - Everything on the way that moves runs in the port. The autopilot cannot walk it because no path node leads from the bay to the top of the stair: its search from the bay reaches four or five `FlyPoint`s, so it teleports. Walking it would need the autopilot to find a way over the floor itself, with no path network. That is not a small change and is not made here. No port function was found giving a wrong answer. The Geonosis branch (`t3/fault-inputs`) has no rule for riding a mover yet, so nothing here duplicates it.
+
+## The RAS maps, fifth pass
+
+Runs of 2026-12-21. The first part was run on #151's head (22a317a), as merged. The rules after it were run before and after on two trees: "before" is main after #138 (fe0fa82), and "after" is this branch with main after #138 merged in (8591f4f). Each run is a campaign run from the map itself, with a quick save checked 60 s in, and the time limits of #138: 1000 s for the RAS maps, 700 s for `RAS_01B` and 900 s for `geo_01a`, with #138's grace for a map still meeting goals. No run crashed, logged a critical error or hung, and every quick save loaded back.
+
+### Why RAS_03B, RAS_04C and RAS_03C did not end by their own travel
+
+None of the three is a regression in the port. In each, the autopilot was at fault; nothing in the game was found behaving differently from the first pass, so nothing was bisected.
+
+- **`RAS_03B`: skipped in 3 runs out of 3** (two on main after #151, one after #138). The way on needs `Prop2`, the grate, destroyed. #59's rule sends the player to the nearest free turret to shoot a prop, and that is the missile turret `TrandoshanMissileTurret0`. That turret turns only a quarter turn each way from where it rests, and `Prop2` lies outside that range. The player stayed in the seat aimed as far round as it would go, never fired, and nothing let it give the turret up while it still had a mark.
+- **`RAS_04C`: skipped in 3 runs out of 3.** The regulator `Prop7` has to be shot from the walker's cannon `ATTEWalkerCannon0`. The autopilot held the fire key down, but that cannon fires once each time the key is pressed. One shot hit (2500 health to 1250), and none followed.
+- **`RAS_03C`: own travel in 2 runs out of 3** (675 s and 690 s), and skipped in the third. In the skip, the squad was busy attacking and never took the two turret markers, `MarkerTurret0` and `MarkerTurret30`. The player manned the two turrets in turn, stepping down from each after 20 s with nothing to shoot. The map needs both turrets manned at once. This is the autopilot and chance in how the fight went; no rule is made for it here.
+
+### Rules, before and after
+
+Three runs each on both trees; "parts lost" and SimErrors are as in the fourth pass, and none of these runs had any.
+
+- **The objective tracker does not take over from a nearer goal when no path comes near the tracker's own thing either** (`RAS_01B`, `Trigger12`). Where no chain of links leads near the goal, the walk goes straight on instead of back to a node that is further from the goal (here `PlayerStart1`, the corridor's only node).
+- **Where no path reaches a goal, the walk goes as far as the links go towards it, and the goal is looked at again from there** (`RAS_01B`, `Trigger19`). The links are followed whether or not anything blocks them for now, since what blocks them may open when the player comes near.
+
+  | `RAS_01B` | Teleports | Time |
+  |---|---|---|
+  | before | 2, 2, 2 (`Trigger12` and `Trigger19` each time) | 509 s, 427 s, 466 s |
+  | after | FRA_T | FRA_S |
+
+- **A turret is chosen only if it can turn to the thing to be shot; its fire key is pressed again and again, not held; and a mark it has not harmed in 60 s is let go**, so that #59's 20 s step-down follows. On `RAS_03B` the after runs pass over the missile turret, and the player walks to `Prop2` and shoots it by hand. On `RAS_04C` the cannon brings `Prop7` down.
+
+  | Map | Before | After |
+  |---|---|---|
+  | `RAS_03B` | skip, skip, skip (1024 s, 1024 s, 1025 s) | FT3B_S |
+  | `RAS_04C` | skip, skip, skip (1024 s, 1024 s, 1024 s) | FT4C_S |
+
+  Two of the three "before" runs on each map are the main-after-#151 runs from the first part.
+
+- **A fight after a squad order holds the goal for 90 s at most** (`geo_01a`). Until now, every tick the player had a target after ordering a marker counted as the fight after the order, with no limit. That kept the goal alive, kept off the lack-of-headway clock, and set the order off again and again. On `geo_01a` the player is alone and the bacta's marker is ordered with nobody to carry it out; in the whole-campaign run it shot at droids 3300 to 4300 units away until the 1500 s ran out. 90 s is how long the autopilot already waits for a marker the squad is carrying out (`bWaiting`).
+- **A fight at long range that kills nothing is no headway** (`geo_01a`). A fight that goes well on the way still holds off the lack-of-headway clock for up to 180 s. It now counts only while the player or its squad hurts an enemy within 1500 units, or has killed one in the last 30 s. With only the 90 s limit (a build of this branch without this rule), none of three runs stuck at the bacta. But in one, the player stood 800 units short of the bacta's marker from 195 s to 440 s, hitting droids 2000 to 2600 units off that the level kept sending, and all three ran out of time.
+
+  | `geo_01a` | Orders of the bacta's marker | Ended by | Time |
+  |---|---|---|---|
+  | before | 72, 5, 1 | skip (at the bacta until the skip), own travel, own travel | 935 s, 835 s, 835 s |
+  | 90 s limit only | 3, 10, 13 | skip, skip, skip | 937 s, 935 s, 945 s |
+  | after | 12, 5, 1 | skip (still walking to `Trigger6`), own travel, own travel | 945 s, 899 s, 596 s |
+
+  The rest of the map's time goes to `Trigger43`, which no path reaches: it takes two teleports and an event fallback in every run, before and after. Then the walk to `Trigger6` is long. The skip in the after runs came while the player was still getting nearer to `Trigger6`.
+
+**How the 90 s limit sits with #138's "only a marker's first order counts".** Both answer a marker ordered over and over, but they act on different things. #138's rule decides only what counts as a goal met for the time limit's grace. The first order of a marker counts; a second order of the same marker does not, so ordering it again cannot stretch the map's time. The 90 s limit acts on the autopilot's own goal. After 90 s from the time the goal was taken up, a fight no longer keeps the goal from ending, no longer holds off the lack-of-headway clock, and no longer sets the order off again. Neither undoes the other. The grace never sees the later orders, and by the time the 90 s are up there are no later orders anyway. In the after runs on `geo_01a` the bacta's marker was ordered at most 12 times, and the map's time was not stretched by it.
+
+### Left as they are
+
+- **`ras_01a`'s walk without path nodes stays unmade.** It is an autopilot limit: the way from the torpedo bay up the stair to the upper floor has no path nodes (fourth pass), so the autopilot teleports there.
+- **Two notes from the campaign agent, not made here.**
+  - On `geo_03a`, `SetCharge()` never lets a charge it has given up on come back, unlike the goal choice, which lets a give-up expire after 60 s. An armed charge that had been given up on was then never fired. On main it did not happen in three runs.
+  - On `geo_04d`, #138's grace counts goals met, not getting nearer to the goal, so a long walk to a far trigger can run out of time.
