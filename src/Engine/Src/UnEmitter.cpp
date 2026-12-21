@@ -200,7 +200,8 @@ FLOAT UParticleEmitter::SpawnParticles(FLOAT OldLeftover, FLOAT Rate, FLOAT Delt
         return 0.f;
 
     const FLOAT Total = Rate * DeltaTime + OldLeftover;
-    INT Number = appRound(Total);
+    // pc (engine 0x10476ad0): rounded down, as on the xbox, so no particle starts before its time
+    INT Number = appFloor(Total);
     const FLOAT Leftover = Total - static_cast<FLOAT>(Number);
     const FLOAT Increment = 1.f / Rate;
     const FLOAT StartTime = (Increment * OldLeftover + DeltaTime) - Increment;
@@ -301,7 +302,8 @@ void UParticleEmitter::SpawnParticle(INT Index, FLOAT SpawnTime, INT Flags, INT 
         const INT NumIndices = SkeletalBoneIndices.Num();
         if (NumIndices < 1)
         {
-            Bone = static_cast<INT>(RelativeBoneIndexRange.GetRand());
+            // pc (engine 0x10478140): the range is a share of the bones, as on the xbox (0x000c74cb)
+            Bone = static_cast<INT>(NumBones * RelativeBoneIndexRange.GetRand());
             if (Bone < 0)
                 Bone = 0;
             else if (Bone >= NumBones - 1)
