@@ -114,6 +114,8 @@ void main()
         c = vec4(a_specular.rgb, 1.0);
     else if (flags0.x == 3)
         c = gcolor;
+    else if (flags0.x == 4 && has(2))
+        c = vec4(1.0, 1.0, 1.0, a_diffuse.a);
     if (flags0.y != 0)
     {
         vec3 wpos = (l2w * local).xyz;
@@ -144,6 +146,8 @@ void main()
         }
         c.rgb = min(sum, vec3(1.0));
     }
+    if (flags3.z != 0)
+        c.a = 1.0;
     o.color = c * tint;
 
     vec2 uv = has(4) ? a_uv.xy : vec2(0.0);
@@ -226,7 +230,7 @@ void main()
 // programs made for each set of them (FixedVariant), where the compiler leaves out what a draw does not use: alpha
 // testing above all, whose discard would otherwise keep every draw from testing depth before shading
 const char* const GFixedFragment = R"(
-layout(std140, binding = 2) uniform FU { ivec4 f[9]; vec4 g0; vec4 fogColor; vec4 g1; vec4 g2; vec4 emissive; };
+layout(std140, binding = 2) uniform FU { ivec4 f[10]; vec4 g0; vec4 fogColor; vec4 g1; vec4 g2; vec4 emissive; vec4 modifierColor; };
 #define alphaRef g0.x
 #define combineScale g0.y
 #define fogStart g0.z
@@ -319,7 +323,7 @@ void main()
     vec3 unlit = vec3(0.0);
     if (hasTex != 0)
     {
-        vec4 a = texture(t, v.uv);
+        vec4 a = baseCube != 0 ? texture(dct, v.env) : texture(t, v.uv);
         baseAlpha = a.a;
         if (combineOp >= 0)
         {
@@ -371,12 +375,12 @@ void main()
             a.rgb = mix(v.color.rgb, a.rgb, v.color.a);
             c.rgb = vec3(1.0);
         }
-        if (hasOpacity != 0)
-            a.a = texture(ot, v.uvO).a;
-        else if (ignoreTexAlpha != 0)
+        if (hasOpacity != 0 || ignoreTexAlpha != 0)
             a.a = 1.0;
         c *= a;
     }
+    if (hasOpacity != 0)
+        c.a *= texture(ot, v.uvO).a;
     if (terrainWeight == 3 || (terrainWeight == 1 && terrainLayers > 0))
     {
         // up to three terrain layers a pass, each times its weight, summed under the vertex colour. as the passes of
@@ -432,6 +436,9 @@ void main()
         else
             c.rgb += e * (sMaskFromBase != 0 ? baseAlpha : hasSMask != 0 ? texture(smt, v.uvSM).a : 1.0);
     }
+    // each fixed function stage ends at one
+    if (modifier == 1)
+        c = clamp(clamp(c, 0.0, 1.0) * modifierColor, 0.0, 1.0);
     if (hasDetail != 0)
         c.rgb = clamp(c.rgb * texture(dt, v.uvD).rgb * 2.0, 0.0, 1.0);
     if (hasEmissive != 0)
@@ -445,6 +452,8 @@ void main()
         c.rgb += texture(ct, v.refl).rgb * (hasCubeMask != 0 ? texture(cmt, v.uvCM).a : 1.0);
     if (hasEnv != 0)
         c.rgb += texture(st, v.refl.xy).rgb * (hasCubeMask != 0 ? texture(cmt, v.uvCM).a : 1.0);
+    if (modifier == 2)
+        c = clamp(clamp(c, 0.0, 1.0) * modifierColor, 0.0, 1.0);
     if (useFog != 0)
         c.rgb = fog(c.rgb);
     if (alphaTest && c.a < alphaRef)
@@ -496,6 +505,8 @@ const FFixedFlag GFixedFlags[] = {
     {"hasEmissiveColor", 8, 1},
     {"maskEmission", 8, 2},
     {"terrainLayers", 8, 3},
+    {"modifier", 9, 0},
+    {"baseCube", 9, 1},
 };
 constexpr int FixedFlagCount = sizeof(GFixedFlags) / sizeof(GFixedFlags[0]);
 
@@ -516,8 +527,8 @@ struct WorkUniforms
 };
 struct FragmentUniforms
 {
-    int F[9][4];
-    float G0[4], FogColor[4], G1[4], G2[4], Emissive[4];
+    int F[10][4];
+    float G0[4], FogColor[4], G1[4], G2[4], Emissive[4], ModifierColor[4];
 };
 
 // the coordinate sets in VertexUniforms::UV
@@ -1764,7 +1775,7 @@ void Draw(const DrawState& state, const Geometry& geometry)
     const int CombineOp = state.Texture2 ? state.CombineOp : -1;
     FragmentUniforms FU = {
         {
-            {state.Texture != nullptr, state.Lightmap != nullptr, state.Modulate2X, CombineOp},
+            {state.Texture || state.BaseCube, state.Lightmap != nullptr, state.Modulate2X, CombineOp},
             {state.AlphaOp, state.InvertMask, state.MaskTexture != nullptr, state.Fog},
             {state.Emissive != nullptr, state.EmissiveMask != nullptr, state.Cube != nullptr, state.CubeMask != nullptr},
             {state.ProjectorFB, state.ProjectorBase, state.Gradient != nullptr, state.Texture2 != nullptr},
@@ -1774,12 +1785,14 @@ void Draw(const DrawState& state, const Geometry& geometry)
             {state.SpecEnv != nullptr, state.SpecEnvCube, state.SpecOp, state.SpecMask != nullptr},
             {state.SpecMaskFromBase, state.EmissiveColorEnable, state.MaskEmission,
                 state.TerrainWeight == 1 || state.TerrainWeight == 3 ? std::clamp(state.TerrainLayers, 0, 2) : 0},
+            {state.Modifier, state.BaseCube != nullptr},
         },
         {state.AlphaRef, state.CombineScale, state.FogStart, state.FogEnd},
         {state.FogColor[0], state.FogColor[1], state.FogColor[2], 1.f},
         {state.MaskConstant, state.BumpScale, state.LumaScale, state.LumaOffset},
         {state.SpecBumpScale, state.SpecLumaScale, state.SpecLumaOffset, 0.f},
         {state.EmissiveColor[0], state.EmissiveColor[1], state.EmissiveColor[2], 0.f},
+        {state.ModifierColor[0], state.ModifierColor[1], state.ModifierColor[2], state.ModifierColor[3]},
     };
 
     glUseProgram(FixedProgramFor(FU));
@@ -1807,6 +1820,7 @@ void Draw(const DrawState& state, const Geometry& geometry)
     WU.Flags2[3] = W.CoordsGen.On;
     WU.Flags3[0] = W.CoordsGen.On && W.CoordsToRefl;
     WU.Flags3[1] = W.UVSplit;
+    WU.Flags3[2] = W.OpaqueVertex;
     memcpy(WU.Terrain, W.TerrainU, 16);
     memcpy(WU.Terrain + 4, W.TerrainV, 16);
     for (int l = 0; l < 2; l++)
@@ -1883,6 +1897,8 @@ void Draw(const DrawState& state, const Geometry& geometry)
     Samplers[UnitDetail] = GSamplers[SamplerDetail];
     Textures[UnitOpacity] = TextureName(state.Opacity);
     Textures[state.DiffuseEnvCube ? UnitDiffuseEnvCube : UnitDiffuseEnv] = TextureName(state.DiffuseEnv);
+    if (state.BaseCube)
+        Textures[UnitDiffuseEnvCube] = TextureName(state.BaseCube);
     Samplers[UnitDiffuseEnv] = Samplers[UnitDiffuseEnvCube] = GSamplers[3];
     Textures[UnitBump] = TextureName(state.Bump);
     Textures[state.SpecEnvCube ? UnitSpecEnvCube : UnitSpecEnv] = TextureName(state.SpecEnv);

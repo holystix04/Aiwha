@@ -39,6 +39,18 @@ struct FFlatMaterial
     bool TwoSided = false;
     bool bHasBlend = false;
     bool bIgnoreVertexColor = false;
+    // pc (d3ddrv 0x100114e0, 0x10013360): the vertex colour is a texture stage of its own, set up only while lighting is
+    // on. a material whose first stage reads a texture or a constant shows it alone in an unlit draw; one with no such
+    // stage, a particle material and the driver's other paths show the vertex colour whatever the lighting
+    bool bColorStage = false;
+    bool bAlwaysVertexColor = false;
+    bool bVertexOpacity = false;  // a shader's Opacity is a VertexColor: the alpha is the vertex's, lit or not
+    // the ColorModifiers around the material, a constant stage after the lighting: 0 none, 1 before the detail texture,
+    // 2 after everything (a shader). it reads the factor that SetGlobalColor writes
+    INT Modifier = 0;
+    float ModifierColor[4] = {1.f, 1.f, 1.f, 1.f};
+    bool bInner = false;          // inside a shader or combiner, where the pc does not read a ColorModifier
+    INT BaseCubeSource = 0;       // the base texture is a cube map read at these generated coordinates
     float AlphaRef = -1.f;
     INT ProjectorFB = -1;      // -1 when this is not a projector
     bool bFogToBlack = false;  // fades to black in fog whatever its blending
@@ -205,6 +217,16 @@ INT FlattenKind(UClass* Class)
     return Kind;
 }
 
+// a ColorModifier around a material whose stages are not the shader's or the simple material's: its colour scales the
+// material's, and a cube map there is not drawn
+void FoldModifier(FFlatMaterial& Out)
+{
+    for (INT i = 0; i < 4 && Out.Modifier; i++)
+        Out.Tint[i] *= Out.ModifierColor[i];
+    Out.Modifier = 0;
+    Out.BaseCubeSource = 0;
+}
+
 void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
 {
     if (!Material || Depth > 16)
@@ -215,6 +237,8 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
     if (UProjectorMaterial* Projector = Kind == 0 ? static_cast<UProjectorMaterial*>(Material) : nullptr)
     {
         Flatten(Projector->Projected, Out, Depth + 1);
+        FoldModifier(Out);
+        Out.bAlwaysVertexColor = true;
         Out.Texture2 = nullptr;
         Out.CombineOp = -1;
         Out.ProjectorFB = Projector->FrameBufferBlending;
@@ -261,6 +285,7 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         const FProjectorRenderEntry& Entry = Multi->RenderEntries[Multi->RenderEntries.Num() - Multi->RemainingEntries];
         Multi->RemainingEntries--;
         Flatten(Entry.ProjectedTexture, Out, Depth + 1);
+        FoldModifier(Out);
         Out.Texture2 = nullptr;
         Out.CombineOp = -1;
         Out.bHasBlend = true;
@@ -292,6 +317,8 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
             return;
         const FTerrainMaterialLayer& Layer = Terrain->Layers[0];
         Flatten(Layer.Texture, Out, Depth + 1);
+        FoldModifier(Out);
+        Out.bAlwaysVertexColor = true;
         Out.Texture2 = nullptr;
         Out.CombineOp = -1;
         Out.bTerrain = true;
@@ -326,6 +353,9 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
     }
     if (UFinalBlend* Final = Kind == 3 ? static_cast<UFinalBlend*>(Material) : nullptr)
     {
+        // pc (d3ddrv 0x1000a310): only the material's outermost blend counts
+        if (Out.bInner)
+            return Flatten(Final->Material, Out, Depth + 1);
         bool Write = Final->ZWrite != 0;
         const Blend Mode = FinalBlendMode(Final->FrameBufferBlending, Write);
         Out.BlendMode = Mode;
@@ -354,17 +384,22 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         // the modifier walk collects the colour as a constant factor, blended by its alpha when asked
         if (UColorModifier* ColorModifier = Cast<UColorModifier>(Modifier))
         {
-            Out.Tint[0] *= ColorModifier->Color.R / 255.f;
-            Out.Tint[1] *= ColorModifier->Color.G / 255.f;
-            Out.Tint[2] *= ColorModifier->Color.B / 255.f;
-            Out.Tint[3] *= ColorModifier->Color.A / 255.f;
-            if (ColorModifier->RenderTwoSided)
-                Out.TwoSided = true;
-            if (ColorModifier->AlphaBlend && !Out.bHasBlend)
+            // pc (d3ddrv 0x1000a310): the inputs of a shader or combiner keep their modifiers' coordinates alone
+            if (!Out.bInner)
             {
-                Out.BlendMode = Blend::Alpha;
-                Out.DepthWrite = false;
-                Out.bHasBlend = true;
+                Out.Modifier = 1;
+                Out.ModifierColor[0] *= ColorModifier->Color.R / 255.f;
+                Out.ModifierColor[1] *= ColorModifier->Color.G / 255.f;
+                Out.ModifierColor[2] *= ColorModifier->Color.B / 255.f;
+                Out.ModifierColor[3] *= ColorModifier->Color.A / 255.f;
+                if (ColorModifier->RenderTwoSided)
+                    Out.TwoSided = true;
+                if (ColorModifier->AlphaBlend && !Out.bHasBlend)
+                {
+                    Out.BlendMode = Blend::Alpha;
+                    Out.DepthWrite = false;
+                    Out.bHasBlend = true;
+                }
             }
         }
         UTexModifier* TexModifier = Cast<UTexModifier>(Modifier);
@@ -386,6 +421,9 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
     }
     else if (UShader* Shader = Kind == 6 ? static_cast<UShader*>(Material) : nullptr)
     {
+        if (Out.Modifier)
+            Out.Modifier = 2;
+        Out.bInner = true;
         if (Shader->TwoSided)
             Out.TwoSided = true;
         if (Shader->Wireframe)
@@ -427,7 +465,10 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         if (Shader->Opacity && Shader->Opacity != Shader->Diffuse)
         {
             if (Cast<UVertexColor>(Shader->Opacity))
+            {
                 Out.bIgnoreTextureAlpha = true;
+                Out.bVertexOpacity = true;
+            }
             else if (UConstantMaterial* Constant = Cast<UConstantMaterial>(Shader->Opacity))
             {
                 Out.Tint[3] *= Constant->GetColor(GFlattenTime).A / 255.f;
@@ -436,7 +477,7 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
             else
             {
                 Flatten(Shader->Opacity, OpacityFlat, Depth + 1);
-                if (OpacityFlat.Texture && OpacityFlat.Texture != Out.Texture)
+                if (OpacityFlat.Texture)
                 {
                     Out.Opacity = OpacityFlat.Texture;
                     memcpy(Out.OpacityUV, OpacityFlat.UV, sizeof(Out.OpacityUV));
@@ -484,6 +525,7 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
     else if (UCombiner* Combiner = Kind == 7 ? static_cast<UCombiner*>(Material) : nullptr)
     {
         // inputs inherit any modifier outside the combiner, so copy it before Material1 adds its own
+        Out.bInner = true;
         FFlatMaterial Second, Mask;
         memcpy(Second.UV, Out.UV, sizeof(Out.UV));
         Second.UVSource = Out.UVSource;
@@ -544,6 +586,8 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
             Out.ParticleMode = 2;
         Out.bUseGlobalColor = Particle->UseTFactor != 0;
         Flatten(Particle->BitmapMaterial, Out, Depth + 1);
+        FoldModifier(Out);
+        Out.bAlwaysVertexColor = true;
     }
     else if (UConstantColor* Constant = Kind == 9 ? static_cast<UConstantColor*>(Material) : nullptr)
     {
@@ -551,6 +595,7 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         Out.Tint[1] = Constant->Color.G / 255.f;
         Out.Tint[2] = Constant->Color.B / 255.f;
         Out.Tint[3] = Constant->Color.A / 255.f;
+        Out.bColorStage = true;
     }
     else if (UFadeColor* Fade = Kind == 10 ? static_cast<UFadeColor*>(Material) : nullptr)
     {
@@ -559,6 +604,7 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         Out.Tint[1] = Color.G / 255.f;
         Out.Tint[2] = Color.B / 255.f;
         Out.Tint[3] = Color.A / 255.f;
+        Out.bColorStage = true;
     }
     else if (UHsHologram* Hologram = Kind == 11 ? static_cast<UHsHologram*>(Material) : nullptr)
     {
@@ -606,6 +652,9 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
             }
         }
         Out.Texture = Bitmap->GetRenderInterface();
+        // a cube map as the base is read at the coordinates of the env map around it
+        Out.BaseCubeSource = Out.Texture && Out.Texture->GetCubemapInterface() ? Out.EnvSource : 0;
+        Out.bColorStage = Out.Texture && (Out.BaseCubeSource || !Out.Texture->GetCubemapInterface());
         // movie textures are linear on the xbox, so their coordinates come in texels
         if (Out.Texture && Out.Texture->GetFormat() == 13 && Out.Texture->GetWidth() > 0 && Out.Texture->GetHeight() > 0)
         {
@@ -1064,7 +1113,15 @@ public:
         State.FogEnd = FogEnd;
         State.FogColor = Color;
     }
-    void SetGlobalColor(FColor Color) override { State.GlobalColor = Color; }
+    void SetGlobalColor(FColor Color) override
+    {
+        State.GlobalColor = Color;
+        // pc (d3ddrv 0x1001f930): it is the factor that the set material's ColorModifier reads, until the next material
+        State.Material.ModifierColor[0] = Color.R / 255.f;
+        State.Material.ModifierColor[1] = Color.G / 255.f;
+        State.Material.ModifierColor[2] = Color.B / 255.f;
+        State.Material.ModifierColor[3] = Color.A / 255.f;
+    }
     void SetTransform(ETransformType Type, const FMatrix& Matrix) override { State.Transforms[Type] = Matrix; }
     FMatrix GetTransform(ETransformType Type) const override { return State.Transforms[Type]; }
     void SetMaterial(UMaterial* Material, FString* ErrorString, UMaterial** ErrorMaterial, INT* NumPasses) override
@@ -1120,7 +1177,10 @@ public:
         if (bPrecaching)
         {
             bool ClampU, ClampV;
-            ResolveTexture(State.Material.Texture, ClampU, ClampV);
+            if (State.Material.BaseCubeSource)
+                ResolveCubemap(State.Material.Texture);
+            else
+                ResolveTexture(State.Material.Texture, ClampU, ClampV);
             ResolveTexture(State.Material.Texture2, ClampU, ClampV);
             ResolveTexture(State.Material.MaskTexture, ClampU, ClampV);
             for (INT l = 0; l < State.Material.TerrainLayers; l++)
@@ -1291,6 +1351,12 @@ private:
     void FillDrawState(port::gfx::DrawState& Draw);
     void FillGeometry(port::gfx::Geometry& G);
     void FillWork(port::gfx::VertexWork& W, const port::gfx::Geometry& G);
+    // whether the set material shows the vertex colour (see FFlatMaterial::bColorStage)
+    bool UsesVertexColor() const
+    {
+        const FFlatMaterial& M = State.Material;
+        return State.bDynamicLight || State.bStaticLight || !M.bColorStage || M.bAlwaysVertexColor || M.MaskSource == 1;
+    }
     void SubmitFixed(EPrimitiveType Type, INT NumPrimitives, port::gfx::Geometry& G, const BYTE* CpuIndices, INT CpuIndexSize);
     void SubmitHw(EPrimitiveType Type, INT NumPrimitives, const uint32_t* SourceIndices, INT VertexCount, void* KeptIndices16 = nullptr);
     void DrawIndices(EPrimitiveType Type, INT NumPrimitives, std::vector<uint32_t>& Source, INT Base);
@@ -2562,6 +2628,11 @@ void FPortRenderInterface::FillWork(port::gfx::VertexWork& W, const port::gfx::G
     const bool bSpecular = G.Attribs[AttribSpecular].Type != AttribType::None;
 
     W.ColorSource = M.bIgnoreVertexColor ? 0 : bDiffuse ? 1 : (bSpecular && State.bStaticLight) ? 2 : 0;
+    // pc (d3ddrv 0x1000a310): no lighting, no stage that reads the vertex colour
+    if (W.ColorSource && !UsesVertexColor())
+        W.ColorSource = M.bVertexOpacity && bDiffuse ? 4 : 0;
+    // pc (d3ddrv 0x100114e0): an opacity bitmap's alpha replaces the vertex's, which a combiner's mask may still read
+    W.OpaqueVertex = M.Opacity && M.MaskSource != 1;
     if (M.bUseGlobalColor)
     {
         W.ColorSource = 3;
@@ -2654,6 +2725,8 @@ void FPortRenderInterface::FillWork(port::gfx::VertexWork& W, const port::gfx::G
     if (W.CubeReflect && M.EnvSource)
         W.CubeGen = MakeEnvGen(M.EnvSource, false);
     W.DiffuseGen = EnvGen();
+    if (M.BaseCubeSource && !M.DiffuseEnv && bNormal)
+        W.DiffuseGen = MakeEnvGen(M.BaseCubeSource, false);
     if (M.DiffuseEnv && bNormal)
     {
         W.DiffuseGen = MakeEnvGen(M.DiffuseEnvSource, true);
@@ -3055,10 +3128,17 @@ void FPortRenderInterface::FillDrawState(port::gfx::DrawState& Draw)
     Draw.FogColor[0] = bFogBlack ? 0.f : bFogWhite ? 1.f : bFogGrey ? 0.5f : State.FogColor.R / 255.f;
     Draw.FogColor[1] = bFogBlack ? 0.f : bFogWhite ? 1.f : bFogGrey ? 0.5f : State.FogColor.G / 255.f;
     Draw.FogColor[2] = bFogBlack ? 0.f : bFogWhite ? 1.f : bFogGrey ? 0.5f : State.FogColor.B / 255.f;
-    Draw.Texture = ResolveTexture(State.Material.Texture, Draw.ClampU, Draw.ClampV);
+    Draw.BaseCube = State.Material.BaseCubeSource && !Draw.DiffuseEnv ? ResolveCubemap(State.Material.Texture) : nullptr;
+    Draw.Texture = Draw.BaseCube ? nullptr : ResolveTexture(State.Material.Texture, Draw.ClampU, Draw.ClampV);
     bool LightClampU, LightClampV;
     Draw.Lightmap = ResolveTexture(State.Lightmap, LightClampU, LightClampV);
-    Draw.Modulate2X = State.bModulate2X;
+    // pc (d3ddrv 0x1000a310): doubled in the lighting stage, or in the lightmap's, so not in a draw without either
+    Draw.Modulate2X = State.bModulate2X && (UsesVertexColor() || State.Lightmap);
+    // pc (d3ddrv 0x100131ad): a ColorModifier's stage doubles once more. its alpha is not doubled
+    Draw.Modifier = State.Material.Modifier;
+    memcpy(Draw.ModifierColor, State.Material.ModifierColor, sizeof(Draw.ModifierColor));
+    for (INT i = 0; i < 3 && State.bModulate2X; i++)
+        Draw.ModifierColor[i] *= 2.f;
     Draw.BlendMode = State.Material.BlendMode;
     Draw.DepthTest = State.Material.DepthTest && State.bDepth;
     Draw.DepthWrite = State.Material.DepthWrite && State.bDepth;
