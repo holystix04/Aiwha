@@ -118,7 +118,9 @@ address,kind,side,value,note
 
 ## Failing
 
-`--strict` exits 1 while anything is left: a row shown, a settled file's problem, or a stale settled row. With `--files`, `--kind` or `--functions`, only the rows shown count, plus the stale settled rows on addresses the chosen files claim. So once a reader's area is triaged, they can run, for example, `--strict --files Engine/Src/UnOctree.cpp Engine/Src/UnModel.cpp` before each PR, while other areas still have rows. CI cannot run it, because it needs the Xbox executable. A run with no filters becomes a required local check once the whole report is settled.
+`--strict` exits 1 while anything is left: a row shown, a settled file's problem, or a stale settled row. With `--files`, `--kind` or `--functions`, only the rows shown count, plus the stale settled rows on addresses the chosen files claim. So once a reader's area is triaged, they can run, for example, `--strict --files Engine/Src/UnOctree.cpp Engine/Src/UnModel.cpp` before each PR, while other areas still have rows. CI cannot run it, because it needs the Xbox executable.
+
+**The rule:** the whole report is settled. So a PR that touches `src/` runs `tools/source_check.py --strict` with no filter before it is handed back. Its author settles the PR's own rows: they fix the code, move the comment, add an extents line, or add a settled row with its reason. They also remove the settled rows the PR made stale. A row from someone else's area that turns up after a rebase is that area's to settle; name it in the PR.
 
 ## The functions table itself
 
@@ -128,6 +130,23 @@ The rows come from the Xbox functions as `progress/functions.csv` gives them, so
 - It also flags calls and jumps from one entry that land inside another, either on its instruction boundaries (`inside`) or between them (`midway`).
 - `--list <kind>` (or `--list all`) prints each flagged entry once, with its first case.
 
-On e8a0a64 it flags 588 of the 13275 entries: 529 gaps, 16 overlaps, 47 inside and 1 midway. Our source comments name 211 of them. Readers had already found three by hand: `UEngine::UpdateGamma` starts at 0x000a3b24, not 0x000a3b29, and 0x0021ff40 and 0x00202024 run on past their sizes. All three are flagged.
+On e8a0a64 it flags 588 of the 13275 entries: 529 gaps, 16 overlaps, 47 inside and 1 midway. Our source comments name 211 of them. Readers had already found three by hand: `UEngine::UpdateGamma` starts at 0x000a3b24, not 0x000a3b29, and 0x0021ff40 and 0x00202024 run on past their sizes. All three are flagged, and all three now have extents lines.
 
-The table is not corrected yet. A fix moves starts and sizes, and these are also used by `progress/done.txt`, the source comments and the PC ledger. Until then, when a row's Xbox address is flagged, check the function's real extent with `tools/xbe_disasm.py ADDRESS SIZE` before trusting the row.
+The table itself is not corrected. It is upstream's, and the Xbox build is reference only. Moving starts and sizes would churn `progress/done.txt`, the source comments and the PC ledger's pairs, and the port would gain nothing.
+
+### Extents
+
+Instead, `progress/source/extents.csv` gives the real extent of each function the table has wrong. The check reads that file and uses those extents in place of the table's:
+
+```
+address,start,size,note
+000a3b24,000a3b24,18,"UEngine::UpdateGamma: the table starts it 5 bytes in, at 0x000a3b29, and leaves its last ret out"
+```
+
+- **`address`** is the address our comments name. It is usually the same as `start`.
+- **`start` and `size`** are the real extent: from the function's entry to the end of its last instruction, padding left out.
+- **A function the table lacks** gets a line with its own start, so it is compared like any other function, not reported as an `address` row.
+- **A table entry inside an extent** is a piece of that function, not a function of its own, and drops out of the table.
+- **Adding a line:** when you meet a function the table cuts, merges or leaves out, and our comments name it, add a line here, not a settled row. Find its extent with `tools/xbe_disasm.py`, and with `tools/functions_check.py`'s decode (its last instruction should be a `ret` or `jmp`, followed only by padding before the next function). Then remove the settled rows that only worked around the table, which the next run reports as stale.
+
+`--list` adds `table?` to a row whose Xbox entry `tools/functions_check.py` flags and which has no extents line. Check that function's extent before trusting the row. The other flagged entries do not need lines: only those our comments name matter, and only when they make a row. This makes `--list` run the functions check, which adds about half a minute.

@@ -22,22 +22,13 @@ address,kind,side,value,note
 00191b30,constant,ours,29,the Xbox unrolls the loop: 29 stores from 0x5c to 0xcc
 001a8330,callee,ours,MeVector3PlaneSpace,"the Xbox calls the per-file copy 0x001a6f50 named in our comment; it differs only in loading 1.0 as a float, not a double"
 001aa9f0,callee,ours,MeVector3PlaneSpace,"the Xbox calls the per-file copy 0x001a6f50 named in our comment; it differs only in loading 1.0 as a float, not a double"
-001aff60,callee,ours,MdtKeaAddBallRowsLocal,functions.csv cuts the function at 0x001b001b; that tail calls the same helpers
-001aff60,callee,ours,MdtKeaEndConstraint,functions.csv cuts the function at 0x001b001b; that tail calls the same helpers
-001aff60,callee,ours,MdtMatrixMultiplyTransposed,functions.csv cuts the function at 0x001b001b; that tail calls it four times as ours does
 001b1b60,constant,ours,65280,the Xbox masks with 0xffffff00 and compares the low 16 bits with 0x200: the same test on a 16-bit value
 001b5810,constant,ours,-1e+20,the Xbox stores -1e20f as the immediate 0xe0ad78ec
 001bf420,callee,ours,McdCylinderEdgeCrossings,the Xbox calls the per-file copy 0x001befb0; our Lines lambda is called twice where the Xbox doubles the calls
 001bf420,callee,ours,McdCylinderEdgeInside,the Xbox calls the per-file copy 0x001bf0b0; our Lines lambda is called twice where the Xbox doubles the calls
-001bfc20,callee,ours,McdCylinderCylinderPoints,functions.csv cuts the function at 0x001c10c0; that part calls 0x001bf420 once
-001bfc20,callee,ours,McdPerpendicularBasis,functions.csv cuts the function at 0x001c10c0; that part calls 0x001bfaa0 six times as ours does
-001bfc20,constant,ours,259,functions.csv cuts the function at 0x001c10c0; that part stores the Dims code 0x103
-001bfc20,constant,ours,769,functions.csv cuts the function at 0x001c10c0; that part stores the Dims code 0x301
-001bfc20,constant,ours,771,functions.csv cuts the function at 0x001c10c0; that part stores the Dims code 0x303
 001c2380,callee,ours,McdBoxEdgeBelow,the Xbox calls the per-file copy 0x001c22b0 (same code byte for byte) four times
 001c2380,callee,ours,McdBoxEdgeCrossings,the Xbox calls the per-file copy 0x001c21c0 (same code byte for byte) twice
 001c3190,callee,ours,McdBoxEdgeBoxCrossings,the Xbox calls the per-file copy 0x001c2b00 named in our comment; same constants
-001c3b30,callee,ours,McdBoxCylinderPoints,functions.csv cuts the function at 0x001c4184; the tail at 0x001c423b calls 0x001c3190
 001ca480,constant,ours,1073741823,our mask keeps the byte count to 32 bits as the Xbox's shl by 2 does
 001cab90,string,ours,*,"the XML writer: reached only from WriteAsset through MeAssetDBXML.WriteAsset, which nothing in the game calls (it only reads .ka files)"
 001cab90,string,xbox,*,"the XML writer: reached only from WriteAsset through MeAssetDBXML.WriteAsset, which nothing in the game calls (it only reads .ka files)"

@@ -1,0 +1,18 @@
+address,start,size,note
+0007e717,0007e717,42,"missing from the table: it starts after the previous entry's end, and ends on a ret 4"
+0007e781,0007e781,145,"missing from the table: it starts after the previous entry's end, and ends on a ret 8"
+0007e812,0007e812,23,missing from the table: it starts after 0x0007e781's ret 8
+0007e829,0007e829,38,missing from the table: it starts after 0x0007e812's ret 4
+0007e84f,0007e84f,30,missing from the table: it starts after 0x0007e829's ret 0x10
+0007e8e7,0007e8e7,10,missing from the table: it starts after the previous entry's end
+0007e8f1,0007e8f1,13,missing from the table: it starts after 0x0007e8e7's ret 4
+0007e8fe,0007e8fe,20,missing from the table: it starts after 0x0007e8f1's ret 4
+00084136,00084136,26,missing from the table: it starts after the previous entry's end
+000a3b24,000a3b24,18,"UEngine::UpdateGamma: the table starts it 5 bytes in, at 0x000a3b29, and leaves its last ret out"
+000eba5b,000eba5b,20,"UPawnAudioTable::Reset, missing from the table: it starts after the previous entry's end"
+0011dca2,0011dca2,55,"UConsole::eventLoadingFinished, missing from the table: it starts after the previous entry's end"
+001aff60,001aff60,5022,the table cuts it at 0x001b001b and leaves its last ret 0x14 out
+001bfc20,001bfc20,7487,the table cuts it at 0x001c10c0 and leaves 4 bytes between the pieces out
+001c3b30,001c3b30,2267,the table cuts it at 0x001c4184 and 0x001c423b and leaves 3 bytes between the first two out
+00202024,00202024,174,the table ends it after 21 bytes and lists the rest as 0x0020203b
+0021ff40,0021ff40,1349,"the table ends it after 191 bytes and lists the rest as 0x00220002, 0x00220021 and 0x0022045a"

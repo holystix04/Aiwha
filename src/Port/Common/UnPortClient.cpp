@@ -374,7 +374,7 @@ void PortSaveStateCommand(UEngine* Engine, const char* Command);
 // what is under it, and lets it go 0.15 s after that. "KEY k" presses a key, named by its letter or digit or by its
 // virtual key code, and lets it go 0.15 s later. both keep to this sequence's clock, where AIWHA_MOUSE_SEQ and
 // AIWHA_KEY_SEQ count from the program's start. "SOUNDAT metres sound" plays a sound that far in front of
-// the listener, to measure a recording by.
+// the listener, to measure a recording by. "MENU <package.class>" opens that menu, as the game's ClientOpenMenu does.
 extern bool GMetalDumpRequest;
 static void RunExecSequence(UEngine* Engine)
 {
@@ -418,6 +418,14 @@ static void RunExecSequence(UEngine* Engine)
             PortSaveStateCommand(Engine, Items[Next].second.c_str());
         else if (Items[Next].second == "SHOT")
             GMetalDumpRequest = true;
+        else if (Items[Next].second.compare(0, 5, "MENU ") == 0 && Viewport && Viewport->Actor)
+        {
+            struct { FString Menu; UBOOL bDisconnect; FString Msg1; FString Msg2; } Parms;
+            Parms.Menu = FString(Items[Next].second.c_str() + 5);
+            Parms.bDisconnect = 0;
+            static FName NAME_ClientOpenMenu(TEXT("ClientOpenMenu"), FNAME_Intrinsic);
+            Viewport->Actor->ProcessEvent(Viewport->Actor->FindFunctionChecked(NAME_ClientOpenMenu), &Parms);
+        }
         else if (Items[Next].second.compare(0, 5, "MOVE ") == 0 && Viewport)
         {
             // "MOVE x y" puts the pointer at x,y of the view without pressing anything, for hovering

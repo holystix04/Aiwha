@@ -677,10 +677,10 @@ UBOOL ULodMeshInstance::PlayAnim(const FPlayAnim& Anim)
         if (!Anim.bLoop)
         {
             const FLOAT Half = (Seq->NumFrames / Seq->Rate) * 0.5f;
-            if (Half < 0.25f)
+            if (!(Half >= 0.25f))
                 TweenTime = Half;
         }
-        if (TweenTime < Seq->MinTweenTime)
+        if (!(TweenTime >= Seq->MinTweenTime))
             TweenTime = Seq->MinTweenTime;
     }
 
@@ -2217,7 +2217,8 @@ void UAnimNotify_ReleaseGrenade::Notify(UMeshInstance* Instance, AActor* Owner)
         Grenade->Velocity = FRotationTranslationMatrix(Pawn->Rotation, FVector(0.f, 0.f, 0.f)).TransformNormal(Throw);
     }
     else
-        Grenade->Velocity = Pawn->CalcTrajectoryVelocity(Start, Bot->Enemy->Location, 1200.f, UseFlatTrajectory);
+        // pc (engine 0x10506140): asked of the controller, as on the xbox, so its physics volume gives the gravity
+        Grenade->Velocity = Bot->CalcTrajectoryVelocity(Start, Bot->Enemy->Location, 1200.f, UseFlatTrajectory);
 }
 
 // 0x000495d0. calls NotifyName on the owner, through its delegate property when the function is a delegate.

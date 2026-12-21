@@ -45,9 +45,15 @@ file out of order is reported. Settled rows are left out of the report; a settle
 matches nothing is listed so it can be removed. --strict exits 1 while any row shown (after
 --files, --kind and --functions) or any stale settled row is left.
 
+The Xbox functions are progress/functions.csv's, except those progress/source/extents.csv
+gives a real extent for (address, start, size, note): the table cuts, merges or leaves out some
+functions, and a table entry inside an extent is taken for part of that function.
+
 Output:
 - the rows on stdout with --list (filtered by --files and --kind), else counts --by file
-  (the default), kind or function;
+  (the default), kind or function. A listed row whose Xbox entry tools/functions_check.py
+  flags, and which has no extents line, ends in "table?" (--list runs that check, about half
+  a minute more);
 - $AIWHA_CACHE/source-check.csv, every row, strings included (it quotes the Xbox
   executable's strings, so it stays out of the repository);
 - progress/source/summary.md with --summary: the counts per file and kind, no strings.
@@ -72,6 +78,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
+import codefeat  # noqa: E402
+import functions_check  # noqa: E402
 import pc_ledger  # noqa: E402
 
 CACHE = Path(os.environ.get("AIWHA_CACHE", Path.home() / ".cache" / "aiwha"))
@@ -79,6 +87,7 @@ OUT = ROOT / "progress" / "source"
 SETTLED = OUT / "settled"
 SETTLED_FIELDS = ["address", "kind", "side", "value", "note"]
 SUMMARY = OUT / "summary.md"
+EXTENTS = OUT / "extents.csv"
 REPORT = CACHE / "source-check.csv"
 SKIP = ("TextRows",)
 KINDS = ("string", "callee", "constant", "address", "duplicate")
@@ -541,9 +550,38 @@ def skip_callee(n):
             or not re.fullmatch(r"[A-Za-z]\w*", n))
 
 
+def load_extents():
+    """address -> (start, size) of the Xbox functions progress/functions.csv has wrong"""
+    out = {}
+    with open(EXTENTS) as f:
+        for row in csv.DictReader(f):
+            out[int(row["address"], 16)] = (int(row["start"], 16), int(row["size"]))
+    return out
+
+
+def apply_extents(xbox, extents):
+    """Puts the extents in place of the table's: a table entry inside one is a piece of that
+    function, not a function of its own, and the function is read from its real start to its end."""
+    for start, size in extents.values():
+        for t in [t for t in xbox.size if start < t < start + size]:
+            del xbox.size[t]
+            xbox.name.pop(t, None)
+            xbox.lib.discard(t)
+    for a, (start, size) in extents.items():
+        xbox.size[a] = size
+    xbox.starts = set(xbox.size) | {start for start, _ in extents.values()}
+    xbox._sorted = sorted(xbox.size)
+    xbox._feat.clear()
+    for a, (start, size) in extents.items():
+        xbox._feat[a] = codefeat.features(xbox.image, start, lambda v, s=start, e=start + size: s <= v < e,
+                                          xbox.starts)
+
+
 class Check:
     def __init__(self, src):
         self.xbox = pc_ledger.Xbox()
+        self.extents = load_extents()
+        apply_extents(self.xbox, self.extents)
         self.source = Source(src)
         self.ours = collections.defaultdict(set)      # address -> our qualified names
         self.addrs_of = collections.defaultdict(set)  # qualified or simple name -> addresses
@@ -956,10 +994,14 @@ def main():
             f"{len(rows)} rows, {len(settled) - len(stale)} settled rows used")
     print(head, file=sys.stderr)
     if args.list:
+        # a row on a table entry tools/functions_check.py flags, with no extents line: check the extent first
+        flagged = set().union(*functions_check.check().values()) if shown else set()
         for r in shown:
             v = r["value"].replace("\n", "\\n") if r["kind"] == "string" else r["value"]
+            a = int(r["address"], 16)
             print(f"{r['file']}:{r['line']}  {r['function']}  {r['address']}  {r['kind']}  {r['side']}  {v}"
-                  + (f"  ({r['detail']})" if r["detail"] else ""))
+                  + (f"  ({r['detail']})" if r["detail"] else "")
+                  + ("  table?" if a in flagged and a not in check.extents else ""))
     else:
         keyf = {"file": lambda r: r["file"], "kind": lambda r: r["kind"], "function": lambda r: r["function"],
                 "module": lambda r: module_of(r["file"])}[args.by]

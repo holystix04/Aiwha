@@ -1633,7 +1633,7 @@ void AMenuBase::HandleMouseMove(UBOOL bMouseOver)
         return;
     }
     const FLOAT X = MouseX / CanvasSizeX, Y = MouseY / CanvasSizeY;
-    if (0.f <= X && X <= 1.f && 0.f <= Y && Y <= 1.f && !HandleMouseMove(GetClass(), (BYTE*)this, X, Y, bMouseOver))
+    if (!(0.f > X || X > 1.f || 0.f > Y || Y > 1.f) && !HandleMouseMove(GetClass(), (BYTE*)this, X, Y, bMouseOver))
         FocusOnWidget(NULL, NULL, 1);
 }
 

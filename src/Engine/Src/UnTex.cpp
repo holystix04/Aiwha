@@ -1748,7 +1748,12 @@ FMatrix* UTexOscillatorTriggered::GetMatrix(FLOAT TimeSeconds)
     {
         const FLOAT Length = StopAfterPeriod / Max(UOscillationRate, VOscillationRate);
         if (!Reverse)
-            Time = Min(TimeSeconds - TriggeredTime, Length);
+        {
+            // pc (engine 0x10454d6e): the time itself when there is no period and no rate, where the length is not a number
+            Time = TimeSeconds - TriggeredTime;
+            if (Time > Length)
+                Time = Length;
+        }
         else
         {
             Time = Length - (TimeSeconds - TriggeredTime);
@@ -1767,7 +1772,11 @@ FMatrix* UTexPannerTriggered::GetMatrix(FLOAT TimeSeconds)
     {
         const FLOAT Length = StopAfterPeriod / PanRate;
         if (!Reverse)
-            Time = Min(TimeSeconds - TriggeredTime, Length);
+        {
+            Time = TimeSeconds - TriggeredTime;
+            if (Time > Length)
+                Time = Length;
+        }
         else
         {
             Time = Length - (TimeSeconds - TriggeredTime);

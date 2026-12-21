@@ -44,11 +44,15 @@ struct FFlatMaterial
     // stage, a particle material and the driver's other paths show the vertex colour whatever the lighting
     bool bColorStage = false;
     bool bAlwaysVertexColor = false;
-    bool bVertexOpacity = false;  // a shader's Opacity is a VertexColor: the alpha is the vertex's, lit or not
+    bool bUnlit = false;          // a self illumination with no mask, drawn in place of the diffuse: no lighting, no lightmap
+    INT OpacityMode = 0;          // a shader's Opacity: DrawState::OpacityMode
+    float OpacityConstant = 1.f;
     // the ColorModifiers around the material, a constant stage after the lighting: 0 none, 1 before the detail texture,
     // 2 after everything (a shader). it reads the factor that SetGlobalColor writes
     INT Modifier = 0;
     float ModifierColor[4] = {1.f, 1.f, 1.f, 1.f};
+    bool bModifierBlend = false;  // one of them has AlphaBlend
+    bool bFinal = false;          // a FinalBlend outside, whose state counts in place of the material's own
     bool bInner = false;          // inside a shader or combiner, where the pc does not read a ColorModifier
     INT BaseCubeSource = 0;       // the base texture is a cube map read at these generated coordinates
     float AlphaRef = -1.f;
@@ -74,17 +78,25 @@ struct FFlatMaterial
     int AlphaOp = 0;
     bool InvertMask = false;
     float CombineScale = 1.f;
+    INT CombineLight = 0;         // DrawState::CombineLight and the rest as there
+    bool bCombineSwap = false;
+    float Color1[4] = {1.f, 1.f, 1.f, 1.f};
+    float Color2[4] = {1.f, 1.f, 1.f, 1.f};
+    FBaseTexture* Outer = nullptr;
+    float OuterUV[6] = {1.f, 0.f, 0.f, 1.f, 0.f, 0.f};
+    BYTE OuterSource = 0;
+    INT SelfIllumination = 0;
+    INT EmissiveOp = -1;
     FBaseTexture* Emissive = nullptr;
+    FBaseTexture* Emissive2 = nullptr;
     FBaseTexture* EmissiveMask = nullptr;
+    float EmissiveColor[4] = {1.f, 1.f, 1.f, 1.f};
+    float EmissiveColor2[4] = {1.f, 1.f, 1.f, 1.f};
     float EmissiveUV[6] = {1.f, 0.f, 0.f, 1.f, 0.f, 0.f};
+    float EmissiveUV2[6] = {1.f, 0.f, 0.f, 1.f, 0.f, 0.f};
     float EmissiveMaskUV[6] = {1.f, 0.f, 0.f, 1.f, 0.f, 0.f};
-    FBaseTexture* Cube = nullptr;
-    FBaseTexture* CubeMask = nullptr;
-    float CubeMaskUV[6] = {1.f, 0.f, 0.f, 1.f, 0.f, 0.f};
-    // the innermost env map's coordinate source (0 for none), and a 2d specular texture it maps
+    // the innermost env map's coordinate source (0 for none)
     INT EnvSource = 0;
-    FBaseTexture* EnvTexture = nullptr;
-    float EnvUV[6] = {1.f, 0.f, 0.f, 1.f, 0.f, 0.f};
     INT ParticleMode = 0;
     bool bUseGlobalColor = false;
     INT MaskSource = 0;
@@ -93,7 +105,6 @@ struct FFlatMaterial
     float DetailUV[6] = {1.f, 0.f, 0.f, 1.f, 0.f, 0.f};
     FBaseTexture* Opacity = nullptr;
     float OpacityUV[6] = {1.f, 0.f, 0.f, 1.f, 0.f, 0.f};
-    bool bIgnoreTextureAlpha = false;
     // a terrain layer: coordinates from the world position through TerrainMatrix, its weight map in MaskTexture
     bool bTerrain = false;
     INT TerrainWeight = 0;
@@ -125,15 +136,19 @@ struct FFlatMaterial
     FBaseTexture* SpecMask = nullptr;
     float SpecMaskUV[6] = {1.f, 0.f, 0.f, 1.f, 0.f, 0.f};
     bool bSpecMaskFromBase = false;
-    // 0x0027622c: a self illumination with no mask is drawn instead of the diffuse, unlit; a constant one is a colour
-    bool bEmissiveColor = false;
-    // a lit root combiner without LightBothMaterials keeps its mask's share unlit (mask, or Material1 for the mask ops)
-    bool bMaskEmission = false;
-    float EmissiveColor[3] = {0.f, 0.f, 0.f};
+    bool bSpecMaskInvert = false;
     // a shader's or particle material's Wireframe, which the engine's wire views set: drawn in d3d's wireframe fill
     // mode
     bool bWireframe = false;
 };
+
+// the bitmap a combiner input comes to, under any modifiers (d3ddrv 0x10008040); null for a combiner or a constant
+UBitmapMaterial* BitmapOf(UMaterial* Material)
+{
+    while (UModifier* Modifier = Cast<UModifier>(Material))
+        Material = Modifier->Material;
+    return Cast<UBitmapMaterial>(Material);
+}
 
 // 0x0025f022's d3d light for a slot: 0 none (a shader light), 1 point 1 / (a0 + a1 d + a2 d^2) within range,
 // 2 directional scaled by 1.75, 3 the engine's own falloff (spot lights, not written)
@@ -187,7 +202,7 @@ Blend FinalBlendMode(BYTE Mode, bool& DepthWrite)
     }
 }
 
-bool FlattenShaderEnv(UShader* Shader, FFlatMaterial& Out, const float OuterUV[6], INT Depth);
+void FlattenShaderEnv(UShader* Shader, FFlatMaterial& Out, const float OuterUV[6], INT Depth);
 
 struct FInstallAimAssist
 {
@@ -260,6 +275,23 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         Out.GradientMatrix = Projector->GradientMatrix;
         if (Projector->bGradient && Projector->Gradient)
             Out.Gradient = Projector->Gradient->GetRenderInterface();
+        // pc (d3ddrv 0x1000df70): the alpha of the surface under it fades it too: a masked or alpha texture's own, or
+        // else a shader's opacity
+        if (Projector->bStaticProjector || Projector->bProjectOnAlpha)
+        {
+            UTexture* BaseTexture = Cast<UTexture>(Projector->BaseMaterial);
+            UShader* BaseShader = Cast<UShader>(Projector->BaseMaterial);
+            UMaterial* Opacity = BaseTexture && (BaseTexture->bMasked || BaseTexture->bAlphaTexture) ? BaseTexture
+                : BaseShader ? BaseShader->Opacity : nullptr;
+            if (BitmapOf(Opacity))
+            {
+                FFlatMaterial Flat;
+                Flatten(Opacity, Flat, Depth + 1);
+                Out.OpacityMode = 1;
+                Out.Opacity = Flat.Texture;
+                memcpy(Out.OpacityUV, Flat.UV, sizeof(Out.OpacityUV));
+            }
+        }
         if (Projector->BaseMaterialBlending && Projector->BaseMaterial)
         {
             FFlatMaterial Base;
@@ -334,7 +366,10 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         Out.bTerrain = true;
         Out.TerrainMatrix = Layer.TextureMatrix;
         Out.MaskTexture = Layer.AlphaWeight ? Layer.AlphaWeight->GetRenderInterface() : nullptr;
-        Out.TerrainWeight = Terrain->RenderMethod == 2 ? 2 : Terrain->RenderMethod == 1 ? 3 : 1;
+        Out.OpacityMode = 0;
+        // method 2's alpha is the map's, times the layer's own only for a texture flagged as having one
+        UTexture* LayerTexture = Cast<UTexture>(Layer.Texture);
+        Out.TerrainWeight = Terrain->RenderMethod == 2 ? (LayerTexture && LayerTexture->IsTransparent() ? 4 : 2) : Terrain->RenderMethod == 1 ? 3 : 1;
         if (Terrain->RenderMethod != 2)
         {
             for (INT l = 1; l < Terrain->Layers.Num() && l < 3; l++)
@@ -373,6 +408,7 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         Out.DepthWrite = Final->ZWrite != 0;
         Out.DepthTest = Final->ZTest != 0;
         Out.TwoSided = Final->TwoSided != 0;
+        Out.bFinal = true;
         if (Final->AlphaTest)
             Out.AlphaRef = Final->AlphaRef / 255.f;
         Flatten(Final->Material, Out, Depth + 1);
@@ -397,19 +433,16 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
             // pc (d3ddrv 0x1000a310): the inputs of a shader or combiner keep their modifiers' coordinates alone
             if (!Out.bInner)
             {
+                // of several, the innermost's colour and any one's flags
                 Out.Modifier = 1;
-                Out.ModifierColor[0] *= ColorModifier->Color.R / 255.f;
-                Out.ModifierColor[1] *= ColorModifier->Color.G / 255.f;
-                Out.ModifierColor[2] *= ColorModifier->Color.B / 255.f;
-                Out.ModifierColor[3] *= ColorModifier->Color.A / 255.f;
+                Out.ModifierColor[0] = ColorModifier->Color.R / 255.f;
+                Out.ModifierColor[1] = ColorModifier->Color.G / 255.f;
+                Out.ModifierColor[2] = ColorModifier->Color.B / 255.f;
+                Out.ModifierColor[3] = ColorModifier->Color.A / 255.f;
                 if (ColorModifier->RenderTwoSided)
                     Out.TwoSided = true;
-                if (ColorModifier->AlphaBlend && !Out.bHasBlend)
-                {
-                    Out.BlendMode = Blend::Alpha;
-                    Out.DepthWrite = false;
-                    Out.bHasBlend = true;
-                }
+                if (ColorModifier->AlphaBlend)
+                    Out.bModifierBlend = true;
             }
         }
         UTexModifier* TexModifier = Cast<UTexModifier>(Modifier);
@@ -434,7 +467,7 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
         if (Out.Modifier)
             Out.Modifier = 2;
         Out.bInner = true;
-        if (Shader->TwoSided)
+        if (Shader->TwoSided && !Out.bFinal)
             Out.TwoSided = true;
         if (Shader->Wireframe)
             Out.bWireframe = true;
@@ -459,93 +492,107 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
                 break;
             }
         }
-        FFlatMaterial Emissive, EmissiveMask;
+        FFlatMaterial Emissive, EmissiveMask, OpacityFlat;
         memcpy(Emissive.UV, Out.UV, sizeof(Out.UV));
         memcpy(EmissiveMask.UV, Out.UV, sizeof(Out.UV));
-        FFlatMaterial SpecularMask;
-        memcpy(SpecularMask.UV, Out.UV, sizeof(Out.UV));
-        FFlatMaterial OpacityFlat;
         memcpy(OpacityFlat.UV, Out.UV, sizeof(Out.UV));
         float OuterUV[6];
         memcpy(OuterUV, Out.UV, sizeof(OuterUV));
-        Flatten(Shader->Diffuse, Out, Depth + 1);
-        // 0x0027622c: when the bump mapped env path takes the shader, its own specular handling is skipped
-        const bool bShaderEnv = FlattenShaderEnv(Shader, Out, OuterUV, Depth);
-        // 0x0027622c: an opacity other than the diffuse is a bitmap, a constant or the vertex colour
-        if (Shader->Opacity && Shader->Opacity != Shader->Diffuse)
+        // pc (d3ddrv 0x100114e0): a self illumination with no mask is drawn in place of the diffuse, alpha and all
+        Out.bUnlit = Shader->SelfIllumination && !Shader->SelfIlluminationMask;
+        UMaterial* const Base = Out.bUnlit ? Shader->SelfIllumination : Shader->Diffuse;
+        Flatten(Base, Out, Depth + 1);
+        // a combiner there is lit whole, whatever its LightBothMaterials
+        Out.CombineLight = 0;
+        FlattenShaderEnv(Shader, Out, OuterUV, Depth);
+        // an opacity other than the diffuse is a bitmap, a constant or the vertex colour, and replaces the alpha
+        if (Shader->Opacity && Shader->Opacity != Base)
         {
             if (Cast<UVertexColor>(Shader->Opacity))
-            {
-                Out.bIgnoreTextureAlpha = true;
-                Out.bVertexOpacity = true;
-            }
+                Out.OpacityMode = 3;
             else if (UConstantMaterial* Constant = Cast<UConstantMaterial>(Shader->Opacity))
             {
-                Out.Tint[3] *= Constant->GetColor(GFlattenTime).A / 255.f;
-                Out.bIgnoreTextureAlpha = true;
+                Out.OpacityMode = 2;
+                Out.OpacityConstant = Constant->GetColor(GFlattenTime).A / 255.f;
             }
             else
             {
                 Flatten(Shader->Opacity, OpacityFlat, Depth + 1);
                 if (OpacityFlat.Texture)
                 {
+                    Out.OpacityMode = 1;
                     Out.Opacity = OpacityFlat.Texture;
                     memcpy(Out.OpacityUV, OpacityFlat.UV, sizeof(Out.OpacityUV));
                 }
             }
         }
-        if (Shader->Specular && !bShaderEnv)
-        {
-            FFlatMaterial Specular;
-            Flatten(Shader->Specular, Specular, Depth + 1);
-            if (Specular.Texture && Specular.Texture->GetCubemapInterface())
-            {
-                Flatten(Shader->SpecularityMask, SpecularMask, Depth + 1);
-                Out.Cube = Specular.Texture;
-                Out.CubeMask = SpecularMask.Texture;
-                memcpy(Out.CubeMaskUV, SpecularMask.UV, sizeof(Out.CubeMaskUV));
-                Out.EnvSource = Specular.EnvSource;
-            }
-            else if (Specular.Texture && Specular.EnvSource)
-            {
-                // a 2d texture under an env map: coordinates generated as 0x0026d61c sets them up
-                Flatten(Shader->SpecularityMask, SpecularMask, Depth + 1);
-                Out.EnvTexture = Specular.Texture;
-                Out.EnvSource = Specular.EnvSource;
-                memcpy(Out.EnvUV, Specular.UV, sizeof(Out.EnvUV));
-                Out.CubeMask = SpecularMask.Texture;
-                memcpy(Out.CubeMaskUV, SpecularMask.UV, sizeof(Out.CubeMaskUV));
-            }
-        }
-        if (Shader->SelfIllumination)
+        // with a mask it goes over the lit colour by the mask's alpha. a bitmap takes two stages (one when it is its own
+        // mask) and leaves its mask's alpha; a constant or a combiner takes a pass of its own, alpha blended, which the
+        // detail and env stages then follow, and so does anything over an opacity, whose alpha scales it there
+        if (Shader->SelfIllumination && !Out.bUnlit)
         {
             Flatten(Shader->SelfIllumination, Emissive, Depth + 1);
             Flatten(Shader->SelfIlluminationMask, EmissiveMask, Depth + 1);
-            Out.Emissive = Emissive.Texture;
-            Out.EmissiveMask = EmissiveMask.Texture;
-            if (!Emissive.Texture && !Shader->SelfIlluminationMask)
+            if (EmissiveMask.Texture)
             {
-                Out.bEmissiveColor = true;
-                memcpy(Out.EmissiveColor, Emissive.Tint, sizeof(Out.EmissiveColor));
+                if (!Shader->Opacity)
+                    Out.SelfIllumination = BitmapOf(Shader->SelfIllumination) ? 1 : 2;
+                else if (Out.BlendMode == Blend::Add && !Out.bFinal)
+                {
+                    Out.SelfIllumination = 4;
+                    Out.BlendMode = Blend::Premultiplied;
+                }
+                else
+                    Out.SelfIllumination = Out.BlendMode == Blend::Alpha ? 3 : 1;
+                Out.EmissiveMask = EmissiveMask.Texture;
+                memcpy(Out.EmissiveMaskUV, EmissiveMask.UV, sizeof(Out.EmissiveMaskUV));
+                Out.Emissive = Emissive.Texture;
+                memcpy(Out.EmissiveUV, Emissive.UV, sizeof(Out.EmissiveUV));
+                Out.EmissiveOp = Emissive.CombineOp;
+                memcpy(Out.EmissiveColor, Emissive.CombineOp >= 0 ? Emissive.Color1 : Emissive.Tint, sizeof(Out.EmissiveColor));
+                Out.Emissive2 = Emissive.Texture2;
+                memcpy(Out.EmissiveUV2, Emissive.UV2, sizeof(Out.EmissiveUV2));
+                memcpy(Out.EmissiveColor2, Emissive.Color2, sizeof(Out.EmissiveColor2));
             }
-            memcpy(Out.EmissiveUV, Emissive.UV, sizeof(Out.EmissiveUV));
-            memcpy(Out.EmissiveMaskUV, EmissiveMask.UV, sizeof(Out.EmissiveMaskUV));
         }
     }
     else if (UCombiner* Combiner = Kind == 7 ? static_cast<UCombiner*>(Material) : nullptr)
     {
-        // inputs inherit any modifier outside the combiner, so copy it before Material1 adds its own
+        // pc (d3ddrv 0x1000a310). one input goes through the stages first and the other, a bitmap, is combined with it in
+        // the next: Material1 then Material2, or the other way round when Material2 is no bitmap or is the inverted mask
+        const bool bRoot = !Out.bInner;
         Out.bInner = true;
+        const bool bBitmap1 = BitmapOf(Combiner->Material1) != nullptr, bBitmap2 = BitmapOf(Combiner->Material2) != nullptr;
+        const bool bSwap = !bBitmap2 || (bBitmap1 && Combiner->InvertMask && Combiner->Mask == Combiner->Material2);
+        // a bitmap times a combiner: the inner combiner, then the bitmap
+        UMaterial* const Nested = bSwap ? Combiner->Material2 : Combiner->Material1;
+        const bool bNested = Combiner->CombineOperation == 2 && Combiner->AlphaOperation == 1 && Cast<UCombiner>(Nested);
+        // inputs inherit any modifier outside the combiner, so copy it before Material1 adds its own
         FFlatMaterial Second, Mask;
+        Second.bInner = true;
         memcpy(Second.UV, Out.UV, sizeof(Out.UV));
         Second.UVSource = Out.UVSource;
         memcpy(Mask.UV, Out.UV, sizeof(Out.UV));
-        Flatten(Combiner->Material1 ? Combiner->Material1 : Combiner->Material2, Out, Depth + 1);
-        if (Combiner->Material1 && Combiner->Material2)
+        if (bNested)
         {
+            Flatten(bSwap ? Combiner->Material1 : Combiner->Material2, Second, Depth + 1);
+            Flatten(Nested, Out, Depth + 1);
+            Out.Outer = Second.Texture;
+            Out.OuterSource = Second.UVSource;
+            memcpy(Out.OuterUV, Second.UV, sizeof(Out.OuterUV));
+        }
+        else
+            Flatten(Combiner->Material1 ? Combiner->Material1 : Combiner->Material2, Out, Depth + 1);
+        if (!bNested && Combiner->Material1 && Combiner->Material2)
+        {
+            memcpy(Out.Color1, Out.Tint, sizeof(Out.Color1));
+            Out.Tint[0] = Out.Tint[1] = Out.Tint[2] = Out.Tint[3] = 1.f;
+            Out.bColorStage = true;
             Flatten(Combiner->Material2, Second, Depth + 1);
-            // as 0x0027044f: a bitmap, the vertex colour, a constant, or with no mask the first input's alpha
-            if (!Combiner->Mask)
+            memcpy(Out.Color2, Second.Tint, sizeof(Out.Color2));
+            // a bitmap, the vertex colour, a constant, or with no mask the current alpha, as when the mask is the first
+            // input. only a bitmap is inverted
+            if (!Combiner->Mask || Combiner->Mask == Nested)
                 Out.MaskSource = 3;
             else if (Cast<UVertexColor>(Combiner->Mask))
                 Out.MaskSource = 1;
@@ -563,11 +610,25 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
             memcpy(Out.MaskUV, Mask.UV, sizeof(Out.MaskUV));
             Out.CombineOp = Combiner->CombineOperation;
             Out.AlphaOp = Combiner->AlphaOperation;
-            Out.InvertMask = Combiner->InvertMask != 0;
+            Out.bCombineSwap = bSwap;
+            Out.InvertMask = Combiner->InvertMask && Combiner->Mask;
             // only the multiply stage has the 2x and 4x forms
             Out.CombineScale = Combiner->CombineOperation != 2 ? 1.f : Combiner->Modulate4X ? 4.f : Combiner->Modulate2X ? 2.f : 1.f;
-            Out.bMaskEmission = Depth == 0 && !Combiner->LightBothMaterials
-                && (Combiner->Mask || Combiner->CombineOperation >= 5 || Combiner->AlphaOperation == 0 || Combiner->AlphaOperation == 5);
+        }
+        // pc (d3ddrv 0x10013360): LightBothMaterials lights the result. without it the lighting is in the first stage, on
+        // the first input alone, and blending the alphas by the mask leaves it out
+        Out.CombineLight = Combiner->LightBothMaterials ? 0 : Combiner->AlphaOperation == 5 ? 2 : 1;
+        // the texture whose alpha is used brings its masking and its two sides, unless a FinalBlend is outside
+        if (bRoot && !Out.bFinal && Combiner->AlphaOperation >= 3 && Combiner->AlphaOperation <= 5)
+        {
+            UMaterial* const From = Combiner->AlphaOperation == 3 ? Combiner->Material1 : Combiner->AlphaOperation == 4 ? Combiner->Material2 : Nested;
+            if (UTexture* Texture = Cast<UTexture>(From))
+            {
+                if (Texture->bMasked)
+                    Out.AlphaRef = 127.f / 255.f;
+                if (Texture->bTwoSided)
+                    Out.TwoSided = true;
+            }
         }
     }
     else if (UParticleMaterial* Particle = Kind == 8 ? static_cast<UParticleMaterial*>(Material) : nullptr)
@@ -684,12 +745,14 @@ void Flatten(UMaterial* Material, FFlatMaterial& Out, INT Depth = 0)
 bool FlattenEnvPass(UShader* Shader, INT Pass, const float OuterUV[6], INT Depth, FFlatMaterial& Out)
 {
     const bool bDiffusePass = Pass == 0 || Pass == 3;
-    UMaterial* Own = bDiffusePass ? Shader->DiffuseEnvMap : Shader->Specular;
+    // pc (d3ddrv 0x100105b0): the diffuse env map in the static diffuse pass alone, the specular in every other
+    const bool bDiffuseMap = Pass == 0 && Shader->DiffuseEnvMap;
+    UMaterial* Own = bDiffuseMap ? Shader->DiffuseEnvMap : Shader->Specular;
     UBitmapMaterial* BumpBitmap = Cast<UBitmapMaterial>(Shader->Bumpmap);
     FFlatMaterial Env;
     if (Own)
         Flatten(Own, Env, Depth + 1);
-    if (!Env.Texture && !BumpBitmap)
+    if (!Env.Texture && !BumpBitmap && Pass < 3)
         return false;
 
     // a tex env map brings its own coordinate source; anything else asks the manager for the aim and the static map
@@ -700,10 +763,11 @@ bool FlattenEnvPass(UShader* Shader, INT Pass, const float OuterUV[6], INT Depth
     if (!bTexEnvMap)
     {
         UObject* Static = GCubemapManager->GetEnvmap(Pass, Shader, &Transform, &bAim);
-        if (!Env.Texture)
+        // the manager's map stands in for one that is missing, and in every pass but these for one that is there
+        if (!Env.Texture || !(bDiffuseMap || Pass == 1))
         {
-            if (UBitmapMaterial* StaticBitmap = Cast<UBitmapMaterial>(Static))
-                Env.Texture = StaticBitmap->GetRenderInterface();
+            UBitmapMaterial* StaticBitmap = Cast<UBitmapMaterial>(Static);
+            Env.Texture = StaticBitmap ? StaticBitmap->GetRenderInterface() : nullptr;
         }
     }
     if (!Env.Texture)
@@ -754,13 +818,17 @@ bool FlattenEnvPass(UShader* Shader, INT Pass, const float OuterUV[6], INT Depth
     }
     // with no mask it adds times the vertex lighting (multiply add), or plainly in the dark; a mask's alpha scales it
     if (!Shader->SpecularityMask)
-        Out.SpecOp = (Pass == 4 || Shader->SpecularInTheDark) ? 1 : 0;
+        Out.SpecOp = (Pass == 4 || Shader->SpecularInTheDark) ? 1 : Shader->SpecularBumpX2 && Pass == 1 ? 3 : 0;
     else
     {
         Out.SpecOp = 2;
         if (Shader->SpecularityMask == Shader->Diffuse)
             Out.bSpecMaskFromBase = true;
-        else
+        // the bump stage before it leaves one less the bump map's alpha plus one less the mask's, and a bump map's formats
+        // have no alpha, so the mask is inverted. with an opacity it leaves the alpha alone. the diffuse's own alpha has
+        // been through the diffuse pass's bump stage as well in the combined types
+        Out.bSpecMaskInvert = bBump && !Shader->Opacity && !(Out.bSpecMaskFromBase && Out.DiffuseEnv);
+        if (Shader->SpecularityMask != Shader->Diffuse)
         {
             FFlatMaterial Mask;
             memcpy(Mask.UV, OuterUV, sizeof(Mask.UV));
@@ -774,44 +842,49 @@ bool FlattenEnvPass(UShader* Shader, INT Pass, const float OuterUV[6], INT Depth
 
 // 0x002718e2: with bump mapping on, a shader's diffuse env map multiplies the lit diffuse 2X and its specular env map
 // is added. the combined types do the diffuse pass, then the specular one while the specular fade lasts and the
-// bump mapping quality is at least 2. true when the shader was taken this way.
-bool FlattenShaderEnv(UShader* Shader, FFlatMaterial& Out, const float OuterUV[6], INT Depth)
+// bump mapping quality is at least 2. pc (d3ddrv 0x100105b0): with it off the shader's specular is not drawn at all, and
+// with it on a specular bitmap is always drawn here, so the driver's plain specular stage (0x10004b10) is never reached
+void FlattenShaderEnv(UShader* Shader, FFlatMaterial& Out, const float OuterUV[6], INT Depth)
 {
     if (!GCubemapManager || !(GCubemapManager->Unknown28 & 1))
-        return false;
+        return;
     const INT Type = Shader->BumpMapType;
     if (Type == 2 || Type == 5)
     {
-        const INT DiffusePass = Type == 2 ? 0 : 3;
-        if (!FlattenEnvPass(Shader, DiffusePass, OuterUV, Depth, Out))
-            return false;
+        if (!FlattenEnvPass(Shader, 0, OuterUV, Depth, Out))
+            return;
         const BYTE Quality = GEngine && GEngine->Client ? GEngine->Client->BumpmappingQuality : 0;
         if (GFlattenSpecularFade > 0.f && Quality >= 2)
-            FlattenEnvPass(Shader, DiffusePass + 1, OuterUV, Depth, Out);
-        return true;
+            FlattenEnvPass(Shader, 1, OuterUV, Depth, Out);
+        return;
     }
-    return FlattenEnvPass(Shader, Type, OuterUV, Depth, Out);
+    // the env map of a real time diffuse one stands for the lighting
+    if (FlattenEnvPass(Shader, Type, OuterUV, Depth, Out) && Type == 3)
+        Out.bUnlit = true;
 }
 
-// 0x0027256f: a texture's own flags count only when it is the whole material and nothing above set a blend
+// 0x0027256f: a texture's own flags count only when it is the whole material and no FinalBlend is outside. pc (d3ddrv
+// 0x10013360): both kinds are alpha tested, a masked one above 127 and an alpha one above 0, and both write depth; the
+// two sides count only for these, and not under a ColorModifier, which has its own
 void ApplyTextureFlags(UMaterial* Material, FFlatMaterial& Out)
 {
-    if (Out.bHasBlend)
-        return;
-    while (UModifier* Modifier = Cast<UModifier>(Material))
-        Material = Modifier->Material;
-    UTexture* Texture = Cast<UTexture>(Material);
-    if (!Texture)
-        return;
-    if (Texture->bMasked)
-        Out.AlphaRef = 127.f / 255.f;
-    else if (Texture->bAlphaTexture)
+    if (!Out.bHasBlend)
     {
-        Out.BlendMode = Blend::Alpha;
-        Out.DepthWrite = false;
+        while (UModifier* Modifier = Cast<UModifier>(Material))
+            Material = Modifier->Material;
+        UTexture* Texture = Cast<UTexture>(Material);
+        if (Texture && (Texture->bMasked || Texture->bAlphaTexture))
+        {
+            Out.AlphaRef = Texture->bMasked ? 127.f / 255.f : 0.f;
+            if (!Texture->bMasked)
+                Out.BlendMode = Blend::Alpha;
+            if (Texture->bTwoSided && !Out.Modifier)
+                Out.TwoSided = true;
+        }
     }
-    if (Texture->bTwoSided)
-        Out.TwoSided = true;
+    // a ColorModifier's AlphaBlend turns an opaque blend into an alpha one, and leaves the depth writes
+    if (Out.bModifierBlend && Out.BlendMode == Blend::Opaque)
+        Out.BlendMode = Blend::Alpha;
 }
 
 // the base texture under any modifiers, as 0x0026f7e4 walks them
@@ -843,6 +916,9 @@ void ResolveDetail(UMaterial* Material, FFlatMaterial& Out)
     FLOAT Scale = 1.f;
     if (UShader* Shader = Cast<UShader>(Material))
     {
+        // pc (d3ddrv 0x100114e0): none with an opacity
+        if (Shader->Opacity)
+            return;
         Detail = Shader->Detail;
         Scale = Shader->DetailScale;
         if (!Detail)
@@ -1026,7 +1102,8 @@ public:
     }
     void SetLight(INT LightIndex, FDynamicLight* Light, FLOAT Scale) override
     {
-        if (LightIndex < 0 || LightIndex >= MaxLights)
+        // pc (d3ddrv 0x10025b80): a fifth light is dropped (the static meshes and the mesh particles pass all theirs)
+        if (LightIndex < 0 || LightIndex >= 4)
             return;
         // as 0x0025f022 the light is read when it is set: callers free theirs before drawing (the deco layers' sun lights)
         if (Light)
@@ -1108,7 +1185,8 @@ public:
     // as 0x0025b2e2: only the light is kept, the scale is ignored
     void SetShaderLight(INT LightIndex, FDynamicLight* Light, FLOAT Scale) override
     {
-        if (LightIndex < 0 || LightIndex >= MaxLights)
+        // pc (d3ddrv 0x1001a260): eight of these, for the hardware shaders
+        if (LightIndex < 0 || LightIndex >= 8)
             return;
         State.Lights[LightIndex] = Light;
         State.LightScales[LightIndex] = 1.f;
@@ -1200,8 +1278,8 @@ public:
             }
             ResolveTexture(State.Material.Emissive, ClampU, ClampV);
             ResolveTexture(State.Material.EmissiveMask, ClampU, ClampV);
-            ResolveCubemap(State.Material.Cube);
-            ResolveTexture(State.Material.CubeMask, ClampU, ClampV);
+            ResolveTexture(State.Material.Emissive2, ClampU, ClampV);
+            ResolveTexture(State.Material.Outer, ClampU, ClampV);
             if (State.Material.DiffuseEnv && State.Material.DiffuseEnv->GetCubemapInterface())
                 ResolveCubemap(State.Material.DiffuseEnv);
             else
@@ -1365,7 +1443,7 @@ private:
     bool UsesVertexColor() const
     {
         const FFlatMaterial& M = State.Material;
-        return State.bDynamicLight || State.bStaticLight || !M.bColorStage || M.bAlwaysVertexColor || M.MaskSource == 1;
+        return !M.bUnlit && (State.bDynamicLight || State.bStaticLight || !M.bColorStage || M.bAlwaysVertexColor);
     }
     void SubmitFixed(EPrimitiveType Type, INT NumPrimitives, port::gfx::Geometry& G, const BYTE* CpuIndices, INT CpuIndexSize);
     void SubmitHw(EPrimitiveType Type, INT NumPrimitives, const uint32_t* SourceIndices, INT VertexCount, void* KeptIndices16 = nullptr);
@@ -2551,7 +2629,7 @@ void FPortRenderInterface::FillGeometry(port::gfx::Geometry& G)
     // combiner inputs on different sets (the geo briefing cliffs: sand on the second set over rock on the first): the
     // vertex program swaps in the second set where one input wants it. the sets often come in separate streams.
     UVSplit = 0;
-    if (M.Texture2 && !M.bStaticProjector && !M.bTerrain && M.UVSource != M.UV2Source)
+    if (M.CombineOp >= 0 && (M.UVSource != M.UV2Source || (M.Outer && M.UVSource != M.OuterSource)))
     {
         bool bSet0 = false, bSet1 = false;
         for (INT i = 0; i < G.NumStreams; i++)
@@ -2560,7 +2638,7 @@ void FPortRenderInterface::FillGeometry(port::gfx::Geometry& G)
             bSet1 |= Views[i].Offsets[FVF_TexCoord1] != -1;
         }
         if (bSet0 && bSet1)
-            UVSplit = M.UVSource == 1 && M.UV2Source == 0 ? 1 : M.UVSource == 0 && M.UV2Source == 1 ? 2 : 0;
+            UVSplit = (M.UVSource == 1 ? 1 : 0) | (M.UV2Source == 1 ? 2 : 0) | (M.Outer && M.OuterSource == 1 ? 4 : 0);
     }
     for (INT i = 0; i < G.NumStreams; i++)
     {
@@ -2571,7 +2649,7 @@ void FPortRenderInterface::FillGeometry(port::gfx::Geometry& G)
             Set(AttribPosition, AttribType::Float3, View.Offsets[FVF_Position]);
         if (View.GpuNormal() != -1)
             Set(AttribNormal, AttribType::Float3, View.GpuNormal());
-        const INT BaseUV = UVSplit == 1 ? FVF_TexCoord0 : FVF_TexCoord0 + M.UVSource;
+        const INT BaseUV = UVSplit ? FVF_TexCoord0 : FVF_TexCoord0 + M.UVSource;
         if (BaseUV < 16 && View.Offsets[BaseUV] != -1)
             Set(AttribUV, AttribType::Float2, View.Offsets[BaseUV]);
         if (State.Material.bStaticProjector && View.Offsets[FVF_TexCoord0] != -1)
@@ -2638,11 +2716,10 @@ void FPortRenderInterface::FillWork(port::gfx::VertexWork& W, const port::gfx::G
     const bool bSpecular = G.Attribs[AttribSpecular].Type != AttribType::None;
 
     W.ColorSource = M.bIgnoreVertexColor ? 0 : bDiffuse ? 1 : (bSpecular && State.bStaticLight) ? 2 : 0;
-    // pc (d3ddrv 0x1000a310): no lighting, no stage that reads the vertex colour
+    // pc (d3ddrv 0x1000a310): no lighting, no stage that reads the vertex colour, but an opacity or a combiner's mask
+    // that is the vertex colour still reads its alpha
     if (W.ColorSource && !UsesVertexColor())
-        W.ColorSource = M.bVertexOpacity && bDiffuse ? 4 : 0;
-    // pc (d3ddrv 0x100114e0): an opacity bitmap's alpha replaces the vertex's, which a combiner's mask may still read
-    W.OpaqueVertex = M.Opacity && M.MaskSource != 1;
+        W.ColorSource = bDiffuse && (M.OpacityMode == 3 || (M.CombineOp >= 0 && M.MaskSource == 1)) ? 4 : 0;
     if (M.bUseGlobalColor)
     {
         W.ColorSource = 3;
@@ -2652,7 +2729,7 @@ void FPortRenderInterface::FillWork(port::gfx::VertexWork& W, const port::gfx::G
         W.GlobalColor[3] = State.GlobalColor.A / 255.f;
     }
 
-    W.Lit = State.bDynamicLight && bNormal && !M.bIgnoreVertexColor;
+    W.Lit = State.bDynamicLight && bNormal && !M.bIgnoreVertexColor && !M.bUnlit;
     W.NumLights = 0;
     if (W.Lit)
     {
@@ -2730,10 +2807,6 @@ void FPortRenderInterface::FillWork(port::gfx::VertexWork& W, const port::gfx::G
     }
 
     // an env map picks camera space or the normal; the sphere scale does not apply to a cube lookup
-    W.CubeReflect = M.Cube && bNormal;
-    W.CubeGen = EnvGen();
-    if (W.CubeReflect && M.EnvSource)
-        W.CubeGen = MakeEnvGen(M.EnvSource, false);
     W.DiffuseGen = EnvGen();
     if (M.BaseCubeSource && !M.DiffuseEnv && bNormal)
         W.DiffuseGen = MakeEnvGen(M.BaseCubeSource, false);
@@ -2750,16 +2823,10 @@ void FPortRenderInterface::FillWork(port::gfx::VertexWork& W, const port::gfx::G
         if (M.bSpecEnvMatrix)
             SetEnvMatrix(W.SpecGen, M.SpecEnvMatrix);
     }
-    // a 2d specular under an env map, or an env mapped base texture that is not a cubemap
-    const bool bEnvCoords = M.EnvSource && (M.EnvTexture || (!M.Cube && M.Texture && !M.Texture->GetCubemapInterface()));
+    // an env mapped base texture that is not a cubemap
     W.CoordsGen = EnvGen();
-    W.CoordsToRefl = false;
-    if (bEnvCoords && bNormal)
-    {
+    if (M.EnvSource && M.Texture && !M.Texture->GetCubemapInterface() && bNormal)
         W.CoordsGen = MakeEnvGen(M.EnvSource, true);
-        W.CoordsToRefl = M.EnvTexture != nullptr;
-        memcpy(W.EnvUV, M.EnvUV, sizeof(W.EnvUV));
-    }
 }
 
 void* FPortRenderInterface::ResolveTexture(FBaseTexture* Base, bool& ClampU, bool& ClampV)
@@ -3077,14 +3144,27 @@ void FPortRenderInterface::FillDrawState(port::gfx::DrawState& Draw)
     bool CombineClampU, CombineClampV;
     Draw.Texture2 = ResolveTexture(State.Material.Texture2, CombineClampU, CombineClampV);
     Draw.MaskTexture = ResolveTexture(State.Material.MaskTexture, CombineClampU, CombineClampV);
-    Draw.CombineOp = State.Material.CombineOp;
+    // a combiner whose second input did not resolve falls back to its first
+    Draw.CombineOp = State.Material.Texture2 && !Draw.Texture2 ? -1 : State.Material.CombineOp;
     Draw.AlphaOp = State.Material.AlphaOp;
     Draw.InvertMask = State.Material.InvertMask;
     Draw.CombineScale = State.Material.CombineScale;
+    Draw.CombineLight = UsesVertexColor() ? State.Material.CombineLight : 2;
+    Draw.CombineSwap = State.Material.bCombineSwap;
+    memcpy(Draw.Color1, State.Material.Color1, sizeof(Draw.Color1));
+    memcpy(Draw.Color2, State.Material.Color2, sizeof(Draw.Color2));
+    Draw.Outer = ResolveTexture(State.Material.Outer, CombineClampU, CombineClampV);
+    memcpy(Draw.OuterUV, State.Material.OuterUV, sizeof(Draw.OuterUV));
     memcpy(Draw.EmissiveUV, State.Material.EmissiveUV, sizeof(Draw.EmissiveUV));
     memcpy(Draw.EmissiveMaskUV, State.Material.EmissiveMaskUV, sizeof(Draw.EmissiveMaskUV));
     Draw.Emissive = ResolveTexture(State.Material.Emissive, CombineClampU, CombineClampV);
+    Draw.Emissive2 = ResolveTexture(State.Material.Emissive2, CombineClampU, CombineClampV);
     Draw.EmissiveMask = ResolveTexture(State.Material.EmissiveMask, CombineClampU, CombineClampV);
+    memcpy(Draw.EmissiveUV2, State.Material.EmissiveUV2, sizeof(Draw.EmissiveUV2));
+    memcpy(Draw.EmissiveColor, State.Material.EmissiveColor, sizeof(Draw.EmissiveColor));
+    memcpy(Draw.EmissiveColor2, State.Material.EmissiveColor2, sizeof(Draw.EmissiveColor2));
+    Draw.EmissiveOp = State.Material.EmissiveOp;
+    Draw.SelfIllumination = Draw.EmissiveMask ? State.Material.SelfIllumination : 0;
 
     // additive surfaces fade to black and modulated ones to white, so fog does not brighten them
     const bool bFogBlack = State.Material.BlendMode == Blend::Add || State.Material.BlendMode == Blend::Premultiplied
@@ -3092,13 +3172,6 @@ void FPortRenderInterface::FillDrawState(port::gfx::DrawState& Draw)
         || State.Material.bFogToBlack;
     const bool bFogWhite = State.Material.BlendMode == Blend::Modulate;
     PortZoneEnter(PZ_FillCubes);
-    Draw.Cube = ResolveCubemap(State.Material.Cube);
-    Draw.CubeMask = ResolveTexture(State.Material.CubeMask, CombineClampU, CombineClampV);
-    {
-        bool EnvClampU, EnvClampV;
-        Draw.EnvTexture = ResolveTexture(State.Material.EnvTexture, EnvClampU, EnvClampV);
-    }
-    memcpy(Draw.CubeMaskUV, State.Material.CubeMaskUV, sizeof(Draw.CubeMaskUV));
     {
         bool EnvClampU, EnvClampV;
         Draw.DiffuseEnvCube = State.Material.DiffuseEnv && State.Material.DiffuseEnv->GetCubemapInterface();
@@ -3120,7 +3193,9 @@ void FPortRenderInterface::FillDrawState(port::gfx::DrawState& Draw)
         Draw.SpecLumaOffset = State.Material.SpecLumaOffset;
         Draw.SpecMask = ResolveTexture(State.Material.SpecMask, EnvClampU, EnvClampV);
         memcpy(Draw.SpecMaskUV, State.Material.SpecMaskUV, sizeof(Draw.SpecMaskUV));
-        Draw.SpecMaskFromBase = State.Material.bSpecMaskFromBase;
+        // the driver takes the diffuse's alpha from its stage, where it stands for the vertex's when lit
+        Draw.SpecMaskFromBase = !State.Material.bSpecMaskFromBase ? 0 : UsesVertexColor() && State.Material.CombineOp < 0 ? 2 : 1;
+        Draw.SpecMaskInvert = State.Material.bSpecMaskInvert;
         Draw.BumpLuma = Draw.Bump != nullptr && Draw.DiffuseEnv != nullptr;
     }
     PortZoneLeave();
@@ -3141,9 +3216,9 @@ void FPortRenderInterface::FillDrawState(port::gfx::DrawState& Draw)
     Draw.BaseCube = State.Material.BaseCubeSource && !Draw.DiffuseEnv ? ResolveCubemap(State.Material.Texture) : nullptr;
     Draw.Texture = Draw.BaseCube ? nullptr : ResolveTexture(State.Material.Texture, Draw.ClampU, Draw.ClampV);
     bool LightClampU, LightClampV;
-    Draw.Lightmap = ResolveTexture(State.Lightmap, LightClampU, LightClampV);
+    Draw.Lightmap = State.Material.bUnlit ? nullptr : ResolveTexture(State.Lightmap, LightClampU, LightClampV);
     // pc (d3ddrv 0x1000a310): doubled in the lighting stage, or in the lightmap's, so not in a draw without either
-    Draw.Modulate2X = State.bModulate2X && (UsesVertexColor() || State.Lightmap);
+    Draw.Modulate2X = !State.bModulate2X ? 0 : UsesVertexColor() ? 1 : Draw.Lightmap ? 2 : 0;
     // pc (d3ddrv 0x100131ad): a ColorModifier's stage doubles once more. its alpha is not doubled
     Draw.Modifier = State.Material.Modifier;
     memcpy(Draw.ModifierColor, State.Material.ModifierColor, sizeof(Draw.ModifierColor));
@@ -3169,7 +3244,6 @@ void FPortRenderInterface::FillDrawState(port::gfx::DrawState& Draw)
     Draw.ParticleMode = State.Material.ParticleMode;
     Draw.MaskSource = State.Material.MaskSource;
     Draw.MaskConstant = State.Material.MaskConstant;
-    Draw.MaskEmission = State.Material.bMaskEmission && (State.bDynamicLight || State.bStaticLight || State.Lightmap);
     {
         bool DetailClampU, DetailClampV;
         Draw.Detail = ResolveTexture(State.Material.Detail, DetailClampU, DetailClampV);
@@ -3177,9 +3251,10 @@ void FPortRenderInterface::FillDrawState(port::gfx::DrawState& Draw)
     }
     memcpy(Draw.DetailUV, State.Material.DetailUV, sizeof(Draw.DetailUV));
     memcpy(Draw.OpacityUV, State.Material.OpacityUV, sizeof(Draw.OpacityUV));
-    Draw.IgnoreTextureAlpha = State.Material.bIgnoreTextureAlpha;
-    Draw.EmissiveColorEnable = State.Material.bEmissiveColor;
-    memcpy(Draw.EmissiveColor, State.Material.EmissiveColor, sizeof(Draw.EmissiveColor));
+    Draw.OpacityMode = State.Material.OpacityMode == 1 && !Draw.Opacity ? 0 : State.Material.OpacityMode;
+    Draw.OpacityConstant = State.Material.OpacityConstant;
+    Draw.ProjectorFades = Draw.ProjectorFB < 0 ? 0 : (State.Material.bStaticProjector ? 1 : 0) | (Draw.Gradient ? 2 : 0)
+        | (Draw.Opacity ? 4 : 0) | (State.Material.bBackfaces || State.Material.bStaticProjector ? 0 : 8);
     Draw.Wireframe = State.Material.bWireframe;
 }
 
