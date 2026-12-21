@@ -2052,10 +2052,10 @@ address,size,status,xbox,how,name
 10321e00,18,inline,,compiler-generated,AProjectile::AProjectile(void)
 10321e20,96,same,00032894,vtable: constructor or destructor: calls 2/1; vcalls +0xc -0x1c; code 0.14,AProjectile::~AProjectile
 10321e80,80,same,000328c2,name,virtual AProjector::~AProjector(void)
-10321ed0,31,same,000328d8,name,virtual AProjector::PostEditChange(void)
+10321ed0,31,same,000328d8,"name; reviewed: read against our source: AProjector::PostEditChange, as ours",virtual AProjector::PostEditChange(void)
 10321ef0,26,same,000328f7,vtable,virtual AProjector::PostEditLoad(void)
-10321f10,96,same,00032911,name,virtual AProjector::PostEditMove(void)
-10321f70,21,same,00032971,name,virtual AProjector::Destroy(void)
+10321f10,96,same,00032911,"name; reviewed: read against our source: AProjector::PostEditMove, as ours",virtual AProjector::PostEditMove(void)
+10321f70,21,same,00032971,"name; reviewed: read against our source: AProjector::Destroy, as ours",virtual AProjector::Destroy(void)
 10321f90,17,same,00032986,vtable,virtual AProjector::TickSpecial(float)
 10321fb0,142,same,000329b8,name: constructor or destructor: code 0.50,AProjector::AProjector(void)
 10322040,96,same,00032997,vtable: constructor or destructor: code 0.33,AProjector::~AProjector_deleting
@@ -7094,7 +7094,7 @@ address,size,status,xbox,how,name
 103b1fc0,127,unused,,nothing reaches it,"AActor::GetBoneRotation(class FName, enum ESpace)"
 103b2040,38,same,00105644,"name; reviewed: checked by hand: UObject::DebugOutput calls DebugOutputSelf, which the xbox calls directly",virtual AActor::DebugOutput(class FOutputDevice &)
 103b2070,82,same,00105668,name,virtual AActor::DebugOutputSelf(class FOutputDevice &)
-103b20d0,47,same,00105694,name,AActivateItem::DurationMultiplier(void)
+103b20d0,47,same,00105694,"name; reviewed: read against our source: AActivateItem::DurationMultiplier: 2, 3 and 6 for difficulties 1 to 3, else 1, as ours",AActivateItem::DurationMultiplier(void)
 103b2ac0,78,same,000509fb,"calls: arguments; reviewed: checked by hand: destructor of a struct of two FInterpCurves (+8 then +0); generic, as ours",FUN_103b2ac0
 103b2fa0,45,unused,,nothing reaches it,FUN_103b2fa0
 103b2fd0,45,unused,,nothing reaches it,FUN_103b2fd0
@@ -7210,7 +7210,7 @@ address,size,status,xbox,how,name
 103ba940,96,same,00109249,name,virtual APawn::PreNetReceive(void)
 103ba9a0,20,library,,,Catch@103ba9a0
 103ba9b4,30,library,,,Catch@103ba9b4
-103ba9e0,93,same,00109272,name,virtual AMover::PreNetReceive(void)
+103ba9e0,93,same,00109272,"name; reviewed: read against our source: AMover::PreNetReceive, as ours",virtual AMover::PreNetReceive(void)
 103baa3d,20,library,,,Catch@103baa3d
 103baa51,29,library,,,Catch@103baa51
 103baa70,78,same,00109289,name,virtual ALevelInfo::PreNetReceive(void)
@@ -7246,7 +7246,7 @@ address,size,status,xbox,how,name
 103bbf10,20,inline,,inlined into APawn::moveToward on the Xbox,AActor::PostStimulusToWorld(enum EStimulusType)
 103bbf30,102,same,0010a738,name,"virtual AActor::GenerateStimulus(enum EStimulusType, class FVector &)"
 103bbfa0,1583,same,0010a788,"name; reviewed: checked by hand: the same constants, loaded more often","AActor::CalcTrajectoryVelocity(class FVector const &, class FVector const &, float, int)"
-103bc5d0,167,same,0010ac68,vtable,virtual ATurret::CanAimAt(class FVector const &)
+103bc5d0,167,same,0010ac68,"vtable; reviewed: read against our source: ATurret::CanAimAt, ours IsTargetInYawRange",virtual ATurret::CanAimAt(class FVector const &)
 103bc680,75,same,00066711,calls,TArray::FindItem
 103bc6d0,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_103bc6d0
 103bc710,51,inline,,"only exception unwinding calls it: a destructor of a local, which the compiler writes or our headers have",FUN_103bc710
@@ -7806,7 +7806,7 @@ address,size,status,xbox,how,name
 103ce795,29,library,,,Catch@103ce795
 103ce7b2,29,library,,,Catch@103ce7b2
 103ce7d0,336,same,0010fd2b,name: code 0.04; reviewed: checked by hand,virtual APawn::PostNetReceive(void)
-103ce920,317,same,0010fe3b,name,virtual AMover::PostNetReceive(void)
+103ce920,317,same,0010fe3b,"name; reviewed: read against our source: AMover::PostNetReceive, as ours",virtual AMover::PostNetReceive(void)
 103cea5d,20,library,,,Catch@103cea5d
 103cea71,29,library,,,Catch@103cea71
 103cea90,248,same,0010ff3d,"name: calls 9/8; reviewed: checked by hand: NetMode 3; if NetDriver and the first viewport's PRI is this, Ping += (BYTE)(AverageFrameTime*1000.0*-0.5) in doubles; name and character changes as ours. the PC calls the ClientNameChange/UpdateCharacter wrappers, ours CallEventByName",virtual APlayerReplicationInfo::PostNetReceive(void)
@@ -9327,7 +9327,7 @@ address,size,status,xbox,how,name
 10407170,95,same,00127f1e,"name: code 0.33; reviewed: editor-only: ANote::CheckForErrors adds the note's text to the map check, as ours does",virtual ANote::CheckForErrors(void)
 104071cf,20,library,,,Catch@104071cf
 104071e3,30,library,,,Catch@104071e3
-10407210,343,same,001282a6,name,virtual APickup::CheckForErrors(void)
+10407210,343,same,001282a6,"name; reviewed: read against our source: APickup::CheckForErrors, as ours",virtual APickup::CheckForErrors(void)
 10407367,20,library,,,Catch@10407367
 1040737b,30,library,,,Catch@1040737b
 104073d0,235,same,00127f50,name; reviewed: editor-only: ABrush::CheckForErrors runs the same map checks,virtual ABrush::CheckForErrors(void)
@@ -10003,29 +10003,29 @@ address,size,status,xbox,how,name
 104294e0,638,same,0011ccff,name,virtual UHsWorldDistortion::SetupShaderWrapper(class FRenderInterface *)
 10429760,248,same,0011cee0,name,virtual UHsHologram::SetupShaderWrapper(class FRenderInterface *)
 10429860,944,same,0011cfc1,name,virtual UHsFalloff::SetupShaderWrapper(class FRenderInterface *)
-10429c30,109,same,000cacb2,calls,"UHelmet::PlaySound(class AActor *, class USound *, int)"
+10429c30,109,same,000cacb2,"calls; reviewed: read against our source: UHelmet::PlaySound, as ours","UHelmet::PlaySound(class AActor *, class USound *, int)"
 10429c9d,20,library,,,Catch@10429c9d
 10429cb1,29,library,,,Catch@10429cb1
-10429cd0,88,same,000cacef,calls,"UHelmet::StopSound(class AActor *, class USound *, float)"
+10429cd0,88,same,000cacef,"calls; reviewed: read against our source: UHelmet::StopSound, as ours","UHelmet::StopSound(class AActor *, class USound *, float)"
 10429d28,20,library,,,Catch@10429d28
 10429d3c,30,library,,,Catch@10429d3c
 10429d60,155,unused,,nothing reaches it,FUN_10429d60
 10429e00,2017,same,000cad13,"calls: calls 20/19; reviewed: checked by hand: back ring, then the full ring at fraction >= 1, else the sixteen quarter-cell segments at the same places, uvs and twelfth limits as the xbox. ours had the limits as 6-digit decimals (0.0833333f etc), not the floats both builds use (1/12 = 0.0833333358f ...); fixed in src","UHelmet::DrawTimerRing(class UViewport *, int, int, class FColor, class FColor, float, float)"
-1042a5f0,100,same,000cb6df,name,virtual UHelmet::Destroy(void)
+1042a5f0,100,same,000cb6df,"name; reviewed: read against our source: UHelmet::Destroy, as ours",virtual UHelmet::Destroy(void)
 1042a654,20,library,,,Catch@1042a654
 1042a668,30,library,,,Catch@1042a668
-1042a690,230,same,000cb70f,alike,"UHelmet::GetMarkerIconUVs(class ASquadMarker *, class UMaterial *, float &, float &, float &, float &, int, int)"
-1042a780,57,same,000cb7e8,calls,"UHelmet::StartScreenFade(float, class FColor const &)"
-1042a7c0,69,same,000cb817,calls,UHelmet::ShowSquadCommandPrompt(bool)
-1042a810,71,same,000cb85b,alike,UHelmet::ActorDestroyed(class AActor *)
-1042a860,160,same,000cb898,name,UHelmet::GetTargetedIconActor(void)
+1042a690,230,same,000cb70f,"alike; reviewed: read against our source: UHelmet::GetMarkerIconUVs, as ours","UHelmet::GetMarkerIconUVs(class ASquadMarker *, class UMaterial *, float &, float &, float &, float &, int, int)"
+1042a780,57,same,000cb7e8,"calls; reviewed: read against our source: UHelmet::StartScreenFade, which ours inlines into execStartScreenFade","UHelmet::StartScreenFade(float, class FColor const &)"
+1042a7c0,69,same,000cb817,"calls; reviewed: read against our source: UHelmet::ShowSquadCommandPrompt, as ours",UHelmet::ShowSquadCommandPrompt(bool)
+1042a810,71,same,000cb85b,"alike; reviewed: read against our source: UHelmet::ActorDestroyed, which ours inlines into AActor::Destroy",UHelmet::ActorDestroyed(class AActor *)
+1042a860,160,same,000cb898,"name; reviewed: read against our source: UHelmet::GetTargetedIconActor, as ours",UHelmet::GetTargetedIconActor(void)
 1042a900,5,unused,,nothing reaches it,UHelmet::GetKeyIcon(int)
 1042a910,1204,changed,000cd620,"calls: floats +1e-06; reviewed: pc sets the charge panner's OffsetU to 0.000001 when Spin*-0.5 is 0 (the xbox sets 0); ported. also fixed ours against both builds: the clip count is (int)((clipsize*0.5 + ammo - shots fired + 1)/clipsize) in x87 (shots term only when ammo > 0 and WeaponIndex != 2), ours had (int)(shots/clipsize); digit step/base are the floats 1/11 and 2/11 (ours 0.090909f/0.181818f). rest checked: recharge fill, spin-up over AmmoSpinupTime after 0.5 s, bowcaster charge*3, digits, clip panner for index 10/8/reload/digital",UHelmet::UpdateWeaponAmmo(class UViewport *)
 1042add0,24,unused,,nothing reaches it,UHelmet::GetSquadPawnHUDPosition(class APawn *)
-1042adf0,203,same,000cb9c5,name,"UHelmet::execShowSquadCommandPrompt(struct FFrame &, void *)"
+1042adf0,203,same,000cb9c5,"name; reviewed: read against our source: UHelmet::execShowSquadCommandPrompt, as ours","UHelmet::execShowSquadCommandPrompt(struct FFrame &, void *)"
 1042aebb,20,library,,,Catch@1042aebb
 1042aecf,30,library,,,Catch@1042aecf
-1042af30,447,same,000cbd2a,alike,"UHelmet::DrawIncapOrDeathText(class UViewport *, class APlayerController *, float, float)"
+1042af30,447,same,000cbd2a,"alike; reviewed: read against our source: UHelmet::DrawIncapOrDeathText: both texts, their jitter and colours, and the three tests that hide the second, as ours","UHelmet::DrawIncapOrDeathText(class UViewport *, class APlayerController *, float, float)"
 1042b0f0,442,unused,,nothing reaches it,"UHelmet::DrawObjectiveText(class UViewport *, class APlayerController *, float, float)"
 1042b280,20,library,,,Catch@1042b280
 1042b294,29,library,,,Catch@1042b294
@@ -10042,8 +10042,8 @@ address,size,status,xbox,how,name
 1042bc96,20,library,,,Catch@1042bc96
 1042bcaa,30,library,,,Catch@1042bcaa
 1042bcd0,216,changed,000cbeda,calls: floats -0.8 -370.0; calls 1/2; reviewed: draws one line; the xbox adds a second about not turning off the console,"UHelmet::DrawCheckpointSaveText(class UViewport *, class APlayerController *, float, float, float)"
-1042bdb0,752,same,000cc02c,calls,UHelmet::SetupVisionMode(class UViewport *)
-1042c0a0,4369,same,000cc30f,string,"UHelmet::DrawSniperZoom(class UViewport *, class APlayerController *, float, float, float, float, int)"
+1042bdb0,752,same,000cc02c,"calls; reviewed: read against our source: UHelmet::SetupVisionMode: the order of the modes (incapacitated, scavenger, weapon, zoom, user, zone, default) and the fades, as ours",UHelmet::SetupVisionMode(class UViewport *)
+1042c0a0,4369,same,000cc30f,"string; reviewed: read against our source: UHelmet::DrawSniperZoom: recharge bars, the six arcs' start values and turns, needles, text columns and zoom number, as ours","UHelmet::DrawSniperZoom(class UViewport *, class APlayerController *, float, float, float, float, int)"
 1042d1b7,20,library,,,Catch@1042d1b7
 1042d1cb,29,library,,,Catch@1042d1cb
 1042d1f0,561,same,000cd395,"calls: calls 12/11; reviewed: checked by hand: back bar 0xe6287350 at 670,300 42x215, fill colour 0xe650ffa0 caps at 691,195 and 691,405 (5 texels), full bar when locked, else half height grown by elapsed/locktime; as ours","UHelmet::DrawWookieeBowcasterZoom(class UViewport *, class APlayerController *, float, float, float, float, int)"
@@ -10083,7 +10083,7 @@ address,size,status,xbox,how,name
 1042fbc0,2331,same,,"reviewed: checked by hand: UHelmet::DrawTextInfo, which picks the one prompt to show each frame, does what ours does as DrawHelmetPrompts in UnRender.cpp (the xbox's 0x000d0f00, which no pc row pairs): the same order, flag bits, critical message scroll and stance and incap calls","UHelmet::DrawTextInfo(class UViewport *, class APlayerController *, float, float)"
 104304de,20,library,,,Catch@104304de
 104304f2,30,library,,,Catch@104304f2
-10430520,570,same,000d0085,alike,"UHelmet::DrawIncap(float, class UViewport *, float, float, bool)"
+10430520,570,same,000d0085,"alike; reviewed: read against our source: UHelmet::DrawIncap: the scrolling column; the right hand one is behind a flag nothing sets, and ours leaves it out","UHelmet::DrawIncap(float, class UViewport *, float, float, bool)"
 10430760,1016,same,000ce136,"calls: calls 20/29; vcalls -0x8 -0x4; code 0.47; reviewed: checked by hand: first group after 0 whose name prefixes the map (strnicmp by the group name's length), its entries zero-added, Subtitles_<name> section, keys StartIndex+1+line, unload localized files; as ours","UHelmet::LoadLevelSpecificSubtitles(class FString const &, int, int, int &)"
 10430b60,19348,changed,000d1672,"string: floats +179.0 +164.0 +182.0 -0.347656 -0.185547 -0.707031 +105 more; calls 228/200; vcalls -0xa0 -0xd0; reviewed: checked by hand, every section against DrawHelmetStatus: the compass blink alpha is sin(float(t*2.5))*sin(t*2.5)*105+150 in x87 where the xbox squares sin(t*2.5); ported. our-source fixes (both builds agree): sines take t*double, health and shield flash divisions in x87 unrounded, split-screen grenade icon at 671 not 691, grenade count scale is (float)(scale*1.47 double). positions, colours, uvs, ammo bar/bowcaster/split text, pickup, flashlight, game type, static sound as ours","UHelmet::DrawHUD(class UViewport *, class FRenderInterface *)"
 104356f4,29,library,,,Catch@104356f4
@@ -10092,16 +10092,16 @@ address,size,status,xbox,how,name
 10435f60,15447,changed,000d660e,"string: floats +3000.0 -84.0 -2700.0 -0.00037037 +2 more; calls 130/117; reviewed: checked by hand against the disassembly of both builds: the pc works out the marker icon size by dividing by the range (3000-300) in single precision, where the xbox multiplies by a stored 1/2700 in x87; ported. the -84.0 is the helmet fov, read by the pc from a data global set to 84.0, same value. every other constant matches the xbox. our source also differed from both builds in nine places (marker trace flags 0x20087, chevron thresholds, objective cone uses the viewport rotation, distance text as double, bracket alpha as a byte, panel countdown seconds, double 0.8 text scale, arrow 10/3 float, rocket lock colour); all fixed","UHelmet::DrawHelmet(class UViewport *, class FRenderInterface *)"
 10439bbd,29,library,,,Catch@10439bbd
 10439bda,30,library,,,Catch@10439bda
-10439c60,192,same,000d02b4,name,"UHelmet::execLoadSubtitles(struct FFrame &, void *)"
+10439c60,192,same,000d02b4,"name; reviewed: read against our source: UHelmet::execLoadSubtitles: the level's package name, as ours","UHelmet::execLoadSubtitles(struct FFrame &, void *)"
 10439d23,20,library,,,Catch@10439d23
 10439d37,30,library,,,Catch@10439d37
 10439db0,13,same,0019ced1,calls,UHelmet::DeleteSplatters(void)
-10439dc0,564,same,0019cc80,alike,"UHelmet::DrawHelmetFX(class UViewport *, class FRenderInterface *)"
+10439dc0,564,same,0019cc80,"alike; reviewed: read against our source: UHelmet::DrawHelmetFX: wiper and splats with their shader constants, as ours","UHelmet::DrawHelmetFX(class UViewport *, class FRenderInterface *)"
 10439fe1,20,library,,,Catch@10439fe1
 10439ff5,30,library,,,Catch@10439ff5
 1043a030,123,unused,,nothing reaches it,FUN_1043a030
 1043a0b0,240,same,0019cede,"name: code 0.14; reviewed: checked by hand: the pair is right (UHelmet::AddSplat, 0x0019cede): inserts before the first splat of the same material, sets material, position, scale and rotation, and lowers NextWipeTime to delay+time when not dirty or sooner; as ours","UHelmet::AddSplat(class UMaterial *, class FVector, float, float, float)"
-1043a1a0,1498,same,0019cfb1,alike,"UHelmet::DoHelmetFX(class UViewport *, class FRenderInterface *)"
+1043a1a0,1498,same,0019cfb1,"alike; reviewed: read against our source: UHelmet::DoHelmetFX: blood, hit and rain splats, the wiper's start and end, as ours","UHelmet::DoHelmetFX(class UViewport *, class FRenderInterface *)"
 1043a77a,20,library,,,Catch@1043a77a
 1043a78e,30,library,,,Catch@1043a78e
 1043a7b0,18,inline,,reviewed: compiler-generated constructor of a UInput member with an uninitialised FString,FUN_1043a7b0
@@ -10239,7 +10239,7 @@ address,size,status,xbox,how,name
 1043e2e0,340,same,0012859f,name,"virtual ULevel::SinglePointCheck(struct FCheckResult &, class FVector const &, class FVector const &, unsigned long, class ALevelInfo *, int)"
 1043e434,20,library,,,Catch@1043e434
 1043e448,29,library,,,Catch@1043e448
-1043e470,236,same,0012c85d,name,"virtual APhysicsVolume::SetZone(int, int)"
+1043e470,236,same,0012c85d,"name; reviewed: read against our source: APhysicsVolume::SetZone, as ours","virtual APhysicsVolume::SetZone(int, int)"
 1043e55c,20,library,,,Catch@1043e55c
 1043e570,30,library,,,Catch@1043e570
 1043e590,48,same,001286f0,name: code 0.57; reviewed: checked by hand,"virtual ALevelInfo::SetZone(int, int)"
@@ -11017,26 +11017,26 @@ address,size,status,xbox,how,name
 1046a960,2420,changed,0019bcc6,name: strings +3 -1; floats +1.0 +4294970000.0 +0.001 +4 more; calls 19/1; vcalls +0xc +0x98 +0xc8 +10 more; code 0.00; reviewed: editor-only: the pc's UModel::Illuminate runs the editor's whole BSP lighting build (Illuminating BSP). the xbox's is a stub that calls GError. not ported,"virtual UModel::Illuminate(class AActor *, int)"
 1046b2e9,23,library,,,Catch@1046b2e9
 1046b300,30,library,,,Catch@1046b300
-1046b320,546,same,0011af50,name,virtual AMover::PostEditMove(void)
+1046b320,546,same,0011af50,"name; reviewed: read against our source: AMover::PostEditMove, as ours",virtual AMover::PostEditMove(void)
 1046b542,20,library,,,Catch@1046b542
 1046b556,30,library,,,Catch@1046b556
-1046b590,59,same,0011ae89,name,virtual AMover::Spawned(void)
-1046b5d0,214,same,0011aeac,name,virtual AMover::PostLoad(void)
+1046b590,59,same,0011ae89,"name; reviewed: read against our source: AMover::Spawned, as ours",virtual AMover::Spawned(void)
+1046b5d0,214,same,0011aeac,"name; reviewed: read against our source: AMover::PostLoad, as ours",virtual AMover::PostLoad(void)
 1046b698,20,library,,,Catch@1046b698
 1046b6ac,30,library,,,Catch@1046b6ac
-1046b6e0,433,same,0011b0f7,name,virtual AMover::PostEditChange(void)
+1046b6e0,433,same,0011b0f7,"name; reviewed: read against our source: AMover::PostEditChange, as ours",virtual AMover::PostEditChange(void)
 1046b891,20,library,,,Catch@1046b891
 1046b8a5,30,library,,,Catch@1046b8a5
-1046b8d0,147,same,0011b225,name,virtual AMover::PreRaytrace(void)
+1046b8d0,147,same,0011b225,"name; reviewed: read against our source: AMover::PreRaytrace, as ours",virtual AMover::PreRaytrace(void)
 1046b963,20,library,,,Catch@1046b963
 1046b977,30,library,,,Catch@1046b977
-1046b9a0,307,same,0011b26e,name,virtual AMover::SetWorldRaytraceKey(void)
+1046b9a0,307,same,0011b26e,"name; reviewed: read against our source: AMover::SetWorldRaytraceKey, as ours",virtual AMover::SetWorldRaytraceKey(void)
 1046bad3,20,library,,,Catch@1046bad3
 1046bae7,30,library,,,Catch@1046bae7
-1046bb10,297,same,0011b34e,name,virtual AMover::SetBrushRaytraceKey(void)
+1046bb10,297,same,0011b34e,"name; reviewed: read against our source: AMover::SetBrushRaytraceKey, as ours",virtual AMover::SetBrushRaytraceKey(void)
 1046bc39,20,library,,,Catch@1046bc39
 1046bc4d,30,library,,,Catch@1046bc4d
-1046bc70,344,same,0011b424,name,virtual AMover::PostRaytrace(void)
+1046bc70,344,same,0011b424,"name; reviewed: read against our source: AMover::PostRaytrace, as ours",virtual AMover::PostRaytrace(void)
 1046bdc8,20,library,,,Catch@1046bdc8
 1046bddc,30,library,,,Catch@1046bddc
 1046be10,190,same,0011b512,name,AMover::AMover(void)
@@ -11103,12 +11103,12 @@ address,size,status,xbox,how,name
 1046d9e0,15,same,000f6597,name,virtual AActor::AssociatedLevelGeometry(void)
 1046d9f0,7,same,000f65a6,name,virtual ADoor::AssociatedLevelGeometry(void)
 1046da00,28,same,000f65ad,name,virtual AActor::HasAssociatedLevelGeometry(class AActor *)
-1046da20,45,same,000f65c3,name,virtual ADoor::HasAssociatedLevelGeometry(class AActor *)
+1046da20,45,same,000f65c3,"name; reviewed: read against our source: ADoor::HasAssociatedLevelGeometry, as ours",virtual ADoor::HasAssociatedLevelGeometry(class AActor *)
 1046da50,39,same,000f65ec,name,virtual ANavigationPoint::PostEditChange(void)
 1046da80,82,same,000f6b20,name,virtual ANavigationPoint::IsIdentifiedAs(class FName)
 1046dad2,20,library,,,Catch@1046dad2
 1046dae6,30,library,,,Catch@1046dae6
-1046db10,128,same,000f6b30,name,virtual ADoor::IsIdentifiedAs(class FName)
+1046db10,128,same,000f6b30,"name; reviewed: read against our source: ADoor::IsIdentifiedAs, as ours",virtual ADoor::IsIdentifiedAs(class FName)
 1046db90,20,library,,,Catch@1046db90
 1046dba4,30,library,,,Catch@1046dba4
 1046dbd0,83,same,000f6b56,name,virtual ASquadMarkerSpot::IsIdentifiedAs(class FName)
@@ -11121,10 +11121,10 @@ address,size,status,xbox,how,name
 1046dd50,372,same,000f75c1,"name; reviewed: editor-only (path building): ANavigationPoint::addReachSpecs follows the same steps, including bPathsChanged |= !bOnlyChanged","virtual ANavigationPoint::addReachSpecs(class APawn *, int)"
 1046deb1,20,library,,,Catch@1046deb1
 1046dec5,30,library,,,Catch@1046dec5
-1046df00,89,same,000f6630,name,virtual ADoor::InitForPathFinding(void)
+1046df00,89,same,000f6630,"name; reviewed: read against our source: ADoor::InitForPathFinding, as ours",virtual ADoor::InitForPathFinding(void)
 1046df59,20,library,,,Catch@1046df59
 1046df6d,30,library,,,Catch@1046df6d
-1046df90,159,same,000f664e,name,virtual ADoor::PrePath(void)
+1046df90,159,same,000f664e,"name; reviewed: read against our source: ADoor::PrePath, as ours",virtual ADoor::PrePath(void)
 1046e01e,20,library,,,Catch@1046e01e
 1046e032,30,library,,,Catch@1046e032
 1046e070,115,same,000f66ae,name,virtual ABlockedPath::PrePath(void)
@@ -11133,7 +11133,7 @@ address,size,status,xbox,how,name
 1046e120,114,same,000f66e8,name: code 0.56; reviewed: editor-only (path building): ABlockedPath::PostPath,virtual ABlockedPath::PostPath(void)
 1046e192,20,library,,,Catch@1046e192
 1046e1a6,30,library,,,Catch@1046e1a6
-1046e1d0,138,same,000f6722,name,virtual ADoor::PostPath(void)
+1046e1d0,138,same,000f6722,"name; reviewed: read against our source: ADoor::PostPath, as ours",virtual ADoor::PostPath(void)
 1046e238,20,library,,,Catch@1046e238
 1046e24c,30,library,,,Catch@1046e24c
 1046e290,19,same,000f6767,name,virtual AJumpDest::CanBeValidAnchorFor(class APawn *)
@@ -11157,7 +11157,7 @@ address,size,status,xbox,how,name
 1046eb00,143,same,000f76ec,name,"virtual APlayerStart::addReachSpecs(class APawn *, int)"
 1046eb8f,20,library,,,Catch@1046eb8f
 1046eba3,30,library,,,Catch@1046eba3
-1046ebd0,146,same,000f6b67,name,virtual ADoor::PostaddReachSpecs(class APawn *)
+1046ebd0,146,same,000f6b67,"name; reviewed: read against our source: ADoor::PostaddReachSpecs, as ours",virtual ADoor::PostaddReachSpecs(class APawn *)
 1046ec70,527,same,00052bf0,"vtable: floats +0.7 +1.0 +50.0 +1 more; vcalls +0x140 +0xe4 +0xb4 +1 more; code 0.00; reviewed: wrong pair: the xbox's 0x00052bf0 is the shared empty function, which our empty FindBase already follows. the pc's ANavigationPoint::FindBase does everything under GIsEditor (it traces down and sets the base). editor-only, not ported",virtual ANavigationPoint::FindBase(void)
 1046ee7f,20,library,,,Catch@1046ee7f
 1046ee93,30,library,,,Catch@1046ee93
@@ -11367,20 +11367,20 @@ address,size,status,xbox,how,name
 10478f30,436,same,000c7b2d,name,virtual UParticleEmitter::Initialize(int)
 104790e4,20,library,,,Catch@104790e4
 104790f8,30,library,,,Catch@104790f8
-10479120,54,same,000fcc33,name,"AEmitter::execKill(struct FFrame &, void *)"
-10479180,207,same,000fcdb7,name,virtual AEmitter::Initialize(void)
+10479120,54,same,000fcc33,"name; reviewed: read against our source: AEmitter::execKill, as ours","AEmitter::execKill(struct FFrame &, void *)"
+10479180,207,same,000fcdb7,"name; reviewed: read against our source: AEmitter::Initialize, as ours",virtual AEmitter::Initialize(void)
 10479250,18,same,000fcb70,vtable,virtual AEmitter::Spawned(void)
-10479270,142,same,000fcb78,name,virtual AEmitter::PostScriptDestroyed(void)
+10479270,142,same,000fcb78,"name; reviewed: read against our source: AEmitter::PostScriptDestroyed, as ours",virtual AEmitter::PostScriptDestroyed(void)
 104792fe,20,library,,,Catch@104792fe
 10479312,30,library,,,Catch@10479312
-10479340,113,same,000fcbd1,name,virtual AEmitter::Kill(void)
-104793c0,1599,same,000fcfbc,name,"virtual AEmitter::Tick(float, enum ELevelTick)"
+10479340,113,same,000fcbd1,"name; reviewed: read against our source: AEmitter::Kill, as ours",virtual AEmitter::Kill(void)
+104793c0,1599,same,000fcfbc,"name; reviewed: read against our source: AEmitter::Tick, as ours; the pc adds a cycle stat, and in the editor never destroys a finished emitter","virtual AEmitter::Tick(float, enum ELevelTick)"
 10479a0c,20,library,,,Catch@10479a0c
 10479a20,30,library,,,Catch@10479a20
 10479a40,588,same,000fcc63,"alike; reviewed: checked by hand against ours RenderEmitterActor (xbox 0x000fcc63): Initialize when not initialized and the level is not paused, nothing when bDeleteMe, UpdateParticleProjectors with UseParticleProjectors, each emitter gets Owner and is drawn between PushState/PopState unless Disabled, with the particles show flag and when its WorldDistortion matches the pass; the yellow bounding box with the viewport's bounds flag (the pc adds an editor-only selected check). the pc pushes 0x80000000 where ours (as the xbox) pushes 0x8000000e, which the port's FPortRenderInterface::PushState ignores; the pc also adds the returned particle counts to a stat","AEmitter::Render(class FDynamicActor *, class FLevelSceneNode *, class TList<class FDynamicLight *> *, class FRenderInterface *)"
 10479c8c,20,library,,,Catch@10479c8c
 10479ca0,29,library,,,Catch@10479ca0
-10479cf0,319,same,000fce7c,vtable,virtual AEmitter::CheckForProjectors(void)
+10479cf0,319,same,000fce7c,"vtable; reviewed: read against our source: AEmitter::CheckForProjectors: neither build stops at the eight slots, as ours",virtual AEmitter::CheckForProjectors(void)
 10479df8,17,library,,,Catch@10479df8
 10479e09,7,library,,,Catch@10479e09
 10479e10,20,library,,,Catch@10479e10
@@ -11414,7 +11414,7 @@ address,size,status,xbox,how,name
 1047b028,30,library,,,Catch@1047b028
 1047b050,40,same,000f42c3,name,virtual AWarpZoneInfo::ClearMarker(void)
 1047b080,30,same,000f42e3,name: calls 1/1; vcalls -0x8 -0x4; code 0.33; reviewed: checked by hand: AWarpZoneInfo::ClearPathReferences empties NavPts (0xec; the AActor base call inlined) and clears MyMarker,virtual AWarpZoneInfo::ClearPathReferences(void)
-1047b0a0,104,same,000f42f4,name,virtual AMover::ClearMarker(void)
+1047b0a0,104,same,000f42f4,"name; reviewed: read against our source: AMover::ClearMarker, as ours",virtual AMover::ClearMarker(void)
 1047b108,20,library,,,Catch@1047b108
 1047b11c,30,library,,,Catch@1047b11c
 1047b140,30,same,000f431d,name: calls 1/1; vcalls -0x8 -0x4; code 0.33; reviewed: checked by hand: AMover::ClearPathReferences empties NavPts (0xec; the AActor base call inlined) and clears MyMarker,virtual AMover::ClearPathReferences(void)
@@ -11439,7 +11439,7 @@ address,size,status,xbox,how,name
 1047c0d0,39,unused,,nothing reaches it,FUN_1047c0d0
 1047c100,120,same,000f4346,calls,FPathHeap::Pop
 1047c180,899,same,000f4458,name; reviewed: checked by hand,virtual AActor::AddMyMarker(class AActor *)
-1047c510,632,same,000f475d,name,virtual AMover::AddMyMarker(class AActor *)
+1047c510,632,same,000f475d,"name; reviewed: read against our source: AMover::AddMyMarker: the auto door's node, blocked when the mover starts Locked, as ours",virtual AMover::AddMyMarker(class AActor *)
 1047c788,20,library,,,Catch@1047c788
 1047c79c,30,library,,,Catch@1047c79c
 1047c7c0,86,same,000f4380,"calls: calls 2/2; vcalls -0x8 -0x4; reviewed: checked by hand: adds the entry and sifts it up, as ours",FPathHeap::Push
@@ -11662,7 +11662,7 @@ address,size,status,xbox,how,name
 1048b1f0,74,same,00110184,name,APawn::UpdateSphyll(void)
 1048b240,862,same,001101ce,name,"AActor::TwoWallAdjust(class FVector const &, class FVector &, class FVector &, class FVector &, float)"
 1048b5a0,604,same,001104a9,name,virtual AActor::BoundProjectileVelocity(void)
-1048b800,365,same,001106bf,name,virtual AProjectile::BoundProjectileVelocity(void)
+1048b800,365,same,001106bf,"name; reviewed: read against our source: AProjectile::BoundProjectileVelocity, as ours",virtual AProjectile::BoundProjectileVelocity(void)
 1048b970,1618,same,001109e0,name,AActor::moveSmooth(class FVector const &)
 1048bfc2,29,library,,,Catch@1048bfc2
 1048bfdf,30,library,,,Catch@1048bfdf
@@ -11692,7 +11692,7 @@ address,size,status,xbox,how,name
 1048dd40,535,same,00111f6e,name,"AActor::GetNetBuoyancy(float &, float &)"
 1048df57,20,library,,,Catch@1048df57
 1048df6b,30,library,,,Catch@1048df6b
-1048df90,207,same,0011213e,name,AVolume::Encompasses(class FVector const &)
+1048df90,207,same,0011213e,"name; reviewed: read against our source: AVolume::Encompasses, as ours",AVolume::Encompasses(class FVector const &)
 1048e05f,20,library,,,Catch@1048e05f
 1048e073,30,library,,,Catch@1048e073
 1048e0a0,223,unused,,nothing reaches it,"APawn::checkFloor(class FVector const &, struct FCheckResult &)"
@@ -11724,7 +11724,7 @@ address,size,status,xbox,how,name
 104900b0,1331,same,0011481c,name: code 0.59; reviewed: checked by hand,"virtual APawn::processHitWall(class FVector const &, class AActor *, unsigned char)"
 104905e3,20,library,,,Catch@104905e3
 104905f7,29,library,,,Catch@104905f7
-10490620,155,same,00112ff9,name,virtual AProjectile::ShrinkCollision(class AActor *)
+10490620,155,same,00112ff9,"name; reviewed: read against our source: AProjectile::ShrinkCollision, as ours",virtual AProjectile::ShrinkCollision(class AActor *)
 104906c0,495,same,00114cf8,name,"virtual AActor::processLanded(class FVector const &, class AActor *, float, int)"
 104908af,20,library,,,Catch@104908af
 104908c3,30,library,,,Catch@104908c3
@@ -11811,21 +11811,21 @@ address,size,status,xbox,how,name
 104996ec,30,library,,,Catch@104996ec
 10499720,315,same,000765a1,"calls: code 0.59; reviewed: checked by hand: FProjectorRenderInfo::Init as ours; the flag bits come from the same projector bits (unlit 2, gradient with a texture 4, alpha 8, backfaces 16)",FProjectorRenderInfo::Init
 10499860,7,same,00076458,name,virtual AProjector::GetProjTexture(void)
-10499870,112,same,00076705,name,"AProjector::execGetProjTexture(struct FFrame &, void *)"
+10499870,112,same,00076705,"name; reviewed: read against our source: AProjector::execGetProjTexture, as ours","AProjector::execGetProjTexture(struct FFrame &, void *)"
 104998e0,20,library,,,Catch@104998e0
 104998f4,30,library,,,Catch@104998f4
-10499920,107,same,0007673b,name,"AProjector::execAttachProjector(struct FFrame &, void *)"
+10499920,107,same,0007673b,"name; reviewed: read against our source: AProjector::execAttachProjector, as ours","AProjector::execAttachProjector(struct FFrame &, void *)"
 1049998b,20,library,,,Catch@1049998b
 1049999f,30,library,,,Catch@1049999f
-104999c0,147,same,000fdb3f,name,"AProjector::execDetachProjector(struct FFrame &, void *)"
+104999c0,147,same,000fdb3f,"name; reviewed: read against our source: AProjector::execDetachProjector, as ours","AProjector::execDetachProjector(struct FFrame &, void *)"
 10499a53,20,library,,,Catch@10499a53
 10499a67,30,library,,,Catch@10499a67
-10499a90,190,same,0007676b,name,"AProjector::execAbandonProjector(struct FFrame &, void *)"
+10499a90,190,same,0007676b,"name; reviewed: read against our source: AProjector::execAbandonProjector, as ours","AProjector::execAbandonProjector(struct FFrame &, void *)"
 10499b4e,20,library,,,Catch@10499b4e
 10499b62,30,library,,,Catch@10499b62
-10499b90,46,same,0007645f,name,AProjector::ExcludeActor(class AActor *)
-10499bc0,42,same,0007648a,name,AProjector::IsActorExcluded(class AActor *)
-10499bf0,26,same,000764ad,name,"virtual AProjector::ShouldTrace(class AActor *, unsigned long)"
+10499b90,46,same,0007645f,"name; reviewed: read against our source: AProjector::ExcludeActor, as ours",AProjector::ExcludeActor(class AActor *)
+10499bc0,42,same,0007648a,"name; reviewed: read against our source: AProjector::IsActorExcluded, as ours",AProjector::IsActorExcluded(class AActor *)
+10499bf0,26,same,000764ad,"name; reviewed: read against our source: AProjector::ShouldTrace, as ours","virtual AProjector::ShouldTrace(class AActor *, unsigned long)"
 10499d10,11,unused,,nothing reaches it,AProjector::RenderProjectorQuery(class FRenderInterface *)
 10499d20,11089,same,00077a92,"name: calls 16/9; reviewed: checked by hand from the decompilation and the disassembly: AProjector::CalcMatrix as ours (the corners, both frustum kinds, the reach over the cosine, the gradient matrix and the box), with SafeNormal inlined as rsqrtss",virtual AProjector::CalcMatrix(void)
 1049c871,29,library,,,Catch@1049c871
@@ -11833,13 +11833,13 @@ address,size,status,xbox,how,name
 1049caa0,32,unused,,nothing reaches it,FUN_1049caa0
 1049cb50,32,unused,,nothing reaches it,FUN_1049cb50
 1049cb70,179,same,00077981,"calls: code 0.53; reviewed: checked by hand: FProjectorRenderInfo's constructor as ours; the PC also clears bUseHWOcclusionTests in the editor, which the port has not",FProjectorRenderInfo::FProjectorRenderInfo
-1049cc30,98,same,000779f8,name,virtual AProjector::GetPrimitive(void)
+1049cc30,98,same,000779f8,"name; reviewed: read against our source: AProjector::GetPrimitive, as ours",virtual AProjector::GetPrimitive(void)
 1049cc92,20,library,,,Catch@1049cc92
 1049cca6,30,library,,,Catch@1049cca6
-1049ccd0,178,same,000767f0,name,"AProjector::execExcludeActor(struct FFrame &, void *)"
+1049ccd0,178,same,000767f0,"name; reviewed: read against our source: AProjector::execExcludeActor, as ours","AProjector::execExcludeActor(struct FFrame &, void *)"
 1049cd82,20,library,,,Catch@1049cd82
 1049cd96,30,library,,,Catch@1049cd96
-1049cdc0,169,same,00076848,name,"AProjector::execIsActorExcluded(struct FFrame &, void *)"
+1049cdc0,169,same,00076848,"name; reviewed: read against our source: AProjector::execIsActorExcluded, as ours","AProjector::execIsActorExcluded(struct FFrame &, void *)"
 1049ce69,20,library,,,Catch@1049ce69
 1049ce7d,30,library,,,Catch@1049ce7d
 1049cea0,664,same,000768a0,"calls; reviewed: checked by hand: AProjector::RenderWireframe, the frustum in cyan and the box in yellow, which ours inlines into RenderEditorSelected as the xbox does",AProjector::RenderWireframe(class FRenderInterface *)
@@ -11856,17 +11856,17 @@ address,size,status,xbox,how,name
 1049d950,3156,same,00076f9b,name,"virtual UProjectorPrimitive::LineCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, class FVector const &, unsigned long, unsigned long)"
 1049e51b,23,library,,,Catch@1049e51b
 1049e532,30,library,,,Catch@1049e532
-1049e5e0,165,same,00077a1b,vtable,"virtual AProjector::UpdateParticleMaterial(class UParticleMaterial *, int)"
+1049e5e0,165,same,00077a1b,"vtable; reviewed: read against our source: AProjector::UpdateParticleMaterial, ours FillParticleProjector","virtual AProjector::UpdateParticleMaterial(class UParticleMaterial *, int)"
 1049e685,20,library,,,Catch@1049e685
 1049e699,30,library,,,Catch@1049e699
-1049e6c0,217,same,0007a062,name,"AProjector::execDetachActor(struct FFrame &, void *)"
+1049e6c0,217,same,0007a062,"name; reviewed: read against our source: AProjector::execDetachActor, as ours","AProjector::execDetachActor(struct FFrame &, void *)"
 1049e799,20,library,,,Catch@1049e799
 1049e7ad,30,library,,,Catch@1049e7ad
 1049e7d0,200,same,00079f8c,calls: code 0.50; reviewed: checked by hand: the compiler's destructor of the static mesh projector builder's three arrays,FStaticMeshProjectorBuilder::~FStaticMeshProjectorBuilder
-1049e8a0,195,same,00079fa8,name,virtual AProjector::Detach(int)
+1049e8a0,195,same,00079fa8,"name; reviewed: read against our source: AProjector::Detach, as ours",virtual AProjector::Detach(int)
 1049e963,20,library,,,Catch@1049e963
 1049e977,29,library,,,Catch@1049e977
-1049e9a0,116,same,0007a023,name,virtual AProjector::Abandon(void)
+1049e9a0,116,same,0007a023,"name; reviewed: read against our source: AProjector::Abandon, as ours",virtual AProjector::Abandon(void)
 1049ea14,20,library,,,Catch@1049ea14
 1049ea28,30,library,,,Catch@1049ea28
 1049ed10,1680,same,0007a0f0,by hand,FStaticMeshProjectorBuilder::Clip
@@ -11882,7 +11882,7 @@ address,size,status,xbox,how,name
 1049f8d0,281,same,0007a87d,calls,FProjectorRenderInfo::UpdateMultiMaterial
 1049f9e9,20,library,,,Catch@1049f9e9
 1049f9fd,30,library,,,Catch@1049f9fd
-1049fa20,409,same,0007a931,name,"AProjector::execAttachActor(struct FFrame &, void *)"
+1049fa20,409,same,0007a931,"name; reviewed: read against our source: AProjector::execAttachActor: expired projectors taken off first, as ours","AProjector::execAttachActor(struct FFrame &, void *)"
 1049fbb9,20,library,,,Catch@1049fbb9
 1049fbcd,29,library,,,Catch@1049fbcd
 1049fbf0,949,same,0007aa7b,by hand,FStaticMeshProjectorBuilder::AddClippedTriangle
@@ -11896,7 +11896,7 @@ address,size,status,xbox,how,name
 104a1413,9,library,,,Catch@104a1413
 104a141c,23,library,,,Catch@104a141c
 104a1433,29,library,,,Catch@104a1433
-104a1460,157,same,0007bc4e,alike,AProjector::Update(void)
+104a1460,157,same,0007bc4e,"alike; reviewed: read against our source: AProjector::Update, ours UpdateAttachment, which returns when there is nothing attached; the pc lists the null",AProjector::Update(void)
 104a14fd,20,library,,,Catch@104a14fd
 104a1511,29,library,,,Catch@104a1511
 104a1530,19,same,0019d54a,name,UReachSpec::Init(void)
@@ -12520,7 +12520,7 @@ address,size,status,xbox,how,name
 104e42a4,29,library,,,Catch@104e42a4
 104e42e0,232,same,00143287,name,"FSortedPathList::addPath(class ANavigationPoint *, int)"
 104e43d0,868,same,00143359,name,virtual APawn::GetAnchor(void)
-104e4740,59,same,0014366f,name,virtual ATurret::GetAnchor(void)
+104e4740,59,same,0014366f,"name; reviewed: read against our source: ATurret::GetAnchor, as ours",virtual ATurret::GetAnchor(void)
 104e4780,85,same,000fafde,name,virtual UMatAction::PostLoad(void)
 104e47d5,20,library,,,Catch@104e47d5
 104e47e9,30,library,,,Catch@104e47e9
@@ -12699,10 +12699,10 @@ address,size,status,xbox,how,name
 104ed3e0,473,same,000e46af,name,virtual AActor::ProcessState(float)
 104ed5b9,20,library,,,Catch@104ed5b9
 104ed5cd,81,library,,,Catch@104ed5cd
-104ed620,109,same,000e49d9,name,"AVolume::execEncompasses(struct FFrame &, void *)"
+104ed620,109,same,000e49d9,"name; reviewed: read against our source: AVolume::execEncompasses, as ours","AVolume::execEncompasses(struct FFrame &, void *)"
 104ed690,99,same,000def0b,"name; reviewed: AHUD::Destroy: misread source, corrected: ends with AActor's Destroy, as both builds do; the port called UObject's",virtual AHUD::Destroy(void)
 104ed700,37,same,000def68,name,virtual AActor::GetProjectorBase(void)
-104ed730,326,same,000e4b7d,name,"AProjectile::execGetTossVelocity(struct FFrame &, void *)"
+104ed730,326,same,000e4b7d,"name; reviewed: read against our source: AProjectile::execGetTossVelocity, as ours but for a missing pawn, where the pc leaves the velocity unset and ours takes none","AProjectile::execGetTossVelocity(struct FFrame &, void *)"
 104ed880,557,same,000e4ebc,name,"AActor::execGetCollisionCenter(struct FFrame &, void *)"
 104edab0,20,library,,,Catch@104edab0
 104edac4,29,library,,,Catch@104edac4
@@ -12814,11 +12814,11 @@ address,size,status,xbox,how,name
 104f5130,830,same,000e3df6,name,"AActor::execVisibleActors(struct FFrame &, void *)"
 104f5480,805,same,000e40bb,name,"AActor::execVisibleCollidingActors(struct FFrame &, void *)"
 104f57b0,589,same,000e434b,name,"AActor::execCollidingActors(struct FFrame &, void *)"
-104f5a10,467,same,000e450a,name,"AZoneInfo::execZoneActors(struct FFrame &, void *)"
+104f5a10,467,same,000e450a,"name; reviewed: read against our source: AZoneInfo::execZoneActors: actors in the level's own zone count for every zone, as ours","AZoneInfo::execZoneActors(struct FFrame &, void *)"
 104f5bf0,216,same,000ea153,name: calls 4/4; reviewed: checked by hand,"AGameInfo::execGetNetworkNumber(struct FFrame &, void *)"
 104f5cc8,20,library,,,Catch@104f5cc8
 104f5cdc,76,library,,,Catch@104f5cdc
-104f5d30,132,same,000e4758,name,"AGameInfo::execPreServerTravel(struct FFrame &, void *)"
+104f5d30,132,same,000e4758,"name; reviewed: read against our source: AGameInfo::execPreServerTravel, as ours","AGameInfo::execPreServerTravel(struct FFrame &, void *)"
 104f5db4,20,library,,,Catch@104f5db4
 104f5dc8,75,library,,,Catch@104f5dc8
 104f5e20,604,same,000ea1e1,name: calls 18/26; reviewed: checked by hand,"AGameInfo::execParseKillMessage(struct FFrame &, void *)"
@@ -14511,7 +14511,7 @@ address,size,status,xbox,how,name
 10561700,5,same,0003edcf,vtable,"virtual UVisionModeNormal::GetSkelMeshShader(class UViewport *, class AActor *, float)"
 10561710,220,same,0011d3cf,vtable,"virtual UVisionModeHit::SetVisionMode(class UViewport *, class UProxyBitmapMaterial *, class UProxyBitmapMaterial *, int, int, float)"
 105617f0,693,changed,0011d49c,"vtable: floats -0.7; reviewed: a locked target's outline ends at full red, where the xbox's ends at 0.7; the rest of the fade is the xbox's GetActorShader","virtual UVisionModeSniper::GetSkelMeshShader(class UViewport *, class AActor *, float)"
-10561b00,1233,same,00136721,vtable,virtual AVolume::PostBeginPlayEx(void)
+10561b00,1233,same,00136721,"vtable; reviewed: read against our source: AVolume::PostBeginPlayEx: the decorations, the draws in the order z, y, x and the corners transformed twice, as ours",virtual AVolume::PostBeginPlayEx(void)
 10561fc0,20,library,,,Catch@10561fc0
 10561fd4,29,library,,,Catch@10561fd4
 10562010,3,inline,,reviewed: an empty Serialize override in UProfileManager's vtable; the game never serialises the manager through it,virtual UProfileManager::Serialize(class FArchive &)
@@ -15308,7 +15308,7 @@ address,size,status,xbox,how,name
 1057d9d7,11,library,,,Catch@1057d9d7
 1057da49,20,library,,,Catch@1057da49
 1057da5d,30,library,,,Catch@1057da5d
-1057da90,137,same,00082b7b,name,virtual AKActor::Spawned(void)
+1057da90,137,same,00082b7b,"name; reviewed: read against our source: AKActor::Spawned, as ours",virtual AKActor::Spawned(void)
 1057db19,20,library,,,Catch@1057db19
 1057db2d,30,library,,,Catch@1057db2d
 1057db50,242,same,00082bbd,calls,AActor::KIsAwake(void)
