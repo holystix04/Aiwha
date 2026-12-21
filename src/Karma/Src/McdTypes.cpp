@@ -46,6 +46,12 @@ void McdConvexMeshSupportPoint(McdGeometryInstance* Instance, const FLOAT* Dir, 
 // collision routines not decompiled yet. each is fatal if reached.
 namespace
 {
+    // a product as the pc's x87 code has it: not rounded to a float before it is added or compared
+    DOUBLE McdMul(DOUBLE A, DOUBLE B)
+    {
+        return A * B;
+    }
+
     // 0x001bdf40
     void McdMatrix4Copy(FLOAT* Out, const FLOAT* In)
     {
@@ -253,24 +259,25 @@ namespace
     }
 
     // the box around a shape with these extents about the transform's origin, grown by the one at FinalTM if given
-    // (name invented; inlined in each type's box function)
+    // (name invented; inlined in each type's box function). the pc keeps some of the extents unrounded; the type's own
+    // function says which.
     template<typename ExtentFn>
     void McdPrimitiveGetAABB(McdGeometryInstance* Instance, const FLOAT* FinalTM, ExtentFn Extent)
     {
-        FLOAT E[3];
+        DOUBLE E[3];
         Extent(Instance->TM, E);
         for (INT i = 0; i < 3; i++)
         {
-            Instance->Min[i] = Instance->TM[12 + i] - E[i];
-            Instance->Max[i] = E[i] + Instance->TM[12 + i];
+            Instance->Min[i] = static_cast<FLOAT>(Instance->TM[12 + i] - E[i]);
+            Instance->Max[i] = static_cast<FLOAT>(E[i] + Instance->TM[12 + i]);
         }
         if (!FinalTM)
             return;
         Extent(FinalTM, E);
         for (INT i = 0; i < 3; i++)
         {
-            const FLOAT Min = FinalTM[12 + i] - E[i];
-            const FLOAT Max = E[i] + FinalTM[12 + i];
+            const FLOAT Min = static_cast<FLOAT>(FinalTM[12 + i] - E[i]);
+            const FLOAT Max = static_cast<FLOAT>(E[i] + FinalTM[12 + i]);
             Instance->Min[i] = Instance->Min[i] < Min ? Instance->Min[i] : Min;
             Instance->Max[i] = Max < Instance->Max[i] ? Instance->Max[i] : Max;
         }
@@ -281,12 +288,17 @@ namespace
     {
         McdGeometryInstance* Instance = static_cast<McdGeometryInstance*>(InstancePtr);
         const McdCylinder* Cylinder = reinterpret_cast<McdCylinder*>(Instance->Geometry);
-        McdPrimitiveGetAABB(Instance, static_cast<FLOAT*>(FinalTM), [Cylinder](const FLOAT* TM, FLOAT* E) {
+        McdPrimitiveGetAABB(Instance, static_cast<FLOAT*>(FinalTM), [Cylinder](const FLOAT* TM, DOUBLE* E) {
             for (INT i = 0; i < 3; i++)
             {
                 const FLOAT Axis = TM[8 + i];
-                const FLOAT Across = 1.f - Axis * Axis;
-                E[i] = (Across > 0.f ? sqrtf(Across) : 0.f) * Cylinder->Radius + fabsf(Axis) * Cylinder->HalfHeight;
+                // y and z are rounded on the way, x is not
+                DOUBLE Across = 1. - McdMul(Axis, Axis);
+                if (i != 0)
+                    Across = static_cast<FLOAT>(Across);
+                const FLOAT Root = Across > 0. ? static_cast<FLOAT>(sqrt(Across)) : 0.f;
+                const DOUBLE Sum = McdMul(fabsf(Axis), Cylinder->HalfHeight) + McdMul(Root, Cylinder->Radius);
+                E[i] = i != 0 ? static_cast<FLOAT>(Sum) : Sum;
             }
         });
     }
@@ -390,9 +402,10 @@ namespace
     {
         McdGeometryInstance* Instance = static_cast<McdGeometryInstance*>(InstancePtr);
         const McdBox* Box = reinterpret_cast<McdBox*>(Instance->Geometry);
-        McdPrimitiveGetAABB(Instance, static_cast<FLOAT*>(FinalTM), [Box](const FLOAT* TM, FLOAT* E) {
+        McdPrimitiveGetAABB(Instance, static_cast<FLOAT*>(FinalTM), [Box](const FLOAT* TM, DOUBLE* E) {
             for (INT i = 0; i < 3; i++)
-                E[i] = fabsf(TM[i]) * Box->Radii[0] + fabsf(TM[4 + i]) * Box->Radii[1] + fabsf(TM[8 + i]) * Box->Radii[2];
+                E[i] = McdMul(fabsf(TM[8 + i]), Box->Radii[2]) + McdMul(fabsf(TM[4 + i]), Box->Radii[1]) + McdMul(fabsf(TM[i]), Box->Radii[0]);
+            E[2] = static_cast<FLOAT>(E[2]);
         });
     }
 
@@ -417,12 +430,12 @@ namespace
         FLOAT S[3];
         for (INT i = 0; i < 3; i++)
         {
-            const FLOAT Along = TM[i * 4 + 2] * Dir[2] + TM[i * 4] * Dir[0] + TM[i * 4 + 1] * Dir[1];
+            const FLOAT Along = static_cast<FLOAT>(McdMul(TM[i * 4 + 2], Dir[2]) + McdMul(TM[i * 4], Dir[0]) + McdMul(TM[i * 4 + 1], Dir[1]));
             S[i] = Along == 0.f ? 0.f : (Along < 0.f ? -1.f : 1.f);
             S[i] = S[i] * Box->Radii[i];
         }
         for (INT i = 0; i < 3; i++)
-            Out[i] = S[1] * TM[4 + i] + S[0] * TM[i] + S[2] * TM[8 + i] + TM[12 + i];
+            Out[i] = static_cast<FLOAT>(McdMul(S[1], TM[4 + i]) + McdMul(S[0], TM[i]) + McdMul(S[2], TM[8 + i]) + TM[12 + i]);
     }
 
     // 0x001879d0
@@ -431,11 +444,11 @@ namespace
         const McdBox* Box = static_cast<McdBox*>(GeometryPtr);
         FLOAT* Inertia = static_cast<FLOAT*>(InertiaPtr);
         McdPrimitiveMassSetup(static_cast<FLOAT*>(TMPtr), Inertia);
-        const FLOAT X = Box->Radii[0], Y = Box->Radii[1], Z = Box->Radii[2];
-        Inertia[0] = (Y * Y + Z * Z) * (1.f / 3.f);
-        Inertia[4] = (X * X + Z * Z) * (1.f / 3.f);
-        Inertia[8] = (X * X + Y * Y) * (1.f / 3.f);
-        *static_cast<FLOAT*>(MassPtr) = Z * Y * X * 8.f;
+        const DOUBLE X = Box->Radii[0], Y = Box->Radii[1], Z = Box->Radii[2];
+        Inertia[0] = static_cast<FLOAT>((Y * Y + Z * Z) * (1.f / 3.f));
+        Inertia[4] = static_cast<FLOAT>((X * X + Z * Z) * (1.f / 3.f));
+        Inertia[8] = static_cast<FLOAT>((X * X + Y * Y) * (1.f / 3.f));
+        *static_cast<FLOAT*>(MassPtr) = static_cast<FLOAT>(Z * Y * X * 8.);
         return 0;
     }
 
@@ -498,8 +511,10 @@ namespace
         const FLOAT* TM = Instance->TM;
         const FLOAT* Dir = static_cast<FLOAT*>(DirPtr);
         FLOAT* Out = static_cast<FLOAT*>(OutPtr);
-        for (INT i = 0; i < 3; i++)
-            Out[i] = Radius * Dir[i] + TM[12 + i];
+        // pc (engine 0x105b5430): only the x product is not rounded before the sum
+        Out[0] = static_cast<FLOAT>(McdMul(Radius, Dir[0]) + TM[12]);
+        Out[1] = Radius * Dir[1] + TM[13];
+        Out[2] = Radius * Dir[2] + TM[14];
     }
 
     // 0x00187e30
@@ -508,9 +523,9 @@ namespace
         const McdSphere* Sphere = static_cast<McdSphere*>(GeometryPtr);
         FLOAT* Inertia = static_cast<FLOAT*>(InertiaPtr);
         McdPrimitiveMassSetup(static_cast<FLOAT*>(TMPtr), Inertia);
-        const FLOAT Radius = Sphere->Radius;
-        Inertia[0] = Inertia[4] = Inertia[8] = Radius * Radius * 0.4f;
-        *static_cast<FLOAT*>(MassPtr) = Radius * Radius * Radius * 4.1887903f;
+        const DOUBLE Radius = Sphere->Radius;
+        Inertia[0] = Inertia[4] = Inertia[8] = static_cast<FLOAT>(Radius * Radius * 0.4f);
+        *static_cast<FLOAT*>(MassPtr) = static_cast<FLOAT>(Radius * Radius * Radius * 4.1887903f);
         return 0;
     }
 
@@ -710,9 +725,10 @@ namespace
     {
         McdGeometryInstance* Instance = static_cast<McdGeometryInstance*>(InstancePtr);
         const McdSphyl* Sphyl = reinterpret_cast<McdSphyl*>(Instance->Geometry);
-        McdPrimitiveGetAABB(Instance, static_cast<FLOAT*>(FinalTM), [Sphyl](const FLOAT* TM, FLOAT* E) {
+        McdPrimitiveGetAABB(Instance, static_cast<FLOAT*>(FinalTM), [Sphyl](const FLOAT* TM, DOUBLE* E) {
             for (INT i = 0; i < 3; i++)
-                E[i] = fabsf(TM[8 + i]) * Sphyl->HalfHeight + Sphyl->Radius;
+                E[i] = McdMul(fabsf(TM[8 + i]), Sphyl->HalfHeight) + Sphyl->Radius;
+            E[2] = static_cast<FLOAT>(E[2]);
         });
     }
 
@@ -841,10 +857,15 @@ namespace
     {
         for (INT i = 0; i < 3; i++)
         {
-            const FLOAT Extent = fabsf(TM[i]) * List->Extent[0] + fabsf(TM[4 + i]) * List->Extent[1] + fabsf(TM[8 + i]) * List->Extent[2];
-            const FLOAT Center = List->Center[0] * TM[i] + List->Center[1] * TM[4 + i] + List->Center[2] * TM[8 + i] + TM[12 + i];
-            Min[i] = Center - Extent;
-            Max[i] = Center + Extent;
+            // pc (engine 0x105b5d40): the centre's y and z and the extent's z are rounded before the box is made
+            DOUBLE Extent = McdMul(fabsf(TM[8 + i]), List->Extent[2]) + McdMul(fabsf(TM[4 + i]), List->Extent[1]) + McdMul(fabsf(TM[i]), List->Extent[0]);
+            DOUBLE Center = McdMul(TM[i], List->Center[0]) + McdMul(List->Center[2], TM[8 + i]) + McdMul(List->Center[1], TM[4 + i]) + TM[12 + i];
+            if (i == 2)
+                Extent = static_cast<FLOAT>(Extent);
+            if (i != 0)
+                Center = static_cast<FLOAT>(Center);
+            Min[i] = static_cast<FLOAT>(Center - Extent);
+            Max[i] = static_cast<FLOAT>(Center + Extent);
         }
     }
 
@@ -873,8 +894,8 @@ namespace
         C[0] = List->Center[0];
         C[1] = List->Center[1];
         C[2] = List->Center[2];
-        *static_cast<FLOAT*>(Radius) = sqrtf(List->Extent[2] * List->Extent[2] + List->Extent[1] * List->Extent[1]
-            + List->Extent[0] * List->Extent[0]);
+        *static_cast<FLOAT*>(Radius) = static_cast<FLOAT>(sqrt(McdMul(List->Extent[0], List->Extent[0]) + McdMul(List->Extent[1], List->Extent[1])
+            + McdMul(List->Extent[2], List->Extent[2])));
     }
 
     // 0x004322c0. cleared once the warning below has been given.
@@ -1964,12 +1985,6 @@ namespace
         *Overlap = End - *S;
         *T = Dot * *S - DB;
         return 0;
-    }
-
-    // a product as the pc's x87 code has it: not rounded to a float before it is added or compared
-    DOUBLE McdMul(DOUBLE A, DOUBLE B)
-    {
-        return A * B;
     }
 
     // a vector scaled to unit length, its length given

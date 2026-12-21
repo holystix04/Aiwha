@@ -58,7 +58,8 @@ McdBox* McdBoxCreate(McdFramework* Framework, FLOAT X, FLOAT Y, FLOAT Z)
     Box->Radii[0] = X * 0.5f;
     Box->Radii[1] = Y * 0.5f;
     Box->Radii[2] = Z * 0.5f;
-    Box->BoundRadius = sqrtf(Box->Radii[0] * Box->Radii[0] + Box->Radii[1] * Box->Radii[1] + Box->Radii[2] * Box->Radii[2]);
+    Box->BoundRadius = static_cast<FLOAT>(sqrt(static_cast<DOUBLE>(Box->Radii[2]) * Box->Radii[2]
+        + static_cast<DOUBLE>(Box->Radii[1]) * Box->Radii[1] + static_cast<DOUBLE>(Box->Radii[0]) * Box->Radii[0]));
     return Box;
 }
 
@@ -72,7 +73,7 @@ McdCylinder* McdCylinderCreate(McdFramework* Framework, FLOAT Radius, FLOAT Heig
     const FLOAT HalfHeight = Height * 0.5f;
     Cylinder->Radius = Radius;
     Cylinder->HalfHeight = HalfHeight;
-    Cylinder->BoundRadius = sqrtf(Radius * Radius + HalfHeight * HalfHeight);
+    Cylinder->BoundRadius = static_cast<FLOAT>(sqrt(static_cast<DOUBLE>(HalfHeight) * HalfHeight + static_cast<DOUBLE>(Radius) * Radius));
     return Cylinder;
 }
 
