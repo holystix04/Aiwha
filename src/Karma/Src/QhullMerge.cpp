@@ -545,20 +545,23 @@ vertexT* qh_find_newvertex(vertexT* oldvertex, setT* vertices, setT* ridges)
 // 0x001ddbb0
 void qh_findbest_test(boolT testcentrum, facetT* facet, facetT* neighbor, facetT** bestfacet, realT* distp, realT* mindistp, realT* maxdistp)
 {
-    realT dist, mindist, maxdist;
+    realT mindist, maxdist;
+    DOUBLE dist;
     if (testcentrum)
     {
         zinc_(Zbestdist);
-        qh_distplane(facet->center, neighbor, &dist);
-        dist *= qh_qh.hull_dim;
+        realT centerdist;
+        qh_distplane(facet->center, neighbor, &centerdist);
+        // pc (engine 0x105e0500): compared unrounded
+        dist = static_cast<DOUBLE>(centerdist) * qh_qh.hull_dim;
         if (dist < 0)
         {
             maxdist = 0;
-            mindist = dist;
+            mindist = static_cast<realT>(dist);
             dist = -dist;
         }
         else
-            maxdist = dist;
+            maxdist = static_cast<realT>(dist);
     }
     else
         dist = qh_getdistance(facet, neighbor, &mindist, &maxdist);
@@ -567,7 +570,7 @@ void qh_findbest_test(boolT testcentrum, facetT* facet, facetT* neighbor, facetT
         *bestfacet = neighbor;
         *mindistp = mindist;
         *maxdistp = maxdist;
-        *distp = dist;
+        *distp = static_cast<realT>(dist);
     }
 }
 
@@ -2341,9 +2344,10 @@ boolT qh_test_appendmerge(facetT* facet, facetT* neighbor)
         return False;
     if ((!qh_qh.MERGEexact || qh_qh.POSTmerging) && qh_qh.cos_max < REALmax / 2)
     {
-        angle = qh_getangle(facet->normal, neighbor->normal);
+        const DOUBLE unrounded = qh_getangle(facet->normal, neighbor->normal);
+        angle = static_cast<realT>(unrounded);
         zinc_(Zangletests);
-        if (angle > qh_qh.cos_max)
+        if (unrounded > qh_qh.cos_max)
         {
             zinc_(Zcoplanarangle);
             qh_appendmergeset(facet, neighbor, MRGanglecoplanar, &angle);

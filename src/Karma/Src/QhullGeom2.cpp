@@ -9,11 +9,20 @@ int qh_rand_seed = 1;
 
 namespace
 {
-    inline realT det2_(realT a1, realT a2, realT b1, realT b2)
+    // pc (engine): sums and products are worked out in doubles and rounded where they are stored, see QhullGeom.cpp
+    inline DOUBLE mul_(DOUBLE a, DOUBLE b)
+    {
+        return a * b;
+    }
+    inline realT store_(DOUBLE a)
+    {
+        return static_cast<realT>(a);
+    }
+    inline DOUBLE det2_(DOUBLE a1, DOUBLE a2, DOUBLE b1, DOUBLE b2)
     {
         return a1 * b2 - a2 * b1;
     }
-    inline realT det3_(realT a1, realT a2, realT a3, realT b1, realT b2, realT b3, realT c1, realT c2, realT c3)
+    inline DOUBLE det3_(DOUBLE a1, DOUBLE a2, DOUBLE a3, DOUBLE b1, DOUBLE b2, DOUBLE b3, DOUBLE c1, DOUBLE c2, DOUBLE c3)
     {
         return a1 * det2_(b2, b3, c2, c3) - b1 * det2_(a2, a3, c2, c3) + c1 * det2_(a2, a3, b2, b3);
     }
@@ -47,7 +56,7 @@ void qh_crossproduct(int dim, realT vecA[3], realT vecB[3], realT vecC[3])
 // 0x001f08d0. directly for 2-d and 3-d, by gaussian elimination otherwise.
 realT qh_determinant(realT** rows, int dim, boolT* nearzero)
 {
-    realT det = 0.f;
+    DOUBLE det = 0.;
     boolT sign = False;
     *nearzero = False;
     if (dim < 2)
@@ -58,25 +67,25 @@ realT qh_determinant(realT** rows, int dim, boolT* nearzero)
     else if (dim == 2)
     {
         det = det2_(rows[0][0], rows[0][1], rows[1][0], rows[1][1]);
-        if (fabsf(det) < qh_qh.NEARzero[1])
+        if (fabs(det) < qh_qh.NEARzero[1])
             *nearzero = True;
     }
     else if (dim == 3)
     {
         det = det3_(rows[0][0], rows[0][1], rows[0][2], rows[1][0], rows[1][1], rows[1][2], rows[2][0], rows[2][1], rows[2][2]);
-        if (fabsf(det) < qh_qh.NEARzero[2])
+        if (fabs(det) < qh_qh.NEARzero[2])
             *nearzero = True;
     }
     else
     {
         qh_gausselim(rows, dim, dim, &sign, nearzero);
-        det = 1.f;
+        det = 1.;
         for (int i = dim; i--;)
             det *= rows[i][i];
         if (sign)
             det = -det;
     }
-    return det;
+    return store_(det);
 }
 
 // 0x001f29e0. the default joggle for 'QJ' from the roundoff of the points.
@@ -132,12 +141,13 @@ void qh_detroundoff()
     {
         qh_qh.DISTround = qh_distround(qh_qh.hull_dim, qh_qh.MAXabs_coord, qh_qh.MAXsumcoord);
         if (qh_qh.RANDOMdist)
-            qh_qh.DISTround += qh_qh.RANDOMfactor * qh_qh.MAXabs_coord;
+            qh_qh.DISTround = store_(mul_(qh_qh.RANDOMfactor, qh_qh.MAXabs_coord) + qh_qh.DISTround);
         qh_option("Error-roundoff", nullptr, &qh_qh.DISTround);
     }
     qh_qh.MINdenom = qh_qh.MINdenom_1 * qh_qh.MAXabs_coord;
-    qh_qh.MINdenom_1_2 = static_cast<realT>(sqrt(qh_qh.MINdenom_1 * qh_qh.hull_dim));
-    qh_qh.MINdenom_2 = qh_qh.MINdenom_1_2 * qh_qh.MAXabs_coord;
+    const DOUBLE mindenom = sqrt(mul_(qh_qh.MINdenom_1, qh_qh.hull_dim));
+    qh_qh.MINdenom_1_2 = store_(mindenom);
+    qh_qh.MINdenom_2 = store_(mindenom * qh_qh.MAXabs_coord);
     qh_qh.ANGLEround = static_cast<realT>(1.01 * qh_qh.hull_dim * REALepsilon);
     if (qh_qh.RANDOMdist)
         qh_qh.ANGLEround += qh_qh.RANDOMfactor;
@@ -166,13 +176,13 @@ void qh_detroundoff()
         if (maxangle > qh_qh.postmerge_cos)
             maxangle = qh_qh.postmerge_cos;
         // the most two coplanar simplicial facets can be apart
-        qh_qh.ONEmerge = static_cast<realT>(sqrt(static_cast<double>(qh_qh.hull_dim)) * qh_qh.MAXwidth * sqrt(1.0 - maxangle * maxangle) + qh_qh.DISTround);
-        realT maxrho = qh_qh.hull_dim * qh_qh.premerge_centrum + qh_qh.DISTround;
+        qh_qh.ONEmerge = store_(sqrt(1.0 - mul_(maxangle, maxangle)) * sqrt(static_cast<DOUBLE>(qh_qh.hull_dim)) * qh_qh.MAXwidth + qh_qh.DISTround);
+        DOUBLE maxrho = mul_(qh_qh.premerge_centrum, qh_qh.hull_dim) + qh_qh.DISTround;
         if (qh_qh.ONEmerge < maxrho)
-            qh_qh.ONEmerge = maxrho;
-        maxrho = qh_qh.hull_dim * qh_qh.postmerge_centrum + qh_qh.DISTround;
+            qh_qh.ONEmerge = store_(maxrho);
+        maxrho = mul_(qh_qh.postmerge_centrum, qh_qh.hull_dim) + qh_qh.DISTround;
         if (qh_qh.ONEmerge < maxrho)
-            qh_qh.ONEmerge = maxrho;
+            qh_qh.ONEmerge = store_(maxrho);
         if (qh_qh.MERGING)
             qh_option("_one-merge", nullptr, &qh_qh.ONEmerge);
     }
@@ -180,10 +190,9 @@ void qh_detroundoff()
     if (qh_qh.JOGGLEmax < REALmax / 2 && (qh_qh.KEEPcoplanar || qh_qh.KEEPinside))
     {
         qh_qh.KEEPnearinside = True;
-        realT maxdist = static_cast<realT>(sqrt(static_cast<double>(qh_qh.hull_dim)) * qh_qh.JOGGLEmax + qh_qh.DISTround);
-        maxdist = 2 * maxdist;
+        const DOUBLE maxdist = 2. * (sqrt(static_cast<DOUBLE>(qh_qh.hull_dim)) * qh_qh.JOGGLEmax + qh_qh.DISTround);
         if (qh_qh.NEARinside < maxdist)
-            qh_qh.NEARinside = maxdist;
+            qh_qh.NEARinside = store_(maxdist);
     }
     if (qh_qh.KEEPnearinside)
         qh_option("_near-inside", nullptr, &qh_qh.NEARinside);
@@ -213,15 +222,16 @@ void qh_detroundoff()
     if (!qh_qh.APPROXhull)
     {
         qh_qh.MINoutside = 2 * qh_qh.MINvisible;
-        if (qh_qh.premerge_cos < REALmax / 2 && qh_qh.MINoutside < (1 - qh_qh.premerge_cos) * qh_qh.MAXabs_coord)
-            qh_qh.MINoutside = (1 - qh_qh.premerge_cos) * qh_qh.MAXabs_coord;
+        const DOUBLE width = (1. - qh_qh.premerge_cos) * qh_qh.MAXabs_coord;
+        if (qh_qh.premerge_cos < REALmax / 2 && qh_qh.MINoutside < width)
+            qh_qh.MINoutside = store_(width);
         qh_option("Width-outside", nullptr, &qh_qh.MINoutside);
     }
     qh_qh.WIDEfacet = qh_qh.MINoutside;
-    if (qh_qh.WIDEfacet < qh_WIDEcoplanar * qh_qh.MAXcoplanar)
-        qh_qh.WIDEfacet = qh_WIDEcoplanar * qh_qh.MAXcoplanar;
-    if (qh_qh.WIDEfacet < qh_WIDEcoplanar * qh_qh.MINvisible)
-        qh_qh.WIDEfacet = qh_WIDEcoplanar * qh_qh.MINvisible;
+    if (qh_qh.WIDEfacet < mul_(qh_WIDEcoplanar, qh_qh.MAXcoplanar))
+        qh_qh.WIDEfacet = store_(mul_(qh_WIDEcoplanar, qh_qh.MAXcoplanar));
+    if (qh_qh.WIDEfacet < mul_(qh_WIDEcoplanar, qh_qh.MINvisible))
+        qh_qh.WIDEfacet = store_(mul_(qh_WIDEcoplanar, qh_qh.MINvisible));
     qh_option("_wide-facet", nullptr, &qh_qh.WIDEfacet);
     if (qh_qh.MINvisible > qh_qh.MINoutside + 3 * REALepsilon && !qh_qh.BESToutside && !qh_qh.FORCEoutput)
         fprintf(qh_qh.ferr, "qhull input warning: minimum visibility V%.2g is greater than \nminimum outside W%.2g.  Flipped facets are likely.\n",
@@ -261,16 +271,16 @@ realT qh_detsimplex(pointT* apex, setT* points, int dim, boolT* nearzero)
 // 0x001f0b10. the distance from a point to a hyperplane given by its normal and offset.
 realT qh_distnorm(int dim, pointT* point, pointT* normal, realT* offsetp)
 {
-    realT dist = *offsetp;
+    DOUBLE dist = *offsetp;
     for (int k = 0; k < dim; k++)
-        dist += point[k] * normal[k];
-    return dist;
+        dist += mul_(point[k], normal[k]);
+    return store_(dist);
 }
 
 // 0x001f0b40. the roundoff error of a distance computation.
 realT qh_distround(int dimension, realT maxabs, realT maxsumabs)
 {
-    realT maxdistsum = static_cast<realT>(sqrt(static_cast<double>(dimension)) * maxabs);
+    DOUBLE maxdistsum = sqrt(static_cast<DOUBLE>(dimension)) * maxabs;
     if (maxdistsum > maxsumabs)
         maxdistsum = maxsumabs;
     const realT maxround = static_cast<realT>(REALepsilon * (dimension * maxdistsum * 1.01 + maxabs));
@@ -933,16 +943,16 @@ void qh_outerinner(facetT* facet, realT* outerplane, realT* innerplane)
 }
 
 // 0x001f19a0. the distance between two points, squared when dim is negative.
-coordT qh_pointdist(pointT* point1, pointT* point2, int dim)
+DOUBLE qh_pointdist(pointT* point1, pointT* point2, int dim)
 {
-    coordT dist = 0.f;
+    DOUBLE dist = 0.;
     for (int k = dim > 0 ? dim : -dim; k--;)
     {
-        const coordT diff = *point1++ - *point2++;
+        const DOUBLE diff = static_cast<DOUBLE>(*point1++) - *point2++;
         dist += diff * diff;
     }
     if (dim > 0)
-        return static_cast<coordT>(sqrt(dist));
+        return sqrt(dist);
     return dist;
 }
 

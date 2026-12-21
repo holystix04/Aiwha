@@ -1668,21 +1668,21 @@ void qh_nearcoplanar()
 // 0x001d98f0
 vertexT* qh_nearvertex(facetT* facet, pointT* point, realT* bestdistp)
 {
-    realT bestdist = REALmax, dist;
+    realT bestdist = REALmax;
     vertexT *bestvertex = nullptr, *vertex, **vertexp;
     int dim = qh_qh.hull_dim;
     if (qh_qh.DELAUNAY)
         dim--;
     for (vertexp = qh_setelems<vertexT>(facet->vertices); (vertex = *vertexp++);)
     {
-        dist = qh_pointdist(vertex->point, point, -dim);
+        const DOUBLE dist = qh_pointdist(vertex->point, point, -dim);
         if (dist < bestdist)
         {
-            bestdist = dist;
+            bestdist = static_cast<realT>(dist);
             bestvertex = vertex;
         }
     }
-    *bestdistp = sqrt(bestdist);
+    *bestdistp = static_cast<realT>(sqrt(static_cast<DOUBLE>(bestdist)));
     return bestvertex;
 }
 
