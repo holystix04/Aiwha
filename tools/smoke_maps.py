@@ -27,7 +27,9 @@ With --drive the port's autopilot (AIWHA_AUTOPILOT, src/Port/Common/PortAutopilo
 in place of a person: god mode, then it walks the level's path network with the movement keys towards what the
 level's scripts wait for, uses what has to be used and shoots the enemies, so the map ends by its own trigger. It
 falls back to putting the player beside its goal, killing the enemies a script waits for, causing the awaited event,
-and last, when --seconds of game time have gone, to the level-skip cheat; the report says which were needed, which
+and last, when --seconds of game time have gone, to the level-skip cheat. A map that met a goal (reached, touched or
+ordered one) within the last --grace seconds (120) is not skipped then but played on while it goes on meeting them, up to
+--max-seconds (twice --seconds), so a slow map is not taken for a stuck one. The report says which were needed, which
 markers the squad was ordered onto and which squad members were revived. With
 --campaign the maps are played in one run from the first one named (default pro), each from the travel the one
 before ended with, until the menus' map is reached (or the map --until names). --save-check <s> quick-saves each map s seconds in and loads that
@@ -181,7 +183,7 @@ def fields_of(body):
 def parse_log(text, exe, timed_out):
     result = {"loaded": False, "end": None, "hang": "", "left_for": None, "how": None, "fatal": [], "backtrace": [], "menus": [], "status": [],
               "script_warnings": {}, "warnings": {}, "errors": {}, "refused_writes": {}, "storms": [], "presses": 0,
-              "fallbacks": [], "saves": [], "states": {}, "goals": 0, "steps": None, "orders": {}, "revives": []}
+              "fallbacks": [], "saves": [], "states": {}, "goals": 0, "steps": None, "orders": {}, "revives": [], "played_on": None}
     script, warnings, errors, refused = Counter(), Counter(), Counter(), Counter()
     lines = text.split("\n")
     crash_at = None
@@ -219,6 +221,8 @@ def parse_log(text, exe, timed_out):
                 result["presses"] += 1
             elif body.startswith("status "):
                 result["status"].append(fields)
+            elif body.startswith("extended "):
+                result["played_on"] = fields.get("t")
             elif body.startswith("quicksave refused"):
                 result["states"]["refused"] = {}
             elif body.startswith("saved "):
@@ -481,7 +485,8 @@ def run_game(label, map_arg, args, slots, env_extra, timeout):
         folder.mkdir(parents=True)
         env = dict(os.environ)
         env.update({
-            "AIWHA_AUTOTEST": str(args.seconds), "AIWHA_AUTOTEST_MODE": "smoke", "AIWHA_AUTOTEST_SHOTS": args.shots,
+            "AIWHA_AUTOTEST": str(args.seconds), "AIWHA_AUTOTEST_GRACE": str(args.grace), "AIWHA_AUTOTEST_MAX": str(args.max_seconds),
+            "AIWHA_AUTOTEST_MODE": "smoke", "AIWHA_AUTOTEST_SHOTS": args.shots,
             "AIWHA_DUMP_DIR": str(folder), "AIWHA_DUMP_EVERY": "1000000000",
             # the sound runs as it would, into no device
             "ALSOFT_DRIVERS": "null",
@@ -544,6 +549,8 @@ def print_result(result, lock):
             extra += "  " + result["hang"]
         if result["fallbacks"]:
             extra += "  fallbacks " + ", ".join(f"{count}x {kind}" for kind, count in Counter(f.split()[0] for f in result["fallbacks"]).items())
+        if result["played_on"]:
+            extra += f"  played on (at {result['played_on']} s)"
         if result["saves"]:
             extra += f"  saves {len(result['saves'])}"
         if result["save_check"]:
@@ -616,11 +623,13 @@ def write_reports(results, args):
         lines.append(row)
     for result in results:
         if not (result["fatal"] or result["backtrace"] or result["script_warnings"] or result["warnings"] or result["errors"]
-                or result["refused_writes"] or not result["ok"] or result["fallbacks"] or result["saves"] or result["orders"] or result["revives"] or result.get("carry")):
+                or result["refused_writes"] or not result["ok"] or result["fallbacks"] or result["saves"] or result["orders"] or result["revives"] or result.get("carry") or result["played_on"]):
             continue
         lines += ["", f"## {result['map']}: {result['verdict']}", ""]
         if result["status"]:
             lines.append("- last status: " + " ".join(f"{key}={value}" for key, value in result["status"][-1].items()))
+        if result["played_on"]:
+            lines.append(f"- played on past its {args.seconds:g} s while it met goals (still at {result['played_on']} s)")
         for text in result.get("notes", []):
             lines.append(f"- {text}")
         for text in result["fallbacks"]:
@@ -671,13 +680,16 @@ def main():
     parser.add_argument("-j", "--jobs", type=int, default=3, help="maps run at once (default 3)")
     parser.add_argument("--seconds", type=float, default=90, help="game time each map runs (default 90)")
     parser.add_argument("--shots", help="game times to dump a frame at (default: start, middle and end)")
-    parser.add_argument("--timeout", type=float, help="wall time after which a run is killed (default 4 x seconds + 180)")
+    parser.add_argument("--timeout", type=float, help="wall time after which a run is killed (default 4 x seconds + 180; with --drive, 4 x max-seconds + 180)")
     parser.add_argument("--stall", type=float, default=60, help="seconds without a log line after which a run is hung (default 60)")
     parser.add_argument("--video", choices=("offscreen", "xvfb"), default="offscreen",
                         help="offscreen draws on the graphics card with no display; xvfb draws in software under Xvfb, slowly")
     parser.add_argument("--top", type=int, default=12, help="kinds of warning listed per map in report.md")
     parser.add_argument("--drive", action="store_true",
                         help="the autopilot plays each map to its end; --seconds is then the game time before the level skip")
+    parser.add_argument("--grace", type=float, default=120,
+                        help="with --drive, a map that met a goal within this many seconds is played on past --seconds (default 120; 0: never)")
+    parser.add_argument("--max-seconds", type=float, help="with --drive, the game time a map is played on to at most (default 2 x seconds)")
     parser.add_argument("--campaign", action="store_true",
                         help="play the maps in one run, each from the travel of the one before, from the first map named (default pro) "
                              "until the menus' map; implies --drive")
@@ -688,6 +700,8 @@ def main():
     args.drive = args.drive or args.campaign
     if args.drive and not any(arg.startswith("--seconds") for arg in sys.argv[1:]):
         args.seconds = 900
+    if args.max_seconds is None:
+        args.max_seconds = args.seconds * 2
     args.exe, args.out, args.data = args.exe.resolve(), args.out.resolve(), args.data.resolve()
     if not args.exe.exists():
         sys.exit(f"{args.exe} is missing: build the port first")
@@ -695,11 +709,11 @@ def main():
         sys.exit(f"{args.data} has no Maps folder: run tools/setup_env.py or give --data")
     if args.shots is None and args.drive:
         # a driven map ends when it is played, so its frames are taken along the way
-        args.shots = ",".join(f"{t:g}" for t in [2] + list(range(45, int(args.seconds), 45)))
+        args.shots = ",".join(f"{t:g}" for t in [2] + list(range(45, int(max(args.seconds, args.max_seconds)), 45)))
     elif args.shots is None:
         args.shots = ",".join(f"{t:g}" for t in (2, args.seconds / 2, max(args.seconds - 2, 3)))
     if args.timeout is None:
-        args.timeout = args.seconds * 4 + 180
+        args.timeout = (max(args.seconds, args.max_seconds) if args.drive else args.seconds) * 4 + 180
         if args.campaign:
             args.timeout *= 60
     available = {path.stem.lower() for path in (args.data / "Maps").iterdir() if path.suffix.lower() == ".ctm"}

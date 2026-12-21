@@ -19,6 +19,7 @@ void PortAutopilotTick(UEngine* Engine, UViewport* Viewport, ULevel* Level);
 void PortAutopilotSkip(UEngine* Engine, UViewport* Viewport);
 void PortAutopilotRelease();
 void PortAutopilotSummary();
+double PortAutopilotSinceMet();
 void PortSaveStateCommand(UEngine* Engine, const char* Command);
 
 namespace
@@ -749,6 +750,7 @@ struct FAutoTest
     bool bSmokeSavesSeen = false;
     bool bSmokeSkipped = false;
     double SmokeSkipAt = 0.0;
+    double SmokeNextExtended = 0.0;
     INT SmokeSaveStep = 0;
     INT ProfileSerial = 0;
     FLOAT SmokeNextState = 15.f;
@@ -1059,7 +1061,18 @@ struct FAutoTest
             GMetalDumpRequest = true;
             GLog->Logf(TEXT("AT: smoke shot t=%.1f"), Time);
         }
-        if (Now >= SmokeNextStatus || Time >= LevelSeconds)
+        // AIWHA_AUTOTEST_GRACE / AIWHA_AUTOTEST_MAX (tools/smoke_maps.py --grace, --max-seconds): a driven map that
+        // met a goal within the last GRACE seconds of game time is not skipped at its time but played on, up to MAX
+        static const double Grace = getenv("AIWHA_AUTOTEST_GRACE") ? atof(getenv("AIWHA_AUTOTEST_GRACE")) : 0.0;
+        static const double MaxSeconds = getenv("AIWHA_AUTOTEST_MAX") ? atof(getenv("AIWHA_AUTOTEST_MAX")) : 0.0;
+        const bool bExtended = Time >= LevelSeconds && bDrive && !bSmokeSkipped && SmokeTarget != "entry" && Grace > 0.0 && Time < MaxSeconds &&
+                               PortAutopilotSinceMet() < Grace;
+        if (bExtended && Now >= SmokeNextExtended)
+        {
+            GLog->Logf(TEXT("AT: smoke extended t=%.1f met=%.1f"), Time, PortAutopilotSinceMet());
+            SmokeNextExtended = Now + 30.0;
+        }
+        if (Now >= SmokeNextStatus || (Time >= LevelSeconds && !bExtended))
         {
             INT Actors = 0, Pawns = 0;
             for (INT i = 0; i < Level->Actors.Num(); i++)
@@ -1082,7 +1095,11 @@ struct FAutoTest
         }
         // a driven map still running at the end of its time is skipped; the menus' map, and a skip that does not
         // travel, end the run
-        if (Time >= LevelSeconds && bDrive && !bSmokeSkipped && SmokeTarget != "entry")
+        if (bExtended)
+        {
+            // played on: neither skipped nor ended
+        }
+        else if (Time >= LevelSeconds && bDrive && !bSmokeSkipped && SmokeTarget != "entry")
         {
             bSmokeSkipped = true;
             SmokeSkipAt = Now;

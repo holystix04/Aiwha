@@ -233,7 +233,7 @@ struct FAutopilot
         Level = NewLevel;
         LevelLoad = GPortLevelLoads;
         MapName = Level->GetOuter()->GetName();
-        LevelStart = LastProgress = Now;
+        LevelStart = LastProgress = MetAt = Now;
         if (Tally.Since > 0.0)
             SayTally(LastClock - Tally.Since);
         NextThink = NextReport = 0.0;
@@ -737,6 +737,8 @@ struct FAutopilot
     // node inside it that is nearest its middle
     std::map<AActor*, FVector> Insides;
     double LastClock = 0.0;
+    // the game time a goal was last met (reached, touched or a marker ordered): a map still meeting goals is not stuck
+    double MetAt = 0.0;
     double DoorAt = 0.0;                   // when a shut door last stood in the way
     std::set<std::string> LeftProps;       // things to shoot that were left once for want of a way in sight of them
     bool bFormedUp = false;
@@ -3179,6 +3181,7 @@ struct FAutopilot
         if (Goal.Kind != FGoal::None && !Present(Goal.Target))
         {
             GLog->Logf(TEXT("AT: drive reached %s (gone)"), GoalKey.c_str());
+            MetAt = Now;
             Goal = FGoal();
             GoalKey.clear();
             Route.clear();
@@ -3205,6 +3208,7 @@ struct FAutopilot
             if (Goal.Kind != FGoal::None && (!Present(Goal.Target) || (Goal.Kind != FGoal::Revive && !Alive(Goal.Target))))
             {
                 GLog->Logf(TEXT("AT: drive reached %s"), GoalKey.c_str());
+                MetAt = Now;
                 Goal = FGoal();
                 GoalKey.clear();
             }
@@ -3606,6 +3610,7 @@ struct FAutopilot
                 {
                     MarkerPressAt = Now;
                     GLog->Logf(TEXT("AT: drive order %s targettype=%d"), Target->GetName(), (INT)PC->TargetType);
+                    MetAt = Now;
                 }
                 // close by, what is targeted may be the thing itself (8, a panel): then the player's own hands do it
                 const bool bHands = PC->TargetType == 8 && !MarkerPressAt;
@@ -3860,6 +3865,7 @@ struct FAutopilot
                 Key(KEY_FormUp, false);
                 Key(KEY_Recall, false);
                 GLog->Logf(TEXT("AT: drive touched %s"), Target->GetName());
+                MetAt = Now;
                 Done.insert(Target);
                 Touched[Target].At = Now;
                 Touched[Target].Times++;
@@ -3953,6 +3959,12 @@ void PortAutopilotSkip(UEngine* Engine, UViewport* Viewport)
     GAutopilot.Fallback("skip", "Darman");
     GAutopilot.ReleaseAll();
     Viewport->Exec(TEXT("Darman"), *GLog);
+}
+
+// game seconds since the autopilot last met a goal on the map it plays
+double PortAutopilotSinceMet()
+{
+    return GAutopilot.Now - GAutopilot.MetAt;
 }
 
 void PortAutopilotRelease()
