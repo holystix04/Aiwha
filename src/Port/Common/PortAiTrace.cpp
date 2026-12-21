@@ -505,6 +505,22 @@ void RunAiTrace(UViewport* Viewport)
             }
         }
     }
+    // AIWHA_AI_TRACE_STATE=<actor name>: every ten seconds, the state that actor is in
+    static const char* StateName = getenv("AIWHA_AI_TRACE_STATE");
+    static FLOAT NextStateAt = 0.f;
+    if (StateName && Now >= NextStateAt)
+    {
+        NextStateAt = Now + 10.f;
+        ULevel* Level = Viewport->Actor->XLevel;
+        for (INT i = 0; i < Level->Actors.Num(); i++)
+        {
+            AActor* A = Level->Actors[i];
+            if (!A || FString(A->GetName()) != FString(StateName))
+                continue;
+            const FStateFrame* Frame = A->GetStateFrame();
+            GLog->Logf(TEXT("AIST: %.0f %s state %s"), Now, A->GetName(), Frame && Frame->StateNode ? Frame->StateNode->GetName() : TEXT("none"));
+        }
+    }
     // AIWHA_AI_TRACE_DUMPCLASS=<text>: once, the properties (and actions) of every actor whose class name holds it
     static const char* DumpClass = getenv("AIWHA_AI_TRACE_DUMPCLASS");
     static bool bClassDumped = false;
