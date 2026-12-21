@@ -6797,7 +6797,7 @@ address,size,status,xbox,how,name
 103ac040,69,same,001799a1,by hand,FUN_103ac040
 103ac090,247,changed,001799e3,"calls: calls 7/5; reviewed: our-source fix: both builds set the next battle update to (int)(appSeconds() + 1.0) (fadd qword 1.0 at 0x103ac0ae; xbox 0x00179503); ours left out the second. the episode, overlay, room and battle restart are as ours",ResetMusic
 103ac190,42,same,00179a6c,"calls; reviewed: checked by hand: stop music, shut down, clear paths, mark stopped, then clear the level, as ours",IMuseStop
-103ac1c0,10,same,00179f8a,calls,IMuseEndBattleToRoom
+103ac1c0,10,same,00179f8a,calls,IMuseEndBattleWon
 103ac1d0,62,same,00179f92,calls,IMuseEnableBattleEngine
 103ac210,429,same,,"reviewed: GetActiveSounds: the battle cue, episode, room and overlay put first in turn, as GetActiveSounds (0x00179ced) in UnIMuse.cpp",FUN_103ac210
 103ac3c0,427,same,,"reviewed: PlayerWentDown: down loop, fade overrides on the active sounds, switch to the loop, end the episode, clear the overlay, mark the player down; as PlayerWentDown (0x00179e81) in UnIMuse.cpp",FUN_103ac3c0

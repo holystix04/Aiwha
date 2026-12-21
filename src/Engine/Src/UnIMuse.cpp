@@ -595,13 +595,15 @@ void IMuseSetRoom(USound* Room, UBOOL bStartSilent)
         return;
     if (!State->mCurrentEpisode && !State->CurrentBattleTrio)
     {
-        if (State->mCurrentRoom != Room)
+        const UBOOL bNewRoom = State->mCurrentRoom != Room;
+        if (bNewRoom)
         {
             IMuseSwitchTo(Room, bStartSilent);
             if (State->mCurrentRoom)
                 State->mCurrentRoom->DoneFadeOverrides();
         }
-        ScheduleOverlay(0);
+        // pc (engine 0x103ab870): a new room's first overlay also waits the environment's startup delay.
+        ScheduleOverlay(bNewRoom);
     }
     State->mCurrentRoom = Room;
 }
@@ -835,10 +837,10 @@ static void PlayerWentDown()
     State->mbPlayerDown = 1;
 }
 
-// 0x00179f8a
-void IMuseEndBattleToRoom()
+// 0x00179f8a. pc (engine 0x103ac1c0): ends the battle as won, so the battle's won music plays.
+void IMuseEndBattleWon()
 {
-    EndBattle(0);
+    EndBattle(1);
 }
 
 // 0x00179f92
@@ -1000,7 +1002,8 @@ static void PlayerGotUp(UBOOL bToRoom)
         }
         else
         {
-            EndBattle(2);
+            // pc (engine 0x103acba0): the player got up again, so the battle was not lost: back to the room.
+            EndBattle(0);
         }
     }
     else
@@ -1130,7 +1133,8 @@ void IMuseTick()
     {
         GIMuseRestartBattle = 0;
         GIMuseLevelInfo->MusicState->CurrentBattleTrio = nullptr;
-        StartBattle(0);
+        // pc (engine 0x103acf70): forced, as the battle was already on in the saved game.
+        StartBattle(1);
     }
     IMuseUpdate();
     CheckOverlayTime();
@@ -1224,5 +1228,5 @@ void AActor::execForceBattleFlourish(FFrame& Stack, RESULT_DECL)
 {
     P_FINISH;
     if (XLevel->Engine->Audio)
-        IMuseEndBattleToRoom();
+        IMuseEndBattleWon();
 }
