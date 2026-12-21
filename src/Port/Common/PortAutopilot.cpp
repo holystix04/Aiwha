@@ -253,6 +253,8 @@ struct FAutopilot
         PropShot = nullptr;
         Guarded.clear();
         Lookouts.clear();
+        SightSaid.clear();
+        SeenFrom = nullptr;
         EventsCaused.clear();
         Way = FGoal();
         Reached.clear();
@@ -266,6 +268,7 @@ struct FAutopilot
         Sought.clear();
         bFormedUp = false;
         CalledAt = -100.0;
+        RoundFor = nullptr;
         CoverSince = NextCover = DoorAt = 0.0;
         Ward = nullptr;
         CoverHas = 0.f;
@@ -572,6 +575,9 @@ struct FAutopilot
     // doors open and windows break
     std::map<AActor*, std::pair<double, FVector>> Lookouts;
     std::set<std::string> NoSightSaid;
+    std::set<AActor*> SightSaid;
+    AActor* SeenFrom = nullptr;
+    double SeenSince = 0.0;
     FVector LookoutOf(ALineOfSightTrigger* Sight)
     {
         if (!Present(Sight->SeenActor))
@@ -667,6 +673,9 @@ struct FAutopilot
     std::set<std::string> LeftProps;       // things to shoot that were left once for want of a way in sight of them
     bool bFormedUp = false;
     double CalledAt = -100.0;
+    APawn* RoundFor = nullptr; // an enemy that is shot at and not hurt, since when, and its health
+    FLOAT RoundHealth = 0.f;
+    double RoundSince = 0.0;
     double LainAt = 0.0;                   // the last look at a player that lies on the ground
     FVector InsideOf(AActor* Trigger)
     {
@@ -851,7 +860,8 @@ struct FAutopilot
             }
             else if (ALineOfSightTrigger* Sight = Cast<ALineOfSightTrigger>(Actor))
             {
-                if (Sight->bEnabled && !Sight->bTriggered && Present(Sight->SeenActor))
+                // what is hidden is not drawn, and the trigger takes only what is drawn (yyy_01c's LineOfSightTrigger0)
+                if (Sight->bEnabled && !Sight->bTriggered && Present(Sight->SeenActor) && !Sight->SeenActor->bHidden)
                     Out.push_back({FGoal::See, Actor, Event, Here});
                 else if (!Sight->bEnabled)
                     Providers(Actor->Tag, Depth + 1, Here, Out, Seen);
@@ -3177,7 +3187,26 @@ struct FAutopilot
             Route.clear();
             return;
         }
-        const bool bThere = Goal.Kind == FGoal::See ? Sees(Sight, Player->Location) : Goal.Kind != FGoal::Touch && Goal.Kind != FGoal::Exit &&
+        // looked at for some seconds from here without the trigger taking it, it is walked on towards for as long again
+        bool bSeen = Sight && Sees(Sight, Player->Location);
+        if (!bSeen || SeenFrom != Sight)
+            SeenSince = Now;
+        SeenFrom = bSeen ? Sight : nullptr;
+        if (bSeen && Now - SeenSince > 3.0)
+        {
+            if (SightSaid.insert(Sight).second)
+            {
+                const FVector Dir = (Sight->SeenActor->Location - Player->Location).SafeNormal();
+                FCheckResult Hit(1.f);
+                Level->SingleLineCheck(Hit, Sight, Sight->SeenActor->Location, Player->Location + Player->eventEyePosition(), 0x286, FVector(0.f, 0.f, 0.f));
+                GLog->Logf(TEXT("AT: drive unnoticed %s's %s: looks %.3f of %.3f, drawn %.2f s ago, before it %s, hidden=%d"), Sight->GetName(), Sight->SeenActor->GetName(), PC->Rotation.Vector() | Dir, Sight->RequiredViewDir,
+                           Player->Level->TimeSeconds - Sight->SeenActor->LastRenderTime, Hit.Actor ? Hit.Actor->GetName() : "nothing", (INT)Sight->SeenActor->bHidden);
+            }
+            bSeen = false;
+            if (Now - SeenSince > 6.0)
+                SeenSince = Now;
+        }
+        const bool bThere = Goal.Kind == FGoal::See ? bSeen : Goal.Kind != FGoal::Touch && Goal.Kind != FGoal::Exit &&
                             (Dist < Reach || (Is(Target, "Turret") && Goal.Kind == FGoal::Use && (PlaceOf(Target) - Player->Location).Size() < 100.f) || (Goal.Kind == FGoal::Near && Flat < 260.f && fabsf(Target->Location.Z - Player->Location.Z) < 300.f)) &&
                             (Goal.Kind != FGoal::Kill || (Is(Target, "Prop") ? CanHit(Target) : CanSee(Target, Target->Location)));
 
@@ -3426,7 +3455,25 @@ struct FAutopilot
             else if (bThere)
             {
                 UseSince = 0.0;
-                if (!BackOff(Aim, View))
+                // shots that do not hurt an enemy in sight meet something nearer, as the cannon its gunner sits behind
+                // (yyy_04c): round it, a step at a time
+                APawn* Foe = Cast<APawn>(Target);
+                if (!Foe || Aim != Target || Foe != RoundFor || Foe->Health != RoundHealth)
+                {
+                    RoundFor = Foe;
+                    RoundHealth = Foe ? Foe->Health : 0.f;
+                    RoundSince = Now;
+                }
+                if (Foe && Now - RoundSince > 4.0 && fmod(Now - RoundSince, 3.0) > 1.0)
+                {
+                    if (Now >= SideUntil)
+                        SideUntil = FindSide(Target->Location) ? Now + 1.0 : 0.0;
+                    if (Now < SideUntil)
+                        Steer(Player->Location + SideDir * 200.f, View);
+                    else
+                        Stop();
+                }
+                else if (!BackOff(Aim, View))
                     Stop();
                 // a prop that twenty seconds of fire in sight leaves whole is not one the player breaks, or not yet: let it
                 // be for a minute
