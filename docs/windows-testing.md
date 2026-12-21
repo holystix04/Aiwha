@@ -46,7 +46,7 @@ tools/wine_test.sh run <zip>/python/python.exe tools/wine_input.py "key enter; s
 - **Installing:** put a copy of the game in a Steam library in the prefix, hash its files, run `install.cmd` from the unpacked zip, play, run `uninstall.cmd` and hash again. Nothing may differ.
 - **As the Start menu starts it:** `wine start aiwha.exe` gives it no console, unlike `wine aiwha.exe`. The log is then `%APPDATA%\Aiwha\Aiwha.log`, and a crash shows a message box. `-EXEC="DEBUG GPF"` crashes it, and the log must end with the stack and the dump's name.
 - **Window:** start full screen, Alt+Enter to a window and back, in the menus and in play. Look at `shot`, not at frame dumps: a dump is what the game drew, not what the window shows.
-- **Keyboard and mouse:** the first screens, a profile's name, the options, a key binding, mouse look, F5 and F9, the pause menu, the load list after a restart. To see which key the game gets, bind keys in `User.ini` to `shot` with a name, such as `Home=shot home`: each writes `ScreenShots\home00000.png` in the user folder and a line in the log. Try the numpad without Num Lock, the Windows and menu keys, and another layout.
+- **Keyboard and mouse:** the first screens, a profile's name, with an accented letter too, the options, a key binding, mouse look, F5 and F9, the pause menu, the load list after a restart. To see which key the game gets, bind keys in `User.ini` to `shot` with a name, such as `Home=shot home`: each writes `ScreenShots\home00000.png` in the user folder and a line in the log. Try the numpad without Num Lock, the Windows and menu keys, and another layout.
 - **Sound:** `ALSOFT_DRIVERS=wave`, with an `ALSOFT_CONF` file that has `file=` in `[wave]`, writes what would be heard. Set the volumes in `Aiwha.ini` to 0 one at a time to tell music from effects. GEO_01A starts without music, GEO_01B with it.
 - **Multiplayer:** in a run copy whose `Aiwha.ini` has `LanBroadcastAddress=127.0.0.1` in `[IpDrv.GameSpyMgr]`, a Windows server with a Linux client and the other way round. Two servers must not share port 7777: the second takes the first one's packets.
 - **Language:** `Language=multi` in `Aiwha.ini` follows the system's. In the prefix that is `PreferredUILanguages` (REG_MULTI_SZ, such as `de-DE`) in `HKCU\Control Panel\Desktop`.
@@ -59,6 +59,8 @@ Working under Wine on 2026-12-20, with CI's MSVC build:
 - the first run at the desktop's size, full screen and window, the intros, the profile and main menus, the option tabs, a key binding, a changed resolution kept after a restart
 - the campaign from PRO to the end of GEO_01B by the autopilot in one run, with checkpoints, quick saves and loads; each map ended by its own trigger, with the player put beside a goal nine times on GEO_01A and GEO_01B
 - a save from the load list after a restart, mouse look, movement, quick save and load with real input
+- the keys the game gets: letters by a US, a German and a French layout, the numpad with and without Num Lock, the Windows, menu and ISO keys, and a profile called `Zoé ü`, whose folder has that name on disk
+- FSAA and VSync from the options, and `shot`'s PNG in `ScreenShots`
 - all eight movies decoded by the release's FFmpeg, picture for picture as by the full one
 - music and effects in the sound that is written
 - LAN games: a Windows server or host with a Linux client, the other way round, and both on Windows; capture the flag and team deathmatch to their ends; the host menu's dedicated server
