@@ -161,13 +161,9 @@ void UCanvas::Update()
     // port: on a screen wider than 4:3 the 2D lays out in the share of the view a 4:3 screen gives it, like the
     // camera's Hor+ view, and the canvas util re-anchors it across the real width.
     INT LayoutW = Viewport->SizeX;
-    UClient* Client = Cast<UClient>(Viewport->GetOuter());
-    if (Client && Client->WindowedViewportY > 0)
-    {
-        const FLOAT ScreenAspect = static_cast<FLOAT>(Client->WindowedViewportX) / Client->WindowedViewportY;
-        if (ScreenAspect > 4.f / 3.f + 0.01f)
-            LayoutW = appRound(Viewport->SizeX * (4.f / 3.f) / ScreenAspect);
-    }
+    const FLOAT ScreenAspect = PortScreenAspect(Viewport);
+    if (ScreenAspect > 4.f / 3.f + 0.01f)
+        LayoutW = appRound(Viewport->SizeX * (4.f / 3.f) / ScreenAspect);
     ClipX = static_cast<FLOAT>(LayoutW);
     SizeX = static_cast<INT>(ClipX);
     ClipY = static_cast<FLOAT>(Viewport->SizeY);

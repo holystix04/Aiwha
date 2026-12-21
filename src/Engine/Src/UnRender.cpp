@@ -108,6 +108,16 @@ static UBOOL IsOrtho(UViewport* Viewport)
         || Viewport->Actor->RendMap == 34);
 }
 
+// port: the shape of the screen a view is on. a lone view fills the window or the full screen, whose size is its own and
+// need not be the client's windowed one; split views share that.
+FLOAT PortScreenAspect(UViewport* Viewport)
+{
+    UClient* Client = Cast<UClient>(Viewport->GetOuter());
+    if (Client && Client->Viewports.Num() > 1 && Client->WindowedViewportY > 0)
+        return static_cast<FLOAT>(Client->WindowedViewportX) / Client->WindowedViewportY;
+    return Viewport->SizeY > 0 ? static_cast<FLOAT>(Viewport->SizeX) / Viewport->SizeY : 4.f / 3.f;
+}
+
 FCameraSceneNode::FCameraSceneNode(UViewport* InViewport, FRenderTarget* InRenderTarget, AActor* CameraActor, const FVector& CameraLocation,
     const FRotator& CameraRotation, FLOAT CameraFOV, INT InUnknown1E4)
     : FLevelSceneNode(InViewport, InRenderTarget)
@@ -161,14 +171,13 @@ void FCameraSceneNode::UpdateMatrices()
         const FLOAT FovY = FovX;
         const FLOAT Width = static_cast<FLOAT>(RenderTarget->GetWidth());
         const FLOAT Height = static_cast<FLOAT>(RenderTarget->GetHeight());
-        UClient* Client = Cast<UClient>(Viewport->GetOuter());
         // port: a screen wider than the xbox's 4:3 keeps the 4:3 view's height and shows more at the sides.
         // a split view keeps the share of that height the xbox gave it. the helmet (Unknown1E4) stays the xbox's
         // 4:3 view stretched across the screen.
         FLOAT MultX = 1.f, MultY = Width / Height;
-        if (Client && Client->WindowedViewportY > 0 && !Unknown1E4)
+        if (!Unknown1E4)
         {
-            const FLOAT ScreenAspect = static_cast<FLOAT>(Client->WindowedViewportX) / Client->WindowedViewportY;
+            const FLOAT ScreenAspect = PortScreenAspect(Viewport);
             if (ScreenAspect > 4.f / 3.f)
             {
                 MultX = (4.f / 3.f) / ScreenAspect;
@@ -1177,8 +1186,6 @@ namespace
     FAuxRenderTarget* GFrameGlow[6] = {};
 
     UProxyBitmapMaterial* GFrameSceneProxy = nullptr; // 0x0049f3bc
-    UTexMatrix*           GFrameSplitMatrix = nullptr; // 0x0049f3b8
-    UTexPanner2D*         GFrameFullPanner = nullptr;  // 0x0049f3b4
     UShader*              GFrameHelmetGlass = nullptr; // 0x0049f3b0
     UProxyBitmapMaterial* GFrameWorkProxy = nullptr;  // 0x0049f3ac
 
@@ -1618,25 +1625,13 @@ namespace
         return (static_cast<DWORD>(C.A) << 24) | (static_cast<DWORD>(C.R) << 16) | (static_cast<DWORD>(C.G) << 8) | C.B;
     }
 
-    void SetShaderTextureSizes(UHardwareShader* Shader)
+    // 0x00143e3b, pc (engine 0x104122e0): the pc takes the viewport's size, where the xbox took the client's windowed
+    // one, which full screen need not have, and an ordinary 32 bit format, addressed from 0 to 1, for the xbox's linear
+    // one, addressed in texels. makes or resizes a target at a fraction of the size; true when its contents are new.
+    UBOOL UpdateFrameTarget(UFrameFX* FX, FAuxRenderTarget*& Target, UViewport* Viewport, FRenderInterface* RI, FLOAT Scale, UBOOL Flag)
     {
-        for (INT i = 0; i < 8; i++)
-        {
-            UMaterial* Texture = Shader->Textures[i];
-            if (Texture)
-            {
-                Shader->VSConstants[i].Value.X = static_cast<UBitmapMaterial*>(Texture)->USize;
-                Shader->VSConstants[i].Value.Y = static_cast<UBitmapMaterial*>(Texture)->VSize;
-            }
-        }
-    }
-
-    // 0x00143e3b. makes or resizes a target at a fraction of the screen; true when its contents are new.
-    UBOOL UpdateFrameTarget(UFrameFX* FX, FAuxRenderTarget*& Target, FRenderInterface* RI, FLOAT Scale, UBOOL Flag)
-    {
-        UClient* Client = GEngine->Client;
-        INT Width = Client->WindowedViewportX;
-        INT Height = Client->WindowedViewportY;
+        INT Width = Viewport->SizeX;
+        INT Height = Viewport->SizeY;
         if (Scale != 1.f)
         {
             Width = static_cast<INT>(Width * Scale);
@@ -1644,7 +1639,7 @@ namespace
         }
         if (!Target)
         {
-            Target = new FAuxRenderTarget(Width, Height, 0xd, FX->FSAA > 0, static_cast<BYTE>(Flag));
+            Target = new FAuxRenderTarget(Width, Height, 5, FX->FSAA > 0, static_cast<BYTE>(Flag));
         }
         else
         {
@@ -1654,40 +1649,17 @@ namespace
             Target->Height = Height;
             Target->Revision++;
         }
-        RI->PushState(0x8000000e);
+        RI->PushState(0x80000000);
         SetFrameTarget(RI, Target);
         RI->Clear(1, FColor(0, 0, 0, 255), 1, 1.f, 1, 0);
         RI->PopState(0);
         return 1;
     }
 
-    // 0x00143796. the part of the shared target a split screen view reads.
-    void SetSplitMatrix(UViewport* Viewport, UTexMatrix* Modifier)
-    {
-        UClient* Client = GEngine->Client;
-        const FLOAT W = Client->WindowedViewportX;
-        const FLOAT H = Client->WindowedViewportY;
-        FMatrix M = FMatrix::Identity;
-        M.M[0][0] = W;
-        M.M[1][1] = H;
-        switch (Viewport->UnknownDC)
-        {
-        case 2: M.M[1][1] = H * 0.5f; M.M[2][1] = H * 0.5f; M.M[2][2] = 1.f; break;
-        case 3: M.M[0][0] = W * 0.5f; M.M[1][1] = H * 0.5f; break;
-        case 4: M.M[0][0] = W * 0.5f; M.M[1][1] = H * 0.5f; M.M[2][0] = W * 0.5f; break;
-        case 5: M.M[1][1] = H; M.M[2][1] = H * 0.25f; break;
-        case 6: M.M[0][0] = W * 0.5f; M.M[1][1] = H * 0.5f; M.M[2][1] = H * 0.5f; M.M[2][2] = 0.f; break;
-        case 7: M.M[0][0] = W * 0.5f; M.M[1][1] = H * 0.5f; M.M[2][0] = W * 0.5f; M.M[2][1] = H * 0.5f; M.M[2][2] = 0.f; break;
-        case 8: M.M[1][1] = H * 0.5f; M.M[2][2] = 0.f; break;
-        case 9: M.M[1][1] = H * 0.5f; M.M[2][0] = W * 0.25f; M.M[2][2] = 0.f; break;
-        }
-        Modifier->Matrix = M;
-    }
-
     // 0x001436a2
     void BeginFrameScene(FRenderInterface* RI)
     {
-        RI->PushState(0x8000000e);
+        RI->PushState(0x80000000);
         SetFrameTarget(RI, GFrameScene);
     }
 
@@ -1704,73 +1676,38 @@ namespace
             RI->CopyBackBufferToTarget(GFrameSceneAA);
     }
 
-    // 0x001442ef. makes the targets and materials this frame needs.
+    // 0x001442ef, pc (engine 0x104129e0): the helmet's glass reads the scene target itself. the xbox put a modifier
+    // between them that scaled its coordinates to texels, or to a split view's part of the target. makes the targets and
+    // materials this frame needs.
     void UpdateFrameFX(UFrameFX* FX, UViewport* Viewport, FRenderInterface* RI, AZoneInfo* Zone, INT FSAA)
     {
         UClient* Client = GEngine->Client;
         FX->ViewZone = Zone;
         FX->FSAA = FSAA;
-        UBOOL bDistort = !Client->NoDistort;
-        const UBOOL bSplit = !(Viewport->UnknownDC == 1 || Viewport->UnknownDC == 0);
-        if (bSplit)
-            bDistort = 0;
-
+        const UBOOL bDistort = !Client->NoDistort;
         MakeFrameObject(GFrameSceneProxy);
-        const FLOAT Width = Client->WindowedViewportX;
-        const FLOAT Height = Client->WindowedViewportY;
-        if (!GFrameSplitMatrix)
-        {
-            MakeFrameObject(GFrameSplitMatrix);
-            FMatrix M = FMatrix::Identity;
-            M.M[0][0] = Width;
-            M.M[1][1] = Height;
-            GFrameSplitMatrix->Matrix = M;
-            GFrameSplitMatrix->TexCoordSource = 0;
-            GFrameSplitMatrix->TexCoordCount = 0;
-            GFrameSplitMatrix->TexCoordProjected = 0;
-            GFrameSplitMatrix->Material = nullptr;
-        }
-        if (!GFrameFullPanner)
-        {
-            MakeFrameObject(GFrameFullPanner);
-            GFrameFullPanner->SpeedU = 0.f;
-            GFrameFullPanner->SpeedV = 0.f;
-            GFrameFullPanner->OffsetU = 0.f;
-            GFrameFullPanner->OffsetV = 0.f;
-            GFrameFullPanner->ScaleU = Width;
-            GFrameFullPanner->ScaleV = Height;
-            GFrameFullPanner->ClampedSizeU = Width;
-            GFrameFullPanner->ClampedSizeV = Height;
-            GFrameFullPanner->TexCoordSource = 0;
-            GFrameFullPanner->TexCoordCount = 0;
-            GFrameFullPanner->TexCoordProjected = 0;
-            GFrameFullPanner->SetValidated(0);
-            GFrameSplitMatrix->Material = nullptr;
-        }
         MakeFrameObject(GFrameHelmetGlass);
 
-        const UBOOL bResized = UpdateFrameTarget(FX, GFrameScene, RI, 1.f, 0);
-        UpdateFrameTarget(FX, GFrameWork, RI, 1.f, 0);
+        const UBOOL bResized = UpdateFrameTarget(FX, GFrameScene, Viewport, RI, 1.f, 0);
+        UpdateFrameTarget(FX, GFrameWork, Viewport, RI, 1.f, 0);
         if (FX->FSAA)
-            UpdateFrameTarget(FX, GFrameSceneAA, RI, 1.f, 1);
+            UpdateFrameTarget(FX, GFrameSceneAA, Viewport, RI, 1.f, 1);
 
         const BYTE Quality = Client->BloomQuality;
         FLOAT GlowScale = Quality > 1 ? 2.f : 1.f;
         if (Quality || Client->BlurEnabled)
         {
-            UpdateFrameTarget(FX, GFrameGlow[0], RI, GlowScale * 0.5f, 0);
-            UpdateFrameTarget(FX, GFrameGlow[1], RI, GlowScale * 0.25f, 0);
-            UpdateFrameTarget(FX, GFrameGlow[2], RI, GlowScale * 0.125f, 0);
+            UpdateFrameTarget(FX, GFrameGlow[0], Viewport, RI, GlowScale * 0.5f, 0);
+            UpdateFrameTarget(FX, GFrameGlow[1], Viewport, RI, GlowScale * 0.25f, 0);
+            UpdateFrameTarget(FX, GFrameGlow[2], Viewport, RI, GlowScale * 0.125f, 0);
             GlowScale *= 0.0625f;
-            UpdateFrameTarget(FX, GFrameGlow[3], RI, GlowScale, 0);
-            UpdateFrameTarget(FX, GFrameGlow[4], RI, GlowScale, 0);
+            UpdateFrameTarget(FX, GFrameGlow[3], Viewport, RI, GlowScale, 0);
+            UpdateFrameTarget(FX, GFrameGlow[4], Viewport, RI, GlowScale, 0);
             if (Client->BloomQuality > 1)
-                UpdateFrameTarget(FX, GFrameGlow[5], RI, GlowScale, 0);
+                UpdateFrameTarget(FX, GFrameGlow[5], Viewport, RI, GlowScale, 0);
         }
 
         GFrameSceneProxy->SetTextureInterface(GFrameScene);
-        GFrameSplitMatrix->Material = GFrameSceneProxy;
-        GFrameFullPanner->Material = GFrameSceneProxy;
 
         if (bResized && GFrameScene)
         {
@@ -1778,41 +1715,28 @@ namespace
             UHardwareShader* Distortion = Cast<UHardwareShader>(UObject::StaticFindObject(UHardwareShader::StaticClass(), ANY_PACKAGE, TEXT("FrameFX.FBFX.WorldDistortion")));
             if (Distortion)
             {
-                if (!GFrameWorkProxy)
-                {
-                    MakeFrameObject(GFrameWorkProxy);
-                    GFrameWorkProxy->USize = GFrameWork->Width;
-                    GFrameWorkProxy->VSize = GFrameWork->Height;
-                }
+                MakeFrameObject(GFrameWorkProxy);
+                // port: set at each new size, where both builds set it once
+                GFrameWorkProxy->USize = GFrameWork->Width;
+                GFrameWorkProxy->VSize = GFrameWork->Height;
                 GFrameWorkProxy->SetTextureInterface(GFrameWork);
                 Distortion->Textures[0] = GFrameWorkProxy;
-                Distortion->VSConstants[9].Value.X = GFrameWorkProxy->USize;
-                Distortion->VSConstants[9].Value.Y = GFrameWorkProxy->VSize;
             }
         }
 
-        if (GFrameHelmetGlass)
+        if (GFrameHelmetGlass && GFrameHelmetGlass->Diffuse != GFrameSceneProxy)
         {
-            UMaterial* Modifier = bSplit ? static_cast<UMaterial*>(GFrameSplitMatrix) : static_cast<UMaterial*>(GFrameFullPanner);
-            if (GFrameHelmetGlass->Diffuse != Modifier)
-            {
-                UFinalBlend* Blend = Cast<UFinalBlend>(UObject::StaticFindObject(UFinalBlend::StaticClass(), ANY_PACKAGE, TEXT("HUDTextures.Helmet.HelmetFinalBlend")));
-                GFrameHelmetGlass->Diffuse = Modifier;
-                GFrameHelmetGlass->Specular = Modifier;
-                GFrameHelmetGlass->Opacity = Modifier;
-                if (Blend)
-                    Blend->AlphaRef = 2.f;
-            }
+            GFrameHelmetGlass->Diffuse = GFrameSceneProxy;
+            GFrameHelmetGlass->Specular = GFrameSceneProxy;
+            GFrameHelmetGlass->Opacity = GFrameSceneProxy;
         }
-
-        if (GFrameScene && bSplit)
-            SetSplitMatrix(Viewport, GFrameSplitMatrix);
 
         if (bDistort && !GDistortionGrid)
             GDistortionGrid = new FDistortionGrid;
     }
 
-    // 0x001448fa. one blur pass from Source into Dest.
+    // 0x001448fa, pc (engine 0x10412d80): the taps are one source texel away, in coordinates from 0 to 1. one blur pass
+    // from Source into Dest.
     void FrameBlurPass(UFrameFX* FX, UViewport* Viewport, FRenderInterface* RI, FAuxRenderTarget* Source, FAuxRenderTarget* Dest)
     {
         static UProxyBitmapMaterial* SourceProxy = nullptr; // 0x0049f55c
@@ -1864,16 +1788,17 @@ namespace
         UHardwareShader* Shader = FX->ShaderBlur;
         for (INT i = 0; i < 4; i++)
             Shader->Textures[i] = SourceProxy;
-        Shader->VSConstants[4].Value.X = -1.f;
-        Shader->VSConstants[4].Value.Y = -1.f;
-        Shader->VSConstants[5].Value.X = 1.f;
-        Shader->VSConstants[5].Value.Y = -1.f;
-        Shader->VSConstants[6].Value.X = 1.f;
-        Shader->VSConstants[6].Value.Y = 1.f;
-        Shader->VSConstants[7].Value.X = -1.f;
-        Shader->VSConstants[7].Value.Y = 1.f;
+        const FLOAT TexelU = 1.f / Source->Width;
+        const FLOAT TexelV = 1.f / Source->Height;
+        Shader->VSConstants[4].Value.X = -TexelU;
+        Shader->VSConstants[4].Value.Y = -TexelV;
+        Shader->VSConstants[5].Value.X = TexelU;
+        Shader->VSConstants[5].Value.Y = -TexelV;
+        Shader->VSConstants[6].Value.X = TexelU;
+        Shader->VSConstants[6].Value.Y = TexelV;
+        Shader->VSConstants[7].Value.X = -TexelU;
+        Shader->VSConstants[7].Value.Y = TexelV;
         Shader->PSConstants[0].Value.W = Keep * 0.003921569f;
-        SetShaderTextureSizes(Shader);
 
         static FCanvasUtil Canvas(static_cast<FLOAT>(Dest->Width), static_cast<FLOAT>(Dest->Height), RI);
         Canvas.SetupCanvas(static_cast<FLOAT>(Dest->Width), static_cast<FLOAT>(Dest->Height), RI);
@@ -1927,7 +1852,6 @@ namespace
             return;
         }
 
-        SetShaderTextureSizes(Shader);
         Shader->Textures[0] = SourceProxy;
         FLOAT Target = GEngine->Client->BloomFilter;
         if (FX->ViewZone && FX->ViewZone->BloomEnable)
@@ -1957,7 +1881,7 @@ namespace
     // 0x00146514. walks the scene down the glow chain.
     void MipFrameFX(UFrameFX* FX, UViewport* Viewport, FRenderInterface* RI)
     {
-        RI->PushState(0x8000000e);
+        RI->PushState(0x80000000);
         FAuxRenderTarget* Source = (FX->FSAA && GFrameSceneAA) ? GFrameSceneAA : GFrameScene;
         FX->BloomEnabled = 0;
         FX->BlurMip = 0xff;
@@ -1995,7 +1919,8 @@ namespace
         RI->PopState(0);
     }
 
-    // 0x0014526c. accumulates the scene into the work target for this frame.
+    // 0x0014526c, pc (engine 0x10413690): neither the shader's constants nor the fallback's coordinates carry texture
+    // sizes. accumulates the scene into the work target for this frame.
     void AccumulateFrameFX(UFrameFX* FX, UViewport* Viewport, FRenderInterface* RI)
     {
         static UProxyBitmapMaterial* LastProxy = nullptr; // 0x0049f7d8
@@ -2003,7 +1928,7 @@ namespace
         static UVertexColor* Alpha = nullptr; // 0x0049f7d0
         static UShader* Fallback = nullptr; // 0x0049f7cc
 
-        RI->PushState(0x8000000e);
+        RI->PushState(0x80000000);
         SetFrameTarget(RI, GFrameWork);
         FAuxRenderTarget* Scene = (FX->FSAA && GFrameSceneAA) ? GFrameSceneAA : GFrameScene;
         const INT SceneW = Scene->Width;
@@ -2026,10 +1951,6 @@ namespace
             Fade = 1.f;
         const BYTE TileAlpha = static_cast<BYTE>(static_cast<INT>(static_cast<FLOAT>(Keep) * Fade + (1.f - Fade) * 255.f));
 
-        const FLOAT X1 = Viewport->Unknown88;
-        const FLOAT Y1 = Viewport->Unknown8C;
-        const FLOAT X2 = Viewport->Unknown88 + WorkW;
-        const FLOAT Y2 = Viewport->Unknown8C + WorkH;
         FLOAT U1 = 0.f;
         FLOAT V1 = 0.f;
         FLOAT U2 = SceneW;
@@ -2077,10 +1998,6 @@ namespace
             }
             if (Shader)
             {
-                Shader->VSConstants[18].Value.X = LastProxy->USize;
-                Shader->VSConstants[18].Value.Y = LastProxy->VSize;
-                Shader->VSConstants[19].Value.X = BlurProxy->USize;
-                Shader->VSConstants[19].Value.Y = BlurProxy->VSize;
                 Shader->VSConstants[0].Value = FPlane(FX->VisionModeFade, FX->VisionModeFade, FX->VisionModeFade, FX->VisionModeFade);
                 Shader->PSConstants[0].Value = FPlane(FX->VisionModeFade, FX->VisionModeFade, FX->VisionModeFade, FX->VisionModeFade);
                 Shader->VSConstants[1].Value.X = WorkW * 0.0078125f;
@@ -2106,22 +2023,14 @@ namespace
         if (!Material)
             Material = Fallback;
 
-        if (!Cast<UHardwareShader>(Material))
-        {
-            V2 = static_cast<FLOAT>(SceneH) * Y2;
-            U1 = static_cast<FLOAT>(SceneW) * X1;
-            V1 = static_cast<FLOAT>(SceneH) * Y1;
-            U2 = static_cast<FLOAT>(SceneW) * X2;
-        }
-
         const FLOAT MaterialW = Material->MaterialUSize();
         const FLOAT MaterialH = Material->MaterialVSize();
         if (Material->MaterialUSize() != WorkW || Material->MaterialVSize() != WorkH)
         {
-            U1 = (MaterialW * U1) / WorkW;
-            V1 = (MaterialH * Y1) / WorkH;
-            U2 = (MaterialW * X2) / WorkW;
-            V2 = (MaterialH * Y2) / WorkH;
+            U1 = (MaterialW * 0.f) / WorkW;
+            V1 = (MaterialH * 0.f) / WorkH;
+            U2 = (MaterialW * WorkW) / WorkW;
+            V2 = (MaterialH * WorkH) / WorkH;
         }
 
         if (!Client->NoDistort && GDistortionGrid && Cast<UHardwareShader>(Material))
@@ -2134,7 +2043,8 @@ namespace
         {
             static FCanvasUtil Canvas(static_cast<FLOAT>(WorkW), static_cast<FLOAT>(WorkH), RI);
             Canvas.SetupCanvas(static_cast<FLOAT>(WorkW), static_cast<FLOAT>(WorkH), RI);
-            Canvas.DrawTile(X1, Y1, X2, Y2, U1, V1, U2, V2, 0.f, Material, FColor(255, 255, 255, TileAlpha));
+            Canvas.DrawTile(0.f, 0.f, static_cast<FLOAT>(WorkW), static_cast<FLOAT>(WorkH), U1, V1, U2, V2, 0.f, Material,
+                FColor(255, 255, 255, TileAlpha));
             Canvas.Flush();
         }
 
@@ -2142,7 +2052,8 @@ namespace
         RI->PopState(0);
     }
 
-    // 0x001459f5. draws the work target to the screen.
+    // 0x001459f5, pc (engine 0x10413e50): one tile the size of the view, where the xbox drew a triangle twice its size.
+    // draws the work target to the screen.
     void PresentFrameFX(UFrameFX* FX, UViewport* Viewport, FRenderInterface* RI)
     {
         static UProxyBitmapMaterial* WorkProxy = nullptr; // 0x0049f8b0
@@ -2167,10 +2078,6 @@ namespace
         WorkProxy->USize = GFrameWork->Width;
         WorkProxy->VSize = GFrameWork->Height;
 
-        FLOAT U1 = 0.f;
-        FLOAT V1 = 0.f;
-        FLOAT U2 = GFrameWork->Width;
-        FLOAT V2 = GFrameWork->Height;
         UMaterial* Material = WorkProxy;
         if (UHardwareShader* Shader = FX->ShaderDraw)
         {
@@ -2200,21 +2107,13 @@ namespace
             Shader->PSConstants[2].Value.Y = ((Add >> 8) & 0xff) * Scale;
             Shader->PSConstants[2].Value.Z = (Add & 0xff) * Scale;
             Shader->PSConstants[2].Value.W = (Add >> 24) * Scale;
-            SetShaderTextureSizes(Shader);
             Material = Shader;
-        }
-        else
-        {
-            U1 = U2 * 0.f;
-            V1 = V2 * 0.f;
-            U2 = U2 * U2;
-            V2 = V2 * V2;
         }
 
         static FCanvasUtil Canvas(&Viewport->RenderTarget, RI);
         Canvas.SetupCanvas(&Viewport->RenderTarget, RI);
-        Canvas.DrawTile_TriHack(static_cast<FLOAT>(-Viewport->SizeX), 0.f, static_cast<FLOAT>(Viewport->SizeX),
-            static_cast<FLOAT>(Viewport->SizeY * 2), U1 - (U2 - U1), V1, U2, (V2 - V1) + V2, 0.f, Material,
+        Canvas.DrawTile(0.f, 0.f, static_cast<FLOAT>(Viewport->SizeX), static_cast<FLOAT>(Viewport->SizeY), 0.f, 0.f,
+            static_cast<FLOAT>(GFrameWork->Width), static_cast<FLOAT>(GFrameWork->Height), 0.f, Material,
             FColor(static_cast<BYTE>(Multiply), static_cast<BYTE>(Multiply >> 8), static_cast<BYTE>(Multiply >> 16), static_cast<BYTE>(Multiply >> 24)));
         Canvas.Flush();
     }

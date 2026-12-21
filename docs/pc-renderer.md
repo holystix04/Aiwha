@@ -125,22 +125,23 @@ black in fog, where the port uses the scene's fog colour. A single `ProjectorMat
   and off as the PC's multisample antialiasing render state did.
 - The frame effects themselves (bloom, blur, the glow extraction, the accumulation used for motion blur, the world
   and shield distortions, the vision modes with low-light vision, the scope and helmet glass) are `engine.dll`'s
-  `UFrameFX` and `UHelmet`, with hardware shaders from `FrameFX.utx` and `HUDTextures`. In the PC ledger these are
-  `review` rows (the same functions as the Xbox's with differences to read), plus `UFrameFX::SetPannerInfo`, which
-  is `new`. The port runs the Xbox's versions, which draw through its hardware shader translation.
-- Render targets are addressed in texels in the port, as the Xbox's linear textures were: a hardware shader
-  stage whose texture is a render target or a movie has its coordinates divided by the texture's size
-  (`Linear` in `FillHwConstants`, `u_vts` and `u_ts` in the OpenGL backend), and the Xbox's frame effects put
-  each texture's size in their vertex constants to match. The PC's Direct3D 8 has no such textures and addresses
-  everything from 0 to 1. Where PC code has already been ported, it is adapted: the shadow blur
-  (`UShadowBitmapMaterial::BlurShadow`, `engine.dll` `104fc8a0`) takes its taps one source texel away in texture
-  coordinates and writes no sizes, so the port writes the sizes and taps of one texel in texels, which samples the
-  same places.
-- Addressing render targets from 0 to 1 in the backend would not remove that adaptation without changing frames:
-  every other hardware shader that reads a render target is the Xbox's frame effects and helmet code, which put
-  texel sizes in their constants and rely on the division. The renderer cannot tell the shadow blur's draws from
-  theirs except by a flag the blur would have to set, which is an adaptation of the same size in another place. The
-  switch belongs with the port of the PC's `UFrameFX` and `UHelmet` (gap 8), when every reader moves at once.
+  `UFrameFX` and `UHelmet`, with hardware shaders from `FrameFX.utx` and `HUDTextures`. The PC ledger has every
+  function of the two compared, and the port follows the PC; nothing calls `UFrameFX::SetPannerInfo`. The shaders run
+  through the port's hardware shader translation.
+- Render targets are addressed from 0 to 1, as on the PC. The Xbox's were linear textures addressed in texels, so its
+  frame effects put each texture's size in their vertex constants, scaled the helmet glass's coordinates with a
+  modifier and gave their blur taps in texels. The PC writes none of that: the same constants are 1 in its packages,
+  the helmet glass reads the scene target itself, and the blurs' taps (`UFrameFX::BlurTarget`, `10412d80`, and the
+  shadow's, `104fc8a0`) are one over the source's size away.
+- A hardware shader's bump size goes into the bump matrix as it is, as on the PC (`d3ddrv.dll` `0x1000dbe0`). The Xbox
+  turned it into texels for a render target and stopped at 8, which held back the picture torn by a scavenger droid
+  drilling at the visor (`UVisionModeScavDrill`): it now tears as far as the package's settings say.
+- Only movie textures (format `0xd`) still have their coordinates divided by their size, in `Flatten` and through
+  `Linear` in `SubmitHw` (`u_vts` and `u_ts` in the OpenGL backend).
+- The frame targets, the camera's wide view and the 2D layout take their size from the viewport. Before, they took
+  the client's windowed size, as the Xbox did, which full screen need not have: the port starts full screen at the
+  desktop's size and keeps a 1024x768 window, so the world was drawn at 1024x768 in the 4:3 view and stretched over
+  the screen.
 - `Init` reads `CanDoDistortionEffects` from `[WinDrv.WindowsClient]`: 1 lets the vision modes use their full
   distortion shaders (`URenderDevice` `0x60`), -1 forbids them, anything else leaves what the card's caps decided.
   The port always allows them and does not read the key, which the release's ini does not set.
@@ -230,8 +231,8 @@ where this document says so.
 | `FPointLightMapSceneNode` (`10462b80`, `GetViewFrustum` `10464f80`), `FDirectionalLightMapSceneNode` (`10465580`, `104679d0`), `FLightMapSceneNode` (`10462290`, `FilterActor` `104629a0`, `Render` `104629d0`), `CalculateLeafLights` (`10469090`), `CalculateSurfaceLights` (`10469160`), `CalculateNodeLights` (`10469450`), `CreateLightMapTexture` (`10469a80`), `SetupSurfaceLightMap` (`10469bb0`) | 25,000 | Nothing, and the game needs nothing: they are the editor's BSP lighting build, reached only from `UModel::Illuminate` (`1046a960`, editor-only, PR #25). The game draws the light maps built into its maps |
 | `ATerrainInfo::Render` (`10543500`), `ATerrainInfo::UpdateDecorations` (`1053fd10`) | 10,813 | The Xbox's `RenderTerrain` and `RenderTerrainDecoLayers` (`src/Engine/Src/UnRenderLevel.cpp`), `ATerrainInfo::GenerateDecorations` (`UnTerrain.cpp`). Compared: the same but for wire views, now ported |
 | `AFluidSurfaceInfo::Render` (`1040bdd0`), `FillVertexBuffer` (`10408d10`), `SimpleFillVertexBuffer` (`10408b30`), `FillIndexBuffer` (`10407fe0`), `SimpleFillIndexBuffer` (`10407fa0`), `RebuildClampedBitmap` (`10409d20`) | 7,309 | The Xbox's `RenderFluidSurfaceActor` and `FFluidSurfaceVertexStream` (`UnRenderLevel.cpp`). Compared: the same but for wire views, now ported; `RebuildClampedBitmap` is the editor's |
-| `UFrameFX::SetPannerInfo` (`104116b0`) | 2,607 | The panners set up in `UpdateFrameFX` (`UnRender.cpp`) |
-| `UFrameFX::CreateRenderTarget` (`104122e0`), `UFrameFX::SetWorkingTarget` (`10412100`) | 301 | The Xbox's `UpdateFrameTarget` and `SetFrameTarget` (`UnRender.cpp`). They differ: see the gaps |
+| `UFrameFX::SetPannerInfo` (`104116b0`) | 2,607 | Nothing, and nothing is needed: no code of the PC's calls it |
+| `UFrameFX::CreateRenderTarget` (`104122e0`), `UFrameFX::SetWorkingTarget` (`10412100`) | 301 | Ported: `UpdateFrameTarget` and `BeginFrameScene` (`UnRender.cpp`) |
 | `FFrameGrid::FillVertexBuffer` (`103a7d30`), `FillIndexBuffer` (`103a7630`) | 3,258 | The Xbox's distortion grid, `FDistortionGrid` (`UnRender.cpp`) |
 | `FBspDrawList::Render` (`104b7ca0`), `FBspLightVertexStream::GetStreamData` (`104b60e0`) | 3,331 | The Xbox's BSP drawing in `UnRenderLevel.cpp`. Compared: the same, and the vertex is the PC's |
 | The filing of an actor's sections into the static mesh batches (`104c1b10`), and the batches' drawing (`104b2f50`, with the sorted indices of `104b28c0`) | 4,213 | The Xbox's `AddStaticMeshToBatches`, `RenderStaticMeshBatches` and `FSortedBatchIndices` (`UnRenderLevel.cpp`). Compared: the same |
@@ -271,15 +272,10 @@ in the sections above.
 6. Closed: **screenshots**. `shot` writes a PNG into the user's folder, where the PC wrote a BMP beside the game.
 7. Closed: **`SetCubeRenderTarget`** draws into a cube render target's face. Nothing in the port's engine calls it,
    so it has only been checked in the backend.
-8. **Texel addressing of render targets, and the frame effects' targets** (above). It works while the frame
-   effects are the Xbox's. The PC's `UFrameFX::CreateRenderTarget` (`104122e0`) makes each target the viewport's
-   size times the effect's scale, in format 5 with multisampling when the frame effects have FSAA, and pushes
-   state `0x80000000` to clear it; the Xbox's, which the port runs, takes the client's windowed size, format `0xd`
-   (a linear texture, which is what the renderer keys its texel addressing on) and `0x8000000e`. When the PC's
-   `UFrameFX` and `UHelmet` are ported, the targets, the renderer and the effects should move to the PC's 0 to 1
-   coordinates together, and the shadow blur's adaptation should go; addressing targets from 0 to 1 before then
-   would only move the adaptation (see "Render targets"). Motion blur's targets already follow the PC (the
-   viewport's size, PR #25).
+8. Closed: **render targets addressed from 0 to 1, and the frame effects' targets** (see "Render targets and the frame
+   effects"). The targets are the PC's (`UFrameFX::CreateRenderTarget`, `104122e0`): the viewport's size times the
+   effect's scale, in format 5. Two things show: the full screen picture is sharper, with the wide view on a wide
+   screen, and the view through a visor being drilled is torn much further, without the Xbox's limit of 8 texels.
 9. Closed: **the BSP vertex** is the PC's: `0x28` bytes with the surface's normal as a float vector
    (`UModel::BuildRenderData`, `engine.dll` `104605e0`). Nothing in the game's pictures depends on it.
 10. Closed: **mesh push buffers.** As on the PC, none are compiled: skeletal sections (`1050eaa0`), mesh particles
@@ -304,8 +300,16 @@ in the sections above.
 - `ReduceMouseLag`: from the code. It costs frame rate where the GPU is the limit: three maps run three at a time
   on an Intel UHD 630 averaged 29.8, 47.8 and 31.6 frames a second without it (`geo_03a`, `ras_02a`, `yyy_01b`) and
   27.6, 36.4 and 29.2 with it. `ReduceMouseLag=False` in `Aiwha.ini` turns it off, as on the PC.
-- The shadow blur on `geo_04c`: after the PC's taps came in (PR #21) the squad's shadows on the floor were gone;
-  with the adaptation above they are back, a little sharper than with the Xbox's taps. Checked by eye on frames.
+- The shadow blur on `geo_04c`: the squad's shadows on the floor look the same with the PC's own taps and targets
+  addressed from 0 to 1 as with the adaptation before it. By eye on frames.
+- The frame effects before and after the change to 0 to 1: the plain view, bloom at both qualities, the distortion
+  grid, FSAA at 4, low-light vision, the sniper scope, the sonic grenade's blast, the static of a dead visor and the
+  incapacitated view look alike. The view of a visor being drilled is torn further, as the PC's code has it (these last
+  two forced with a temporary change). By eye on frames of `geo_03a` and `ras_02a`; the PC's own picture could not be
+  compared.
+- Full screen at 1920x1080 with a 1024x768 window size, `geo_03a`: before, the world was drawn at 1024x768 and
+  stretched, with figures a third too wide; now it is drawn at the screen's size with more to see at the sides.
+  `SETRES` to 1280x720 and to 800x600 in play makes the targets again at each size (`ras_02a`).
 - Low-light vision on `ras_03c` and `yyy_04c`, the briefing holograms of `geo_01briefing`: draw, nothing plainly
   wrong.
 - FSAA: `AA 4` on `geo_03a` multisamples the frame with 4 samples and smooths its edges; in the graphics menu with

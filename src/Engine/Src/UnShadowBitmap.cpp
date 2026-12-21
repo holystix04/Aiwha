@@ -259,18 +259,8 @@ void UShadowBitmapMaterial::BlurShadow(UViewport* Viewport, FRenderInterface* RI
         // pc (engine 0x104fc8a0): four taps one source texel away, in texture coordinates, and the texture sizes
         // are not written into the vertex constants. the xbox's taps were 0.6 texels away, in the texel units of its
         // linear render targets, with each texture's size in its vertex constant.
-        // port: the port's renderer still addresses render targets in texels, as the xbox's linear textures were,
-        // since the frame effects rely on it until the pc's are ported (docs/pc-renderer.md). so the shader's scale
-        // constants get the source's size and the taps are one texel in texel units, which samples where the pc's
-        // normalised taps do. without this the renderer scales the pc's coordinates a second time and the blur reads
-        // one corner of the shadow.
-        for (INT i = 0; i < 4; i++)
-        {
-            HSMip->VSConstants[i].Value.X = (FLOAT)Source->Width;
-            HSMip->VSConstants[i].Value.Y = (FLOAT)Source->Height;
-        }
-        const FLOAT TexelU = 1.f;
-        const FLOAT TexelV = 1.f;
+        const FLOAT TexelU = 1.f / Source->Width;
+        const FLOAT TexelV = 1.f / Source->Height;
         HSMip->VSConstants[4].Value.X = -TexelU;
         HSMip->VSConstants[4].Value.Y = -TexelV;
         HSMip->VSConstants[5].Value.X = TexelU;

@@ -1145,14 +1145,9 @@ public:
             State.HwAlphaRef = Material->AlphaRef;
             State.HwSrcBlend = Material->SrcBlend;
             State.HwDestBlend = Material->DestBlend;
-            // as 0x0027023d's caller: a proxy's bump size counts in texels, at most 8
+            // pc (d3ddrv 0x1000dbe0): the bump size as it is. the xbox's (0x0027023d's caller) made a proxy's texels, at most 8
             for (INT i = 0; i < 4; i++)
-            {
-                FLOAT Size = Material->BumpSettings[i].BumpSize;
-                if (UProxyBitmapMaterial* Proxy = Cast<UProxyBitmapMaterial>(Material->Textures[i]))
-                    Size = Min(Proxy->USize * Size, 8.f);
-                State.HwBump[i] = Size;
-            }
+                State.HwBump[i] = Material->BumpSettings[i].BumpSize;
         }
         return 1;
     }
@@ -3294,7 +3289,7 @@ void FPortRenderInterface::SubmitHw(EPrimitiveType Type, INT NumPrimitives, cons
     {
         Hw.Textures[i] = ResolveHwStage(i, Hw.ClampU[i], Hw.ClampV[i]);
         FBaseTexture* Base = State.HwTextures[i] ? State.HwTextures[i]->GetRenderInterface() : nullptr;
-        Hw.Linear[i] = Base && (Base->GetRenderTargetInterface() || Base->GetFormat() == 13) ? 1 : 0;
+        Hw.Linear[i] = Base && Base->GetFormat() == 13 ? 1 : 0;
         Hw.BumpScale[i] = State.HwBump[i];
     }
     Hw.CubeStages = GetHwProgram(State.Hardware).CubeStages;

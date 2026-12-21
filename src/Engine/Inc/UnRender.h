@@ -274,3 +274,5 @@ void PortJoinParticles();
 void PortFlushOwnedModels();
 // the same, only when this emitter actor has an update on the worker; for script changing one emitter mid tick
 void PortJoinParticlesFor(class AEmitter* Owner);
+// port: width over height of the screen a view is on (UnRender.cpp)
+FLOAT PortScreenAspect(class UViewport* Viewport);
