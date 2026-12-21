@@ -927,3 +927,26 @@ void RunAiTrace(UViewport* Viewport)
         }
     }
 }
+
+// what an ai controller's pawn is about, on one line, for the autopilot's fallback lines (PortAutopilot.cpp): its
+// states, its script and that script's action, its goals, whom it fights and where it goes, and whether the level's
+// paths lead from it to another pawn
+FString PortAiDescribe(APawn* P, APawn* To)
+{
+    AController* C = P->Controller;
+    if (!C)
+        return TEXT("no controller");
+    ANavigationPoint* Mine = P->GetAnchor();
+    ANavigationPoint* His = To ? (To->CurrentLink ? To->CurrentLink->End : To->GetAnchor()) : nullptr;
+    UObject** State = TraceField<UObject*>(C, TEXT("CurrentState"));
+    UObject** Script = TraceField<UObject*>(C, TEXT("SequenceScript"));
+    UObject** Action = TraceField<UObject*>(C, TEXT("CurrentAction"));
+    FName* Event = Action && *Action ? TraceField<FName>(*Action, TEXT("ExternalEvent")) : nullptr;
+    FStateFrame* Frame = C->GetStateFrame();
+    return FString::Printf(TEXT("%s state=%s think=%s script=%s action=%s%s%s goals=[%s|%s|%s] target=%s goto=%s speed=%.0f physics=%d hidden=%d frozen=%d weapon=%s anchor=%s/%.0f paths to player=%d"),
+        C->GetClass()->GetName(), Frame && Frame->StateNode ? Frame->StateNode->GetName() : TEXT("none"), State && *State ? (*State)->GetClass()->GetName() : TEXT("none"),
+        Script ? NameOf(*Script) : TEXT("none"), Action && *Action ? (*Action)->GetClass()->GetName() : TEXT("none"), Event ? TEXT(" ") : TEXT(""), Event ? **Event : TEXT(""),
+        *Goals(C, TEXT("MainGoals")), *Goals(C, TEXT("SquadGoals")), *Goals(C, TEXT("ScriptedGoals")), NameOf(C->Enemy), NameOf(C->MoveTarget), P->Velocity.Size(), (INT)P->Physics,
+        (INT)P->bHidden, (INT)P->bStasis, P->Weapon ? P->Weapon->GetClass()->GetName() : TEXT("none"), NameOf(Mine), Mine ? (Mine->Location - P->Location).Size() : -1.f,
+        Mine && His ? P->Level->Reachable(Mine, His, P, 0) : -1);
+}
