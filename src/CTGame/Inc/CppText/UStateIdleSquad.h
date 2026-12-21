@@ -16,3 +16,5 @@
     UBOOL AddBactaGoal();
     // 0x00220ba8. name invented. true when the bot has a reserved node.
     UBOOL AddCoverGoal();
+    // pc (ctgame 0x1003c850): what was under way before the pause is dropped.
+    void OnResume() override { ClearGoals(); }

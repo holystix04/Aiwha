@@ -1827,6 +1827,14 @@ UBOOL UGOAL_GotoCautious::Replan()
     return 0;
 }
 
+// pc (ctgame 0x1002f510): as Goto's.
+void UGOAL_GotoCautious::Deactivate()
+{
+    Bot->MoveTarget = nullptr;
+    Bot->Stop();
+    UGoalObject::Deactivate();
+}
+
 BYTE UGOAL_GotoCautious::PreUpdate(FLOAT DeltaTime)
 {
     if (!Goal)

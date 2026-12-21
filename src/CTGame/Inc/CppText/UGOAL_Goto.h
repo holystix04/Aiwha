@@ -42,3 +42,5 @@
     BYTE PreUpdate(FLOAT DeltaTime) override;
     // 0x00213980. jumps to jump spots and perches, waits for a leader standing on the goal, then turns to match it.
     BYTE UpdateSelf(FLOAT DeltaTime) override;
+    // 0x00070552, one body for several goals there; pc (ctgame 0x1001c690).
+    AActor* GetSubject() const override { return Goal; }

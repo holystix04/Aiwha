@@ -26,3 +26,5 @@
     }
     // 0x00223c1a
     void OnActivate() override;
+    // pc (ctgame 0x100079f0): not latent, so the goals behind it start in the same update.
+    UBOOL IsLatent() const override { return 0; }

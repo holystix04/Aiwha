@@ -243,6 +243,15 @@ struct FAutopilot
         return Target->Location;
     }
 
+    // where to shoot at an actor. a prop's mesh can stand well away from its pivot (the consoles of GEO_01C are 180
+    // units off theirs), so a prop is shot in the middle of what it collides with
+    FVector SpotOn(AActor* Target)
+    {
+        if (Is(Target, "Prop") && Target->OctreeBox.IsValid)
+            return (Target->OctreeBox.Min + Target->OctreeBox.Max) * 0.5f;
+        return Target->Location + FVector(0, 0, Target->CollisionHeight * 0.4f);
+    }
+
     bool CanSee(AActor* Actor, const FVector& At)
     {
         FCheckResult Hit(1.f);
@@ -854,7 +863,7 @@ struct FAutopilot
 
         // aim: at the enemy in sight, else where it walks
         FRotator View = PC->Rotation;
-        AActor* Aim = Enemy && Alive(Enemy) ? Enemy : (Goal.Kind == FGoal::Kill && Alive(Goal.Target) && CanSee(Goal.Target, Goal.Target->Location) ? Goal.Target : nullptr);
+        AActor* Aim = Enemy && Alive(Enemy) ? Enemy : (Goal.Kind == FGoal::Kill && Alive(Goal.Target) && CanSee(Goal.Target, Is(Goal.Target, "Prop") ? SpotOn(Goal.Target) : Goal.Target->Location) ? Goal.Target : nullptr);
         // while it works something with its hands it looks at that, and god mode keeps it alive. Once it has ordered
         // the squad onto a marker and stepped back it fights again: the squad breaks off a marker to fight what
         // threatens it, and waits for that to be dealt with
@@ -862,7 +871,7 @@ struct FAutopilot
             Aim = nullptr;
         if (Aim)
         {
-            View = (Aim->Location + FVector(0, 0, Aim->CollisionHeight * 0.4f) - Eye()).Rotation();
+            View = (SpotOn(Aim) - Eye()).Rotation();
             Key(KEY_Fire, true);
             if (!FightSince)
                 FightSince = Now;
@@ -900,7 +909,7 @@ struct FAutopilot
         // near is near on the flat: a tracker point often hangs in the air or sits on a ledge above the walk
         const bool bThere = Goal.Kind != FGoal::Touch && Goal.Kind != FGoal::Exit &&
                             (Dist < Reach || (Goal.Kind == FGoal::Near && Flat < 260.f && fabsf(Target->Location.Z - Player->Location.Z) < 300.f)) &&
-                            (Goal.Kind != FGoal::Kill || CanSee(Target, Target->Location));
+                            (Goal.Kind != FGoal::Kill || CanSee(Target, Is(Target, "Prop") ? SpotOn(Target) : Target->Location));
 
         if (bThere && Goal.Kind == FGoal::Use)
         {

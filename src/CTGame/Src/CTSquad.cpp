@@ -353,8 +353,9 @@ BYTE ACTSquadNative::AssignStackingRole(APawn* Member)
         ACTBot* OtherBot = Cast<ACTBot>(OtherPawn->Controller);
         if (!OtherBot || OtherBot->ReservedNode != MyBot->ReservedNode)
             continue;
-        const FLOAT MyDist = MyBot->Enemy ? (MyBot->Enemy->Location - Member->Location).SizeSquared() : 1e10f;
-        const FLOAT OtherDist = OtherBot->Enemy ? (OtherBot->Enemy->Location - OtherPawn->Location).SizeSquared() : 1e10f;
+        // 1e20 with no enemy, further than any enemy is (pc: ctgame 0x100044b0).
+        const FLOAT MyDist = MyBot->Enemy ? (MyBot->Enemy->Location - Member->Location).SizeSquared() : 1e20f;
+        const FLOAT OtherDist = OtherBot->Enemy ? (OtherBot->Enemy->Location - OtherPawn->Location).SizeSquared() : 1e20f;
         if (OtherDist <= MyDist)
         {
             SquadMembers[i].CombatRole = 2;
@@ -1646,7 +1647,7 @@ void ACTSquadNative::ReviveOrder(APawn* Incapacitated)
         return;
     }
     Medic->PlayOwnedCue(0x68, 2.f);
-    AddSquadGoal(Medic, 1.f, new(GetOuter()) UGOAL_HealOther(Incapacitated), SquadLeader, 0, 1);
+    AddSquadGoal(Medic, 1.f, new(UObject::GetTransientPackage()) UGOAL_HealOther(Incapacitated), SquadLeader, 0, 1);
 }
 
 // 0x001ff80e

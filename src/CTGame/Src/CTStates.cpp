@@ -149,6 +149,21 @@ void UStateSquad::OnSetup()
     Goals = Bot->SquadGoals;
 }
 
+// pc (ctgame 0x10041460): as the marker state's. the xbox linker keeps one copy for both.
+UBOOL UStateSquad::OnShutdown()
+{
+    Bot->EnableBotCombat(0);
+    Goals->Suspend();
+    return 1;
+}
+
+// pc (ctgame 0x10041480): as the marker state's. a finished heal, bacta or tether goal leaves the squad's assignments.
+void UStateSquad::GoalDeletionCallback(UGoalObject* Goal)
+{
+    if (Bot->Pawn->Squad)
+        static_cast<ACTSquadNative*>(Bot->Pawn->Squad)->GoalDeletionCallback(Goal);
+}
+
 FLOAT UStateSquad::EstimateUtility(ACTBot* InBot, const ULocalSituation* Situation)
 {
     return Goals->Head ? Goals->Head->Utility : PriorityNoGoals;
@@ -1153,6 +1168,16 @@ FColor UStateAbstractAttack::DebugColor() const
     return Color;
 }
 
+FColor UStateDispensing::DebugColor() const
+{
+    return FColor(0, 0, 0xff, 0xff);
+}
+
+FColor UStateShutdown::DebugColor() const
+{
+    return FColor(0, 0, 0xff, 0xff);
+}
+
 bool UStateTurretAttack::ModifySquadActionInfo(INT& IconX, INT& IconY, FString& Info)
 {
     ASquadMarker* Marker = Bot->Pawn->SquadMarker;
@@ -1280,7 +1305,8 @@ UBOOL UStateSquadAttack::OnActivate()
     Bot->SetPawnIdle(2);
     Bot->SetFocus(Bot->Enemy);
     Bot->EnableTurning(1, 1, 0);
-    Goals->Clear();
+    // the gestures stop (pc: ctgame 0x10041570)
+    Bot->GestureGoals->Clear();
     APawn* P = Bot->Pawn;
     // squad slot 0x1f0
     if (ACTSquadNative* Squad = Cast<ACTSquadNative>(P->Squad))

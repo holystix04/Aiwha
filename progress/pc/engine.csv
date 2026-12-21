@@ -2345,7 +2345,7 @@ address,size,status,xbox,how,name
 10329740,100,same,000f8496,calls,ASquad::GetMember(class UClass *) const
 103297b0,169,same,000f9d66,name,"ASquad::FindBanter(class APawn *, unsigned char)"
 10329860,147,same,000f85cd,name,"ASquad::IsRedundantCue(class APawn *, unsigned char, class UObject *)"
-10329900,76,same,000f8657,name,ASquad::RemoveVoiceLinesRegardingSubject(class UObject *)
+10329900,76,same,000f8657,"name; reviewed: as the xbox, which also sets the line's TimeMustPlayBy to 0; ours cleared its Sound, now fixed",ASquad::RemoveVoiceLinesRegardingSubject(class UObject *)
 10329950,51,unused,,nothing reaches it,FUN_10329950
 10329990,300,inline,,inlined into ASquad::PostBeginPlay on the Xbox,TArray::Realloc
 10329a90,20,library,,,Catch@10329a90
