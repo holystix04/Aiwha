@@ -95,6 +95,9 @@ CALL = re.compile(r"(->|\.|::)?\s*\b([A-Za-z_]\w*)\s*(?:<[^<>;{}()]*>)?\s*\(")
 # DECLARE_CLASS(Class, Super, ...) or class Class : public Super
 PARENT = re.compile(r"\bDECLARE_(?:ABSTRACT_)?CLASS\(\s*(\w+)\s*,\s*(\w+)|"
                     r"\b(?:class|struct)\s+(?:\w+_API\s+)?(\w+)\s*:\s*(?:public\s+)?(\w+)")
+# a named constant: const FLOAT MinNodeSize = 100.f; or const FPlane Bounds(0.f, 0.f, 0.f, 262144.f);
+CONST = re.compile(r"\b(?:static\s+)?const(?:expr)?\s+(?:static\s+)?[A-Za-z_][\w:]*\s+([A-Za-z_]\w*)\s*"
+                   r"(?:=\s*([^;{}()]+|[A-Za-z_]\w*\([^;{}()]*\))|\(([^;{}()]*)\))\s*;")
 # helpers the Xbox calls by a name our source spells another way
 CALLEE_ALIASES = {"ZeroBox": {"FBox"}}
 QCALL = re.compile(r"(?<![\w:])((?:[A-Za-z_]\w*\s*::\s*)+[A-Za-z_]\w*)\s*\(")
@@ -269,6 +272,7 @@ class Source:
         self.stray = []                             # (file, line, text) of address lines above another
         self.macros = {}
         self.parent = {}                            # class -> the class it derives from
+        self.consts = collections.defaultdict(str)  # name of a named constant -> its initialisers
         self.headers = {}
         for path in src.rglob("*.h"):
             self.headers.setdefault(path.name, path)
@@ -309,6 +313,10 @@ class Source:
             k = bisect.bisect_right(marks, pos) - 1
             return states[k] if k >= 0 else (False, cls_file)
 
+        # named constants outside any body (a body's own are in its text already)
+        for m in CONST.finditer(code):
+            if not context(m.start())[0]:
+                self.consts[m.group(1)] += " " + (m.group(2) or m.group(3))
         by_open = {s.start: s for s in sc}
         # every function definition outside a body, for looking declarations up
         for s in sc:
@@ -748,11 +756,15 @@ class Check:
         xall_f = xfloats | {r6(float(v)) for v in xints if abs(v) < 1 << 24} | xbelow_floats
         xall_i = xints | xbelow_ints | {int(v) for v in xfloats if v == int(v) and abs(v) < 1 << 31}
         ints, floats = (set(v) for v in body.numbers())
+        named = set()                               # what a named constant at file scope holds
         for i in idents:
             if i in src.macros:
                 mi, mf = our_numbers(src.macros[i])
                 ints |= {v for v in mi if abs(v) > 16}
                 floats |= mf
+            if i in src.consts:
+                mi, mf = our_numbers(src.consts[i])
+                named |= mf | {float(v) for v in mi}
         for c in sorted(ints):
             if -16 <= c <= 16 or c in (255, 65535):
                 continue
@@ -777,7 +789,8 @@ class Check:
                 continue
             out("constant", "ours", f"{v:g}")
         our_f = set()
-        allf = floats | {float(c) for c in ints} | below_floats | {float(c) for c in below_ints}
+        # a named constant can be read from memory where it is used, so its value only answers the Xbox's
+        allf = floats | {float(c) for c in ints} | below_floats | {float(c) for c in below_ints} | named
         for v in allf:
             our_f |= float_forms(v)
         for v in sorted(xfloats):
