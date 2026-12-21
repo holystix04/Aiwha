@@ -43,8 +43,10 @@ A PC class our source has under another name is listed in progress/pc/classes.cs
 note); each virtual the PC class itself defines must then be defined on ours, under the PC's
 name or with the Xbox address it pairs with noted on it.
 progress/pc/overrides.csv (binary, address, note) settles a PC override ours does not need,
-with the reason; every run of the ledger counts the rest in its summary (and so in README.md)
-and lists them on stderr, so a lost override cannot come back unnoticed.
+with the reason. Every run of the ledger counts the rest in its summary (and so in README.md),
+lists them, and ends with an error while there are any, after writing its files, so a lost
+override cannot come back unnoticed; an overrides.csv row that no longer matches one is an
+error too.
 """
 
 import bisect
@@ -1613,7 +1615,7 @@ def main():
             print(f"lost override: {bn} {cls} slot 0x{4 * slot:x} {method} {pbn},{pa:08x}", file=sys.stderr)
         for bn, a in stale:
             print(f"overrides.csv settles {bn},{a:08x}, which is no longer a lost override", file=sys.stderr)
-        print("warning: lost overrides: write them, or settle them in progress/pc/overrides.csv", file=sys.stderr)
+        sys.exit("error: lost overrides: write them, or settle them in progress/pc/overrides.csv")
 
 
 def show(ledger, b, a):

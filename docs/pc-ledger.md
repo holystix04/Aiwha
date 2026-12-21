@@ -340,9 +340,11 @@ or with its Xbox address noted there.
 
 `progress/pc/overrides.csv` settles the rest that the game does not need, with the reason.
 Every run of the ledger counts what is left in its summary, so the count also lands in
-README.md, and lists each one on stderr.
+README.md. While any are left, the run lists them and ends with an error after writing its
+files. A row of `overrides.csv` that no longer matches a lost override is an error too.
 
-The first run found 76: 61 in `engine.dll`, 5 in `core.dll` and 10 in the game DLLs.
+The first run found 76: 61 in `engine.dll`, 5 in `core.dll` and 10 in the game DLLs. Now
+none are left.
 - `engine.dll`: 21 were written. Three of them changed what the game does:
   - `USoundMultiple::Destroy` unregistered the multisound. Its handle is its rendered
     member's, so this freed that member's buffer.
@@ -355,6 +357,10 @@ The first run found 76: 61 in `engine.dll`, 5 in `core.dll` and 10 in the game D
   code compiled twice.
 - `core.dll`: `FArchiveCountMem::GetResourceObject` was written; OBJ MEM had been counting
   no render resources. The three `Link`s and `UPackage::Destroy` are settled.
+- The game DLLs: #56 wrote six (`UStateMarkerAttack::OnResume`, three `OnShutdown`s,
+  `UStateBerserk::ProcessStimulus`, `UxUtil::LanguageChange`). Two are settled, and
+  `AMenuBase::NativeDrawMenu` is noted on ours. `UStateMarkerAttack::DebugColor` turned out
+  to be the base's code compiled again.
 
 72 PC classes with a vtable were left out at first, because our source declares no class
 of that name with a base the check could compare against:
