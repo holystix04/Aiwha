@@ -579,7 +579,7 @@ fragment float4 fsmain(VOut i [[stage_in]], constant float4* c [[buffer(0)]], co
     (void)m;
 )";
     OutSource += PixelBody;
-    OutSource += R"(    if (alphaRef >= 0.0 && r[0].a < alphaRef)
+    OutSource += R"(    if (alphaRef >= 0.0 && r[0].a <= alphaRef)
         discard_fragment();
     return r[0];
 }

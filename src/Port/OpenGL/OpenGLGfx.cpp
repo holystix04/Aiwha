@@ -75,11 +75,10 @@ bool LoadFunctions()
 
 const char* const GFixedVertex = R"(#version 450 core
 // the fixed function vertex work. flags0: colour source, lit, static add, lights. flags1: terrain, projector mode,
-// projector fade, cube reflection. flags2: cube, diffuse, specular and coordinate generators. flags3: coordinates to
-// reflection, coordinate split.
-layout(std140, binding = 0) uniform VU { mat4 m; vec4 tint; vec4 uvs[20]; ivec4 vflags; };
+// projector fade. flags2: diffuse, specular and coordinate generators, coordinate split.
+layout(std140, binding = 0) uniform VU { mat4 m; vec4 tint; vec4 uvs[22]; ivec4 vflags; };
 layout(std140, binding = 1) uniform WU { mat4 l2w; mat4 l2c; mat4 c2w; vec4 eye; vec4 gcolor; vec4 amb; ivec4 flags0; ivec4 flags1;
-    ivec4 flags2; ivec4 flags3; vec4 terrain[6]; vec4 proj[6]; vec4 gen[16]; vec4 envuv[2]; vec4 lights[80]; };
+    ivec4 flags2; vec4 terrain[6]; vec4 proj[6]; vec4 gen[12]; vec4 lights[80]; };
 layout(location = 0) in vec4 a_pos;
 layout(location = 1) in vec4 a_normal;
 layout(location = 2) in vec4 a_diffuse;
@@ -87,7 +86,7 @@ layout(location = 3) in vec4 a_specular;
 layout(location = 4) in vec4 a_uv;
 layout(location = 5) in vec4 a_uv2;
 layout(location = 6) in vec4 a_proj;
-out V { vec4 color; vec2 uv; vec2 uv2; vec2 uvB; vec2 uvM; vec2 uvE; vec2 uvEM; vec2 uvCM; vec3 refl; float viewW; vec3 proj; vec2 grad;
+out V { vec4 color; vec2 uv; vec2 uv2; vec2 uvB; vec2 uvM; vec2 uvE; vec2 uvEM; vec2 uvE2; vec2 uvX; float viewW; vec3 proj; vec2 grad;
     float atten; vec2 uvD; vec2 uvO; vec3 env; vec2 uvBump; vec3 senv; vec2 uvSM; vec2 uvT1; vec2 uvT2; } o;
 bool has(int i) { return (vflags.x & (1 << i)) != 0; }
 vec3 safeNormal(vec3 v) { float l = dot(v, v); return l < 1e-8 ? vec3(0.0) : v * inversesqrt(l); }
@@ -146,8 +145,6 @@ void main()
         }
         c.rgb = min(sum, vec3(1.0));
     }
-    if (flags3.z != 0)
-        c.a = 1.0;
     o.color = c * tint;
 
     vec2 uv = has(4) ? a_uv.xy : vec2(0.0);
@@ -180,43 +177,26 @@ void main()
     vec3 cn = safeNormal((l2c * normal).xyz);
     vec3 inc = safeNormal(cpos);
     vec3 crefl = inc - cn * (2.0 * dot(inc, cn));
-    vec3 refl = vec3(0.0);
-    if (flags1.w != 0)
-    {
-        if (flags2.x != 0)
-            refl = genVec(0, cn, crefl);
-        else
-        {
-            vec3 tv = safeNormal((l2w * local).xyz - eye.xyz);
-            vec3 wn = safeNormal((l2w * normal).xyz);
-            refl = tv - wn * (2.0 * dot(tv, wn));
-        }
-    }
-    o.env = flags2.y != 0 ? genVec(1, cn, crefl) : vec3(0.5, 0.5, 0.0);
-    o.senv = flags2.z != 0 ? genVec(2, cn, crefl) : vec3(0.5, 0.5, 0.0);
-    if (flags2.w != 0)
-    {
-        vec2 st = genVec(3, cn, crefl).xy;
-        if (flags3.x != 0)
-            refl = vec3(envuv[0].x * st.x + envuv[0].z * st.y + envuv[1].x, envuv[0].y * st.x + envuv[0].w * st.y + envuv[1].y, 0.0);
-        else
-            uv = st;
-    }
+    o.env = flags2.x != 0 ? genVec(0, cn, crefl) : vec3(0.5, 0.5, 0.0);
+    o.senv = flags2.y != 0 ? genVec(1, cn, crefl) : vec3(0.5, 0.5, 0.0);
+    if (flags2.z != 0)
+        uv = genVec(2, cn, crefl).xy;
 
     vec3 t = vec3(uv, 1.0);
-    vec3 tBase = flags3.y == 1 ? vec3(uv2, 1.0) : t;
-    vec3 tSecond = flags3.y == 2 ? vec3(uv2, 1.0) : t;
+    vec3 tBase = (flags2.w & 1) != 0 ? vec3(uv2, 1.0) : t;
+    vec3 tSecond = (flags2.w & 2) != 0 ? vec3(uv2, 1.0) : t;
+    vec3 tOuter = (flags2.w & 4) != 0 ? vec3(uv2, 1.0) : t;
     o.uv = vec2(dot(tBase, uvs[0].xyz), dot(tBase, uvs[1].xyz));
     o.uvB = vec2(dot(tSecond, uvs[2].xyz), dot(tSecond, uvs[3].xyz));
     o.uvM = vec2(dot(t, uvs[4].xyz), dot(t, uvs[5].xyz));
     o.uvE = vec2(dot(t, uvs[6].xyz), dot(t, uvs[7].xyz));
     o.uvEM = vec2(dot(t, uvs[8].xyz), dot(t, uvs[9].xyz));
-    o.uvCM = vec2(dot(t, uvs[10].xyz), dot(t, uvs[11].xyz));
+    o.uvE2 = vec2(dot(t, uvs[10].xyz), dot(t, uvs[11].xyz));
     o.uvD = vec2(dot(t, uvs[12].xyz), dot(t, uvs[13].xyz));
     o.uvO = vec2(dot(t, uvs[14].xyz), dot(t, uvs[15].xyz));
     o.uvBump = vec2(dot(t, uvs[16].xyz), dot(t, uvs[17].xyz));
     o.uvSM = vec2(dot(t, uvs[18].xyz), dot(t, uvs[19].xyz));
-    o.refl = refl;
+    o.uvX = vec2(dot(tOuter, uvs[20].xyz), dot(tOuter, uvs[21].xyz));
     o.viewW = pos.w;
     o.uv2 = uv2;
     // modifiers apply before the per pixel divide, so they scale the homogeneous coordinate
@@ -230,7 +210,8 @@ void main()
 // programs made for each set of them (FixedVariant), where the compiler leaves out what a draw does not use: alpha
 // testing above all, whose discard would otherwise keep every draw from testing depth before shading
 const char* const GFixedFragment = R"(
-layout(std140, binding = 2) uniform FU { ivec4 f[10]; vec4 g0; vec4 fogColor; vec4 g1; vec4 g2; vec4 emissive; vec4 modifierColor; };
+layout(std140, binding = 2) uniform FU { ivec4 f[10]; vec4 g0; vec4 fogColor; vec4 g1; vec4 g2; vec4 color1; vec4 color2;
+    vec4 emissive1; vec4 emissive2; vec4 modifierColor; };
 #define alphaRef g0.x
 #define combineScale g0.y
 #define fogStart g0.z
@@ -242,34 +223,52 @@ layout(std140, binding = 2) uniform FU { ivec4 f[10]; vec4 g0; vec4 fogColor; ve
 #define sBumpScale g2.x
 #define sLumaScale g2.y
 #define sLumaOffset g2.z
+#define opacityConstant g2.w
 layout(binding = 0) uniform sampler2D t;
 layout(binding = 1) uniform sampler2D lm;
 layout(binding = 2) uniform sampler2D t2;
 layout(binding = 3) uniform sampler2D mt;
 layout(binding = 4) uniform sampler2D et;
 layout(binding = 5) uniform sampler2D emt;
-layout(binding = 6) uniform samplerCube ct;
-layout(binding = 7) uniform sampler2D cmt;
+layout(binding = 6) uniform sampler2D et2;
+layout(binding = 7) uniform sampler2D xt;
 layout(binding = 8) uniform sampler2D gt;
-layout(binding = 9) uniform sampler2D st;
-layout(binding = 10) uniform sampler2D dt;
-layout(binding = 11) uniform sampler2D ot;
-layout(binding = 12) uniform sampler2D det;
-layout(binding = 13) uniform samplerCube dct;
-layout(binding = 14) uniform sampler2D bt;
-layout(binding = 15) uniform sampler2D sst;
-layout(binding = 16) uniform samplerCube sct;
-layout(binding = 17) uniform sampler2D smt;
-layout(binding = 18) uniform sampler2D tl1;
-layout(binding = 19) uniform sampler2D tl2;
-layout(binding = 20) uniform sampler2D tm1;
-layout(binding = 21) uniform sampler2D tm2;
-in V { vec4 color; vec2 uv; vec2 uv2; vec2 uvB; vec2 uvM; vec2 uvE; vec2 uvEM; vec2 uvCM; vec3 refl; float viewW; vec3 proj; vec2 grad;
+layout(binding = 9) uniform sampler2D dt;
+layout(binding = 10) uniform sampler2D ot;
+layout(binding = 11) uniform sampler2D det;
+layout(binding = 12) uniform samplerCube dct;
+layout(binding = 13) uniform sampler2D bt;
+layout(binding = 14) uniform sampler2D sst;
+layout(binding = 15) uniform samplerCube sct;
+layout(binding = 16) uniform sampler2D smt;
+layout(binding = 17) uniform sampler2D tl1;
+layout(binding = 18) uniform sampler2D tl2;
+layout(binding = 19) uniform sampler2D tm1;
+layout(binding = 20) uniform sampler2D tm2;
+in V { vec4 color; vec2 uv; vec2 uv2; vec2 uvB; vec2 uvM; vec2 uvE; vec2 uvEM; vec2 uvE2; vec2 uvX; float viewW; vec3 proj; vec2 grad;
     float atten; vec2 uvD; vec2 uvO; vec3 env; vec2 uvBump; vec3 senv; vec2 uvSM; vec2 uvT1; vec2 uvT2; } v;
 out vec4 o_color;
 vec3 fog(vec3 c)
 {
     return mix(fogColor.rgb, c, clamp((fogEnd - v.viewW) / max(fogEnd - fogStart, 0.001), 0.0, 1.0));
+}
+vec4 sat(vec4 c)
+{
+    return clamp(c, 0.0, 1.0);
+}
+// a combiner's colour operation. m is its mask; a colour whose alpha scales the other is b for the last one
+vec3 combine(int op, vec4 a, vec4 b, float m)
+{
+    switch (op)
+    {
+    case 1: return b.rgb;
+    case 2: return a.rgb * b.rgb;
+    case 3: return a.rgb + b.rgb;
+    case 4: return b.rgb - a.rgb;
+    case 5: return mix(a.rgb, b.rgb, m);
+    case 6: return b.rgb + a.rgb * b.a;
+    default: return a.rgb;
+    }
 }
 void main()
 {
@@ -288,99 +287,93 @@ void main()
             else if (projBase == 4)
                 rgb = p.rgb * b.rgb * 4.0;
         }
-        vec3 fade = vec3(v.atten) * v.color.rgb;
-        float fadeAlpha = v.atten * v.color.a;
-        int stages = 1;
-        if (hasGradient != 0)
+        // each fade is a stage of its own, by an alpha: the vertex's (a static projector's), the gradient's, that of
+        // the surface under it, and the angle to the surface
+        vec4 fade = vec4(v.color.a, hasGradient != 0 ? texture(gt, v.grad).a : 1.0, opacityMode == 1 ? texture(ot, v.uvO).a : 1.0, v.atten);
+        for (int k = 0; k < 4; k++)
         {
-            vec4 g = texture(gt, v.grad);
-            fade *= g.rgb;
-            fadeAlpha *= g.a;
-            stages = 2;
+            if (projFB == 2)
+                alpha *= fade[k];
+            else if (projFB == 3)
+                rgb *= fade[k];
+            else if (projFB != 4)
+                rgb = mix(vec3(0.5), rgb, fade[k]);
+            else if ((projFades & (1 << k)) != 0)
+                rgb = clamp(rgb * fade[k] * 2.0, 0.0, 1.0);
         }
-        if (projFB == 2)
-            alpha *= fadeAlpha;
-        else if (projFB == 3)
-            rgb *= fade;
-        else if (projFB == 4)
-        {
-            rgb *= fade * float(stages) * 2.0;
-            alpha *= fadeAlpha;
-        }
-        else
-            rgb = mix(vec3(0.5), rgb, fade);
         vec4 result = vec4(rgb, alpha);
         if (useFog != 0)
             result.rgb = fog(result.rgb);
-        if (alphaTest && result.a < alphaRef)
+        if (alphaTest && result.a <= alphaRef)
             discard;
         o_color = result;
         return;
     }
-    vec4 c = v.color;
-    float baseAlpha = 1.0;
-    float emission = 0.0;
-    vec3 unlit = vec3(0.0);
-    if (hasTex != 0)
+    // the driver's texture stages in its order (d3ddrv 0x1000a310, 0x10013360, 0x100114e0): each one ends at one
+    vec4 light = v.color;
+    if (modulate2x == 1)
+        light.rgb *= 2.0;
+    vec4 c;
+    if (combineOp >= 0)
     {
-        vec4 a = baseCube != 0 ? texture(dct, v.env) : texture(t, v.uv);
-        baseAlpha = a.a;
-        if (combineOp >= 0)
+        vec4 a = color1, b = color2;
+        if (hasTex != 0)
+            a *= baseCube != 0 ? texture(dct, v.env) : texture(t, v.uv);
+        if (hasBase != 0)
+            b *= texture(t2, v.uvB);
+        // the first input through the stages is the current colour, whose alpha the mask may be
+        vec4 first = combineSwap != 0 ? b : a;
+        if (maskSource == 3 && invertMask != 0)
+            first.a = 1.0 - first.a;
+        if (combineLight == 1)
+            first = sat(first * light);
+        if (combineSwap != 0)
+            b = first;
+        else
+            a = first;
+        float m = maskSource == 1 ? v.color.a : maskSource == 2 ? maskConstant : first.a;
+        if (maskSource == 0)
         {
-            vec4 b = texture(t2, v.uvB);
-            vec4 m = v.color;
-            if (maskSource == 2)
-                m = vec4(maskConstant);
-            else if (maskSource == 3)
-                m = a;
-            else if (maskSource == 0)
-            {
-                m = hasMask != 0 ? texture(mt, v.uvM) : vec4(1.0);
-                if (invertMask != 0)
-                    m = 1.0 - m;
-            }
-            vec3 rgb = a.rgb;
-            switch (combineOp)
-            {
-            case 1: rgb = b.rgb; break;
-            case 2: rgb = a.rgb * b.rgb; break;
-            case 3: rgb = a.rgb + b.rgb; break;
-            case 4: rgb = a.rgb - b.rgb; break;
-            case 5: rgb = mix(a.rgb, b.rgb, m.a); break;
-            case 6: rgb = a.rgb + b.rgb * m.a; break;
-            case 7: rgb = m.rgb; break;
-            default: break;
-            }
-            float alpha = m.a;
-            switch (alphaOp)
-            {
-            case 1: alpha = a.a * b.a; break;
-            case 2: alpha = a.a + b.a; break;
-            case 3: alpha = a.a; break;
-            case 4: alpha = b.a; break;
-            case 5: alpha = mix(a.a, b.a, m.a); break;
-            default: break;
-            }
-            a = vec4(rgb * combineScale, alpha);
-            emission = m.a;
-            unlit = a.rgb;
+            m = hasMask != 0 ? texture(mt, v.uvM).a : 1.0;
+            if (invertMask != 0)
+                m = 1.0 - m;
         }
+        c.rgb = combine(combineOp, a, b, m) * combineScale;
+        switch (alphaOp)
+        {
+        case 1: c.a = a.a * b.a; break;
+        case 2: c.a = a.a + b.a; break;
+        case 3: c.a = a.a; break;
+        case 4: c.a = b.a; break;
+        case 5: c.a = mix(a.a, b.a, m); break;
+        default: c.a = m; break;
+        }
+        c = sat(c);
+        if (hasOuter != 0)
+            c *= texture(xt, v.uvX);
+        if (combineLight == 0)
+            c.rgb *= light.rgb;
+    }
+    else if (hasTex != 0)
+    {
+        c = baseCube != 0 ? texture(dct, v.env) : texture(t, v.uv);
         if (particleMode == 2)
         {
-            a = mix(a, texture(t, v.uv2), v.color.a);
-            c.a = 1.0;
+            c = mix(c, texture(t, v.uv2), v.color.a);
+            light.a = 1.0;
         }
         else if (particleMode == 1)
         {
-            a.rgb = mix(v.color.rgb, a.rgb, v.color.a);
-            c.rgb = vec3(1.0);
+            c.rgb = mix(v.color.rgb, c.rgb, v.color.a);
+            light.rgb = vec3(modulate2x == 1 ? 2.0 : 1.0);
         }
-        if (hasOpacity != 0 || ignoreTexAlpha != 0)
-            a.a = 1.0;
-        c *= a;
+        else if (sMaskFromBase == 2)
+            light.a = c.a;
+        c *= light;
     }
-    if (hasOpacity != 0)
-        c.a *= texture(ot, v.uvO).a;
+    else
+        c = light;
+    c = sat(c);
     if (terrainWeight == 3 || (terrainWeight == 1 && terrainLayers > 0))
     {
         // up to three terrain layers a pass, each times its weight, summed under the vertex colour. as the passes of
@@ -398,7 +391,7 @@ void main()
             sum += textureGrad(tl1, v.uvT1, g1x, g1y).rgb * w1;
         if (w2 > 0.0)
             sum += textureGrad(tl2, v.uvT2, g2x, g2y).rgb * w2;
-        c.rgb = v.color.rgb * sum;
+        c.rgb = light.rgb * sum;
     }
     else if (terrainWeight != 0 && hasMask != 0)
     {
@@ -406,14 +399,35 @@ void main()
         if (terrainWeight == 1)
             c.rgb *= w;
         else
-            c.a *= w;
+            c.a = terrainWeight == 4 ? texture(t, v.uv).a * w : w;
     }
     if (hasLightmap != 0)
-        c.rgb *= texture(lm, v.uv2).rgb;
-    if (modulate2x != 0)
-        c.rgb *= 2.0;
-    if (maskEmission != 0)
-        c.rgb = mix(c.rgb, unlit, emission);
+        c.rgb *= texture(lm, v.uv2).rgb * (modulate2x == 2 ? 2.0 : 1.0);
+    c = sat(c);
+    // a shader's opacity replaces the alpha
+    if (opacityMode == 1)
+        c.a = texture(ot, v.uvO).a;
+    else if (opacityMode == 2)
+        c.a = opacityConstant;
+    else if (opacityMode == 3)
+        c.a = v.color.a;
+    if (modifier == 1)
+        c = sat(c * modifierColor);
+    // a masked self illumination: over the colour here, or a pass of its own, which the stages after this one are in
+    vec4 under = c;
+    if (selfIllum != 0)
+    {
+        vec4 e = emissive1, e2 = emissive2;
+        if (hasEmissive != 0)
+            e *= texture(et, v.uvE);
+        if (hasEmissive2 != 0)
+            e2 *= texture(et2, v.uvE2);
+        c = sat(vec4(combine(emissiveOp, e, e2, e.a), texture(emt, v.uvEM).a));
+        if (selfIllum == 1)
+            c.rgb = mix(under.rgb, c.rgb, c.a);
+    }
+    if (hasDetail != 0)
+        c.rgb = clamp(c.rgb * texture(dt, v.uvD).rgb * 2.0, 0.0, 1.0);
     if (hasDEnv != 0)
     {
         // a bump map moves the env map's coordinates by its signed (du, dv) and scales it by its luminance
@@ -421,7 +435,7 @@ void main()
         vec3 e = dEnvCube != 0 ? texture(dct, v.env).rgb : texture(det, v.env.xy + b.rg * bumpScale).rgb;
         if (bumpLuma != 0)
             e *= clamp(b.a * lumaScale + lumaOffset, 0.0, 1.0);
-        c.rgb = dEnvOp == 1 ? c.rgb + e : c.rgb * e * 2.0;
+        c.rgb = clamp(dEnvOp == 1 ? c.rgb + e : c.rgb * e * 2.0, 0.0, 1.0);
     }
     if (hasSEnv != 0)
     {
@@ -430,33 +444,35 @@ void main()
         if (hasBump != 0)
             e *= clamp(b.a * sLumaScale + sLumaOffset, 0.0, 1.0);
         if (sOp == 0)
-            c.rgb += e * v.color.rgb;
-        else if (sOp == 1)
-            c.rgb += e;
-        else
-            c.rgb += e * (sMaskFromBase != 0 ? baseAlpha : hasSMask != 0 ? texture(smt, v.uvSM).a : 1.0);
+            e *= v.color.rgb;
+        else if (sOp == 3)
+            e *= v.color.rgb * 2.0;
+        else if (sOp == 2)
+        {
+            float m = sMaskFromBase != 0 ? c.a : hasSMask != 0 ? texture(smt, v.uvSM).a : 1.0;
+            e *= sMaskInvert != 0 ? 1.0 - m : m;
+        }
+        c.rgb = clamp(c.rgb + e, 0.0, 1.0);
     }
-    // each fixed function stage ends at one
-    if (modifier == 1)
-        c = clamp(clamp(c, 0.0, 1.0) * modifierColor, 0.0, 1.0);
-    if (hasDetail != 0)
-        c.rgb = clamp(c.rgb * texture(dt, v.uvD).rgb * 2.0, 0.0, 1.0);
-    if (hasEmissive != 0)
+    if (selfIllum == 2)
+        c = vec4(mix(under.rgb, c.rgb, c.a), under.a);
+    else if (selfIllum >= 3)
     {
-        float amount = hasEmissiveMask != 0 ? texture(emt, v.uvEM).a : 1.0;
-        c.rgb = mix(c.rgb, texture(et, v.uvE).rgb, amount);
+        // the two passes over the frame as one: blended by the opacity, or added
+        float a = c.a * under.a;
+        if (selfIllum == 4)
+            c = vec4(mix(under.rgb, c.rgb, a), a);
+        else
+        {
+            float covered = 1.0 - (1.0 - under.a) * (1.0 - a);
+            c = vec4((under.rgb * under.a * (1.0 - a) + c.rgb * a) / max(covered, 0.0001), covered);
+        }
     }
-    if (hasEmissiveColor != 0)
-        c.rgb = emissive.rgb;
-    if (hasCube != 0)
-        c.rgb += texture(ct, v.refl).rgb * (hasCubeMask != 0 ? texture(cmt, v.uvCM).a : 1.0);
-    if (hasEnv != 0)
-        c.rgb += texture(st, v.refl.xy).rgb * (hasCubeMask != 0 ? texture(cmt, v.uvCM).a : 1.0);
     if (modifier == 2)
-        c = clamp(clamp(c, 0.0, 1.0) * modifierColor, 0.0, 1.0);
+        c = sat(c * modifierColor);
     if (useFog != 0)
         c.rgb = fog(c.rgb);
-    if (alphaTest && c.a < alphaRef)
+    if (alphaTest && c.a <= alphaRef)
         discard;
     o_color = c;
 }
@@ -477,19 +493,19 @@ const FFixedFlag GFixedFlags[] = {
     {"invertMask", 1, 1},
     {"hasMask", 1, 2},
     {"useFog", 1, 3},
-    {"hasEmissive", 2, 0},
-    {"hasEmissiveMask", 2, 1},
-    {"hasCube", 2, 2},
-    {"hasCubeMask", 2, 3},
+    {"selfIllum", 2, 0},
+    {"emissiveOp", 2, 1},
+    {"hasEmissive", 2, 2},
+    {"hasEmissive2", 2, 3},
     {"projFB", 3, 0},
     {"projBase", 3, 1},
     {"hasGradient", 3, 2},
     {"hasBase", 3, 3},
-    {"hasEnv", 4, 0},
+    {"combineLight", 4, 0},
     {"terrainWeight", 4, 1},
     {"hasDetail", 4, 2},
-    {"hasOpacity", 4, 3},
-    {"ignoreTexAlpha", 5, 0},
+    {"opacityMode", 4, 3},
+    {"combineSwap", 5, 0},
     {"maskSource", 5, 1},
     {"particleMode", 5, 2},
     {"hasDEnv", 5, 3},
@@ -502,11 +518,12 @@ const FFixedFlag GFixedFlags[] = {
     {"sOp", 7, 2},
     {"hasSMask", 7, 3},
     {"sMaskFromBase", 8, 0},
-    {"hasEmissiveColor", 8, 1},
-    {"maskEmission", 8, 2},
+    {"sMaskInvert", 8, 1},
+    {"hasOuter", 8, 2},
     {"terrainLayers", 8, 3},
     {"modifier", 9, 0},
     {"baseCube", 9, 1},
+    {"projFades", 9, 2},
 };
 constexpr int FixedFlagCount = sizeof(GFixedFlags) / sizeof(GFixedFlags[0]);
 
@@ -515,29 +532,29 @@ struct VertexUniforms
 {
     float Matrix[16];
     float Tint[4];
-    float UV[20][4]; // u and v rows of each coordinate set's three by two matrix
+    float UV[22][4]; // u and v rows of each coordinate set's three by two matrix
     int Flags[4];    // x: the attributes present
 };
 struct WorkUniforms
 {
     float L2W[16], L2C[16], C2W[16];
     float Eye[4], GlobalColor[4], Ambient[4];
-    int Flags0[4], Flags1[4], Flags2[4], Flags3[4];
-    float Terrain[24], Proj[24], Gen[64], EnvUV[8], Lights[80 * 4];
+    int Flags0[4], Flags1[4], Flags2[4];
+    float Terrain[24], Proj[24], Gen[48], Lights[80 * 4];
 };
 struct FragmentUniforms
 {
     int F[10][4];
-    float G0[4], FogColor[4], G1[4], G2[4], Emissive[4], ModifierColor[4];
+    float G0[4], FogColor[4], G1[4], G2[4], Color1[4], Color2[4], Emissive1[4], Emissive2[4], ModifierColor[4];
 };
 
 // the coordinate sets in VertexUniforms::UV
-enum { UVBase, UVSecond, UVMask, UVEmissive, UVEmissiveMask, UVCubeMask, UVDetail, UVOpacity, UVBump, UVSpecMask };
+enum { UVBase, UVSecond, UVMask, UVEmissive, UVEmissiveMask, UVEmissive2, UVDetail, UVOpacity, UVBump, UVSpecMask, UVOuter };
 
 // the fixed function shader's texture units
 enum
 {
-    UnitBase, UnitLightmap, UnitSecond, UnitMask, UnitEmissive, UnitEmissiveMask, UnitCube, UnitCubeMask, UnitGradient, UnitEnv,
+    UnitBase, UnitLightmap, UnitSecond, UnitMask, UnitEmissive, UnitEmissiveMask, UnitEmissive2, UnitOuter, UnitGradient,
     UnitDetail, UnitOpacity, UnitDiffuseEnv, UnitDiffuseEnvCube, UnitBump, UnitSpecEnv, UnitSpecEnvCube, UnitSpecMask,
     UnitTerrain1, UnitTerrain2, UnitTerrainMask1, UnitTerrainMask2, UnitCount
 };
@@ -1883,9 +1900,9 @@ void Draw(const DrawState& state, const Geometry& geometry)
         VU.Matrix[Col * 4 + 1] -= VU.Matrix[Col * 4 + 3] / static_cast<float>(GViewportH);
     }
     memcpy(VU.Tint, state.Tint, sizeof(VU.Tint));
-    const float* Sets[] = {state.UV, state.UV2, state.MaskUV, state.EmissiveUV, state.EmissiveMaskUV, state.CubeMaskUV, state.DetailUV,
-        state.OpacityUV, state.BumpUV, state.SpecMaskUV};
-    for (int i = 0; i < 10; i++)
+    const float* Sets[] = {state.UV, state.UV2, state.MaskUV, state.EmissiveUV, state.EmissiveMaskUV, state.EmissiveUV2, state.DetailUV,
+        state.OpacityUV, state.BumpUV, state.SpecMaskUV, state.OuterUV};
+    for (int i = 0; i < 11; i++)
         SplitUV(Sets[i], VU.UV[i * 2], VU.UV[i * 2 + 1]);
 
     // the inputs, each from its stream; d3d's bgra colour bytes are a format gl reads as it is
@@ -1932,29 +1949,31 @@ void Draw(const DrawState& state, const Geometry& geometry)
             return;
     }
 
-    // a combiner whose second input did not resolve falls back to its first
-    const int CombineOp = state.Texture2 ? state.CombineOp : -1;
     FragmentUniforms FU = {
         {
-            {state.Texture || state.BaseCube, state.Lightmap != nullptr, state.Modulate2X, CombineOp},
+            {state.Texture || state.BaseCube, state.Lightmap != nullptr, state.Modulate2X, state.CombineOp},
             {state.AlphaOp, state.InvertMask, state.MaskTexture != nullptr, state.Fog},
-            {state.Emissive != nullptr, state.EmissiveMask != nullptr, state.Cube != nullptr, state.CubeMask != nullptr},
+            {state.SelfIllumination, state.EmissiveOp, state.Emissive != nullptr, state.Emissive2 != nullptr},
             {state.ProjectorFB, state.ProjectorBase, state.Gradient != nullptr, state.Texture2 != nullptr},
-            {state.EnvTexture != nullptr, state.TerrainWeight, state.Detail != nullptr, state.Opacity != nullptr},
-            {state.IgnoreTextureAlpha, state.MaskSource, state.ParticleMode, state.DiffuseEnv != nullptr},
+            {state.CombineLight, state.TerrainWeight, state.Detail != nullptr, state.OpacityMode},
+            {state.CombineSwap, state.MaskSource, state.ParticleMode, state.DiffuseEnv != nullptr},
             {state.DiffuseEnvCube, state.DiffuseEnvOp, state.Bump != nullptr, state.BumpLuma},
             {state.SpecEnv != nullptr, state.SpecEnvCube, state.SpecOp, state.SpecMask != nullptr},
-            {state.SpecMaskFromBase, state.EmissiveColorEnable, state.MaskEmission,
+            {state.SpecMaskFromBase, state.SpecMaskInvert, state.Outer != nullptr,
                 state.TerrainWeight == 1 || state.TerrainWeight == 3 ? std::clamp(state.TerrainLayers, 0, 2) : 0},
-            {state.Modifier, state.BaseCube != nullptr},
+            {state.Modifier, state.BaseCube != nullptr, state.ProjectorFades},
         },
         {state.AlphaRef, state.CombineScale, state.FogStart, state.FogEnd},
         {state.FogColor[0], state.FogColor[1], state.FogColor[2], 1.f},
         {state.MaskConstant, state.BumpScale, state.LumaScale, state.LumaOffset},
-        {state.SpecBumpScale, state.SpecLumaScale, state.SpecLumaOffset, 0.f},
-        {state.EmissiveColor[0], state.EmissiveColor[1], state.EmissiveColor[2], 0.f},
+        {state.SpecBumpScale, state.SpecLumaScale, state.SpecLumaOffset, state.OpacityConstant},
+        {}, {}, {}, {},
         {state.ModifierColor[0], state.ModifierColor[1], state.ModifierColor[2], state.ModifierColor[3]},
     };
+    memcpy(FU.Color1, state.Color1, sizeof(FU.Color1));
+    memcpy(FU.Color2, state.Color2, sizeof(FU.Color2));
+    memcpy(FU.Emissive1, state.EmissiveColor, sizeof(FU.Emissive1));
+    memcpy(FU.Emissive2, state.EmissiveColor2, sizeof(FU.Emissive2));
 
     glUseProgram(FixedProgramFor(FU));
 
@@ -1974,14 +1993,10 @@ void Draw(const DrawState& state, const Geometry& geometry)
     WU.Flags1[0] = W.Terrain;
     WU.Flags1[1] = state.ProjectorFB >= 0 ? W.Projector : 0;
     WU.Flags1[2] = W.Projector == 2 && W.ProjectorAtten;
-    WU.Flags1[3] = W.CubeReflect;
-    WU.Flags2[0] = W.CubeReflect && W.CubeGen.On;
-    WU.Flags2[1] = W.DiffuseGen.On;
-    WU.Flags2[2] = W.SpecGen.On;
-    WU.Flags2[3] = W.CoordsGen.On;
-    WU.Flags3[0] = W.CoordsGen.On && W.CoordsToRefl;
-    WU.Flags3[1] = W.UVSplit;
-    WU.Flags3[2] = W.OpaqueVertex;
+    WU.Flags2[0] = W.DiffuseGen.On;
+    WU.Flags2[1] = W.SpecGen.On;
+    WU.Flags2[2] = W.CoordsGen.On;
+    WU.Flags2[3] = W.UVSplit;
     memcpy(WU.Terrain, W.TerrainU, 16);
     memcpy(WU.Terrain + 4, W.TerrainV, 16);
     for (int l = 0; l < 2; l++)
@@ -1996,8 +2011,8 @@ void Draw(const DrawState& state, const Geometry& geometry)
     memcpy(WU.Proj + 16, W.GradT, 16);
     memcpy(WU.Proj + 20, W.ProjectorAxis, 12);
     // per generator: its flags, then its matrix's columns (identity without one)
-    const EnvGen* Gens[4] = {&W.CubeGen, &W.DiffuseGen, &W.SpecGen, &W.CoordsGen};
-    for (int g = 0; g < 4; g++)
+    const EnvGen* Gens[3] = {&W.DiffuseGen, &W.SpecGen, &W.CoordsGen};
+    for (int g = 0; g < 3; g++)
     {
         float* Out = WU.Gen + g * 16;
         Out[0] = Gens[g]->Normal ? 1.f : 0.f;
@@ -2007,8 +2022,6 @@ void Draw(const DrawState& state, const Geometry& geometry)
             for (int Row = 0; Row < 3; Row++)
                 Out[4 + Col * 4 + Row] = Gens[g]->HasMatrix ? Gens[g]->Matrix[Row * 3 + Col] : (Row == Col ? 1.f : 0.f);
     }
-    const float EnvUV[8] = {W.EnvUV[0], W.EnvUV[1], W.EnvUV[2], W.EnvUV[3], W.EnvUV[4], W.EnvUV[5], 0.f, 0.f};
-    memcpy(WU.EnvUV, EnvUV, sizeof(EnvUV));
     // per light: position and type, direction and range, spot direction and cos theta, colour and cos phi, falloff
     for (int i = 0; i < WU.Flags0[3]; i++)
     {
@@ -2048,12 +2061,10 @@ void Draw(const DrawState& state, const Geometry& geometry)
     Samplers[UnitMask] = GSamplers[state.TerrainWeight ? 3 : 0];
     Textures[UnitEmissive] = TextureName(state.Emissive);
     Textures[UnitEmissiveMask] = TextureName(state.EmissiveMask);
-    Textures[UnitCube] = TextureName(state.Cube);
-    Samplers[UnitCube] = GSamplers[3];
-    Textures[UnitCubeMask] = TextureName(state.CubeMask);
+    Textures[UnitEmissive2] = TextureName(state.Emissive2);
+    Textures[UnitOuter] = TextureName(state.Outer);
     Textures[UnitGradient] = TextureName(state.Gradient);
     Samplers[UnitGradient] = GSamplers[3];
-    Textures[UnitEnv] = TextureName(state.EnvTexture);
     Textures[UnitDetail] = TextureName(state.Detail);
     Samplers[UnitDetail] = GSamplers[SamplerDetail];
     Textures[UnitOpacity] = TextureName(state.Opacity);

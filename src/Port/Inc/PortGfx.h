@@ -78,7 +78,6 @@ struct VertexWork
     float CameraToWorld[16];
     float Eye[3];            // the camera in world space
     int ColorSource;         // 0 white, 1 diffuse, 2 specular with full alpha, 3 GlobalColor, 4 white with the diffuse alpha
-    bool OpaqueVertex;       // the colour above, with full alpha
     float GlobalColor[4];    // rgba
     bool Lit;                // dynamic lighting replaces the colour's rgb
     bool StaticAdd;          // the colour's rgb adds to the ambient first
@@ -90,15 +89,11 @@ struct VertexWork
     float ProjS[4], ProjT[4], ProjQ[4], GradS[4], GradT[4]; // dotted with the local (x, y, z, 1)
     bool ProjectorAtten;     // generated projector coordinates fade by the world normal against ProjectorAxis
     float ProjectorAxis[3];
-    bool CubeReflect;        // the world view ray reflected, or CubeGen's vector when that is on
-    EnvGen CubeGen;
     EnvGen DiffuseGen, SpecGen;
-    EnvGen CoordsGen;        // its first two components replace the first coordinates, or with CoordsToRefl go
-    bool CoordsToRefl;       // through EnvUV into the reflection
-    // a combiner whose inputs read different coordinate sets: 1 the base reads the second set (AttribUV then holds the
-    // set the second texture reads), 2 the second texture reads the second set
+    EnvGen CoordsGen;        // its first two components replace the first coordinates
+    // a combiner whose inputs read different coordinate sets (AttribUV then holds the first set): bit 0 the base reads
+    // the second set, bit 1 the second texture does, bit 2 the outer one
     int UVSplit;
-    float EnvUV[6];
     // last, so a draw's copy can stop after the lights in use (DrawStateBytes)
     int NumLights;
     Light Lights[MaxLights];
@@ -112,6 +107,7 @@ struct DrawState
     void* Texture;    // null for vertex colour alone
     void* Lightmap;   // sampled with the second coordinates
     void* Texture2;   // combined with Texture when CombineOp is not negative
+    float Color1[4], Color2[4]; // scale each input; a constant input is its colour alone, with no texture
     void* MaskTexture;
     float UV2[6];
     float MaskUV[6];
@@ -119,21 +115,28 @@ struct DrawState
     int AlphaOp;
     bool InvertMask;
     float CombineScale;
-    void* Emissive;   // replaces the lit colour by the mask's alpha, or wholly with no mask
+    int CombineLight; // where the vertex lighting goes: 0 on the combined colour, 1 on the first input alone, 2 nowhere
+    bool CombineSwap; // the first input, whose alpha is the current one, is Texture2
+    void* Outer;      // the bitmap a combiner multiplies a combiner by, colour and alpha
+    float OuterUV[6];
+    // a masked self illumination, blended over the lit colour by the mask's alpha: 0 none, 1 in the same pass, before
+    // Detail and the env maps, or as a pass of its own, which takes those: 2 over an opaque surface, 3 over an alpha
+    // blended one and 4 over an added one, by the opacity too. its own combiner when EmissiveOp is not negative
+    int SelfIllumination;
+    int EmissiveOp;
+    void* Emissive;
+    void* Emissive2;
     void* EmissiveMask;
-    float EmissiveUV[6];
+    float EmissiveColor[4], EmissiveColor2[4]; // scale the two inputs, as Color1 and Color2 do
+    float EmissiveUV[6], EmissiveUV2[6];
     float EmissiveMaskUV[6];
-    void* Cube;       // added by reflection, scaled by the mask's alpha
-    void* CubeMask;
-    float CubeMaskUV[6];
-    void* EnvTexture; // a 2d specular added like Cube, at generated coordinates carried in the reflection
     // compare and op values use the engine's numbering, which is D3D's
     int StencilTest, StencilFail, StencilZFail, StencilPass;
     unsigned StencilRef, StencilMask, StencilWriteMask;
     bool Fog;
     float FogStart, FogEnd;
     float FogColor[3];
-    bool Modulate2X;
+    int Modulate2X;          // doubles the lighting: 1 in the vertex lighting's stage, 2 in the lightmap's
     int Modifier;            // a constant scale of the shaded colour: 0 none, 1 before Detail, 2 after everything but fog
     float ModifierColor[4];
     void* BaseCube;          // the base texture as a cube map, in place of Texture, at the DiffuseEnv coordinates
@@ -141,21 +144,23 @@ struct DrawState
     Blend BlendMode;
     bool DepthTest, DepthWrite;
     int Cull;         // 0 none, 1 clockwise, 2 counter clockwise
-    float AlphaRef;   // negative for no alpha test
+    float AlphaRef;   // only a greater alpha is drawn; negative for no alpha test
     int ZBias;
     int ProjectorFB;  // negative when this is not a projector, otherwise the engine's projector blending
     int ProjectorBase; // the engine's blending of the projected texture over Texture2
+    int ProjectorFades; // the fades in use: 1 the vertex alpha, 2 Gradient's, 4 Opacity's, 8 VertexWork::ProjectorAtten
     void* Gradient;
     int ParticleMode;  // 1 fades the texture into the vertex colour by vertex alpha, 2 crossfades Texture at both coordinates by it
-    int MaskSource;    // 0 MaskTexture, 1 vertex alpha, 2 MaskConstant, 3 the first input's alpha
+    int MaskSource;    // 0 MaskTexture, 1 vertex alpha, 2 MaskConstant, 3 the current alpha (the first input's)
     float MaskConstant;
     void* Detail;      // multiplied in 2X after the lighting
     float DetailUV[6];
-    void* Opacity;     // its alpha replaces the base texture's
+    int OpacityMode;   // what replaces the alpha: 0 nothing, 1 Opacity's alpha, 2 OpacityConstant, 3 the vertex's
+    void* Opacity;
     float OpacityUV[6];
-    bool IgnoreTextureAlpha; // alpha comes from the vertex colour and tint alone
-    int TerrainWeight; // 1 scales the colour, 2 the alpha, by MaskTexture's alpha at the second coordinates; 3 sums
-                       // the layers, weighted by MaskTexture's red, green and blue
+    float OpacityConstant;
+    int TerrainWeight; // MaskTexture's alpha at the second coordinates: 1 scales the colour, 2 is the alpha, 4 is it times
+                       // the texture's; 3 sums the layers, weighted by MaskTexture's red, green and blue
     int TerrainLayers; // the layers summed past the first, 0 to 2, for TerrainWeight 1 and 3
     void* TerrainTexture[2];
     void* TerrainMask[2]; // their weight maps, by alpha, for TerrainWeight 1
@@ -171,15 +176,13 @@ struct DrawState
     // a shader's specular env map, added after the diffuse one and moved by the same bump map
     void* SpecEnv;
     bool SpecEnvCube;
-    int SpecOp;        // 0 adds it times the vertex lighting, 1 adds it, 2 adds it times the mask's alpha
+    int SpecOp;        // 0 adds it times the vertex lighting, 3 twice that, 1 adds it, 2 adds it times the mask's alpha
     float SpecBumpScale;
     float SpecLumaScale, SpecLumaOffset;
-    void* SpecMask;    // the mask's alpha, or the base texture's when SpecMaskFromBase
+    void* SpecMask;    // the mask's alpha,
     float SpecMaskUV[6];
-    bool SpecMaskFromBase;
-    bool MaskEmission;  // lit: the combiner mask's alpha keeps that much of the texture unlit
-    bool EmissiveColorEnable; // a constant self illumination with no mask replaces the colour, unlit
-    float EmissiveColor[3];
+    int SpecMaskFromBase; // the current alpha for the mask: 1, or 2 with the base texture's squared
+    bool SpecMaskInvert;  // one less the mask's alpha
     bool Wireframe;     // a shader's Wireframe: the triangles' edges are drawn as lines, as d3d's wireframe fill mode
     VertexWork Work;   // last: see DrawStateBytes
 };
