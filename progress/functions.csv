@@ -5542,7 +5542,7 @@ address,size,source,name
 0010ba9d,41,DEFAULT,"FUN_0010ba9d"
 0010bac6,5,ANALYSIS,"ABrush::PostLoad"
 0010bacb,506,IMPORTED,"AActor::execCopyMaterialsToPrecacheMaterials"
-0010bcc5,479,IMPORTED,"UObject::Destroy"
+0010bcc5,479,IMPORTED,"AActor::Destroy"
 0010bea4,46,IMPORTED,"UObject::PostEditUndo"
 0010bed2,125,DEFAULT,"FUN_0010bed2"
 0010bf4f,106,DEFAULT,"FUN_0010bf4f"

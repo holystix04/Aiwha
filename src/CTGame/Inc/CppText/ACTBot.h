@@ -62,8 +62,8 @@
     // 0x0020881d. CT's name. a direction away from From in which the pawn can move Distance: straight away, along a
     // path link, or turned by 45 or 90 degrees either way.
     UBOOL FindLegalMoveDirectionAway(const FVector& From, FVector& OutDir, FLOAT Distance);
-    // 0x0020bfee. CT's name.
-    void DoMeleeAttack(APawn* Target, UGoalQueue* Queue);
+    // 0x0020bfee. CT's name. turns to the target and plays the melee animation.
+    void DoMeleeAttack(AActor* Target, UGoalQueue* Queue);
     // 0x00208e53. CT's name. turns away from the stimulus and shields.
     UBOOL DoShieldReaction(UStimulus* Stimulus, UGoalQueue* Queue);
     // 0x0020c242. CT's name. steps away from whoever bumped it, to the side when it was moving.
@@ -146,7 +146,7 @@
     UBOOL CanSeeOrRemember(AActor* Other);
     // 0x00209038
     UBOOL CanPerceive(APawn* Other);
-    // 0x00206d24
+    // 0x00206d24. to the other's node or one next to it.
     UBOOL HasPathTo(APawn* Other);
     // 0x0020b81f. dodge to a side, shooting, then back. Dir 3 is left, 4 right.
     void DoDodge(INT Dir, UGoalQueue* Queue);
@@ -160,8 +160,6 @@
     void DoCornerReturn(INT Dir, UGoalQueue* Queue);
     // 0x0020bc4e. a corner step with a shot and the return.
     UBOOL DoCornerShot(INT Dir, UGoalQueue* Queue);
-    // 0x0020bfee. the melee animation at the target.
-    void DoMeleeAnim(AActor* Target, UGoalQueue* Queue);
     // 0x0020c0f4. a thrown grenade between crouched phases.
     void DoThrowGrenade(UGoalQueue* Queue);
     // 0x00207cf9; the PC's is 0x1000cb20. a burst of Shots begins.
