@@ -452,10 +452,13 @@ void RunAiTrace(UViewport* Viewport)
     if (Now < Next && Now + 1.f > Next)
         return;
     Next = Now + static_cast<FLOAT>(atof(Text));
+    // AIWHA_AI_TRACE_DUMPAT=<seconds>: when the one-off dumps below are made (2 s into the level by default)
+    static const char* DumpAtText = getenv("AIWHA_AI_TRACE_DUMPAT");
+    static const FLOAT DumpAt = DumpAtText ? static_cast<FLOAT>(atof(DumpAtText)) : 2.f;
     // AIWHA_AI_TRACE_DUMP=<actor name>: once, its class's script fields and the actor's and controller's properties
     static const char* DumpName = getenv("AIWHA_AI_TRACE_DUMP");
     static bool bDumped = false;
-    if (DumpName && !bDumped && Now > 2.f)
+    if (DumpName && !bDumped && Now > DumpAt)
     {
         ULevel* Level = Viewport->Actor->XLevel;
         for (INT i = 0; i < Level->Actors.Num(); i++)
@@ -487,7 +490,7 @@ void RunAiTrace(UViewport* Viewport)
     // AIWHA_AI_TRACE_DUMPCLASS=<text>: once, the properties (and actions) of every actor whose class name holds it
     static const char* DumpClass = getenv("AIWHA_AI_TRACE_DUMPCLASS");
     static bool bClassDumped = false;
-    if (DumpClass && !bClassDumped && Now > 2.f)
+    if (DumpClass && !bClassDumped && Now > DumpAt)
     {
         bClassDumped = true;
         ULevel* Level = Viewport->Actor->XLevel;
@@ -503,7 +506,7 @@ void RunAiTrace(UViewport* Viewport)
     // AIWHA_AI_TRACE_EVENT=<name>: once, every actor whose Tag or Event is that name, with its properties
     static const char* EventName = getenv("AIWHA_AI_TRACE_EVENT");
     static bool bEventDumped = false;
-    if (EventName && !bEventDumped && Now > 2.f)
+    if (EventName && !bEventDumped && Now > DumpAt)
     {
         bEventDumped = true;
         const FName Name(*FString(EventName));
@@ -523,6 +526,7 @@ void RunAiTrace(UViewport* Viewport)
     static const char* ScriptName = getenv("AIWHA_AI_TRACE_SCRIPT");
     static bool bScriptDumped = false;
     static FLOAT NextScriptAt = 0.f;
+    static TArray<AActor*> ScriptsMatched; // the sequences found by name or by an action's class
     if (ScriptName && Now > 2.f)
     {
         ULevel* Level = Viewport->Actor->XLevel;
@@ -536,6 +540,8 @@ void RunAiTrace(UViewport* Viewport)
             bool bMatch = !appStricmp(A->GetName(), *FString(ScriptName));
             for (INT j = 0; !bMatch && Actions && j < Actions->Num(); j++)
                 bMatch = (*Actions)[j] && !appStricmp((*Actions)[j]->GetClass()->GetName(), *FString(ScriptName));
+            if (bMatch)
+                ScriptsMatched.AddUniqueItem(A);
             if (!bScriptDumped && bMatch)
             {
                 for (INT j = 0; Actions && j < Actions->Num(); j++)
@@ -547,11 +553,12 @@ void RunAiTrace(UViewport* Viewport)
                 }
             }
             AActor** Script = TraceField<AActor*>(A, TEXT("SequenceScript"));
-            if (Now >= NextScriptAt && Script && *Script && !appStricmp((*Script)->GetName(), *FString(ScriptName)))
+            INT Found = 0;
+            if (Now >= NextScriptAt && Script && *Script && ScriptsMatched.FindItem(*Script, Found))
             {
                 INT* At = TraceField<INT>(A, TEXT("ActionNum"));
                 const FStateFrame* Frame = A->GetStateFrame();
-                GLog->Logf(TEXT("AIS: %.0f %s runs %s at action %d state %s"), Now, A->GetName(), ScriptName, At ? *At : -1,
+                GLog->Logf(TEXT("AIS: %.0f %s runs %s at action %d state %s"), Now, A->GetName(), (*Script)->GetName(), At ? *At : -1,
                     Frame && Frame->StateNode ? Frame->StateNode->GetName() : TEXT("none"));
             }
         }

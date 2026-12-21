@@ -157,7 +157,7 @@ struct FAutopilot
     double GoalSince = 0.0, GoalBestTime = 0.0, UseSince = 0.0, InsideSince = 0.0, MarkerPressAt = 0.0, MarkerUnderwayAt = 0.0, MarkerFightAt = 0.0, PropShotAt = 0.0;
     INT PropHealth = 0;
     FLOAT GoalBest = 1e10f;
-    INT GoalTeleports = 0;
+    INT GoalTeleports = 0, TeleportsRefused = 0;
     std::map<std::string, double> Given; // goals given up on, and when
     std::set<AActor*> Guarded;            // friends kept alive
     std::set<AActor*> Done;               // goals met: a trigger touched, a thing used. scripts that wait in a loop want them again
@@ -1646,7 +1646,16 @@ struct FAutopilot
 
     void Stop() { Key(KEY_Forward, false), Key(KEY_Back, false), Key(KEY_Left, false), Key(KEY_Right, false); }
 
-    bool Teleport(const FVector& Where) { return Place(Player, Where); }
+    // a spot refused (SetLocation fails where the player would not fit) is only counted; the one taken is logged
+    bool Teleport(const FVector& Where)
+    {
+        const bool bPlaced = Place(Player, Where);
+        if (bPlaced)
+            GLog->Logf(TEXT("AT: drive teleported to %.0f,%.0f,%.0f after %d refused, now at %.0f,%.0f,%.0f"), Where.X, Where.Y, Where.Z + 40.f, TeleportsRefused,
+                       Player->Location.X, Player->Location.Y, Player->Location.Z);
+        TeleportsRefused = bPlaced ? 0 : TeleportsRefused + 1;
+        return bPlaced;
+    }
 
     static bool Place(APawn* Pawn, const FVector& Where)
     {
@@ -2732,12 +2741,10 @@ struct FAutopilot
             {
                 Fallback("teleport", GoalKey + " from " + std::to_string((INT)Player->Location.X) + "," + std::to_string((INT)Player->Location.Y) + "," +
                                          std::to_string((INT)Player->Location.Z) + " dist " + std::to_string((INT)Dist));
-                if (Goal.Kind == FGoal::Touch || Goal.Kind == FGoal::Exit)
-                {
-                    TeleportInto(Target);
-                }
-                else
-                    TeleportNear(Target);
+                const bool bMoved = Goal.Kind == FGoal::Touch || Goal.Kind == FGoal::Exit ? TeleportInto(Target) : TeleportNear(Target);
+                if (!bMoved)
+                    GLog->Logf(TEXT("AT: drive teleport found no spot: %d refused"), TeleportsRefused);
+                TeleportsRefused = 0;
                 BringSquad();
                 Route.clear();
                 GoalBest = 1e10f;
