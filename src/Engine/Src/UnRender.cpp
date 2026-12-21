@@ -108,6 +108,16 @@ static UBOOL IsOrtho(UViewport* Viewport)
         || Viewport->Actor->RendMap == 34);
 }
 
+// port: the shape of the screen a view is on. a lone view fills the window or the full screen, whose size is its own and
+// need not be the client's windowed one; split views share that.
+FLOAT PortScreenAspect(UViewport* Viewport)
+{
+    UClient* Client = Cast<UClient>(Viewport->GetOuter());
+    if (Client && Client->Viewports.Num() > 1 && Client->WindowedViewportY > 0)
+        return static_cast<FLOAT>(Client->WindowedViewportX) / Client->WindowedViewportY;
+    return Viewport->SizeY > 0 ? static_cast<FLOAT>(Viewport->SizeX) / Viewport->SizeY : 4.f / 3.f;
+}
+
 FCameraSceneNode::FCameraSceneNode(UViewport* InViewport, FRenderTarget* InRenderTarget, AActor* CameraActor, const FVector& CameraLocation,
     const FRotator& CameraRotation, FLOAT CameraFOV, INT InUnknown1E4)
     : FLevelSceneNode(InViewport, InRenderTarget)
@@ -161,14 +171,13 @@ void FCameraSceneNode::UpdateMatrices()
         const FLOAT FovY = FovX;
         const FLOAT Width = static_cast<FLOAT>(RenderTarget->GetWidth());
         const FLOAT Height = static_cast<FLOAT>(RenderTarget->GetHeight());
-        UClient* Client = Cast<UClient>(Viewport->GetOuter());
         // port: a screen wider than the xbox's 4:3 keeps the 4:3 view's height and shows more at the sides.
         // a split view keeps the share of that height the xbox gave it. the helmet (Unknown1E4) stays the xbox's
         // 4:3 view stretched across the screen.
         FLOAT MultX = 1.f, MultY = Width / Height;
-        if (Client && Client->WindowedViewportY > 0 && !Unknown1E4)
+        if (!Unknown1E4)
         {
-            const FLOAT ScreenAspect = static_cast<FLOAT>(Client->WindowedViewportX) / Client->WindowedViewportY;
+            const FLOAT ScreenAspect = PortScreenAspect(Viewport);
             if (ScreenAspect > 4.f / 3.f)
             {
                 MultX = (4.f / 3.f) / ScreenAspect;
@@ -1631,12 +1640,12 @@ namespace
         }
     }
 
-    // 0x00143e3b. makes or resizes a target at a fraction of the screen; true when its contents are new.
-    UBOOL UpdateFrameTarget(UFrameFX* FX, FAuxRenderTarget*& Target, FRenderInterface* RI, FLOAT Scale, UBOOL Flag)
+    // 0x00143e3b, pc (engine 0x104122e0): the pc takes the viewport's size, where the xbox took the client's windowed
+    // one, which full screen need not have. makes or resizes a target at a fraction of it; true when its contents are new.
+    UBOOL UpdateFrameTarget(UFrameFX* FX, FAuxRenderTarget*& Target, UViewport* Viewport, FRenderInterface* RI, FLOAT Scale, UBOOL Flag)
     {
-        UClient* Client = GEngine->Client;
-        INT Width = Client->WindowedViewportX;
-        INT Height = Client->WindowedViewportY;
+        INT Width = Viewport->SizeX;
+        INT Height = Viewport->SizeY;
         if (Scale != 1.f)
         {
             Width = static_cast<INT>(Width * Scale);
@@ -1716,8 +1725,8 @@ namespace
             bDistort = 0;
 
         MakeFrameObject(GFrameSceneProxy);
-        const FLOAT Width = Client->WindowedViewportX;
-        const FLOAT Height = Client->WindowedViewportY;
+        const FLOAT Width = Viewport->SizeX;
+        const FLOAT Height = Viewport->SizeY;
         if (!GFrameSplitMatrix)
         {
             MakeFrameObject(GFrameSplitMatrix);
@@ -1737,35 +1746,40 @@ namespace
             GFrameFullPanner->SpeedV = 0.f;
             GFrameFullPanner->OffsetU = 0.f;
             GFrameFullPanner->OffsetV = 0.f;
-            GFrameFullPanner->ScaleU = Width;
-            GFrameFullPanner->ScaleV = Height;
-            GFrameFullPanner->ClampedSizeU = Width;
-            GFrameFullPanner->ClampedSizeV = Height;
             GFrameFullPanner->TexCoordSource = 0;
             GFrameFullPanner->TexCoordCount = 0;
             GFrameFullPanner->TexCoordProjected = 0;
             GFrameFullPanner->SetValidated(0);
             GFrameSplitMatrix->Material = nullptr;
         }
+        // port: the viewport's size can change, so these follow it
+        if (GFrameFullPanner->ScaleU != Width || GFrameFullPanner->ScaleV != Height)
+        {
+            GFrameFullPanner->ScaleU = Width;
+            GFrameFullPanner->ScaleV = Height;
+            GFrameFullPanner->ClampedSizeU = Width;
+            GFrameFullPanner->ClampedSizeV = Height;
+            GFrameFullPanner->SetValidated(0);
+        }
         MakeFrameObject(GFrameHelmetGlass);
 
-        const UBOOL bResized = UpdateFrameTarget(FX, GFrameScene, RI, 1.f, 0);
-        UpdateFrameTarget(FX, GFrameWork, RI, 1.f, 0);
+        const UBOOL bResized = UpdateFrameTarget(FX, GFrameScene, Viewport, RI, 1.f, 0);
+        UpdateFrameTarget(FX, GFrameWork, Viewport, RI, 1.f, 0);
         if (FX->FSAA)
-            UpdateFrameTarget(FX, GFrameSceneAA, RI, 1.f, 1);
+            UpdateFrameTarget(FX, GFrameSceneAA, Viewport, RI, 1.f, 1);
 
         const BYTE Quality = Client->BloomQuality;
         FLOAT GlowScale = Quality > 1 ? 2.f : 1.f;
         if (Quality || Client->BlurEnabled)
         {
-            UpdateFrameTarget(FX, GFrameGlow[0], RI, GlowScale * 0.5f, 0);
-            UpdateFrameTarget(FX, GFrameGlow[1], RI, GlowScale * 0.25f, 0);
-            UpdateFrameTarget(FX, GFrameGlow[2], RI, GlowScale * 0.125f, 0);
+            UpdateFrameTarget(FX, GFrameGlow[0], Viewport, RI, GlowScale * 0.5f, 0);
+            UpdateFrameTarget(FX, GFrameGlow[1], Viewport, RI, GlowScale * 0.25f, 0);
+            UpdateFrameTarget(FX, GFrameGlow[2], Viewport, RI, GlowScale * 0.125f, 0);
             GlowScale *= 0.0625f;
-            UpdateFrameTarget(FX, GFrameGlow[3], RI, GlowScale, 0);
-            UpdateFrameTarget(FX, GFrameGlow[4], RI, GlowScale, 0);
+            UpdateFrameTarget(FX, GFrameGlow[3], Viewport, RI, GlowScale, 0);
+            UpdateFrameTarget(FX, GFrameGlow[4], Viewport, RI, GlowScale, 0);
             if (Client->BloomQuality > 1)
-                UpdateFrameTarget(FX, GFrameGlow[5], RI, GlowScale, 0);
+                UpdateFrameTarget(FX, GFrameGlow[5], Viewport, RI, GlowScale, 0);
         }
 
         GFrameSceneProxy->SetTextureInterface(GFrameScene);
@@ -1778,12 +1792,10 @@ namespace
             UHardwareShader* Distortion = Cast<UHardwareShader>(UObject::StaticFindObject(UHardwareShader::StaticClass(), ANY_PACKAGE, TEXT("FrameFX.FBFX.WorldDistortion")));
             if (Distortion)
             {
-                if (!GFrameWorkProxy)
-                {
-                    MakeFrameObject(GFrameWorkProxy);
-                    GFrameWorkProxy->USize = GFrameWork->Width;
-                    GFrameWorkProxy->VSize = GFrameWork->Height;
-                }
+                MakeFrameObject(GFrameWorkProxy);
+                // port: set at each new size, where both builds set it once
+                GFrameWorkProxy->USize = GFrameWork->Width;
+                GFrameWorkProxy->VSize = GFrameWork->Height;
                 GFrameWorkProxy->SetTextureInterface(GFrameWork);
                 Distortion->Textures[0] = GFrameWorkProxy;
                 Distortion->VSConstants[9].Value.X = GFrameWorkProxy->USize;
