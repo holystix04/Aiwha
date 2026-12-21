@@ -143,6 +143,17 @@ buffers' sizes; `AvoidHitches` changes how the resource manager frees memory whe
 `UseHardwareTL` and `UseHardwareVS` pick software or hardware vertex processing. The port keeps static streams in GL
 buffers by revision and copies dynamic ones into a persistently mapped ring of three frames.
 
+## The port's fixed function programs
+
+The PC's fixed function draws were Direct3D's own. The port draws them with one GLSL program that does every
+material's work (`GFixedFragment` in `src/Port/OpenGL/OpenGLGfx.cpp`), and compiles it once for each set of its
+flags that a draw uses, with the flags as constants. The compiler then leaves out what the draw does not use, and
+above all a draw without an alpha test has no `discard`, which on Intel's GPUs keeps every draw that has one from
+testing depth before it shades. The frames are the same: in a paused `geo_03a` with the two programs on alternate
+frames (`AIWHA_GL_UBER=ab`), the pixels that stay still differ in 7 of 786,432 places, by 1 in 255. A map makes a
+few dozen of these programs, each compiled the first time its draw is seen (Mesa keeps them on disk for the next
+run). `AIWHA_GL_UBER=1` draws with the general program alone.
+
 ## Hardware shaders
 
 Pixel shaders 1.1 to 1.4 (`texbem`, `texbeml`, `texm3x3*`, `texreg2*`, `texkill`, `texld`, `texcrd` and the rest that
