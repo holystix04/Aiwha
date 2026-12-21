@@ -140,7 +140,7 @@ MeHash* MeHashCreate(INT Size)
     Hash->FreeData = nullptr;
     Hash->FreeKey = nullptr;
     Hash->Unknown1C = 0;
-    if (Size < 0x40000000 && Size != 0)
+    if (static_cast<DWORD>(Size) < 0x40000000 && Size != 0)
     {
         Hash->Table = static_cast<MeHashEntry**>(MeMemory.Create(Size * static_cast<INT>(sizeof(MeHashEntry*))));
         if (Hash->Table)
