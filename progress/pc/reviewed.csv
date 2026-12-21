@@ -3279,8 +3279,6 @@ core.dll,1016c370,changed,written in the port: appPackage (port: the path the pr
 core.dll,101706c0,unused,only reached with GIsEditor set: VerifyImport's and GetPackageLinker's failure paths call it for the editor's load error list
 core.dll,10170920,changed,"written in the port: appLaunchURL, through the host's opener (port:); nothing opens without one"
 core.dll,10173d30,changed,written in the port: appCleanFileCache
-engine.dll,1049ed10,inline,"a helper of FTriangleClipper (0x1049ffb0, the xbox's 0x0007ad2d), which the xbox inlines"
-engine.dll,1049fbf0,inline,"a helper of FTriangleClipper (0x1049ffb0, the xbox's 0x0007ad2d), which the xbox inlines"
 engine.dll,104a3bc0,replaced,"renderer: the projection matrix FCameraSceneNode::UpdateMatrices builds (see 0x104a64a0, recorded changed); the port's FCameraSceneNode in UnRender.cpp builds its own"
 engine.dll,104a5c50,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
 engine.dll,104a8a80,replaced,"renderer: FSpriteVertexStream's size, stride, components and copy getters, the PC's d3d stream for coronas and sprites; UnParticleRender.cpp's FSpriteVertexStream feeds the port's renderer"
@@ -3488,9 +3486,7 @@ engine.dll,1051ebb0,replaced,renderer: FBspVertexStream getters; UnModel.cpp's F
 engine.dll,1051ebc0,replaced,renderer: FBspVertexStream getters; UnModel.cpp's FBspVertexStream covers it for the port
 engine.dll,1051ecb0,inline,compiler-generated deleting destructor
 engine.dll,1051f090,inline,"a TMap pair's constructor, from our headers' templates"
-engine.dll,1051f170,inline,"a helper of FStatGraph::Exec (0x105203d0, checked by hand as ours), which the xbox inlines"
 engine.dll,1051f3d0,inline,"TArray::FindItem, from our headers' templates"
-engine.dll,1051f680,inline,"FStatGraph::RemoveStat, a helper of FStatGraph::Exec (0x105203d0, checked by hand as ours), which the xbox inlines"
 engine.dll,1051f840,inline,"TMap::Set with an FString key, from our headers' templates"
 engine.dll,1051fab0,inline,"a TArray's destructor, from our headers' templates"
 engine.dll,1051fb00,inline,"TMap::Find with an FString key, from our headers' templates"
@@ -3598,9 +3594,7 @@ engine.dll,1054f9b0,replaced,"renderer: FDynamicCubemap's getters and FSpecularC
 engine.dll,1054f9c0,replaced,"renderer: FDynamicCubemap's getters and FSpecularCubeMapFace::GetTextureData, the specular cube map; correcting the earlier note: FDynamicCubemap and FDynamicCubemapFace (UnTex.cpp) cover them, with the specular and the diffuse face as on the pc. only engine.u names the class: the game makes none"
 engine.dll,1054f9d0,inline,compiler-generated deleting destructor
 engine.dll,1054fa30,replaced,"renderer: FDynamicCubemap's getters and FSpecularCubeMapFace::GetTextureData, the specular cube map; correcting the earlier note: FDynamicCubemap and FDynamicCubemapFace (UnTex.cpp) cover them, with the specular and the diffuse face as on the pc. only engine.u names the class: the game makes none"
-engine.dll,105522f0,inline,"a helper of the bsp point and box checks (0x10553e00, 0x10556aa0, checked by hand as ours), which the xbox inlines"
-engine.dll,10552890,inline,"a helper of the bsp point check (0x10553e00, checked by hand as ours), which the xbox inlines"
-engine.dll,10553b10,inline,"FIntersectPlanes2, a helper of the bsp point and box checks (0x10553e00, 0x10556aa0, checked by hand as ours), which the xbox inlines"
+engine.dll,10553b10,inline,"FIntersectPlanes2: the edge two hull planes meet on and a point on it, called three times by each pc box check; the xbox inlines it, and ours is FPointCheckInfoBase::EdgePlane; the pc tests the edge against 1e-6 where the xbox and ours have 1.0000001e-6"
 engine.dll,1055a610,inline,"a render resource's destructor, which only restores FRenderResource's vtable; from our headers"
 engine.dll,1055a8f0,replaced,"renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer"
 engine.dll,1055a970,replaced,"renderer: FTrailIndexBuffer and FTrailVertexStream, the trail emitter's d3d streams; UnParticleRender.cpp's FTrailVertexStream feeds the port's renderer"
@@ -3652,7 +3646,7 @@ engine.dll,10577b90,same,"checked by hand: KMemResize (xbox 0007e781): a null bl
 engine.dll,10577d30,same,"checked by hand: KPoolGetStruct (xbox 0007e86d): each struct allocated on its own, aligned when the pool asks, the used count raised when it worked, as ours"
 engine.dll,10577de0,same,"checked by hand: KMessageOutput (xbox 0007e8fe), karma's four outputs: the text to the log, as ours"
 engine.dll,10577f80,same,"checked by hand: KFatalHandler (xbox 0007e99e): below the info level, prefixed and trimmed of a newline, sent to the info output, then a debugger break when one is attached; ours leaves out the break"
-engine.dll,10578a60,inline,"a helper of KCreateAssetDB (0x1058ee30, checked by hand as ours) that the xbox inlines"
+engine.dll,10578a60,inline,"KStreamOpenPrefixed: a 0x20-byte MeFile of type 0 with the fopen handle at +8 and the name at +0, freed when the open fails; the xbox inlines it into KCreateAssetDB (0x000920fa), and the port reads the file through the file manager instead"
 engine.dll,1057e230,inline,"a helper of KInitLevelKarma (0x1058f8d0, checked by hand: the builds inline different helpers)"
 engine.dll,10583ba0,replaced,"renderer: UKMeshProps::Draw, debug drawing of karma collision primitives; UnKarma.cpp's UKMeshProps::DrawDebug covers it for the port"
 engine.dll,10586920,inline,"snaps a hull corner to a nearby model point; the xbox inlines it into 0x0008afd1, our KAddLeafHull"
@@ -4536,13 +4530,13 @@ engine.dll,10468380,inline,compiler-generated destructor of a struct whose TArra
 engine.dll,1046bfa0,inline,FMovie::IsPlaying returns the playing flag; ours is FRoQMovie::IsPlaying inline in UnMovie.h
 engine.dll,1046e310,inline,"ConstructObject<UReachSpec>, the template wrapper round StaticConstructObject; our source calls StaticConstructObject directly"
 engine.dll,1047a8e0,unused,"APathNode::IsSquadObjective: whether a squad's objective list holds this node; only APathNode::UpdateNodeTexture calls it, which is unused"
-engine.dll,103d0a30,same,"FWaveModInfo::HalveReduce16to8, written from the pc's code in UnAudio.cpp: pairs of 16 bit samples to one 8 bit sample, the error carried on. runs only with the low quality sound option, and was not seen running"
-engine.dll,103d0ab0,same,"FWaveModInfo::Reduce16to8, written from the pc's code in UnAudio.cpp. runs only with the low quality sound option, and was not seen running"
-engine.dll,103d0b20,same,"FWaveModInfo::HalveData, written from the pc's code in UnAudio.cpp: half the rate, for 16 or 8 bit samples. runs only with the low quality sound option, and was not seen running"
-engine.dll,103d70e0,same,"FWaveModInfo::UpdateWaveData, written from the pc's code in UnAudio.cpp: shrinks the data chunk and fixes the header and the smpl loop points. runs only with the low quality sound option, and was not seen running"
-engine.dll,103d7c20,same,"FSoundData::CheckForDownSample, written from the pc's code in UnAudio.cpp: with the audio subsystem's low quality option, 16 bit to 8 bit and rates of 22050 and up halved. reached on every sound load; the downsampling itself was not seen running"
+engine.dll,103d0a30,same,"FWaveModInfo::HalveReduce16to8, written from the pc's code in UnAudio.cpp: pairs of 16 bit samples to one 8 bit sample, the error carried on. run with the low quality option in geo_01a: 376 sounds of 22050 and 44100 hz came out byte for byte as the pc's own code makes them from the same data, run under an emulator"
+engine.dll,103d0ab0,same,"FWaveModInfo::Reduce16to8, written from the pc's code in UnAudio.cpp. run with the low quality option in geo_01a: 816 sounds of 11025 hz came out byte for byte as the pc's own code makes them from the same data, run under an emulator"
+engine.dll,103d0b20,same,"FWaveModInfo::HalveData, written from the pc's code in UnAudio.cpp: half the rate, for 16 or 8 bit samples. the game never reaches it, on the pc either: every one of its sounds is 16 bit, which takes HalveReduce16to8 or Reduce16to8 instead"
+engine.dll,103d70e0,same,"FWaveModInfo::UpdateWaveData, written from the pc's code in UnAudio.cpp: shrinks the data chunk and fixes the header and the smpl loop points. run with the low quality option: every changed sound's whole file came out as the pc's own code makes it, run under an emulator, including the game's one looped sound (gen_sound ambPS_GEN_telem_lp_04, loop end 28991 to 14495)"
+engine.dll,103d7c20,same,"FSoundData::CheckForDownSample, written from the pc's code in UnAudio.cpp: with the audio subsystem's low quality option, 16 bit to 8 bit and rates of 22050 and up halved. run in geo_01a: the 868 sounds that load before the audio are left alone, and the 1192 after it changed as the pc's own code changes them. the pc also skips the editor (GIsEditor), which the port has none of"
 engine.dll,103d8880,same,"FSoundData::Load, written from the pc's code in UnAudio.cpp: loads the lazy data, stores GetPeriod as the sound's duration, then CheckForDownSample. USound::Data is an FSoundData now. seen running under gdb as geo_01a's sounds load"
-engine.dll,103de950,same,"UViewport::SetDrag, written from the pc's code in UnIn.cpp: the first mouse press and the last release go to the engine's MouseDelta, which captures and frees the mouse in a window. the port's UpdatePCInput calls it as windrv's window procedure (0x11108760) does. not seen running: the smoke runs press no mouse buttons"
+engine.dll,103de950,same,"UViewport::SetDrag, written from the pc's code in UnIn.cpp: the first mouse press and the last release go to the engine's MouseDelta, which captures and frees the mouse in a window. the port's UpdatePCInput calls it as windrv's window procedure (0x11108760) does. run with scripted presses in a window: a press reached MouseDelta with 8 and took the mouse, its release with 0x10 and let it go; with one button held, a second press and its release reached nothing"
 engine.dll,103e24d0,same,"UClient::Destroy, written from the pc's code in UnTex.cpp: clears UTexture::__Client, then UObject::Destroy; the port's client calls it from its own Destroy. seen running under gdb at shutdown"
 engine.dll,1059a650,same,"checked by hand (#35): the integrator the pc runs when its SSE check (1059b530) sets the kea parameters' cpu field to 2; x87 code that computes what the plain one (1059ab20, ours) does, term for term, so ours, which always runs the plain one, gives the same physics. it had no row until pushed addresses counted"
 engine.dll,1057b857,same,"checked by hand: the rest of KConvexDraw (1057b820), which ghidra ends after 55 bytes; together they are the xbox's 0x00080e7b"

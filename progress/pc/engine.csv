@@ -207,7 +207,7 @@ address,size,status,xbox,how,name
 10304a30,300,inline,,an instance of our TArray template,TArray::Realloc
 10304b30,20,library,,,Catch@10304b30
 10304b44,29,library,,,Catch@10304b44
-10304b90,300,inline,,inlined into TArray<FName>::AddUniqueItem on the Xbox,TArray::Realloc
+10304b90,300,inline,,inlined into AddTouch on the Xbox,TArray::Realloc
 10304c90,20,library,,,Catch@10304c90
 10304ca4,29,library,,,Catch@10304ca4
 10304d00,56,inline,,reviewed: TArray<FString>::Empty: destroys the strings and reallocates; an instance of our TArray template,FUN_10304d00
@@ -2654,7 +2654,7 @@ address,size,status,xbox,how,name
 103320e0,146,inline,,in our headers,TArray::Remove
 10332172,20,library,,,Catch@10332172
 10332186,29,library,,,Catch@10332186
-103321e0,150,same,000957c2,alike,TArray::Remove
+103321e0,150,same,000957c2,calls,TArray::Remove
 10332276,20,library,,,Catch@10332276
 1033228a,29,library,,,Catch@1033228a
 103322f0,137,inline,,in our headers,TArray::Remove
@@ -2748,7 +2748,7 @@ address,size,status,xbox,how,name
 10333f60,106,unused,,nothing reaches it,FUN_10333f60
 10333fd0,102,unused,,nothing reaches it,FUN_10333fd0
 10334040,106,unused,,nothing reaches it,FUN_10334040
-103340b0,108,same,00096e48,calls,FUN_103340b0
+103340b0,108,same,00096e48,by hand,FUN_103340b0
 10334120,100,unused,,nothing reaches it,FUN_10334120
 10334190,106,unused,,nothing reaches it,FUN_10334190
 10334200,100,unused,,nothing reaches it,FUN_10334200
@@ -2787,7 +2787,7 @@ address,size,status,xbox,how,name
 10334f50,104,inline,,in our headers,TLazyArray::Unload
 10334fb8,20,library,,,Catch@10334fb8
 10334fcc,29,library,,,Catch@10334fcc
-103350b0,78,same,00096dfc,calls,FUN_103350b0
+103350b0,78,same,00096dfc,by hand,FUN_103350b0
 10335140,15,unused,,nothing reaches it,FUN_10335140
 10335150,15,unused,,nothing reaches it,FUN_10335150
 10335180,10,same,000b17e5,name,static UCubemapManager::InternalConstructor(void *)
@@ -2807,7 +2807,7 @@ address,size,status,xbox,how,name
 10335650,114,unused,,nothing reaches it,FUN_10335650
 103356d0,120,unused,,nothing reaches it,FUN_103356d0
 10335750,126,unused,,nothing reaches it,FUN_10335750
-103357d0,108,same,00098636,alike,FUN_103357d0
+103357d0,108,same,00098636,by hand,FUN_103357d0
 10335840,92,unused,,nothing reaches it,FUN_10335840
 103358a0,114,unused,,nothing reaches it,FUN_103358a0
 10335920,92,unused,,nothing reaches it,FUN_10335920
@@ -7693,7 +7693,7 @@ address,size,status,xbox,how,name
 103c7850,25,same,0010cc88,name,virtual ABrush::PostEditChange(void)
 103c7870,382,same,0010bfb9,name,"AActor::execCopyMaterialsToSkins(struct FFrame &, void *)"
 103c79f0,62,unused,,nothing reaches it,FUN_103c79f0
-103c7a30,94,same,0011c845,calls,TArray<FName>::AddUniqueItem
+103c7a30,94,inline,,inlined into AActor::UpdateRenderData on the Xbox,FUN_103c7a30
 103c7a90,92,inline,,"reviewed: TArray::operator=, from our headers' templates",FUN_103c7a90
 103c7af0,106,unused,,nothing reaches it,FUN_103c7af0
 103c7b60,106,unused,,nothing reaches it,FUN_103c7b60
@@ -7887,9 +7887,9 @@ address,size,status,xbox,how,name
 103d09e3,30,library,,,Catch@103d09e3
 103d0a10,5,same,0007068f,vtable,virtual USoundStreamed::Load(void)
 103d0a20,9,same,00071db0,"name: code 0.00; reviewed: checked by hand: returns *Filename, as ours",virtual USoundStreamed::GetFilename(void)
-103d0a30,128,same,,"in our source, but no Xbox function matched; reviewed: FWaveModInfo::HalveReduce16to8, written from the pc's code in UnAudio.cpp: pairs of 16 bit samples to one 8 bit sample, the error carried on. runs only with the low quality sound option, and was not seen running",FWaveModInfo::HalveReduce16to8(void)
-103d0ab0,91,same,,"in our source, but no Xbox function matched; reviewed: FWaveModInfo::Reduce16to8, written from the pc's code in UnAudio.cpp. runs only with the low quality sound option, and was not seen running",FWaveModInfo::Reduce16to8(void)
-103d0b20,227,same,,"in our source, but no Xbox function matched; reviewed: FWaveModInfo::HalveData, written from the pc's code in UnAudio.cpp: half the rate, for 16 or 8 bit samples. runs only with the low quality sound option, and was not seen running",FWaveModInfo::HalveData(void)
+103d0a30,128,same,,"in our source, but no Xbox function matched; reviewed: FWaveModInfo::HalveReduce16to8, written from the pc's code in UnAudio.cpp: pairs of 16 bit samples to one 8 bit sample, the error carried on. run with the low quality option in geo_01a: 376 sounds of 22050 and 44100 hz came out byte for byte as the pc's own code makes them from the same data, run under an emulator",FWaveModInfo::HalveReduce16to8(void)
+103d0ab0,91,same,,"in our source, but no Xbox function matched; reviewed: FWaveModInfo::Reduce16to8, written from the pc's code in UnAudio.cpp. run with the low quality option in geo_01a: 816 sounds of 11025 hz came out byte for byte as the pc's own code makes them from the same data, run under an emulator",FWaveModInfo::Reduce16to8(void)
+103d0b20,227,same,,"in our source, but no Xbox function matched; reviewed: FWaveModInfo::HalveData, written from the pc's code in UnAudio.cpp: half the rate, for 16 or 8 bit samples. the game never reaches it, on the pc either: every one of its sounds is 16 bit, which takes HalveReduce16to8 or Reduce16to8 instead",FWaveModInfo::HalveData(void)
 103d0c10,6,library,,,virtual UAudioParams::PostEditChange(void)
 103d0c20,6,library,,,virtual URumbleParams::PostEditChange(void)
 103d0c30,21,same,00070699,name,virtual UI3DL2Listener::PostEditChange(void)
@@ -8038,7 +8038,7 @@ address,size,status,xbox,how,name
 103d6f59,30,library,,,Catch@103d6f59
 103d6fe0,149,same,00074db4,name,virtual USoundBanter::PostLoad(void)
 103d7080,91,same,00074e30,name,virtual USoundBanter::PostEditChange(void)
-103d70e0,284,same,,"in our source, but no Xbox function matched; reviewed: FWaveModInfo::UpdateWaveData, written from the pc's code in UnAudio.cpp: shrinks the data chunk and fixes the header and the smpl loop points. runs only with the low quality sound option, and was not seen running",FWaveModInfo::UpdateWaveData(class TArray<unsigned char> &)
+103d70e0,284,same,,"in our source, but no Xbox function matched; reviewed: FWaveModInfo::UpdateWaveData, written from the pc's code in UnAudio.cpp: shrinks the data chunk and fixes the header and the smpl loop points. run with the low quality option: every changed sound's whole file came out as the pc's own code makes it, run under an emulator, including the game's one looped sound (gen_sound ambPS_GEN_telem_lp_04, loop end 28991 to 14495)",FWaveModInfo::UpdateWaveData(class TArray<unsigned char> &)
 103d71ff,20,library,,,Catch@103d71ff
 103d7213,30,library,,,Catch@103d7213
 103d7240,410,changed,000732ed,"name: calls 5/6; reviewed: our-source fix: both builds roll the next time, angle and distance with appSRand (xbox calls 0x0003ae29 three times); ours used appFrand",UAudioSubsystem::PlayEnvironmentalAudio(struct FListener &)
@@ -8060,7 +8060,7 @@ address,size,status,xbox,how,name
 103d7bac,20,library,,,Catch@103d7bac
 103d7bc0,29,library,,,Catch@103d7bc0
 103d7be0,15,unused,,nothing reaches it,FUN_103d7be0
-103d7c20,295,same,,"in our source, but no Xbox function matched; reviewed: FSoundData::CheckForDownSample, written from the pc's code in UnAudio.cpp: with the audio subsystem's low quality option, 16 bit to 8 bit and rates of 22050 and up halved. reached on every sound load; the downsampling itself was not seen running",FSoundData::CheckForDownSample(void)
+103d7c20,295,same,,"in our source, but no Xbox function matched; reviewed: FSoundData::CheckForDownSample, written from the pc's code in UnAudio.cpp: with the audio subsystem's low quality option, 16 bit to 8 bit and rates of 22050 and up halved. run in geo_01a: the 868 sounds that load before the audio are left alone, and the 1192 after it changed as the pc's own code changes them. the pc also skips the editor (GIsEditor), which the port has none of",FSoundData::CheckForDownSample(void)
 103d7ccd,20,library,,,Catch@103d7ccd
 103d7ce1,12,library,,,Catch@103d7ce1
 103d7d2e,20,library,,,Catch@103d7d2e
@@ -8225,7 +8225,7 @@ address,size,status,xbox,how,name
 103de8a0,125,same,,"in our source, but no Xbox function matched; reviewed: checked by hand: UPlayer::Serialize (just UObject::Serialize), then Console 0x34, the object at 0x6c, Canvas 0x60, RenDev 0x68, Input 0x64, as the xbox's 0x000af510; ours leaves out 0x6c, which it has no member for (already noted in our comment)",virtual UViewport::Serialize(class FArchive &)
 103de91d,20,library,,,Catch@103de91d
 103de931,30,library,,,Catch@103de931
-103de950,153,same,,"in our source, but no Xbox function matched; reviewed: UViewport::SetDrag, written from the pc's code in UnIn.cpp: the first mouse press and the last release go to the engine's MouseDelta, which captures and frees the mouse in a window. the port's UpdatePCInput calls it as windrv's window procedure (0x11108760) does. not seen running: the smoke runs press no mouse buttons",virtual UViewport::SetDrag(int)
+103de950,153,same,,"in our source, but no Xbox function matched; reviewed: UViewport::SetDrag, written from the pc's code in UnIn.cpp: the first mouse press and the last release go to the engine's MouseDelta, which captures and frees the mouse in a window. the port's UpdatePCInput calls it as windrv's window procedure (0x11108760) does. run with scripted presses in a window: a press reached MouseDelta with 8 and took the mouse, its release with 0x10 and let it go; with one button held, a second press and its release reached nothing",virtual UViewport::SetDrag(int)
 103de9e9,20,library,,,Catch@103de9e9
 103de9fd,29,library,,,Catch@103de9fd
 103dea20,116,changed,00070cad,"by hand: code 0.00; reviewed: pair is wrong: the xbox's IsWire is the shared return-0 stub 0x00070cad (0x00061cb9 is something else), so wireframe was never on there. the pc's is real: true when there is an Actor and either the level's Model has no BSP nodes or RendMap is 1/13/14/15, and RendMap is not 0x10,0x12-0x15,0x1a,0x1e,0x1f,0x22,0x23. not ported here: the pc's IsWire is ported as the static ViewportIsWire in PR #21 (UnRender.cpp), to be moved onto UViewport after it lands. our particle material setup (SetupParticleMaterial) still uses IsPendingKill() (0) for Wireframe",UViewport::IsWire(void)
@@ -11849,7 +11849,7 @@ address,size,status,xbox,how,name
 1049d260,312,inline,,an instance of our TArray template,TArray::Realloc
 1049d36d,20,library,,,Catch@1049d36d
 1049d381,30,library,,,Catch@1049d381
-1049d400,312,inline,,an instance of our TArray template,TArray::Realloc
+1049d400,312,inline,,inlined into FStaticMeshProjectorBuilder::Clip on the Xbox,TArray::Realloc
 1049d50d,20,library,,,Catch@1049d50d
 1049d521,30,library,,,Catch@1049d521
 1049d570,982,same,00076d18,name,"virtual UProjectorPrimitive::PointCheck(struct FCheckResult &, class AActor *, class FVector const &, class FVector const &, unsigned long)"
@@ -11869,7 +11869,7 @@ address,size,status,xbox,how,name
 1049e9a0,116,same,0007a023,name,virtual AProjector::Abandon(void)
 1049ea14,20,library,,,Catch@1049ea14
 1049ea28,30,library,,,Catch@1049ea28
-1049ed10,1680,inline,,"reviewed: a helper of FTriangleClipper (0x1049ffb0, the xbox's 0x0007ad2d), which the xbox inlines",FUN_1049ed10
+1049ed10,1680,same,0007a0f0,by hand,FStaticMeshProjectorBuilder::Clip
 1049f3e0,64,unused,,nothing reaches it,FUN_1049f3e0
 1049f420,62,unused,,nothing reaches it,FUN_1049f420
 1049f460,539,same,0007a62c,"name; reviewed: checked by hand: FProjectorRenderInfo::GetMaterial as ours (two-sided from a shader or final blend, then the info's state and flag bits)",FProjectorRenderInfo::GetMaterial
@@ -11877,7 +11877,7 @@ address,size,status,xbox,how,name
 1049f4fa,30,library,,,Catch@1049f4fa
 1049f6b0,206,same,0007a7c9,calls: calls 2/3; vcalls -0xe0; reviewed: checked by hand: GetProjectorMultiMaterial as ours; the PC keeps a separate made flag beside the five pooled materials,GetProjectorMultiMaterial
 1049f780,48,same,0007a850,alike,ResetProjectorMultiMaterials
-1049f7b0,94,inline,,inlined into UActorChannel::ReceivedNak on the Xbox,FUN_1049f7b0
+1049f7b0,94,same,0011c845,calls,TArray<FName>::AddUniqueItem
 1049f870,94,inline,,inlined into AProjector::execAttachActor on the Xbox,FUN_1049f870
 1049f8d0,281,same,0007a87d,calls,FProjectorRenderInfo::UpdateMultiMaterial
 1049f9e9,20,library,,,Catch@1049f9e9
@@ -11885,8 +11885,8 @@ address,size,status,xbox,how,name
 1049fa20,409,same,0007a931,name,"AProjector::execAttachActor(struct FFrame &, void *)"
 1049fbb9,20,library,,,Catch@1049fbb9
 1049fbcd,29,library,,,Catch@1049fbcd
-1049fbf0,949,inline,,"reviewed: a helper of FTriangleClipper (0x1049ffb0, the xbox's 0x0007ad2d), which the xbox inlines",FUN_1049fbf0
-1049ffb0,3575,same,0007ad2d,"alike: floats +-0.001 +0.001; vcalls +0xc; reviewed: checked by hand: the static mesh projector builder (FStaticMeshProjectorBuilder::Build) as ours, with the out codes' 0.001 tolerance inlined; the PC also works out the direction in local space and never uses it",FTriangleClipper::FTriangleClipper
+1049fbf0,949,same,0007aa7b,by hand,FStaticMeshProjectorBuilder::AddClippedTriangle
+1049ffb0,3575,same,0007ad2d,"alike: calls 25/25; vcalls +0xc; reviewed: checked by hand: the static mesh projector builder (FStaticMeshProjectorBuilder::Build) as ours, with the out codes' 0.001 tolerance inlined; the PC also works out the direction in local space and never uses it",FTriangleClipper::FTriangleClipper
 104a0daa,20,library,,,Catch@104a0daa
 104a0dbe,30,library,,,Catch@104a0dbe
 104a0de0,1528,same,0007b7be,"name: vcalls +0x140; reviewed: checked by hand: AProjector::Attach as ours (terrain sectors, BSP nodes, static meshes and actors); the PC adds a cycle stat and an editor-only move hook",virtual AProjector::Attach(void)
@@ -13513,11 +13513,11 @@ address,size,status,xbox,how,name
 1051efdf,30,library,,,Catch@1051efdf
 1051f090,34,inline,,"reviewed: a TMap pair's constructor, from our headers' templates",FUN_1051f090
 1051f0c0,48,same,001987da,"by hand; reviewed: the TMap<FString,FVector> pair constructor (hash link, key, value) that 1051f950 uses, as the xbox 001987da; the existing pair to 00257ef9 is wrong.",FUN_1051f0c0
-1051f170,394,inline,,"reviewed: a helper of FStatGraph::Exec (0x105203d0, checked by hand as ours), which the xbox inlines",FUN_1051f170
+1051f170,394,same,001982d0,by hand,FStatGraph::Rescale
 1051f300,201,same,00198348,calls,TMap_FString_INT::Find
 1051f3d0,43,inline,,"reviewed: TArray::FindItem, from our headers' templates",FUN_1051f3d0
 1051f400,202,same,00198421,calls,TMap_FString_Bar::Find
-1051f680,97,inline,,"reviewed: FStatGraph::RemoveStat, a helper of FStatGraph::Exec (0x105203d0, checked by hand as ours), which the xbox inlines",FStatGraph::RemoveStat(class FString)
+1051f680,97,same,001987ff,by hand,FStatGraph::RemoveStat(class FString)
 1051f6f0,68,inline,,compiler-generated,FStatGraphLine::FStatGraphLine(void)
 1051f800,62,unused,,nothing reaches it,FUN_1051f800
 1051f840,259,inline,,"reviewed: TMap::Set with an FString key, from our headers' templates",FUN_1051f840
@@ -13542,7 +13542,7 @@ address,size,status,xbox,how,name
 10520270,299,same,00199057,"name: calls 7/7; reviewed: checked by hand: adds the value to the line, making an auto scaled one if asked, as ours","FStatGraph::AddDataPoint(class FString, float, int)"
 1052039b,20,library,,,Catch@1052039b
 105203af,30,library,,,Catch@105203af
-105203d0,1370,same,00199134,name: floats -1.0; calls 38/54; vcalls +0xc -0x8 -0x4; code 0.28; reviewed: checked by hand: the same GRAPH and BARGRAPH commands and options as ours,"FStatGraph::Exec(char const *, class FOutputDevice &)"
+105203d0,1370,same,00199134,name: floats -1.0; calls 38/53; vcalls +0xc -0x8 -0x4; code 0.30; reviewed: checked by hand: the same GRAPH and BARGRAPH commands and options as ours,"FStatGraph::Exec(char const *, class FOutputDevice &)"
 1052092a,20,library,,,Catch@1052092a
 1052093e,29,library,,,Catch@1052093e
 10520960,3323,same,00199616,"name: calls 38/48; reviewed: checked by hand: the same line graph, key and bar graph drawing as ours, with Engine.Bar1 and Engine.Bar2","FStatGraph::Render(class UViewport *, class FRenderInterface *)"
@@ -14292,22 +14292,22 @@ address,size,status,xbox,how,name
 10552070,44,same,00076cc4,vtable,virtual UModel::GetEncroachCenter(class AActor *)
 105520a0,411,same,0017ae2e,calls,FastLineCheckNode
 10552240,173,same,0017bb20,calls,FPointCheckInfo::FPointCheckInfoBase
-105522f0,1330,inline,,"reviewed: a helper of the bsp point and box checks (0x10553e00, 0x10556aa0, checked by hand as ours), which the xbox inlines",FUN_105522f0
+105522f0,1330,same,0017a7fa,by hand,FPointCheckInfo::GatherHull
 10552830,88,same,0017bbab,calls,FPointCheckInfo::FPointCheckInfo
-10552890,449,inline,,"reviewed: a helper of the bsp point check (0x10553e00, checked by hand as ours), which the xbox inlines",FUN_10552890
+10552890,449,same,0017acca,by hand,FPointCheckInfo::TestPlane
 10552a60,126,same,0017af88,name,"UModel::FastLineCheck(class FVector const &, class FVector const &)"
 10552ac5,20,library,,,Catch@10552ac5
 10552ad9,30,library,,,Catch@10552ad9
 10552b10,2273,same,0017afbf,calls,LineCheckPoint
 10553400,315,same,0017e8eb,calls,FLineCheckInfo::FLineCheckInfo
-10553540,386,same,0017b60b,alike,FLineCheckInfo::ClipPlane
+10553540,386,same,0017b60b,calls,FLineCheckInfo::ClipPlane
 105536d0,524,same,0017b754,calls,FindNodeAt
 105538e0,263,same,0017b8d8,name,"UModel::PointRegion(class AZoneInfo *, class FVector const &) const"
 105539f0,141,unused,,nothing reaches it,FUN_105539f0
 10553a80,79,unused,,nothing reaches it,UModel::PrecomputeSphereFilter(class FPlane const &)
 10553acf,20,library,,,Catch@10553acf
 10553ae3,29,library,,,Catch@10553ae3
-10553b10,699,inline,,"reviewed: FIntersectPlanes2, a helper of the bsp point and box checks (0x10553e00, 0x10556aa0, checked by hand as ours), which the xbox inlines",FIntersectPlanes2
+10553b10,699,inline,,"reviewed: FIntersectPlanes2: the edge two hull planes meet on and a point on it, called three times by each pc box check; the xbox inlines it, and ours is FPointCheckInfoBase::EdgePlane; the pc tests the edge against 1e-6 where the xbox and ours have 1.0000001e-6",FIntersectPlanes2
 10553dcb,20,library,,,Catch@10553dcb
 10553ddf,30,library,,,Catch@10553ddf
 10553e00,9689,same,0017bbf4,"calls: floats -1e-06; calls 29/19; code 0.19; reviewed: checked by hand: the same walk, 1.1 push-out, hull planes and six faces 0.1 out as ours (FPointCheckInfo::BoxCheck); the pc inlines the plane moves with sse, and -1 flips mirrored planes",FPointCheckInfo::BoxCheck
@@ -15232,7 +15232,7 @@ address,size,status,xbox,how,name
 105786e9,30,library,,,Catch@105786e9
 10578710,22,same,0007ee4d,calls,KModelGetActor
 10578760,755,unused,,nothing reaches it,KCopyMassPropsToClipboard(class UKMeshProps *)
-10578a60,169,inline,,"reviewed: a helper of KCreateAssetDB (0x1058ee30, checked by hand as ours) that the xbox inlines",KStreamOpenPrefixed
+10578a60,169,inline,,"reviewed: KStreamOpenPrefixed: a 0x20-byte MeFile of type 0 with the fopen handle at +8 and the name at +0, freed when the open fails; the xbox inlines it into KCreateAssetDB (0x000920fa), and the port reads the file through the file manager instead",KStreamOpenPrefixed
 10578b09,20,library,,,Catch@10578b09
 10578b1d,30,library,,,Catch@10578b1d
 10578c70,551,same,0007eeb5,calls,MdtBodySetInertiaTensor_LTCG

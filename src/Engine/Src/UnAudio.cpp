@@ -2524,6 +2524,7 @@ void FSoundData::CheckForDownSample()
 {
     UBOOL bReduce = 0;
     UBOOL bHalve = 0;
+    // the pc also tests GIsEditor; the port has no editor
     if (GAudioSubsystem && GAudioSubsystem->GetUseLowQualitySound())
         bReduce = bHalve = 1;
     if (!bReduce && !bHalve)

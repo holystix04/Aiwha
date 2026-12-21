@@ -2828,7 +2828,8 @@ void UGameEngine::DisplayError(const TCHAR* Message)
         // the xbox also sizes the viewport to the full screen here; the pc (0x10415e20) leaves it
         Canvas->CurX = 0.f;
         Canvas->CurY = 100.f;
-        Canvas->DrawColor = FColor(0x78, 0xc8, 0xff, 0xff);
+        // light blue: red 0x78, green 0xc8, blue 0xff (FColor takes blue first)
+        Canvas->DrawColor = FColor(0xff, 0xc8, 0x78, 0xff);
         // with no message, the pc draws its string at 0xe48, which follows a 56 element array as
         // DiscReadError follows LevelMissionStartLevels
         Canvas->WrappedPrintf(Canvas->MedFont, 1, Message ? Message : *DiscReadError);
