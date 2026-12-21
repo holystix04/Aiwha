@@ -987,7 +987,22 @@ void ACTBot::GenerateGoalsFromPath(TArray<UReachSpec*>& Path, UGoalQueue* Queue,
 // place and physics, its anchor, and for the nodes within 1200 units of the destination what FindBestEndAnchor asks
 // of each (blocked, a region reachable from the anchor, a clear line from its base and from its top); or, with no
 // anchor, what GetAnchor asks of the nodes by the pawn
-static void PortTracePlanFailure(AController* Bot, const FVector& Destination, ANavigationPoint* Anchor, ANavigationPoint* Goal, FLOAT PathLength)
+// the goals that hold Wanted, outermost first, found from the queue Queue down
+static bool PortGoalChain(UGoalQueue* Queue, UGoalObject* Wanted, FString& Chain, INT Depth)
+{
+    for (UGoalObject* G = Queue && Depth < 16 ? Queue->Head : nullptr; G; G = G->NextGoal)
+    {
+        FString Inner;
+        if (G == Wanted || PortGoalChain(G, Wanted, Inner, Depth + 1))
+        {
+            Chain = FString(G->GetClass()->GetName()) + (Inner.Len() ? FString(TEXT(" > ")) + Inner : FString());
+            return true;
+        }
+    }
+    return false;
+}
+
+static void PortTracePlanFailure(AController* Bot, const FVector& Destination, ANavigationPoint* Anchor, ANavigationPoint* Goal, FLOAT PathLength, UGoalObject* Failing)
 {
     static const bool bTrace = getenv("AIWHA_PLAN_TRACE") != nullptr;
     if (!bTrace)
@@ -1003,6 +1018,24 @@ static void PortTracePlanFailure(AController* Bot, const FVector& Destination, A
     GLog->Logf(TEXT("PLAN: %.2f %s (%s) failed: pawn %s (%s) at %.0f,%.0f,%.0f physics %d, to %.0f,%.0f,%.0f (%.0f away), anchor %s, end %s, path %.0f"), Bot->Level->TimeSeconds,
                Bot->GetName(), Bot->GetClass()->GetName(), P->GetName(), P->GetClass()->GetName(), P->Location.X, P->Location.Y, P->Location.Z, (INT)P->Physics, Destination.X, Destination.Y, Destination.Z,
                (Destination - P->Location).Size(), Anchor ? Anchor->GetName() : TEXT("none"), Goal ? Goal->GetName() : TEXT("none"), PathLength);
+    // which of the bot's queues asked for the walk, and through which goals
+    if (ACTBot* CTBot = Cast<ACTBot>(Bot))
+    {
+        UGoalQueue* Queues[] = { CTBot->ScriptedGoals, CTBot->SquadGoals, CTBot->MainGoals, CTBot->ReflexGoals, CTBot->GestureGoals };
+        const TCHAR* Names[] = { TEXT("scripted"), TEXT("squad"), TEXT("main"), TEXT("reflex"), TEXT("gesture") };
+        FString Chain;
+        INT Which = 0;
+        while (Which < 5 && !PortGoalChain(Queues[Which], Failing, Chain, 0))
+            Which++;
+        GLog->Logf(TEXT("PLAN:   asked by the %s goals: %s, in the state %s"), Which < 5 ? Names[Which] : TEXT("(none found)"), *Chain,
+                   CTBot->CurrentState ? CTBot->CurrentState->GetClass()->GetName() : TEXT("none"));
+        ACTSquadNative* Squad = P->Squad ? Cast<ACTSquadNative>(P->Squad) : nullptr;
+        GLog->Logf(TEXT("PLAN:   tether target %s (%s) at %s; squad stance %d, objective %d, next goto %d, latest goto point %s"),
+                   CTBot->TetherTarget ? CTBot->TetherTarget->GetName() : TEXT("none"), CTBot->TetherTarget ? CTBot->TetherTarget->GetClass()->GetName() : TEXT("-"),
+                   CTBot->TetherTarget && CTBot->TetherTarget->GetAnchor() ? CTBot->TetherTarget->GetAnchor()->GetName() : TEXT("none"),
+                   Squad ? (INT)Squad->StanceType : -1, Squad ? Squad->CurrentObjective : -1, Squad ? Squad->NextGoto : -1,
+                   Squad && Squad->LatestGotoPoint ? Squad->LatestGotoPoint->GetName() : TEXT("none"));
+    }
     const FVector Around = Anchor ? Destination : P->Location;
     TArray<ANavigationPoint*> Near;
     for (ANavigationPoint* Node = Bot->Level->NavigationPointList; Node; Node = Node->nextNavigationPoint)
@@ -1049,7 +1082,7 @@ UBOOL UGOAL_Goto::Replan()
     // 4 goes straight without a path
     if (!bPathed && Bot->Pawn->Physics != 4)
     {
-        PortTracePlanFailure(Bot, Destination, Anchor, Goal, PathLength);
+        PortTracePlanFailure(Bot, Destination, Anchor, Goal, PathLength, this);
         Status = GS_PlanFailure;
         return 0;
     }
