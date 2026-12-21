@@ -540,8 +540,9 @@ python3 tools/pc_read.py --merge                  # settle a conflict in read.cs
 - "Code of the game" in the report is the `same` and `changed` rows, and the `inline` ones our source
   has a body for. Left out are what the compiler or a macro makes: constructors, destructors,
   `StaticClass`, class registration, event wrappers, instances of the container templates. A
-  constructor with code of its own is therefore not counted, and neither is Karma's library, which is
-  given by itself.
+  constructor with code of its own is therefore not counted. Karma's library inside engine.dll has a line
+  of its own. Below the table stands how many more functions the PC's copy of it has than the Xbox's
+  (status `library`), which are not in that line, and how many of those were read.
 - The file was filled on 2026-12-21 from the descriptions of #60 to #102 and the notes in
   `reviewed.csv` that say ours was compared. Functions only named in an older description, without an
   address, are missing, so some that count as unread have been read once. A name in a list is no
