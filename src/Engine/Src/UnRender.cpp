@@ -1160,6 +1160,7 @@ void FCameraSceneNode::Render(FRenderInterface* RI)
     RI->PopState(0);
 }
 
+// pc (engine 0x103f6180): in the small font, the one APawn::DrawTeamBeacon measured the names in.
 void APlayerController::DrawPlayerNames(FPlayerSceneNode* SceneNode)
 {
     UCanvas* Canvas = SceneNode->Viewport->Canvas;
@@ -1169,7 +1170,7 @@ void APlayerController::DrawPlayerNames(FPlayerSceneNode* SceneNode)
         Canvas->DrawColor = Entry.mColor;
         Canvas->CurX = Entry.mXPos;
         Canvas->CurY = Entry.mYPos;
-        Canvas->ClippedPrint(Canvas->Font, 1.f, 1.f, 0, *Entry.mInfo);
+        Canvas->ClippedPrint(Canvas->SmallFont, 1.f, 1.f, 0, *Entry.mInfo);
     }
     PlayerNameArray.Empty();
 }
