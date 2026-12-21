@@ -2252,11 +2252,10 @@ struct FAutopilot
 
     void Stop() { Key(KEY_Forward, false), Key(KEY_Back, false), Key(KEY_Left, false), Key(KEY_Right, false); }
 
-    // a spot refused (SetLocation fails where the player would not fit) is only counted; the one taken is logged
-    // a volume that blocks the player and overlaps its cylinder at a spot: FarMoveActor does not test volumes, and a
-    // player put inside one is stuck in it. On geo_05a three thin ones that block players make the cage of the last
-    // lift, and a player put at the centre of the trigger on its pod stood in the east one, so the pod, rising,
-    // could not carry it and went back down (Mover.EncroachingOn)
+    // a volume that blocks the player and overlaps its cylinder at a spot: FarMoveActor does not test volumes. On
+    // geo_05a three thin ones that block players make the cage of the last lift, and a player put at the centre of the
+    // trigger on its pod stood in the east one, so the pod, rising, could not carry it and went back down
+    // (Mover.EncroachingOn)
     AActor* VolumeAt(const FVector& At)
     {
         const FVector Extent(Player->CollisionRadius, Player->CollisionRadius, Player->CollisionHeight);
@@ -2271,14 +2270,9 @@ struct FAutopilot
         return nullptr;
     }
 
+    // a spot refused (SetLocation fails where the player would not fit) is only counted; the one taken is logged
     bool Teleport(const FVector& Where)
     {
-        if (AActor* Volume = VolumeAt(Where + FVector(0, 0, 40.f)))
-        {
-            GLog->Logf(TEXT("AT: drive teleport spot %.0f,%.0f,%.0f refused: inside %s, which blocks players"), Where.X, Where.Y, Where.Z + 40.f, Volume->GetName());
-            TeleportsRefused++;
-            return false;
-        }
         const bool bPlaced = Place(Player, Where);
         if (bPlaced)
             GLog->Logf(TEXT("AT: drive teleported to %.0f,%.0f,%.0f after %d refused, now at %.0f,%.0f,%.0f"), Where.X, Where.Y, Where.Z + 40.f, TeleportsRefused,
@@ -2332,16 +2326,26 @@ struct FAutopilot
     {
         const FLOAT Top = Target->CollisionHeight + Player->CollisionHeight + 20.f;
         const FLOAT Depth = Top + Target->CollisionHeight;
-        for (INT Ring = 0; Ring <= 3; Ring++)
-        {
-            const FLOAT Out = Target->CollisionRadius * 0.25f * Ring;
-            for (INT Angle = 0; Angle < (Ring ? 8 : 1); Angle++)
+        // a spot clear of the volumes that block players first, and one inside them only if there is no other (GEO_04D's
+        // exit lift is set off from inside one)
+        for (INT Pass = 0; Pass < 2; Pass++)
+            for (INT Ring = 0; Ring <= 3; Ring++)
             {
-                const FVector Spot = Target->Location + FVector(cosf(Angle * 0.785398f) * Out, sinf(Angle * 0.785398f) * Out, Top);
-                if (Grounded(Spot, Depth) && Teleport(Spot))
-                    return true;
+                const FLOAT Out = Target->CollisionRadius * 0.25f * Ring;
+                for (INT Angle = 0; Angle < (Ring ? 8 : 1); Angle++)
+                {
+                    const FVector Spot = Target->Location + FVector(cosf(Angle * 0.785398f) * Out, sinf(Angle * 0.785398f) * Out, Top);
+                    if (!Grounded(Spot, Depth))
+                        continue;
+                    if (AActor* Volume = Pass == 0 ? VolumeAt(Spot + FVector(0, 0, 40.f)) : nullptr)
+                    {
+                        GLog->Logf(TEXT("AT: drive teleport spot %.0f,%.0f,%.0f put off: inside %s, which blocks players"), Spot.X, Spot.Y, Spot.Z + 40.f, Volume->GetName());
+                        continue;
+                    }
+                    if (Teleport(Spot))
+                        return true;
+                }
             }
-        }
         return TeleportNear(Target);
     }
 
