@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks a release archive of Aiwha before it is handed out.
 
-    check_release.py <archive> [--version 0.9.0] [--glibc 2.35]
+    check_release.py <archive> [--version 0.1.0] [--glibc 2.35]
 
 - It is named aiwha-<version>-<linux|windows>-x86_64 and holds one folder of that name.
 - It holds the installer, the program and the licences, and no file of the game: none has a game file's hash from

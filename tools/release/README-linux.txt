@@ -4,7 +4,7 @@ Aiwha for Linux
 Aiwha is an unofficial native port of Star Wars: Republic Commando. It plays the game's own files from the Steam
 release, which you need to own and have installed. This archive holds none of the game's files.
 
-This is version 0.9: a test release, not a finished port. See "What does not work yet" below.
+This is a test release, not a finished port. See "What does not work yet" below.
 
 You need
 - Star Wars: Republic Commando from Steam, installed (it can be installed in Steam on Linux; Steam Play is fine).

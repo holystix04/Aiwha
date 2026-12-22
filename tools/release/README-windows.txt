@@ -4,7 +4,7 @@ Aiwha for Windows
 Aiwha is an unofficial native port of Star Wars: Republic Commando. It plays the game's own files from the Steam
 release, which you need to own and have installed. This archive holds none of the game's files.
 
-This is version 0.9: a test release, not a finished port. The Windows version has not yet been run on Windows
+This is a test release, not a finished port. The Windows version has not yet been run on Windows
 itself, only under Wine on Linux. Please report what happens on your PC. See "What has been tried" below.
 
 You need
