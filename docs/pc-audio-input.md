@@ -113,6 +113,12 @@ sensitivity and inversion are the engine's and the bindings'. The port matches, 
 axis where the PC sent one a reading; they add up to the same. SDL gives five buttons, so `Mouse6` to `Mouse8` never
 come.
 
+The exception is a full screen menu, whose script moves its own pointer by these axes. It allows for the frame's time
+only below 60 frames a second, so on the PC the pointer goes faster the higher the frame rate is above that, and
+unevenly, by the mouse's raw counts. While such a menu is up the port takes the motion as the desktop would move its
+pointer (`port::SetPointerMotion`, SDL's `SDL_HINT_MOUSE_RELATIVE_SYSTEM_SCALE`) and sends the axis value that the
+script turns back into that motion. The multipliers still apply. Aiming in the game is as on the PC.
+
 ## Keyboard
 
 `ViewportWndProc` (`0x11108760`) passes Windows' virtual keys on, repeats included, and gives typed characters to the

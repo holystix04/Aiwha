@@ -1144,7 +1144,10 @@ void ApplyDepthState(const DrawState& S)
         glEnable(GL_POLYGON_OFFSET_FILL);
         glEnable(GL_POLYGON_OFFSET_LINE);
         glEnable(GL_POLYGON_OFFSET_POINT);
-        glPolygonOffset(-1.f, -2.f * static_cast<float>(S.ZBias));
+        // the slope covers a surface seen at an angle. the constant is for one that faces the view: the fixed and the
+        // hardware shader programs put the same vertex up to a few dozen depth steps apart. 64 steps are a tenth of a
+        // unit at 600 units, and three at 3000.
+        glPolygonOffset(-1.f, -64.f * static_cast<float>(S.ZBias));
     }
     else
     {

@@ -233,6 +233,12 @@ frames (`AIWHA_GL_UBER=ab`), the pixels that stay still differ in 7 of 786,432 p
 few dozen of these programs, each compiled the first time its draw is seen (Mesa keeps them on disk for the next
 run). `AIWHA_GL_UBER=1` draws with the general program alone.
 
+A projector on a static mesh draws the mesh's triangles again with this program, over a first pass that a hardware
+shader may have drawn with another. The two work out the depth by different sums, which differ by up to dozens of
+the depth buffer's steps, so squad shadows broke into stripes or vanished as the view turned. The port draws every
+projector pass with a depth bias of at least 1, which the engine itself asks for on the BSP and on skeletal meshes,
+and in OpenGL one unit of bias is 64 steps.
+
 ## Hardware shaders
 
 Pixel shaders 1.1 to 1.4 (`texbem`, `texbeml`, `texm3x3*`, `texreg2*`, `texkill`, `texld`, `texcrd` and the rest that

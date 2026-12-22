@@ -96,8 +96,12 @@ bool ReadKeyEvent(KeyEvent* event);
 int KeyHeld(int key);
 // the host's name for a key, in the user's keyboard layout; null when it has none
 const char* KeyName(int key);
-// the mouse's movement since the last read, in the host's raw counts (right and down positive)
+// the mouse's movement since the last read, in the host's raw counts (right and down positive), or while
+// SetPointerMotion is on, as parts of the drawn game image's width and height
 void ReadMouseMotion(float& dx, float& dy);
+// whether a captured mouse moves a pointer: its movement then has the desktop's pointer speed and acceleration, where
+// aiming wants the raw counts. a change drops what has not been read.
+void SetPointerMotion(bool pointer);
 // dev aid: a scripted key or mouse button (0x01, 0x02, 0x04) held down until it is let go, and scripted mouse motion
 // in raw counts, as a player's hands would give them
 void ScriptKey(int key, bool down);

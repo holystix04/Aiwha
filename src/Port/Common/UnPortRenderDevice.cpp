@@ -3259,7 +3259,10 @@ void FPortRenderInterface::FillDrawState(port::gfx::DrawState& Draw)
     Draw.DepthWrite = State.Material.DepthWrite && State.bDepth;
     Draw.AlphaRef = State.Material.AlphaRef;
     Draw.Cull = CullOverride >= 0 ? CullOverride : (State.Material.TwoSided || State.Cull == CM_None) ? 0 : (State.Cull == CM_CW ? 1 : 2);
-    Draw.ZBias = State.ZBias;
+    // port: a projector draws its receiver's triangles again, over a first pass that may have gone through a hardware
+    // shader. the two programs round a vertex's depth differently, so without a bias the shadow broke into stripes and
+    // came and went as the view turned. the engine sets a bias itself only over the bsp and over skeletal meshes.
+    Draw.ZBias = State.Material.ProjectorFB >= 0 ? Max(State.ZBias, 1) : State.ZBias;
     Draw.ProjectorFB = State.Material.ProjectorFB;
     Draw.ProjectorBase = State.Material.ProjectorBase;
     Draw.Gradient = State.Material.Gradient ? ResolveTexture(State.Material.Gradient, CombineClampU, CombineClampV) : nullptr;
