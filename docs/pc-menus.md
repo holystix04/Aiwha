@@ -166,7 +166,8 @@ at the full screen size into its own frame, and the frame is scaled to the scree
 linearly, with black bars where the shapes differ: a 4:3 size on a 16:9 desktop has bars at the sides. The view, the
 frame effects' targets, the camera's wide view and the 2D layout follow the size drawn, and a screenshot is that size.
 In a window the pointer is mapped through the same scale and bars; full screen the menus draw their own pointer and
-move it by the mouse's motion, as the PC's did. The game starts full screen when the client's `StartupFullscreen` is
+move it by the mouse's motion, as the PC's did, but at the desktop pointer's speed
+(see [Mouse](pc-audio-input.md#mouse)). The game starts full screen when the client's `StartupFullscreen` is
 set (it is, in the game's ini) and `-windowed` is not given.
 
 ## Multiplayer screens

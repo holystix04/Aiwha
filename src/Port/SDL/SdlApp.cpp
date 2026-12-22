@@ -55,6 +55,9 @@ float GWheelRest;
 std::vector<KeyEvent> GKeyQueue;
 float GMotionX, GMotionY;
 std::atomic<bool> GCaptured{false};
+// whether the motion is a pointer's, and the drawn image's size in the window's units, which such motion is in
+bool GPointerMotion;
+float GImageW, GImageH;
 std::atomic<bool> GFocus{false};
 std::atomic<int> GFocusChanges{0};
 // each virtual key's name in the keyboard layout, filled on the main thread
@@ -371,6 +374,8 @@ void OnMouse(const SDL_Event& Event)
     if (W <= 0 || H <= 0)
         return;
     std::lock_guard<std::mutex> Guard(GInputLock);
+    GImageW = static_cast<float>(W);
+    GImageH = static_cast<float>(H);
     float PointX, PointY;
     SDL_GetMouseState(&PointX, &PointY);
     if (Event.type == SDL_EVENT_MOUSE_MOTION)
@@ -915,11 +920,17 @@ const char* port::KeyName(int key)
 
 void port::ReadMouseMotion(float& dx, float& dy)
 {
+    float ScaleX = 1.f, ScaleY = 1.f;
     {
         std::lock_guard<std::mutex> Guard(GInputLock);
         dx = GMotionX;
         dy = GMotionY;
         GMotionX = GMotionY = 0.f;
+        if (GPointerMotion)
+        {
+            ScaleX = GImageW > 0.f ? 1.f / GImageW : 0.f;
+            ScaleY = GImageH > 0.f ? 1.f / GImageH : 0.f;
+        }
     }
     // dev aid: AIWHA_MOTION_SEQ="40,0@30-31" moves the mouse by x,y counts on every read between two times
     static const std::vector<std::pair<std::pair<float, float>, std::pair<double, double>>> Items = [] {
@@ -950,6 +961,31 @@ void port::ReadMouseMotion(float& dx, float& dy)
             dy += Item.first.second;
         }
     }
+    dx *= ScaleX;
+    dy *= ScaleY;
+}
+
+void port::SetPointerMotion(bool pointer)
+{
+    {
+        std::lock_guard<std::mutex> Guard(GInputLock);
+        if (GPointerMotion == pointer)
+            return;
+        GPointerMotion = pointer;
+        GMotionX = GMotionY = 0.f;
+    }
+    // sdl then gives a captured mouse's motion as the desktop would move its pointer, in the window's units, instead of
+    // the device's counts. it takes the hint at any time, on wayland, x11 and windows.
+    SDL_RunOnMainThread([](void* Arg) {
+        SDL_SetHint(SDL_HINT_MOUSE_RELATIVE_SYSTEM_SCALE, Arg ? "1" : "0");
+        int WindowW, WindowH, X, Y, W, H;
+        if (!GWindow || !SDL_GetWindowSize(GWindow, &WindowW, &WindowH))
+            return;
+        sdl::ImageRect(WindowW, WindowH, X, Y, W, H);
+        std::lock_guard<std::mutex> Guard(GInputLock);
+        GImageW = static_cast<float>(W);
+        GImageH = static_cast<float>(H);
+    }, pointer ? &GPointerMotion : nullptr, false);
 }
 
 void port::SetMouseCapture(bool capture)

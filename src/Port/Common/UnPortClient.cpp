@@ -1453,6 +1453,18 @@ UBOOL UPortViewport::Exec(const TCHAR* Cmd, FOutputDevice& Ar)
     return 0;
 }
 
+// the console whose menu draws its own pointer and moves it by the mouse axes: a menu is up and there is no windows
+// mouse, which is the case full screen. the script's Menuing state is what takes the axes.
+static UConsole* AxisPointerConsole(UViewport* Viewport)
+{
+    static const FName NAME_Menuing(TEXT("Menuing"), FNAME_Intrinsic);
+    UConsole* Console = Viewport->bWindowsMouseAvailable ? nullptr : Cast<UConsole>(Viewport->Console);
+    if (!Console || !Console->bUIEnabled || !Console->CurMenu || Console->CurMenu->TravelMenu != Console->CurMenu)
+        return nullptr;
+    const FStateFrame* Frame = Console->GetStateFrame();
+    return Frame && Frame->StateNode && Frame->StateNode->GetFName() == NAME_Menuing ? Console : nullptr;
+}
+
 // as the pc's 0x11107340: the mouse as directinput read it (its motion as counts a second, its buttons and wheel), then
 // a sweep that lets go of keys the keyboard no longer holds, and on a reset with the focus presses the ones it does
 void UPortViewport::UpdatePCInput(UBOOL Reset, FLOAT DeltaSeconds)
@@ -1464,6 +1476,8 @@ void UPortViewport::UpdatePCInput(UBOOL Reset, FLOAT DeltaSeconds)
     port::ReadMouse(&Mouse);
     const INT Wheel = Mouse.Wheel + PendingWheel;
     PendingWheel = 0;
+    const UConsole* PointerConsole = AxisPointerConsole(this);
+    port::SetPointerMotion(PointerConsole != nullptr);
     float MotionX, MotionY;
     port::ReadMouseMotion(MotionX, MotionY);
     const INT ChangedButtons = Mouse.Buttons ^ PCMouseButtons;
@@ -1483,7 +1497,21 @@ void UPortViewport::UpdatePCInput(UBOOL Reset, FLOAT DeltaSeconds)
 
     // port: one event a frame for each axis carries the frame's motion, where directinput sent one per reading. the
     // bindings add them up, so it comes to the same.
-    if (DeltaSeconds > 0.f)
+    if (PointerConsole)
+    {
+        // port: a menu's pointer goes where the desktop's would. the menuing script moves it by an axis times 0.015 of
+        // an 800 by 600 screen's units, and times the last frame's length over 0.01667 s when that was longer. fed
+        // counts a second, as the pc feeds it, that is one speed up to 60 frames a second and a faster one the higher
+        // the rate above it, uneven with the frames, of a mouse's raw counts. so the axis gets what the script's sum
+        // turns back into the pointer's own movement.
+        const FLOAT Slow = PointerConsole->LastElapsedFrameTime > 0.01667f ? PointerConsole->LastElapsedFrameTime / 0.01667f : 1.f;
+        const FLOAT PerUnit = 1.f / (0.015f * Slow);
+        if (MotionX != 0.f)
+            Engine->InputEvent(this, 0xe4, 8, MotionX * 800.f * PerUnit * Client->MouseXMultiplier);
+        if (MotionY != 0.f)
+            Engine->InputEvent(this, 0xe5, 8, 0.f - MotionY * 600.f * PerUnit * Client->MouseYMultiplier);
+    }
+    else if (DeltaSeconds > 0.f)
     {
         if (MotionX != 0.f)
             Engine->InputEvent(this, 0xe4, 8, MotionX / DeltaSeconds * Client->MouseXMultiplier);

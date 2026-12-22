@@ -185,8 +185,8 @@ A release is two archives, `aiwha-<version>-linux-x86_64.tar.gz` and `aiwha-<ver
 `.github/workflows/release.yml` does this for a pushed tag `v<version>`, which must match the version in `CMakeLists.txt`. It builds both archives on GitHub's machines, runs `ctest`, checks them, starts the Linux one in Debian, Fedora, Arch and Ubuntu 24.04 containers, and publishes them as that tag's GitHub release, with their debug symbols and `SHA256SUMS.txt`, and with notes that list the pull requests merged since the last one. So to make a release, set the version on `main`, then push the tag:
 
 ```
-git tag v0.1.0 origin/main
-git push origin v0.1.0
+git tag v0.1.1 origin/main
+git push origin v0.1.1
 ```
 
 If a check fails, or the tag does not name the version, nothing is published. Run by hand from the Actions tab, it builds and checks the archives and keeps them with the run, without a release.
