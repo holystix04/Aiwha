@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 # the port's version, the one place it is set. aiwha --version, the log, the installer and the release archives' names
 # take it from here. a release is tagged v<version>.
-project(aiwha VERSION 0.9.0 LANGUAGES C CXX)
+project(aiwha VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

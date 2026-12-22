@@ -1,9 +1,8 @@
 name: release
 
-# A pushed tag v<version> builds the Linux and Windows archives, checks them, and attaches them with their SHA-256 sums
-# to a DRAFT release, with notes made from the pull requests merged since the last release. The workflow never
-# publishes: the repository's owner reads the draft and publishes it. The version is the one in CMakeLists.txt, and
-# the tag must name it.
+# A pushed tag v<version> builds the Linux and Windows archives, checks them, and publishes them as that tag's GitHub
+# release, with their debug symbols and SHA-256 sums, and notes made from the pull requests merged since the last
+# release. The version is the one in CMakeLists.txt, and the tag must name it. If anything fails, nothing is published.
 #
 # Run by hand (workflow_dispatch) or on a pull request that changes the release's files, it builds and checks the
 # archives and keeps them as the run's artifacts, and makes no release.
@@ -59,10 +58,18 @@ jobs:
               if ldd ./aiwha | grep "not found"; then exit 1; fi && SDL_VIDEO_DRIVER=dummy ./aiwha --version'
             echo "::endgroup::"
           done
+      # the archive's program is stripped; its debug information goes beside it, for reading a crash
+      - name: Pack the debug symbols
+        run: |
+          cd build
+          archive=$(ls aiwha-*-linux-x86_64.tar.gz)
+          objcopy --only-keep-debug src/Launch/aiwha aiwha.debug
+          tar -czf "${archive%.tar.gz}-symbols.tar.gz" aiwha.debug
+          ls -l aiwha-*.tar.gz
       - uses: actions/upload-artifact@v4
         with:
           name: linux-archive
-          path: build/aiwha-*-linux-x86_64.tar.gz
+          path: build/aiwha-*-linux-x86_64*.tar.gz
           if-no-files-found: error
 
   # the ffmpeg the windows archive brings, built on linux with mingw-w64 with only the codecs the game's movies use
@@ -112,23 +119,25 @@ jobs:
       - name: Check
         shell: bash
         run: python tools/release/check_release.py build/aiwha-*-windows-x86_64.zip
+      # what reading a crash's Aiwha.dmp needs
+      - name: Pack the debug symbols
+        shell: pwsh
+        run: |
+          $archive = Get-Item build/aiwha-*-windows-x86_64.zip
+          Compress-Archive -Path build/src/Launch/aiwha.pdb -DestinationPath "build/$($archive.BaseName)-symbols.zip"
+          Get-ChildItem build/aiwha-*.zip
       - uses: actions/upload-artifact@v4
         with:
           name: windows-archive
-          path: build/aiwha-*-windows-x86_64.zip
+          path: build/aiwha-*-windows-x86_64*.zip
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows-pdb
-          path: build/src/Launch/aiwha.pdb
-          if-no-files-found: warn
 
   sums:
-    name: checksums and draft release
+    name: checksums and release
     needs: [linux, windows]
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # only this job may write, and only to make the draft
+    # only this job may write, and only to make the release
     permissions:
       contents: write
     steps:
@@ -157,12 +166,11 @@ jobs:
           test "v$version" = "$GITHUB_REF_NAME"
           test -f "release/aiwha-$version-linux-x86_64.tar.gz"
           test -f "release/aiwha-$version-windows-x86_64.zip"
-      # a draft is seen only by those who may write to the repository, until it is published by hand
-      - name: Make the draft release
+      - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
-            --title "Aiwha ${GITHUB_REF_NAME#v}" --generate-notes \
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Aiwha $GITHUB_REF_NAME" --generate-notes \
             release/aiwha-*.tar.gz release/aiwha-*.zip release/SHA256SUMS.txt

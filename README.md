@@ -11,11 +11,11 @@ It continues [Delta Squad](https://github.com/ianfrombailey/deltasquad) by ianfr
 
 This part is for players; the rest of this README is for developers.
 
-**What to expect.** Aiwha is not finished; 0.9 is a test release. On Linux it plays the PC menus and the first level, with sound, music and movies, and saves load back. The campaign goes on from there, but nobody has played it through by hand yet; an automatic run got from the prologue to the credits, with god mode on and one map skipped ([docs/campaign-runs.md](docs/campaign-runs.md)). Multiplayer works on a local network; the Internet server list is empty. The Windows version has only been run under Wine on Linux, never on Windows itself: there it plays the menus, the first maps up to the end of GEO_01B, saves, movies and LAN games ([docs/windows-testing.md](docs/windows-testing.md) lists what was seen). Neither version has been started from the Steam client yet.
+**What to expect.** Aiwha is not finished; its releases so far are test releases. On Linux it plays the PC menus and the first level, with sound, music and movies, and saves load back. The campaign goes on from there, but nobody has played it through by hand yet; an automatic run got from the prologue to the credits, with god mode on and one map skipped ([docs/campaign-runs.md](docs/campaign-runs.md)). Multiplayer works on a local network; the Internet server list is empty. The Windows version has only been run under Wine on Linux, never on Windows itself: there it plays the menus, the first maps up to the end of GEO_01B, saves, movies and LAN games ([docs/windows-testing.md](docs/windows-testing.md) lists what was seen). Neither version has been started from the Steam client yet.
 
 **You need** the game from Steam, installed, and a graphics driver with OpenGL 4.5. On Linux, a 64-bit distribution with glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 and later) and Python 3; on Windows, 64-bit Windows 10 or 11.
 
-**Download** `aiwha-<version>-linux-x86_64.tar.gz` or `aiwha-<version>-windows-x86_64.zip` from [Releases](https://github.com/holystix04/Aiwha/releases), and unpack it anywhere. Until a release is listed there, none has been published, and the port has to be built as described under [Building](#building). `SHA256SUMS.txt` beside the archives has their hashes.
+**Download** `aiwha-<version>-linux-x86_64.tar.gz` or `aiwha-<version>-windows-x86_64.zip` from [Releases](https://github.com/holystix04/Aiwha/releases), and unpack it anywhere. `SHA256SUMS.txt` beside the archives has their hashes. The `-symbols` archives are only for finding faults; you do not need them to play.
 
 **Install.** On Linux, run `./install.py install` in the unpacked folder. On Windows, double-click `install.cmd`, which runs the installer with the Python in the archive. The installer finds the game in Steam's libraries (or name it with `--game <folder>`), puts the port into the game's `GameData/System` folder, and adds Aiwha to the application menu or the Start menu. It changes none of the game's files, and the original game starts as before. If you may not write to the game's folder, `./install.py install --port-dir ~/Games/Aiwha` on Linux puts the port in a folder of your own that links to the game's files.
 
@@ -98,7 +98,6 @@ What is left needs a person, or a machine the project has not had:
 - a play-through of the campaign by hand, without god mode;
 - a run on Windows itself, not under Wine, and a start from the Steam client on either system;
 - a real controller;
-- a published release: none has been made, and the workflow only ever prepares a draft;
 - an Internet server list, which stays empty until someone decides on a master server.
 
 The macOS backend in `src/Port/Mac` is kept as a working example of the renderer and is not supported; no CI job builds it.
@@ -183,7 +182,14 @@ A release is two archives, `aiwha-<version>-linux-x86_64.tar.gz` and `aiwha-<ver
 - **Windows:** the release folder from above, with Windows's embeddable Python 3.14 in `python` and `install.cmd` and `uninstall.cmd` to run the installer with it, since Windows has no Python of its own. Its FFmpeg has the same version and parts as the Linux release's: `build_ffmpeg.sh --windows` cross-builds it on Linux with mingw-w64, 4.5 MB of DLLs in place of 131 MB, and `-DAIWHA_FFMPEG_DIR=<folder>` gives it to the build. Without that option the release brings the downloaded one.
 - `licenses/README.txt` in each lists every library with its version, licence and where its source is.
 
-`.github/workflows/release.yml` does this for a pushed tag `v<version>`, which must match the version in `CMakeLists.txt`. It builds both archives on GitHub's machines, runs `ctest`, checks them, starts the Linux one in Debian, Fedora, Arch and Ubuntu 24.04 containers, and attaches them with `SHA256SUMS.txt` to a draft release whose notes list the pull requests merged since the last one. It never publishes the release: the repository's owner reads the draft and publishes it. Run by hand from the Actions tab, it builds and checks the archives and keeps them with the run, without a release.
+`.github/workflows/release.yml` does this for a pushed tag `v<version>`, which must match the version in `CMakeLists.txt`. It builds both archives on GitHub's machines, runs `ctest`, checks them, starts the Linux one in Debian, Fedora, Arch and Ubuntu 24.04 containers, and publishes them as that tag's GitHub release, with their debug symbols and `SHA256SUMS.txt`, and with notes that list the pull requests merged since the last one. So to make a release, set the version on `main`, then push the tag:
+
+```
+git tag v0.1.0 origin/main
+git push origin v0.1.0
+```
+
+If a check fails, or the tag does not name the version, nothing is published. Run by hand from the Actions tab, it builds and checks the archives and keeps them with the run, without a release.
 
 ## Setting up a machine for development
 
